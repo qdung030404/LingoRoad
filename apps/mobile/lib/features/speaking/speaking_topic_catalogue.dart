@@ -293,9 +293,8 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         key: const Key('toggleSpeakingTopicsButton'),
-                        onTap: () => setState(
-                          () => _showAllTopics = !_showAllTopics,
-                        ),
+                        onTap: () =>
+                            setState(() => _showAllTopics = !_showAllTopics),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 48),
                           child: Padding(
@@ -449,8 +448,6 @@ class _TopicActivities extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            learningHeading('Cách luyện', size: 17),
-            const SizedBox(height: 12),
             _SpeakingRow(
               title: 'Nghe và đọc',
               history: controller.active

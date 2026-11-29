@@ -159,41 +159,54 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('expanded vocabulary scrolls independently on a narrow screen', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final controller = await open(
-      tester,
-      PreparationRepository()..extraWords = 11,
-      showActivities: true,
-      scale: 1.5,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Từ vựng gợi ý'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'suggested vocabulary expands, scrolls independently, and collapses',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final controller = await open(
+        tester,
+        PreparationRepository()..extraWords = 11,
+        showActivities: true,
+        scale: 1.5,
+      );
+      await tester.pumpAndSettle();
+      final heading = find.text('Từ vựng gợi ý');
+      final list = find.byKey(const ValueKey('suggestedVocabularyList'));
 
-    final list = find.byKey(const ValueKey('suggestedVocabularyList'));
-    expect(find.text('12 từ và cụm từ'), findsOneWidget);
-    expect(tester.getSize(list).height, lessThanOrEqualTo(288));
-    await tester.ensureVisible(list);
-    await tester.pumpAndSettle();
-    final listPosition = tester.getTopLeft(list);
-    await tester.scrollUntilVisible(
-      find.text('Example sentence 11.'),
-      200,
-      scrollable: find.descendant(of: list, matching: find.byType(Scrollable)),
-    );
-    expect(find.text('Word 11'), findsOneWidget);
-    expect(find.text('Nghĩa 11'), findsOneWidget);
-    expect(tester.getTopLeft(list), listPosition);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    controller.dispose();
-  });
+      expect(find.text('12 từ'), findsOneWidget);
+      expect(list, findsNothing);
+      await tester.ensureVisible(heading);
+      await tester.pumpAndSettle();
+      await tester.tap(heading);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(list).height, lessThanOrEqualTo(288));
+      await tester.ensureVisible(list);
+      await tester.pumpAndSettle();
+      final listPosition = tester.getTopLeft(list);
+      await tester.scrollUntilVisible(
+        find.text('Example sentence 11.'),
+        180,
+        scrollable: find.descendant(
+          of: list,
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(find.text('Word 11'), findsOneWidget);
+      expect(find.text('Nghĩa 11'), findsOneWidget);
+      expect(tester.getTopLeft(list), listPosition);
+      await tester.ensureVisible(heading);
+      await tester.pumpAndSettle();
+      await tester.tap(heading);
+      await tester.pumpAndSettle();
+      expect(list, findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      controller.dispose();
+    },
+  );
 
   testWidgets(
     'common sentences show both languages and scroll to the last card',
@@ -209,7 +222,10 @@ void main() {
         scale: 1.5,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Mẫu câu thông dụng'));
+      final heading = find.text('Mẫu câu thông dụng');
+      await tester.ensureVisible(heading);
+      await tester.pumpAndSettle();
+      await tester.tap(heading);
       await tester.pumpAndSettle();
 
       final list = find.byKey(const ValueKey('commonSentencesList'));

@@ -9,6 +9,7 @@ class KeyVocabularySection extends StatelessWidget {
     this.savedWordKeysListenable,
     this.savingWordKeysListenable,
     this.onSaveWord,
+    this.expandableListController,
   });
 
   final List<Map<String, dynamic>> items;
@@ -17,6 +18,7 @@ class KeyVocabularySection extends StatelessWidget {
   final ValueListenable<Set<String>>? savedWordKeysListenable;
   final ValueListenable<Set<String>>? savingWordKeysListenable;
   final Future<void> Function(Map<String, dynamic> word)? onSaveWord;
+  final ScrollController? expandableListController;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +36,53 @@ class KeyVocabularySection extends StatelessWidget {
   Widget _buildList(BuildContext context) {
     final savedKeys = savedWordKeysListenable?.value ?? const <String>{};
     final savingKeys = savingWordKeysListenable?.value ?? const <String>{};
+    final spacing = compact ? 8.0 : 10.0;
+    final controller = expandableListController;
+    final title = header;
+    if (controller != null && title != null) {
+      return FigmaCard(
+        padding: EdgeInsets.zero,
+        child: Material(
+          type: MaterialType.transparency,
+          child: ExpansionTile(
+            title: title,
+            tilePadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 6,
+            ),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            shape: const Border(),
+            collapsedShape: const Border(),
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 288),
+                child: Scrollbar(
+                  controller: controller,
+                  thumbVisibility: true,
+                  interactive: true,
+                  child: ListView.separated(
+                    key: const ValueKey('suggestedVocabularyList'),
+                    controller: controller,
+                    primary: false,
+                    shrinkWrap: true,
+                    physics: const ClampingScrollPhysics(),
+                    padding: const EdgeInsets.only(right: 12),
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => SizedBox(height: spacing),
+                    itemBuilder: (context, index) => _buildWordTile(
+                      context,
+                      items[index],
+                      savedKeys,
+                      savingKeys,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return FigmaCard(
       padding: header != null
           ? EdgeInsets.fromLTRB(16, compact ? 14 : 16, 16, compact ? 14 : 16)
@@ -43,7 +92,7 @@ class KeyVocabularySection extends StatelessWidget {
         children: [
           if (header != null) ...[header!, SizedBox(height: compact ? 12 : 14)],
           for (final (index, item) in items.indexed) ...[
-            if (index > 0) SizedBox(height: compact ? 8 : 10),
+            if (index > 0) SizedBox(height: spacing),
             _buildWordTile(context, item, savedKeys, savingKeys),
           ],
         ],
@@ -523,7 +572,9 @@ class PracticeImageAnswerGrid extends StatelessWidget {
               children: [
                 for (final (colIndex, optIndex) in row.indexed) ...[
                   if (colIndex > 0) const SizedBox(width: 10),
-                  Expanded(child: _buildOptionCard(optIndex, options[optIndex])),
+                  Expanded(
+                    child: _buildOptionCard(optIndex, options[optIndex]),
+                  ),
                 ],
                 if (row.length == 1) const Expanded(child: SizedBox.shrink()),
               ],
@@ -678,4 +729,3 @@ class PracticeImageAnswerGrid extends StatelessWidget {
     );
   }
 }
-

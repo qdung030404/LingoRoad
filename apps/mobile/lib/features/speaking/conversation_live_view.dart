@@ -263,13 +263,17 @@ class ConversationCallActions extends StatelessWidget {
         if (engaged)
           OutlinedButton.icon(
             onPressed: onAction,
-            icon: const ConversationLiveIcon('end', size: 20),
+            icon: const ConversationLiveIcon(
+              'end',
+              size: 20,
+              color: AppColors.grey900,
+            ),
             label: Text(actionLabel),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              backgroundColor: AppColors.error0,
-              foregroundColor: AppColors.error300,
-              side: const BorderSide(color: AppColors.error100),
+              backgroundColor: AppColors.grey0,
+              foregroundColor: AppColors.grey900,
+              side: const BorderSide(color: AppColors.grey100),
               shape: const StadiumBorder(),
               textStyle: designText(18, weight: FontWeight.w500),
             ),

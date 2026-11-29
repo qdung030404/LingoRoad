@@ -785,6 +785,7 @@ model UserNotification {
   targetPayload Json?                  @map("target_payload") @db.JsonB
   dedupeKey     String                 @map("dedupe_key") @db.VarChar(160)
   readAt        DateTime?              @map("read_at")
+  hiddenAt      DateTime?              @map("hidden_at")
   createdAt     DateTime               @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

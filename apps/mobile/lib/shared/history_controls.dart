@@ -36,11 +36,15 @@ class _HistoryConfirmSheet extends StatelessWidget {
     required this.count,
     required this.preview,
     required this.retentionMessage,
+    required this.itemLabel,
+    required this.destinationLabel,
   });
 
   final int count;
   final List<({String title, String date})> preview;
   final String retentionMessage;
+  final String itemLabel;
+  final String destinationLabel;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -73,7 +77,7 @@ class _HistoryConfirmSheet extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                'Xóa $count lượt khỏi lịch sử?',
+                'Xóa $count $itemLabel khỏi $destinationLabel?',
                 style: historyHeading(24),
               ),
             ),
@@ -115,7 +119,7 @@ class _HistoryConfirmSheet extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 9),
                       child: Text(
-                        'Và ${count - preview.length} lượt khác',
+                        'Và ${count - preview.length} $itemLabel khác',
                         style: historyText(12, color: AppColors.grey800),
                       ),
                     ),
@@ -146,7 +150,10 @@ class _HistoryConfirmSheet extends StatelessWidget {
                   child: FilledButton(
                     style: historyButtonStyle(AppColors.error200),
                     onPressed: () => Navigator.of(context).pop(true),
-                    child: Text('Xóa $count lượt', textAlign: TextAlign.center),
+                    child: Text(
+                      'Xóa $count $itemLabel',
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ],
@@ -212,15 +219,17 @@ class HistorySelectionAction extends StatelessWidget {
     super.key,
     required this.selecting,
     required this.onPressed,
+    this.itemLabel = 'lượt',
   });
 
   final bool selecting;
   final VoidCallback? onPressed;
+  final String itemLabel;
 
   @override
   Widget build(BuildContext context) => Center(
     child: IconButton(
-      tooltip: selecting ? 'Thoát chế độ chọn' : 'Chọn lượt để xóa',
+      tooltip: selecting ? 'Thoát chế độ chọn' : 'Chọn $itemLabel để xóa',
       onPressed: onPressed,
       style: IconButton.styleFrom(
         fixedSize: Size.square(selecting ? 44 : 48),
@@ -242,16 +251,18 @@ class HistorySelectionMark extends StatelessWidget {
     required this.title,
     required this.selected,
     this.onTap,
+    this.itemLabel = 'lượt',
   });
 
   final String title;
   final bool selected;
   final VoidCallback? onTap;
+  final String itemLabel;
 
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
-    label: 'Chọn lượt $title',
+    label: 'Chọn $itemLabel $title',
     checked: selected,
     enabled: onTap != null,
     onTap: onTap,
@@ -272,12 +283,14 @@ class HistorySelectionBar extends StatelessWidget {
     required this.saving,
     required this.duration,
     required this.onDelete,
+    this.itemLabel = 'lượt',
   });
 
   final int count;
   final bool saving;
   final Duration duration;
   final VoidCallback onDelete;
+  final String itemLabel;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
@@ -305,7 +318,9 @@ class HistorySelectionBar extends StatelessWidget {
             child: Semantics(
               liveRegion: true,
               child: Text(
-                count == 0 ? 'Chưa chọn lượt nào' : 'Đã chọn $count lượt',
+                count == 0
+                    ? 'Chưa chọn $itemLabel nào'
+                    : 'Đã chọn $count $itemLabel',
                 style: historyText(
                   14,
                   color: count == 0 ? AppColors.grey800 : AppColors.grey900,
@@ -338,6 +353,8 @@ Future<bool?> confirmHistoryHide(
   required int count,
   required List<({String title, String date})> preview,
   String retentionMessage = 'Điểm và tiến độ học đã ghi nhận vẫn được giữ.',
+  String itemLabel = 'lượt',
+  String destinationLabel = 'lịch sử',
 }) => showModalBottomSheet<bool>(
   context: context,
   isScrollControlled: true,
@@ -354,12 +371,18 @@ Future<bool?> confirmHistoryHide(
     count: count,
     preview: preview,
     retentionMessage: retentionMessage,
+    itemLabel: itemLabel,
+    destinationLabel: destinationLabel,
   ),
 );
 
-SnackBar historyHiddenMessage(int count) => SnackBar(
+SnackBar historyHiddenMessage(
+  int count, {
+  String itemLabel = 'lượt',
+  String destinationLabel = 'lịch sử',
+}) => SnackBar(
   content: Text(
-    'Đã xóa $count lượt khỏi lịch sử',
+    'Đã xóa $count $itemLabel khỏi $destinationLabel',
     style: historyText(14, color: AppColors.grey0),
   ),
   backgroundColor: AppColors.primary900,

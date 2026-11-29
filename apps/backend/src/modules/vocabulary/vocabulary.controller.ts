@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseEnumPipe, ParseUUIDPipe, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -6,7 +6,7 @@ import { Public } from '../../common/decorators/public.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { AzureBlobStorageService } from './azure-storage.service';
 import { CuratedVocabularyService } from './curated-vocabulary.service';
-import { VocabularyService } from './vocabulary.service';
+import { LessonVocabularySource, VocabularyService } from './vocabulary.service';
 import { VocabularyReviewService } from './vocabulary-review.service';
 import { CuratedTopicWordsQueryDto, LookupOnlineQueryDto, VocabularyBatchSubmitDto, VocabularyCreateBatchWordsDto, VocabularyCreateDeckDto, VocabularyCreateWordDto, VocabularyListQuery, VocabularyReviewCommandDto, VocabularyStartDto, VocabularySuggestQueryDto, VocabularyUpdateDeckDto, VocabularyUpdateWordDto, VocabularyVersionDto } from './vocabulary.dto';
 const response = (data: unknown) => ({ success: true, data });
@@ -73,6 +73,23 @@ export class VocabularyController {
   @Get('summary') async summary(@CurrentUser('sub') u: string) { return response(await this.library.summary(u)); }
   @Get('reading-words') async readingWords(@CurrentUser('sub') u: string) { return response(await this.library.readingWords(u)); }
   @Post('reading-words') @HttpCode(200) async saveReadingWord(@CurrentUser('sub') u: string, @Body() d: VocabularyCreateWordDto) { return response(await this.library.saveReadingWord(u, d)); }
+  @Get('lesson-words/:source')
+  async lessonWords(
+    @CurrentUser('sub') userId: string,
+    @Param('source', new ParseEnumPipe(LessonVocabularySource)) source: LessonVocabularySource,
+  ) {
+    return response(await this.library.readingWords(userId, source));
+  }
+
+  @Post('lesson-words/:source')
+  @HttpCode(200)
+  async saveLessonWord(
+    @CurrentUser('sub') userId: string,
+    @Param('source', new ParseEnumPipe(LessonVocabularySource)) source: LessonVocabularySource,
+    @Body() word: VocabularyCreateWordDto,
+  ) {
+    return response(await this.library.saveReadingWord(userId, word, source));
+  }
   @Get('decks') async decks(@CurrentUser('sub') u: string, @Query() q: VocabularyListQuery) { return response(await this.library.decks(u, q)); }
   @Post('decks') async createDeck(@CurrentUser('sub') u: string, @Body() d: VocabularyCreateDeckDto) { return response(await this.library.createDeck(u, d)); }
   @Get('decks/:id') async deck(@CurrentUser('sub') u: string, @Param('id', ParseUUIDPipe) id: string) { return response(await this.library.deck(u, id)); }

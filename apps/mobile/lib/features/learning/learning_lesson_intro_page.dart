@@ -9,6 +9,7 @@ import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
+import '../vocabulary/lesson_vocabulary_section.dart';
 import 'learning_controller.dart';
 import 'learning_pages.dart';
 import 'learning_repository.dart';
@@ -34,9 +35,6 @@ class LearningLessonIntroPage extends StatefulWidget {
 }
 
 class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
-  final ValueNotifier<Set<String>> _savedWordKeys = ValueNotifier({});
-  final ValueNotifier<Set<String>> _savingWordKeys = ValueNotifier({});
-  final Set<String> _sessionSavedWordKeys = {};
   bool opening = false;
   Json _introContent = {};
   late Future<List<Json>> _keyVocabulary = _loadKeyVocabulary();
@@ -48,15 +46,6 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
     return null;
   }
 
-  @override
-  void initState() {
-    super.initState();
-    final kind = _catalogueLesson?.kind;
-    if (kind == null || kind == 'READING') {
-      unawaited(_loadSavedReadingWords());
-    }
-  }
-
   Future<List<Json>> _loadKeyVocabulary() async {
     final lesson = await widget.owner.repository.lesson(widget.lessonId);
     final content = lesson['content'] as Json?;
@@ -66,82 +55,9 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
     return learningItems(content?['keyVocabulary']);
   }
 
-  Future<void> _loadSavedReadingWords() async {
-    final vocabulary = widget.owner.vocabulary;
-    if (vocabulary == null) return;
-    try {
-      final data = await vocabulary.readingWords();
-      if (!mounted || !widget.owner.active) return;
-      final items = learningItems(data['items']);
-      _savedWordKeys.value = {
-        for (final item in items)
-          readingWordSaveKey(
-            item['english'] as String? ?? '',
-            item['meaning'] as String? ?? '',
-          ),
-        ..._sessionSavedWordKeys,
-      };
-    } catch (_) {
-      // Leave current state untouched if background word sync fails.
-    }
-  }
-
-  Future<void> _saveReadingWord(Map<String, dynamic> item) async {
-    final vocabulary = widget.owner.vocabulary;
-    if (vocabulary == null) return;
-    final english = (item['word'] as String? ?? '').trim();
-    final meaning = (item['meaning'] as String? ?? '').trim();
-    if (english.isEmpty || meaning.isEmpty) return;
-    final key = readingWordSaveKey(english, meaning);
-    if (_savedWordKeys.value.contains(key) ||
-        _savingWordKeys.value.contains(key)) {
-      return;
-    }
-    _savingWordKeys.value = {..._savingWordKeys.value, key};
-    try {
-      await vocabulary.saveReadingWord({
-        'english': english,
-        'meaning': meaning,
-        if (item['phonetic'] case final String phonetic
-            when phonetic.trim().isNotEmpty)
-          'phonetic': phonetic.trim(),
-        if (item['example'] case final String example
-            when example.trim().isNotEmpty)
-          'example': example.trim(),
-        if (item['translation'] case final String translation
-            when translation.trim().isNotEmpty)
-          'translation': translation.trim(),
-      });
-      if (!mounted) return;
-      _sessionSavedWordKeys.add(key);
-      _savedWordKeys.value = {..._savedWordKeys.value, key};
-    } catch (e) {
-      if (!mounted) return;
-      final text = e is ApiFailure
-          ? e.message
-          : 'Không lưu được từ vựng. Hãy thử lại.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-    } finally {
-      if (mounted) {
-        _savingWordKeys.value = {
-          for (final existing in _savingWordKeys.value)
-            if (existing != key) existing,
-        };
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _savedWordKeys.dispose();
-    _savingWordKeys.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final lesson = _catalogueLesson;
-    final canSaveWords = widget.owner.vocabulary != null;
     final isListening = lesson?.kind == 'LISTENING';
     final isReading = lesson?.kind == 'READING';
     final pageTitle = isListening || isReading
@@ -176,8 +92,7 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final isNarrow = constraints.maxWidth < 340;
-                  final photoHeight =
-                      topInset + (isNarrow ? 232.0 : 254.0);
+                  final photoHeight = topInset + (isNarrow ? 232.0 : 254.0);
                   final noPhotoHeroHeight =
                       topInset + (isNarrow ? 296.0 : 316.0);
 
@@ -324,7 +239,8 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                   color: AppColors.primary700,
                                                 ),
                                               ),
-                                              if (lesson?.json['audioDurationMs']
+                                              if (lesson
+                                                      ?.json['audioDurationMs']
                                                   case final num ms)
                                                 learningBody(
                                                   'Audio ${(ms / 1000).ceil()} giây',
@@ -383,12 +299,12 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                               if (isListening) {
                                                 final situation =
                                                     (preparation?['situation']
-                                                            as String?) ??
-                                                        '';
+                                                        as String?) ??
+                                                    '';
                                                 final objective =
                                                     (preparation?['objective']
-                                                            as String?) ??
-                                                        '';
+                                                        as String?) ??
+                                                    '';
                                                 final hasPrep =
                                                     situation.isNotEmpty ||
                                                     objective.isNotEmpty;
@@ -403,6 +319,8 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                   child: ListeningPreparation(
                                                     preparation: preparation,
                                                     words: items,
+                                                    vocabulary:
+                                                        widget.owner.vocabulary,
                                                   ),
                                                 );
                                               }
@@ -413,29 +331,11 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                 padding: const EdgeInsets.only(
                                                   top: 16,
                                                 ),
-                                                child: KeyVocabularySection(
+                                                child: LessonVocabularySection(
                                                   items: items,
-                                                  compact: true,
-                                                  header: PracticeSectionHeader(
-                                                    icon:
-                                                        'home-v2/imgVuesaxBulkBook',
-                                                    title: 'Từ vựng trọng tâm',
-                                                    trailing:
-                                                        PracticeCountBadge(
-                                                          '${items.length} từ',
-                                                        ),
-                                                  ),
-                                                  savedWordKeysListenable:
-                                                      canSaveWords
-                                                      ? _savedWordKeys
-                                                      : null,
-                                                  savingWordKeysListenable:
-                                                      canSaveWords
-                                                      ? _savingWordKeys
-                                                      : null,
-                                                  onSaveWord: canSaveWords
-                                                      ? _saveReadingWord
-                                                      : null,
+                                                  controller:
+                                                      widget.owner.vocabulary,
+                                                  source: 'reading',
                                                 ),
                                               );
                                             },
@@ -492,4 +392,3 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
     );
   }
 }
-

@@ -6,8 +6,17 @@ import { VocabularyCommandService } from './vocabulary-command.service';
 import { VocabularyBatchWordItemDto, VocabularyCreateBatchWordsDto, VocabularyCreateDeckDto, VocabularyCreateWordDto, VocabularyListQuery, VocabularyUpdateDeckDto, VocabularyUpdateWordDto, VocabularyVersionDto } from './vocabulary.dto';
 import { Db, vocabConflict, vocabInvalid, vocabMissing, wordView } from './vocabulary.types';
 
-const READING_DECK_SYSTEM_KEY = 'READING_WORDS';
-const READING_DECK_DEFAULT_NAME = 'Từ vựng Bài đọc';
+export enum LessonVocabularySource {
+  Reading = 'reading',
+  Listening = 'listening',
+  Speaking = 'speaking',
+}
+
+const LESSON_VOCABULARY_DECKS = {
+  [LessonVocabularySource.Reading]: { key: 'READING_WORDS', name: 'Từ vựng Bài đọc' },
+  [LessonVocabularySource.Listening]: { key: 'LISTENING_WORDS', name: 'Từ vựng Bài nghe' },
+  [LessonVocabularySource.Speaking]: { key: 'SPEAKING_WORDS', name: 'Từ vựng Bài nói' },
+};
 
 const wordDedupeKey = (english: string, partOfSpeech: string): string =>
   JSON.stringify([english.trim().toLowerCase(), partOfSpeech.trim().toLowerCase()]);
@@ -27,14 +36,15 @@ type RawDeckStatsRow = {
 @Injectable()
 export class VocabularyService {
   constructor(private readonly prisma: PrismaService, private readonly commands: VocabularyCommandService) {}
-  private async findReadingDeck(db: Db, userId: string) {
-    return (
-      await db.vocabularyDeck.findFirst({
-        where: { userId, systemKey: READING_DECK_SYSTEM_KEY, deletedAt: null },
-        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-      })
-    ) ?? db.vocabularyDeck.findFirst({
-      where: { userId, deletedAt: null, name: { equals: READING_DECK_DEFAULT_NAME, mode: 'insensitive' } },
+  private async findLessonVocabularyDeck(db: Db, userId: string, source: LessonVocabularySource) {
+    const { key, name } = LESSON_VOCABULARY_DECKS[source];
+    const deck = await db.vocabularyDeck.findFirst({
+      where: { userId, systemKey: key, deletedAt: null },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    if (deck || source !== LessonVocabularySource.Reading) return deck;
+    return db.vocabularyDeck.findFirst({
+      where: { userId, deletedAt: null, name: { equals: name, mode: 'insensitive' } },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
   }
@@ -518,9 +528,8 @@ export class VocabularyService {
     };
   }
 
-  /** Returns active words stored in the account's stable Reading vocabulary deck. */
-  async readingWords(userId: string) {
-    const deck = await this.findReadingDeck(this.prisma, userId);
+  async readingWords(userId: string, source = LessonVocabularySource.Reading) {
+    const deck = await this.findLessonVocabularyDeck(this.prisma, userId, source);
     if (!deck) return { deck: null, items: [] };
     const rows = await this.prisma.vocabularyWord.findMany({
       where: { deckId: deck.id, deletedAt: null },
@@ -532,19 +541,20 @@ export class VocabularyService {
     };
   }
 
-  /** Atomically saves a reading-passage word into the user's Reading deck without duplicates. */
-  async saveReadingWord(userId: string, dto: VocabularyCreateWordDto) {
+  async saveReadingWord(userId: string, dto: VocabularyCreateWordDto, source = LessonVocabularySource.Reading) {
     const normalized = this.wordData(dto);
-    const receipt = await this.commands.execute(userId, dto.commandId, 'SAVE_READING_WORD', 'reading-deck', dto, async db => {
-      let deck = await this.findReadingDeck(db, userId);
+    const { key, name } = LESSON_VOCABULARY_DECKS[source];
+    const action = `SAVE_${source.toUpperCase()}_WORD`;
+    const receipt = await this.commands.execute(userId, dto.commandId, action, `${source}-deck`, dto, async db => {
+      let deck = await this.findLessonVocabularyDeck(db, userId, source);
       if (!deck) {
         deck = await db.vocabularyDeck.create({
-          data: { userId, name: READING_DECK_DEFAULT_NAME, systemKey: READING_DECK_SYSTEM_KEY },
+          data: { userId, name, systemKey: key },
         });
-      } else if (deck.systemKey !== READING_DECK_SYSTEM_KEY) {
+      } else if (deck.systemKey !== key) {
         deck = await db.vocabularyDeck.update({
           where: { id: deck.id },
-          data: { systemKey: READING_DECK_SYSTEM_KEY },
+          data: { systemKey: key },
         });
       }
       const existing = await db.vocabularyWord.findFirst({

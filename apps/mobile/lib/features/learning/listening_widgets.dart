@@ -5,6 +5,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
+import '../vocabulary/lesson_vocabulary_section.dart';
+import '../vocabulary/vocabulary_controller.dart';
 
 class ListeningPreparation extends StatelessWidget {
   const ListeningPreparation({
@@ -12,11 +14,13 @@ class ListeningPreparation extends StatelessWidget {
     required this.preparation,
     required this.words,
     this.coverImageUrl,
+    this.vocabulary,
   });
 
   final Json? preparation;
   final List<Json> words;
   final String? coverImageUrl;
+  final VocabularyController? vocabulary;
 
   @override
   Widget build(BuildContext context) {
@@ -83,16 +87,11 @@ class ListeningPreparation extends StatelessWidget {
             ),
           ),
         if (words.isNotEmpty) ...[
-          if (hasPrep)
-            const SizedBox(height: 16),
-          KeyVocabularySection(
+          if (hasPrep) const SizedBox(height: 16),
+          LessonVocabularySection(
             items: words,
-            compact: true,
-            header: PracticeSectionHeader(
-              icon: 'home-v2/imgVuesaxBulkBook',
-              title: 'Từ vựng trọng tâm',
-              trailing: PracticeCountBadge('${words.length} từ'),
-            ),
+            controller: vocabulary,
+            source: 'listening',
           ),
         ],
       ],

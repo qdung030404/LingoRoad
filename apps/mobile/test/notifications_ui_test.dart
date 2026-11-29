@@ -61,6 +61,9 @@ class _FakeNotificationRepository implements NotificationRepository {
     if (onMarkAllRead != null) return onMarkAllRead!();
     return Future<int>.value(0);
   }
+
+  @override
+  Future<int> hide(List<String> ids) async => 0;
 }
 
 class _StubNotificationApi extends ApiClient {

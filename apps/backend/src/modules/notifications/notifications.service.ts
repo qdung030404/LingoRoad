@@ -322,6 +322,7 @@ export class NotificationsService {
       this.prisma.userNotification.findMany({
         where: {
           userId,
+          hiddenAt: null,
           ...(anchor
             ? {
                 OR: [
@@ -349,13 +350,13 @@ export class NotificationsService {
   async unreadCount(userId: string): Promise<number> {
     if (!this.prisma.userNotification?.count) return 0;
     return this.prisma.userNotification.count({
-      where: { userId, readAt: null },
+      where: { userId, readAt: null, hiddenAt: null },
     });
   }
 
   async markRead(userId: string, id: string) {
     const existing = await this.prisma.userNotification.findFirst({
-      where: { id, userId },
+      where: { id, userId, hiddenAt: null },
     });
     if (!existing) {
       throw new NotFoundException({
@@ -379,12 +380,20 @@ export class NotificationsService {
 
   async markAllRead(userId: string) {
     const result = await this.prisma.userNotification.updateMany({
-      where: { userId, readAt: null },
+      where: { userId, readAt: null, hiddenAt: null },
       data: { readAt: new Date() },
     });
     return {
       markedCount: result.count,
       unreadCount: 0,
     };
+  }
+
+  async hide(userId: string, ids: string[]) {
+    await this.prisma.userNotification.updateMany({
+      where: { userId, id: { in: ids }, hiddenAt: null },
+      data: { hiddenAt: new Date() },
+    });
+    return { unreadCount: await this.unreadCount(userId) };
   }
 }

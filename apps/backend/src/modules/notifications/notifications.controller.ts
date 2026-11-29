@@ -1,7 +1,7 @@
-import { Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { NotificationListQuery } from './notifications.dto';
+import { HideNotificationsDto, NotificationListQuery } from './notifications.dto';
 import { NotificationsService } from './notifications.service';
 
 @Controller('notifications')
@@ -18,6 +18,12 @@ export class NotificationsController {
   @Patch(':id/read')
   async markRead(@CurrentUser('sub') userId: string, @Param('id', ParseUUIDPipe) id: string) {
     return { success: true, data: await this.notifications.markRead(userId, id) };
+  }
+
+  @Post('hide')
+  @HttpCode(200)
+  async hide(@CurrentUser('sub') userId: string, @Body() body: HideNotificationsDto) {
+    return { success: true, data: await this.notifications.hide(userId, body.ids) };
   }
 
   @Post('read-all')

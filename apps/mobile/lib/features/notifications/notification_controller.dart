@@ -19,6 +19,7 @@ class NotificationController extends ChangeNotifier {
   bool _loading = false;
   bool _loadingMore = false;
   bool _markingAll = false;
+  bool _hiding = false;
   String? _error;
   String? _nextCursor;
   InAppBannerMessage? _currentBanner;
@@ -34,6 +35,7 @@ class NotificationController extends ChangeNotifier {
   bool get loading => _loading;
   bool get loadingMore => _loadingMore;
   bool get markingAll => _markingAll;
+  bool get hiding => _hiding;
   String? get error => _error;
   String? get nextCursor => _nextCursor;
   bool get hasMore => _nextCursor != null;
@@ -56,7 +58,7 @@ class NotificationController extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
-    if (!active) return;
+    if (!active || _hiding || _markingAll) return;
     final epoch = ++_epoch;
     _loading = true;
     _loadingMore = false;
@@ -92,7 +94,7 @@ class NotificationController extends ChangeNotifier {
   }
 
   Future<void> loadMore() async {
-    if (!active || _loading || _loadingMore) return;
+    if (!active || _loading || _loadingMore || _hiding || _markingAll) return;
     final cursor = _nextCursor;
     if (cursor == null || cursor.isEmpty) return;
 
@@ -135,7 +137,7 @@ class NotificationController extends ChangeNotifier {
   }
 
   Future<void> markRead(String id) async {
-    if (!active || _markingIds.contains(id)) return;
+    if (!active || _hiding || _markingAll || _markingIds.contains(id)) return;
 
     final index = _items.indexWhere((item) => item.id == id);
     final previousItem = index != -1 ? _items[index] : null;
@@ -210,7 +212,7 @@ class NotificationController extends ChangeNotifier {
   }
 
   Future<void> markAllRead() async {
-    if (!active || _markingAll) return;
+    if (!active || _markingAll || _hiding || _loading || _loadingMore) return;
     if (_unreadCount == 0 && _items.every((item) => !item.isUnread)) return;
 
     final epoch = ++_epoch;
@@ -251,6 +253,29 @@ class NotificationController extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  Future<void> hide(List<String> ids) async {
+    if (!active || ids.isEmpty || _hiding || _markingAll) return;
+    _epoch++;
+    _loading = false;
+    _loadingMore = false;
+    _hiding = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final count = await repository.hide(ids);
+      if (!active) return;
+      final hidden = ids.toSet();
+      _items = List<AppNotification>.unmodifiable(
+        _items.where((item) => !hidden.contains(item.id)),
+      );
+      _unreadCount = count < 0 ? 0 : count;
+    } finally {
+      _hiding = false;
+      notifyListeners();
+    }
+    if (active && _items.isEmpty && hasMore) await loadMore();
   }
 
   void showBanner(InAppBannerMessage banner) {

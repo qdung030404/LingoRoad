@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
+import { ArrayMaxSize, ArrayNotEmpty, ArrayUnique, IsArray, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 import { NotificationTargetType, NotificationType, Prisma } from '@prisma/client';
 
 export class NotificationListQuery {
@@ -13,6 +13,15 @@ export class NotificationListQuery {
   @Min(1)
   @Max(50)
   limit?: number = 20;
+}
+
+export class HideNotificationsDto {
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(100)
+  @ArrayUnique()
+  @IsUUID('all', { each: true })
+  ids!: string[];
 }
 
 export interface CreateNotificationInput {

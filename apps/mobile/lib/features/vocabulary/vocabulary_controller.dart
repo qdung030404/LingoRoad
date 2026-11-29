@@ -197,6 +197,7 @@ class VocabularyController extends ChangeNotifier {
     final res = await repository.uploadImage(filePath);
     return res['url'] as String?;
   }
+
   Future<List<Map<String, String>>> suggestWords(String query) async {
     final clean = query.trim().toLowerCase();
     if (clean.isEmpty) return const [];
@@ -209,15 +210,18 @@ class VocabularyController extends ChangeNotifier {
         vocabularyQuery('/vocabulary/suggest', {'query': clean}),
       );
       if (res['suggestions'] is List) {
-        final list = (res['suggestions'] as List).map((e) {
-          if (e is Map) {
-            return {
-              'word': e['word']?.toString() ?? '',
-              'pos': e['pos']?.toString() ?? '',
-            };
-          }
-          return {'word': e.toString(), 'pos': ''};
-        }).where((m) => m['word']!.isNotEmpty).toList();
+        final list = (res['suggestions'] as List)
+            .map((e) {
+              if (e is Map) {
+                return {
+                  'word': e['word']?.toString() ?? '',
+                  'pos': e['pos']?.toString() ?? '',
+                };
+              }
+              return {'word': e.toString(), 'pos': ''};
+            })
+            .where((m) => m['word']!.isNotEmpty)
+            .toList();
         if (_suggestCache.length >= 100) {
           _suggestCache.remove(_suggestCache.keys.first);
         }
@@ -229,6 +233,7 @@ class VocabularyController extends ChangeNotifier {
       return const [];
     }
   }
+
   Future<Json?> lookupWord(String word) async {
     final clean = word.trim();
     if (clean.isEmpty) return null;
@@ -243,9 +248,7 @@ class VocabularyController extends ChangeNotifier {
     }
   }
 
-  Future<List<Map<String, dynamic>>> fetchCuratedTopics({
-    bool force = false,
-  }) {
+  Future<List<Map<String, dynamic>>> fetchCuratedTopics({bool force = false}) {
     if (curatedTopics.isNotEmpty && !force) return Future.value(curatedTopics);
     if (!force && _curatedTopicsRequest != null) {
       return _curatedTopicsRequest!;
@@ -336,6 +339,7 @@ class VocabularyController extends ChangeNotifier {
     }
     return null;
   }
+
   Future<Json> updateWord(VocabularyWord word, Json body) => mutate(
     'PATCH',
     '/vocabulary/words/${word.id}',
@@ -471,17 +475,17 @@ class VocabularyController extends ChangeNotifier {
   }
 
   /// Reads active reading-saved words so the UI reflects server deletions or edits.
-  Future<Json> readingWords() async {
+  Future<Json> readingWords({String source = 'reading'}) async {
     if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
-    return repository.request('GET', '/vocabulary/reading-words');
+    return repository.request('GET', _lessonWordsPath(source));
   }
 
   /// Atomically saves a reading word via commandId without blocking library.pending deck edits.
-  Future<Json> saveReadingWord(Json body) async {
+  Future<Json> saveReadingWord(Json body, {String source = 'reading'}) async {
     if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
     final result = await repository.request(
       'POST',
-      '/vocabulary/reading-words',
+      _lessonWordsPath(source),
       body: {...vocabularyCopy(body), 'commandId': vocabularyCommandId()},
     );
     if (active) {
@@ -490,6 +494,10 @@ class VocabularyController extends ChangeNotifier {
     }
     return result;
   }
+
+  String _lessonWordsPath(String source) => source == 'reading'
+      ? '/vocabulary/reading-words'
+      : '/vocabulary/lesson-words/$source';
 
   @override
   void dispose() {
