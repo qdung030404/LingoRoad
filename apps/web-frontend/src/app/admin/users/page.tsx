@@ -105,7 +105,6 @@ export default function AdminUsersPage(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Người dùng"
       title="User Management"
       subtitle="Tra cứu, tạo mới, phân quyền, khóa/mở khóa, xem hồ sơ 360° và xoá tài khoản người dùng LingoRoad."
       onAuthenticated={() => setAuthReady(true)}
@@ -146,28 +145,28 @@ export default function AdminUsersPage(): React.ReactElement {
               value={summary.total}
               subtitle="Mọi vai trò"
               icon={<Users className="h-4 w-4" />}
-              tone="green"
+              tone="peach"
             />
             <LegacyStatCard
               label="Active Learner"
               value={summary.activeLearners30d}
               subtitle="Trong 30 ngày gần nhất"
               icon={<Activity className="h-4 w-4" />}
-              tone="emerald"
+              tone="mint"
             />
             <LegacyStatCard
               label="Learner"
               value={summary.learners}
               subtitle="Tài khoản học tập"
               icon={<Users className="h-4 w-4" />}
-              tone="slate"
+              tone="honey"
             />
             <LegacyStatCard
               label="Admin"
               value={summary.admins}
               subtitle="Tài khoản quản trị"
               icon={<Shield className="h-4 w-4" />}
-              tone="amber"
+              tone="warmGray"
             />
           </div>
 

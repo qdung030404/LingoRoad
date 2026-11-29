@@ -134,7 +134,6 @@ export default function AdminItemsPage(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Ngân hàng đề"
       title="Item Bank & Nhóm đề"
       subtitle="Quản lý câu hỏi IRT, phạm vi Placement/Mock Exam và nhóm ngữ cảnh chung (AssessmentItemGroup)."
       onAuthenticated={() => setAuthReady(true)}
@@ -221,28 +220,28 @@ export default function AdminItemsPage(): React.ReactElement {
               value={summary.total}
               subtitle="Ngân hàng đề hiện có"
               icon={<ClipboardList className="h-4 w-4" />}
-              tone="green"
+              tone="peach"
             />
             <LegacyStatCard
               label="MCQ"
               value={summary.mcqCount}
               subtitle="Trắc nghiệm nhiều lựa chọn"
               icon={<CheckSquare className="h-4 w-4" />}
-              tone="emerald"
+              tone="mint"
             />
             <LegacyStatCard
               label="Cloze & Khác"
               value={summary.clozeAndOtherCount}
               subtitle="Cloze, viết & nói"
               icon={<FileEdit className="h-4 w-4" />}
-              tone="amber"
+              tone="honey"
             />
             <LegacyStatCard
               label="Kỹ năng phủ"
               value={summary.coveredSkillsCount}
               subtitle="Số skillCode đang có"
               icon={<Compass className="h-4 w-4" />}
-              tone="slate"
+              tone="warmGray"
             />
           </div>
 

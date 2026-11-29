@@ -570,7 +570,6 @@ describe('Wave 2 Frontend Security Hardening', () => {
         AdminShell: (props: Record<string, unknown>) => unknown;
       };
       AdminShell({
-        breadcrumbTitle: 'Tổng quan',
         title: 'Admin',
         children: () => null,
       });

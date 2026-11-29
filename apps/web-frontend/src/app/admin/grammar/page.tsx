@@ -210,7 +210,6 @@ export default function AdminGrammarPage(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Ngữ pháp"
       title="Grammar Knowledge Graph (DAG)"
       subtitle="Quản lý cây chuyên đề ngữ pháp A1–C2, công thức, ví dụ và đồ thị tiên quyết không chu trình."
       onAuthenticated={() => setAuthReady(true)}
@@ -249,21 +248,21 @@ export default function AdminGrammarPage(): React.ReactElement {
               value={topics.length}
               subtitle={`${groupCount} nhóm · ${leafTopics.length} cấu trúc lá`}
               icon={<GitBranch className="h-4 w-4" />}
-              tone="green"
+              tone="peach"
             />
             <LegacyStatCard
               label="Cạnh tiên quyết (DAG)"
               value={edgeCount}
               subtitle="Kiểm tra chu trình tự động"
               icon={<Link2 className="h-4 w-4" />}
-              tone="emerald"
+              tone="mint"
             />
             <LegacyStatCard
               label="Bài học đã liên kết"
               value={topics.reduce((s, t) => s + t.lessonsCount, 0)}
               subtitle="Gắn với bài học lộ trình"
               icon={<GitBranch className="h-4 w-4" />}
-              tone="amber"
+              tone="honey"
             />
           </div>
 

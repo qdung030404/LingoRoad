@@ -63,7 +63,6 @@ export default function AdminImportPage(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Import & Export"
       title="Content Import & Backup Export"
       subtitle="Nạp dữ liệu JSON nguyên tử (Units, Lessons, Items, Topics, Speaking, Grammar, Groups) và sao lưu JSON/CSV an toàn."
     >

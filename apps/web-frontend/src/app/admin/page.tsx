@@ -68,7 +68,6 @@ export default function AdminDashboardPage(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Tổng quan"
       title="Dashboard Overview"
       subtitle="Phân tích dữ liệu vận hành theo thời gian thực với bộ nhớ đệm SQL Aggregate."
       onAuthenticated={() => setAuthReady(true)}
@@ -135,7 +134,7 @@ export default function AdminDashboardPage(): React.ReactElement {
                   value={overview.users.learners}
                   subtitle={`${overview.users.admins} admin · ${overview.users.suspended} bị khóa`}
                   icon={<Users className="h-4 w-4" />}
-                  tone="green"
+                  tone="peach"
                 />
                 <LegacyStatCard
                   label="Active 30 ngày (cố định)"
@@ -146,21 +145,21 @@ export default function AdminDashboardPage(): React.ReactElement {
                       : `Cố định 30 ngày gần nhất (khác bộ lọc ${selectedTimeframeLabel})`
                   }
                   icon={<Activity className="h-4 w-4" />}
-                  tone="emerald"
+                  tone="mint"
                 />
                 <LegacyStatCard
                   label="Bài hoàn thành"
                   value={overview.activity.learningAttemptsCompleted}
                   subtitle={`${overview.activity.placementSessionsTotal} phiên placement · ${selectedTimeframeLabel}`}
                   icon={<Award className="h-4 w-4" />}
-                  tone="slate"
+                  tone="honey"
                 />
                 <LegacyStatCard
                   label="Độ chính xác"
                   value={`${overview.activity.accuracyPercent}%`}
                   subtitle={`${overview.activity.totalAnsweredQuestions} lượt trả lời · ${selectedTimeframeLabel}`}
                   icon={<Target className="h-4 w-4" />}
-                  tone="amber"
+                  tone="warmGray"
                 />
               </div>
 

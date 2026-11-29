@@ -156,7 +156,6 @@ export default function AdminSystemReadinessPage(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Hệ thống & AI"
       title="Trạng thái Hệ thống & ML"
       subtitle="Theo dõi độ trễ cơ sở dữ liệu, trạng thái 8 thành phần ML Service, cấu hình Voice Live, các chế độ Speaking và dọn dẹp kho lưu trữ."
       onAuthenticated={() => setAuthReady(true)}

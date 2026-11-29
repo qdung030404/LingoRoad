@@ -13,9 +13,12 @@ import {
   Users,
   XCircle,
 } from 'lucide-react';
+import { STAT_CARD_ICON_TONES } from '@/components/admin/LegacyStatCard';
 import type { FormattedAppVersion } from '@/lib/admin-validation';
 import type { AdminSystemReadinessView } from '@/types/admin';
 import { formatDateTime } from './system-readiness.helpers';
+
+const incidentIconClass = 'flex size-8 shrink-0 items-center justify-center rounded-lg';
 
 interface SystemIncidentsSectionProps {
   data: AdminSystemReadinessView;
@@ -95,13 +98,15 @@ export function SystemIncidentsSection({
               <span className="text-xs font-semibold text-slateDark-700">
                 Khóa Voice treo (&gt;5p)
               </span>
-              <AlertTriangle
-                className={`h-4 w-4 ${
+              <span
+                className={`${incidentIconClass} ${
                   data.incidents.stuckVoiceLocks > 0
-                    ? 'text-red-600'
-                    : 'text-slateDark-400'
+                    ? 'bg-red-100 text-red-700'
+                    : STAT_CARD_ICON_TONES.peach
                 }`}
-              />
+              >
+                <AlertTriangle aria-hidden="true" className="size-4" />
+              </span>
             </div>
             <p className="mt-2 text-2xl font-extrabold text-slateDark-900">
               {data.incidents.stuckVoiceLocks}
@@ -124,13 +129,15 @@ export function SystemIncidentsSection({
               <span className="text-xs font-semibold text-slateDark-700">
                 Bài nói treo (&gt;3p)
               </span>
-              <Mic
-                className={`h-4 w-4 ${
+              <span
+                className={`${incidentIconClass} ${
                   data.incidents.stuckSpeakingJobs > 0
-                    ? 'text-amber-600'
-                    : 'text-slateDark-400'
+                    ? 'bg-amber-100 text-amber-800'
+                    : STAT_CARD_ICON_TONES.mint
                 }`}
-              />
+              >
+                <Mic aria-hidden="true" className="size-4" />
+              </span>
             </div>
             <p className="mt-2 text-2xl font-extrabold text-slateDark-900">
               {data.incidents.stuckSpeakingJobs}
@@ -153,13 +160,15 @@ export function SystemIncidentsSection({
               <span className="text-xs font-semibold text-slateDark-700">
                 Bài nói lỗi / UNKNOWN (24h)
               </span>
-              <XCircle
-                className={`h-4 w-4 ${
+              <span
+                className={`${incidentIconClass} ${
                   data.incidents.failedSpeaking24h > 0
-                    ? 'text-red-600'
-                    : 'text-slateDark-400'
+                    ? 'bg-red-100 text-red-700'
+                    : STAT_CARD_ICON_TONES.honey
                 }`}
-              />
+              >
+                <XCircle aria-hidden="true" className="size-4" />
+              </span>
             </div>
             <p className="mt-2 text-2xl font-extrabold text-slateDark-900">
               {data.incidents.failedSpeaking24h}
@@ -178,7 +187,9 @@ export function SystemIncidentsSection({
               <span className="text-xs font-semibold text-slateDark-700">
                 Refresh Sessions hoạt động
               </span>
-              <Users className="h-4 w-4 text-brand-600" />
+              <span className={`${incidentIconClass} ${STAT_CARD_ICON_TONES.warmGray}`}>
+                <Users aria-hidden="true" className="size-4" />
+              </span>
             </div>
             <p className="mt-2 text-2xl font-extrabold text-slateDark-900">
               {data.incidents.activeRefreshSessions}

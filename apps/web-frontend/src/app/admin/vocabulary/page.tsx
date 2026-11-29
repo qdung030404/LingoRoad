@@ -59,7 +59,6 @@ export default function AdminVocabularyPage(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Từ vựng"
       title="Curated Vocabulary CMS"
       subtitle="Quản lý bộ chủ đề từ vựng hệ thống và từng từ vựng kèm phiên âm, ví dụ và hình ảnh."
       onAuthenticated={() => setAuthReady(true)}

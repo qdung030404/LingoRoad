@@ -44,7 +44,7 @@ export function renderImportPreviewAndApply(
               }
               subtitle={`${validationResult.preview.counts.units.create} tạo mới · ${validationResult.preview.counts.units.update} cập nhật`}
               icon={<Layers className="h-4 w-4" />}
-              tone="green"
+              tone="peach"
             />
             <LegacyStatCardComponent
               label="Bài học (Lessons)"
@@ -54,7 +54,7 @@ export function renderImportPreviewAndApply(
               }
               subtitle={`${validationResult.preview.counts.lessons.create} tạo mới · ${validationResult.preview.counts.lessons.update} cập nhật`}
               icon={<BookOpen className="h-4 w-4" />}
-              tone="emerald"
+              tone="mint"
             />
             <LegacyStatCardComponent
               label="Câu hỏi (Items)"
@@ -64,7 +64,7 @@ export function renderImportPreviewAndApply(
               }
               subtitle={`${validationResult.preview.counts.items.create} tạo mới · ${validationResult.preview.counts.items.update} cập nhật`}
               icon={<ClipboardList className="h-4 w-4" />}
-              tone="amber"
+              tone="honey"
             />
             <LegacyStatCardComponent
               label="Từ vựng & Mở rộng"
@@ -80,7 +80,7 @@ export function renderImportPreviewAndApply(
               }
               subtitle="Topics, Speaking, Grammar, Groups"
               icon={<Tags className="h-4 w-4" />}
-              tone="slate"
+              tone="warmGray"
             />
           </div>
 
