@@ -40,11 +40,40 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
   }
 
   DailyLearningController get daily => widget.learning.daily!;
-  late List<String> kinds = _dedupeKinds(
-    (daily.preferences!['preferredKinds'] as List).cast<String>(),
-  );
+  late List<String> kinds;
+  late int defaultMinutes;
+  late int savedMinutes;
+  late int minutes;
+  late int preferencesVersion;
+  String? date;
+  int? planVersion;
   bool busy = false;
   String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDraft();
+  }
+
+  void _loadDraft() {
+    final preferences = daily.preferences!;
+    final today = daily.today;
+    final plan = daily.plan;
+    date = (today['date'] ?? plan?['date']) as String?;
+    final currentPlan = plan?['date'] == date ? plan : null;
+    planVersion = (currentPlan?['version'] as num?)?.toInt();
+    preferencesVersion = (preferences['version'] as num).toInt();
+    kinds = _dedupeKinds(
+      (preferences['preferredKinds'] as List).cast<String>(),
+    );
+    defaultMinutes = (preferences['dailyGoalMinutes'] as num).toInt();
+    savedMinutes =
+        (currentPlan?['dailyGoalMinutes'] as num?)?.toInt() ??
+        (today['dailyGoalMinutes'] as num?)?.toInt() ??
+        defaultMinutes;
+    minutes = savedMinutes;
+  }
 
   IconData _kindIcon(String kind) => switch (kind) {
     'GRAMMAR' => Icons.spellcheck_rounded,
@@ -63,9 +92,19 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
       error = null;
     });
     try {
-      final currentMinutes =
-          (daily.preferences!['dailyGoalMinutes'] as num).toInt();
-      await daily.save(currentMinutes, List<String>.from(kinds));
+      final planDate = date;
+      await daily.save(
+        defaultMinutes,
+        List<String>.from(kinds),
+        expectedVersion: preferencesVersion,
+        todayDuration: planDate != null && minutes != savedMinutes
+            ? (
+                date: planDate,
+                expectedPlanVersion: planVersion,
+                minutes: minutes,
+              )
+            : null,
+      );
       if (!daily.active) return;
       await widget.learning.refresh();
       if (mounted && daily.error == null) {
@@ -77,15 +116,13 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
       if (e is ApiFailure && e.status == 409) {
         await daily.refresh();
         if (mounted && daily.preferences != null) {
-          kinds = _dedupeKinds(
-            (daily.preferences!['preferredKinds'] as List).cast<String>(),
-          );
+          _loadDraft();
         }
       }
       if (mounted) {
         setState(
           () => error = e is ApiFailure && e.status == 409
-              ? 'Mục tiêu đã đổi trên thiết bị khác. Đã tải bản mới; hãy kiểm tra rồi lưu lại.'
+              ? 'Lộ trình đã thay đổi. Hãy kiểm tra lại trước khi lưu.'
               : e is ApiFailure
               ? e.message
               : 'Không lưu được kế hoạch. Hãy thử lại.',
@@ -164,7 +201,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Chọn kỹ năng ưu tiên cho lộ trình hôm nay',
+                              'Chọn thời lượng và kỹ năng ưu tiên',
                               style: designText(
                                 14,
                                 color: const Color(0xFF64748B),
@@ -202,6 +239,10 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (date != null) ...[
+                          _buildDurationSelector(),
+                          const SizedBox(height: 20),
+                        ],
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -216,15 +257,16 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                               children: [
                                 Text(
                                   'Đã chọn ${kinds.length}/${_skillOrder.length}',
-                                  style: designText(
-                                    14,
-                                    weight: FontWeight.w600,
-                                    color: const Color(0xFF64748B),
-                                  ).copyWith(
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
+                                  style:
+                                      designText(
+                                        14,
+                                        weight: FontWeight.w600,
+                                        color: const Color(0xFF64748B),
+                                      ).copyWith(
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
                                 ),
                                 if (kinds.isNotEmpty) ...[
                                   const SizedBox(width: 10),
@@ -259,7 +301,8 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  for (final (i, kind) in _skillOrder.indexed) ...[
+                                  for (final (i, kind)
+                                      in _skillOrder.indexed) ...[
                                     if (i > 0) const SizedBox(height: 10),
                                     _buildKindTile(kind),
                                   ],
@@ -320,6 +363,50 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildDurationSelector() {
+    final stops = {
+      ...dailyGoalMinuteOptions,
+      defaultMinutes,
+      savedMinutes,
+    }.toList()..sort();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text('Thời lượng hôm nay', style: designHeading(17)),
+            ),
+            const SizedBox(width: 8),
+            PracticeCountBadge(
+              formatDailyDurationLabel(minutes),
+              key: const Key('dailyDurationValue'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Chỉ áp dụng cho hôm nay.',
+          style: designText(13, color: AppColors.grey700),
+        ),
+        const SizedBox(height: 10),
+        NotchedStepSlider<int>(
+          sliderKey: const Key('todayDurationSlider'),
+          stops: stops,
+          value: minutes,
+          enabled: !busy,
+          itemKeyBuilder: (value) => ValueKey('today-duration-$value'),
+          labelBuilder: shortDurationStopLabel,
+          semanticLabelBuilder: formatDailyDurationLabel,
+          onChanged: (value) => setState(() {
+            minutes = value;
+            error = null;
+          }),
+        ),
+      ],
     );
   }
 
@@ -398,16 +485,19 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                 child: selected
                     ? Text(
                         '${rankIndex + 1}',
-                        style: designText(
-                          13.5,
-                          weight: FontWeight.w800,
-                          color: isPrimary
-                              ? Colors.white
-                              : const Color(0xFF1E713B),
-                          height: 1.1,
-                        ).copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                        style:
+                            designText(
+                              13.5,
+                              weight: FontWeight.w800,
+                              color: isPrimary
+                                  ? Colors.white
+                                  : const Color(0xFF1E713B),
+                              height: 1.1,
+                            ).copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                       )
                     : null,
               ),
@@ -418,4 +508,3 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
     );
   }
 }
-

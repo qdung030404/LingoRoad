@@ -59,6 +59,11 @@ export type PlanItem = {
   reasonCode: string; reason: string; focusSkillCode?: ReadingFocusCode; cefrLevel?: CefrLevel;
 };
 
+/** Older plans assigned this reason to speaking topics added after practice. */
+export function isAutoAddedSpeakingPlanItem(item: Pick<PlanItem, 'kind' | 'reasonCode'> | null): boolean {
+  return item?.kind === 'SPEAKING' && item.reasonCode === 'COMPLETED_TODAY';
+}
+
 /** Guarantees at most one entry per `(kind, lessonId)` while preserving original timeline order. */
 export function dedupePlanItems<T extends Pick<PlanItem, 'kind' | 'lessonId'>>(items: readonly T[]): T[] {
   const seen = new Set<string>();
@@ -388,7 +393,7 @@ export function buildDailyRoadmapItems(
   practicedWritingAt: ReadonlyMap<string, number> = new Map(),
   minimumCefr?: CefrLevel | null,
 ): PlanItem[] {
-  const normalizedPrevious = dedupePlanItems(previous);
+  const normalizedPrevious = dedupePlanItems(previous).filter(item => !isAutoAddedSpeakingPlanItem(item));
   const uniqueSkills = [...new Set(preferredSkills)];
   const selected: PlanItem[] = [];
   const seenIds = new Set<string>();
@@ -442,7 +447,6 @@ export function buildDailyRoadmapItems(
     reason: string,
   ): PlanItem => {
     const old = normalizedPrevious.find(item => item.lessonId === topic.id && item.kind === 'SPEAKING');
-    if (old && completedSpeakingIdsToday.has(topic.id)) return old;
     return {
       id: old?.id ?? randomUUID(),
       lessonId: topic.id,
@@ -503,12 +507,6 @@ export function buildDailyRoadmapItems(
     if (completeLessonToday.has(lesson.id) && !seenIds.has(lesson.id)) {
       seenIds.add(lesson.id);
       selected.push(makeLessonPlanItem(lesson, 'COMPLETED_TODAY', 'Đã hoàn thành hôm nay'));
-    }
-  }
-  for (const topic of speakingTopics) {
-    if (completedSpeakingIdsToday.has(topic.id) && !seenIds.has(topic.id)) {
-      seenIds.add(topic.id);
-      selected.push(makeSpeakingPlanItem(topic, 'COMPLETED_TODAY', 'Đã hoàn thành hôm nay'));
     }
   }
   for (const w of writingItems) {
@@ -597,9 +595,6 @@ export function buildDailyRoadmapItems(
 
   if (speakingTopics.length > 0) {
     const orderedTopics = [...speakingTopics].sort((a, b) => a.sortOrder - b.sortOrder || a.code.localeCompare(b.code));
-    const doneSpeaking = orderedTopics
-      .filter(t => completedSpeakingIdsToday.has(t.id) && !seenIds.has(t.id))
-      .map(t => makeSpeakingPlanItem(t, 'COMPLETED_TODAY', 'Đã hoàn thành hôm nay'));
     const freshSpeaking = orderedTopics
       .filter(t => !completedSpeakingIdsToday.has(t.id) && !practicedSpeakingAt.has(t.id))
       .map(t => makeSpeakingPlanItem(t, 'NEW', 'Chủ đề luyện nói'));
@@ -607,7 +602,7 @@ export function buildDailyRoadmapItems(
       .filter(t => !completedSpeakingIdsToday.has(t.id) && practicedSpeakingAt.has(t.id))
       .sort((a, b) => (practicedSpeakingAt.get(a.id) ?? 0) - (practicedSpeakingAt.get(b.id) ?? 0) || a.sortOrder - b.sortOrder)
       .map(t => makeSpeakingPlanItem(t, 'ROTATION', 'Luyện nói lại chủ đề'));
-    candidatesBySkill.set('SPEAKING', [...doneSpeaking, ...freshSpeaking, ...rotateSpeaking]);
+    candidatesBySkill.set('SPEAKING', [...freshSpeaking, ...rotateSpeaking]);
   } else {
     candidatesBySkill.set('SPEAKING', []);
   }

@@ -133,23 +133,6 @@ const List<String> selectableTargetCefrLevels = [
   'C2',
 ];
 
-const List<int> dailyGoalMinuteOptions = [5, 10, 15, 20, 30, 45, 60, 90, 120];
-
-String shortDurationStopLabel(int minutes) => switch (minutes) {
-  60 => '1h',
-  90 => '1.5h',
-  120 => '2h',
-  _ => '${minutes}p',
-};
-
-String formatDailyDurationLabel(int minutes) {
-  if (minutes < 60) return '$minutes phút';
-  final hours = minutes ~/ 60;
-  final rem = minutes % 60;
-  if (rem == 0) return '$minutes phút ($hours giờ)';
-  return '$minutes phút (${hours}h${rem.toString().padLeft(2, '0')})';
-}
-
 class SkillPillarPalette {
   const SkillPillarPalette({
     required this.accent,

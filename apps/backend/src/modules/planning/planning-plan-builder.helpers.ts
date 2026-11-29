@@ -76,6 +76,7 @@ export async function computeDailyPlanItemsHelper(params: {
   now: Date;
   date: string;
   profile: UserProfile;
+  dailyGoalMinutes: number;
   placement: {
     estimatedCefr?: CefrLevel | null;
     skillResults: unknown;
@@ -92,6 +93,7 @@ export async function computeDailyPlanItemsHelper(params: {
     now,
     date,
     profile,
+    dailyGoalMinutes,
     placement,
     skillLevel,
     existingItems,
@@ -276,7 +278,7 @@ export async function computeDailyPlanItemsHelper(params: {
     plannedLessons,
     attempts,
     date,
-    profile.dailyGoalMinutes,
+    dailyGoalMinutes,
     preferredSkills,
     existingItems,
     placement?.skillResults as Record<string, unknown> | undefined,

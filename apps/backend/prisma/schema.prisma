@@ -502,6 +502,7 @@ model LearningDayPlan {
   version Int @default(0)
   preferencesVersion Int @map("preferences_version")
   dailyGoalMinutes Int @map("daily_goal_minutes")
+  dailyGoalMinutesOverride Int? @map("daily_goal_minutes_override")
   items Json @db.JsonB
   policyVersion String @default("baseline-v1") @map("policy_version")
   createdAt DateTime @default(now()) @map("created_at")

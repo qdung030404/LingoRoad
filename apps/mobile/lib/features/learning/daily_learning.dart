@@ -1,6 +1,12 @@
 import 'package:flutter/foundation.dart';
 import '../../core/api/api_client.dart';
 
+typedef TodayDurationChange = ({
+  String date,
+  int? expectedPlanVersion,
+  int minutes,
+});
+
 abstract class DailyRepository {
   Future<Json> ensurePlan();
   Future<Json> preferences();
@@ -170,11 +176,22 @@ class DailyLearningController extends ChangeNotifier {
     }
   }
 
-  Future<void> save(int minutes, List<String> kinds) async {
+  Future<void> save(
+    int minutes,
+    List<String> kinds, {
+    int? expectedVersion,
+    TodayDurationChange? todayDuration,
+  }) async {
     await repository.savePreferences({
       'dailyGoalMinutes': minutes,
       'preferredKinds': kinds,
-      'expectedVersion': preferences!['version'],
+      'expectedVersion': expectedVersion ?? preferences!['version'],
+      if (todayDuration != null)
+        'todayDuration': {
+          'date': todayDuration.date,
+          'expectedPlanVersion': todayDuration.expectedPlanVersion,
+          'minutes': todayDuration.minutes,
+        },
     });
     if (active) await refresh();
   }

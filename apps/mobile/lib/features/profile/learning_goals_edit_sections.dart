@@ -3,7 +3,7 @@ part of 'learning_goals_edit_page.dart';
 extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
   Widget _buildCefrSelector() {
     final levels = _cefrOptions;
-    return _NotchedStepSlider<String>(
+    return NotchedStepSlider<String>(
       sliderKey: const Key('goalsCefrSlider'),
       stops: levels,
       value: _draftCefr,
@@ -20,7 +20,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
 
   Widget _buildMinutesSelector() {
     final options = _minuteOptions;
-    return _NotchedStepSlider<int>(
+    return NotchedStepSlider<int>(
       sliderKey: const Key('goalsMinutesSlider'),
       stops: options,
       value: _draftMinutes,

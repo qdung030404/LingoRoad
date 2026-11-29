@@ -147,6 +147,18 @@ export class PlanningService {
       await this.lock(tx, userId);
       const profile = await this.profile(tx, userId);
       if (profile.preferencesVersion !== dto.expectedVersion) this.conflict();
+      const now = new Date();
+      const date = learningDate(now);
+      const existing = await tx.learningDayPlan.findUnique({ where: { userId_date: { userId, date } } });
+      if (dto.todayDuration && (
+        dto.todayDuration.date !== date ||
+        dto.todayDuration.expectedPlanVersion !== (existing?.version ?? null)
+      )) {
+        throw new ConflictException({
+          code: 'LEARNING_DAY_PLAN_CONFLICT',
+          message: 'Lộ trình hôm nay đã thay đổi. Hãy kiểm tra lại trước khi lưu.',
+        });
+      }
       const preferredSkills = [...new Set(dto.preferredKinds)];
       const storedSkills = await readPreferredSkillsForUser(tx, userId, profile.preferredKinds);
       const currentSkills = resolvePreferredSkills(profile, storedSkills);
@@ -172,8 +184,14 @@ export class PlanningService {
         await writePreferredSkillsForUser(tx, userId, preferredSkills, saved.preferencesVersion);
       }
       const savedWithSkills = { ...saved, preferredSkills } as typeof saved;
-      const existing = await tx.learningDayPlan.findUnique({ where: { userId_date: { userId, date: learningDate(new Date()) } } });
-      if (existing && changed) await this.ensureIn(tx, userId, { preferredSkillsOverride: preferredSkills });
+      if (dto.todayDuration || (existing && changed)) {
+        const minutes = dto.todayDuration?.minutes;
+        await this.ensureIn(tx, userId, {
+          now,
+          preferredSkillsOverride: preferredSkills,
+          dailyGoalMinutesOverride: minutes === saved.dailyGoalMinutes ? null : minutes,
+        });
+      }
       return this.preferenceDto(savedWithSkills, preferredSkills);
     });
   }
@@ -373,13 +391,15 @@ export class PlanningService {
   }
 
   private async ensureIn(db: Db, userId: string, opts?: {
+    now?: Date;
     force?: boolean;
     existingOnly?: boolean;
     skillLevel?: LearningSkillLevel;
     exposureByLesson?: ReadonlyMap<string, string>;
     preferredSkillsOverride?: PreferredSkill[] | null;
+    dailyGoalMinutesOverride?: number | null;
   }) {
-    const now = new Date(), date = learningDate(now);
+    const now = opts?.now ?? new Date(), date = learningDate(now);
     const existing = await db.learningDayPlan.findUnique({ where: { userId_date: { userId, date } } });
     if (opts?.existingOnly && !existing) return null;
     const [profile, placement] = await Promise.all([
@@ -398,10 +418,15 @@ export class PlanningService {
     const skillLevel = resolved?.skillLevel ?? null;
     const upgraded = resolved?.upgraded ?? false;
     const planStaleFromPlacement = placement?.completedAt != null && existing != null && existing.updatedAt < placement.completedAt;
+    const override = opts?.dailyGoalMinutesOverride === undefined
+      ? existing?.dailyGoalMinutesOverride ?? null
+      : opts.dailyGoalMinutesOverride;
+    const dailyGoalMinutes = override ?? profile.dailyGoalMinutes;
     const currentPlan = !upgraded && !planStaleFromPlacement && existing
       && existing.policyVersion === CURRENT_PLAN_POLICY_VERSION
       && existing.preferencesVersion === profile.preferencesVersion
-      && existing.dailyGoalMinutes === profile.dailyGoalMinutes;
+      && existing.dailyGoalMinutes === dailyGoalMinutes
+      && (existing.dailyGoalMinutesOverride ?? null) === override;
     // Reconcile against the live curriculum: CMS changes do not alter user preferences.
     // chooseDailyItems retains completed snapshots; deep equality below avoids unnecessary writes.
     const items = await computeDailyPlanItemsHelper({
@@ -410,6 +435,7 @@ export class PlanningService {
       now,
       date,
       profile,
+      dailyGoalMinutes,
       placement,
       skillLevel,
       existingItems: existing?.items as unknown as PlanItem[] ?? [],
@@ -420,11 +446,11 @@ export class PlanningService {
     const savedPlan = await db.learningDayPlan.upsert({
       where: { userId_date: { userId, date } },
       create: {
-        userId, date, dailyGoalMinutes: profile.dailyGoalMinutes, preferencesVersion: profile.preferencesVersion,
+        userId, date, dailyGoalMinutes, dailyGoalMinutesOverride: override, preferencesVersion: profile.preferencesVersion,
         policyVersion: CURRENT_PLAN_POLICY_VERSION, items: items as unknown as Prisma.InputJsonValue,
       },
       update: {
-        dailyGoalMinutes: profile.dailyGoalMinutes, preferencesVersion: profile.preferencesVersion,
+        dailyGoalMinutes, dailyGoalMinutesOverride: override, preferencesVersion: profile.preferencesVersion,
         policyVersion: CURRENT_PLAN_POLICY_VERSION, items: items as unknown as Prisma.InputJsonValue, version: { increment: 1 },
       },
     });
@@ -455,10 +481,11 @@ export class PlanningService {
       this.prisma.learningSkillLevel && (!skillLevel || this.shouldUpgradeFromPlacement(skillLevel, placementInit)),
     );
     const planStaleFromPlacement = placement?.completedAt != null && existing.updatedAt < placement.completedAt;
+    const dailyGoalMinutes = existing.dailyGoalMinutesOverride ?? profile.dailyGoalMinutes;
     const currentPlan = !needsSkillSync && !planStaleFromPlacement
       && existing.policyVersion === CURRENT_PLAN_POLICY_VERSION
       && existing.preferencesVersion === profile.preferencesVersion
-      && existing.dailyGoalMinutes === profile.dailyGoalMinutes;
+      && existing.dailyGoalMinutes === dailyGoalMinutes;
     if (!currentPlan) return this.ensureToday(userId);
     const items = await computeDailyPlanItemsHelper({
       db: this.prisma,
@@ -466,6 +493,7 @@ export class PlanningService {
       now,
       date,
       profile,
+      dailyGoalMinutes,
       placement,
       skillLevel,
       existingItems: existing.items as unknown as PlanItem[],
