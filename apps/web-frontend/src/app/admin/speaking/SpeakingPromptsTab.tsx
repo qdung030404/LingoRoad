@@ -58,28 +58,28 @@ export function SpeakingPromptsTab({
         value={promptsSummary.total}
         subtitle={`${promptsSummary.readAloud} Read Aloud · ${promptsSummary.tongueTwister} Twister`}
         icon={<Mic className="h-4 w-4" />}
-        tone="green"
+        tone="peach"
       />
       <LegacyStatCard
         label="Đã xuất bản"
         value={promptsSummary.published}
         subtitle="Hiển thị trên ứng dụng"
         icon={<CheckCircle2 className="h-4 w-4" />}
-        tone="emerald"
+        tone="mint"
       />
       <LegacyStatCard
         label="Chủ đề / Voice AI"
         value={promptsSummary.topic}
         subtitle="Hỗ trợ Preparation DB"
         icon={<MessageSquare className="h-4 w-4" />}
-        tone="amber"
+        tone="honey"
       />
       <LegacyStatCard
         label="Mô tả tranh"
         value={promptsSummary.pictureDescription}
         subtitle="Kèm ảnh & visualContext"
         icon={<ImageIcon className="h-4 w-4" />}
-        tone="slate"
+        tone="warmGray"
       />
     </div>
 

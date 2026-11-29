@@ -92,8 +92,35 @@ export default function AdminSpeakingPage(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Luyện nói & Voice AI"
       title="Luyện nói & Voice AI"
+      subtitle="Quản lý kho đề luyện nói, giám sát bài nộp Speaking và kiểm soát phiên Voice AI bị treo."
+      actions={
+        activeTab === 'prompts' && (
+          <>
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={exporting}
+              className="inline-flex items-center gap-2 rounded-xl border border-slateDark-200 bg-white px-4 py-2.5 text-sm font-semibold text-slateDark-700 hover:bg-slateDark-50 disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" />
+              {exporting ? 'Đang xuất...' : 'Xuất JSON'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingPrompt(null);
+                setCloningPrompt(null);
+                setShowModal(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold !text-white shadow-sm hover:bg-brand-700"
+            >
+              <Plus className="h-4 w-4" />
+              Tạo đề nói
+            </button>
+          </>
+        )
+      }
       onAuthenticated={() => setAuthReady(true)}
     >
       {() => (
@@ -105,44 +132,6 @@ export default function AdminSpeakingPage(): React.ReactElement {
           />
 
           <div className="min-w-0 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold tracking-tight text-slateDark-900">
-              Luyện nói &amp; Voice AI
-            </h1>
-            <p className="mt-1 text-sm text-slateDark-500">
-              Quản lý kho đề luyện nói, giám sát bài nộp Speaking và kiểm soát phiên Voice AI bị treo.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            {activeTab === 'prompts' && (
-              <>
-                <button
-                  type="button"
-                  onClick={handleExport}
-                  disabled={exporting}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slateDark-200 bg-white px-4 py-2.5 text-sm font-semibold text-slateDark-700 hover:bg-slateDark-50 disabled:opacity-50"
-                >
-                  <Download className="h-4 w-4" />
-                  {exporting ? 'Đang xuất...' : 'Xuất JSON'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingPrompt(null);
-                    setCloningPrompt(null);
-                    setShowModal(true);
-                  }}
-                  className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold !text-white shadow-sm hover:bg-brand-700"
-                >
-                  <Plus className="h-4 w-4" />
-                  Tạo đề nói
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
         <div className="flex flex-wrap gap-2 border-b border-slateDark-200 pb-2">
           {(
             [

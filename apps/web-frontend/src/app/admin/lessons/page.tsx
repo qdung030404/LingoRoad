@@ -93,7 +93,6 @@ export default function AdminLessonsPage(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Bài học"
       title="Lesson Management"
       subtitle="Quản lý catalog bài học, trạng thái publish, nhân bản nhanh và thao tác hàng loạt."
       onAuthenticated={() => setAuthReady(true)}
@@ -141,28 +140,28 @@ export default function AdminLessonsPage(): React.ReactElement {
               value={summary.total}
               subtitle="Catalog hiện có"
               icon={<BookOpen className="h-4 w-4" />}
-              tone="green"
+              tone="peach"
             />
             <LegacyStatCard
               label="Đã publish"
               value={summary.published}
               subtitle="Sẵn sàng cho learner"
               icon={<CheckCircle2 className="h-4 w-4" />}
-              tone="emerald"
+              tone="mint"
             />
             <LegacyStatCard
               label="Bản nháp"
               value={summary.drafts}
               subtitle="Chưa phát hành"
               icon={<FileText className="h-4 w-4" />}
-              tone="amber"
+              tone="honey"
             />
             <LegacyStatCard
               label="Item đã gắn"
               value={summary.linkedQuestions}
               subtitle="Tổng liên kết nội dung"
               icon={<ListChecks className="h-4 w-4" />}
-              tone="slate"
+              tone="warmGray"
             />
           </div>
 

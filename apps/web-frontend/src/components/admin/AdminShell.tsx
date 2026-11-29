@@ -6,9 +6,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen,
   ClipboardList,
-  ExternalLink,
   FileUp,
   GitBranch,
+  Globe,
   History,
   Layers,
   LayoutGrid,
@@ -16,7 +16,6 @@ import {
   Menu,
   Mic,
   Server,
-  ShieldCheck,
   Tags,
   Users,
   X,
@@ -35,7 +34,6 @@ import { AdminToastProvider } from './AdminToast';
 import { LingoRoadWordmark } from './LingoRoadWordmark';
 
 interface AdminShellProps {
-  breadcrumbTitle: string;
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
@@ -131,7 +129,6 @@ function getInitials(name: string): string {
 }
 
 export function AdminShell({
-  breadcrumbTitle,
   title,
   subtitle,
   actions,
@@ -241,6 +238,11 @@ export function AdminShell({
         : admin.avatarUrl.trim()
       : '';
 
+  const sidebarFocusClass =
+    'transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 motion-reduce:transition-none';
+  const accountActionClass =
+    `flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-lg px-1 py-2 text-center text-[13px] font-medium leading-tight ${sidebarFocusClass}`;
+
   const renderNavItem = (
     item: NavItem,
     onNavigate?: () => void,
@@ -254,18 +256,16 @@ export function AdminShell({
         key={item.href}
         href={item.href}
         onClick={onNavigate}
-        className={
+        aria-current={isActive ? 'page' : undefined}
+        className={`flex min-h-12 items-center gap-3 rounded-xl px-3.5 py-2 text-sm lg:min-h-0 ${sidebarFocusClass} ${
           isActive
-            ? 'flex items-center gap-3 rounded-xl bg-brand-50 px-3.5 py-2 text-sm font-semibold text-brand-800 transition'
-            : 'flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium text-slateDark-800 transition hover:bg-slateDark-50 hover:text-slateDark-900'
-        }
+            ? 'bg-brand-50 font-semibold text-brand-800'
+            : 'font-medium text-slateDark-800 hover:bg-slateDark-50 hover:text-slateDark-900'
+        }`}
       >
         <Icon
-          className={
-            isActive
-              ? 'h-4 w-4 shrink-0 text-brand-600'
-              : 'h-4 w-4 shrink-0 text-slateDark-600'
-          }
+          aria-hidden="true"
+          className={`size-4 shrink-0 ${isActive ? 'text-brand-600' : 'text-slateDark-600'}`}
         />
         <span>{item.label}</span>
       </Link>
@@ -274,13 +274,16 @@ export function AdminShell({
 
   const renderSidebarBody = (onNavigate?: () => void): React.ReactElement => (
     <>
-      <div className="px-5 pb-3 pt-4">
+      <div className="shrink-0 px-5 pb-3 pt-4">
         <Link href="/admin" onClick={onNavigate}>
           <LingoRoadWordmark variant="dark" subtitle="Admin Portal" />
         </Link>
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto px-3 py-2">
+      <nav
+        aria-label="Điều hướng quản trị"
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-2"
+      >
         <div>
           <p className="px-3.5 pb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slateDark-600">
             Quản trị
@@ -307,35 +310,63 @@ export function AdminShell({
             {DATA_OPS_NAV.map((item) => renderNavItem(item, onNavigate))}
           </div>
         </div>
-      </div>
+      </nav>
 
-      <div className="space-y-1.5 border-t border-slateDark-100 p-3">
-        <div className="flex items-center gap-2.5 rounded-xl border border-slateDark-100 bg-slateDark-25 px-3 py-2">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-brand-600" />
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-slateDark-900">
-              Vùng bảo vệ
-            </p>
-            <p className="text-[11px] text-slateDark-700">Role Admin</p>
+      <div className="shrink-0 p-3">
+        <div
+          role="group"
+          aria-label="Tài khoản và thao tác"
+          className="rounded-2xl border border-slateDark-100 bg-slateDark-25 p-1"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              onNavigate?.();
+              setProfileModalOpen(true);
+            }}
+            aria-label={`${admin.name} · Mở hồ sơ quản trị viên`}
+            aria-haspopup="dialog"
+            className={`flex min-h-12 w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-slateDark-900 hover:bg-white ${sidebarFocusClass}`}
+          >
+            {resolvedAvatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={resolvedAvatarUrl}
+                alt=""
+                onError={() => setAvatarFailed(true)}
+                className="size-8 shrink-0 rounded-full border border-slateDark-100 object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800"
+              >
+                {getInitials(admin.name)}
+              </span>
+            )}
+            <span className="min-w-0 break-words text-[13px] font-semibold leading-tight">{admin.name}</span>
+          </button>
+
+          <div className="grid grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-1 border-t border-slateDark-100 pt-1">
+            <Link
+              href="/"
+              onClick={onNavigate}
+              className={`${accountActionClass} text-slateDark-800 hover:bg-white hover:text-slateDark-900`}
+            >
+              <Globe aria-hidden="true" className="size-3.5 shrink-0 text-slateDark-600" />
+              <span className="whitespace-nowrap">Landing page</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className={`${accountActionClass} text-slateDark-800 hover:bg-red-50 hover:text-red-700`}
+            >
+              <LogOut aria-hidden="true" className="size-3.5 shrink-0" />
+              <span>Đăng xuất</span>
+            </button>
           </div>
         </div>
-
-        <Link
-          href="/"
-          className="flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-medium text-slateDark-800 transition hover:bg-slateDark-50"
-        >
-          <span>Trang giới thiệu</span>
-          <ExternalLink className="h-3.5 w-3.5 text-slateDark-600" />
-        </Link>
-
-        <button
-          type="button"
-          onClick={() => void handleLogout()}
-          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-slateDark-800 transition hover:bg-red-50 hover:text-red-700"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          <span>Đăng xuất</span>
-        </button>
       </div>
     </>
   );
@@ -343,7 +374,7 @@ export function AdminShell({
   return (
     <AdminToastProvider>
       <div className="min-h-screen bg-slateDark-25 text-slateDark-900">
-        <aside className="hidden w-60 flex-col border-r border-slateDark-100 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex">
+        <aside className="hidden w-64 flex-col border-r border-slateDark-100 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex">
           {renderSidebarBody()}
         </aside>
 
@@ -353,12 +384,12 @@ export function AdminShell({
               className="fixed inset-0 bg-slateDark-900/40"
               onClick={() => setMobileMenuOpen(false)}
             />
-            <aside className="relative z-10 flex w-64 flex-col overflow-y-auto bg-white shadow-xl">
+            <aside className="relative z-10 flex w-64 max-w-[calc(100%-1rem)] flex-col bg-white shadow-xl">
               <button
                 type="button"
                 aria-label="Đóng menu"
                 onClick={() => setMobileMenuOpen(false)}
-                className="absolute right-3 top-4 rounded-lg p-1.5 text-slateDark-700 hover:bg-slateDark-50"
+                className="absolute right-2 top-3 flex size-12 items-center justify-center rounded-xl text-slateDark-800 hover:bg-slateDark-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -367,66 +398,24 @@ export function AdminShell({
           </div>
         )}
 
-        <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-60">
-          <header className="flex h-16 items-center justify-between border-b border-slateDark-100 bg-white px-4 sm:px-8">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                aria-label="Mở menu điều hướng"
-                onClick={() => setMobileMenuOpen(true)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slateDark-200 text-slateDark-900 lg:hidden"
-              >
-                <Menu className="h-4 w-4" />
-              </button>
-              <div>
-                <p className="text-[11px] font-medium text-slateDark-700">
-                  Không gian quản trị
-                </p>
-                <p className="text-sm font-semibold text-slateDark-900">
-                  {breadcrumbTitle}
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setProfileModalOpen(true)}
-              aria-label="Mở hồ sơ và đổi mật khẩu quản trị viên"
-              className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition hover:bg-slateDark-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-            >
-              {resolvedAvatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={resolvedAvatarUrl}
-                  alt={admin.name}
-                  onError={() => setAvatarFailed(true)}
-                  className="h-9 w-9 shrink-0 rounded-full border border-slateDark-200 object-cover"
-                />
-              ) : (
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#123820] text-xs font-bold text-white">
-                  {getInitials(admin.name)}
-                </div>
-              )}
-              <div className="hidden text-left sm:block">
-                <p className="text-xs font-bold leading-tight text-slateDark-900">
-                  {admin.name}
-                </p>
-                <p className="text-[11px] text-slateDark-700">
-                  Admin · Tài khoản
-                </p>
-              </div>
-            </button>
-          </header>
-
+        <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-64">
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-8">
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700">
-                  LingoRoad Admin
-                </p>
-                <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slateDark-900 sm:text-[28px]">
-                  {title}
-                </h1>
+              <div className="min-w-0">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    aria-label="Mở menu điều hướng"
+                    aria-expanded={mobileMenuOpen}
+                    onClick={() => setMobileMenuOpen(true)}
+                    className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-slateDark-200 bg-white text-slateDark-900 hover:bg-slateDark-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:hidden"
+                  >
+                    <Menu aria-hidden="true" className="size-5" />
+                  </button>
+                  <h1 className="min-w-0 text-2xl font-extrabold tracking-tight text-slateDark-900 sm:text-[28px]">
+                    {title}
+                  </h1>
+                </div>
                 {subtitle && (
                   <p className="mt-1 text-sm text-slateDark-800">{subtitle}</p>
                 )}

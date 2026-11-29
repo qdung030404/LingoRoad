@@ -152,7 +152,6 @@ export default function AdminAuditLogsPage(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Nhật ký hệ thống"
       title="Audit Logs (Chỉ đọc)"
       subtitle="Theo dõi bất biến mọi thao tác tạo, sửa, xoá và import của Quản trị viên (đã tự động ẩn mật khẩu & token)."
       onAuthenticated={() => setAuthReady(true)}

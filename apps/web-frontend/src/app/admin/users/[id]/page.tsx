@@ -73,7 +73,6 @@ export default function AdminUser360Page(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Hồ sơ người học 360°"
       title={detail ? detail.name : 'Hồ sơ người học 360°'}
       subtitle={
         detail

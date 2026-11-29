@@ -31,7 +31,6 @@ test('AdminShell does not fire onAuthenticated when unauthenticated and admin pa
     },
   });
   shellHooks.render(AdminShell, {
-    breadcrumbTitle: 'Tổng quan',
     title: 'Admin',
     onAuthenticated: () => { authedCalls++; },
     children: () => null,

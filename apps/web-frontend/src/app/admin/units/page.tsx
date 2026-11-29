@@ -205,7 +205,6 @@ export default function AdminUnitsPage(): React.ReactElement {
 
   return (
     <AdminShell
-      breadcrumbTitle="Chương học"
       title="Learning Units"
       subtitle="Quản lý cấu trúc chương học lộ trình theo 6 bậc CEFR (A1 – C2) và thứ tự bài học."
       onAuthenticated={() => setAuthReady(true)}
@@ -250,21 +249,21 @@ export default function AdminUnitsPage(): React.ReactElement {
               value={units.length}
               subtitle="Đang vận hành trong lộ trình"
               icon={<Layers className="h-4 w-4" />}
-              tone="green"
+              tone="peach"
             />
             <LegacyStatCard
               label="Bài học đã gắn"
               value={totalLessonsLinked}
               subtitle="Thuộc các chương CEFR"
               icon={<BookOpen className="h-4 w-4" />}
-              tone="emerald"
+              tone="mint"
             />
             <LegacyStatCard
               label="Bậc CEFR phủ"
               value={`${coveredCefrCount} / 6`}
               subtitle="A1, A2, B1, B2, C1, C2"
               icon={<Layers className="h-4 w-4" />}
-              tone="amber"
+              tone="honey"
             />
           </div>
 
