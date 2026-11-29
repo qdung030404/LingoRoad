@@ -20,6 +20,7 @@ class TestClock implements ActivityClock {
 class TestDailyRepository implements DailyRepository {
   int? conflictSeq;
   int goal = 10, version = 0;
+  Json? savedTodayDuration;
   List<String> savedKinds = ['READING'];
   bool offline = false, expired = false, partialAck = false;
   final received = <String, List<Json>>{};
@@ -76,6 +77,7 @@ class TestDailyRepository implements DailyRepository {
   @override
   Future<Json> savePreferences(Json body) async {
     goal = body['dailyGoalMinutes'] as int;
+    savedTodayDuration = body['todayDuration'] as Json?;
     savedKinds = (body['preferredKinds'] as List).cast<String>();
     version++;
     return body;
@@ -212,12 +214,15 @@ void main() {
             }
             ..progress = {
               'today': {
+                'date': '2026-11-02',
                 'activeSeconds': 300,
                 'dailyGoalMinutes': 15,
                 'goalMet': false,
               },
             }
             ..plan = {
+              'date': '2026-11-02',
+              'version': 2,
               'completedCount': 1,
               'totalCount': 2,
               'estimatedMinutes': 15,
@@ -279,12 +284,11 @@ void main() {
       expect(tappedReview, isFalse);
       expect(tester.takeException(), isNull);
 
-      // Tap 'Điều chỉnh' opens ranked 1->6 priority Bottom Sheet (clean, no preview box or duration picker)
       await tester.tap(find.byKey(const Key('dailyPreferences')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('dailyPreferencesSheet')), findsOneWidget);
       expect(find.text('Điều chỉnh lộ trình ngày'), findsOneWidget);
-      expect(find.text('Thời lượng mỗi ngày'), findsNothing);
+      expect(find.text('Thời lượng hôm nay'), findsOneWidget);
       expect(find.byKey(const Key('dailyKindOrderPreview')), findsNothing);
       expect(find.text('Đã chọn 2/6'), findsOneWidget);
       expect(find.text('Viết'), findsOneWidget);
@@ -299,6 +303,14 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      await tapSheetItem(const ValueKey('today-duration-45'));
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('dailyDurationValue')),
+          matching: find.text('45 phút'),
+        ),
+        findsOneWidget,
+      );
       await tapSheetItem(const Key('dailyResetKindOrder'));
       await tapSheetItem(const ValueKey('daily-kind-READING'));
       await tapSheetItem(const ValueKey('daily-kind-LISTENING'));
@@ -310,6 +322,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('dailyPreferencesSheet')), findsNothing);
       expect(repo.savedKinds, ['READING', 'LISTENING', 'SPEAKING', 'WRITING']);
+      expect(repo.goal, 15);
+      expect(repo.savedTodayDuration, {
+        'date': '2026-11-02',
+        'expectedPlanVersion': 2,
+        'minutes': 45,
+      });
       expect(tester.takeException(), isNull);
 
       // Verify > 3 timeline steps collapse from 4th onward into faux-skeleton stack and expand/collapse on tap

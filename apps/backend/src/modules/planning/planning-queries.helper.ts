@@ -11,10 +11,12 @@ import {
   buildWeekDaySummaries,
   CURRENT_PLAN_POLICY_VERSION,
   DAY_MS,
+  isAutoAddedSpeakingPlanItem,
   learningDate,
   learningDayStart,
   MILESTONE_CEFR_ORDER,
   MilestoneLessonInput,
+  PlanItem,
   resolveGrammarTopicCode,
 } from './planning.helpers';
 import { readPreferredSkillsForUser } from './planning-receipts.helpers';
@@ -189,15 +191,18 @@ export async function buildHomeResponseHelper(params: {
   const byDate = new Map(plans.map((plan) => [plan.date, plan]));
   const goalByDate = new Map(plans.map((plan) => [plan.date, plan.dailyGoalMinutes]));
   const current = byDate.get(date);
+  const hasAutoAddedSpeaking = Array.isArray(current?.items) &&
+    (current.items as PlanItem[]).some(isAutoAddedSpeakingPlanItem);
   const initial = initialReadingLevel(
     placement?.skillResults as Record<string, unknown> | undefined,
     placement?.completedAt,
   );
   const planStatus = !current
     ? 'missing'
-    : current.policyVersion !== CURRENT_PLAN_POLICY_VERSION ||
+    : hasAutoAddedSpeaking ||
+      current.policyVersion !== CURRENT_PLAN_POLICY_VERSION ||
       current.preferencesVersion !== profile.preferencesVersion ||
-      current.dailyGoalMinutes !== profile.dailyGoalMinutes ||
+      current.dailyGoalMinutes !== (current.dailyGoalMinutesOverride ?? profile.dailyGoalMinutes) ||
       (placement?.completedAt != null && current.updatedAt < placement.completedAt) ||
       (skill != null && shouldUpgradeFromPlacement(skill, initial))
       ? 'stale'

@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
+import '../../shared/notched_step_slider.dart';
 import 'daily_learning.dart';
 import 'learning_controller.dart';
 import 'learning_pages.dart';

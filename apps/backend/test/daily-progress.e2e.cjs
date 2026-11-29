@@ -135,6 +135,52 @@ describe('Daily plans and observed learning time', () => {
     assert.ok(results[0].items.every(item => item.reason && item.reasonCode));
   });
 
+  it('applies a today-only duration to the plan and progress without changing the profile goal', async () => {
+    const owner = await account();
+    const prefs = await preferences(owner, 20);
+    const before = await plan(owner);
+    const body = {
+      dailyGoalMinutes: prefs.dailyGoalMinutes,
+      preferredKinds: prefs.preferredKinds,
+      expectedVersion: prefs.version,
+      todayDuration: { date: before.date, expectedPlanVersion: before.version, minutes: 5 },
+    };
+    await api(owner, 'patch', '/learning/preferences', {
+      ...body, todayDuration: { ...body.todayDuration, minutes: 121 },
+    }).expect(400);
+    const saved = (await api(owner, 'patch', '/learning/preferences', body).expect(200)).body.data;
+    assert.equal(saved.dailyGoalMinutes, 20);
+    assert.equal(saved.version, prefs.version);
+    const home = (await api(owner, 'get', '/learning/home').expect(200)).body.data;
+    assert.equal(home.planStatus, 'ready');
+    assert.equal(home.plan.dailyGoalMinutes, 5);
+    assert.equal(home.plan.estimatedMinutes, 5);
+    assert.equal(home.today.dailyGoalMinutes, 5);
+    assert.equal((await progress(owner)).today.dailyGoalMinutes, 5);
+    assert.equal((await plan(owner)).version, home.plan.version);
+    await api(owner, 'patch', '/learning/preferences', body).expect(409);
+
+    const changed = await preferences(owner, 30);
+    const overridden = await plan(owner);
+    assert.equal(overridden.dailyGoalMinutes, 5);
+    const wrongDay = localDate(Date.now() - dayMs);
+    await api(owner, 'patch', '/learning/preferences', {
+      ...body,
+      dailyGoalMinutes: changed.dailyGoalMinutes,
+      expectedVersion: changed.version,
+      todayDuration: { date: wrongDay, expectedPlanVersion: overridden.version, minutes: 15 },
+    }).expect(409);
+    await api(owner, 'patch', '/learning/preferences', {
+      ...body,
+      dailyGoalMinutes: changed.dailyGoalMinutes,
+      expectedVersion: changed.version,
+      todayDuration: { date: overridden.date, expectedPlanVersion: overridden.version, minutes: 30 },
+    }).expect(200);
+    assert.equal((await plan(owner)).dailyGoalMinutes, 30);
+    await preferences(owner, 45);
+    assert.equal((await plan(owner)).dailyGoalMinutes, 45);
+  });
+
   it('fits a five-minute lesson and never duplicates lessons to fill a 120-minute target', async () => {
     const owner = await account();
     await preferences(owner, 5);
@@ -199,6 +245,60 @@ describe('Daily plans and observed learning time', () => {
     await api(owner, 'patch', '/auth/me', { dailyGoalMinutes: 20 }).expect(200);
     assert.equal((await plan(owner)).dailyGoalMinutes, 20);
     assert.equal((await api(owner, 'get', '/learning/preferences').expect(200)).body.data.dailyGoalMinutes, 20);
+  });
+
+  it('keeps self-selected speaking practice out of the daily plan and removes legacy insertions', async () => {
+    const owner = await account();
+    await preferences(owner, 5, ['SPEAKING']);
+    const firstTopic = await prisma.speakingPrompt.findFirst({
+      where: { mode: 'TOPIC', published: true }, orderBy: { sortOrder: 'asc' },
+    });
+    const firstOrder = firstTopic?.sortOrder ?? 0;
+    const topics = ['Scheduled topic', 'Self-selected topic'].map((title, index) => ({
+      id: randomUUID(), code: `daily-${randomUUID()}`, title, text: title,
+      mode: 'TOPIC', sortOrder: firstOrder - 2 + index,
+    }));
+    const [scheduled, selfSelected] = topics;
+    const home = async () => (await api(owner, 'get', '/learning/home').expect(200)).body.data;
+    const converse = topic => prisma.voiceConversation.create({ data: {
+      userId: owner.userId, clientRequestId: randomUUID(), topicId: topic.id,
+      topicSnapshot: { title: topic.title }, status: 'ENDED', endedAt: new Date(),
+      turns: { create: { providerItemId: randomUUID(), sequence: 0, role: 'user', transcript: 'I practiced today.' } },
+    } });
+
+    await prisma.speakingPrompt.createMany({ data: topics });
+    try {
+      const initial = await plan(owner);
+      const [scheduledItem] = initial.items;
+      assert.deepEqual(initial.items.map(item => item.lessonId), [scheduled.id]);
+
+      await converse(selfSelected);
+      const refreshed = await plan(owner);
+      assert.equal(refreshed.version, initial.version);
+      assert.deepEqual(refreshed.items, initial.items);
+      assert.deepEqual((await home()).plan.items, initial.items);
+
+      await prisma.learningDayPlan.update({
+        where: { id: initial.id },
+        data: { items: [
+          ...initial.items,
+          { id: randomUUID(), lessonId: selfSelected.id, kind: 'SPEAKING', title: selfSelected.title,
+            estimatedMinutes: 5, reasonCode: 'COMPLETED_TODAY', reason: 'Đã hoàn thành hôm nay' },
+        ] },
+      });
+      const staleHome = await home();
+      assert.equal(staleHome.planStatus, 'stale');
+      assert.equal(staleHome.plan, null);
+      await converse(scheduled);
+
+      const repaired = await plan(owner);
+      assert.deepEqual(repaired.items.map(item => [item.id, item.completed]), [[scheduledItem.id, true]]);
+      assert.equal(repaired.completedCount, 1);
+      assert.equal((await home()).planStatus, 'ready');
+      assert.equal(await prisma.voiceConversation.count({ where: { userId: owner.userId } }), 2);
+    } finally {
+      await prisma.speakingPrompt.deleteMany({ where: { id: { in: topics.map(topic => topic.id) } } });
+    }
   });
 
   it('counts distinct completed lessons, retakes, and latest results accurately in progress', async () => {

@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, GoneException, NotFoundException } from '@nestjs/common';
-import { CefrLevel, LearningAttempt, LearningKind } from '@prisma/client';
+import { CefrLevel, LearningAttempt, LearningDayPlan, LearningKind } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { buildDailyRoadmapItems, buildProgressUnits, chooseDailyItems, computeScoreStats, isCefrEligible, learningDate, learningDayStart, PlannedLesson, PlanningService } from './planning.service';
@@ -26,6 +26,75 @@ function attempt(id: string, lessonId: string, score: number | null, submittedAt
     submittedAt: score == null ? null : submittedAt, historyHiddenAt: null };
 }
 const kinds = Object.values(LearningKind);
+
+describe('Duration override at the learning-day boundary', () => {
+  it('retains the edited day, rejects a stale sheet, and starts the next day at the profile goal', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-11-02T16:59:59Z'));
+    try {
+      const plans = new Map<string, LearningDayPlan>();
+      const profile = {
+        userId: 'u',
+        dailyGoalMinutes: 20,
+        preferencesVersion: 1,
+        preferredKinds: ['READING'],
+      };
+      const updateProfile = jest.fn();
+      const db: Record<string, any> = {
+        userProfile: { findUnique: jest.fn(async () => profile), update: updateProfile },
+        learningDayPlan: {
+          findUnique: jest.fn(async ({ where }) => plans.get(where.userId_date.date) ?? null),
+          upsert: jest.fn(async ({ where, create, update }) => {
+            const date = where.userId_date.date;
+            const previous = plans.get(date);
+            const saved: LearningDayPlan = {
+              ...(previous ? { ...previous, ...update } : create),
+              id: `plan-${date}`,
+              version: previous ? previous.version + 1 : 0,
+              createdAt: previous?.createdAt ?? new Date(),
+              updatedAt: new Date(),
+            };
+            plans.set(date, saved);
+            return saved;
+          }),
+        },
+        learningLesson: { findMany: jest.fn(async () => [lesson('reading-1'), lesson('reading-2')]) },
+        learningAttempt: { findMany: jest.fn(async () => []) },
+        placementSession: { findFirst: jest.fn(async () => null) },
+        $queryRaw: jest.fn(async () => []),
+      };
+      db.$transaction = (work: (tx: unknown) => Promise<unknown>) => work(db);
+      const service = new PlanningService(db as unknown as PrismaService);
+      const initial = (await service.ensureToday('u')).plan!;
+      const edit = {
+        expectedVersion: 1,
+        dailyGoalMinutes: 20,
+        preferredKinds: ['READING' as const],
+        todayDuration: { date: initial.date, expectedPlanVersion: initial.version, minutes: 5 },
+      };
+      await service.updatePreferences('u', edit);
+      const edited = (await service.today('u')).plan!;
+      expect(edited.dailyGoalMinutes).toBe(5);
+      expect(edited.estimatedMinutes).toBe(5);
+      expect(updateProfile).not.toHaveBeenCalled();
+
+      jest.setSystemTime(new Date('2026-11-02T17:00:00Z'));
+      await expect(service.updatePreferences('u', {
+        ...edit,
+        todayDuration: { ...edit.todayDuration, expectedPlanVersion: edited.version },
+      })).rejects.toMatchObject({
+        response: { code: 'LEARNING_DAY_PLAN_CONFLICT' },
+      });
+      expect((await service.ensureToday('u')).plan).toMatchObject({
+        date: '2026-11-03',
+        dailyGoalMinutes: 20,
+      });
+      expect(plans.get('2026-11-02')?.dailyGoalMinutes).toBe(5);
+      expect(plans.get('2026-11-03')?.dailyGoalMinutesOverride).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
 
 describe('Daily planning policy', () => {
   it('reorders only target-tier Reading positions and preserves completion and budget', () => {

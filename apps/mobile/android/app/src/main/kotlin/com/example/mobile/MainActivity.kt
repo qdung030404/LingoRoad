@@ -67,6 +67,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        AppUpdateChannel(this).register(flutterEngine.dartExecutor.binaryMessenger)
         val capture = ConversationAudioCapture(cacheDir)
         conversationAudio = capture
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lingoroad/conversation_audio")
