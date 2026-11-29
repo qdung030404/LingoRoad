@@ -7,6 +7,7 @@ abstract class NotificationRepository {
   Future<({AppNotification item, int unreadCount})> markRead(String id);
 
   Future<int> markAllRead();
+  Future<int> hide(List<String> ids);
 }
 
 class ApiNotificationRepository implements NotificationRepository {
@@ -49,6 +50,16 @@ class ApiNotificationRepository implements NotificationRepository {
     final unreadCount = (res['unreadCount'] as num?)?.toInt() ?? 0;
     return unreadCount < 0 ? 0 : unreadCount;
   }
+
+  @override
+  Future<int> hide(List<String> ids) async {
+    final res = await api.request(
+      'POST',
+      '/notifications/hide',
+      data: {'ids': ids},
+    );
+    return (res['unreadCount'] as num?)?.toInt() ?? 0;
+  }
 }
 
 class PreviewNotificationRepository implements NotificationRepository {
@@ -63,6 +74,7 @@ class PreviewNotificationRepository implements NotificationRepository {
   }
 
   final DateTime Function() _clock;
+  final _hiddenIds = <String>{};
   late final List<AppNotification> _items;
 
   static List<AppNotification> _defaultPreviewItems(DateTime now) => [
@@ -99,7 +111,9 @@ class PreviewNotificationRepository implements NotificationRepository {
     ),
   ];
 
-  int get _unreadCount => _items.where((item) => item.isUnread).length;
+  int get _unreadCount => _items
+      .where((item) => item.isUnread && !_hiddenIds.contains(item.id))
+      .length;
 
   @override
   Future<NotificationPageResult> list({String? cursor, int limit = 20}) async {
@@ -118,8 +132,16 @@ class PreviewNotificationRepository implements NotificationRepository {
         unreadCount: _unreadCount,
       );
     }
-    final endIndex = (startIndex + safeLimit).clamp(0, _items.length);
-    final slice = _items.sublist(startIndex, endIndex);
+    final slice = <AppNotification>[];
+    var endIndex = startIndex;
+    while (endIndex < _items.length) {
+      final item = _items[endIndex];
+      if (!_hiddenIds.contains(item.id)) {
+        if (slice.length == safeLimit) break;
+        slice.add(item);
+      }
+      endIndex++;
+    }
     final nextCursor = endIndex < _items.length ? '$endIndex' : null;
     return NotificationPageResult(
       items: List<AppNotification>.unmodifiable(slice),
@@ -131,7 +153,7 @@ class PreviewNotificationRepository implements NotificationRepository {
   @override
   Future<({AppNotification item, int unreadCount})> markRead(String id) async {
     final index = _items.indexWhere((item) => item.id == id);
-    if (index == -1) {
+    if (index == -1 || _hiddenIds.contains(id)) {
       throw const ApiFailure(
         'Không tìm thấy thông báo.',
         code: 'NOTIFICATION_NOT_FOUND',
@@ -155,5 +177,11 @@ class PreviewNotificationRepository implements NotificationRepository {
       }
     }
     return 0;
+  }
+
+  @override
+  Future<int> hide(List<String> ids) async {
+    _hiddenIds.addAll(ids);
+    return _unreadCount;
   }
 }

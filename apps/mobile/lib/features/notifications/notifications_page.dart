@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
+import '../../shared/history_controls.dart';
 import 'in_app_notification_banner.dart';
 import 'notification_controller.dart';
 import 'notification_models.dart';
@@ -59,6 +61,11 @@ class NotificationsPage extends StatefulWidget {
 }
 
 class _NotificationsPageState extends State<NotificationsPage> {
+  static const _maxSelection = 100;
+  final _selected = <String>{};
+  bool _selecting = false;
+  bool _confirming = false;
+
   @override
   void initState() {
     super.initState();
@@ -76,6 +83,69 @@ class _NotificationsPageState extends State<NotificationsPage> {
     await widget.onOpenNotification?.call(notification);
   }
 
+  void _endSelection() => setState(() {
+    _selecting = false;
+    _selected.clear();
+  });
+
+  void _toggleSelection(String id) => setState(() {
+    if (!_selected.remove(id) && _selected.length < _maxSelection) {
+      _selected.add(id);
+    }
+  });
+
+  Future<void> _hideNotifications(List<AppNotification> items) async {
+    final controller = widget.controller;
+    if (items.isEmpty ||
+        _confirming ||
+        controller.hiding ||
+        controller.markingAll) {
+      return;
+    }
+    _confirming = true;
+    try {
+      final confirmed = await confirmHistoryHide(
+        context,
+        count: items.length,
+        preview: [
+          for (final item in items.take(3))
+            (
+              title: item.title,
+              date: formatRelativeNotificationTime(item.createdAt),
+            ),
+        ],
+        itemLabel: 'thông báo',
+        destinationLabel: 'hộp thông báo',
+        retentionMessage:
+            'Bạn sẽ không còn thấy các thông báo này trong danh sách.',
+      );
+      if (confirmed != true || !mounted || !controller.active) return;
+      await controller.hide(items.map((item) => item.id).toList());
+      if (!mounted || !controller.active) return;
+      _endSelection();
+      ScaffoldMessenger.of(context).showSnackBar(
+        historyHiddenMessage(
+          items.length,
+          itemLabel: 'thông báo',
+          destinationLabel: 'hộp thông báo',
+        ),
+      );
+    } catch (error) {
+      if (!mounted || !controller.active) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is ApiFailure
+                ? error.message
+                : 'Chưa xóa được thông báo. Hãy thử lại.',
+          ),
+        ),
+      );
+    } finally {
+      _confirming = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -84,24 +154,44 @@ class _NotificationsPageState extends State<NotificationsPage> {
         systemNavigationBarColor: AppColors.grey25,
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: AppColors.grey25,
-        body: SafeArea(
-          child: ListenableBuilder(
-            listenable: widget.controller,
-            builder: (context, _) {
-              final ctrl = widget.controller;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildHeader(context, ctrl),
-                  if (widget.isPreview) _buildPreviewNotice(),
-                  Expanded(child: _buildBody(context, ctrl)),
-                ],
-              );
+      child: ListenableBuilder(
+        listenable: widget.controller,
+        builder: (context, _) {
+          final ctrl = widget.controller;
+          final duration = MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 180);
+          return PopScope<void>(
+            canPop: !_selecting && !ctrl.hiding,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop && _selecting && !ctrl.hiding) _endSelection();
             },
-          ),
-        ),
+            child: Scaffold(
+              backgroundColor: AppColors.grey25,
+              body: SafeArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildHeader(context, ctrl),
+                    if (widget.isPreview) _buildPreviewNotice(),
+                    Expanded(child: _buildBody(context, ctrl)),
+                    if (_selecting)
+                      HistorySelectionBar(
+                        count: _selected.length,
+                        itemLabel: 'thông báo',
+                        saving: ctrl.hiding,
+                        duration: duration,
+                        onDelete: () => _hideNotifications([
+                          for (final item in ctrl.items)
+                            if (_selected.contains(item.id)) item,
+                        ]),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -115,7 +205,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
             key: const Key('notificationsBackButton'),
             tooltip: 'Quay lại',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: ctrl.hiding
+                ? null
+                : () => Navigator.of(context).maybePop(),
             icon: const Icon(
               Icons.arrow_back_rounded,
               color: AppColors.grey900,
@@ -130,29 +222,36 @@ class _NotificationsPageState extends State<NotificationsPage> {
               style: designHeading(20, color: AppColors.grey900, height: 1.25),
             ),
           ),
-          if (ctrl.unreadCount > 0)
-            TextButton(
+          if (!_selecting && (ctrl.unreadCount > 0 || ctrl.markingAll)) ...[
+            IconButton(
               key: const Key('notificationsMarkAllRead'),
-              onPressed: ctrl.markingAll ? null : ctrl.markAllRead,
-              style: TextButton.styleFrom(
+              tooltip: 'Đọc tất cả',
+              onPressed:
+                  ctrl.markingAll ||
+                      ctrl.hiding ||
+                      ctrl.loading ||
+                      ctrl.loadingMore
+                  ? null
+                  : ctrl.markAllRead,
+              style: IconButton.styleFrom(
+                fixedSize: const Size.square(48),
+                backgroundColor: AppColors.grey0,
                 foregroundColor: AppColors.primary700,
-                disabledForegroundColor: AppColors.grey500,
-                minimumSize: const Size(48, 48),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                tapTargetSize: MaterialTapTargetSize.padded,
+                side: const BorderSide(color: AppColors.grey100),
               ),
-              child: Text(
-                'Đọc tất cả',
-                maxLines: 1,
-                softWrap: false,
-                style: designText(
-                  14,
-                  weight: FontWeight.w600,
-                  color: ctrl.markingAll
-                      ? AppColors.grey500
-                      : AppColors.primary700,
-                ),
-              ),
+              icon: const Icon(Icons.done_all_rounded),
+            ),
+            const SizedBox(width: 8),
+          ],
+          if (_selecting || ctrl.items.isNotEmpty)
+            HistorySelectionAction(
+              selecting: _selecting,
+              itemLabel: 'thông báo',
+              onPressed: ctrl.hiding || ctrl.markingAll
+                  ? null
+                  : _selecting
+                  ? _endSelection
+                  : () => setState(() => _selecting = true),
             ),
         ],
       ),
@@ -237,6 +336,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
     return RefreshIndicator(
       color: AppColors.primary500,
+      notificationPredicate: (notification) =>
+          !_selecting && !ctrl.hiding && notification.depth == 0,
       onRefresh: ctrl.refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -257,7 +358,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               text: 'Tải thêm',
               isSecondary: true,
               isLoading: ctrl.loadingMore,
-              onPressed: ctrl.loadingMore ? null : ctrl.loadMore,
+              onPressed: ctrl.loadingMore || ctrl.hiding ? null : ctrl.loadMore,
             ),
           ],
         ],
@@ -397,18 +498,32 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   Widget _buildNotificationCard(AppNotification item) {
     final unread = item.isUnread;
+    final selected = _selected.contains(item.id);
+    final controller = widget.controller;
+    final canSelect = selected || _selected.length < _maxSelection;
     final relativeTime = formatRelativeNotificationTime(item.createdAt);
 
     return Semantics(
-      button: true,
+      button: !_selecting,
       label:
           '${item.title}. ${item.body}. $relativeTime.${unread ? ' Chưa đọc.' : ''}',
-      child: DecoratedBox(
+      child: AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
         decoration: BoxDecoration(
-          color: unread ? AppColors.grey0 : AppColors.grey5,
+          color: selected
+              ? AppColors.primary25
+              : unread
+              ? AppColors.grey0
+              : AppColors.grey5,
           borderRadius: AppRadius.cardRadius,
           border: Border.all(
-            color: unread ? AppColors.primary100 : AppColors.grey100,
+            color: selected
+                ? AppColors.primary200
+                : unread
+                ? AppColors.primary100
+                : AppColors.grey100,
           ),
           boxShadow: unread ? AppShadows.level1 : null,
         ),
@@ -419,7 +534,18 @@ class _NotificationsPageState extends State<NotificationsPage> {
           child: InkWell(
             key: Key('notificationItem_${item.id}'),
             borderRadius: AppRadius.cardRadius,
-            onTap: () => _handleTapNotification(item),
+            excludeFromSemantics: _selecting,
+            onLongPress:
+                _selecting || controller.hiding || controller.markingAll
+                ? null
+                : () => _hideNotifications([item]),
+            onTap: controller.hiding
+                ? null
+                : _selecting
+                ? canSelect
+                      ? () => _toggleSelection(item.id)
+                      : null
+                : () => _handleTapNotification(item),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
@@ -490,8 +616,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                                   ),
                                 ),
                               ),
-                              if (item.targetType !=
-                                  AppNotificationTargetType.none)
+                              if (!_selecting &&
+                                  item.targetType !=
+                                      AppNotificationTargetType.none)
                                 const Icon(
                                   Icons.chevron_right_rounded,
                                   size: 18,
@@ -502,6 +629,20 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         ],
                       ),
                     ),
+                    if (_selecting) ...[
+                      const SizedBox(width: 12),
+                      SizedBox.square(
+                        dimension: 24,
+                        child: HistorySelectionMark(
+                          title: item.title,
+                          itemLabel: 'thông báo',
+                          selected: selected,
+                          onTap: canSelect && !controller.hiding
+                              ? () => _toggleSelection(item.id)
+                              : null,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

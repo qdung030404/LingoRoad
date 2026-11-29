@@ -57,6 +57,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
   bool openingAssessment = false;
   bool hasPersistedUserTurns = false;
   bool settingsOpen = false;
+  bool confirmingEnd = false;
   String? settingsUpdateId;
   Completer<bool>? settingsUpdate;
   ConversationSettings settings = const ConversationSettings();
@@ -225,6 +226,38 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
         (state == AppLifecycleState.paused ||
             state == AppLifecycleState.detached)) {
       unawaited(end());
+    }
+  }
+
+  Future<void> confirmEnd() async {
+    if (!connected || ending || confirmingEnd) return;
+    confirmingEnd = true;
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Kết thúc hội thoại?'),
+          content: const Text('Bạn có muốn kết thúc phiên trò chuyện này?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Tiếp tục trò chuyện'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Kết thúc'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed == true &&
+          mounted &&
+          connected &&
+          widget.controller.active) {
+        await end();
+      }
+    } finally {
+      confirmingEnd = false;
     }
   }
 
@@ -643,6 +676,8 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
                           ConversationMessage(
                             key: ValueKey(turn['itemId']),
                             isUser: turn['isUser'] as bool,
+                            userAvatarUrl: widget.controller.profileAvatarUrl
+                                ?.call(),
                             voiceName: settings.voice.name,
                             text: turn['text'] as String,
                             onTranslate: turn['isUser'] == true
@@ -701,7 +736,9 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
                 onToggleMic: ending ? null : toggleRecording,
                 onAction: !canStart
                     ? null
-                    : connected || connecting
+                    : connected
+                    ? confirmEnd
+                    : connecting
                     ? end
                     : start,
                 actionLabel: ending

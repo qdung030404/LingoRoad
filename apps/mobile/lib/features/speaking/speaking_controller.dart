@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
+import '../vocabulary/vocabulary_controller.dart';
 import 'conversation_recording_store.dart';
 import 'speaking_recorder.dart';
 import 'speaking_repository.dart';
@@ -15,7 +16,8 @@ class SpeakingController extends ChangeNotifier {
     required this.accountId,
     required this.isCurrent,
     this.conversationRecordings = const ConversationRecordingStore(),
-    this.onSubmissionSucceeded,
+    this.vocabulary,
+    this.profileAvatarUrl,
     Stopwatch? stopwatch,
   }) : _elapsed = stopwatch ?? Stopwatch();
   final SpeakingRepository repository;
@@ -23,8 +25,8 @@ class SpeakingController extends ChangeNotifier {
   final String accountId;
   final bool Function() isCurrent;
   final ConversationRecordingStore conversationRecordings;
-  final void Function(Json submission)? onSubmissionSucceeded;
-  String? _lastNotifiedSucceededId;
+  final VocabularyController? vocabulary;
+  final String? Function()? profileAvatarUrl;
   bool _disposed = false, initialized = false, busy = false, recording = false;
   bool checking = false, enabled = true;
   String? error, audioPath, _requestId, _submissionId;
@@ -47,6 +49,7 @@ class SpeakingController extends ChangeNotifier {
     final url = prompt?['imageUrl']?.toString().trim();
     return url != null && url.isNotEmpty ? url : null;
   }
+
   Future<void> chooseMode(String value) async {
     if (!active || busy || recording || processing) return;
     await discard();
@@ -428,13 +431,6 @@ class SpeakingController extends ChangeNotifier {
       );
     } else {
       _poll?.cancel();
-      if (status == 'SUCCEEDED' &&
-          submission != null &&
-          _submissionId != null &&
-          _lastNotifiedSucceededId != _submissionId) {
-        _lastNotifiedSucceededId = _submissionId;
-        onSubmissionSucceeded?.call(submission!);
-      }
     }
     _changed();
   }

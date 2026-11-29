@@ -6,6 +6,7 @@ import '../../core/theme/app_radius.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
+import '../vocabulary/lesson_vocabulary_section.dart';
 import 'speaking_controller.dart';
 import 'speaking_repository.dart';
 
@@ -105,8 +106,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
         final help = speakingItems(preparation['helpPhrases']);
         final questions = data['hints'] as List? ?? [];
         final tips = preparation['tips'] as List? ?? [];
-        final topicTitle =
-            data['title']?.toString() ?? data['text'].toString();
+        final topicTitle = data['title']?.toString() ?? data['text'].toString();
         final goalText =
             preparation['goal']?.toString() ??
             'Xem câu hỏi gợi ý và chuẩn bị câu trả lời của bạn.';
@@ -418,33 +418,40 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                               ),
                                               const SizedBox(height: 12),
                                             ],
-                                            _PreparationSection(
-                                              collapsible:
-                                                  widget.activities != null,
-                                              title: 'Từ vựng gợi ý',
-                                              icon: Icons.menu_book_rounded,
-                                              children: [
-                                                if (vocabulary.isEmpty)
+                                            if (vocabulary.isNotEmpty)
+                                              LessonVocabularySection(
+                                                title: 'Từ vựng gợi ý',
+                                                source: 'speaking',
+                                                collapsible:
+                                                    widget.activities != null,
+                                                controller: widget
+                                                    .controller
+                                                    .vocabulary,
+                                                items: [
+                                                  for (final item in vocabulary)
+                                                    {
+                                                      ...item,
+                                                      'meaning':
+                                                          (item['meaningVi'] ??
+                                                                  item['meaning'] ??
+                                                                  '')
+                                                              .toString(),
+                                                    },
+                                                ],
+                                              )
+                                            else
+                                              _PreparationSection(
+                                                title: 'Từ vựng gợi ý',
+                                                icon: Icons.menu_book_rounded,
+                                                collapsible:
+                                                    widget.activities != null,
+                                                children: [
                                                   learningBody(
                                                     'Chưa có từ vựng gợi ý cho chủ đề này.',
                                                     size: 14,
                                                   ),
-                                                if (vocabulary.isNotEmpty)
-                                                  _PreparationList(
-                                                    listKey: const ValueKey(
-                                                      'suggestedVocabularyList',
-                                                    ),
-                                                    caption:
-                                                        '${vocabulary.length} từ và cụm từ',
-                                                    itemCount:
-                                                        vocabulary.length,
-                                                    itemBuilder: (_, index) =>
-                                                        _VocabularyCard(
-                                                          vocabulary[index],
-                                                        ),
-                                                  ),
-                                              ],
-                                            ),
+                                                ],
+                                              ),
                                             const SizedBox(height: 12),
                                             _PreparationSection(
                                               collapsible:
@@ -637,4 +644,3 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
     );
   }
 }
-

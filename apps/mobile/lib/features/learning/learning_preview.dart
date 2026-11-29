@@ -22,6 +22,7 @@ import '../speaking/speaking_controller.dart';
 import '../speaking/speaking_recorder.dart';
 import '../speaking/speaking_repository.dart';
 import '../speaking/speaking_topic_catalogue.dart';
+import '../speaking/voice_conversations_page.dart';
 import '../vocabulary/curated_topics_widgets.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import '../vocabulary/vocabulary_pages.dart';
@@ -112,7 +113,8 @@ class _LearningPreviewState extends State<LearningPreview>
           accountId: _accountId,
           isCurrent: () =>
               _isSessionAccountCurrent() && speaking?.accountId == _accountId,
-          onSubmissionSucceeded: _handleSpeakingSucceeded,
+          vocabulary: vocabularyController,
+          profileAvatarUrl: () => widget.account?.user?['avatarUrl'] as String?,
         );
   late final VocabularyController? vocabularyController =
       widget.account == null || _accountId == null
@@ -305,7 +307,8 @@ class _LearningPreviewState extends State<LearningPreview>
       library.restore().catchError((Object error) {
         if (mounted) {
           setState(
-            () => restoreError = 'Không khôi phục được bộ từ mẫu trên thiết bị.',
+            () =>
+                restoreError = 'Không khôi phục được bộ từ mẫu trên thiết bị.',
           );
         }
       });
@@ -503,11 +506,6 @@ class _LearningPreviewState extends State<LearningPreview>
     unawaited(notifications.refresh());
   }
 
-  void _handleSpeakingSucceeded(Map<String, dynamic> submission) {
-    notifications.showBanner(buildSpeakingResultBanner(submission));
-    unawaited(notifications.refresh());
-  }
-
   Future<void> _checkLaunchNotificationTarget() async {
     try {
       final target = await _reminderPlatform.consumeLaunchTarget();
@@ -540,6 +538,23 @@ class _LearningPreviewState extends State<LearningPreview>
     Map<String, dynamic>? payload, {
     bool popCurrent = false,
   }) {
+    if (!mounted) return;
+    if (targetType == AppNotificationTargetType.speaking) {
+      final controller = speaking;
+      final conversationId = payload?['conversationId']?.toString().trim();
+      if (controller != null && controller.active) {
+        if (conversationId != null && conversationId.isNotEmpty) {
+          previewPush<void>(
+            context,
+            ConversationHistoryDetail(
+              controller: controller,
+              id: conversationId,
+            ),
+          );
+          return;
+        }
+      }
+    }
     if (popCurrent && mounted) {
       Navigator.of(context).maybePop();
     }

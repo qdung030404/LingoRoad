@@ -183,7 +183,7 @@ String personaAvatarAsset(String voiceName) {
   if (lower == 'brian' || lower.contains('-brian')) {
     return 'assets/illustrations/persona-brian.jpg';
   }
-  return 'assets/illustrations/persona-lingo.jpg';
+  return 'assets/illustrations/avatar-noah.jpg';
 }
 
 String? resolveNetworkLearningImageUrl(
@@ -287,21 +287,12 @@ class LearningMediaImage extends StatelessWidget {
     if (semanticLabel == null || semanticLabel!.trim().isEmpty) {
       return ExcludeSemantics(child: clipped);
     }
-    return Semantics(
-      image: true,
-      label: semanticLabel,
-      child: clipped,
-    );
+    return Semantics(image: true, label: semanticLabel, child: clipped);
   }
 
   Widget _buildAsset(String path) {
     if (path.endsWith('.svg')) {
-      return SvgPicture.asset(
-        path,
-        width: width,
-        height: height,
-        fit: fit,
-      );
+      return SvgPicture.asset(path, width: width, height: height, fit: fit);
     }
     return Image.asset(
       path,

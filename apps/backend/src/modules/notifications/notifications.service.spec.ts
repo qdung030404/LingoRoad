@@ -17,6 +17,7 @@ interface StoredNotification {
   targetPayload: Prisma.JsonValue | null;
   dedupeKey: string;
   readAt: Date | null;
+  hiddenAt?: Date | null;
   createdAt: Date;
 }
 
@@ -42,12 +43,15 @@ function makeNotificationDb(initial: StoredNotification[] = []) {
           rows.find(
             (row) =>
               (!where.id || row.id === where.id) &&
-              (!where.userId || row.userId === where.userId),
+              (!where.userId || row.userId === where.userId) &&
+              (where.hiddenAt !== null || !row.hiddenAt),
           ) ?? null
         );
       }),
       findMany: jest.fn(async ({ where, take }: any) => {
-        let filtered = rows.filter((row) => row.userId === where.userId);
+        let filtered = rows.filter((row) =>
+          row.userId === where.userId && (where.hiddenAt !== null || !row.hiddenAt),
+        );
         if (where.dedupeKey?.in) {
           const allowed = new Set<string>(where.dedupeKey.in);
           filtered = filtered.filter((row) => allowed.has(row.dedupeKey));
@@ -121,7 +125,8 @@ function makeNotificationDb(initial: StoredNotification[] = []) {
         return rows.filter(
           (row) =>
             row.userId === where.userId &&
-            (where.readAt === null ? row.readAt === null : true),
+            (where.readAt !== null || row.readAt === null) &&
+            (where.hiddenAt !== null || !row.hiddenAt),
         ).length;
       }),
       update: jest.fn(async ({ where, data }: any) => {
@@ -133,7 +138,12 @@ function makeNotificationDb(initial: StoredNotification[] = []) {
       updateMany: jest.fn(async ({ where, data }: any) => {
         let count = 0;
         for (const row of rows) {
-          if (row.userId === where.userId && (where.readAt === null ? row.readAt === null : true)) {
+          if (
+            row.userId === where.userId &&
+            (where.readAt !== null || row.readAt === null) &&
+            (where.hiddenAt !== null || !row.hiddenAt) &&
+            (!where.id?.in || where.id.in.includes(row.id))
+          ) {
             Object.assign(row, data);
             count += 1;
           }
@@ -477,6 +487,35 @@ describe('NotificationsService', () => {
     expect(await service.unreadCount('user-1')).toBe(0);
     expect(await service.unreadCount('user-2')).toBe(1);
   });
+
+  it('hides owned notifications without breaking cursors or recreating duplicate notifications', async () => {
+    const store = makeNotificationDb();
+    const service = new NotificationsService(store.db as PrismaService);
+    const controller = new NotificationsController(service);
+    const input = {
+      userId: 'user-1',
+      type: NotificationType.SPEAKING_RESULT_READY,
+      title: 'Kết quả luyện nói',
+      body: 'Bạn đã có kết quả',
+      dedupeKey: 'speaking:first',
+    };
+    const older = (await service.createNotification(input)).notification!;
+    const newer = (await service.createNotification({ ...input, dedupeKey: 'speaking:second' })).notification!;
+    const foreign = (await service.createNotification({ ...input, userId: 'user-2' })).notification!;
+    const page = await service.list('user-1', { limit: 1 });
+    expect(page.nextCursor).toBe(newer.id);
+
+    await expect(controller.hide('user-1', { ids: [newer.id, foreign.id] }))
+      .resolves.toEqual({ success: true, data: { unreadCount: 1 } });
+    await expect(service.hide('user-1', [newer.id])).resolves.toEqual({ unreadCount: 1 });
+    expect(await service.unreadCount('user-2')).toBe(1);
+    await expect(service.markRead('user-1', newer.id)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.createNotification({ ...input, dedupeKey: 'speaking:second' }))
+      .resolves.toMatchObject({ created: false });
+    expect((await service.list('user-1', { cursor: newer.id })).items.map((item) => item.id))
+      .toEqual([older.id]);
+    expect((await service.list('user-1')).items.map((item) => item.id)).toEqual([older.id]);
+  });
 });
 
 describe('Speaking and VoiceConversation notification triggers', () => {
@@ -501,7 +540,7 @@ describe('Speaking and VoiceConversation notification triggers', () => {
     return buffer;
   }
 
-  it('creates SPEAKING_RESULT_READY when ReadAloud upload succeeds', async () => {
+  it('keeps the ReadAloud result available after scoring without writing a notification', async () => {
     const wav = makeValidWavBuffer();
     const audioHash = createHash('sha256').update(wav).digest('hex');
     let submission: any = {
@@ -526,6 +565,7 @@ describe('Speaking and VoiceConversation notification triggers', () => {
           return { count: 1 };
         }),
       },
+      userNotification: { create: jest.fn(), createMany: jest.fn() },
     };
     prisma.$transaction = jest.fn(async (cb: (tx: any) => Promise<any>) => cb(prisma));
     const ml: any = {
@@ -548,25 +588,12 @@ describe('Speaking and VoiceConversation notification triggers', () => {
       get: (key: string, fallback?: string) =>
         key === 'SPEAKING_ENABLED' || key === 'SPEAKING_READ_ALOUD_ENABLED' ? 'true' : fallback,
     };
-    const notifications = { createNotification: jest.fn(async () => ({ created: true })) };
+    const service = new SpeakingService(prisma, ml, config);
+    const result = await service.upload('user-1', 'sub-read-1', wav);
 
-    const service = new SpeakingService(
-      prisma,
-      ml,
-      config,
-      notifications as unknown as NotificationsService,
-    );
-    await service.upload('user-1', 'sub-read-1', wav);
-
-    expect(notifications.createNotification).toHaveBeenCalledWith(
-      expect.objectContaining({
-        userId: 'user-1',
-        type: 'SPEAKING_RESULT_READY',
-        targetType: 'SPEAKING',
-        targetPayload: expect.objectContaining({ submissionId: 'sub-read-1' }),
-        dedupeKey: 'speaking:sub-read-1',
-      }),
-    );
+    expect(result).toMatchObject({ id: 'sub-read-1', status: 'SUCCEEDED' });
+    expect(prisma.userNotification.create).not.toHaveBeenCalled();
+    expect(prisma.userNotification.createMany).not.toHaveBeenCalled();
   });
 
   it('creates SPEAKING_RESULT_READY when VoiceConversation assessment finishes as READY or PARTIAL', async () => {

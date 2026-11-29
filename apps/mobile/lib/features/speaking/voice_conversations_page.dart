@@ -94,7 +94,7 @@ class _VoiceConversationsPageState extends State<VoiceConversationsPage> {
           open: (id) async {
             await Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => _ConversationHistoryDetail(
+                builder: (_) => ConversationHistoryDetail(
                   controller: widget.controller,
                   id: id,
                 ),
@@ -212,20 +212,20 @@ String _conversationTopicTitle(Json conversation) {
   return 'Hội thoại với Lingo';
 }
 
-class _ConversationHistoryDetail extends StatefulWidget {
-  const _ConversationHistoryDetail({
+class ConversationHistoryDetail extends StatefulWidget {
+  const ConversationHistoryDetail({
+    super.key,
     required this.controller,
     required this.id,
   });
   final SpeakingController controller;
   final String id;
   @override
-  State<_ConversationHistoryDetail> createState() =>
+  State<ConversationHistoryDetail> createState() =>
       _ConversationHistoryDetailState();
 }
 
-class _ConversationHistoryDetailState
-    extends State<_ConversationHistoryDetail> {
+class _ConversationHistoryDetailState extends State<ConversationHistoryDetail> {
   late Future<Json> detail;
   late final recording = widget.controller.conversationRecordings.read(
     widget.controller.accountId,

@@ -85,6 +85,51 @@ void _registerNotificationWidgetTests() {
       expect(find.byKey(const Key('notificationsMarkAllRead')), findsNothing);
     });
 
+    testWidgets('confirms single and multiple notification deletions', (
+      tester,
+    ) async {
+      final repository = PreviewNotificationRepository(
+        initialItems: [
+          _sampleNotification(id: 'first', title: 'Thông báo đầu'),
+          _sampleNotification(id: 'second', title: 'Thông báo thứ hai'),
+          _sampleNotification(id: 'third', title: 'Thông báo thứ ba'),
+        ],
+      );
+      final controller = NotificationController(
+        repository: repository,
+        accountId: 'acc-1',
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        _buildTestApp(NotificationsPage(controller: controller)),
+      );
+      await tester.pumpAndSettle();
+
+      final first = find.byKey(const Key('notificationItem_first'));
+      await tester.longPress(first);
+      await tester.pumpAndSettle();
+      expect(find.text('Xóa 1 thông báo khỏi hộp thông báo?'), findsOneWidget);
+      await tester.tap(find.text('Hủy'));
+      await tester.pumpAndSettle();
+      expect(first, findsOneWidget);
+
+      await tester.tap(find.byTooltip('Chọn thông báo để xóa'));
+      await tester.pumpAndSettle();
+      await tester.tap(first);
+      await tester.tap(find.byKey(const Key('notificationItem_third')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xóa'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xóa 2 thông báo'));
+      await tester.pumpAndSettle();
+
+      expect(first, findsNothing);
+      expect(controller.unreadCount, 1);
+      expect((await repository.list()).items.map((item) => item.id), [
+        'second',
+      ]);
+    });
+
     testWidgets('shows empty state when there are no notifications', (
       tester,
     ) async {

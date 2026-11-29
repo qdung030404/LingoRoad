@@ -13,12 +13,14 @@ class ConversationMessage extends StatefulWidget {
     this.translationVi,
     this.onTranslate,
     this.voiceName = 'standard',
+    this.userAvatarUrl,
   });
   final bool isUser;
   final String text;
   final String? translationVi;
   final Future<String> Function()? onTranslate;
   final String voiceName;
+  final String? userAvatarUrl;
   @override
   State<ConversationMessage> createState() => _ConversationMessageState();
 }
@@ -56,8 +58,20 @@ class _ConversationMessageState extends State<ConversationMessage> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final user = widget.isUser;
+      final userAvatarUrl = widget.userAvatarUrl?.trim() ?? '';
+      const fallback = ConversationLiveIcon('user', size: 36);
       final avatar = user
-          ? const ConversationLiveIcon('user', size: 36)
+          ? userAvatarUrl.isEmpty
+                ? fallback
+                : ClipOval(
+                    child: Image.network(
+                      userAvatarUrl,
+                      width: 36,
+                      height: 36,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => fallback,
+                    ),
+                  )
           : LearningMediaImage(
               imageUrl: personaAvatarAsset(widget.voiceName),
               width: 36,

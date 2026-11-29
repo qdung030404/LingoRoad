@@ -204,22 +204,6 @@ class _PreparationListCard extends StatelessWidget {
   );
 }
 
-class _VocabularyCard extends StatelessWidget {
-  const _VocabularyCard(this.item);
-
-  final Json item;
-
-  @override
-  Widget build(BuildContext context) => PracticeVocabularyCard(
-    word: (item['word'] ?? '').toString(),
-    phonetic: (item['phonetic'] ?? '').toString(),
-    meaning: (item['meaningVi'] ?? item['meaning'] ?? '').toString(),
-    example: (item['example'] ?? '').toString(),
-    imageUrl: item['imageUrl']?.toString(),
-    compact: true,
-  );
-}
-
 class _SentenceCard extends StatelessWidget {
   const _SentenceCard(this.item);
 
@@ -258,4 +242,3 @@ class _Phrase extends StatelessWidget {
     ],
   );
 }
-

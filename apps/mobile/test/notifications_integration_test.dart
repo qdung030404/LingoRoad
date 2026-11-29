@@ -16,6 +16,7 @@ import 'package:mobile/features/learning/word_library.dart';
 import 'package:mobile/features/notifications/notification_models.dart';
 import 'package:mobile/features/notifications/notifications_page.dart';
 import 'package:mobile/features/profile/reminder_coordinator.dart';
+import 'package:mobile/features/speaking/conversation_assessment.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'test_helpers.dart';
 
@@ -75,6 +76,8 @@ class _NotificationFakeApi extends FakeApi {
   int unreadCount;
   bool goalMet;
   bool goalJustMet;
+  Json? notificationOverride;
+  final requestedConversations = <String>[];
 
   @override
   Future<Json> request(
@@ -151,7 +154,7 @@ class _NotificationFakeApi extends FakeApi {
     if (method == 'GET' && path.startsWith('/notifications')) {
       return {
         'items': [
-          {
+          notificationOverride ?? {
             'id': 'n-1',
             'type': 'DAILY_PLAN_READY',
             'title': 'Lộ trình hôm nay đã sẵn sàng',
@@ -165,6 +168,20 @@ class _NotificationFakeApi extends FakeApi {
         'nextCursor': null,
         'unreadCount': unreadCount,
       };
+    }
+    if (method == 'GET' && path == '/speaking/conversations/conv-42/summary') {
+      requestedConversations.add(path);
+      return {
+        'id': 'conv-42',
+        'status': 'ENDED',
+        'assessmentStatus': 'READY',
+        'hasUserTurns': true,
+        'topicSnapshot': {'title': 'Chủ đề của phiên 42'},
+        'createdAt': DateTime.now().toIso8601String(),
+      };
+    }
+    if (method == 'GET' && path == '/speaking/conversations/conv-42/turns') {
+      return {'items': []};
     }
     if (method == 'PATCH' && path == '/notifications/n-1/read') {
       unreadCount = unreadCount > 0 ? unreadCount - 1 : 0;
@@ -293,6 +310,49 @@ void main() {
 
       expect(find.byType(WeeklyPlanPage), findsOneWidget);
       model.dispose();
+    },
+  );
+
+  testWidgets(
+    'Tapping a conversation notification opens the assessment for its ID',
+    (tester) async {
+      final api = _NotificationFakeApi()
+        ..notificationOverride = {
+          'id': 'n-1',
+          'type': 'SPEAKING_RESULT_READY',
+          'title': 'Kết quả hội thoại AI đã sẵn sàng',
+          'body': 'Đã có kết quả.',
+          'targetType': 'SPEAKING',
+          'targetPayload': {'conversationId': 'conv-42'},
+          'readAt': DateTime.now().toIso8601String(),
+          'createdAt': DateTime.now().toIso8601String(),
+        };
+      final session = SessionController(api);
+      await session.initialize();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: LearningPreview(
+            account: session,
+            reminderPlatform: _RecordingReminderPlatform(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('homeNotificationButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('notificationItem_n-1')));
+      await tester.pumpAndSettle();
+
+      final result = tester.widget<ConversationAssessment>(
+        find.byType(ConversationAssessment),
+      );
+      expect(result.conversation['id'], 'conv-42');
+      expect(api.requestedConversations, [
+        '/speaking/conversations/conv-42/summary',
+      ]);
+      await tester.pumpWidget(const SizedBox.shrink());
+      session.dispose();
     },
   );
 

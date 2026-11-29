@@ -43,19 +43,3 @@ InAppBannerMessage buildSkillLevelChangedBanner({
     targetPayload: Map<String, dynamic>.from(levelChange),
   );
 }
-
-InAppBannerMessage buildSpeakingResultBanner(Json submission) {
-  final id = submission['id']?.toString() ?? 'unknown';
-  final prompt = submission['promptSnapshot'];
-  final title = prompt is Map ? prompt['title']?.toString().trim() : null;
-  return InAppBannerMessage(
-    dedupeKey: 'speaking:$id',
-    type: AppNotificationType.speakingResultReady,
-    title: 'Đã có kết quả luyện nói',
-    body: title != null && title.isNotEmpty
-        ? 'Bài luyện "$title" đã chấm xong. Chạm để xem nhận xét.'
-        : 'Bài luyện nói của bạn đã chấm xong. Chạm để xem nhận xét.',
-    targetType: AppNotificationTargetType.speaking,
-    targetPayload: {'submissionId': id},
-  );
-}

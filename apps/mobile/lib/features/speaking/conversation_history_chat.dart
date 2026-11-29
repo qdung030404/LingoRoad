@@ -127,6 +127,8 @@ class _ConversationHistoryChatState extends State<ConversationHistoryChat> {
                           turn['id'] ?? turn['providerItemId'] ?? 'turn-$index',
                         ),
                         isUser: turn['role'] == 'USER',
+                        userAvatarUrl: widget.controller.profileAvatarUrl
+                            ?.call(),
                         voiceName: voice,
                         text: turn['transcript']?.toString() ?? '',
                         translationVi: turn['translationVi'] as String?,
