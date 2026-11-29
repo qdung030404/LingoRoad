@@ -519,9 +519,9 @@ class _LearningPreviewState extends State<LearningPreview>
   }
 
   void openNotifications() {
-    previewPush<void>(
-      context,
-      NotificationsPage(
+    unawaited(
+      showNotificationsSheet(
+        context,
         controller: notifications,
         isPreview: widget.account == null,
         onOpenNotification: (notification) => _openNotificationTarget(
@@ -539,6 +539,10 @@ class _LearningPreviewState extends State<LearningPreview>
     bool popCurrent = false,
   }) {
     if (!mounted) return;
+    if (popCurrent && targetType != AppNotificationTargetType.none) {
+      Navigator.of(context).maybePop();
+    }
+    if (!mounted) return;
     if (targetType == AppNotificationTargetType.speaking) {
       final controller = speaking;
       final conversationId = payload?['conversationId']?.toString().trim();
@@ -555,10 +559,6 @@ class _LearningPreviewState extends State<LearningPreview>
         }
       }
     }
-    if (popCurrent && mounted) {
-      Navigator.of(context).maybePop();
-    }
-    if (!mounted) return;
     switch (targetType) {
       case AppNotificationTargetType.dailyPlan:
         previewPush<void>(

@@ -76,53 +76,53 @@ class _PreparationSection extends StatelessWidget {
     this.collapsible = false,
   });
   final String title;
-  final IconData icon;
+  final String icon;
   final List<Widget> children;
   final bool collapsible;
 
   @override
-  Widget build(BuildContext context) => collapsible
-      ? FigmaCard(
-          padding: EdgeInsets.zero,
-          child: Material(
-            color: Colors.transparent,
-            child: ExpansionTile(
-              shape: const Border(),
-              collapsedShape: const Border(),
-              leading: Icon(icon, color: AppColors.primary700),
-              title: learningHeading(title, size: 16),
-              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final item in children)
-                  Padding(padding: const EdgeInsets.only(top: 12), child: item),
-              ],
-            ),
-          ),
-        )
-      : FigmaCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+  Widget build(BuildContext context) {
+    final header = PracticeSectionHeader(icon: icon, title: title);
+    return collapsible
+        ? FigmaCard(
+            padding: EdgeInsets.zero,
+            child: Material(
+              type: MaterialType.transparency,
+              child: ExpansionTile(
+                shape: const Border(),
+                collapsedShape: const Border(),
+                tilePadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                title: header,
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(icon, size: 20, color: AppColors.primary700),
-                  const SizedBox(width: 10),
-                  Expanded(child: learningHeading(title, size: 18)),
+                  for (final item in children)
+                    Padding(padding: const EdgeInsets.only(top: 12), child: item),
                 ],
               ),
-              for (var i = 0; i < children.length; i++) ...[
-                const SizedBox(height: 16),
-                if (i > 0) ...[
-                  const Divider(height: 1, color: AppColors.grey100),
-                  const SizedBox(height: 12),
+            ),
+          )
+        : FigmaCard(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                header,
+                for (var i = 0; i < children.length; i++) ...[
+                  SizedBox(height: i == 0 ? 12 : 16),
+                  if (i > 0) ...[
+                    const Divider(height: 1, color: AppColors.grey100),
+                    const SizedBox(height: 12),
+                  ],
+                  children[i],
                 ],
-                children[i],
               ],
-            ],
-          ),
-        );
+            ),
+          );
+  }
 }
 
 class _PreparationList extends StatefulWidget {

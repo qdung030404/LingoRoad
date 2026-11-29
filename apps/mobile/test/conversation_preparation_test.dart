@@ -4,11 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/api/api_client.dart';
 import 'package:mobile/features/speaking/conversation_preparation.dart';
 import 'package:mobile/features/speaking/speaking_controller.dart';
+import 'package:mobile/shared/figma_widgets.dart';
 import 'voice_conversations_test.dart' show ConversationRepository;
 import 'speaking_workflow_test.dart' show FakeRecorder;
 
 class PreparationRepository extends ConversationRepository {
   bool fail = false;
+  bool emptyVocabulary = false;
   int loads = 0;
   int extraWords = 0;
   int extraSentences = 0;
@@ -23,19 +25,21 @@ class PreparationRepository extends ConversationRepository {
       ...await super.conversationTopic(id),
       'preparation': {
         'goal': 'Giới thiệu bản thân.',
-        'vocabulary': [
-          {
-            'word': 'hometown',
-            'meaningVi': 'quê quán',
-            'example': 'My hometown is Hanoi.',
-          },
-          for (var i = 1; i <= extraWords; i++)
-            {
-              'word': 'Word $i',
-              'meaningVi': 'Nghĩa $i',
-              'example': 'Example sentence $i.',
-            },
-        ],
+        'vocabulary': emptyVocabulary
+            ? <Json>[]
+            : [
+                {
+                  'word': 'hometown',
+                  'meaningVi': 'quê quán',
+                  'example': 'My hometown is Hanoi.',
+                },
+                for (var i = 1; i <= extraWords; i++)
+                  {
+                    'word': 'Word $i',
+                    'meaningVi': 'Nghĩa $i',
+                    'example': 'Example sentence $i.',
+                  },
+              ],
         'phrases': [
           {'text': 'My name is Linh.', 'meaningVi': 'Tôi tên là Linh.'},
           for (var i = 1; i <= extraSentences; i++)
@@ -186,14 +190,21 @@ void main() {
       await tester.ensureVisible(list);
       await tester.pumpAndSettle();
       final listPosition = tester.getTopLeft(list);
-      await tester.scrollUntilVisible(
-        find.text('Example sentence 11.'),
-        180,
-        scrollable: find.descendant(
-          of: list,
-          matching: find.byType(Scrollable),
-        ),
+      final listScrollable = find.descendant(
+        of: list,
+        matching: find.byType(Scrollable),
       );
+      bool itemVisible() {
+        final target = find.text('Example sentence 11.');
+        if (target.evaluate().isEmpty) return false;
+        return tester.getRect(target).bottom <= tester.getRect(list).bottom + 1;
+      }
+
+      for (var i = 0; i < 12 && !itemVisible(); i++) {
+        await tester.drag(listScrollable, const Offset(0, -180));
+        await tester.pumpAndSettle();
+      }
+      expect(itemVisible(), isTrue);
       expect(find.text('Word 11'), findsOneWidget);
       expect(find.text('Nghĩa 11'), findsOneWidget);
       expect(tester.getTopLeft(list), listPosition);
@@ -246,6 +257,44 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       controller.dispose();
+    },
+  );
+
+  testWidgets(
+    'all study material sections use PracticeSectionHeader icons consistently',
+    (tester) async {
+      for (final scenario in [
+        (showActivities: true, emptyVocabulary: false, tipsTitle: 'Mẹo luyện tập'),
+        (showActivities: false, emptyVocabulary: true, tipsTitle: 'Cách luyện'),
+      ]) {
+        final controller = await open(
+          tester,
+          PreparationRepository()..emptyVocabulary = scenario.emptyVocabulary,
+          showActivities: scenario.showActivities,
+        );
+        await tester.pumpAndSettle();
+
+        final expected = <String, String>{
+          'Từ vựng gợi ý': 'home-v2/imgVuesaxBulkBook',
+          'Mẫu câu thông dụng': 'speaking-prep/phrases',
+          'Câu hỏi có thể gặp': 'speaking-prep/questions',
+          'Khi cần hỗ trợ': 'speaking-prep/support',
+          scenario.tipsTitle: 'speaking-prep/tips',
+        };
+
+        final headers = tester
+            .widgetList<PracticeSectionHeader>(
+              find.byType(PracticeSectionHeader),
+            )
+            .toList();
+        expect(headers, hasLength(expected.length));
+        for (final header in headers) {
+          expect(header.icon, expected[header.title]);
+        }
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+        controller.dispose();
+      }
     },
   );
 

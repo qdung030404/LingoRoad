@@ -442,7 +442,8 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                             else
                                               _PreparationSection(
                                                 title: 'Từ vựng gợi ý',
-                                                icon: Icons.menu_book_rounded,
+                                                icon:
+                                                    'home-v2/imgVuesaxBulkBook',
                                                 collapsible:
                                                     widget.activities != null,
                                                 children: [
@@ -457,8 +458,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                               collapsible:
                                                   widget.activities != null,
                                               title: 'Mẫu câu thông dụng',
-                                              icon: Icons
-                                                  .chat_bubble_outline_rounded,
+                                              icon: 'speaking-prep/phrases',
                                               children: [
                                                 if (phrases.isEmpty)
                                                   learningBody(
@@ -486,8 +486,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                 collapsible:
                                                     widget.activities != null,
                                                 title: 'Câu hỏi có thể gặp',
-                                                icon:
-                                                    Icons.help_outline_rounded,
+                                                icon: 'speaking-prep/questions',
                                                 children: [
                                                   for (
                                                     var i = 0;
@@ -532,8 +531,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                 collapsible:
                                                     widget.activities != null,
                                                 title: 'Khi cần hỗ trợ',
-                                                icon:
-                                                    Icons.support_agent_rounded,
+                                                icon: 'speaking-prep/support',
                                                 children: [
                                                   for (final item in help)
                                                     _Phrase(item),
@@ -548,8 +546,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                 title: widget.activities == null
                                                     ? 'Cách luyện'
                                                     : 'Mẹo luyện tập',
-                                                icon: Icons
-                                                    .lightbulb_outline_rounded,
+                                                icon: 'speaking-prep/tips',
                                                 children: [
                                                   for (final tip in tips)
                                                     Row(
