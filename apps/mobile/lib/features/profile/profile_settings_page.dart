@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -7,6 +8,7 @@ import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../auth/session_controller.dart';
 import '../common.dart';
+import 'app_update_dialog.dart';
 import 'cefr_road_chart.dart';
 import 'profile_constants.dart';
 import 'profile_page.dart';
@@ -139,6 +141,16 @@ class _ProfileSettingsSectionState extends State<ProfileSettingsSection> {
                   reminder: rem,
                   onTap: () => widget.onPickTime(context),
                 ),
+              ],
+              if (!kIsWeb &&
+                  defaultTargetPlatform == TargetPlatform.android) ...[
+                const Divider(
+                  height: 1,
+                  indent: 14,
+                  endIndent: 14,
+                  color: ProfilePalette.line,
+                ),
+                const _VersionCheckTile(),
               ],
               if (!widget.isGoogle) ...[
                 const Divider(
@@ -416,6 +428,60 @@ class _ReminderTimeTile extends StatelessWidget {
                     ).copyWith(
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            const ConceptSvgIcon(
+              ConceptGlyph.chevron,
+              size: 19,
+              color: AppColors.grey600,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _VersionCheckTile extends StatelessWidget {
+  const _VersionCheckTile();
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    key: const Key('checkAppVersion'),
+    onTap: () => showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AppUpdateDialog(),
+    ),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 62),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: ProfilePalette.skillIconBg,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.system_update_rounded,
+                size: 20,
+                color: ProfilePalette.skillIconFg,
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Text(
+                'Kiểm tra phiên bản',
+                style: designText(
+                  16.5,
+                  weight: FontWeight.w600,
+                  color: ProfilePalette.ink,
+                ),
               ),
             ),
             const SizedBox(width: 8),

@@ -228,48 +228,65 @@ class _HomeDashboardState extends State<HomeDashboard> {
                       label: widget.unreadNotificationCount > 0
                           ? 'Thông báo, ${widget.unreadNotificationCount} chưa đọc'
                           : 'Thông báo',
-                      child: IconButton(
-                        key: const Key('homeNotificationButton'),
-                        tooltip: 'Thông báo',
-                        onPressed: widget.onNotifications,
-                        icon: Stack(
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: Stack(
                           clipBehavior: Clip.none,
+                          fit: StackFit.expand,
                           children: [
-                            const FigmaAsset(
-                              'home-v2/imgVuesaxBulkNotification',
-                              size: 20,
+                            IconButton(
+                              key: const Key('homeNotificationButton'),
+                              tooltip: 'Thông báo',
+                              onPressed: widget.onNotifications,
+                              style: IconButton.styleFrom(
+                                backgroundColor: AppColors.grey0.withValues(
+                                  alpha: .13,
+                                ),
+                                foregroundColor: AppColors.grey0,
+                                side: BorderSide(
+                                  color: AppColors.grey0.withValues(alpha: .3),
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.notifications_none_rounded,
+                                size: 25,
+                              ),
                             ),
                             if (widget.unreadNotificationCount > 0)
                               Positioned(
-                                top: -6,
-                                right: -7,
-                                child: Container(
-                                  key: const Key('homeNotificationBadge'),
-                                  constraints: const BoxConstraints(
-                                    minWidth: 16,
-                                    minHeight: 16,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFEF4444),
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    widget.unreadNotificationCount > 9
-                                        ? '9+'
-                                        : '${widget.unreadNotificationCount}',
-                                    style: designText(
-                                      10,
-                                      weight: FontWeight.w700,
-                                      color: Colors.white,
-                                      height: 1.1,
+                                top: -2,
+                                right: -2,
+                                child: ExcludeSemantics(
+                                  child: IgnorePointer(
+                                    child: Container(
+                                      key: const Key('homeNotificationBadge'),
+                                      constraints: const BoxConstraints(
+                                        minWidth: 18,
+                                        minHeight: 18,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                      ),
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.error200,
+                                        borderRadius: AppRadius.pill,
+                                        border: Border.all(
+                                          color: AppColors.primary900,
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        widget.unreadNotificationCount > 9
+                                            ? '9+'
+                                            : '${widget.unreadNotificationCount}',
+                                        style: designText(
+                                          10,
+                                          weight: FontWeight.w700,
+                                          color: Colors.white,
+                                          height: 1.1,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
