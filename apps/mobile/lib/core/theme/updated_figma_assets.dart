@@ -32,6 +32,10 @@ class UpdatedFigmaAssets {
         'assets/figma/v2_home-v2_imgVuesaxBulkTickCircle.svg',
     'home-v2/imgVuesaxBulkTimer':
         'assets/figma/v2_home-v2_imgVuesaxBulkTimer.svg',
+    'speaking-prep/phrases': 'assets/figma/speaking_prep_phrases.svg',
+    'speaking-prep/questions': 'assets/figma/speaking_prep_questions.svg',
+    'speaking-prep/support': 'assets/figma/speaking_prep_support.svg',
+    'speaking-prep/tips': 'assets/figma/speaking_prep_tips.svg',
     'my-words/imgVuesaxBulkSave2':
         'assets/figma/v2_my-words_imgVuesaxBulkSave2.svg',
     'srs/imgAvatarPlaceholder': 'assets/figma/v2_srs_imgAvatarPlaceholder.svg',

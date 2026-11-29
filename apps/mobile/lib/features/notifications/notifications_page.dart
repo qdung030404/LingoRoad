@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -43,8 +42,35 @@ String formatRelativeNotificationTime(DateTime createdAt, {DateTime? now}) {
   return '$day/$month';
 }
 
-class NotificationsPage extends StatefulWidget {
-  const NotificationsPage({
+Future<void> showNotificationsSheet(
+  BuildContext context, {
+  required NotificationController controller,
+  FutureOr<void> Function(AppNotification notification)? onOpenNotification,
+  bool isPreview = false,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: Colors.transparent,
+  barrierColor: AppColors.grey900.withValues(alpha: .36),
+  sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+      ? AnimationStyle.noAnimation
+      : const AnimationStyle(
+          duration: Duration(milliseconds: 220),
+          reverseDuration: Duration(milliseconds: 180),
+        ),
+  builder: (_) => FractionallySizedBox(
+    heightFactor: 0.86,
+    child: NotificationsSheet(
+      controller: controller,
+      onOpenNotification: onOpenNotification,
+      isPreview: isPreview,
+    ),
+  ),
+);
+
+class NotificationsSheet extends StatefulWidget {
+  const NotificationsSheet({
     super.key,
     required this.controller,
     this.onOpenNotification,
@@ -57,11 +83,12 @@ class NotificationsPage extends StatefulWidget {
   final bool isPreview;
 
   @override
-  State<NotificationsPage> createState() => _NotificationsPageState();
+  State<NotificationsSheet> createState() => _NotificationsSheetState();
 }
 
-class _NotificationsPageState extends State<NotificationsPage> {
+class _NotificationsSheetState extends State<NotificationsSheet> {
   static const _maxSelection = 100;
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   final _selected = <String>{};
   bool _selecting = false;
   bool _confirming = false;
@@ -123,7 +150,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       await controller.hide(items.map((item) => item.id).toList());
       if (!mounted || !controller.active) return;
       _endSelection();
-      ScaffoldMessenger.of(context).showSnackBar(
+      _messengerKey.currentState?.showSnackBar(
         historyHiddenMessage(
           items.length,
           itemLabel: 'thông báo',
@@ -132,7 +159,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       );
     } catch (error) {
       if (!mounted || !controller.active) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      _messengerKey.currentState?.showSnackBar(
         SnackBar(
           content: Text(
             error is ApiFailure
@@ -148,72 +175,91 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: AppColors.grey25,
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ),
-      child: ListenableBuilder(
-        listenable: widget.controller,
-        builder: (context, _) {
-          final ctrl = widget.controller;
-          final duration = MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 180);
-          return PopScope<void>(
-            canPop: !_selecting && !ctrl.hiding,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop && _selecting && !ctrl.hiding) _endSelection();
-            },
-            child: Scaffold(
-              backgroundColor: AppColors.grey25,
-              body: SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildHeader(context, ctrl),
-                    if (widget.isPreview) _buildPreviewNotice(),
-                    Expanded(child: _buildBody(context, ctrl)),
-                    if (_selecting)
-                      HistorySelectionBar(
-                        count: _selected.length,
-                        itemLabel: 'thông báo',
-                        saving: ctrl.hiding,
-                        duration: duration,
-                        onDelete: () => _hideNotifications([
-                          for (final item in ctrl.items)
-                            if (_selected.contains(item.id)) item,
-                        ]),
-                      ),
-                  ],
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        final ctrl = widget.controller;
+        final duration = MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180);
+        return PopScope<void>(
+          canPop: !_selecting && !ctrl.hiding,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && _selecting && !ctrl.hiding) _endSelection();
+          },
+          child: Material(
+            color: AppColors.grey25,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            clipBehavior: Clip.antiAlias,
+            child: ScaffoldMessenger(
+              key: _messengerKey,
+              child: Scaffold(
+                backgroundColor: AppColors.grey25,
+                body: SafeArea(
+                  top: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildSheetTop(context, ctrl),
+                      if (widget.isPreview) _buildPreviewNotice(),
+                      Expanded(child: _buildBody(context, ctrl)),
+                      if (_selecting)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+                          child: HistorySelectionBar(
+                            count: _selected.length,
+                            itemLabel: 'thông báo',
+                            saving: ctrl.hiding,
+                            duration: duration,
+                            onDelete: () => _hideNotifications([
+                              for (final item in ctrl.items)
+                                if (_selected.contains(item.id)) item,
+                            ]),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSheetTop(BuildContext context, NotificationController ctrl) {
+    final header = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 10),
+        Center(
+          child: Container(
+            key: const Key('notificationsSheetHandle'),
+            width: 36,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.grey300,
+              borderRadius: AppRadius.pill,
+            ),
+          ),
+        ),
+        _buildHeader(context, ctrl),
+      ],
+    );
+    if (!_selecting && !ctrl.hiding) return header;
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onVerticalDragStart: (_) {},
+      child: header,
     );
   }
 
   Widget _buildHeader(BuildContext context, NotificationController ctrl) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+      padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
       child: Row(
         children: [
-          IconButton(
-            key: const Key('notificationsBackButton'),
-            tooltip: 'Quay lại',
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            onPressed: ctrl.hiding
-                ? null
-                : () => Navigator.of(context).maybePop(),
-            icon: const Icon(
-              Icons.arrow_back_rounded,
-              color: AppColors.grey900,
-            ),
-          ),
-          const SizedBox(width: 4),
           Expanded(
             child: Text(
               'Thông báo',
@@ -253,6 +299,18 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   ? _endSelection
                   : () => setState(() => _selecting = true),
             ),
+          if (!_selecting) ...[
+            const SizedBox(width: 4),
+            IconButton(
+              key: const Key('notificationsCloseButton'),
+              tooltip: 'Đóng thông báo',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: ctrl.hiding
+                  ? null
+                  : () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.close_rounded, color: AppColors.grey800),
+            ),
+          ],
         ],
       ),
     );

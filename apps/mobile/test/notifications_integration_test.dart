@@ -280,7 +280,7 @@ void main() {
   );
 
   testWidgets(
-    'LearningPreview preview mode opens NotificationsPage from Home bell and navigates on tap',
+    'LearningPreview preview mode opens NotificationsSheet from Home bell and navigates on tap',
     (tester) async {
       final model = PreviewModel();
       final platform = _RecordingReminderPlatform();
@@ -297,7 +297,7 @@ void main() {
       await tester.tap(find.byKey(const Key('homeNotificationButton')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(NotificationsPage), findsOneWidget);
+      expect(find.byType(NotificationsSheet), findsOneWidget);
       expect(
         find.byKey(const Key('notificationItem_preview-daily-plan')),
         findsOneWidget,
@@ -308,6 +308,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.byType(NotificationsSheet), findsNothing);
       expect(find.byType(WeeklyPlanPage), findsOneWidget);
       model.dispose();
     },
@@ -344,6 +345,7 @@ void main() {
       await tester.tap(find.byKey(const Key('notificationItem_n-1')));
       await tester.pumpAndSettle();
 
+      expect(find.byType(NotificationsSheet), findsNothing);
       final result = tester.widget<ConversationAssessment>(
         find.byType(ConversationAssessment),
       );
@@ -389,12 +391,13 @@ void main() {
       expect(find.byKey(const Key('homeNotificationBadge')), findsOneWidget);
       expect(find.text('4'), findsOneWidget);
 
-      // Tapping bell opens authenticated NotificationsPage and decrements badge when read.
+      // Tapping bell opens authenticated NotificationsSheet and decrements badge when read.
       await tester.tap(find.byKey(const Key('homeNotificationButton')));
       await tester.pumpAndSettle();
-      expect(find.byType(NotificationsPage), findsOneWidget);
+      expect(find.byType(NotificationsSheet), findsOneWidget);
       await tester.tap(find.byKey(const Key('notificationItem_n-1')));
       await tester.pumpAndSettle();
+      expect(find.byType(NotificationsSheet), findsNothing);
       expect(find.byType(DailyPlanPage), findsOneWidget);
 
       session.dispose();

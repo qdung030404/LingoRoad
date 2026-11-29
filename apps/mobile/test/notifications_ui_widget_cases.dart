@@ -1,7 +1,7 @@
 part of 'notifications_ui_test.dart';
 
 void _registerNotificationWidgetTests() {
-  group('NotificationsPage widget tests', () {
+  group('NotificationsSheet widget tests', () {
     testWidgets('renders list, marks single item read with deep-link callback, and marks all read', (
       tester,
     ) async {
@@ -54,7 +54,7 @@ void _registerNotificationWidgetTests() {
 
       await tester.pumpWidget(
         _buildTestApp(
-          NotificationsPage(
+          NotificationsSheet(
             controller: controller,
             onOpenNotification: (n) => openedNotification = n,
           ),
@@ -101,7 +101,7 @@ void _registerNotificationWidgetTests() {
       );
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-        _buildTestApp(NotificationsPage(controller: controller)),
+        _buildTestApp(NotificationsSheet(controller: controller)),
       );
       await tester.pumpAndSettle();
 
@@ -124,6 +124,7 @@ void _registerNotificationWidgetTests() {
       await tester.pumpAndSettle();
 
       expect(first, findsNothing);
+      expect(find.text('Đã xóa 2 thông báo khỏi hộp thông báo'), findsOneWidget);
       expect(controller.unreadCount, 1);
       expect((await repository.list()).items.map((item) => item.id), [
         'second',
@@ -140,7 +141,7 @@ void _registerNotificationWidgetTests() {
       addTearDown(controller.dispose);
 
       await tester.pumpWidget(
-        _buildTestApp(NotificationsPage(controller: controller)),
+        _buildTestApp(NotificationsSheet(controller: controller)),
       );
       await tester.pumpAndSettle();
 
@@ -177,7 +178,7 @@ void _registerNotificationWidgetTests() {
       addTearDown(controller.dispose);
 
       await tester.pumpWidget(
-        _buildTestApp(NotificationsPage(controller: controller)),
+        _buildTestApp(NotificationsSheet(controller: controller)),
       );
       await tester.pumpAndSettle();
 
@@ -250,21 +251,36 @@ void _registerNotificationWidgetTests() {
 
       await tester.pumpWidget(
         _buildTestApp(
-          NotificationsPage(controller: controller, isPreview: true),
+          Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => showNotificationsSheet(
+                    context,
+                    controller: controller,
+                    isPreview: true,
+                  ),
+                  child: const Text('Mở thông báo'),
+                ),
+              ),
+            ),
+          ),
         ),
       );
+      await tester.tap(find.text('Mở thông báo'));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('notificationsSheetHandle')), findsOneWidget);
       expect(find.textContaining('Chế độ xem trước'), findsOneWidget);
       expect(find.byKey(const Key('notificationsMarkAllRead')), findsOneWidget);
 
       // Verify minimum 48px touch targets on header controls and cards
-      final backSize = tester.getSize(
-        find.byKey(const Key('notificationsBackButton')),
+      final closeSize = tester.getSize(
+        find.byKey(const Key('notificationsCloseButton')),
       );
-      expect(backSize.width, greaterThanOrEqualTo(48));
-      expect(backSize.height, greaterThanOrEqualTo(48));
+      expect(closeSize.width, greaterThanOrEqualTo(48));
+      expect(closeSize.height, greaterThanOrEqualTo(48));
 
       final markAllSize = tester.getSize(
         find.byKey(const Key('notificationsMarkAllRead')),
@@ -282,6 +298,20 @@ void _registerNotificationWidgetTests() {
       expect(tester.takeException(), isNull);
       expect(find.byKey(const Key('notificationItem_long-3')), findsOneWidget);
       expect(find.byKey(const Key('notificationsLoadMore')), findsNothing);
+
+      // Selecting mode hides close button and PopScope exits selection before closing sheet.
+      await tester.tap(find.byTooltip('Chọn thông báo để xóa'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('notificationsCloseButton')), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsSheet), findsOneWidget);
+      expect(find.byKey(const Key('notificationsCloseButton')), findsOneWidget);
+
+      // Tapping close button dismisses the modal bottom sheet.
+      await tester.tap(find.byKey(const Key('notificationsCloseButton')));
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsSheet), findsNothing);
     });
   });
 
