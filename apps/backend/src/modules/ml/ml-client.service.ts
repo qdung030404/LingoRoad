@@ -18,6 +18,8 @@ import {
   ReadingExplainRequest,
   ReadingExplainResponse,
   SpeechScoreResponse,
+  TutorChatRequest,
+  TutorChatResponse,
 } from './interfaces/ml-client.interface';
 import { InProcessCatFallback } from './fallbacks/in-process-cat.fallback';
 import { ReadAloudResult } from '../speaking/speaking.dto';
@@ -397,6 +399,23 @@ export class MlClientService {
         {
           headers: this.getHeaders({ 'Content-Type': 'application/json' }),
           timeout: Math.min(Math.max(this.defaultTimeoutMs, 12000), 15000),
+        },
+      ),
+    );
+    return res.data;
+  }
+
+  /**
+   * Personalized AI Learning Tutor with guardrails & structured cards
+   */
+  async askTutor(request: TutorChatRequest): Promise<TutorChatResponse> {
+    const res = await firstValueFrom(
+      this.httpService.post<TutorChatResponse>(
+        `${this.baseUrl}/llm/tutor`,
+        request,
+        {
+          headers: this.getHeaders({ 'Content-Type': 'application/json' }),
+          timeout: Math.max(this.defaultTimeoutMs, 18000),
         },
       ),
     );

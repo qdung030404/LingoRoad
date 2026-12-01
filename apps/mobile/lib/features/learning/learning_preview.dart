@@ -6,6 +6,12 @@ import 'package:flutter/services.dart';
 import '../../core/app_startup_timing.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/figma_widgets.dart';
+import '../ai_tutor/ai_tutor_controller.dart';
+import '../ai_tutor/ai_tutor_floating_bubble.dart';
+import '../ai_tutor/ai_tutor_models.dart';
+import '../ai_tutor/ai_tutor_read_aloud_page.dart';
+import '../ai_tutor/ai_tutor_repository.dart';
+import '../ai_tutor/ai_tutor_sheet.dart';
 import '../auth/session_controller.dart';
 import '../grammar/grammar_catalogue_view.dart';
 import '../grammar/grammar_controller.dart';
@@ -50,6 +56,7 @@ import 'writing_evaluation_service.dart';
 
 export 'weekly_plan_pages.dart';
 
+part 'learning_preview_ai_tutor.dart';
 part 'learning_preview_build.dart';
 
 class LearningPreview extends StatefulWidget {
@@ -104,6 +111,18 @@ class _LearningPreviewState extends State<LearningPreview>
   late final WritingEvaluationService? writing = widget.account == null
       ? null
       : WritingEvaluationService(client: widget.account!.api);
+  late final AiTutorController? aiTutor =
+      widget.account == null || _accountId == null
+      ? null
+      : AiTutorController(
+          repository: ApiAiTutorRepository(widget.account!.api),
+          accountId: _accountId,
+          isCurrent: () =>
+              _isSessionAccountCurrent() && aiTutor?.accountId == _accountId,
+        );
+  final ValueNotifier<bool> _aiTutorBubbleEnabled = ValueNotifier<bool>(true);
+  final ValueNotifier<bool> _isTutorScrollDimmed = ValueNotifier<bool>(false);
+  Timer? _tutorScrollDimTimer;
   late final SpeakingController? speaking =
       widget.account == null || _accountId == null
       ? null
@@ -276,6 +295,8 @@ class _LearningPreviewState extends State<LearningPreview>
     _accountId;
     widget.account?.addListener(_speakingSessionChanged);
     vocabularyController?.addListener(_syncRememberedWordsCount);
+    aiTutor?.addListener(_syncAiTutorBubbleState);
+    unawaited(aiTutor?.initialize());
     _syncRememberedWordsCount();
     final cached = widget.account?.cachedHome;
     _hadInitialCachedHome = cached != null;
@@ -360,10 +381,15 @@ class _LearningPreviewState extends State<LearningPreview>
   @override
   void dispose() {
     _learningDayTimer?.cancel();
+    _tutorScrollDimTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     widget.account?.removeListener(_speakingSessionChanged);
     vocabularyController?.removeListener(_syncRememberedWordsCount);
+    aiTutor?.removeListener(_syncAiTutorBubbleState);
     _rememberedWordsCount.dispose();
+    _aiTutorBubbleEnabled.dispose();
+    _isTutorScrollDimmed.dispose();
+    aiTutor?.dispose();
     speaking?.dispose();
     daily?.dispose();
     learning?.dispose();
@@ -614,6 +640,10 @@ class _LearningPreviewState extends State<LearningPreview>
           session: account,
           rememberedWords: rememberedWords,
           completedLessonCount: completedLessons,
+          aiTutorBubbleEnabled: aiTutor == null ? null : _aiTutorBubbleEnabled,
+          onToggleAiTutorBubble: aiTutor == null
+              ? null
+              : (value) => unawaited(aiTutor!.setBubbleEnabled(value)),
         ),
       ).then((_) {
         if (!mounted) return;

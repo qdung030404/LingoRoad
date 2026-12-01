@@ -28,12 +28,14 @@ class WritingTaskPage extends StatefulWidget {
     required this.item,
     this.itemIndex = 0,
     this.evaluationService,
+    this.onEvaluated,
   });
 
   final PreviewModel model;
   final WritingPracticeItem item;
   final int itemIndex;
   final WritingEvaluationService? evaluationService;
+  final void Function(WritingEvaluationResult result, String essay)? onEvaluated;
 
   @override
   State<WritingTaskPage> createState() => _WritingTaskPageState();
@@ -153,13 +155,20 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
         taskPrompt: widget.item.prompt,
         essay: text,
         targetCefr: widget.item.cefrLevel,
-        itemId: widget.item.id,
+        itemId: widget.item.isCustomPrompt ? null : widget.item.id,
         targetGrammars: widget.item.targetGrammars,
         learnerLevel: widget.item.cefrLevel,
       );
-      await widget.model.saveScore(widget.item.id, result.overallScore, widget.itemIndex);
-      await widget.model.saveEvaluation(widget.item.id, result);
-      await widget.model.finish('writing');
+      if (!widget.item.isCustomPrompt) {
+        await widget.model.saveScore(
+          widget.item.id,
+          result.overallScore,
+          widget.itemIndex,
+        );
+        await widget.model.saveEvaluation(widget.item.id, result);
+        await widget.model.finish('writing');
+      }
+      widget.onEvaluated?.call(result, text);
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
         setState(() {
@@ -178,6 +187,8 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
           setState(() {
             isSubmitted = false;
           });
+        } else if (mounted) {
+          Navigator.of(context).pop(widget.item.isCustomPrompt);
         }
       }
     } catch (e) {

@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
+import '../ai_tutor/ai_tutor_settings_tile.dart';
 import '../auth/session_controller.dart';
 import '../common.dart';
 import 'app_update_dialog.dart';
@@ -23,6 +24,8 @@ class ProfileSettingsSection extends StatefulWidget {
     required this.hasFirebaseIdentity,
     required this.onPickTime,
     required this.onOpenChangePassword,
+    this.aiTutorBubbleEnabled,
+    this.onToggleAiTutorBubble,
   });
 
   final SessionController session;
@@ -31,6 +34,8 @@ class ProfileSettingsSection extends StatefulWidget {
   final bool hasFirebaseIdentity;
   final Future<void> Function(BuildContext context) onPickTime;
   final VoidCallback onOpenChangePassword;
+  final ValueListenable<bool>? aiTutorBubbleEnabled;
+  final ValueChanged<bool>? onToggleAiTutorBubble;
 
   @override
   State<ProfileSettingsSection> createState() => _ProfileSettingsSectionState();
@@ -165,6 +170,21 @@ class _ProfileSettingsSectionState extends State<ProfileSettingsSection> {
                   onTap: widget.hasFirebaseIdentity
                       ? _resetPasswordViaEmail
                       : widget.onOpenChangePassword,
+                ),
+              ],
+              if (widget.aiTutorBubbleEnabled != null &&
+                  widget.onToggleAiTutorBubble != null) ...[
+                const Divider(
+                  height: 1,
+                  indent: 14,
+                  endIndent: 14,
+                  color: ProfilePalette.line,
+                ),
+                AiTutorSettingsTile(
+                  enabledListenable: widget.aiTutorBubbleEnabled!,
+                  onToggle: widget.onToggleAiTutorBubble!,
+                  switchBuilder: (enabled) =>
+                      ConceptSwitchPill(checked: enabled),
                 ),
               ],
             ],
