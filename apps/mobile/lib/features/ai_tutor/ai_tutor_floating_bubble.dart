@@ -174,7 +174,7 @@ class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble> {
                     final span = (maxY - minY).abs();
                     final nextFraction = span > 1
                         ? ((current.dy - minY) / span).clamp(0.0, 1.0)
-                        : 0.72;
+                        : 1.0;
                     widget.controller.updateBubblePosition(
                       dockedRight: dockRight,
                       yFraction: nextFraction,

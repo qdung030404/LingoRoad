@@ -37,7 +37,7 @@ class AiTutorController extends ChangeNotifier {
 
   bool bubbleEnabled = true;
   bool isDockedRight = true;
-  double yFraction = 0.72;
+  double yFraction = 1.0;
   String? pendingPracticeSkill;
   bool pendingVocabExplain = false;
   bool pendingLessonRecommend = false;
@@ -91,9 +91,9 @@ class AiTutorController extends ChangeNotifier {
       if (!active) return;
       bubbleEnabled = prefs.getBool(_prefsEnabledKey) ?? true;
       isDockedRight = prefs.getBool(_prefsDockedRightKey) ?? true;
-      yFraction = (prefs.getDouble(_prefsYFractionKey) ?? 0.72).clamp(
+      yFraction = (prefs.getDouble(_prefsYFractionKey) ?? 1.0).clamp(
         0.12,
-        0.88,
+        1.0,
       );
       final rawHistory = prefs.getString(_prefsHistoryKey);
       if (rawHistory != null && rawHistory.isNotEmpty) {
@@ -440,7 +440,7 @@ class AiTutorController extends ChangeNotifier {
     required double yFraction,
   }) async {
     isDockedRight = dockedRight;
-    this.yFraction = yFraction.clamp(0.12, 0.88);
+    this.yFraction = yFraction.clamp(0.12, 1.0);
     notifyListeners();
     try {
       final prefs = await _preferencesLoader();
