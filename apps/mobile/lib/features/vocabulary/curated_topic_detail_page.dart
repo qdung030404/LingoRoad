@@ -1,17 +1,53 @@
 import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
-import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
+import '../../shared/learning_detail_header.dart';
 import '../learning/learning_pages.dart' show LearningError;
 import '../learning/learning_widgets.dart';
-import 'curated_topics_widgets.dart' show getTopicIcon;
+import 'curated_photo_credits.dart';
+import 'curated_topic_detail_widgets.dart';
+import 'curated_vocabulary_photos.dart';
 import 'vocabulary_controller.dart';
 import 'vocabulary_word_card.dart';
+
+String _normalizePosGroup(String? raw) {
+  final String clean = raw?.trim().toLowerCase() ?? '';
+  if (clean.isEmpty) return '';
+  if (clean == 'noun' || clean == 'n' || clean == 'danh từ') return 'Danh từ';
+  if (clean == 'verb' || clean == 'v' || clean == 'động từ') return 'Động từ';
+  if (clean == 'adjective' || clean == 'adj' || clean == 'tính từ') {
+    return 'Tính từ';
+  }
+  if (clean == 'adverb' || clean == 'adv' || clean == 'trạng từ') {
+    return 'Trạng từ';
+  }
+  if (clean == 'preposition' || clean == 'prep' || clean == 'giới từ') {
+    return 'Giới từ';
+  }
+  return raw!.trim();
+}
+
+int _posSortRank(String label) {
+  switch (label) {
+    case 'Danh từ':
+      return 0;
+    case 'Động từ':
+      return 1;
+    case 'Tính từ':
+      return 2;
+    case 'Trạng từ':
+      return 3;
+    default:
+      return 4;
+  }
+}
 
 class CuratedTopicDetailPage extends StatefulWidget {
   const CuratedTopicDetailPage({
@@ -30,27 +66,54 @@ class CuratedTopicDetailPage extends StatefulWidget {
 }
 
 class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
+  static final SystemUiOverlayStyle _lightOverlay = SystemUiOverlayStyle.light
+      .copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: AppColors.surfaceLight,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      );
+
+  static final SystemUiOverlayStyle _darkOverlay = SystemUiOverlayStyle.dark
+      .copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: AppColors.surfaceLight,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      );
+
+  final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<bool> _scrolled = ValueNotifier<bool>(false);
   AudioPlayer? _audioPlayer;
   StreamSubscription<void>? _audioCompleteSub;
   final WordPlaybackTracker _audioTracker = WordPlaybackTracker();
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
-  List<Map<String, dynamic>> _words = [];
-  List<Map<String, dynamic>> _filteredWords = [];
+
+  List<Map<String, dynamic>> _words = <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _filteredWords = <Map<String, dynamic>>[];
+  List<CuratedPosFilterTab> _posTabs = const <CuratedPosFilterTab>[];
+
   bool _loading = true;
   String? _error;
   String _search = '';
+  String _selectedPos = 'ALL';
+  bool _hideMeanings = false;
   bool _isCloning = false;
-  final Set<String> _bookmarkedWordIds = {};
+  final Set<String> _revealedWordIds = <String>{};
+  final Set<String> _bookmarkedWordIds = <String>{};
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_handleScroll);
     _loadWords();
   }
 
   @override
   void dispose() {
+    _scrollController
+      ..removeListener(_handleScroll)
+      ..dispose();
+    _scrolled.dispose();
     _searchDebounce?.cancel();
     _searchController.dispose();
     _audioCompleteSub?.cancel();
@@ -59,15 +122,47 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     super.dispose();
   }
 
-  void _recomputeFilteredWords() {
-    final q = _search.trim().toLowerCase();
-    if (q.isEmpty) {
-      _filteredWords = _words;
-      return;
+  void _handleScroll() {
+    final bool next =
+        _scrollController.hasClients && _scrollController.offset > 18;
+    if (mounted && next != _scrolled.value) {
+      _scrolled.value = next;
     }
-    _filteredWords = _words.where((w) {
-      final word = (w['word']?.toString() ?? '').toLowerCase();
-      final meaning = (w['meaningVi']?.toString() ?? '').toLowerCase();
+  }
+
+  void _recomputePosTabs() {
+    final Map<String, int> counts = <String, int>{};
+    for (final Map<String, dynamic> w in _words) {
+      final String pos = _normalizePosGroup(w['partOfSpeech']?.toString());
+      if (pos.isNotEmpty) {
+        counts[pos] = (counts[pos] ?? 0) + 1;
+      }
+    }
+    final List<String> orderedKeys = counts.keys.toList()
+      ..sort((String a, String b) {
+        final int rankDiff = _posSortRank(a).compareTo(_posSortRank(b));
+        return rankDiff != 0 ? rankDiff : a.compareTo(b);
+      });
+    _posTabs = <CuratedPosFilterTab>[
+      CuratedPosFilterTab(key: 'ALL', label: 'Tất cả', count: _words.length),
+      for (final String pos in orderedKeys)
+        CuratedPosFilterTab(key: pos, label: pos, count: counts[pos]!),
+    ];
+    if (_selectedPos != 'ALL' && !counts.containsKey(_selectedPos)) {
+      _selectedPos = 'ALL';
+    }
+  }
+
+  void _recomputeFilteredWords() {
+    final String q = _search.trim().toLowerCase();
+    _filteredWords = _words.where((Map<String, dynamic> w) {
+      if (_selectedPos != 'ALL') {
+        final String pos = _normalizePosGroup(w['partOfSpeech']?.toString());
+        if (pos != _selectedPos) return false;
+      }
+      if (q.isEmpty) return true;
+      final String word = (w['word']?.toString() ?? '').toLowerCase();
+      final String meaning = (w['meaningVi']?.toString() ?? '').toLowerCase();
       return word.contains(q) || meaning.contains(q);
     }).toList();
   }
@@ -83,10 +178,47 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     });
   }
 
+  void _clearSearch() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    setState(() {
+      _search = '';
+      _recomputeFilteredWords();
+    });
+  }
+
+  void _selectPos(String nextKey) {
+    final String target = (_selectedPos == nextKey && nextKey != 'ALL')
+        ? 'ALL'
+        : nextKey;
+    if (target == _selectedPos) return;
+    setState(() {
+      _selectedPos = target;
+      _recomputeFilteredWords();
+    });
+  }
+
+  void _resetFilters() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    setState(() {
+      _search = '';
+      _selectedPos = 'ALL';
+      _recomputeFilteredWords();
+    });
+  }
+
+  void _toggleHideMeanings() {
+    setState(() {
+      _hideMeanings = !_hideMeanings;
+      _revealedWordIds.clear();
+    });
+  }
+
   AudioPlayer _ensureAudioPlayer() {
-    final existing = _audioPlayer;
+    final AudioPlayer? existing = _audioPlayer;
     if (existing != null) return existing;
-    final created = AudioPlayer();
+    final AudioPlayer created = AudioPlayer();
     _audioPlayer = created;
     _audioCompleteSub = created.onPlayerComplete.listen((_) {
       if (mounted) {
@@ -97,30 +229,30 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
   }
 
   Future<void> _loadWords() async {
-    final slug = widget.topic['slug']?.toString() ?? '';
+    final String slug = widget.topic['slug']?.toString() ?? '';
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final res = await widget.controller.loadCuratedTopicWords(
-        slug,
-        limit: 100,
-      );
+      final Map<String, dynamic> res = await widget.controller
+          .loadCuratedTopicWords(slug, limit: 100);
       if (!mounted) return;
       if (res['items'] is List) {
         setState(() {
           _words = (res['items'] as List)
               .whereType<Map>()
-              .map((e) => Map<String, dynamic>.from(e))
+              .map((Map e) => Map<String, dynamic>.from(e))
               .toList();
+          _recomputePosTabs();
           _recomputeFilteredWords();
           _loading = false;
         });
       } else {
         setState(() {
-          _words = [];
-          _filteredWords = [];
+          _words = <Map<String, dynamic>>[];
+          _posTabs = const <CuratedPosFilterTab>[];
+          _filteredWords = <Map<String, dynamic>>[];
           _loading = false;
         });
       }
@@ -135,13 +267,13 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
   }
 
   Future<void> _playAudio(Map<String, dynamic> word) async {
-    final url = word['audioUrl']?.toString();
-    final wordId = word['id']?.toString();
+    final String? url = word['audioUrl']?.toString();
+    final String? wordId = word['id']?.toString();
     if (url == null || url.isEmpty || wordId == null) return;
 
     try {
       _audioTracker.setPlaying(wordId);
-      final player = _ensureAudioPlayer();
+      final AudioPlayer player = _ensureAudioPlayer();
       await player.stop();
       await player.play(UrlSource(url));
     } catch (_) {
@@ -152,13 +284,16 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
   }
 
   Future<void> _bookmarkWord(Map<String, dynamic> word) async {
-    final ctrl = widget.controller;
+    final VocabularyController ctrl = widget.controller;
     if (!ctrl.active) {
-      previewMessage(context, 'Vui lòng đăng nhập để lưu từ vào bộ từ cá nhân.');
+      previewMessage(
+        context,
+        'Vui lòng đăng nhập để lưu từ vào bộ từ cá nhân.',
+      );
       return;
     }
-    final wordId = word['id']?.toString() ?? '';
-    final eng = word['word']?.toString() ?? '';
+    final String wordId = word['id']?.toString() ?? '';
+    final String eng = word['word']?.toString() ?? '';
     if (eng.isEmpty) return;
 
     if (ctrl.decks.isEmpty) {
@@ -175,10 +310,10 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadius.bottomSheetRadius,
       ),
-      builder: (bottomSheetContext) => _SaveWordToDeckSheet(
+      builder: (_) => _SaveWordToDeckSheet(
         controller: ctrl,
         word: word,
-        onSaved: (deckId, deckName) {
+        onSaved: (String deckId, String deckName) {
           setState(() => _bookmarkedWordIds.add(wordId));
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -199,16 +334,18 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
   }
 
   Future<void> _cloneTopic() async {
-    final slug = widget.topic['slug']?.toString() ?? '';
+    final String slug = widget.topic['slug']?.toString() ?? '';
     if (slug.isEmpty || _isCloning) return;
 
     setState(() => _isCloning = true);
     try {
-      final res = await widget.controller.cloneCuratedTopic(slug);
+      final Map<String, dynamic> res = await widget.controller
+          .cloneCuratedTopic(slug);
       if (!mounted) return;
-      final deckId = res['deckId']?.toString();
-      final count = res['importedWordsCount'] ?? widget.topic['totalWords'];
-      final name = res['deckName'] ?? widget.topic['titleVi'];
+      final String? deckId = res['deckId']?.toString();
+      final Object? count =
+          res['importedWordsCount'] ?? widget.topic['totalWords'];
+      final Object? name = res['deckName'] ?? widget.topic['titleVi'];
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -218,9 +355,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
               ? SnackBarAction(
                   label: 'Mở bộ từ',
                   textColor: Colors.white,
-                  onPressed: () {
-                    widget.onOpenDeck!(deckId);
-                  },
+                  onPressed: () => widget.onOpenDeck!(deckId),
                 )
               : null,
         ),
@@ -236,233 +371,410 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final titleVi = widget.topic['titleVi']?.toString() ?? '';
-    final titleEn = widget.topic['titleEn']?.toString() ?? '';
-    final description = widget.topic['description']?.toString() ?? '';
-    final totalWords = widget.topic['totalWords']?.toString() ?? '0';
-    final slug = widget.topic['slug']?.toString() ?? '';
-    final isCloned = widget.controller.isTopicCloned(titleVi);
-    final clonedDeckId = widget.controller.getClonedDeckId(titleVi);
-    final filtered = _filteredWords;
+    final String titleVi = widget.topic['titleVi']?.toString() ?? '';
+    final String titleEn = widget.topic['titleEn']?.toString() ?? '';
+    final String description = widget.topic['description']?.toString() ?? '';
+    final String slug = widget.topic['slug']?.toString() ?? '';
+    final String heroImageUrl = curatedTopicImageUrl(widget.topic);
+    final int reportedTotal =
+        int.tryParse(widget.topic['totalWords']?.toString() ?? '') ??
+        _words.length;
+    final int displayTotal = _words.isNotEmpty ? _words.length : reportedTotal;
+    final String countBadgeLabel = '$displayTotal từ';
 
-    return Scaffold(
-      backgroundColor: AppColors.grey25,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.grey900),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Text(
-          titleVi,
-          style: designHeading(18),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: LearningPill('$totalWords từ', small: true),
-            ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      AppSpacing.md,
-                      AppSpacing.md,
-                      !_loading && _error == null && filtered.isNotEmpty
-                          ? 0
-                          : AppSpacing.md,
+    final bool canPop = Navigator.of(context).canPop();
+    final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
+    final double hPad = isNarrow ? 12 : AppSpacing.md;
+    final double topChromeHeight =
+        MediaQuery.paddingOf(context).top +
+        LearningDetailTopBar.toolbarHeightOf(context);
+
+    final List<Map<String, dynamic>> filtered = _filteredWords;
+    final bool hasFilter = _selectedPos != 'ALL' || _search.trim().isNotEmpty;
+    final String filterKey = '$_selectedPos|${_search.trim()}';
+
+    return AnimatedBuilder(
+      animation: widget.controller,
+      builder: (BuildContext context, _) {
+        final bool isCloned = widget.controller.isTopicCloned(titleVi);
+        final String? clonedDeckId = widget.controller.getClonedDeckId(titleVi);
+        final int savedIndividualCount = _words
+            .where(
+              (Map<String, dynamic> w) =>
+                  _bookmarkedWordIds.contains(w['id']?.toString() ?? ''),
+            )
+            .length;
+
+        final Widget scrollBody = CustomScrollView(
+          controller: _scrollController,
+          primary: false,
+          slivers: <Widget>[
+            SliverToBoxAdapter(
+              child: ClipRect(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: <Widget>[
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          bottom: -114,
+                          child: CuratedTopicHeroBackdrop(
+                            imageUrl: heroImageUrl,
+                            slug: slug,
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            SizedBox(height: topChromeHeight),
+                            CuratedTopicHeroHeader(
+                              slug: slug,
+                              titleEn: titleEn,
+                              titleVi: titleVi,
+                              description: description,
+                            ),
+                            const SizedBox(height: 14),
+                          ],
+                        ),
+                      ],
                     ),
-                    sliver: SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Container(
-                            padding: AppSpacing.allMd,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: AppRadius.cardRadius,
-                              border: Border.all(color: AppColors.grey200),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: hPad),
+                      child: ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: _searchController,
+                        builder:
+                            (
+                              BuildContext context,
+                              TextEditingValue searchVal,
+                              _,
+                            ) => CuratedTopicControlCard(
+                              searchController: _searchController,
+                              hasSearchText: searchVal.text.isNotEmpty,
+                              onSearchChanged: _onSearchChanged,
+                              onClearSearch: _clearSearch,
+                              tabs: _posTabs,
+                              selectedPosKey: _selectedPos,
+                              onSelectPos: _selectPos,
                             ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primary25,
-                                    borderRadius: AppRadius.cardSm,
-                                  ),
-                                  child: Icon(
-                                    getTopicIcon(slug),
-                                    color: AppColors.primary700,
-                                    size: 24,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        titleEn,
-                                        style: designHeading(15, color: AppColors.grey700),
-                                      ),
-                                      if (description.isNotEmpty) ...[
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          description,
-                                          style: designText(13, color: AppColors.grey600),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (_loading)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 48),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.primary500,
+                    ),
+                  ),
+                ),
+              )
+            else if (_error != null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(hPad),
+                  child: LearningError(_error!, retry: _loadWords),
+                ),
+              )
+            else ...<Widget>[
+              if (_words.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 8),
+                    child: CuratedTopicMetaBar(
+                      totalLoadedCount: _words.length,
+                      visibleCount: filtered.length,
+                      hasActiveFilter: hasFilter,
+                      isCloned: isCloned,
+                      savedIndividualCount: savedIndividualCount,
+                      hideMeanings: _hideMeanings,
+                      onResetFilters: _resetFilters,
+                      onToggleHideMeanings: _toggleHideMeanings,
+                    ),
+                  ),
+                ),
+              if (filtered.isEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(hPad, 4, hPad, AppSpacing.md),
+                    child: _CuratedFilterRevealBox(
+                      filterKey: filterKey,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 28,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: AppColors.grey100),
+                        ),
+                        child: Column(
+                          children: <Widget>[
+                            Text(
+                              hasFilter
+                                  ? 'Không tìm thấy từ phù hợp'
+                                  : 'Chưa có từ nào trong chủ đề này.',
+                              style: designHeading(15),
+                              textAlign: TextAlign.center,
                             ),
-                          ),
-                          const SizedBox(height: 16),
-                          TextField(
-                            controller: _searchController,
-                            onChanged: _onSearchChanged,
-                            style: designText(14),
-                            decoration: InputDecoration(
-                              hintText: 'Tìm từ trong chủ đề...',
-                              hintStyle: designText(14, color: AppColors.grey500),
-                              prefixIcon: const Icon(Icons.search, color: AppColors.grey500),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
+                            if (hasFilter) ...<Widget>[
+                              const SizedBox(height: 6),
+                              Text(
+                                'Thử từ khóa khác hoặc chuyển về bộ lọc "Tất cả".',
+                                style: designText(13, color: AppColors.grey600),
+                                textAlign: TextAlign.center,
                               ),
-                              filled: true,
-                              fillColor: Colors.white,
-                              border: const OutlineInputBorder(
-                                borderRadius: AppRadius.inputRadius,
-                                borderSide: BorderSide(color: AppColors.grey200),
-                              ),
-                              enabledBorder: const OutlineInputBorder(
-                                borderRadius: AppRadius.inputRadius,
-                                borderSide: BorderSide(color: AppColors.grey200),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          if (_loading)
-                            const Center(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(vertical: 36),
-                                child: CircularProgressIndicator(color: AppColors.primary500),
-                              ),
-                            )
-                          else if (_error != null)
-                            LearningError(_error!, retry: _loadWords)
-                          else if (filtered.isEmpty)
-                            Padding(
-                              padding: AppSpacing.allLg,
-                              child: Center(
-                                child: Text(
-                                  _search.isEmpty
-                                      ? 'Chưa có từ nào trong chủ đề này.'
-                                      : 'Không tìm thấy từ phù hợp.',
-                                  style: designText(14, color: AppColors.grey600),
-                                ),
-                              ),
-                            ),
-                        ],
+                            ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  if (!_loading && _error == null && filtered.isNotEmpty)
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.md,
-                        0,
-                        AppSpacing.md,
-                        AppSpacing.md,
-                      ),
-                      sliver: SliverList.builder(
-                        itemCount: filtered.length,
-                        itemBuilder: (context, index) {
-                          final word = filtered[index];
-                          final wordId = word['id']?.toString() ?? 'idx-$index';
-                          final hasAudio = word['audioUrl'] != null &&
-                              word['audioUrl'].toString().isNotEmpty;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: ValueListenableBuilder<bool>(
-                              valueListenable: _audioTracker.listen(wordId),
-                              builder: (context, isPlaying, _) => VocabularyWordCard(
-                                english: word['word']?.toString() ?? '',
-                                phonetic: word['phonetic']?.toString(),
-                                partOfSpeech: word['partOfSpeech']?.toString(),
-                                meaning: word['meaningVi']?.toString() ?? '',
-                                example: word['exampleEn']?.toString(),
-                                translation: word['exampleVi']?.toString(),
-                                imageUrl: word['imageUrl']?.toString(),
-                                isPlaying: isPlaying,
-                                onPlayAudio: hasAudio ? () => _playAudio(word) : null,
-                                isBookmarked: isCloned ||
-                                    _bookmarkedWordIds.contains(wordId),
-                                onBookmark: () => _bookmarkWord(word),
+                )
+              else
+                _CuratedFilterRevealSliver(
+                  filterKey: filterKey,
+                  sliverBuilder:
+                      (
+                        BuildContext context,
+                        Animation<double> reveal,
+                      ) => SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          hPad,
+                          0,
+                          hPad,
+                          AppSpacing.lg,
+                        ),
+                        sliver: SliverList.builder(
+                          itemCount: filtered.length,
+                          itemBuilder: (BuildContext context, int index) {
+                            final Map<String, dynamic> word = filtered[index];
+                            final String wordId =
+                                word['id']?.toString() ?? 'idx-$index';
+                            final bool hasAudio =
+                                word['audioUrl'] != null &&
+                                word['audioUrl'].toString().isNotEmpty;
+                            final bool hiddenCardMeaning =
+                                _hideMeanings &&
+                                !_revealedWordIds.contains(wordId);
+
+                            final Widget card = Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: ValueListenableBuilder<bool>(
+                                valueListenable: _audioTracker.listen(wordId),
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      bool isPlaying,
+                                      _,
+                                    ) => VocabularyWordCard(
+                                      english: word['word']?.toString() ?? '',
+                                      phonetic: word['phonetic']?.toString(),
+                                      partOfSpeech: word['partOfSpeech']
+                                          ?.toString(),
+                                      meaning:
+                                          word['meaningVi']?.toString() ?? '',
+                                      example: word['exampleEn']?.toString(),
+                                      translation: word['exampleVi']
+                                          ?.toString(),
+                                      imageUrl: curatedWordImageUrl(slug, word),
+                                      isPlaying: isPlaying,
+                                      onPlayAudio: hasAudio
+                                          ? () => _playAudio(word)
+                                          : null,
+                                      isBookmarked:
+                                          isCloned ||
+                                          _bookmarkedWordIds.contains(wordId),
+                                      onBookmark: () => _bookmarkWord(word),
+                                      hideMeaning: hiddenCardMeaning,
+                                      onRevealMeaning: () => setState(
+                                        () => _revealedWordIds.add(wordId),
+                                      ),
+                                    ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+
+                            return AnimatedBuilder(
+                              animation: reveal,
+                              builder: (BuildContext _, Widget? built) =>
+                                  Transform.translate(
+                                    offset: Offset(0, 10 * (1 - reveal.value)),
+                                    child: built,
+                                  ),
+                              child: card,
+                            );
+                          },
+                        ),
+                      ),
+                ),
+            ],
+            SliverToBoxAdapter(child: CuratedPhotoCreditsButton(slug: slug)),
+          ],
+        );
+
+        return ValueListenableBuilder<bool>(
+          valueListenable: _scrolled,
+          child: scrollBody,
+          builder: (BuildContext context, bool isScrolled, Widget? child) {
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: isScrolled ? _darkOverlay : _lightOverlay,
+              child: Scaffold(
+                backgroundColor: AppColors.grey25,
+                body: Stack(
+                  children: <Widget>[
+                    child!,
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: LearningDetailTopBar(
+                        scrolled: isScrolled,
+                        title: isScrolled && titleVi.isNotEmpty
+                            ? titleVi
+                            : 'Chi tiết từ vựng',
+                        badgeLabel: countBadgeLabel,
+                        onBack: canPop
+                            ? () => Navigator.of(context).maybePop()
+                            : null,
                       ),
                     ),
-                ],
+                  ],
+                ),
+                bottomNavigationBar: CuratedTopicBottomDock(
+                  isCloned: isCloned,
+                  isCloning: _isCloning,
+                  totalWordsLabel: displayTotal > 0 ? '$displayTotal' : '',
+                  horizontalPadding: hPad,
+                  onClone: _cloneTopic,
+                  onOpenClonedDeck:
+                      clonedDeckId != null && widget.onOpenDeck != null
+                      ? () => widget.onOpenDeck!(clonedDeckId)
+                      : null,
+                ),
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: AppShadows.level2,
-                border: const Border(top: BorderSide(color: AppColors.grey200)),
-              ),
-              child: isCloned
-                  ? Row(
-                      children: [
-                        Expanded(
-                          child: CustomAppButton(
-                            text: 'Học bộ từ này ngay',
-                            onPressed: clonedDeckId != null && widget.onOpenDeck != null
-                                ? () => widget.onOpenDeck!(clonedDeckId)
-                                : null,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        IconButton(
-                          tooltip: 'Lưu bản sao mới',
-                          style: IconButton.styleFrom(
-                            backgroundColor: AppColors.grey100,
-                            foregroundColor: AppColors.grey800,
-                          ),
-                          icon: const Icon(Icons.copy_rounded, size: 20),
-                          onPressed: _isCloning ? null : _cloneTopic,
-                        ),
-                      ],
-                    )
-                  : CustomAppButton(
-                      text: 'Thêm vào Từ của tôi',
-                      isLoading: _isCloning,
-                      icon: const Icon(Icons.bookmark_add_outlined, color: Colors.white),
-                      onPressed: _cloneTopic,
-                    ),
-            ),
-          ],
-        ),
-      ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _CuratedFilterRevealSliver extends StatefulWidget {
+  const _CuratedFilterRevealSliver({
+    required this.filterKey,
+    required this.sliverBuilder,
+  });
+
+  final String filterKey;
+  final Widget Function(BuildContext context, Animation<double> reveal)
+  sliverBuilder;
+
+  @override
+  State<_CuratedFilterRevealSliver> createState() =>
+      _CuratedFilterRevealSliverState();
+}
+
+class _CuratedFilterRevealSliverState extends State<_CuratedFilterRevealSliver>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+    value: 1,
+  );
+  late final CurvedAnimation _curved = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+  late final Animation<double> _opacity = Tween<double>(
+    begin: 0.2,
+    end: 1,
+  ).animate(_curved);
+
+  @override
+  void didUpdateWidget(covariant _CuratedFilterRevealSliver oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.filterKey != widget.filterKey) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.value = 1;
+      } else {
+        _controller.forward(from: 0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _curved.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverFadeTransition(
+      opacity: _opacity,
+      sliver: widget.sliverBuilder(context, _curved),
+    );
+  }
+}
+
+class _CuratedFilterRevealBox extends StatefulWidget {
+  const _CuratedFilterRevealBox({required this.filterKey, required this.child});
+
+  final String filterKey;
+  final Widget child;
+
+  @override
+  State<_CuratedFilterRevealBox> createState() =>
+      _CuratedFilterRevealBoxState();
+}
+
+class _CuratedFilterRevealBoxState extends State<_CuratedFilterRevealBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+    value: 1,
+  );
+  late final CurvedAnimation _curved = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+
+  @override
+  void didUpdateWidget(covariant _CuratedFilterRevealBox oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.filterKey != widget.filterKey) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.value = 1;
+      } else {
+        _controller.forward(from: 0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _curved.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween<double>(begin: 0.2, end: 1).animate(_curved),
+      child: widget.child,
     );
   }
 }
@@ -493,17 +805,17 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
       _error = null;
     });
 
-    final w = widget.word;
-    final eng = w['word']?.toString() ?? '';
-    final meaning = w['meaningVi']?.toString() ?? '';
-    final phonetic = w['phonetic']?.toString();
-    final pos = w['partOfSpeech']?.toString();
-    final example = w['exampleEn']?.toString();
-    final translation = w['exampleVi']?.toString();
-    final imageUrl = w['imageUrl']?.toString();
+    final Map<String, dynamic> w = widget.word;
+    final String eng = w['word']?.toString() ?? '';
+    final String meaning = w['meaningVi']?.toString() ?? '';
+    final String? phonetic = w['phonetic']?.toString();
+    final String? pos = w['partOfSpeech']?.toString();
+    final String? example = w['exampleEn']?.toString();
+    final String? translation = w['exampleVi']?.toString();
+    final String? imageUrl = w['imageUrl']?.toString();
 
     try {
-      await widget.controller.createWord(deckId, {
+      await widget.controller.createWord(deckId, <String, dynamic>{
         'english': eng,
         'meaning': meaning,
         if (phonetic != null && phonetic.isNotEmpty) 'phonetic': phonetic,
@@ -512,7 +824,7 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
         if (translation != null && translation.isNotEmpty)
           'translation': translation,
         if (imageUrl != null && imageUrl.isNotEmpty) 'imageUrl': imageUrl,
-        'acceptedAnswers': [eng.toLowerCase()],
+        'acceptedAnswers': <String>[eng.toLowerCase()],
       });
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -528,10 +840,10 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
   }
 
   Future<void> _createNewDeck() async {
-    final nameCtrl = TextEditingController();
-    final confirmed = await showDialog<bool>(
+    final TextEditingController nameCtrl = TextEditingController();
+    final bool? confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (BuildContext ctx) => AlertDialog(
         title: const Text('Tạo bộ từ mới'),
         content: TextField(
           controller: nameCtrl,
@@ -540,7 +852,7 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
             hintText: 'Nhập tên bộ từ (ví dụ: Từ cần nhớ)',
           ),
         ),
-        actions: [
+        actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Hủy'),
@@ -558,15 +870,19 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
     );
 
     if (confirmed == true && nameCtrl.text.trim().isNotEmpty && mounted) {
-      final name = nameCtrl.text.trim();
+      final String name = nameCtrl.text.trim();
       try {
-        final res = await widget.controller.createDeck(name);
-        final deckId = res['deck']?['id']?.toString() ??
+        final Map<String, dynamic> res = await widget.controller.createDeck(
+          name,
+        );
+        final String? deckId =
+            res['deck']?['id']?.toString() ??
             res['receipt']?['commandId']?.toString();
         await widget.controller.loadDecks();
-        final found =
-            widget.controller.decks.where((d) => d.name == name).firstOrNull;
-        final targetId = found?.id ?? deckId;
+        final found = widget.controller.decks
+            .where((d) => d.name == name)
+            .firstOrNull;
+        final String? targetId = found?.id ?? deckId;
         if (targetId != null) {
           await _saveToDeck(targetId, name);
         }
@@ -578,7 +894,7 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final eng = widget.word['word']?.toString() ?? '';
+    final String eng = widget.word['word']?.toString() ?? '';
     final decks = widget.controller.decks;
 
     return SafeArea(
@@ -587,7 +903,7 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             Center(
               child: Container(
                 width: 40,
@@ -600,15 +916,12 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
               ),
             ),
             Row(
-              children: [
+              children: <Widget>[
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Lưu từ vào bộ từ',
-                        style: designHeading(18),
-                      ),
+                    children: <Widget>[
+                      Text('Lưu từ vào bộ từ', style: designHeading(18)),
                       const SizedBox(height: 2),
                       Text(
                         'Lưu "$eng" vào kho từ vựng cá nhân của bạn',
@@ -627,15 +940,17 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Text(_error!,
-                    style: designText(13, color: AppColors.error100)),
+                child: Text(
+                  _error!,
+                  style: designText(13, color: AppColors.error100),
+                ),
               ),
             if (decks.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Center(
                   child: Column(
-                    children: [
+                    children: <Widget>[
                       Text(
                         'Bạn chưa có bộ từ nào.',
                         style: designText(14, color: AppColors.grey600),
@@ -658,37 +973,50 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: decks.length,
-                  separatorBuilder: (context, index) =>
+                  separatorBuilder: (_, _) =>
                       const Divider(height: 1, color: AppColors.grey100),
-                  itemBuilder: (context, i) {
+                  itemBuilder: (BuildContext context, int i) {
                     final d = decks[i];
-                    final isSavingThis = _savingDeckId == d.id;
+                    final bool isSavingThis = _savingDeckId == d.id;
                     return ListTile(
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 2,
+                      ),
                       leading: Container(
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
                           color: AppColors.primary25,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.folder_outlined,
-                            color: AppColors.primary700, size: 22),
+                        child: const Icon(
+                          Icons.folder_outlined,
+                          color: AppColors.primary700,
+                          size: 22,
+                        ),
                       ),
-                      title:
-                          Text(d.name, style: designText(15, weight: FontWeight.w600)),
-                      subtitle: Text('${d.totalWords} từ',
-                          style: designText(13, color: AppColors.grey600)),
+                      title: Text(
+                        d.name,
+                        style: designText(15, weight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        '${d.totalWords} từ',
+                        style: designText(13, color: AppColors.grey600),
+                      ),
                       trailing: isSavingThis
                           ? const SizedBox(
                               width: 24,
                               height: 24,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: AppColors.primary600),
+                                strokeWidth: 2,
+                                color: AppColors.primary600,
+                              ),
                             )
-                          : const Icon(Icons.bookmark_add_outlined,
-                              color: AppColors.primary600),
+                          : const Icon(
+                              Icons.bookmark_add_outlined,
+                              color: AppColors.primary600,
+                            ),
                       onTap: _savingDeckId != null
                           ? null
                           : () => _saveToDeck(d.id, d.name),
@@ -702,7 +1030,8 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(44),
                   shape: const RoundedRectangleBorder(
-                      borderRadius: AppRadius.buttonRadius),
+                    borderRadius: AppRadius.buttonRadius,
+                  ),
                 ),
                 icon: const Icon(Icons.add),
                 label: const Text('Tạo bộ từ mới'),

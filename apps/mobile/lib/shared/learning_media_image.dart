@@ -135,9 +135,16 @@ const _speakerAvatarFallbacks = <String, String>{
   'narrator': 'assets/illustrations/avatar-narrator.jpg',
 };
 
+const String curatedPhotoAssetPrefix = 'assets/vocabulary/photos/';
+final RegExp _curatedPhotoName = RegExp(r'^[a-z0-9-]+\.webp$');
+
 String? resolveBundledIllustrationAsset(String? rawUrl) {
   final trimmed = rawUrl?.trim() ?? '';
   if (trimmed.isEmpty) return null;
+  if (trimmed.startsWith(curatedPhotoAssetPrefix)) {
+    final String name = trimmed.substring(curatedPhotoAssetPrefix.length);
+    return _curatedPhotoName.hasMatch(name) ? trimmed : null;
+  }
   String? fileName;
   if (trimmed.startsWith('assets/illustrations/')) {
     fileName = trimmed.substring('assets/illustrations/'.length);

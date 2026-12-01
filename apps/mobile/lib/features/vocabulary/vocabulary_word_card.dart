@@ -1,40 +1,79 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
 
 String _formatPartOfSpeech(String? pos) {
   if (pos == null || pos.trim().isEmpty) return '';
-  final clean = pos.trim().toLowerCase();
+  final String clean = pos.trim().toLowerCase();
   switch (clean) {
     case 'noun':
     case 'n':
-      return 'danh từ';
+    case 'danh từ':
+      return 'Danh từ';
     case 'verb':
     case 'v':
-      return 'động từ';
+    case 'động từ':
+      return 'Động từ';
     case 'adjective':
     case 'adj':
-      return 'tính từ';
+    case 'tính từ':
+      return 'Tính từ';
     case 'adverb':
     case 'adv':
-      return 'trạng từ';
+    case 'trạng từ':
+      return 'Trạng từ';
     case 'preposition':
     case 'prep':
-      return 'giới từ';
+    case 'giới từ':
+      return 'Giới từ';
     case 'conjunction':
     case 'conj':
-      return 'liên từ';
+    case 'liên từ':
+      return 'Liên từ';
     case 'pronoun':
     case 'pron':
-      return 'đại từ';
+    case 'đại từ':
+      return 'Đại từ';
     case 'interjection':
-      return 'thán từ';
+    case 'thán từ':
+      return 'Thán từ';
     default:
-      return pos;
+      return pos.trim();
   }
+}
+
+({Color bg, Color border, Color fg}) _posColors(String label) {
+  final String lower = label.toLowerCase();
+  if (lower.contains('danh')) {
+    return const (
+      bg: AppColors.primary25,
+      border: Color(0xFFC5E8D0),
+      fg: AppColors.primary800,
+    );
+  }
+  if (lower.contains('động')) {
+    return const (
+      bg: Color(0xFFEFF6FF),
+      border: Color(0xFFCFE2FE),
+      fg: Color(0xFF1E4EA8),
+    );
+  }
+  if (lower.contains('tính')) {
+    return const (
+      bg: Color(0xFFFFF7EA),
+      border: Color(0xFFFBE0AC),
+      fg: Color(0xFF9A5506),
+    );
+  }
+  return const (
+    bg: AppColors.grey50,
+    border: AppColors.grey200,
+    fg: AppColors.grey800,
+  );
 }
 
 class VocabularyWordCard extends StatelessWidget {
@@ -54,6 +93,8 @@ class VocabularyWordCard extends StatelessWidget {
     this.isBookmarkLoading = false,
     this.onBookmark,
     this.learningState,
+    this.hideMeaning = false,
+    this.onRevealMeaning,
   });
 
   final String english;
@@ -70,29 +111,29 @@ class VocabularyWordCard extends StatelessWidget {
   final bool isBookmarkLoading;
   final VoidCallback? onBookmark;
   final String? learningState;
+  final bool hideMeaning;
+  final VoidCallback? onRevealMeaning;
 
   @override
   Widget build(BuildContext context) {
-    final posLabel = _formatPartOfSpeech(partOfSpeech);
-    final phoneticText = phonetic?.trim() ?? '';
-    final subLabel = [
-      if (phoneticText.isNotEmpty) phoneticText,
-      if (posLabel.isNotEmpty) posLabel,
-    ].join(' · ');
-    final dpr = (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0)
+    final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
+    final double mediaHeight = isNarrow ? 126 : 148;
+    final String posLabel = _formatPartOfSpeech(partOfSpeech);
+    final String phoneticText = phonetic?.trim() ?? '';
+    final double dpr = (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0)
         .clamp(1.0, 3.0);
-    final viewportWidth = (MediaQuery.maybeSizeOf(context)?.width ?? 400.0)
+    final double viewportWidth = (MediaQuery.maybeSizeOf(context)?.width ?? 400.0)
         .clamp(240.0, 600.0);
-    final imageCacheWidth = (((viewportWidth - 48.0) * dpr) / 64.0).ceil() * 64;
+    final int imageCacheWidth =
+        (((viewportWidth - 48.0) * dpr) / 64.0).ceil() * 64;
 
-    // Chuẩn bị câu ví dụ gạch chân từ vựng mục tiêu
-    final ex = example?.trim() ?? '';
+    final String ex = example?.trim() ?? '';
     String prefix = '';
     String target = '';
     String suffix = ex;
 
     if (ex.isNotEmpty) {
-      final split = ex.toLowerCase().indexOf(english.trim().toLowerCase());
+      final int split = ex.toLowerCase().indexOf(english.trim().toLowerCase());
       if (split >= 0) {
         prefix = ex.substring(0, split);
         target = ex.substring(split, split + english.trim().length);
@@ -100,187 +141,504 @@ class VocabularyWordCard extends StatelessWidget {
       }
     }
 
-    return FigmaCard(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
+    final bool hasCustomMedia = (imageUrl?.trim() ?? '').isNotEmpty;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isPlaying ? AppColors.primary500 : AppColors.grey100,
+        ),
+        boxShadow: isPlaying
+            ? const <BoxShadow>[
+                BoxShadow(
+                  color: Color(0x1E1E713B),
+                  blurRadius: 18,
+                  offset: Offset(0, 6),
+                ),
+              ]
+            : AppShadows.level1,
+      ),
+      padding: EdgeInsets.fromLTRB(
+        isNarrow ? 11 : 12,
+        isNarrow ? 11 : 12,
+        isNarrow ? 11 : 12,
+        isNarrow ? 14 : 16,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 1. Khung ảnh minh họa với nút góc trên bên phải
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Stack(
-              children: [
-                _buildCardImage(imageCacheWidth),
-                if (topAction != null)
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: topAction!,
-                  )
-                else if (onBookmark != null)
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: _WordCardBookmarkButton(
-                      isBookmarked: isBookmarked,
-                      isLoading: isBookmarkLoading,
-                      onTap: onBookmark!,
-                    ),
+        children: <Widget>[
+          // 1. Khung ảnh minh họa với nút hành động nổi ở góc trên bên phải
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE5ECF3)),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(11),
+              child: SizedBox(
+                width: double.infinity,
+                height: mediaHeight,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    _buildCardImage(imageCacheWidth, mediaHeight),
+                    if (hasCustomMedia)
+                      const Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: 54,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  Color(0x291A2029),
+                                  Colors.transparent,
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (topAction != null)
+                      Positioned(top: 10, right: 10, child: topAction!)
+                    else if (onBookmark != null)
+                      Positioned(
+                        top: 10,
+                        right: 10,
+                        child: _WordCardBookmarkButton(
+                          isBookmarked: isBookmarked,
+                          isLoading: isBookmarkLoading,
+                          onTap: onBookmark!,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: isNarrow ? 12 : 14),
+
+          // 2. Từ vựng, phiên âm/từ loại và nút loa tròn tối đặc trưng
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        english,
+                        style: designHeading(
+                          isNarrow ? 20 : 22,
+                          color: AppColors.grey900,
+                        ).copyWith(height: 1.2, letterSpacing: -0.4),
+                      ),
+                      if (phoneticText.isNotEmpty ||
+                          posLabel.isNotEmpty ||
+                          learningState != null) ...<Widget>[
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 5,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            if (phoneticText.isNotEmpty)
+                              Text(
+                                phoneticText,
+                                style: const TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontFamilyFallback:
+                                      AppTextStyles.fontFallback,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.grey700,
+                                ),
+                              ),
+                            if (posLabel.isNotEmpty) _PosChip(label: posLabel),
+                            if (learningState != null)
+                              LearningPill(
+                                learningState == 'REMEMBERED'
+                                    ? 'Đã nhớ'
+                                    : 'Cần ôn',
+                                small: true,
+                                fill: learningState == 'REMEMBERED'
+                                    ? AppColors.primary50
+                                    : const Color(0xFFFFF7EA),
+                                color: learningState == 'REMEMBERED'
+                                    ? const Color(0xFF1F452A)
+                                    : const Color(0xFFE28A00),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                if (onPlayAudio != null)
+                  _CircleSpeakerButton(
+                    size: isNarrow ? 42 : 46,
+                    isPlaying: isPlaying,
+                    onTap: onPlayAudio!,
                   ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
 
-          // 2. Tên từ, phiên âm, định nghĩa và nút loa
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    learningHeading(english, size: 24),
-                    if (subLabel.isNotEmpty || learningState != null) ...[
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (subLabel.isNotEmpty)
-                            learningBody(subLabel, size: 14),
-                          if (learningState != null)
-                            LearningPill(
-                              learningState == 'REMEMBERED' ? 'Đã nhớ' : 'Cần ôn',
-                              small: true,
-                              fill: learningState == 'REMEMBERED'
-                                  ? AppColors.primary50
-                                  : const Color(0xFFFFF7EA),
-                              color: learningState == 'REMEMBERED'
-                                  ? const Color(0xFF1F452A)
-                                  : const Color(0xFFE28A00),
-                            ),
-                        ],
+          // 3. Định nghĩa (hỗ trợ ẩn nghĩa để tự kiểm tra trí nhớ)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 10, 2, 0),
+            child: hideMeaning
+                ? _RevealMeaningButton(onTap: onRevealMeaning)
+                : Text.rich(
+                    TextSpan(
+                      style: designText(
+                        isNarrow ? 14 : 15,
+                        height: 1.52,
+                        color: const Color(0xFF24303B),
                       ),
-                    ],
-                    const SizedBox(height: 8),
-                    Text.rich(
-                      TextSpan(
-                        style: designText(16, height: 1.5),
-                        children: [
+                      children: <InlineSpan>[
+                        TextSpan(
+                          text: 'Định nghĩa: ',
+                          style: designText(
+                            isNarrow ? 14 : 15,
+                            height: 1.52,
+                            weight: FontWeight.w700,
+                            color: AppColors.grey900,
+                          ),
+                        ),
+                        TextSpan(text: meaning),
+                      ],
+                    ),
+                  ),
+          ),
+
+          // 4. Đường kẻ mảnh và câu ví dụ gạch chân từ mục tiêu
+          if (ex.isNotEmpty) ...<Widget>[
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(2, 12, 2, 0),
+              padding: const EdgeInsets.only(top: 11),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: Color(0xFFEDF1F6))),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text.rich(
+                    TextSpan(
+                      style: designText(
+                        14.5,
+                        height: 1.48,
+                        color: AppColors.grey900,
+                        weight: FontWeight.w500,
+                      ),
+                      children: <InlineSpan>[
+                        if (prefix.isNotEmpty) TextSpan(text: prefix),
+                        if (target.isNotEmpty)
                           TextSpan(
-                            text: 'Định nghĩa : ',
-                            style: designText(
-                              16,
-                              height: 1.5,
-                              weight: FontWeight.w600,
+                            text: target,
+                            style: const TextStyle(
+                              color: AppColors.primary700,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColors.primary700,
+                              decorationThickness: 1.6,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                          TextSpan(text: meaning),
-                        ],
+                        if (suffix.isNotEmpty) TextSpan(text: suffix),
+                      ],
+                    ),
+                  ),
+                  if (translation != null &&
+                      translation!.trim().isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 4),
+                    Text(
+                      translation!.trim(),
+                      style: designText(
+                        12.8,
+                        height: 1.42,
+                        color: AppColors.grey700,
                       ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (onPlayAudio != null)
-                IconButton(
-                  tooltip: 'Phát âm',
-                  onPressed: onPlayAudio,
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.grey900,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(48, 48),
-                  ),
-                  icon: isPlaying
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const FigmaAsset(
-                          'word-list/imgVuesaxLinearVolumeHigh',
-                          size: 20,
-                        ),
-                ),
-            ],
-          ),
-
-          // 3. Đường kẻ ngang và câu ví dụ
-          if (ex.isNotEmpty) ...[
-            const Divider(height: 32, color: AppColors.grey100),
-            Text.rich(
-              TextSpan(
-                style: designText(16),
-                children: [
-                  if (prefix.isNotEmpty) TextSpan(text: prefix),
-                  if (target.isNotEmpty)
-                    TextSpan(
-                      text: target,
-                      style: const TextStyle(
-                        color: AppColors.primary500,
-                        decoration: TextDecoration.underline,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  if (suffix.isNotEmpty) TextSpan(text: suffix),
                 ],
               ),
             ),
-            if (translation != null && translation!.trim().isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                translation!.trim(),
-                style: designText(13, color: AppColors.grey600),
-              ),
-            ],
           ],
         ],
       ),
     );
   }
 
-  Widget _buildCardImage(int imageCacheWidth) {
-    Widget fallback() => FigmaAsset(
-      'word-list/imgFrame',
-      width: double.infinity,
-      height: 160,
-      cacheWidth: imageCacheWidth,
-      fit: BoxFit.cover,
-    );
+  Widget _buildCardImage(int imageCacheWidth, double mediaHeight) {
+    Widget fallback() => const _FallbackWordLandscape();
 
-    final raw = imageUrl?.trim() ?? '';
+    final String raw = imageUrl?.trim() ?? '';
     if (raw.isEmpty) return fallback();
 
-    final bundled = resolveBundledIllustrationAsset(raw);
+    final String? bundled = resolveBundledIllustrationAsset(raw);
     if (bundled != null) {
       return Image.asset(
         bundled,
         width: double.infinity,
-        height: 160,
+        height: mediaHeight,
         cacheWidth: imageCacheWidth,
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => fallback(),
       );
     }
 
-    final resolved = resolveNetworkLearningImageUrl(raw);
+    final String? resolved = resolveNetworkLearningImageUrl(raw);
     if (resolved == null) return fallback();
 
     return Image.network(
       resolved,
       width: double.infinity,
-      height: 160,
+      height: mediaHeight,
       cacheWidth: imageCacheWidth,
       fit: BoxFit.cover,
       errorBuilder: (_, _, _) => fallback(),
     );
   }
+}
+
+class _PosChip extends StatelessWidget {
+  const _PosChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = _posColors(label);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+      decoration: BoxDecoration(
+        color: palette.bg,
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: palette.border),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: AppTextStyles.fontFamily,
+          fontFamilyFallback: AppTextStyles.fontFallback,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          height: 1.2,
+          color: palette.fg,
+        ),
+      ),
+    );
+  }
+}
+
+class _CircleSpeakerButton extends StatelessWidget {
+  const _CircleSpeakerButton({
+    required this.size,
+    required this.isPlaying,
+    required this.onTap,
+  });
+
+  final double size;
+  final bool isPlaying;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: isPlaying ? AppColors.primary700 : AppColors.grey900,
+        shape: BoxShape.circle,
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: isPlaying
+                ? const Color(0x471E713B)
+                : const Color(0x281A2029),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Tooltip(
+            message: 'Phát âm',
+            child: Center(
+              child: isPlaying
+                  ? const SizedBox(
+                      width: 19,
+                      height: 19,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const FigmaAsset(
+                      'word-list/imgVuesaxLinearVolumeHigh',
+                      size: 20,
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RevealMeaningButton extends StatelessWidget {
+  const _RevealMeaningButton({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(11),
+      child: Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF4FAF6),
+          borderRadius: BorderRadius.circular(11),
+          border: Border.all(color: const Color(0xFF96CFA9)),
+        ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Icon(
+              Icons.visibility_outlined,
+              size: 15,
+              color: AppColors.primary800,
+            ),
+            SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                'Chạm để xem nghĩa tiếng Việt',
+                style: TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontFamilyFallback: AppTextStyles.fontFallback,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary800,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FallbackWordLandscape extends StatelessWidget {
+  const _FallbackWordLandscape();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[Color(0xFFDCE9F2), Color(0xFFE7F2EC)],
+        ),
+      ),
+      child: CustomPaint(painter: _FallbackLandscapePainter()),
+    );
+  }
+}
+
+class _FallbackLandscapePainter extends CustomPainter {
+  const _FallbackLandscapePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint sunPaint = Paint()
+      ..color = const Color(0xEBFFFFFF)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(
+      Offset(size.width * 0.28, size.height * 0.36),
+      size.height * 0.11,
+      sunPaint,
+    );
+
+    final Path backHill = Path()
+      ..moveTo(0, size.height * 0.73)
+      ..cubicTo(
+        size.width * 0.08,
+        size.height * 0.57,
+        size.width * 0.17,
+        size.height * 0.60,
+        size.width * 0.27,
+        size.height * 0.77,
+      )
+      ..cubicTo(
+        size.width * 0.41,
+        size.height * 0.97,
+        size.width * 0.52,
+        size.height * 0.16,
+        size.width * 0.71,
+        size.height * 0.16,
+      )
+      ..cubicTo(
+        size.width * 0.83,
+        size.height * 0.16,
+        size.width * 0.92,
+        size.height * 0.53,
+        size.width,
+        size.height * 0.64,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(backHill, Paint()..color = const Color(0xC7FFFFFF));
+
+    final Path frontHill = Path()
+      ..moveTo(0, size.height * 0.84)
+      ..cubicTo(
+        size.width * 0.16,
+        size.height * 0.69,
+        size.width * 0.30,
+        size.height * 0.85,
+        size.width * 0.45,
+        size.height * 0.89,
+      )
+      ..cubicTo(
+        size.width * 0.64,
+        size.height * 0.95,
+        size.width * 0.79,
+        size.height * 0.69,
+        size.width,
+        size.height * 0.81,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(frontHill, Paint()..color = const Color(0xEBF4F9F6));
+  }
+
+  @override
+  bool shouldRepaint(covariant _FallbackLandscapePainter oldDelegate) => false;
 }
 
 class _WordCardBookmarkButton extends StatelessWidget {
@@ -300,15 +658,20 @@ class _WordCardBookmarkButton extends StatelessWidget {
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        color: isBookmarked ? AppColors.primary25 : const Color(0xF5FFFFFF),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isBookmarked
+              ? const Color(0xFF9DD6B0)
+              : const Color(0xE6E4E9F0),
+        ),
         boxShadow: AppShadows.level1,
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           onTap: isLoading ? null : onTap,
           child: Center(
             child: isLoading
@@ -317,7 +680,7 @@ class _WordCardBookmarkButton extends StatelessWidget {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppColors.primary600,
+                      color: AppColors.primary700,
                     ),
                   )
                 : Icon(
@@ -326,7 +689,7 @@ class _WordCardBookmarkButton extends StatelessWidget {
                         : Icons.bookmark_border_rounded,
                     size: 20,
                     color: isBookmarked
-                        ? AppColors.primary600
+                        ? AppColors.primary700
                         : AppColors.grey800,
                   ),
           ),

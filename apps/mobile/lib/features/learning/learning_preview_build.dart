@@ -329,78 +329,63 @@ extension _LearningPreviewBuild on _LearningPreviewState {
     );
   }
 
-  List<Widget> roadSlivers() {
+  List<Widget> roadSlivers() => [
+    SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.only(bottom: learning == null ? 24 : 16),
+        child: learningSegments(['Ngữ pháp', 'Từ vựng'], vocabulary ? 1 : 0, (
+          i,
+        ) {
+          final bool next = i == 1;
+          if (next != vocabulary) _updateState(() => vocabulary = next);
+        }),
+      ),
+    ),
+    _LearningRoadTransition(
+      vocabulary: vocabulary,
+      reduceMotion: MediaQuery.disableAnimationsOf(context),
+      buildSection: _roadContents,
+    ),
+  ];
+
+  Widget _roadContents(bool showVocabulary) {
     if (learning != null) {
-      final String? placementCefr = widget.account?.placementCefr;
-      final bool hasVocabLessons = learning!.lessons.any(
-        (l) => l.kind == 'VOCABULARY',
+      if (showVocabulary) {
+        return SliverToBoxAdapter(
+          child: CuratedTopicsCatalogue(
+            controller: vocabularyController,
+            onOpenDeck: openWordDeck,
+          ),
+        );
+      }
+      if (grammarController case final controller?) {
+        return GrammarRoadSection(
+          grammarController: controller,
+          learningController: learning,
+          placementCefr: widget.account?.placementCefr,
+          showPreviousLevels: showPreviousLevels.value,
+          onTogglePreviousLevels: () =>
+              showPreviousLevels.value = !showPreviousLevels.value,
+          asSliver: true,
+        );
+      }
+      return LearningCatalogue(
+        controller: learning!,
+        kinds: const ['GRAMMAR'],
+        asSliver: true,
       );
-      return [
-        SliverToBoxAdapter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              learningSegments(
-                ['Ngữ pháp', 'Từ vựng'],
-                vocabulary ? 1 : 0,
-                (i) => _updateState(() => vocabulary = i == 1),
-              ),
-              const SizedBox(height: 24),
-            ],
-          ),
-        ),
-        if (!vocabulary)
-          grammarController != null
-              ? GrammarRoadSection(
-                  grammarController: grammarController!,
-                  learningController: learning,
-                  placementCefr: placementCefr,
-                  showPreviousLevels: showPreviousLevels.value,
-                  onTogglePreviousLevels: () =>
-                      showPreviousLevels.value = !showPreviousLevels.value,
-                  asSliver: true,
-                )
-              : LearningCatalogue(
-                  controller: learning!,
-                  kinds: const ['GRAMMAR'],
-                  asSliver: true,
-                )
-        else ...[
-          if (hasVocabLessons) ...[
-            LearningCatalogue(
-              controller: learning!,
-              kinds: const ['VOCABULARY'],
-              placementCefr: placementCefr,
-              showPreviousLevels: showPreviousLevels.value,
-              onTogglePreviousLevels: () =>
-                  showPreviousLevels.value = !showPreviousLevels.value,
-              asSliver: true,
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
-          ],
-          SliverToBoxAdapter(
-            child: CuratedTopicsCatalogue(
-              controller: vocabularyController,
-              onOpenDeck: openWordDeck,
-            ),
-          ),
-        ],
-      ];
     }
     final sampleWidgets = buildSampleRoadSections(
       context: context,
-      vocabulary: vocabulary,
+      vocabulary: showVocabulary,
       model: model,
       vocabularyController: vocabularyController,
-      onSelectVocabulary: (value) => _updateState(() => vocabulary = value),
       onOpenDeck: openWordDeck,
     );
-    return [
-      SliverList.builder(
-        itemCount: sampleWidgets.length,
-        itemBuilder: (context, index) => sampleWidgets[index],
-      ),
-    ];
+    return SliverList.builder(
+      itemCount: sampleWidgets.length,
+      itemBuilder: (context, index) => sampleWidgets[index],
+    );
   }
 
   Widget practiceCatalogue(String kind, {bool asSliver = false}) =>
@@ -506,6 +491,77 @@ extension _LearningPreviewBuild on _LearningPreviewState {
   }
 }
 
+class _LearningRoadTransition extends StatefulWidget {
+  const _LearningRoadTransition({
+    required this.vocabulary,
+    required this.reduceMotion,
+    required this.buildSection,
+  });
+
+  final bool vocabulary;
+  final bool reduceMotion;
+  final Widget Function(bool vocabulary) buildSection;
+
+  @override
+  State<_LearningRoadTransition> createState() =>
+      _LearningRoadTransitionState();
+}
+
+class _LearningRoadTransitionState extends State<_LearningRoadTransition>
+    with SingleTickerProviderStateMixin<_LearningRoadTransition> {
+  late bool _showVocabulary = widget.vocabulary;
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 170),
+    reverseDuration: const Duration(milliseconds: 90),
+    value: 1,
+  )..addStatusListener(_onFadeStatus);
+  late final Animation<double> _opacity = _fade.drive(
+    CurveTween(curve: Curves.easeInOutCubic),
+  );
+
+  @override
+  void didUpdateWidget(covariant _LearningRoadTransition oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.reduceMotion) {
+      _showVocabulary = widget.vocabulary;
+      _fade.value = 1;
+    } else if (widget.vocabulary != oldWidget.vocabulary) {
+      if (_showVocabulary == widget.vocabulary) {
+        _fade.forward();
+      } else {
+        _fade.reverse();
+      }
+    }
+  }
+
+  void _onFadeStatus(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed) {
+      setState(() => _showVocabulary = widget.vocabulary);
+      _fade.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverFadeTransition(
+      opacity: _opacity,
+      sliver: SliverIgnorePointer(
+        ignoring: _showVocabulary != widget.vocabulary,
+        sliver: KeyedSubtree(
+          key: ValueKey<bool>(_showVocabulary),
+          child: widget.buildSection(_showVocabulary),
+        ),
+      ),
+    );
+  }
+}
 
 class _DeferredWritingTaskPage extends StatefulWidget {
   const _DeferredWritingTaskPage({

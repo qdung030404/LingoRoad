@@ -13,13 +13,9 @@ Widget learningSegments(
   int selected,
   ValueChanged<int> onChange, {
   List<String>? icons,
-}) => Container(
-  padding: const EdgeInsets.all(4),
-  decoration: BoxDecoration(
-    color: AppColors.grey50,
-    borderRadius: icons == null ? AppRadius.buttonRadius : AppRadius.cardSm,
-  ),
-  child: Row(
+}) {
+  final bool slideSelection = icons == null && labels.length == 2;
+  final Row buttons = Row(
     children: [
       for (var i = 0; i < labels.length; i++)
         Expanded(
@@ -27,16 +23,16 @@ Widget learningSegments(
             onTap: () => onChange(i),
             borderRadius: AppRadius.buttonRadius,
             child: Container(
-              padding: EdgeInsets.symmetric(
-                vertical: icons == null ? 11.5 : 8,
-              ),
-              decoration: BoxDecoration(
-                color: selected == i ? Colors.white : Colors.transparent,
-                borderRadius: icons == null
-                    ? AppRadius.buttonRadius
-                    : AppRadius.tagRadius,
-                boxShadow: selected == i ? AppShadows.level1 : null,
-              ),
+              padding: EdgeInsets.symmetric(vertical: icons == null ? 11.5 : 8),
+              decoration: slideSelection
+                  ? null
+                  : BoxDecoration(
+                      color: selected == i ? Colors.white : Colors.transparent,
+                      borderRadius: icons == null
+                          ? AppRadius.buttonRadius
+                          : AppRadius.tagRadius,
+                      boxShadow: selected == i ? AppShadows.level1 : null,
+                    ),
               child: Column(
                 children: [
                   if (icons != null) ...[
@@ -59,8 +55,46 @@ Widget learningSegments(
           ),
         ),
     ],
-  ),
-);
+  );
+  return Container(
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: AppColors.grey50,
+      borderRadius: icons == null ? AppRadius.buttonRadius : AppRadius.cardSm,
+    ),
+    child: slideSelection
+        ? Stack(
+            children: <Widget>[
+              Positioned.fill(
+                child: Builder(
+                  builder: (context) => AnimatedAlign(
+                    alignment: selected == 0
+                        ? AlignmentDirectional.centerStart
+                        : AlignmentDirectional.centerEnd,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 260),
+                    curve: Curves.easeInOutCubic,
+                    child: FractionallySizedBox(
+                      widthFactor: 0.5,
+                      heightFactor: 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: AppRadius.buttonRadius,
+                          boxShadow: AppShadows.level1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Material(type: MaterialType.transparency, child: buttons),
+            ],
+          )
+        : buttons,
+  );
+}
 
 Widget learningCatalogCard(
   String title,
