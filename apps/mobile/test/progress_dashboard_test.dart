@@ -507,8 +507,12 @@ void main() {
       expect(find.text('Đã hoàn thành 3 trên 18 bài'), findsOneWidget);
       expect(find.text('Ẩn các bậc trước đó'), findsOneWidget);
 
-      // Switch to Tab 2 (Road) and verify sync
+      // Switch to Tab 2 (Road) and verify sync: expand "Các thì" to inspect A1 & B1 topics.
       await tester.tap(find.byKey(const Key('previewTab1')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-group-grammar.tenses')),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Động từ To Be (A1)'), findsOneWidget);
       final roadScrollable = find
@@ -529,25 +533,31 @@ void main() {
       tester.state<ScrollableState>(roadScrollable).position.jumpTo(0);
       await tester.pumpAndSettle();
 
-      // Check Vocabulary sub-tab while showPreviousLevels = true vs false
+      // Check Vocabulary sub-tab shows only CuratedTopicsCatalogue (no "Bài học theo lộ trình")
       await tester.tap(find.text('Từ vựng'));
       await tester.pumpAndSettle();
-      expect(find.text('Từ vựng A1 Gia đình'), findsOneWidget);
-      expect(find.text('Từ vựng B1 Công việc'), findsOneWidget);
+      expect(find.text('Chủ đề từ vựng'), findsOneWidget);
+      expect(find.text('Cuộc sống hằng ngày'), findsOneWidget);
+      expect(find.text('Từ vựng A1 Gia đình'), findsNothing);
 
+      // Switch back to Grammar, open CEFR dropdown menu & toggle previous levels OFF
       await tester.tap(find.text('Ngữ pháp'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const Key('grammarTogglePreviousLevels')));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-cefr-dropdown')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('grammarTogglePreviousLevels')));
       await tester.pumpAndSettle();
-      expect(find.text('Động từ To Be (A1)'), findsNothing);
-      expect(find.text('Hiện tại hoàn thành (B1)'), findsOneWidget);
-
-      // Verify Vocabulary hides < B1 when toggled off
-      await tester.tap(find.text('Từ vựng'));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-filter-ALL')),
+      );
       await tester.pumpAndSettle();
-      expect(find.text('Từ vựng A1 Gia đình'), findsNothing);
-      expect(find.text('Từ vựng B1 Công việc'), findsOneWidget);
+      expect(find.text('Động từ To Be (A1)'), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('grammar-topic-grammar.b1_perfect')),
+        findsOneWidget,
+      );
 
       // Switch back to Tab 5 and verify synced off + ProfilePage flow
       await tester.tap(find.byKey(const Key('previewTab4')));

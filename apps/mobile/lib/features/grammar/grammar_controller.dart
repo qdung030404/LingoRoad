@@ -72,6 +72,15 @@ class GrammarController extends ChangeNotifier {
     return count;
   }
 
+  int totalCountForGroup(String groupCode) {
+    for (final GrammarTreeNode group in _groups) {
+      if (group.code == groupCode) {
+        return _collectLeaves(group).length;
+      }
+    }
+    return 0;
+  }
+
   List<GrammarTreeNode> topicsForLevel(String cefrLevel) {
     final List<GrammarTreeNode> result = <GrammarTreeNode>[];
     for (final GrammarTreeNode group in _groups) {
@@ -196,15 +205,22 @@ class GrammarController extends ChangeNotifier {
     }
   }
 
-  void setSelectedCefr(String? level) {
-    if (_selectedCefr == level) return;
-    _selectedCefr = level;
-    _cachedVisibleGroups = null;
-    if (level != null) {
+  void _syncExpansionToActiveFilters() {
+    final bool hasFilter =
+        _selectedCefr != null || _searchQuery.trim().isNotEmpty;
+    _expandedGroupCodes.clear();
+    if (hasFilter) {
       for (final GrammarFilteredGroup item in visibleGroups) {
         _expandedGroupCodes.add(item.group.code);
       }
     }
+  }
+
+  void setSelectedCefr(String? level) {
+    if (_selectedCefr == level) return;
+    _selectedCefr = level;
+    _cachedVisibleGroups = null;
+    _syncExpansionToActiveFilters();
     _notify();
   }
 
@@ -237,11 +253,7 @@ class GrammarController extends ChangeNotifier {
     if (_searchQuery == query) return;
     _searchQuery = query;
     _cachedVisibleGroups = null;
-    if (query.trim().isNotEmpty) {
-      for (final GrammarFilteredGroup item in visibleGroups) {
-        _expandedGroupCodes.add(item.group.code);
-      }
-    }
+    _syncExpansionToActiveFilters();
     _notify();
   }
 
@@ -252,6 +264,7 @@ class GrammarController extends ChangeNotifier {
     _selectedCefr = null;
     _searchQuery = '';
     _cachedVisibleGroups = null;
+    _expandedGroupCodes.clear();
     _notify();
   }
 
@@ -348,9 +361,6 @@ class GrammarController extends ChangeNotifier {
       }
       _loaded = true;
       _loadedAt = DateTime.now();
-      if (_expandedGroupCodes.isEmpty && _groups.isNotEmpty) {
-        _expandedGroupCodes.add(_groups.first.code);
-      }
     } catch (e) {
       if (_disposed || epoch != _loadEpoch) return;
       _error = formatError(e);

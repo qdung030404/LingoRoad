@@ -204,33 +204,91 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Header & first expanded group
-      expect(find.text('Cấu trúc ngữ pháp CEFR'), findsOneWidget);
+      // Default collapsed: group titles shown, leaves hidden until expanded or filtered.
+      expect(find.text('2 nhóm · 3 cấu trúc'), findsOneWidget);
       expect(find.text('Hệ thống 12 Thì'), findsOneWidget);
+      expect(find.text('Thì Hiện tại đơn'), findsNothing);
+      expect(find.text('Tất cả'), findsOneWidget);
+
+      final Finder tensesGroup = find.byKey(
+        const ValueKey<String>('grammar-group-grammar.tenses'),
+      );
+      final Finder firstTopic = find.byKey(
+        const ValueKey<String>('grammar-topic-grammar.tenses.present_simple'),
+      );
+      final Finder transition = find.ancestor(
+        of: firstTopic,
+        matching: find.byType(SizeTransition),
+      );
+      await tester.tap(tensesGroup);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(
+        tester.widget<SizeTransition>(transition).sizeFactor.value,
+        closeTo(0.5, 0.2),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Thì Hiện tại đơn'), findsOneWidget);
       expect(find.text('Thì Hiện tại hoàn thành'), findsOneWidget);
+      expect(find.text('Cần học trước'), findsOneWidget);
 
-      // Filter by C1 -> auto-expands matching C1 group and hides A1/B1 group
+      await tester.tap(tensesGroup);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(
+        tester.widget<SizeTransition>(transition).sizeFactor.value,
+        closeTo(0.5, 0.2),
+      );
+      await tester.pumpAndSettle();
+      expect(firstTopic, findsNothing);
+
+      // Open CEFR dropdown & filter by C1 -> auto-expands matching C1 group and hides A1/B1 group.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-cefr-dropdown')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey<String>('grammar-filter-C1')));
       await tester.pumpAndSettle();
 
       expect(find.text('Thì Hiện tại đơn'), findsNothing);
       expect(find.text('Đảo ngữ phủ định'), findsOneWidget);
 
-      // Reset to ALL and search
-      await tester.tap(find.byKey(const ValueKey<String>('grammar-filter-ALL')));
+      // Reset filter to ALL -> open collapsible search & type keyword.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-cefr-dropdown')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-filter-ALL')),
+      );
       await tester.pumpAndSettle();
 
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-search-toggle')),
+      );
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey<String>('grammar-search-input')),
         'Hiện tại đơn',
       );
+      await tester.pump(const Duration(milliseconds: 250));
       await tester.pumpAndSettle();
 
       expect(find.text('Thì Hiện tại đơn'), findsOneWidget);
       expect(find.text('Thì Hiện tại hoàn thành'), findsNothing);
 
-      // Tap topic to open detail screen
+      // Closing search clears query so no hidden filter stays active.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-search-toggle')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('2 nhóm · 3 cấu trúc'), findsOneWidget);
+
+      // Re-expand group & tap topic to open detail screen.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-group-grammar.tenses')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(
           const ValueKey<String>('grammar-topic-grammar.tenses.present_simple'),
@@ -268,6 +326,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // Expand first group to tap locked topic "Thì Hiện tại hoàn thành"
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-group-grammar.tenses')),
+      );
+      await tester.pumpAndSettle();
+
       // Tap locked topic "Thì Hiện tại hoàn thành" (requires "Thì Hiện tại đơn")
       await tester.tap(
         find.byKey(
@@ -285,7 +349,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Hủy'), findsOneWidget);
-      expect(find.text('Học'), findsOneWidget);
+      expect(find.text('Mở bài cần học trước'), findsOneWidget);
 
       // Tap "Hủy" -> closes dialog and stays on catalogue
       await tester.tap(
@@ -293,7 +357,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Cấu trúc ngữ pháp CEFR'), findsOneWidget);
+      expect(find.text('2 nhóm · 3 cấu trúc'), findsOneWidget);
       expect(find.text('Chi tiết ngữ pháp'), findsNothing);
 
       // Tap locked topic again, then tap "Học" -> opens prerequisite detail page
@@ -695,14 +759,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Header & subtitle reflect hidden < B1 levels.
-      expect(find.text('2 cấu trúc'), findsOneWidget);
-      expect(
-        find.text('Tra cứu công thức, cách dùng và lộ trình từ B1 đến C2'),
-        findsOneWidget,
-      );
+      // Dropdown label & result bar reflect hidden < B1 levels.
+      expect(find.text('Bậc B1–C2'), findsOneWidget);
+      expect(find.text('2 nhóm · 2 cấu trúc'), findsOneWidget);
+      expect(find.text('Đang ẩn A1–A2'), findsOneWidget);
 
-      // A1/A2 filter chips & A1 topic are hidden.
+      // Open CEFR dropdown -> A1/A2 options hidden, B1 visible, toggle inside menu!
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-cefr-dropdown')),
+      );
+      await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey<String>('grammar-filter-A1')),
         findsNothing,
@@ -715,25 +781,17 @@ void main() {
         find.byKey(const ValueKey<String>('grammar-filter-B1')),
         findsOneWidget,
       );
-      expect(find.text('Thì Hiện tại đơn'), findsNothing);
-      expect(find.text('Thì Hiện tại hoàn thành'), findsOneWidget);
-
-      // Toggle button shows "Xem các bậc trước đó".
       expect(
         find.byKey(const Key('grammarTogglePreviousLevels')),
         findsOneWidget,
       );
-      expect(find.text('Xem các bậc trước đó'), findsOneWidget);
+      expect(find.text('Hiện A1–A2 (1)'), findsOneWidget);
 
-      // Tap toggle -> shows A1/A2 chips & A1 topic, updates header & button text.
+      // Tap toggle inside menu -> menu stays open & reveals A1/A2 immediately.
       await tester.tap(find.byKey(const Key('grammarTogglePreviousLevels')));
       await tester.pumpAndSettle();
 
-      expect(find.text('3 cấu trúc'), findsOneWidget);
-      expect(
-        find.text('Tra cứu công thức, cách dùng và lộ trình từ A1 đến C2'),
-        findsOneWidget,
-      );
+      expect(find.text('2 nhóm · 3 cấu trúc'), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('grammar-filter-A1')),
         findsOneWidget,
@@ -742,8 +800,18 @@ void main() {
         find.byKey(const ValueKey<String>('grammar-filter-A2')),
         findsOneWidget,
       );
+      expect(find.text('Ẩn A1–A2 (1)'), findsOneWidget);
+
+      // Close menu & expand group -> verifies both A1 and B1 topics appear.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-filter-ALL')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-group-grammar.tenses')),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Thì Hiện tại đơn'), findsOneWidget);
-      expect(find.text('Ẩn các bậc trước đó'), findsOneWidget);
 
       // Tapping B1 LOCKED topic whose only prereq is A1 opens detail directly (exempted).
       final Finder lockedB1Topic = find.byKey(
@@ -756,6 +824,92 @@ void main() {
       await tester.tap(lockedB1Topic);
       await tester.pumpAndSettle();
       expect(find.text('Chi tiết ngữ pháp'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'updates group description dynamically on filter, hides redundant single-level child CEFR badge, and renders cleanly at 320px',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(320, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final GrammarController controller = GrammarController(
+        repository: FakeGrammarRepository(),
+      );
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(10),
+              child: GrammarCatalogueView(controller: controller),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Unfiltered Tenses spotlight mentions concrete tenses including used to/would
+      expect(
+        find.text('Hiện tại đơn, Quá khứ đơn, Hiện tại hoàn thành, used to/would…'),
+        findsOneWidget,
+      );
+      final Rect searchButton = tester.getRect(
+        find.byKey(const ValueKey<String>('grammar-search-toggle')),
+      );
+      expect(searchButton.right, 310);
+      final Rect dropdownBefore = tester.getRect(
+        find.byKey(const ValueKey<String>('grammar-cefr-dropdown')),
+      );
+      expect(dropdownBefore.height, searchButton.height);
+
+      // Filter by A1 -> description narrows strictly to Hiện tại đơn; child omits duplicate 'A1' badge!
+      await tester.tap(
+        find.byKey(const ValueKey<String>('grammar-cefr-dropdown')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('grammar-filter-A1')));
+      // Verify mid-transition pump renders smoothly without layout jump
+      await tester.pump(const Duration(milliseconds: 90));
+      expect(
+        tester
+            .getRect(
+              find.byKey(const ValueKey<String>('grammar-cefr-dropdown')),
+            )
+            .height,
+        dropdownBefore.height,
+      );
+      await tester.pumpAndSettle();
+
+      final Rect dropdownAfter = tester.getRect(
+        find.byKey(const ValueKey<String>('grammar-cefr-dropdown')),
+      );
+      expect(dropdownAfter.height, dropdownBefore.height);
+
+      expect(find.text('Hiện tại đơn'), findsOneWidget);
+      expect(find.text('Thì Hiện tại đơn'), findsOneWidget);
+      // Leaf tile height meets >= 44px even at 320px compact width
+      final Rect leafRect = tester.getRect(
+        find.byKey(
+          const ValueKey<String>('grammar-topic-grammar.tenses.present_simple'),
+        ),
+      );
+      expect(leafRect.height, greaterThanOrEqualTo(44));
+      // Only group meta pill shows 'A1', child tile does not duplicate 'A1' badge
+      expect(
+        find.descendant(
+          of: find.byKey(
+            const ValueKey<String>('grammar-topic-grammar.tenses.present_simple'),
+          ),
+          matching: find.text('A1'),
+        ),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
     },
   );
 }

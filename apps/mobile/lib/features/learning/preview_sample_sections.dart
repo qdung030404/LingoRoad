@@ -13,7 +13,6 @@ List<Widget> buildSampleRoadSections({
   required bool vocabulary,
   required PreviewModel model,
   required VocabularyController? vocabularyController,
-  required ValueChanged<bool> onSelectVocabulary,
   required ValueChanged<String> onOpenDeck,
 }) {
   final List<String> names = vocabulary
@@ -43,12 +42,6 @@ List<Widget> buildSampleRoadSections({
           'Cấu trúc câu cơ bản',
         ];
   return [
-    learningSegments(
-      ['Ngữ pháp', 'Từ vựng'],
-      vocabulary ? 1 : 0,
-      (i) => onSelectVocabulary(i == 1),
-    ),
-    const SizedBox(height: 24),
     if (vocabulary && vocabularyController != null)
       CuratedTopicsCatalogue(
         controller: vocabularyController,

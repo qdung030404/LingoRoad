@@ -1,34 +1,52 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../shared/figma_widgets.dart';
+import '../../core/theme/app_typography.dart';
+import '../../shared/app_button.dart';
+import '../../shared/learning_media_image.dart';
 import '../learning/learning_pages.dart' show LearningError;
 import '../learning/learning_widgets.dart';
 import 'curated_topic_detail_page.dart';
+import 'curated_vocabulary_photos.dart';
 import 'vocabulary_controller.dart';
 
 IconData getTopicIcon(String slug) {
-  final s = slug.toLowerCase();
+  final String s = slug.toLowerCase();
   if (s.contains('greet') || s.contains('intro')) {
     return Icons.waving_hand_outlined;
   }
-  if (s.contains('food') ||
-      s.contains('din') ||
-      s.contains('eat') ||
-      s.contains('restaur')) {
+  if (s.contains('food') || s.contains('din') || s.contains('eat')) {
     return Icons.restaurant_outlined;
   }
-  if (s.contains('travel') || s.contains('direct') || s.contains('trip')) {
-    return Icons.flight_takeoff_outlined;
+  if (s.contains('travel') || s.contains('trip')) {
+    return Icons.flight_takeoff_rounded;
+  }
+  if (s.contains('tech') || s.contains('comput')) {
+    return Icons.laptop_mac_rounded;
+  }
+  if (s.contains('business')) {
+    return Icons.business_center_outlined;
   }
   if (s.contains('work') || s.contains('career') || s.contains('job')) {
-    return Icons.work_outline_rounded;
+    return Icons.badge_outlined;
   }
-  if (s.contains('routine') || s.contains('day') || s.contains('time')) {
-    return Icons.schedule_rounded;
+  if (s.contains('educat') || s.contains('study') || s.contains('school')) {
+    return Icons.school_outlined;
+  }
+  if (s.contains('environ') || s.contains('nature')) {
+    return Icons.eco_outlined;
+  }
+  if (s.contains('sport') || s.contains('fit')) {
+    return Icons.fitness_center_rounded;
+  }
+  if (s.contains('entertain') || s.contains('art') || s.contains('film')) {
+    return Icons.movie_outlined;
+  }
+  if (s.contains('transport') || s.contains('traffic')) {
+    return Icons.directions_transit_outlined;
   }
   if (s.contains('shop') || s.contains('store')) {
     return Icons.shopping_bag_outlined;
@@ -36,10 +54,26 @@ IconData getTopicIcon(String slug) {
   if (s.contains('family') || s.contains('friend') || s.contains('relat')) {
     return Icons.people_outline_rounded;
   }
-  if (s.contains('health') || s.contains('fit') || s.contains('sport')) {
+  if (s.contains('health') || s.contains('medic')) {
     return Icons.favorite_outline_rounded;
   }
   return Icons.auto_stories_outlined;
+}
+
+String _foldSearchText(String input) {
+  const String accented =
+      'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩ'
+      'òóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
+  const String plain =
+      'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
+  final String lower = input.toLowerCase().trim();
+  final StringBuffer out = StringBuffer();
+  for (int i = 0; i < lower.length; i++) {
+    final String ch = lower[i];
+    final int idx = accented.indexOf(ch);
+    out.write(idx >= 0 ? plain[idx] : ch);
+  }
+  return out.toString();
 }
 
 class CuratedTopicsCatalogue extends StatefulWidget {
@@ -57,7 +91,11 @@ class CuratedTopicsCatalogue extends StatefulWidget {
 }
 
 class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
-  final Map<String, bool> _cloningMap = {};
+  final Map<String, bool> _cloningMap = <String, bool>{};
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  bool _showSearch = false;
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -65,34 +103,61 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
   void _load({bool force = false}) {
-    final ctrl = widget.controller;
+    final VocabularyController? ctrl = widget.controller;
     if (ctrl != null && (ctrl.curatedTopics.isEmpty || force)) {
       ctrl.fetchCuratedTopics(force: force);
     }
   }
 
+  void _toggleSearch() {
+    setState(() {
+      _showSearch = !_showSearch;
+      if (!_showSearch) {
+        _searchController.clear();
+        _searchQuery = '';
+      }
+    });
+    if (_showSearch) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocusNode.requestFocus();
+      });
+    }
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() => _searchQuery = '');
+  }
+
   Future<void> _cloneTopic(Map<String, dynamic> topic) async {
-    final ctrl = widget.controller;
+    final VocabularyController? ctrl = widget.controller;
     if (ctrl == null) return;
-    final slug = topic['slug']?.toString() ?? '';
+    final String slug = topic['slug']?.toString() ?? '';
     if (slug.isEmpty || _cloningMap[slug] == true) return;
 
     setState(() => _cloningMap[slug] = true);
     try {
-      final res = await ctrl.cloneCuratedTopic(slug);
+      final Map<String, dynamic> res = await ctrl.cloneCuratedTopic(slug);
       if (!mounted) return;
-      final deckId = res['deckId']?.toString();
-      final count = res['importedWordsCount'] ?? topic['totalWords'];
-      final name = res['deckName'] ?? topic['titleVi'];
+      final String? deckId = res['deckId']?.toString();
+      final Object? count = res['importedWordsCount'] ?? topic['totalWords'];
+      final Object? name = res['deckName'] ?? topic['titleVi'];
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Đã thêm $count từ vào bộ từ "$name"!'),
+          content: Text('Đã lưu $count từ vào bộ từ "$name"!'),
           backgroundColor: AppColors.primary700,
           action: deckId != null && widget.onOpenDeck != null
               ? SnackBarAction(
-                  label: 'Mở ngay',
+                  label: 'Mở bộ từ',
                   textColor: Colors.white,
                   onPressed: () => widget.onOpenDeck!(deckId),
                 )
@@ -108,9 +173,21 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
     }
   }
 
+  List<Map<String, dynamic>> _filterTopics(List<Map<String, dynamic>> topics) {
+    final String needle = _foldSearchText(_searchQuery);
+    if (needle.isEmpty) return topics;
+    return topics.where((Map<String, dynamic> t) {
+      final String haystack = _foldSearchText(
+        '${t['titleVi'] ?? ''} ${t['titleEn'] ?? ''} '
+        '${t['description'] ?? ''} ${t['slug'] ?? ''}',
+      );
+      return haystack.contains(needle);
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final ctrl = widget.controller;
+    final VocabularyController? ctrl = widget.controller;
     if (ctrl == null) {
       return Padding(
         padding: AppSpacing.allMd,
@@ -120,10 +197,10 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
 
     return AnimatedBuilder(
       animation: ctrl,
-      builder: (context, _) {
-        final loading = ctrl.loadingCuratedTopics;
-        final error = ctrl.curatedTopicsError;
-        final topics = ctrl.curatedTopics;
+      builder: (BuildContext context, _) {
+        final bool loading = ctrl.loadingCuratedTopics;
+        final String? error = ctrl.curatedTopicsError;
+        final List<Map<String, dynamic>> topics = ctrl.curatedTopics;
 
         if (loading && topics.isEmpty) {
           return const Center(
@@ -135,10 +212,7 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
         }
 
         if (error != null && topics.isEmpty) {
-          return LearningError(
-            error,
-            retry: () => _load(force: true),
-          );
+          return LearningError(error, retry: () => _load(force: true));
         }
 
         if (topics.isEmpty) {
@@ -146,8 +220,9 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
             child: Padding(
               padding: AppSpacing.allLg,
               child: Column(
-                children: [
+                children: <Widget>[
                   learningBody('Chưa có chủ đề từ vựng nào.'),
+                  AppSpacing.gapSm,
                   TextButton(
                     onPressed: () => _load(force: true),
                     child: const Text('Tải lại'),
@@ -158,63 +233,241 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
           );
         }
 
+        final bool compact = MediaQuery.sizeOf(context).width < 360;
+        final List<Map<String, dynamic>> filtered = _filterTopics(topics);
+        final bool searching = _searchQuery.trim().isNotEmpty;
+        final String countNote = searching
+            ? '${filtered.length}/${topics.length} chủ đề khớp'
+            : '${topics.length} chủ đề';
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             Row(
-              children: [
+              children: <Widget>[
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      learningHeading('Chủ đề từ vựng mẫu', size: 22),
-                      const SizedBox(height: 4),
+                    children: <Widget>[
+                      learningHeading('Chủ đề từ vựng', size: 19),
+                      const SizedBox(height: 2),
                       Text(
-                        'Khám phá và lưu bộ từ vào danh sách học của bạn',
-                        style: designText(14, color: AppColors.grey600),
+                        countNote,
+                        style: const TextStyle(
+                          fontFamily: AppTextStyles.fontFamily,
+                          fontFamilyFallback: AppTextStyles.fontFallback,
+                          fontSize: 12.5,
+                          color: AppColors.grey700,
+                          fontFeatures: <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-                LearningPill('${topics.length} chủ đề', small: true),
+                Material(
+                  color: _showSearch
+                      ? AppColors.primary700
+                      : AppColors.primary25,
+                  borderRadius: BorderRadius.circular(10),
+                  child: InkWell(
+                    key: const ValueKey<String>('vocab-search-toggle'),
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: _toggleSearch,
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: _showSearch
+                              ? AppColors.primary700
+                              : AppColors.primary100,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.search_rounded,
+                        size: 20,
+                        color: _showSearch
+                            ? AppColors.grey0
+                            : AppColors.primary800,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 16),
-            for (final topic in topics) ...[
-              _CuratedTopicCard(
-                topic: topic,
-                isCloned: ctrl.isTopicCloned(topic['titleVi']?.toString() ?? ''),
-                isCloning: _cloningMap[topic['slug']?.toString() ?? ''] == true,
-                onClone: () => _cloneTopic(topic),
-                onOpenCloned: () {
-                  final deckId = ctrl.getClonedDeckId(
-                    topic['titleVi']?.toString() ?? '',
-                  );
-                  if (deckId != null && widget.onOpenDeck != null) {
-                    widget.onOpenDeck!(deckId);
-                  }
-                },
-                onTap: () => previewPush(
-                  context,
-                  CuratedTopicDetailPage(
-                    controller: ctrl,
-                    topic: topic,
-                    onOpenDeck: widget.onOpenDeck,
+            if (_showSearch) ...<Widget>[
+              const SizedBox(height: 10),
+              TextField(
+                key: const ValueKey<String>('vocab-search-input'),
+                controller: _searchController,
+                focusNode: _searchFocusNode,
+                onChanged: (String value) =>
+                    setState(() => _searchQuery = value),
+                style: AppTextStyles.body.copyWith(fontSize: 13.5),
+                decoration: InputDecoration(
+                  hintText: 'Tìm chủ đề hoặc từ tiếng Anh...',
+                  hintStyle: AppTextStyles.body.copyWith(
+                    color: AppColors.grey500,
+                    fontSize: 13.5,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppColors.grey500,
+                    size: 18,
+                  ),
+                  suffixIcon: _searchQuery.trim().isEmpty
+                      ? const SizedBox.shrink()
+                      : IconButton(
+                          key: const ValueKey<String>('vocab-search-clear'),
+                          onPressed: _clearSearch,
+                          icon: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: const BoxDecoration(
+                              color: AppColors.grey50,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.close_rounded,
+                              size: 15,
+                              color: AppColors.grey700,
+                            ),
+                          ),
+                        ),
+                  filled: true,
+                  fillColor: AppColors.surfaceLight,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 10,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.grey200),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.grey200),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.primary500),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
             ],
+            const SizedBox(height: 12),
+            if (filtered.isEmpty)
+              _buildEmptySearchState()
+            else
+              _buildTwoColumnGrid(ctrl, filtered, compact: compact),
           ],
         );
       },
     );
   }
+
+  Widget _buildEmptySearchState() {
+    return Container(
+      width: double.infinity,
+      padding: AppSpacing.allLg,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
+        borderRadius: AppRadius.cardRadius,
+        border: AppBorders.hairline(),
+      ),
+      child: Column(
+        children: <Widget>[
+          const Text(
+            'Không tìm thấy chủ đề từ vựng',
+            style: AppTextStyles.bodyStrong,
+            textAlign: TextAlign.center,
+          ),
+          AppSpacing.gapXs,
+          Text(
+            'Thử từ khóa tiếng Việt hoặc tiếng Anh khác.',
+            style: AppTextStyles.caption.copyWith(color: AppColors.grey600),
+            textAlign: TextAlign.center,
+          ),
+          AppSpacing.gapMd,
+          CustomAppButton(
+            key: const ValueKey<String>('vocab-reset-search'),
+            text: 'Xóa tìm kiếm',
+            isSecondary: true,
+            onPressed: _clearSearch,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTwoColumnGrid(
+    VocabularyController ctrl,
+    List<Map<String, dynamic>> topics, {
+    required bool compact,
+  }) {
+    final List<Widget> rows = <Widget>[];
+    for (int i = 0; i < topics.length; i += 2) {
+      if (i > 0) rows.add(const SizedBox(height: 10));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Expanded(
+                child: _buildTopicGridItem(ctrl, topics[i], compact: compact),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: i + 1 < topics.length
+                    ? _buildTopicGridItem(ctrl, topics[i + 1], compact: compact)
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(children: rows);
+  }
+
+  Widget _buildTopicGridItem(
+    VocabularyController ctrl,
+    Map<String, dynamic> topic, {
+    required bool compact,
+  }) {
+    final String titleVi = topic['titleVi']?.toString() ?? '';
+    final String slug = topic['slug']?.toString() ?? '';
+    return _CuratedTopicGridCard(
+      topic: topic,
+      compact: compact,
+      isCloned: ctrl.isTopicCloned(titleVi),
+      isCloning: _cloningMap[slug] == true,
+      onClone: () => _cloneTopic(topic),
+      onOpenCloned: () {
+        final String? deckId = ctrl.getClonedDeckId(titleVi);
+        if (deckId != null && widget.onOpenDeck != null) {
+          widget.onOpenDeck!(deckId);
+        }
+      },
+      onTap: () => previewPush<void>(
+        context,
+        CuratedTopicDetailPage(
+          controller: ctrl,
+          topic: topic,
+          onOpenDeck: widget.onOpenDeck,
+        ),
+      ),
+    );
+  }
 }
 
-class _CuratedTopicCard extends StatelessWidget {
-  const _CuratedTopicCard({
+class _CuratedTopicGridCard extends StatelessWidget {
+  const _CuratedTopicGridCard({
     required this.topic,
+    required this.compact,
     required this.isCloned,
     required this.isCloning,
     required this.onClone,
@@ -223,6 +476,7 @@ class _CuratedTopicCard extends StatelessWidget {
   });
 
   final Map<String, dynamic> topic;
+  final bool compact;
   final bool isCloned;
   final bool isCloning;
   final VoidCallback onClone;
@@ -231,123 +485,233 @@ class _CuratedTopicCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleVi = topic['titleVi']?.toString() ?? '';
-    final titleEn = topic['titleEn']?.toString() ?? '';
-    final description = topic['description']?.toString() ?? '';
-    final totalWords = topic['totalWords']?.toString() ?? '0';
-    final slug = topic['slug']?.toString() ?? '';
-    final iconData = getTopicIcon(slug);
+    final String titleVi = topic['titleVi']?.toString() ?? '';
+    final String totalWords = topic['totalWords']?.toString() ?? '0';
+    final String slug = topic['slug']?.toString() ?? '';
+    final String imageUrl = curatedTopicImageUrl(topic);
+    final IconData iconData = getTopicIcon(slug);
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey200),
+        border: Border.all(color: AppColors.grey100),
         boxShadow: AppShadows.level1,
       ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: AppRadius.cardRadius,
-        child: InkWell(
-          borderRadius: AppRadius.cardRadius,
-          onTap: onTap,
-          child: Padding(
-            padding: AppSpacing.allMd,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary25,
-                    borderRadius: AppRadius.cardSm,
-                  ),
-                  child: Icon(
-                    iconData,
-                    color: AppColors.primary700,
-                    size: 26,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        titleVi,
-                        style: designHeading(16),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        titleEn,
-                        style: designText(13, color: AppColors.grey600),
-                      ),
-                      if (description.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          description,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: designText(12, color: AppColors.grey500),
-                        ),
-                      ],
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          LearningPill('$totalWords từ', small: true),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: ValueKey<String>('vocab-topic-$slug'),
+                onTap: onTap,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    SizedBox(
+                      height: compact ? 76 : 86,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: <Widget>[
+                          LearningMediaImage(
+                            imageUrl: imageUrl,
+                            width: double.infinity,
+                            height: compact ? 76 : 86,
+                            fit: BoxFit.cover,
+                            fallbackIcon: iconData,
+                          ),
+                          const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  Color(0x380D2115),
+                                  Colors.transparent,
+                                  Color(0x290D2115),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 8,
+                            left: 8,
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: const Color(0x73122B1B),
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(
+                                  color: const Color(0x47FFFFFF),
+                                ),
+                              ),
+                              child: Icon(
+                                iconData,
+                                color: AppColors.grey0,
+                                size: 15,
+                              ),
+                            ),
+                          ),
                           if (isCloned)
-                            const LearningPill(
-                              'Đã lưu',
-                              small: true,
-                              fill: AppColors.primary50,
-                              color: AppColors.primary800,
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary700,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: const Text(
+                                  'Đã lưu',
+                                  style: TextStyle(
+                                    fontFamily: AppTextStyles.fontFamily,
+                                    fontFamilyFallback:
+                                        AppTextStyles.fontFallback,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.grey0,
+                                  ),
+                                ),
+                              ),
                             ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                if (isCloning)
-                  const SizedBox(
-                    width: 32,
-                    height: 32,
-                    child: Padding(
-                      padding: EdgeInsets.all(6),
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.primary500,
+                    ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        compact ? 9 : 11,
+                        8,
+                        compact ? 9 : 11,
+                        8,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            titleVi,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: AppTextStyles.fontFamily,
+                              fontFamilyFallback: AppTextStyles.fontFallback,
+                              fontSize: compact ? 13.5 : 14.0,
+                              fontWeight: FontWeight.w700,
+                              height: 1.25,
+                              color: AppColors.grey900,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '$totalWords từ',
+                            style: const TextStyle(
+                              fontFamily: AppTextStyles.fontFamily,
+                              fontFamilyFallback: AppTextStyles.fontFallback,
+                              fontSize: 12,
+                              color: AppColors.grey700,
+                              fontFeatures: <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  )
-                else if (isCloned)
-                  TextButton.icon(
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      minimumSize: const Size(0, 36),
-                    ),
-                    onPressed: onOpenCloned,
-                    icon: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                    label: const Text('Mở'),
-                  )
-                else
-                  IconButton(
-                    tooltip: 'Lưu bộ từ vào Từ của tôi',
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.primary25,
-                      foregroundColor: AppColors.primary700,
-                    ),
-                    icon: const Icon(Icons.bookmark_add_outlined, size: 20),
-                    onPressed: onClone,
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: isCloned ? AppColors.primary25 : const Color(0xFFFAFDFB),
+              border: const Border(top: BorderSide(color: AppColors.grey100)),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: ValueKey<String>('vocab-action-$slug'),
+                onTap: isCloning ? null : (isCloned ? onOpenCloned : onClone),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? 6 : 10,
+                      vertical: 6,
+                    ),
+                    child: isCloning
+                        ? const Center(
+                            child: SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.primary600,
+                              ),
+                            ),
+                          )
+                        : Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: isCloned
+                                    ? const <Widget>[
+                                        Text(
+                                          'Mở bộ từ',
+                                          style: TextStyle(
+                                            fontFamily:
+                                                AppTextStyles.fontFamily,
+                                            fontFamilyFallback:
+                                                AppTextStyles.fontFallback,
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.primary800,
+                                          ),
+                                        ),
+                                        SizedBox(width: 4),
+                                        Icon(
+                                          Icons.chevron_right_rounded,
+                                          size: 16,
+                                          color: AppColors.primary800,
+                                        ),
+                                      ]
+                                    : const <Widget>[
+                                        Icon(
+                                          Icons.bookmark_add_outlined,
+                                          size: 15,
+                                          color: AppColors.primary700,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Text(
+                                          'Lưu bộ từ',
+                                          style: TextStyle(
+                                            fontFamily:
+                                                AppTextStyles.fontFamily,
+                                            fontFamilyFallback:
+                                                AppTextStyles.fontFallback,
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.primary700,
+                                          ),
+                                        ),
+                                      ],
+                              ),
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

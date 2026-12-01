@@ -433,7 +433,40 @@ void main() {
     await capture(tester, 'home');
     await tap(tester, find.byKey(const Key('previewTab1')));
     await capture(tester, 'grammar-road');
-    await tap(tester, find.text('Từ vựng'));
+
+    final Finder roadFade = find.byType(SliverFadeTransition);
+    await tester.tap(find.text('Từ vựng'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 45));
+    expect(
+      tester.widget<SliverFadeTransition>(roadFade).opacity.value,
+      inExclusiveRange(0.0, 1.0),
+    );
+    expect(find.text("Subject pronouns and 'to be'"), findsOneWidget);
+
+    await tester.tap(find.text('Ngữ pháp'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SliverFadeTransition>(roadFade).opacity.value, 1);
+    expect(find.text("Subject pronouns and 'to be'"), findsOneWidget);
+
+    await tester.tap(find.text('Từ vựng'));
+    await tester.pump();
+    final Finder vocabularyLesson = find.text('Greetings and introductions');
+    for (
+      int frame = 0;
+      frame < 10 && vocabularyLesson.evaluate().isEmpty;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(vocabularyLesson, findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(
+      tester.widget<SliverFadeTransition>(roadFade).opacity.value,
+      inExclusiveRange(0.0, 1.0),
+    );
+    await tester.pumpAndSettle();
     await capture(tester, 'vocabulary-road');
     await tap(tester, find.byKey(const Key('previewTab3')));
     await capture(tester, 'practice');

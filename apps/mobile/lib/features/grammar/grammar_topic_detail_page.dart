@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
-import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
+import '../../shared/learning_detail_header.dart';
 import '../learning/learning_controller.dart';
 import '../learning/learning_pages.dart' show LearningError, openLearningLesson;
 import '../learning/learning_widgets.dart' show previewPush;
 import 'grammar_controller.dart';
+import 'grammar_detail_widgets.dart';
 import 'grammar_repository.dart';
 
+/// Displays a blocking dialog listing uncompleted prerequisite grammar topics
+/// and returns the selected prerequisite to navigate to when confirmed.
 Future<GrammarTreeNode?> showGrammarLockedDialog({
   required BuildContext context,
   required List<GrammarTreeNode> prerequisites,
@@ -29,37 +33,49 @@ Future<GrammarTreeNode?> showGrammarLockedDialog({
         ),
         child: Padding(
           padding: AppSpacing.dialogPadding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                'Bạn cần học cấu trúc: $prereqNames để mở khóa cấu trúc này',
-                style: AppTextStyles.heading2,
-              ),
-              AppSpacing.gapLg,
-              Row(
+          child: LayoutBuilder(
+            builder: (BuildContext ctx, BoxConstraints constraints) {
+              final bool stackActions = constraints.maxWidth < 280;
+              final Widget cancelBtn = CustomAppButton(
+                key: const ValueKey<String>('grammar-locked-cancel'),
+                text: 'Hủy',
+                isSecondary: true,
+                fontSize: 14.5,
+                onPressed: () => Navigator.of(dialogContext).pop(null),
+              );
+              final Widget learnBtn = CustomAppButton(
+                key: const ValueKey<String>('grammar-locked-learn'),
+                text: 'Mở bài cần học trước',
+                fontSize: 14.5,
+                onPressed: () =>
+                    Navigator.of(dialogContext).pop(prerequisites.first),
+              );
+
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Expanded(
-                    child: CustomAppButton(
-                      key: const ValueKey<String>('grammar-locked-cancel'),
-                      text: 'Hủy',
-                      isSecondary: true,
-                      onPressed: () => Navigator.of(dialogContext).pop(null),
-                    ),
+                  Text(
+                    'Bạn cần học cấu trúc: $prereqNames để mở khóa cấu trúc này',
+                    style: AppTextStyles.heading2,
                   ),
-                  AppSpacing.gapSm,
-                  Expanded(
-                    child: CustomAppButton(
-                      key: const ValueKey<String>('grammar-locked-learn'),
-                      text: 'Học',
-                      onPressed: () =>
-                          Navigator.of(dialogContext).pop(prerequisites.first),
+                  AppSpacing.gapLg,
+                  if (stackActions)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[learnBtn, AppSpacing.gapSm, cancelBtn],
+                    )
+                  else
+                    Row(
+                      children: <Widget>[
+                        Expanded(flex: 2, child: cancelBtn),
+                        AppSpacing.gapSm,
+                        Expanded(flex: 5, child: learnBtn),
+                      ],
                     ),
-                  ),
                 ],
-              ),
-            ],
+              );
+            },
           ),
         ),
       );
@@ -72,7 +88,7 @@ class GrammarCefrBadge extends StatelessWidget {
 
   final String level;
 
-  (Color bg, Color fg) _palette() => switch (level) {
+  static (Color bg, Color fg) _palette(String level) => switch (level) {
     'A1' || 'A2' => (AppColors.primary50, AppColors.primary800),
     'B1' || 'B2' => (AppColors.warning0, AppColors.warning300),
     'C1' || 'C2' => (AppColors.error0, AppColors.error200),
@@ -81,7 +97,7 @@ class GrammarCefrBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color bg, Color fg) = _palette();
+    final (Color bg, Color fg) = _palette(level);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
@@ -111,7 +127,11 @@ class GrammarLearnerStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (String label, Color bg, Color fg) = switch (status) {
-      'COMPLETED' => ('Đã hoàn thành', AppColors.success0, AppColors.success200),
+      'COMPLETED' => (
+        'Đã hoàn thành',
+        AppColors.success0,
+        AppColors.success200,
+      ),
       'IN_PROGRESS' => ('Đang học', AppColors.warning0, AppColors.warning300),
       'LOCKED' => ('Cần học bài trước', AppColors.grey50, AppColors.grey700),
       _ => ('Sẵn sàng', AppColors.primary25, AppColors.primary700),
@@ -122,10 +142,7 @@ class GrammarLearnerStatusBadge extends StatelessWidget {
         horizontal: AppSpacing.sm,
         vertical: AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: AppRadius.tagRadius,
-      ),
+      decoration: BoxDecoration(color: bg, borderRadius: AppRadius.tagRadius),
       child: Text(
         label,
         style: AppTextStyles.caption.copyWith(
@@ -160,6 +177,21 @@ class GrammarTopicDetailPage extends StatefulWidget {
 }
 
 class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
+  static final SystemUiOverlayStyle _lightOverlay = SystemUiOverlayStyle.light
+      .copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: AppColors.grey25,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      );
+  static final SystemUiOverlayStyle _darkOverlay = SystemUiOverlayStyle.dark
+      .copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: AppColors.grey25,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      );
+
+  final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<bool> _scrolled = ValueNotifier<bool>(false);
   GrammarTopicDetail? _detail;
   String? _error;
   bool _loading = true;
@@ -167,7 +199,25 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_handleScroll);
     _fetch();
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_handleScroll)
+      ..dispose();
+    _scrolled.dispose();
+    super.dispose();
+  }
+
+  void _handleScroll() {
+    final bool next =
+        _scrollController.hasClients && _scrollController.offset > 18;
+    if (mounted && next != _scrolled.value) {
+      _scrolled.value = next;
+    }
   }
 
   Future<void> _fetch({bool force = false}) async {
@@ -197,8 +247,9 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
 
   Future<void> _openRelatedTopic(GrammarRelatedTopic related) async {
     if (related.learnerStatus == 'LOCKED') {
-      final GrammarTreeNode? node =
-          widget.controller.findTopicByCode(related.code);
+      final GrammarTreeNode? node = widget.controller.findTopicByCode(
+        related.code,
+      );
       if (node != null) {
         final List<GrammarTreeNode> prereqs = widget.controller
             .uncompletedPrerequisites(
@@ -239,6 +290,21 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
     );
   }
 
+  Future<void> _openLesson(GrammarLinkedLesson lesson) async {
+    final LearningController? learningCtrl = widget.learningController;
+    if (learningCtrl == null) return;
+    await openLearningLesson(
+      context,
+      learningCtrl,
+      lessonId: lesson.id,
+      skipStudy: true,
+    );
+    if (!mounted) return;
+    await widget.controller.load(force: true);
+    if (!mounted) return;
+    await _fetch(force: true);
+  }
+
   String _formulaBadgeLabel(GrammarFormula item) {
     if (item.labelVi.trim().isNotEmpty) return item.labelVi;
     return switch (item.form) {
@@ -249,477 +315,260 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
     };
   }
 
+  List<Widget> _buildContentSections(GrammarTopicDetail detail) {
+    final List<Widget> sections = <Widget>[];
+
+    if (detail.formulas.isNotEmpty) {
+      sections.add(
+        GrammarFormulasSection(
+          cefrLevel: detail.cefrLevel,
+          formulas: detail.formulas,
+          labelBuilder: _formulaBadgeLabel,
+          elevated: sections.isEmpty,
+        ),
+      );
+    }
+    if (detail.usageNotes.isNotEmpty) {
+      sections.add(
+        GrammarUsageSection(
+          notes: detail.usageNotes,
+          elevated: sections.isEmpty,
+        ),
+      );
+    }
+    if (detail.examples.isNotEmpty) {
+      sections.add(
+        GrammarExamplesSection(
+          examples: detail.examples,
+          elevated: sections.isEmpty,
+        ),
+      );
+    }
+    if (detail.prerequisites.isNotEmpty || detail.dependents.isNotEmpty) {
+      sections.add(
+        GrammarRelatedRoadmapSection(
+          prerequisites: detail.prerequisites,
+          dependents: detail.dependents,
+          badgeBuilder: (String level) => GrammarCefrBadge(level: level),
+          onTapTopic: _openRelatedTopic,
+          elevated: sections.isEmpty,
+        ),
+      );
+    }
+    if (detail.lessons.length > 1 && widget.learningController != null) {
+      sections.add(
+        _buildExtraLessonsSection(
+          detail.lessons.sublist(1),
+          elevated: sections.isEmpty,
+        ),
+      );
+    }
+
+    return sections;
+  }
+
+  Widget _buildExtraLessonsSection(
+    List<GrammarLinkedLesson> extraLessons, {
+    bool elevated = false,
+  }) {
+    return GrammarDetailSectionCard(
+      title: 'Bài kiểm tra bổ sung',
+      icon: Icons.menu_book_rounded,
+      elevated: elevated,
+      children: <Widget>[
+        for (int i = 0; i < extraLessons.length; i++) ...<Widget>[
+          if (i > 0) AppSpacing.gapSm,
+          Material(
+            color: AppColors.grey5,
+            borderRadius: BorderRadius.circular(13),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(13),
+              onTap: () => _openLesson(extraLessons[i]),
+              child: Container(
+                padding: AppSpacing.allSm,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(13),
+                  border: AppBorders.hairline(),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        extraLessons[i].title,
+                        style: AppTextStyles.bodyStrong,
+                      ),
+                    ),
+                    AppSpacing.gapSm,
+                    Text(
+                      '${extraLessons[i].estimatedMinutes} phút',
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final GrammarTopicDetail? detail = _detail;
-    final double horizontalPad = AppSpacing.horizontal(context);
+    final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
+    final double horizontalPad = isNarrow ? 10 : AppSpacing.horizontal(context);
+    final String cefrLevel = detail?.cefrLevel ?? widget.initialCefrLevel;
 
-    return Scaffold(
-      backgroundColor: AppColors.backgroundLight,
-      appBar: AppBar(
-        backgroundColor: AppColors.surfaceLight,
-        surfaceTintColor: AppColors.surfaceLight,
-        elevation: 0,
-        title: const Text('Chi tiết ngữ pháp', style: AppTextStyles.heading2),
-        actions: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.md),
-            child: GrammarCefrBadge(
-              level: detail?.cefrLevel ?? widget.initialCefrLevel,
+    if (_loading || _error != null || detail == null) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundLight,
+        appBar: AppBar(
+          backgroundColor: AppColors.surfaceLight,
+          surfaceTintColor: AppColors.surfaceLight,
+          elevation: 0,
+          centerTitle: true,
+          toolbarHeight: LearningDetailTopBar.toolbarHeightOf(context),
+          title: Text(
+            'Chi tiết ngữ pháp',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: LearningDetailTopBar.titleStyleOf(
+              context,
+              AppColors.grey900,
             ),
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: _loading
-            ? const Center(
-                child: CircularProgressIndicator(color: AppColors.primary500),
-              )
-            : _error != null
-            ? Padding(
-                padding: EdgeInsets.all(horizontalPad),
-                child: LearningError(
-                  _error!,
-                  retry: () => _fetch(force: true),
-                ),
-              )
-            : detail == null
-            ? const SizedBox.shrink()
-            : ListView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: horizontalPad,
-                  vertical: AppSpacing.md,
-                ),
-                children: <Widget>[
-                  _buildHeaderCard(detail),
-                  if (detail.formulas.isNotEmpty) ...<Widget>[
-                    AppSpacing.gapMd,
-                    _buildFormulasSection(detail.formulas),
-                  ],
-                  if (detail.usageNotes.isNotEmpty) ...<Widget>[
-                    AppSpacing.gapMd,
-                    _buildUsageSection(detail.usageNotes),
-                  ],
-                  if (detail.examples.isNotEmpty) ...<Widget>[
-                    AppSpacing.gapMd,
-                    _buildExamplesSection(detail.examples),
-                  ],
-                  if (detail.prerequisites.isNotEmpty) ...<Widget>[
-                    AppSpacing.gapMd,
-                    _buildRelatedSection(
-                      title: 'Kiến thức cần nắm trước',
-                      topics: detail.prerequisites,
-                      icon: Icons.lock_open_rounded,
-                    ),
-                  ],
-                  if (detail.dependents.isNotEmpty) ...<Widget>[
-                    AppSpacing.gapMd,
-                    _buildRelatedSection(
-                      title: 'Cấu trúc mở rộng tiếp theo',
-                      topics: detail.dependents,
-                      icon: Icons.trending_up_rounded,
-                    ),
-                  ],
-                  if (detail.lessons.isNotEmpty &&
-                      widget.learningController != null) ...<Widget>[
-                    AppSpacing.gapMd,
-                    _buildLessonsSection(detail.lessons),
-                  ],
-                  AppSpacing.gapLg,
-                ],
-              ),
-      ),
-    );
-  }
-
-  Widget _buildHeaderCard(GrammarTopicDetail detail) {
-    return Container(
-      padding: AppSpacing.cardPadding,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: AppRadius.cardRadius,
-        border: AppBorders.hairline(),
-        boxShadow: AppShadows.level1,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              GrammarCefrBadge(level: detail.cefrLevel),
-              if (detail.parent != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.grey50,
-                    borderRadius: AppRadius.tagRadius,
-                  ),
-                  child: Text(
-                    detail.parent!.titleVi,
-                    style: AppTextStyles.caption.copyWith(
-                      color: AppColors.grey800,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              if (detail.learnerStatus != null && detail.lessons.isNotEmpty)
-                GrammarLearnerStatusBadge(status: detail.learnerStatus!),
-            ],
-          ),
-          AppSpacing.gapSm,
-          Text(detail.titleVi, style: AppTextStyles.heading1),
-          AppSpacing.gapXs,
-          Text(
-            detail.titleEn,
-            style: AppTextStyles.bodyStrong.copyWith(
-              color: AppColors.primary700,
-            ),
-          ),
-          if (detail.summaryVi.isNotEmpty) ...<Widget>[
-            AppSpacing.gapSm,
-            Text(
-              detail.summaryVi,
-              style: AppTextStyles.body.copyWith(color: AppColors.grey800),
+          actions: <Widget>[
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.md),
+              child: GrammarCefrBadge(level: cefrLevel),
             ),
           ],
-        ],
-      ),
-    );
-  }
+        ),
+        body: SafeArea(
+          child: _loading
+              ? const Center(
+                  child: CircularProgressIndicator(color: AppColors.primary500),
+                )
+              : _error != null
+              ? Padding(
+                  padding: EdgeInsets.all(horizontalPad),
+                  child: LearningError(
+                    _error!,
+                    retry: () => _fetch(force: true),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      );
+    }
 
-  Widget _buildFormulasSection(List<GrammarFormula> formulas) {
-    return _SectionCard(
-      title: 'Công thức cấu trúc',
-      icon: Icons.functions_rounded,
-      children: <Widget>[
-        for (int i = 0; i < formulas.length; i++) ...<Widget>[
-          if (i > 0) AppSpacing.gapSm,
-          Container(
-            width: double.infinity,
-            padding: AppSpacing.allSm,
-            decoration: BoxDecoration(
-              color: AppColors.grey25,
-              borderRadius: AppRadius.cardSm,
-              border: AppBorders.hairline(),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final double topChromeHeight =
+        MediaQuery.paddingOf(context).top +
+        LearningDetailTopBar.toolbarHeightOf(context);
+    final bool canPop = Navigator.of(context).canPop();
+    final List<Widget> sections = _buildContentSections(detail);
+    final GrammarLinkedLesson? primaryLesson =
+        detail.lessons.isNotEmpty && widget.learningController != null
+        ? detail.lessons.first
+        : null;
+
+    return ValueListenableBuilder<bool>(
+      valueListenable: _scrolled,
+      builder: (BuildContext context, bool isScrolled, Widget? child) {
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: isScrolled ? _darkOverlay : _lightOverlay,
+          child: Scaffold(
+            backgroundColor: AppColors.grey25,
+            body: Column(
               children: <Widget>[
-                Text(
-                  _formulaBadgeLabel(formulas[i]),
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.primary800,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                AppSpacing.gapXs,
-                Text(formulas[i].structure, style: AppTextStyles.bodyStrong),
-                if (formulas[i].noteVi != null) ...<Widget>[
-                  AppSpacing.gapXs,
-                  Text(
-                    formulas[i].noteVi!,
-                    style: AppTextStyles.caption.copyWith(
-                      color: AppColors.grey700,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildUsageSection(List<GrammarUsageNote> notes) {
-    return _SectionCard(
-      title: 'Cách dùng & Lưu ý',
-      icon: Icons.lightbulb_outline_rounded,
-      children: <Widget>[
-        for (int i = 0; i < notes.length; i++) ...<Widget>[
-          if (i > 0) AppSpacing.gapMd,
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              const Padding(
-                padding: EdgeInsets.only(top: AppSpacing.xs),
-                child: Icon(
-                  Icons.check_circle_outline_rounded,
-                  color: AppColors.primary600,
-                ),
-              ),
-              AppSpacing.gapSm,
-              Expanded(
-                child: Text(notes[i].useCaseVi, style: AppTextStyles.body),
-              ),
-            ],
-          ),
-          if (notes[i].signalWords.isNotEmpty) ...<Widget>[
-            AppSpacing.gapSm,
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: <Widget>[
-                Text(
-                  'Dấu hiệu nhận biết:',
-                  style: AppTextStyles.caption.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.grey800,
-                  ),
-                ),
-                for (final String word in notes[i].signalWords)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: AppSpacing.xs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary25,
-                      borderRadius: AppRadius.tagRadius,
-                    ),
-                    child: Text(
-                      word,
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.primary800,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-          if (notes[i].commonMistakeVi != null) ...<Widget>[
-            AppSpacing.gapSm,
-            Container(
-              width: double.infinity,
-              padding: AppSpacing.allSm,
-              decoration: BoxDecoration(
-                color: AppColors.warning0,
-                borderRadius: AppRadius.cardSm,
-                border: Border.all(
-                  color: AppColors.warning200.withValues(alpha: 0.4),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    'Lỗi thường gặp:',
-                    style: AppTextStyles.caption.copyWith(
-                      color: AppColors.warning300,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  AppSpacing.gapXs,
-                  Text(
-                    notes[i].commonMistakeVi!,
-                    style: AppTextStyles.body.copyWith(
-                      color: AppColors.grey900,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ],
-    );
-  }
-
-  Widget _buildExamplesSection(List<GrammarExample> examples) {
-    return _SectionCard(
-      title: 'Ví dụ minh họa',
-      icon: Icons.format_quote_rounded,
-      children: <Widget>[
-        for (int i = 0; i < examples.length; i++) ...<Widget>[
-          if (i > 0) AppSpacing.gapSm,
-          Container(
-            width: double.infinity,
-            padding: AppSpacing.allSm,
-            decoration: BoxDecoration(
-              color: AppColors.primary25.withValues(alpha: 0.6),
-              borderRadius: AppRadius.cardSm,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(examples[i].sentenceEn, style: AppTextStyles.bodyStrong),
-                AppSpacing.gapXs,
-                Text(
-                  examples[i].translationVi,
-                  style: AppTextStyles.body.copyWith(color: AppColors.grey800),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildRelatedSection({
-    required String title,
-    required List<GrammarRelatedTopic> topics,
-    required IconData icon,
-  }) {
-    return _SectionCard(
-      title: title,
-      icon: icon,
-      children: <Widget>[
-        for (int i = 0; i < topics.length; i++) ...<Widget>[
-          if (i > 0) AppSpacing.gapSm,
-          SizedBox(
-            width: double.infinity,
-            child: Material(
-              color: AppColors.grey25,
-              borderRadius: AppRadius.cardSm,
-              child: InkWell(
-                borderRadius: AppRadius.cardSm,
-                onTap: () => _openRelatedTopic(topics[i]),
-                child: Padding(
-                  padding: AppSpacing.allMd,
-                  child: Row(
+                Expanded(
+                  child: Stack(
                     children: <Widget>[
-                      GrammarCefrBadge(level: topics[i].cefrLevel),
-                      AppSpacing.gapSm,
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              topics[i].titleVi,
-                              style: AppTextStyles.bodyStrong,
-                            ),
-                            AppSpacing.gapXs,
-                            Text(
-                              topics[i].titleEn,
-                              style: AppTextStyles.caption,
-                            ),
-                          ],
+                      child!,
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: LearningDetailTopBar(
+                          scrolled: isScrolled,
+                          title: isScrolled && detail.titleVi.isNotEmpty
+                              ? detail.titleVi
+                              : 'Chi tiết ngữ pháp',
+                          badgeLabel: detail.cefrLevel,
+                          badgeColors: GrammarCefrBadge._palette(
+                            detail.cefrLevel,
+                          ),
+                          onBack: canPop
+                              ? () => Navigator.of(context).maybePop()
+                              : null,
                         ),
-                      ),
-                      AppSpacing.gapSm,
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppColors.grey500,
                       ),
                     ],
                   ),
                 ),
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildLessonsSection(List<GrammarLinkedLesson> lessons) {
-    final LearningController learningCtrl = widget.learningController!;
-    return _SectionCard(
-      title: 'Bài kiểm tra xác nhận hoàn thành',
-      icon: Icons.menu_book_rounded,
-      children: <Widget>[
-        for (int i = 0; i < lessons.length; i++) ...<Widget>[
-          if (i > 0) AppSpacing.gapSm,
-          Container(
-            width: double.infinity,
-            padding: AppSpacing.allSm,
-            decoration: BoxDecoration(
-              color: AppColors.grey25,
-              borderRadius: AppRadius.cardSm,
-              border: AppBorders.hairline(),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    Text(lessons[i].title, style: AppTextStyles.bodyStrong),
-                    if (lessons[i].state != null)
-                      GrammarLearnerStatusBadge(
-                        status: lessons[i].state == 'COMPLETED'
-                            ? 'COMPLETED'
-                            : lessons[i].state == 'IN_PROGRESS'
-                            ? 'IN_PROGRESS'
-                            : 'AVAILABLE',
-                      ),
-                  ],
-                ),
-                if (lessons[i].description.isNotEmpty) ...<Widget>[
-                  AppSpacing.gapXs,
-                  Text(lessons[i].description, style: AppTextStyles.caption),
-                ],
-                AppSpacing.gapSm,
-                CustomAppButton(
-                  text: lessons[i].state == 'COMPLETED'
-                      ? 'Làm lại bài tập (${lessons[i].estimatedMinutes} phút)'
-                      : 'Làm bài kiểm tra (${lessons[i].estimatedMinutes} phút)',
-                  onPressed: () async {
-                    await openLearningLesson(
-                      context,
-                      learningCtrl,
-                      lessonId: lessons[i].id,
-                      skipStudy: true,
-                    );
-                    if (!mounted) return;
-                    await widget.controller.load(force: true);
-                    if (!mounted) return;
-                    await _fetch(force: true);
-                  },
-                ),
+                if (primaryLesson != null)
+                  GrammarPracticeDock(
+                    lesson: primaryLesson,
+                    horizontalPadding: horizontalPad,
+                    onStart: () => _openLesson(primaryLesson),
+                  ),
               ],
             ),
           ),
-        ],
-      ],
-    );
-  }
-}
-
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({
-    required this.title,
-    required this.icon,
-    required this.children,
-  });
-
-  final String title;
-  final IconData icon;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: AppSpacing.cardPadding,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: AppRadius.cardRadius,
-        border: AppBorders.hairline(),
-        boxShadow: AppShadows.level1,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        );
+      },
+      child: ListView(
+        controller: _scrollController,
+        primary: false,
+        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
         children: <Widget>[
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Icon(icon, color: AppColors.primary700),
-              AppSpacing.gapSm,
-              Expanded(child: Text(title, style: AppTextStyles.heading2)),
+              ClipRect(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: <Widget>[
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          bottom: sections.isEmpty ? 0 : -112,
+                          child: GrammarHeroGradientBackdrop(
+                            fadeHeight: sections.isEmpty ? 40 : 122,
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            SizedBox(height: topChromeHeight),
+                            GrammarHeroHeader(detail: detail),
+                            SizedBox(height: sections.isEmpty ? 36 : 14),
+                          ],
+                        ),
+                      ],
+                    ),
+                    if (sections.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: horizontalPad,
+                        ),
+                        child: sections.first,
+                      ),
+                  ],
+                ),
+              ),
             ],
           ),
-          AppSpacing.gapMd,
-          ...children,
+          for (int i = 1; i < sections.length; i++)
+            Padding(
+              padding: EdgeInsets.fromLTRB(horizontalPad, 10, horizontalPad, 0),
+              child: sections[i],
+            ),
         ],
       ),
     );
