@@ -147,3 +147,116 @@ export interface ReadingExplainResponse {
   explanation: string;
   model_version?: string;
 }
+
+export type TutorIntent =
+  | 'VOCAB_EXPLAIN'
+  | 'LESSON_RECOMMEND'
+  | 'REVIEW_YESTERDAY'
+  | 'GRAMMAR_QA'
+  | 'PRACTICE_PROMPT'
+  | 'OUT_OF_SCOPE';
+
+export type TutorQuickAction =
+  | 'VOCAB_EXPLAIN'
+  | 'LESSON_RECOMMEND'
+  | 'REVIEW_YESTERDAY'
+  | 'PRACTICE_PROMPT';
+
+export type TutorPracticeSkill =
+  | 'WRITING'
+  | 'SPEAKING_READ_ALOUD'
+  | 'SPEAKING_CONVERSATION';
+
+export interface TutorPracticePromptCard {
+  skill: TutorPracticeSkill;
+  cefr: string;
+  title: string;
+  prompt_en: string;
+  hints_vi: string[];
+  suggested_words: string[];
+}
+
+export interface TutorVocabCard {
+  word: string;
+  phonetic: string;
+  part_of_speech: string;
+  cefr: string;
+  meaning_vi: string;
+  example_en: string;
+  example_vi: string;
+}
+
+export interface TutorLessonCard {
+  lesson_id: string;
+  lesson_code?: string;
+  grammar_topic_code?: string | null;
+  title: string;
+  kind: string;
+  cefr: string;
+  reason_vi: string;
+}
+
+export interface TutorMiniQuiz {
+  topic: string;
+  question: string;
+  options: string[];
+  correct_index: number;
+  explanation_vi: string;
+}
+
+export interface TutorYesterdayLesson {
+  lesson_id: string;
+  title: string;
+  kind: string;
+  cefr: string;
+  score_text: string;
+  topics: string[];
+}
+
+export interface TutorDueVocab {
+  word: string;
+  meaning: string;
+}
+
+export interface TutorRecommendedLesson {
+  lesson_id: string;
+  lesson_code?: string;
+  grammar_topic_code?: string | null;
+  title: string;
+  kind: string;
+  cefr: string;
+  reason: string;
+}
+
+export interface TutorUserContext {
+  current_cefr: string;
+  target_cefr: string;
+  weak_skills: string[];
+  yesterday_lessons: TutorYesterdayLesson[];
+  recent_fallback_lessons: TutorYesterdayLesson[];
+  due_vocab: TutorDueVocab[];
+  recommended_lessons: TutorRecommendedLesson[];
+}
+
+export interface TutorMessageTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface TutorChatRequest {
+  message: string;
+  quick_action?: TutorQuickAction;
+  history: TutorMessageTurn[];
+  context: TutorUserContext;
+}
+
+export interface TutorChatResponse {
+  status: 'ok' | 'refused';
+  intent: TutorIntent;
+  reply_vi: string;
+  vocab_card: TutorVocabCard | null;
+  lesson_card: TutorLessonCard | null;
+  mini_quiz: TutorMiniQuiz | null;
+  mini_quizzes?: TutorMiniQuiz[];
+  practice_prompt_card: TutorPracticePromptCard | null;
+}

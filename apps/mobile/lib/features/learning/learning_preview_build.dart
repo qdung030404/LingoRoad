@@ -45,22 +45,28 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           backgroundColor: AppColors.grey25,
           body: Stack(
             children: [
-              PageView.builder(
-                key: const Key('learningPages'),
-                controller: tabs,
-                physics: const ClampingScrollPhysics(),
-                onPageChanged: (index) {
-                  final target = _jumpingToTab;
-                  if (target != null && index != target) return;
-                  selectedTab.value = index;
-                  _loadTab(index);
+              NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  _onPreviewScroll(notification);
+                  return false;
                 },
-                itemCount: 5,
-                itemBuilder: (context, index) => RetainedTab(
-                  key: ValueKey(index),
-                  child: AnimatedBuilder(
-                    animation: _tabListenable(index),
-                    builder: (context, _) => tabContent(index),
+                child: PageView.builder(
+                  key: const Key('learningPages'),
+                  controller: tabs,
+                  physics: const ClampingScrollPhysics(),
+                  onPageChanged: (index) {
+                    final target = _jumpingToTab;
+                    if (target != null && index != target) return;
+                    selectedTab.value = index;
+                    _loadTab(index);
+                  },
+                  itemCount: 5,
+                  itemBuilder: (context, index) => RetainedTab(
+                    key: ValueKey(index),
+                    child: AnimatedBuilder(
+                      animation: _tabListenable(index),
+                      builder: (context, _) => tabContent(index),
+                    ),
                   ),
                 ),
               ),
@@ -87,6 +93,19 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                   ),
                 ),
               ),
+              if (aiTutor != null)
+                AnimatedBuilder(
+                  animation: Listenable.merge([
+                    aiTutor!,
+                    _isTutorScrollDimmed,
+                  ]),
+                  builder: (context, _) => AiTutorFloatingBubble(
+                    controller: aiTutor!,
+                    isScrolling: _isTutorScrollDimmed.value,
+                    onTap: _openAiTutorSheet,
+                    onHideWithFeedback: _hideAiTutorBubbleWithSnackBar,
+                  ),
+                ),
             ],
           ),
         ),

@@ -8,6 +8,7 @@ from openai import APIConnectionError, APIError, APITimeoutError, RateLimitError
 from pydantic import BaseModel, Field
 from lingoroad_ml.llm import advisor, rag
 from lingoroad_ml.llm import exercises as ex_mod, awe as awe_mod, reading_explain as reading_explain_mod
+from lingoroad_ml.llm import tutor as tutor_mod
 
 router = APIRouter()
 INDEX = Path(os.environ.get("QG_RAG_INDEX", "data/corpus_index.npz"))
@@ -273,3 +274,67 @@ def llm_reading_explain(req: ReadingExplainReq):
             "LINGOROAD_LLM_MODEL_VERSION", "gemini-2.5-flash"
         ),
     }
+
+
+class TutorChatReq(BaseModel):
+    message: str = Field(..., min_length=1, max_length=tutor_mod.MAX_MESSAGE_LENGTH)
+    quick_action: (
+        Literal["VOCAB_EXPLAIN", "LESSON_RECOMMEND", "REVIEW_YESTERDAY", "PRACTICE_PROMPT"]
+        | None
+    ) = None
+    history: list[tutor_mod.TutorMessageTurn] = Field(
+        default_factory=list, max_length=tutor_mod.MAX_HISTORY_TURNS
+    )
+    context: tutor_mod.TutorUserContext = Field(default_factory=tutor_mod.TutorUserContext)
+
+
+@router.post("/llm/tutor", response_model=tutor_mod.TutorResponse)
+def llm_tutor(req: TutorChatReq) -> tutor_mod.TutorResponse:
+    if tutor_mod.is_out_of_scope(req.message):
+        return tutor_mod.refused_response()
+
+    try:
+        client = _client()
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"AI model service not configured: {exc}",
+        ) from exc
+
+    def retrieve_fn(q: str) -> list[str]:
+        if not INDEX.exists():
+            return []
+        try:
+            return rag.retrieve(q, INDEX, embed_fn=rag.gemini_embed, k=3)
+        except Exception:
+            return []
+
+    try:
+        return tutor_mod.respond(
+            message=req.message,
+            context=req.context,
+            retrieve_fn=retrieve_fn,
+            client=client,
+            history=req.history,
+            quick_action=req.quick_action,
+        )
+    except RateLimitError as exc:
+        raise HTTPException(
+            status_code=429,
+            detail=f"AI model rate limit exceeded: {exc}",
+        ) from exc
+    except APITimeoutError as exc:
+        raise HTTPException(
+            status_code=504,
+            detail=f"AI model request timed out: {exc}",
+        ) from exc
+    except (APIConnectionError, APIError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"AI model service temporarily unavailable: {exc}",
+        ) from exc
+    except (ValueError, json.JSONDecodeError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"LLM returned malformed or truncated JSON response: {exc}",
+        ) from exc

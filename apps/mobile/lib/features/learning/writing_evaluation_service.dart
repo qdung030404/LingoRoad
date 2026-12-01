@@ -307,6 +307,7 @@ class WritingPracticeItem {
     required this.prompt,
     this.rubricCriteria,
     this.sampleText,
+    this.isCustomPrompt = false,
   });
 
   final String id;
@@ -315,6 +316,7 @@ class WritingPracticeItem {
   final String prompt;
   final Map<String, dynamic>? rubricCriteria;
   final String? sampleText;
+  final bool isCustomPrompt;
 
   int get minWords {
     final wc = rubricCriteria?['wordCount'];

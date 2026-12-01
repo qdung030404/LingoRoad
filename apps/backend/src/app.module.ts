@@ -17,6 +17,7 @@ import { SpeakingModule } from './modules/speaking/speaking.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { MediaModule } from './modules/media/media.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { AiTutorModule } from './modules/ai-tutor/ai-tutor.module';
 
 @Module({
   controllers: [HealthController],
@@ -50,6 +51,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     GrammarModule,
     NotificationsModule,
     AdminModule,
+    AiTutorModule,
   ],
 })
 export class AppModule implements NestModule {

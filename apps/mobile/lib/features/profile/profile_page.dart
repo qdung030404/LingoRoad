@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -37,6 +38,8 @@ class ProfilePage extends StatefulWidget {
     this.onPickAvatarImage,
     this.rememberedWords,
     this.completedLessonCount,
+    this.aiTutorBubbleEnabled,
+    this.onToggleAiTutorBubble,
   });
 
   final SessionController session;
@@ -45,6 +48,8 @@ class ProfilePage extends StatefulWidget {
   final Future<String?> Function()? onPickAvatarImage;
   final int? rememberedWords;
   final int? completedLessonCount;
+  final ValueListenable<bool>? aiTutorBubbleEnabled;
+  final ValueChanged<bool>? onToggleAiTutorBubble;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -663,6 +668,10 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                                             ),
                                           ),
                                         ),
+                                    aiTutorBubbleEnabled:
+                                        widget.aiTutorBubbleEnabled,
+                                    onToggleAiTutorBubble:
+                                        widget.onToggleAiTutorBubble,
                                   ),
                                 ],
                               ),
