@@ -510,9 +510,11 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
           const SizedBox(height: 10),
           _buildSearchInput(ctrl),
         ],
-        const SizedBox(height: 10),
-        _buildResultBar(groups.length, filteredLeafCount),
-        const SizedBox(height: 10),
+        if (_hidingPreviousLevels) ...<Widget>[
+          const SizedBox(height: 10),
+          _buildResultBar(groups.length, filteredLeafCount),
+        ],
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -904,31 +906,17 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
   }
 
   Widget _buildResultBar(int groupCount, int leafCount) {
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: _FilterFadeGlideText(
-            text: '$groupCount nhóm · $leafCount cấu trúc',
-            style: const TextStyle(
-              fontFamily: AppTextStyles.fontFamily,
-              fontFamilyFallback: AppTextStyles.fontFallback,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.grey900,
-            ),
-          ),
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Text(
+        'Đang ẩn ${_previousRangeLabel()}',
+        style: const TextStyle(
+          fontFamily: AppTextStyles.fontFamily,
+          fontFamilyFallback: AppTextStyles.fontFallback,
+          fontSize: 12,
+          color: AppColors.grey600,
         ),
-        if (_hidingPreviousLevels)
-          Text(
-            'Đang ẩn ${_previousRangeLabel()}',
-            style: const TextStyle(
-              fontFamily: AppTextStyles.fontFamily,
-              fontFamilyFallback: AppTextStyles.fontFallback,
-              fontSize: 12,
-              color: AppColors.grey600,
-            ),
-          ),
-      ],
+      ),
     );
   }
 

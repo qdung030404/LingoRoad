@@ -205,7 +205,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Default collapsed: group titles shown, leaves hidden until expanded or filtered.
-      expect(find.text('2 nhóm · 3 cấu trúc'), findsOneWidget);
+      expect(find.text('2 nhóm · 3 cấu trúc'), findsNothing);
       expect(find.text('Hệ thống 12 Thì'), findsOneWidget);
       expect(find.text('Thì Hiện tại đơn'), findsNothing);
       expect(find.text('Tất cả'), findsOneWidget);
@@ -282,7 +282,7 @@ void main() {
         find.byKey(const ValueKey<String>('grammar-search-toggle')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('2 nhóm · 3 cấu trúc'), findsOneWidget);
+      expect(find.text('2 nhóm · 3 cấu trúc'), findsNothing);
 
       // Re-expand group & tap topic to open detail screen.
       await tester.tap(
@@ -357,7 +357,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('2 nhóm · 3 cấu trúc'), findsOneWidget);
+      expect(find.text('2 nhóm · 3 cấu trúc'), findsNothing);
       expect(find.text('Chi tiết ngữ pháp'), findsNothing);
 
       // Tap locked topic again, then tap "Học" -> opens prerequisite detail page
@@ -761,7 +761,7 @@ void main() {
 
       // Dropdown label & result bar reflect hidden < B1 levels.
       expect(find.text('Bậc B1–C2'), findsOneWidget);
-      expect(find.text('2 nhóm · 2 cấu trúc'), findsOneWidget);
+      expect(find.text('2 nhóm · 2 cấu trúc'), findsNothing);
       expect(find.text('Đang ẩn A1–A2'), findsOneWidget);
 
       // Open CEFR dropdown -> A1/A2 options hidden, B1 visible, toggle inside menu!
@@ -791,7 +791,7 @@ void main() {
       await tester.tap(find.byKey(const Key('grammarTogglePreviousLevels')));
       await tester.pumpAndSettle();
 
-      expect(find.text('2 nhóm · 3 cấu trúc'), findsOneWidget);
+      expect(find.text('2 nhóm · 3 cấu trúc'), findsNothing);
       expect(
         find.byKey(const ValueKey<String>('grammar-filter-A1')),
         findsOneWidget,
