@@ -592,6 +592,7 @@ model VocabularyDeck {
   sourceTopicId String? @map("source_topic_id") @db.Uuid
   name String @db.VarChar(60)
   systemKey String? @map("system_key") @db.VarChar(40)
+  coverImageUrl String? @map("cover_image_url") @db.VarChar(500)
   version Int @default(0)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

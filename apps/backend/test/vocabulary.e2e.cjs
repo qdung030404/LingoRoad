@@ -7,6 +7,7 @@ const { ValidationPipe } = require('@nestjs/common');
 const request = require('supertest');
 const { AppModule } = require('../dist/app.module');
 const { PrismaService } = require('../dist/modules/prisma/prisma.service');
+const { MediaStorageService } = require('../dist/modules/media/media-storage.service');
 const { HttpExceptionFilter } = require('../dist/common/filters/http-exception.filter');
 
 describe('Personal vocabulary and persisted review', () => {
@@ -91,6 +92,73 @@ describe('Personal vocabulary and persisted review', () => {
     assert.equal(data.totals.needsReviewWords, total - remembered);
     if (reviewed !== undefined) assert.equal(data.totals.reviewedWords, reviewed);
   }
+
+  it('persists uploaded word images and personal deck covers through the local media route', async (t) => {
+    const owner = await account();
+    const other = await account();
+    const deck = await createDeck(owner);
+    assert.equal(deck.canEditCover, true);
+
+    const storage = app.get(MediaStorageService);
+    assert.equal(storage.storageMode(), 'local');
+    const image = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ioAAAAASUVORK5CYII=',
+      'base64',
+    );
+    const uploaded = await api(owner, 'post', '/vocabulary/upload-image')
+      .attach('file', image, { filename: 'illustration.png', contentType: 'image/png' })
+      .expect(201);
+    const imagePath = uploaded.body.data.url;
+    assert.match(imagePath, /^\/media\/vocabulary\/[a-z0-9-]+\.png$/);
+    t.after(() => storage.deleteBlob(imagePath.slice('/media/'.length)));
+    const downloaded = await request(app.getHttpServer()).get(imagePath)
+      .expect('Content-Type', /^image\/png/).expect(200);
+    assert.deepEqual(downloaded.body, image);
+
+    const added = await api(owner, 'post', `/vocabulary/decks/${deck.id}/words/batch`, {
+      commandId: randomUUID(),
+      words: [
+        { english: 'tree', meaning: 'cây', imageUrl: imagePath },
+        { english: 'leaf', meaning: 'lá' },
+      ],
+    }).expect(201);
+    assert.equal(added.body.data.words[0].imageUrl, imagePath);
+    assert.equal(added.body.data.words[1].imageUrl, null);
+    const word = added.body.data.words[0];
+    const attempt = await start(owner, deck, 'ALL');
+    assert.equal(attempt.attempt.items.find(item => item.wordId === word.id).word.imageUrl, imagePath);
+    await finish(owner, attempt.attempt);
+    const beforeRemove = (await api(owner, 'get', `/vocabulary/decks/${deck.id}/words`).expect(200))
+      .body.data.items.find(item => item.id === word.id);
+    assert.equal(beforeRemove.learningState, 'REMEMBERED');
+    const removed = await api(owner, 'patch', `/vocabulary/words/${word.id}`, {
+      commandId: randomUUID(), expectedVersion: beforeRemove.version,
+      english: word.english, meaning: word.meaning, imageUrl: null,
+    }).expect(200);
+    assert.equal(removed.body.data.word.imageUrl, null);
+    assert.equal(removed.body.data.word.learningState, 'REMEMBERED');
+
+    const coverUpdate = {
+      commandId: randomUUID(), expectedVersion: deck.version, name: deck.name, coverImageUrl: imagePath,
+    };
+    const deckPath = `/vocabulary/decks/${deck.id}`;
+    await api(other, 'patch', deckPath, coverUpdate).expect(404);
+    const saved = (await api(owner, 'patch', deckPath, coverUpdate).expect(200)).body.data.deck;
+    assert.equal(saved.coverImageUrl, imagePath);
+    assert.equal((await api(owner, 'get', deckPath).expect(200)).body.data.deck.coverImageUrl, imagePath);
+    assert.equal((await api(owner, 'get', '/vocabulary/decks').expect(200)).body.data.items[0].coverImageUrl, imagePath);
+    assert.equal((await summary(owner)).decks[0].coverImageUrl, imagePath);
+
+    const renamed = (await api(owner, 'patch', deckPath, {
+      commandId: randomUUID(), expectedVersion: saved.version, name: 'Bộ từ đã đổi tên',
+    }).expect(200)).body.data.deck;
+    assert.equal(renamed.coverImageUrl, imagePath);
+    const cleared = (await api(owner, 'patch', deckPath, {
+      commandId: randomUUID(), expectedVersion: renamed.version, name: renamed.name, coverImageUrl: null,
+    }).expect(200)).body.data.deck;
+    assert.equal(cleared.coverImageUrl, null);
+    assert.equal((await summary(owner)).decks[0].coverImageUrl, null);
+  });
 
   it('starts empty and protects CRUD, validation and replay across accounts', async () => {
     await request(app.getHttpServer()).get('/vocabulary/summary').expect(401);

@@ -21,9 +21,13 @@ const LESSON_VOCABULARY_DECKS = {
 const wordDedupeKey = (english: string, partOfSpeech: string): string =>
   JSON.stringify([english.trim().toLowerCase(), partOfSpeech.trim().toLowerCase()]);
 
+const canEditDeckCover = (deck: Pick<VocabularyDeck, 'sourceTopicId' | 'systemKey'>): boolean =>
+  deck.sourceTopicId == null && deck.systemKey == null;
+
 type RawDeckStatsRow = {
   id: string;
   name: string;
+  coverImageUrl: string | null;
   version: number;
   deletedAt: Date | string | null;
   createdAt: Date | string;
@@ -91,6 +95,7 @@ export class VocabularyService {
     deck: {
       id: string;
       name: string;
+      coverImageUrl: string | null;
       version: number;
       deletedAt: Date | string | null;
       createdAt: Date | string;
@@ -104,6 +109,7 @@ export class VocabularyService {
     return {
       id: deck.id,
       name: deck.name,
+      coverImageUrl: deck.coverImageUrl ?? null,
       version: Number(deck.version),
       deletedAt: deck.deletedAt ? new Date(deck.deletedAt) : null,
       createdAt: new Date(deck.createdAt),
@@ -119,7 +125,9 @@ export class VocabularyService {
   }
   async deck(userId: string, id: string, includeDeleted = false) {
     const deck = await this.ownedDeck(this.prisma, userId, id, includeDeleted);
-    return { deck: await this.deckView(this.prisma, deck) };
+    return {
+      deck: { ...await this.deckView(this.prisma, deck), canEditCover: canEditDeckCover(deck) },
+    };
   }
   async decks(userId: string, query: VocabularyListQuery) {
     query.limit ??= 20;
@@ -147,6 +155,7 @@ export class VocabularyService {
         SELECT
           d.id,
           d.name,
+          d.cover_image_url,
           d.version,
           d.deleted_at,
           d.created_at
@@ -163,6 +172,7 @@ export class VocabularyService {
         SELECT
           id,
           name,
+          cover_image_url,
           version,
           deleted_at,
           created_at,
@@ -201,6 +211,7 @@ export class VocabularyService {
               json_build_object(
                 'id', dr.id,
                 'name', dr.name,
+                'coverImageUrl', dr.cover_image_url,
                 'version', dr.version,
                 'deletedAt', (dr.deleted_at AT TIME ZONE 'UTC'),
                 'createdAt', (dr.created_at AT TIME ZONE 'UTC'),
@@ -267,7 +278,17 @@ export class VocabularyService {
     const receipt = await this.commands.execute(userId, dto.commandId, remove ? 'DELETE_DECK' : 'UPDATE_DECK', id, dto, async db => {
       const deck = await this.ownedDeck(db, userId, id);
       if (deck.version !== dto.expectedVersion) vocabConflict('VOCAB_CONTENT_CONFLICT');
-      const saved = await db.vocabularyDeck.update({ where: { id }, data: { ...(remove ? { deletedAt: new Date() } : { name: (dto as VocabularyUpdateDeckDto).name }), version: { increment: 1 } } });
+      const { name, coverImageUrl } = dto as VocabularyUpdateDeckDto;
+      if (!remove && coverImageUrl !== undefined && !canEditDeckCover(deck)) {
+        vocabInvalid('Chỉ có thể đổi ảnh bìa của bộ từ tự tạo.');
+      }
+      const saved = await db.vocabularyDeck.update({
+        where: { id },
+        data: {
+          ...(remove ? { deletedAt: new Date() } : { name, coverImageUrl }),
+          version: { increment: 1 },
+        },
+      });
       return { targetId: id, appliedVersion: saved.version, result: { deckId: id, deleted: remove } };
     });
     return { receipt: this.commands.view(receipt), ...await this.deck(userId, id, true) };
@@ -284,7 +305,7 @@ export class VocabularyService {
     if (alternatives.length > 10) vocabInvalid('Chỉ thêm tối đa 10 đáp án thay thế.');
     return { english, meaning, phonetic: dto.phonetic ?? old?.phonetic ?? '', partOfSpeech: dto.partOfSpeech ?? old?.partOfSpeech ?? '',
       example: dto.example ?? old?.example ?? '', translation: dto.translation ?? old?.translation ?? '',
-      imageUrl: dto.imageUrl ?? old?.imageUrl ?? null,
+      imageUrl: dto.imageUrl === undefined ? old?.imageUrl ?? null : dto.imageUrl,
       acceptedAnswers: [english, ...alternatives] };
   }
   async createWord(userId: string, deckId: string, dto: VocabularyCreateWordDto) {
@@ -403,7 +424,9 @@ export class VocabularyService {
         }
       }
 
-      const changed = !remove && Object.entries(data).some(([key, value]) => JSON.stringify(value) !== JSON.stringify(word[key as keyof VocabularyWord]));
+      const changed = !remove && Object.entries(data).some(([key, value]) =>
+        key !== 'imageUrl' && JSON.stringify(value) !== JSON.stringify(word[key as keyof VocabularyWord]),
+      );
       const saved = await db.vocabularyWord.update({ where: { id }, data: { ...data, version: { increment: 1 }, ...(changed ? { contentVersion: { increment: 1 }, learningState: 'NEEDS_REVIEW', lastReviewedAt: null, lastReviewItemId: null, lastPresentedAt: null } : {}) } });
       return { targetId: id, appliedVersion: saved.version, result: { wordId: id, deleted: remove } };
     });
@@ -443,6 +466,7 @@ export class VocabularyService {
         SELECT
           id,
           name,
+          cover_image_url,
           version,
           deleted_at,
           created_at,
@@ -454,7 +478,7 @@ export class VocabularyService {
         LIMIT 3
       ),
       deck_rows AS (
-        SELECT id, name, version, deleted_at, created_at, rn
+        SELECT id, name, cover_image_url, version, deleted_at, created_at, rn
         FROM top3
         WHERE rn <= 2
       ),
@@ -491,6 +515,7 @@ export class VocabularyService {
               json_build_object(
                 'id', dr.id,
                 'name', dr.name,
+                'coverImageUrl', dr.cover_image_url,
                 'version', dr.version,
                 'deletedAt', (dr.deleted_at AT TIME ZONE 'UTC'),
                 'createdAt', (dr.created_at AT TIME ZONE 'UTC'),
