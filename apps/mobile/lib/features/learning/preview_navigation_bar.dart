@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/figma_widgets.dart';
@@ -13,6 +15,15 @@ class PreviewNavigationBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   static const horizontalInset = 24.0;
+  static const height = 56.0;
+  static const minimumBottomInset = 24.0;
+  static const bottomPadding = 8.0;
+
+  static double bottomInsetOf(BuildContext context) =>
+      math.max(minimumBottomInset, MediaQuery.paddingOf(context).bottom);
+
+  static double feedbackInsetOf(BuildContext context) =>
+      bottomInsetOf(context) + height + bottomPadding;
   static const labels = [
     'Trang chủ',
     'Học',
@@ -28,7 +39,7 @@ class PreviewNavigationBar extends StatelessWidget {
     child: Container(
       key: const Key('previewNavigationBar'),
       width: double.infinity,
-      height: 56,
+      height: height,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: Colors.white,

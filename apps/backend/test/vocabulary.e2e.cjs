@@ -479,6 +479,43 @@ describe('Personal vocabulary and persisted review', () => {
     assert.equal(resaved.alreadyExisted, false);
   });
 
+  it('saves a curated topic once and tracks renamed decks outside the home preview', async () => {
+    const owner = await account();
+    const other = await account();
+    await createDeck(owner, 'First deck');
+    await createDeck(owner, 'Second deck');
+    const topic = await prisma.curatedTopic.create({ data: {
+      slug: `test-${randomUUID()}`, titleEn: 'Test travel', titleVi: 'Du lịch kiểm thử',
+      words: { create: { word: 'passport', partOfSpeech: 'noun', meaningVi: 'hộ chiếu' } },
+    } });
+    try {
+      const route = `/vocabulary/curated-topics/${topic.slug}/clone`;
+      const results = await Promise.all([0, 1].map(async () =>
+        (await api(owner, 'post', route).expect(201)).body.data,
+      ));
+      const [saved, retry] = results.sort((a, b) => Number(a.alreadySaved) - Number(b.alreadySaved));
+      assert.equal(saved.alreadySaved, false);
+      assert.equal(saved.importedWordsCount, 1);
+      assert.equal(retry.alreadySaved, true);
+      assert.equal(retry.deckId, saved.deckId);
+      const renamed = await prisma.vocabularyDeck.update({
+        where: { id: saved.deckId }, data: { name: 'Chuyến đi' },
+      });
+      const data = await summary(owner);
+      assert.equal(data.decks.some(deck => deck.id === saved.deckId), false);
+      assert.deepEqual(data.curatedDecks, { [topic.id]: saved.deckId });
+      assert.deepEqual((await summary(other)).curatedDecks, {});
+      const library = (await api(owner, 'get', '/vocabulary/decks').expect(200)).body.data;
+      assert.equal(library.items.find(deck => deck.id === saved.deckId).name, 'Chuyến đi');
+      await api(owner, 'delete', `/vocabulary/decks/${saved.deckId}`, {
+        commandId: randomUUID(), expectedVersion: renamed.version,
+      }).expect(200);
+      assert.deepEqual((await summary(owner)).curatedDecks, {});
+    } finally {
+      await prisma.curatedTopic.delete({ where: { id: topic.id } });
+    }
+  });
+
   it('keeps /vocabulary/summary exact across empty accounts, soft deletes, active reviews and isolated users', async () => {
     const emptyUser = await account();
     const emptyRes = await summary(emptyUser);
@@ -492,6 +529,7 @@ describe('Personal vocabulary and persisted review', () => {
       },
       decks: [],
       hasMoreDecks: false,
+      curatedDecks: {},
     });
 
     const owner = await account();

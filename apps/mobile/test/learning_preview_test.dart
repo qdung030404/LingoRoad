@@ -519,7 +519,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tap(tester, find.text('Tiếp tục học'));
+    await tap(
+      tester,
+      find.descendant(of: find.byType(WordDeckCard), matching: find.text('Gia đình')),
+    );
     await capture(tester, 'word-list');
     expect(find.text('mother'), findsOneWidget);
     await tap(tester, find.byKey(const Key('practiceWordDeck')));

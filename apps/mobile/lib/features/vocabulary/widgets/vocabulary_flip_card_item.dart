@@ -6,6 +6,7 @@ import 'package:mobile/core/theme/app_radius.dart';
 import 'package:mobile/core/theme/app_shadows.dart';
 import 'package:mobile/core/theme/app_spacing.dart';
 import 'package:mobile/shared/figma_widgets.dart';
+import 'package:mobile/shared/learning_media_image.dart';
 import 'package:mobile/features/vocabulary/vocabulary_models.dart';
 
 class VocabularyFlipCardItem extends StatelessWidget {
@@ -141,31 +142,12 @@ class VocabularyFlipCardItem extends StatelessWidget {
           children: [
             // Ảnh minh họa nếu có
             if (imageUrl != null && imageUrl.isNotEmpty) ...[
-              ClipRRect(
+              LearningMediaImage(
+                imageUrl: imageUrl,
                 borderRadius: AppRadius.cardSm,
-                child: Container(
-                  height: 160,
-                  width: double.infinity,
-                  color: AppColors.grey25,
-                  child: Image.network(
-                    imageUrl,
-                    cacheWidth: 800,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return const Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) => const Center(
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        color: AppColors.grey400,
-                        size: 36,
-                      ),
-                    ),
-                  ),
-                ),
+                height: 160,
+                width: double.infinity,
+                semanticLabel: 'Ảnh minh họa từ vựng',
               ),
               AppSpacing.gapMd,
             ],

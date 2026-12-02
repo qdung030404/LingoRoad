@@ -1,0 +1,296 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../shared/figma_widgets.dart' show designText;
+import '../../shared/learning_media_image.dart';
+
+class WordCollectionHeader extends StatelessWidget {
+  const WordCollectionHeader({
+    super.key,
+    required this.addKey,
+    required this.onAdd,
+    this.onHistory,
+  });
+
+  final Key addKey;
+  final VoidCallback? onAdd;
+  final VoidCallback? onHistory;
+
+  @override
+  Widget build(BuildContext context) {
+    final ButtonStyle actionStyle = IconButton.styleFrom(
+      minimumSize: const Size.square(48),
+      backgroundColor: AppColors.surfaceLight,
+      foregroundColor: AppColors.grey900,
+      side: const BorderSide(color: AppColors.grey200),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
+    );
+
+    return Row(
+      spacing: 8,
+      children: [
+        Expanded(
+          child: Text(
+            'Từ của tôi',
+            style: designText(32, weight: FontWeight.w700, height: 1.18),
+          ),
+        ),
+        if (onHistory != null)
+          IconButton.outlined(
+            key: const Key('vocabularyHistory'),
+            tooltip: 'Lịch sử ôn từ',
+            onPressed: onHistory,
+            style: actionStyle,
+            icon: const Icon(Icons.history_rounded),
+          ),
+        IconButton.outlined(
+          key: addKey,
+          tooltip: 'Tạo bộ từ',
+          onPressed: onAdd,
+          style: actionStyle,
+          icon: const Icon(Icons.add_rounded),
+        ),
+      ],
+    );
+  }
+}
+
+class WordCollectionSearch extends StatelessWidget {
+  const WordCollectionSearch({
+    super.key,
+    required this.fieldKey,
+    required this.controller,
+    required this.onChanged,
+  });
+
+  final Key fieldKey;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = OutlineInputBorder(borderRadius: AppRadius.cardRadius);
+    return TextField(
+      key: fieldKey,
+      controller: controller,
+      textInputAction: TextInputAction.search,
+      style: designText(15),
+      decoration: InputDecoration(
+        hintText: 'Tìm bộ từ',
+        hintStyle: designText(15, color: AppColors.grey700),
+        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.grey700),
+        suffixIcon: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) => value.text.isEmpty
+              ? const SizedBox.shrink()
+              : IconButton(
+                  tooltip: 'Xóa tìm kiếm',
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () {
+                    controller.clear();
+                    onChanged('');
+                  },
+                ),
+        ),
+        filled: true,
+        fillColor: AppColors.surfaceLight,
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        enabledBorder: border.copyWith(
+          borderSide: const BorderSide(color: AppColors.grey200),
+        ),
+        focusedBorder: border.copyWith(
+          borderSide: const BorderSide(color: AppColors.primary700, width: 1.5),
+        ),
+      ),
+      onChanged: onChanged,
+    );
+  }
+}
+
+class WordCollectionTile extends StatelessWidget {
+  const WordCollectionTile({
+    super.key,
+    required this.name,
+    required this.total,
+    required this.remembered,
+    required this.due,
+    required this.onTap,
+    this.cover,
+    this.inProgress = false,
+  });
+
+  final String name;
+  final int total;
+  final int remembered;
+  final int due;
+  final VoidCallback onTap;
+  final String? cover;
+  final bool inProgress;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = total > 0 ? (remembered / total).clamp(0.0, 1.0) : 0.0;
+    final hasDue = due > 0;
+    return Material(
+      color: AppColors.surfaceLight,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.cardRadius,
+        side: BorderSide(
+          color: inProgress ? AppColors.primary200 : AppColors.grey200,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                spacing: 12,
+                children: [
+                  LearningMediaImage(
+                    imageUrl: cover,
+                    width: 58,
+                    height: 54,
+                    cacheWidth: 192,
+                    borderRadius: AppRadius.tagRadius,
+                    fallbackIcon: Icons.style_outlined,
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        Text(
+                          name,
+                          style: designText(
+                            18,
+                            weight: FontWeight.w700,
+                            height: 1.25,
+                          ),
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            Text(
+                              total == 0 ? 'Chưa có từ' : '$total từ',
+                              style: designText(13, color: AppColors.grey700),
+                            ),
+                            if (inProgress)
+                              Text(
+                                'Tiếp tục học',
+                                style: designText(
+                                  13,
+                                  color: AppColors.primary800,
+                                  weight: FontWeight.w600,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.primary700,
+                    size: 24,
+                  ),
+                ],
+              ),
+              if (total > 0) ...[
+                const SizedBox(height: 12),
+                ExcludeSemantics(
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 5,
+                    borderRadius: AppRadius.pill,
+                    backgroundColor: AppColors.grey50,
+                    color: AppColors.primary500,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Text(
+                      'Đã nhớ $remembered/$total',
+                      style: designText(
+                        13,
+                        color: AppColors.primary800,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: hasDue
+                            ? AppColors.warning0
+                            : AppColors.primary25,
+                        borderRadius: AppRadius.pill,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          hasDue ? '$due cần ôn' : 'Đã ôn xong',
+                          style: designText(
+                            13,
+                            color: hasDue
+                                ? const Color(0xFF85480D)
+                                : AppColors.primary800,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class WordCollectionEmpty extends StatelessWidget {
+  const WordCollectionEmpty({super.key, required this.searching});
+
+  final bool searching;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+    child: Column(
+      spacing: 6,
+      children: [
+        Icon(
+          searching ? Icons.search_off_rounded : Icons.style_outlined,
+          color: AppColors.primary700,
+          size: 32,
+        ),
+        Text(
+          searching ? 'Không tìm thấy bộ từ' : 'Chưa có bộ từ',
+          textAlign: TextAlign.center,
+          style: designText(17, weight: FontWeight.w700),
+        ),
+        Text(
+          searching
+              ? 'Thử tìm theo tên khác.'
+              : 'Tạo bộ từ bằng nút + để bắt đầu.',
+          textAlign: TextAlign.center,
+          style: designText(14, color: AppColors.grey700),
+        ),
+      ],
+    ),
+  );
+}

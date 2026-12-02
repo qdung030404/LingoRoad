@@ -1,8 +1,11 @@
 import { NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
 import { VocabularyCommandService } from './vocabulary-command.service';
-import { VocabularyService } from './vocabulary.service';
+import { VocabularyCreateWordDto } from './vocabulary.dto';
+import { LessonVocabularySource, VocabularyService } from './vocabulary.service';
 
 function collectSqlValues(arg: unknown, values: unknown[] = []): unknown[] {
   if (arg && typeof arg === 'object' && Array.isArray((arg as { values?: unknown[] }).values)) {
@@ -193,6 +196,7 @@ describe('VocabularyService batched queries', () => {
         reviewedWords: 18,
         completedReviewCount: 6,
         hasMoreDecks: true,
+        curatedDecks: { 'topic-3': 'deck-3' },
         decks: [
           {
             id: '00000000-0000-4000-8000-000000000001',
@@ -237,6 +241,7 @@ describe('VocabularyService batched queries', () => {
       completedReviewCount: 6,
     });
     expect(result.hasMoreDecks).toBe(true);
+    expect(result.curatedDecks).toEqual({ 'topic-3': 'deck-3' });
     expect(result.decks).toHaveLength(2);
     expect(result.decks[0].createdAt).toBeInstanceOf(Date);
     expect(result.decks[0].createdAt.toISOString()).toBe('2026-11-24T00:00:00.000Z');
@@ -286,6 +291,7 @@ describe('VocabularyService batched queries', () => {
       },
       decks: [],
       hasMoreDecks: false,
+      curatedDecks: {},
     });
   });
 
@@ -681,4 +687,39 @@ describe('VocabularyService batched queries', () => {
     expect(reading.items.map(w => w.id)).toEqual([words[0].id, words[1].id]);
     expect(db.$transaction).not.toHaveBeenCalled();
   });
+
+  it('allows bundled learning image paths and https urls on VocabularyCreateWordDto while rejecting unsafe schemes', () => {
+    const validLocal = plainToInstance(VocabularyCreateWordDto, {
+      commandId: '22222222-2222-4222-8222-222222222222',
+      english: 'ready',
+      meaning: 'sẵn sàng',
+      imageUrl: '/media/learning/v1/images/vocab-ready.jpg',
+    });
+    expect(validateSync(validLocal)).toHaveLength(0);
+
+    const validHttps = plainToInstance(VocabularyCreateWordDto, {
+      commandId: '22222222-2222-4222-8222-222222222222',
+      english: 'travel',
+      meaning: 'du lịch',
+      imageUrl: 'https://cdn.example.com/travel.jpg',
+    });
+    expect(validateSync(validHttps)).toHaveLength(0);
+
+    const unsafeXss = plainToInstance(VocabularyCreateWordDto, {
+      commandId: '22222222-2222-4222-8222-222222222222',
+      english: 'bad',
+      meaning: 'xấu',
+      imageUrl: 'javascript:alert(1)',
+    });
+    expect(validateSync(unsafeXss).length).toBeGreaterThan(0);
+
+    const unsafeTraversal = plainToInstance(VocabularyCreateWordDto, {
+      commandId: '22222222-2222-4222-8222-222222222222',
+      english: 'bad',
+      meaning: 'xấu',
+      imageUrl: '/media/learning/v1/images/../../etc/passwd.jpg',
+    });
+    expect(validateSync(unsafeTraversal).length).toBeGreaterThan(0);
+  });
+
 });

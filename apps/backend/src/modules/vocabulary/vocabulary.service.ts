@@ -10,12 +10,20 @@ export enum LessonVocabularySource {
   Reading = 'reading',
   Listening = 'listening',
   Speaking = 'speaking',
+  Grammar = 'grammar',
+  Writing = 'writing',
+  AiTutor = 'ai_tutor',
+  General = 'general',
 }
 
-const LESSON_VOCABULARY_DECKS = {
+const LESSON_VOCABULARY_DECKS: Record<LessonVocabularySource, { key: string; name: string }> = {
   [LessonVocabularySource.Reading]: { key: 'READING_WORDS', name: 'Từ vựng Bài đọc' },
   [LessonVocabularySource.Listening]: { key: 'LISTENING_WORDS', name: 'Từ vựng Bài nghe' },
   [LessonVocabularySource.Speaking]: { key: 'SPEAKING_WORDS', name: 'Từ vựng Bài nói' },
+  [LessonVocabularySource.Grammar]: { key: 'GRAMMAR_WORDS', name: 'Từ vựng Ngữ pháp' },
+  [LessonVocabularySource.Writing]: { key: 'WRITING_WORDS', name: 'Từ vựng Luyện viết' },
+  [LessonVocabularySource.AiTutor]: { key: 'AI_TUTOR_WORDS', name: 'Từ vựng Trợ lý AI' },
+  [LessonVocabularySource.General]: { key: 'SAVED_WORDS', name: 'Từ đã lưu' },
 };
 
 const wordDedupeKey = (english: string, partOfSpeech: string): string =>
@@ -27,6 +35,7 @@ const canEditDeckCover = (deck: Pick<VocabularyDeck, 'sourceTopicId' | 'systemKe
 type RawDeckStatsRow = {
   id: string;
   name: string;
+  systemKey?: string | null;
   coverImageUrl: string | null;
   version: number;
   deletedAt: Date | string | null;
@@ -95,6 +104,7 @@ export class VocabularyService {
     deck: {
       id: string;
       name: string;
+      systemKey?: string | null;
       coverImageUrl: string | null;
       version: number;
       deletedAt: Date | string | null;
@@ -109,6 +119,7 @@ export class VocabularyService {
     return {
       id: deck.id,
       name: deck.name,
+      systemKey: deck.systemKey ?? null,
       coverImageUrl: deck.coverImageUrl ?? null,
       version: Number(deck.version),
       deletedAt: deck.deletedAt ? new Date(deck.deletedAt) : null,
@@ -155,6 +166,7 @@ export class VocabularyService {
         SELECT
           d.id,
           d.name,
+          d.system_key,
           d.cover_image_url,
           d.version,
           d.deleted_at,
@@ -172,6 +184,7 @@ export class VocabularyService {
         SELECT
           id,
           name,
+          system_key,
           cover_image_url,
           version,
           deleted_at,
@@ -211,6 +224,7 @@ export class VocabularyService {
               json_build_object(
                 'id', dr.id,
                 'name', dr.name,
+                'systemKey', dr.system_key,
                 'coverImageUrl', dr.cover_image_url,
                 'version', dr.version,
                 'deletedAt', (dr.deleted_at AT TIME ZONE 'UTC'),
@@ -442,6 +456,7 @@ export class VocabularyService {
       reviewedWords: number;
       completedReviewCount: number;
       hasMoreDecks: boolean;
+      curatedDecks: Record<string, string>;
       decks: RawDeckStatsRow[] | null;
     }[]>`
       WITH
@@ -466,6 +481,7 @@ export class VocabularyService {
         SELECT
           id,
           name,
+          system_key,
           cover_image_url,
           version,
           deleted_at,
@@ -478,7 +494,7 @@ export class VocabularyService {
         LIMIT 3
       ),
       deck_rows AS (
-        SELECT id, name, cover_image_url, version, deleted_at, created_at, rn
+        SELECT id, name, system_key, cover_image_url, version, deleted_at, created_at, rn
         FROM top3
         WHERE rn <= 2
       ),
@@ -509,12 +525,24 @@ export class VocabularyService {
         wt.reviewed_words AS "reviewedWords",
         rd.completed_review_count AS "completedReviewCount",
         (SELECT COUNT(*) > 2 FROM top3) AS "hasMoreDecks",
+        COALESCE((
+          SELECT json_object_agg(saved.source_topic_id, saved.id)
+          FROM (
+            SELECT DISTINCT ON (source_topic_id) source_topic_id, id
+            FROM vocabulary_decks
+            WHERE user_id = ${userId}::uuid
+              AND deleted_at IS NULL
+              AND source_topic_id IS NOT NULL
+            ORDER BY source_topic_id, created_at ASC, id ASC
+          ) saved
+        ), '{}'::json) AS "curatedDecks",
         COALESCE(
           (
             SELECT json_agg(
               json_build_object(
                 'id', dr.id,
                 'name', dr.name,
+                'systemKey', dr.system_key,
                 'coverImageUrl', dr.cover_image_url,
                 'version', dr.version,
                 'deletedAt', (dr.deleted_at AT TIME ZONE 'UTC'),
@@ -550,6 +578,7 @@ export class VocabularyService {
       },
       decks: deckRows.map(deck => this.buildDeckView(deck, deck, deck.activeAttemptId ?? null)),
       hasMoreDecks: Boolean(row?.hasMoreDecks),
+      curatedDecks: row?.curatedDecks ?? {},
     };
   }
 
@@ -592,6 +621,23 @@ export class VocabularyService {
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       });
       if (existing) {
+        const needsImage = !existing.imageUrl && Boolean(normalized.imageUrl);
+        const needsPos = !existing.partOfSpeech && Boolean(normalized.partOfSpeech);
+        if (needsImage || needsPos) {
+          const updated = await db.vocabularyWord.update({
+            where: { id: existing.id },
+            data: {
+              ...(needsImage ? { imageUrl: normalized.imageUrl } : {}),
+              ...(needsPos ? { partOfSpeech: normalized.partOfSpeech } : {}),
+              version: { increment: 1 },
+            },
+          });
+          return {
+            targetId: updated.id,
+            appliedVersion: updated.version,
+            result: { deckId: deck.id, wordId: updated.id, alreadyExisted: true },
+          };
+        }
         return {
           targetId: existing.id,
           appliedVersion: existing.version,

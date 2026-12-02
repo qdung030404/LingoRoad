@@ -1070,6 +1070,36 @@
     },
     "words": [
       {
+        "word": "reading",
+        "phonetic": "/ˈriːdɪŋ/",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "việc đọc sách hoặc đọc văn bản",
+        "exampleEn": "Our reading club meets on Fridays.",
+        "exampleVi": "Câu lạc bộ đọc sách của chúng tôi họp vào thứ Sáu.",
+        "audioUrl": "",
+        "frequency": 1
+      },
+      {
+        "word": "student",
+        "phonetic": "/ˈstuːdənt/",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "học sinh, sinh viên",
+        "exampleEn": "Every student has a desk.",
+        "exampleVi": "Mỗi học sinh đều có một bàn học.",
+        "audioUrl": "",
+        "frequency": 1
+      },
+      {
+        "word": "books",
+        "phonetic": "/bʊks/",
+        "partOfSpeech": "Danh từ số nhiều",
+        "meaningVi": "những cuốn sách",
+        "exampleEn": "These books belong to the library.",
+        "exampleVi": "Những cuốn sách này thuộc về thư viện.",
+        "audioUrl": "",
+        "frequency": 1
+      },
+      {
         "word": "schooling",
         "phonetic": "/ˈskuː.liɳ/",
         "partOfSpeech": "Động từ",

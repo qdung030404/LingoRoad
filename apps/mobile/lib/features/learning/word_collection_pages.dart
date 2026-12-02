@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../vocabulary/vocabulary_word_card.dart';
+import '../vocabulary/word_collection_widgets.dart';
 import 'learning_widgets.dart';
 import 'sample_audio.dart';
 import 'srs_review_page.dart';
@@ -17,7 +18,15 @@ class MyWordsTab extends StatefulWidget {
 }
 
 class _MyWordsTabState extends State<MyWordsTab> {
+  final _searchController = TextEditingController();
   String search = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.library,
@@ -34,65 +43,19 @@ class _MyWordsTabState extends State<MyWordsTab> {
           primary: false,
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
           children: [
-            Row(
-              children: [
-                Expanded(child: learningHeading('Từ của tôi', size: 36)),
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.grey200),
-                  ),
-                  child: IconButton(
-                    key: const Key('addWordDeck'),
-                    tooltip: 'Thêm bộ từ',
-                    padding: EdgeInsets.zero,
-                    icon: const ColorFiltered(
-                      colorFilter: ColorFilter.mode(
-                        AppColors.grey900,
-                        BlendMode.srcIn,
-                      ),
-                      child: FigmaAsset('my-words/add', size: 20),
-                    ),
-                    onPressed: () => _addDeck(context),
-                  ),
-                ),
-              ],
+            WordCollectionHeader(
+              addKey: const Key('addWordDeck'),
+              onAdd: () => _addDeck(context),
             ),
-            const SizedBox(height: 24),
-            TextField(
-              key: const Key('wordDeckSearch'),
-              onChanged: (v) => setState(() => search = v),
-              style: designText(14),
-              decoration: InputDecoration(
-                hintText: 'Search',
-                hintStyle: designText(14, color: AppColors.grey800),
-                prefixIcon: const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: FigmaAsset('my-words/search', size: 24),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.grey200),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.grey200),
-                ),
-              ),
+            const SizedBox(height: 16),
+            WordCollectionSearch(
+              fieldKey: const Key('wordDeckSearch'),
+              controller: _searchController,
+              onChanged: (value) => setState(() => search = value),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             if (decks.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: learningBody('Không tìm thấy bộ từ.'),
-              ),
+              WordCollectionEmpty(searching: search.trim().isNotEmpty),
             for (final deck in decks) ...[
               WordDeckCard(
                 deck: deck,
@@ -329,79 +292,13 @@ class WordDeckCard extends StatelessWidget {
       );
     }
 
-    return Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: const Color(0xFFE8E8E9)),
-      borderRadius: BorderRadius.circular(12),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x0D1A2029),
-          blurRadius: 3,
-          offset: Offset(0, 1),
-        ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        InkWell(
-          onTap: onTap,
-          child: Text(deck.name, style: designHeading(20)),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: WordStatistic(
-                'Từ',
-                '${deck.words.length}',
-                'imgVuesaxBulkNote2',
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: WordStatistic(
-                'Đã nhớ',
-                '${library.remembered(deck)}',
-                'imgVuesaxBulkTickCircle',
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: WordStatistic(
-                'Cần ôn',
-                '${library.due(deck).length}',
-                'imgVuesaxBulkInfoCircle',
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 36,
-          width: double.infinity,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.grey900,
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.zero,
-            ),
-            onPressed: onTap,
-            child: Text(
-              'Tiếp tục học',
-              style: designText(
-                12,
-                weight: FontWeight.w500,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
+    return WordCollectionTile(
+      name: deck.name,
+      total: deck.words.length,
+      remembered: library.remembered(deck),
+      due: library.due(deck).length,
+      onTap: onTap,
+    );
   }
 }
 

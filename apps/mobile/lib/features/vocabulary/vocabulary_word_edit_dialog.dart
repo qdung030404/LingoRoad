@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../shared/app_feedback.dart';
 import '../../shared/figma_widgets.dart';
 import 'vocabulary_controller.dart';
 import 'vocabulary_image_helper.dart';
@@ -35,6 +36,10 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
 
   String? _selectedPos;
   String? _imageUrl;
+  bool _imageManuallyEdited = false;
+  bool _isUploadingImage = false;
+
+  bool get _imageActionsDisabled => _busy || _isUploadingImage;
   String? _phonetic;
   String? _translation;
   List<String> _aliases = [];
@@ -47,14 +52,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
   bool _isLoadingDict = false;
   Timer? _debounceTimer;
 
-  bool _isValidImageUrl(String? url) {
-    if (url == null || url.trim().isEmpty) return false;
-    final uri = Uri.tryParse(url.trim());
-    return uri != null && (uri.scheme == 'http' || uri.scheme == 'https');
-  }
-
   bool _busy = false;
-  String? _error;
 
   static const List<String> _defaultPosList = [
     'Danh từ',
@@ -79,8 +77,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
     if (w != null) {
       final pos = w.field('partOfSpeech');
       _selectedPos = pos.isNotEmpty ? pos : null;
-      final img = w.field('imageUrl');
-      _imageUrl = img.isNotEmpty ? img : null;
+      _imageUrl = w.imageUrl;
       final phon = w.field('phonetic');
       _phonetic = phon.isNotEmpty ? phon : null;
       final trans = w.field('translation');
@@ -185,7 +182,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
         }
 
         final remoteImg = lookup['imageUrl'] as String?;
-        if (_isValidImageUrl(remoteImg)) {
+        if (!_imageManuallyEdited && (remoteImg?.trim().isNotEmpty ?? false)) {
           _imageUrl = remoteImg!.trim();
         }
       }
@@ -348,31 +345,41 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
     });
   }
 
-  Future<void> _showImageUrlDialog() async {
+  Future<void> _pickImage() async {
+    if (_imageActionsDisabled) return;
+    setState(() => _isUploadingImage = true);
     final result = await VocabularyImageHelper.pickImageFromGallery(
       context: context,
       controller: widget.controller,
     );
 
-    if (result != null && mounted) {
-      setState(() {
+    if (!mounted) return;
+    setState(() {
+      if (result != null) {
         _imageUrl = result;
-      });
-    }
+        _imageManuallyEdited = true;
+      }
+      _isUploadingImage = false;
+    });
+  }
+
+  void _removeImage() {
+    setState(() {
+      _imageUrl = null;
+      _imageManuallyEdited = true;
+    });
   }
 
   Future<void> _save() async {
+    if (_imageActionsDisabled) return;
     final eng = _englishController.text.trim();
     final mean = _meaningController.text.trim();
     if (eng.isEmpty || mean.isEmpty) {
-      setState(() => _error = 'Nhập từ tiếng Anh và nghĩa tiếng Việt.');
+      showAppFeedback(context, 'Nhập từ tiếng Anh và nghĩa tiếng Việt.');
       return;
     }
 
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    setState(() => _busy = true);
 
     final body = <String, dynamic>{
       'english': eng,
@@ -381,7 +388,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
       'example': _exampleController.text.trim(),
       if (_phonetic != null && _phonetic!.isNotEmpty) 'phonetic': _phonetic,
       if (_translation != null && _translation!.isNotEmpty) 'translation': _translation,
-      if (_isValidImageUrl(_imageUrl)) 'imageUrl': _imageUrl!.trim(),
+      if (_imageUrl != widget.word?.imageUrl) 'imageUrl': _imageUrl,
       'acceptedAnswers': _aliases,
     };
 
@@ -394,8 +401,14 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
       if (mounted && widget.controller.active) {
         Navigator.pop(context, true);
       }
-    } catch (e) {
-      if (mounted) setState(() => _error = widget.controller.message(e));
+    } catch (error) {
+      if (mounted) {
+        showAppFeedback(
+          context,
+          widget.controller.message(error),
+          icon: Icons.error_outline_rounded,
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -607,15 +620,14 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
 
               // Ảnh ( không bắt buộc )
               _buildFieldLabel('Ảnh ( không bắt buộc )'),
-              _buildImageArea(),
+              VocabularyImageField(
+                imageUrl: _imageUrl,
+                semanticLabel: 'Ảnh minh họa từ vựng',
+                isUploading: _isUploadingImage,
+                onChoose: _imageActionsDisabled ? null : _pickImage,
+                onRemove: _imageActionsDisabled ? null : _removeImage,
+              ),
 
-              if (_error != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _error!,
-                  style: const TextStyle(fontSize: 13, color: AppColors.error100),
-                ),
-              ],
 
               const SizedBox(height: 20),
 
@@ -632,7 +644,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                     ),
                     elevation: 0,
                   ),
-                  onPressed: _busy ? null : _save,
+                  onPressed: _imageActionsDisabled ? null : _save,
                   child: _busy
                       ? const SizedBox(
                           width: 20,
@@ -658,6 +670,4 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
       ),
     );
   }
-
-  void _updateState(VoidCallback fn) => setState(fn);
 }

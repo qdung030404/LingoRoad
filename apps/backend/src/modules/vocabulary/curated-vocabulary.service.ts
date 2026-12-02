@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import axios from 'axios';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -256,7 +256,7 @@ export class CuratedVocabularyService {
   async cloneTopicToUserDeck(
     userId: string,
     slug: string,
-  ): Promise<{ deckId: string; deckName: string; importedWordsCount: number }> {
+  ): Promise<{ deckId: string; deckName: string; importedWordsCount: number; alreadySaved: boolean }> {
     const topic = await this.prisma.curatedTopic.findUnique({
       where: { slug },
       include: { words: true },
@@ -266,24 +266,30 @@ export class CuratedVocabularyService {
       throw new NotFoundException(`Không tìm thấy chủ đề với mã: ${slug}`);
     }
 
-    if (!topic.words || topic.words.length === 0) {
-      throw new BadRequestException('Chủ đề chưa có từ vựng để sao chép.');
-    }
-
     const deckName = topic.titleVi.slice(0, 60);
 
     return await this.prisma.$transaction(async (tx) => {
-      // H4/H5: Kiểm tra xem user đã sở hữu bộ từ được clone từ chủ đề này chưa dựa trên sourceTopicId
+      // Serialize saves of the same topic for this user, including retries.
+      await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`${userId}:${topic.id}`}, 0))`;
       const existingDeck = await tx.vocabularyDeck.findFirst({
         where: {
           userId,
           sourceTopicId: topic.id,
           deletedAt: null,
         },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       });
 
       if (existingDeck) {
-        throw new ConflictException(`Bạn đã sao chép chủ đề "${topic.titleVi}" trước đó.`);
+        return {
+          deckId: existingDeck.id,
+          deckName: existingDeck.name,
+          importedWordsCount: 0,
+          alreadySaved: true,
+        };
+      }
+      if (topic.words.length === 0) {
+        throw new BadRequestException('Chủ đề chưa có từ vựng để sao chép.');
       }
 
       // Tạo bộ từ mới cho user
@@ -326,6 +332,7 @@ export class CuratedVocabularyService {
         deckId: deck.id,
         deckName: deck.name,
         importedWordsCount: uniqueTopicWords.length,
+        alreadySaved: false,
       };
     });
   }

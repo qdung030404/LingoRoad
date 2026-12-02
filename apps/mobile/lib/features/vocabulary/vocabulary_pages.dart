@@ -1,20 +1,30 @@
 import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
+import '../../shared/app_feedback.dart';
 import '../../shared/figma_widgets.dart';
+import '../../shared/learning_detail_header.dart';
+import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
 import '../learning/learning_pages.dart' show LearningError;
 import '../learning/vocabulary_summary.dart';
+import 'curated_topic_detail_widgets.dart';
+import 'curated_vocabulary_photos.dart';
 import 'vocabulary_batch_add_page.dart';
 import 'vocabulary_controller.dart';
+import 'vocabulary_deck_detail_widgets.dart';
+import 'vocabulary_image_helper.dart';
 import 'vocabulary_models.dart';
 import 'vocabulary_review_page.dart';
 import 'vocabulary_word_card.dart';
 import 'vocabulary_word_edit_dialog.dart';
+import 'word_collection_widgets.dart';
 
 part 'vocabulary_deck_and_history_pages.dart';
 
@@ -355,20 +365,30 @@ class _CompactHomeVocabularyDeckRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEFF8F2),
+              if (deck.coverImageUrl case final String cover)
+                LearningMediaImage(
+                  imageUrl: cover,
+                  width: 44,
+                  height: 44,
                   borderRadius: BorderRadius.circular(13),
+                  fallbackIcon: Icons.style_rounded,
+                  cacheWidth: 144,
+                )
+              else
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF8F2),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.style_rounded,
+                    size: 22,
+                    color: Color(0xFF1E713B),
+                  ),
                 ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.style_rounded,
-                  size: 22,
-                  color: Color(0xFF1E713B),
-                ),
-              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -486,54 +506,23 @@ class VocabularyDeckCard extends StatelessWidget {
     super.key,
     required this.deck,
     required this.onTap,
+    this.cover,
   });
+
   final VocabularyDeck deck;
   final VoidCallback onTap;
+  final String? cover;
+
   @override
-  Widget build(BuildContext context) => LearningCard(
-    children: [
-      InkWell(
-        key: ValueKey('vocabulary-deck-${deck.id}'),
-        onTap: onTap,
-        child: SizedBox(
-          width: double.infinity,
-          child: learningHeading(deck.name, size: 22),
-        ),
-      ),
-      Row(
-        children: [
-          for (final metric in [
-            ('Từ', deck.totalWords),
-            ('Đã nhớ', deck.rememberedWords),
-            ('Cần ôn', deck.needsReviewWords),
-          ])
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: const Color(0xFFE1E7EF)),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(metric.$1, style: designText(12)),
-                      const SizedBox(height: 8),
-                      Text('${metric.$2}', style: designHeading(20)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-      CustomAppButton(
-        text: deck.activeAttemptId == null ? 'Luyện tập' : 'Tiếp tục học',
-        onPressed: onTap,
-      ),
-    ],
+  Widget build(BuildContext context) => WordCollectionTile(
+    key: ValueKey('vocabulary-deck-${deck.id}'),
+    name: deck.name,
+    total: deck.totalWords,
+    remembered: deck.rememberedWords,
+    due: deck.needsReviewWords,
+    inProgress: deck.activeAttemptId != null,
+    cover: cover,
+    onTap: onTap,
   );
 }
 
@@ -613,9 +602,38 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
   bool loading = true;
   Timer? timer;
   int epoch = 0;
+  late int _seenMutationVersion;
   @override
   void initState() {
     super.initState();
+    _listenToController();
+    load();
+  }
+
+  @override
+  void didUpdateWidget(covariant VocabularyWordsTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller == widget.controller) return;
+    oldWidget.controller.removeListener(_reloadAfterMutation);
+    _listenToController();
+    load();
+  }
+
+  void _listenToController() {
+    final controller = widget.controller;
+    _seenMutationVersion = controller.mutationVersion;
+    controller.addListener(_reloadAfterMutation);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.controller == controller) {
+        unawaited(controller.fetchCuratedTopics());
+      }
+    });
+  }
+
+  void _reloadAfterMutation() {
+    final version = widget.controller.mutationVersion;
+    if (version == _seenMutationVersion) return;
+    _seenMutationVersion = version;
     load();
   }
 
@@ -639,6 +657,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
 
   @override
   void dispose() {
+    widget.controller.removeListener(_reloadAfterMutation);
     timer?.cancel();
     _searchController.dispose();
     super.dispose();
@@ -655,8 +674,8 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
       ),
     );
     if (mounted &&
+        widget.controller.mutationVersion == beforeMutation &&
         (changed == true ||
-            widget.controller.mutationVersion != beforeMutation ||
             widget.controller.summaryRefreshVersion != beforeSummary)) {
       load();
     }
@@ -672,53 +691,35 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(child: learningHeading('Từ của tôi', size: 32)),
-                    IconButton(
-                      key: const Key('vocabularyHistory'),
-                      tooltip: 'Lịch sử ôn từ',
-                      onPressed: () => previewPush(
-                        context,
-                        VocabularyHistoryPage(controller: widget.controller),
-                      ),
-                      icon: const Icon(Icons.history),
+                AnimatedBuilder(
+                  animation: widget.controller,
+                  builder: (context, _) => WordCollectionHeader(
+                    addKey: const Key('vocabularyAddDeck'),
+                    onAdd: widget.controller.busy
+                        ? null
+                        : () => showDialog<bool>(
+                            context: context,
+                            builder: (context) =>
+                                _DeckForm(controller: widget.controller),
+                          ),
+                    onHistory: () => previewPush(
+                      context,
+                      VocabularyHistoryPage(controller: widget.controller),
                     ),
-                    AnimatedBuilder(
-                      animation: widget.controller,
-                      builder: (context, _) => IconButton(
-                        key: const Key('vocabularyAddDeck'),
-                        tooltip: 'Tạo bộ từ',
-                        onPressed: widget.controller.busy
-                            ? null
-                            : () async {
-                                final result = await showDialog<bool>(
-                                  context: context,
-                                  builder: (context) =>
-                                      _DeckForm(controller: widget.controller),
-                                );
-                                if (result == true && mounted) load();
-                              },
-                        icon: const Icon(Icons.add_circle_outline),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 16),
-                TextField(
-                  key: const Key('vocabularySearch'),
+                WordCollectionSearch(
+                  fieldKey: const Key('vocabularySearch'),
                   controller: _searchController,
-                  decoration: const InputDecoration(
-                    hintText: 'Tìm bộ từ',
-                    prefixIcon: Icon(Icons.search),
-                  ),
                   onChanged: (value) {
                     search = value;
                     timer?.cancel();
-                    timer = Timer(
-                      const Duration(milliseconds: 250),
-                      () => load(),
-                    );
+                    if (value.isEmpty) {
+                      load();
+                    } else {
+                      timer = Timer(const Duration(milliseconds: 250), load);
+                    }
                   },
                 ),
                 const SizedBox(height: 16),
@@ -735,17 +736,20 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
         AnimatedBuilder(
           animation: widget.controller,
           builder: (context, _) {
-            final decks = widget.controller.decks;
+            final controller = widget.controller;
+            final decks = controller.decks;
+            final covers = <String, String>{};
+            for (final topic in controller.curatedTopics) {
+              final id = controller.getClonedDeckId(topic['id']?.toString() ?? '');
+              if (id != null) covers[id] = curatedTopicImageUrl(topic);
+            }
             return SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
               sliver: SliverMainAxisGroup(
                 slivers: [
                   if (!loading && error == null && decks.isEmpty)
-                    const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Text('Chưa có bộ từ phù hợp. Bấm + để tạo bộ từ.'),
-                      ),
+                    SliverToBoxAdapter(
+                      child: WordCollectionEmpty(searching: search.trim().isNotEmpty),
                     ),
                   if (decks.isNotEmpty)
                     SliverList.builder(
@@ -756,6 +760,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                           padding: const EdgeInsets.only(bottom: 12),
                           child: VocabularyDeckCard(
                             deck: deck,
+                            cover: deck.coverImageUrl ?? covers[deck.id],
                             onTap: () => _openDeck(deck),
                           ),
                         );
@@ -776,6 +781,86 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
       ],
     ),
   );
+}
+
+class _DeckCoverDialog extends StatefulWidget {
+  const _DeckCoverDialog({required this.controller, required this.deck});
+
+  final VocabularyController controller;
+  final VocabularyDeck deck;
+
+  @override
+  State<_DeckCoverDialog> createState() => _DeckCoverDialogState();
+}
+
+class _DeckCoverDialogState extends State<_DeckCoverDialog> {
+  late String? _imageUrl = widget.deck.coverImageUrl;
+  bool _uploading = false;
+  bool _saving = false;
+
+  bool get _busy => _uploading || _saving;
+
+  Future<void> _choose() async {
+    if (_busy) return;
+    setState(() => _uploading = true);
+    final url = await VocabularyImageHelper.pickImageFromGallery(
+      context: context,
+      controller: widget.controller,
+    );
+    if (!mounted) return;
+    setState(() {
+      if (url != null) _imageUrl = url;
+      _uploading = false;
+    });
+  }
+
+  Future<void> _save() async {
+    if (_busy) return;
+    setState(() => _saving = true);
+    try {
+      await widget.controller.updateDeckCover(widget.deck, _imageUrl);
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (error) {
+      if (mounted) {
+        showAppFeedback(
+          context,
+          widget.controller.message(error),
+          icon: Icons.error_outline_rounded,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Đổi ảnh bìa'),
+      scrollable: true,
+      content: SizedBox(
+        width: 320,
+        child: VocabularyImageField(
+          imageUrl: _imageUrl,
+          semanticLabel: 'Ảnh bìa bộ từ',
+          isUploading: _uploading,
+          onChoose: _busy ? null : _choose,
+          onRemove: _busy ? null : () => setState(() => _imageUrl = null),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(
+          onPressed:
+              _busy || _imageUrl == widget.deck.coverImageUrl ? null : _save,
+          child: Text(_saving ? 'Đang lưu…' : 'Lưu ảnh bìa'),
+        ),
+      ],
+    );
+  }
 }
 
 class _DeckForm extends StatefulWidget {

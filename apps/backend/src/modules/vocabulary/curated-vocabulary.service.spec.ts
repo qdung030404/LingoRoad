@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import axios from 'axios';
 import { PrismaService } from '../prisma/prisma.service';
 import { CuratedVocabularyService } from './curated-vocabulary.service';
@@ -14,6 +14,7 @@ describe('CuratedVocabularyService', () => {
     jest.clearAllMocks();
     mockPrisma = {
       $transaction: jest.fn(async (cb: (tx: any) => Promise<any>) => cb(mockPrisma)),
+      $queryRaw: jest.fn(async () => []),
       curatedTopic: {
         findMany: jest.fn(async () => [
           {
@@ -65,6 +66,7 @@ describe('CuratedVocabularyService', () => {
       },
       curatedTopicWord: {
         count: jest.fn(async () => 1),
+        findFirst: jest.fn(async () => null),
         findMany: jest.fn(async () => [
           {
             id: 'w-1',
@@ -182,11 +184,15 @@ describe('CuratedVocabularyService', () => {
     );
   });
 
-  it('throws ConflictException if user already has a deck with identical name', async () => {
-    mockPrisma.vocabularyDeck.findFirst.mockResolvedValueOnce({ id: 'existing-deck' });
-    await expect(service.cloneTopicToUserDeck('user-1', 'travel')).rejects.toThrow(
-      ConflictException,
-    );
+  it('returns the original deck after it was renamed and does not import duplicates', async () => {
+    mockPrisma.vocabularyDeck.findFirst.mockResolvedValueOnce({ id: 'existing-deck', name: 'Chuyến đi' });
+    await expect(service.cloneTopicToUserDeck('user-1', 'travel')).resolves.toEqual({
+      deckId: 'existing-deck',
+      deckName: 'Chuyến đi',
+      importedWordsCount: 0,
+      alreadySaved: true,
+    });
+    expect(mockPrisma.vocabularyDeck.create).not.toHaveBeenCalled();
   });
 
   it('lookups word online successfully and uses in-memory cache', async () => {

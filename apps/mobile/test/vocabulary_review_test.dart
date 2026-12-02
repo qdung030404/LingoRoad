@@ -332,7 +332,7 @@ void main() {
         isCurrent: () => true,
       );
       await mount(tester, VocabularyWordsTab(controller: owner));
-      expect(find.textContaining('Chưa có bộ từ phù hợp'), findsOneWidget);
+      expect(find.text('Chưa có bộ từ'), findsOneWidget);
       expect(find.text('Công việc'), findsNothing);
       await tester.tap(find.byKey(const Key('vocabularyAddDeck')));
       await tester.pumpAndSettle();
