@@ -228,3 +228,79 @@ def test_out_of_scope_does_not_false_positive_on_english_substrings():
     assert tutor.is_out_of_scope("Write python code for sorting") is True
     assert tutor.is_out_of_scope("Viết file đặc tả PRD") is True
 
+
+def test_word_context_skips_rag_and_clears_unrelated_cards():
+    retrieve_calls = []
+
+    def fake_retrieve(query: str) -> list[str]:
+        retrieve_calls.append(query)
+        return ["Unused chunk"]
+
+    client = _FakeClient(
+        json.dumps(
+            {
+                "status": "ok",
+                "intent": "VOCAB_EXPLAIN",
+                "reply_vi": "'Put off' trong câu này nghĩa là trì hoãn.",
+                "vocab_card": {
+                    "word": "put off",
+                    "phonetic": "/pʊt ɒf/",
+                    "part_of_speech": "Cụm động từ",
+                    "cefr": "B1",
+                    "meaning_vi": "Trì hoãn",
+                    "example_en": "They put off the meeting.",
+                    "example_vi": "Họ đã hoãn cuộc họp.",
+                },
+                "lesson_card": {
+                    "lesson_id": "l-1",
+                    "title": "Phrasal Verbs",
+                    "kind": "VOCAB",
+                    "cefr": "B1",
+                },
+                "mini_quizzes": [
+                    {
+                        "topic": "Vocab",
+                        "question": "Meaning?",
+                        "options": ["A", "B"],
+                        "correct_index": 0,
+                    }
+                ],
+            }
+        )
+    )
+
+    ctx = tutor.TutorUserContext(
+        current_cefr="B1",
+        recommended_lessons=[
+            tutor.TutorRecommendedLesson(lesson_id="l-1", title="Phrasal Verbs", cefr="B1")
+        ],
+    )
+    wc = tutor.TutorWordContext(
+        selected_text="put off",
+        sentence="They put off the deployment script.",
+        surface_kind="READING",
+        cefr="B1",
+    )
+
+    res = tutor.respond(
+        message="Giải thích nghĩa cụm này trong câu",
+        context=ctx,
+        retrieve_fn=fake_retrieve,
+        client=client,
+        quick_action="VOCAB_EXPLAIN",
+        word_context=wc,
+    )
+    assert retrieve_calls == []
+    assert res.status == "ok"
+    assert res.vocab_card is not None
+    assert res.vocab_card.word == "put off"
+    assert res.lesson_card is None
+    assert res.mini_quiz is None
+    assert res.mini_quizzes == []
+    assert res.practice_prompt_card is None
+    joined_sys = "\n".join(
+        m["content"] for m in client.last_kwargs["messages"] if m["role"] == "system"
+    )
+    assert "NGỮ CẢNH TRA TỪ TẠI CHỖ" in joined_sys
+    assert "They put off the deployment script." in joined_sys
+

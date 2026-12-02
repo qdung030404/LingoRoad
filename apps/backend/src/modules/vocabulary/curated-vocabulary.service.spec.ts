@@ -270,6 +270,121 @@ describe('CuratedVocabularyService', () => {
     expect(await service.lookupOnline('unknownword')).toBeNull();
   });
 
+  it('uses curated entries when the online dictionary is unavailable', async () => {
+    mockedAxios.get.mockRejectedValueOnce(new Error('Deployment disabled'));
+    mockPrisma.curatedTopicWord.findFirst.mockResolvedValueOnce({
+      phonetic: '/ˈriːdɪŋ/',
+      partOfSpeech: 'Danh từ',
+      meaningVi: 'việc đọc sách',
+      exampleEn: 'Our reading club meets on Fridays.',
+      exampleVi: 'Câu lạc bộ đọc sách của chúng tôi họp vào thứ Sáu.',
+      audioUrl: null,
+    });
+
+    const readingResult = await service.lookupOnline(' Reading ');
+    expect(readingResult).toMatchObject({
+      word: 'reading',
+      source: 'curated',
+    });
+    expect(readingResult?.availablePos).toContain('Danh từ');
+    expect(readingResult?.meanings[0]).toMatchObject({
+      definition: 'việc đọc sách',
+      example: 'Our reading club meets on Fridays.',
+      translation: 'Câu lạc bộ đọc sách của chúng tôi họp vào thứ Sáu.',
+    });
+    expect(mockPrisma.curatedTopicWord.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          word: { equals: 'reading', mode: 'insensitive' },
+        }),
+      }),
+    );
+  });
+
+  it('uses the bundled dictionary for common and inflected words during an outage', async () => {
+    const providerFailure = { response: { status: 402 } };
+    mockedAxios.get.mockRejectedValueOnce(providerFailure);
+    mockedAxios.isAxiosError.mockReturnValueOnce(true);
+
+    const withResult = await service.lookupOnline('with');
+    expect(withResult).toMatchObject({
+      word: 'with',
+      source: 'wiktionary',
+      attribution: { sourceUrl: 'https://vi.wiktionary.org/wiki/with' },
+    });
+    expect(withResult?.meanings.map(({ definition }) => definition.toLowerCase()).join(' ')).toContain('với');
+    const friends = await service.lookupOnline('friends');
+    expect(friends?.word).toBe('friends');
+    expect(friends?.lemma).toBe('friend');
+    expect(friends?.meanings.map(({ definition }) => definition.toLowerCase()).join(' ')).toContain('bạn');
+    expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolves root lemma at most 1 hop deep when online result only contains a morphological reference', async () => {
+    mockedAxios.get
+      .mockResolvedValueOnce({
+        data: {
+          exists: true,
+          results: [
+            {
+              meanings: [{ definition: 'Số nhiều của colleague', pos: 'Danh từ' }],
+              pronunciations: [{ ipa: '/ˈkɒl.iːɡz/' }],
+            },
+          ],
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          exists: true,
+          results: [
+            {
+              meanings: [
+                {
+                  definition: 'Đồng nghiệp, bạn cùng cơ quan',
+                  pos: 'Danh từ',
+                  example: 'She works well with her colleagues.',
+                },
+              ],
+              pronunciations: [{ ipa: '/ˈkɒl.iːɡ/' }],
+            },
+          ],
+        },
+      });
+
+    const res = await service.lookupOnline('colleagues');
+    expect(res?.word).toBe('colleagues');
+    expect(res?.lemma).toBe('colleague');
+    expect(res?.meanings[0]?.definition).toContain('Đồng nghiệp');
+    expect(mockedAxios.get).toHaveBeenCalledTimes(2);
+  });
+
+  it('handles "của từ / của động từ" phrasing and propagates fallback Wiktionary attribution on root hop', async () => {
+    mockedAxios.get
+      .mockResolvedValueOnce({
+        data: {
+          exists: true,
+          results: [
+            {
+              meanings: [{ definition: 'Quá khứ đơn của động từ help.', pos: 'Động từ' }],
+              pronunciations: [{ ipa: '/helpt/' }],
+            },
+          ],
+        },
+      })
+      .mockRejectedValueOnce(new Error('timeout'));
+
+    const res = await service.lookupOnline('helped');
+    expect(res?.word).toBe('helped');
+    expect(res?.lemma).toBe('help');
+    expect(res?.source).toBe('wiktionary');
+    expect(res?.attribution).toMatchObject({
+      name: 'Wiktionary (Kaikki.org)',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      sourceUrl: 'https://vi.wiktionary.org/wiki/help',
+    });
+    expect(res?.meanings.map((m) => m.definition.toLowerCase()).join(' ')).toContain('giúp');
+  });
+
   it('suggests words without making secondary lookup HTTP calls', async () => {
     mockedAxios.get.mockResolvedValueOnce({
       data: {
@@ -282,5 +397,79 @@ describe('CuratedVocabularyService', () => {
     expect(suggestions[0].word).toBe('apple');
     // Chỉ có đúng 1 request HTTP cho suggest API, không có request phụ cho lookup
     expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to ML lookup for multi-word clauses and caches successful AI translations without caching transient failures', async () => {
+    const mockMlClient = {
+      lookupWordOrPhrase: jest
+        .fn()
+        .mockRejectedValueOnce(new Error('ML timeout'))
+        .mockResolvedValueOnce({
+          word: 'I am a student',
+          lemma: '',
+          phonetic: '',
+          senses: [
+            {
+              pos: 'Câu / Mệnh đề',
+              definition_vi: 'Tôi là một học sinh / sinh viên',
+              example_en: 'I am a student at Hanoi University.',
+              example_vi: 'Tôi là sinh viên Đại học Hà Nội.',
+            },
+          ],
+        }),
+    };
+    const aiService = new CuratedVocabularyService(
+      mockPrisma as PrismaService,
+      mockMlClient as any,
+    );
+
+    // Lần đầu ML timeout -> trả null nhưng không cache null
+    expect(await aiService.lookupOnline('I am a student', 'I am a student.')).toBeNull();
+    // Cụm 4 từ không gọi axios tới từ điển ngoài vô ích
+    expect(mockedAxios.get).not.toHaveBeenCalled();
+
+    // Lần 2 gọi lại thành công và trả source = 'ai'
+    const res = await aiService.lookupOnline('I am a student', 'I am a student.');
+    expect(res).toMatchObject({
+      word: 'I am a student',
+      source: 'ai',
+      partOfSpeech: 'Câu / Mệnh đề',
+      meanings: [
+        {
+          definition: 'Tôi là một học sinh / sinh viên',
+          pos: 'Câu / Mệnh đề',
+          example: 'I am a student at Hanoi University.',
+          translation: 'Tôi là sinh viên Đại học Hà Nội.',
+        },
+      ],
+    });
+    expect(mockMlClient.lookupWordOrPhrase).toHaveBeenCalledTimes(2);
+
+    // Lần 3 đọc thẳng từ cache
+    const cached = await aiService.lookupOnline('I am a student', 'I am a student.');
+    expect(cached?.meanings[0]?.definition).toBe('Tôi là một học sinh / sinh viên');
+    expect(mockMlClient.lookupWordOrPhrase).toHaveBeenCalledTimes(2);
+  });
+
+  it('allows punctuation and digits inside phrase queries such as "20 years old"', async () => {
+    const mockMlClient = {
+      lookupWordOrPhrase: jest.fn().mockResolvedValueOnce({
+        word: '20 years old',
+        senses: [
+          {
+            pos: 'Cụm từ',
+            definition_vi: '20 tuổi',
+          },
+        ],
+      }),
+    };
+    const aiService = new CuratedVocabularyService(
+      mockPrisma as PrismaService,
+      mockMlClient as any,
+    );
+
+    const res = await aiService.lookupOnline('20 years old.', 'I am 20 years old.');
+    expect(res?.source).toBe('ai');
+    expect(res?.meanings[0]?.definition).toBe('20 tuổi');
   });
 });

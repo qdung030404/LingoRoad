@@ -660,4 +660,61 @@ export class VocabularyService {
       alreadyExisted: Boolean(result.alreadyExisted),
     };
   }
+
+  async saveLookupWordToDeck(userId: string, deckId: string, dto: VocabularyCreateWordDto) {
+    const normalized = this.wordData(dto);
+    const receipt = await this.commands.execute(userId, dto.commandId, 'SAVE_LOOKUP_WORD_TO_DECK', deckId, dto, async db => {
+      await this.ownedDeck(db, userId, deckId);
+      const existing = await db.vocabularyWord.findFirst({
+        where: {
+          deckId,
+          deletedAt: null,
+          english: { equals: normalized.english, mode: 'insensitive' },
+          OR: [
+            { meaning: { equals: normalized.meaning, mode: 'insensitive' } },
+            { partOfSpeech: { equals: normalized.partOfSpeech, mode: 'insensitive' } },
+          ],
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      });
+      if (existing) {
+        const needsImage = !existing.imageUrl && Boolean(normalized.imageUrl);
+        const needsPos = !existing.partOfSpeech && Boolean(normalized.partOfSpeech);
+        if (needsImage || needsPos) {
+          const updated = await db.vocabularyWord.update({
+            where: { id: existing.id },
+            data: {
+              ...(needsImage ? { imageUrl: normalized.imageUrl } : {}),
+              ...(needsPos ? { partOfSpeech: normalized.partOfSpeech } : {}),
+              version: { increment: 1 },
+            },
+          });
+          return {
+            targetId: updated.id,
+            appliedVersion: updated.version,
+            result: { deckId, wordId: updated.id, alreadyExisted: true },
+          };
+        }
+        return {
+          targetId: existing.id,
+          appliedVersion: existing.version,
+          result: { deckId, wordId: existing.id, alreadyExisted: true },
+        };
+      }
+      const word = await db.vocabularyWord.create({ data: { deckId, ...normalized } });
+      return {
+        targetId: word.id,
+        appliedVersion: word.version,
+        result: { deckId, wordId: word.id, alreadyExisted: false },
+      };
+    });
+    const result = receipt.result as { deckId: string; alreadyExisted?: boolean };
+    const deck = await this.ownedDeck(this.prisma, userId, result.deckId, true);
+    return {
+      receipt: this.commands.view(receipt),
+      deck: await this.deckView(this.prisma, deck),
+      word: await this.readWord(userId, receipt.targetId),
+      alreadyExisted: Boolean(result.alreadyExisted),
+    };
+  }
 }

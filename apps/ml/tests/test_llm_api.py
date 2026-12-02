@@ -321,3 +321,34 @@ def test_rag_embedding_client_uses_azure_openai_when_configured(monkeypatch):
     assert client.api_key == "azure-embed-key"
     assert "mock-embed.cognitiveservices.azure.com" in str(client.base_url)
     rag._embedding_client.cache_clear()
+
+
+def test_llm_tutor_with_word_context_only_checks_message_scope(monkeypatch):
+    from lingoroad_ml.llm import tutor as tutor_mod
+
+    monkeypatch.setattr(llm_routes, "_client", lambda: object())
+    recorded = {}
+
+    def fake_respond(**kwargs):
+        recorded.update(kwargs)
+        return tutor_mod.TutorResponse(
+            status="ok",
+            intent="VOCAB_EXPLAIN",
+            reply_vi="Từ 'script' trong ngữ cảnh này chỉ đoạn mã hoặc kịch bản.",
+        )
+
+    monkeypatch.setattr(llm_routes.tutor_mod, "respond", fake_respond)
+    req = llm_routes.TutorChatReq(
+        message="Giải thích nghĩa từ script trong câu này giúp mình",
+        quick_action="VOCAB_EXPLAIN",
+        word_context=tutor_mod.TutorWordContext(
+            selected_text="script",
+            sentence="Write a python script to test the API endpoint.",
+            surface_kind="READING",
+            cefr="B1",
+        ),
+    )
+    res = llm_routes.llm_tutor(req)
+    assert res.status == "ok"
+    assert recorded["word_context"] is not None
+    assert recorded["word_context"].selected_text == "script"

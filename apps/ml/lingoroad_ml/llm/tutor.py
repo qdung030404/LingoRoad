@@ -86,6 +86,13 @@ class TutorMessageTurn(BaseModel):
     content: str = Field(..., min_length=1, max_length=1600)
 
 
+class TutorWordContext(BaseModel):
+    selected_text: str = Field(..., min_length=1, max_length=80)
+    sentence: str | None = Field(default="", max_length=600)
+    surface_kind: str | None = Field(default="", max_length=40)
+    cefr: str | None = Field(default="", max_length=10)
+
+
 class TutorYesterdayLesson(BaseModel):
     lesson_id: str = Field(..., max_length=100)
     title: str = Field(..., max_length=200)
@@ -193,6 +200,7 @@ def build_tutor_messages(
     rag_chunks: list[str],
     history: list[TutorMessageTurn],
     quick_action: str | None = None,
+    word_context: TutorWordContext | None = None,
 ) -> list[dict[str, str]]:
     ctx_payload = context.model_dump()
     rag_text = "\n---\n".join(rag_chunks[:3]) if rag_chunks else "(Không có trích đoạn giáo trình bổ sung)"
@@ -208,6 +216,25 @@ def build_tutor_messages(
             ),
         },
     ]
+
+    if word_context is not None:
+        context_lines = [
+            "NGỮ CẢNH TRA TỪ TẠI CHỖ:",
+            f"- Từ/cụm đang chọn: {word_context.selected_text.strip()}",
+        ]
+        if (word_context.sentence or "").strip():
+            context_lines.append(f"- Câu chứa từ: {(word_context.sentence or '').strip()}")
+        if (word_context.surface_kind or "").strip():
+            context_lines.append(f"- Bề mặt bài học: {(word_context.surface_kind or '').strip()}")
+        if (word_context.cefr or "").strip():
+            context_lines.append(f"- Trình độ bài: {(word_context.cefr or '').strip()}")
+        context_lines.extend([
+            "YÊU CẦU KHI CÓ NGỮ CẢNH TRA TỪ TẠI CHỖ:",
+            "- Giải thích nghĩa tiếng Việt chính xác theo ngữ cảnh câu chứa từ ở trên.",
+            "- Nếu từ đang chọn là biến thể (số nhiều, chia thì, phân từ...) hoặc nằm trong phrasal verb / idiom / collocation ở câu đó, hãy nhận diện đúng cụm/dạng gốc và chuẩn hóa `vocab_card.word` về dạng gốc hoặc cụm chuẩn.",
+            "- Trả về `vocab_card` súc tích khi phù hợp, và BẮT BUỘC đặt `lesson_card = null`, `mini_quiz = null`, `mini_quizzes = []`, `practice_prompt_card = null`.",
+        ])
+        messages.append({"role": "system", "content": "\n".join(context_lines)})
 
     for turn in history[-MAX_HISTORY_TURNS:]:
         content = turn.content.strip()
@@ -245,7 +272,11 @@ def _sanitize_null_lists(data: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
-def parse_tutor_response(raw: str, context: TutorUserContext) -> TutorResponse:
+def parse_tutor_response(
+    raw: str,
+    context: TutorUserContext,
+    word_context: TutorWordContext | None = None,
+) -> TutorResponse:
     """Layer 4 guardrail: validate JSON schema, lesson IDs, and quiz invariants."""
     clean = _strip_json_fences(raw)
     data = json.loads(clean)
@@ -306,6 +337,12 @@ def parse_tutor_response(raw: str, context: TutorUserContext) -> TutorResponse:
                 w.strip() for w in card.suggested_words if w and w.strip()
             ][:6]
 
+    if word_context is not None:
+        parsed.lesson_card = None
+        parsed.mini_quiz = None
+        parsed.mini_quizzes = []
+        parsed.practice_prompt_card = None
+
     return parsed
 
 
@@ -316,11 +353,13 @@ def respond(
     client: Any,
     history: list[TutorMessageTurn] | None = None,
     quick_action: str | None = None,
+    word_context: TutorWordContext | None = None,
 ) -> TutorResponse:
     if is_out_of_scope(message):
         return refused_response()
 
-    chunks = retrieve_fn(message) if retrieve_fn else []
+    skip_rag = word_context is not None and quick_action == "VOCAB_EXPLAIN"
+    chunks = [] if skip_rag else (retrieve_fn(message) if retrieve_fn else [])
     model = (
         os.environ.get("AZURE_OPENAI_DEPLOYMENT_NAME")
         or os.environ.get("LINGOROAD_LLM_MODEL_VERSION", "gemini-2.5-flash")
@@ -331,6 +370,7 @@ def respond(
         rag_chunks=chunks,
         history=history or [],
         quick_action=quick_action,
+        word_context=word_context,
     )
     max_tokens = (
         MAX_QUIZ_OUTPUT_TOKENS
@@ -345,4 +385,4 @@ def respond(
         messages=msgs,
     )
     raw_content = resp.choices[0].message.content or ""
-    return parse_tutor_response(raw_content, context)
+    return parse_tutor_response(raw_content, context, word_context=word_context)

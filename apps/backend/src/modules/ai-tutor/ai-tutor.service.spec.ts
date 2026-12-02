@@ -1,4 +1,9 @@
-import { BadRequestException, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { MlClientService } from '../ml/ml-client.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AiTutorContextService } from './ai-tutor-context.service';
@@ -209,5 +214,80 @@ describe('AiTutorService & AiTutorContextService', () => {
       service.scoreReadAloudPractice(Buffer.alloc(0), 'Valid prompt'),
     ).rejects.toThrow(BadRequestException);
     expect(mlClient.scoreReadAloud).not.toHaveBeenCalled();
+  });
+
+  it('uses lightweight buildWordLookupContext and throws 503 without consuming quota on wordContext failure', async () => {
+    const prisma = createPrismaMock();
+    const contextService = new AiTutorContextService(
+      prisma as unknown as PrismaService,
+    );
+    const lightCtx = await contextService.buildWordLookupContext('user-1', 'b2');
+    expect(lightCtx.current_cefr).toBe('B2');
+    expect(lightCtx.recommended_lessons).toEqual([]);
+    expect(prisma.userProfile.findUnique).toHaveBeenCalledTimes(1);
+    expect(prisma.placementSession.findFirst).toHaveBeenCalledTimes(1);
+    expect(prisma.learningAttempt.findMany).not.toHaveBeenCalled();
+    expect(prisma.learningDayPlan.findUnique).not.toHaveBeenCalled();
+
+    const mlClient = {
+      askTutor: jest
+        .fn()
+        .mockResolvedValueOnce({
+          status: 'ok',
+          intent: 'VOCAB_EXPLAIN',
+          reply_vi: 'Cụm take off nghĩa là cất cánh.',
+          vocab_card: {
+            word: 'take off',
+            phonetic: '/teɪk ɒf/',
+            part_of_speech: 'Cụm động từ',
+            cefr: 'B1',
+            meaning_vi: 'Cất cánh',
+            example_en: 'The plane took off on time.',
+            example_vi: 'Máy bay đã cất cánh đúng giờ.',
+          },
+          lesson_card: null,
+          mini_quiz: null,
+          mini_quizzes: [],
+          practice_prompt_card: null,
+        })
+        .mockRejectedValueOnce(new Error('ML unavailable')),
+    } as unknown as jest.Mocked<MlClientService>;
+
+    const service = new AiTutorService(contextService, mlClient);
+    const okRes = await service.chat('user-1', {
+      message: 'Giải thích cụm này giúp mình',
+      quickAction: 'VOCAB_EXPLAIN',
+      wordContext: {
+        selectedText: 'took off',
+        sentence: 'The plane took off early.',
+        surfaceKind: 'READING',
+        cefr: 'B1',
+      },
+    });
+    expect(okRes.remainingDailyQuota).toBe(19);
+    expect(mlClient.askTutor).toHaveBeenCalledWith(
+      expect.objectContaining({
+        word_context: {
+          selected_text: 'took off',
+          sentence: 'The plane took off early.',
+          surface_kind: 'READING',
+          cefr: 'B1',
+        },
+      }),
+    );
+
+    await expect(
+      service.chat('user-1', {
+        message: 'Mẹo phát âm',
+        wordContext: {
+          selectedText: 'took off',
+          sentence: 'The plane took off early.',
+        },
+      }),
+    ).rejects.toThrow(ServiceUnavailableException);
+
+    // Quota should still be 19 after failed contextual lookup call
+    const suggestions = await service.getSuggestions('user-1');
+    expect(suggestions.remainingDailyQuota).toBe(19);
   });
 });

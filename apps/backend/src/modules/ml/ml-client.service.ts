@@ -20,6 +20,8 @@ import {
   SpeechScoreResponse,
   TutorChatRequest,
   TutorChatResponse,
+  MlWordLookupRequest,
+  MlWordLookupResponse,
 } from './interfaces/ml-client.interface';
 import { InProcessCatFallback } from './fallbacks/in-process-cat.fallback';
 import { ReadAloudResult } from '../speaking/speaking.dto';
@@ -416,6 +418,25 @@ export class MlClientService {
         {
           headers: this.getHeaders({ 'Content-Type': 'application/json' }),
           timeout: Math.max(this.defaultTimeoutMs, 18000),
+        },
+      ),
+    );
+    return res.data;
+  }
+
+  /**
+   * Fast contextual English word/phrase/clause Vietnamese lookup via LLM
+   */
+  async lookupWordOrPhrase(
+    request: MlWordLookupRequest,
+  ): Promise<MlWordLookupResponse> {
+    const res = await firstValueFrom(
+      this.httpService.post<MlWordLookupResponse>(
+        `${this.baseUrl}/llm/lookup`,
+        request,
+        {
+          headers: this.getHeaders({ 'Content-Type': 'application/json' }),
+          timeout: Math.max(this.defaultTimeoutMs, 12000),
         },
       ),
     );

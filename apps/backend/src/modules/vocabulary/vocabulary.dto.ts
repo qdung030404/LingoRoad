@@ -105,6 +105,12 @@ export class LookupOnlineQueryDto {
   @MinLength(1)
   @MaxLength(60)
   word!: string;
+
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(400)
+  sentence?: string;
 }
 
 export class VocabularySuggestQueryDto {
