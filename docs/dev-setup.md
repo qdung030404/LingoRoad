@@ -62,6 +62,7 @@ npm run prisma:migrate
 # Nạp dữ liệu khi khởi tạo database demo mới
 npm run seed:demo
 npm run seed:learning
+npm run seed:grammar
 npm run seed:topic-vocab -- --from-json
 
 # Bước 3: Khởi chạy ứng dụng Backend:
