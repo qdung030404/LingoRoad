@@ -8,6 +8,7 @@ import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/app_feedback.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_detail_header.dart';
 import '../../shared/learning_media_image.dart';

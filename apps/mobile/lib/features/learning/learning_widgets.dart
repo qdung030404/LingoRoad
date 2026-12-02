@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import 'practice_ai_explain_widgets.dart';
 
@@ -14,8 +15,16 @@ void previewMessage(BuildContext context, String text) {
     ..showSnackBar(SnackBar(content: Text(text)));
 }
 
-Future<T?> previewPush<T>(BuildContext context, Widget page) =>
-    Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => page));
+Future<T?> previewPush<T>(BuildContext context, Widget page) {
+  final inheritedScope = LookupScope.maybeUnlistenedOf(context);
+  return Navigator.of(context).push<T>(
+    MaterialPageRoute(
+      builder: (_) => inheritedScope == null || page is LookupScope
+          ? page
+          : LookupScope.fromData(data: inheritedScope, child: page),
+    ),
+  );
+}
 
 class PreviewSurface extends StatelessWidget {
   const PreviewSurface({
@@ -542,7 +551,7 @@ class LearningResultQuestionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
+          ContextualLookupText.plain(
             prompt,
             style: designText(
               16,
@@ -646,7 +655,7 @@ class _ReviewOptionRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: ContextualLookupText.plain(
               text,
               style: designText(
                 14,

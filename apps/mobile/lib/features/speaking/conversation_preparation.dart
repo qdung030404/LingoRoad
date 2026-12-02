@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
@@ -114,7 +115,11 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
             (data['imageUrl'] ?? preparation['sceneImageUrl'])?.toString() ??
             topicIllustrationAsset(topicTitle);
 
-        return AnnotatedRegion<SystemUiOverlayStyle>(
+        return LookupScope(
+          defaultSource: 'speaking',
+          cefr: data['cefrLevel']?.toString(),
+          vocabulary: widget.controller.vocabulary,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.light.copyWith(
             statusBarColor: Colors.transparent,
             systemNavigationBarColor: widget.activities == null
@@ -512,7 +517,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                           width: 12,
                                                         ),
                                                         Expanded(
-                                                          child: Text(
+                                                          child: ContextualLookupText.plain(
                                                             questions[i]
                                                                 .toString(),
                                                             style: designText(
@@ -635,6 +640,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                 ],
               ),
             ),
+          ),
           ),
         );
       },

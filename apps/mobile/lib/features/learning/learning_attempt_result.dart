@@ -3,6 +3,7 @@ import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import 'learning_controller.dart';
 import 'learning_pages.dart';
@@ -31,6 +32,26 @@ class LearningAttemptResultView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final defaultSource = switch (attempt.lesson.kind) {
+      'READING' => 'reading',
+      'LISTENING' => 'listening',
+      'GRAMMAR' => 'grammar',
+      _ => 'general',
+    };
+    return LookupScope(
+      enabled: true,
+      vocabulary: owner.vocabulary,
+      tutor: owner.aiTutor,
+      defaultSource: defaultSource,
+      cefr: attempt.lesson.cefrLevel,
+      lessonWords: learningItems(attempt.content['keyVocabulary']),
+      child: Builder(
+        builder: (scopedContext) => _buildResultContent(scopedContext),
+      ),
+    );
+  }
+
+  Widget _buildResultContent(BuildContext context) {
     if (attempt.lesson.kind == 'LISTENING' ||
         attempt.lesson.kind == 'READING') {
       return _practiceResult(context);
@@ -85,7 +106,14 @@ class LearningAttemptResultView extends StatelessWidget {
             LearningCard(
               children: [
                 learningHeading('Bản chép lời'),
-                learningBody(transcript),
+                ContextualLookupText.plain(
+                  transcript,
+                  style: designText(
+                    16,
+                    color: AppColors.grey800,
+                    height: 1.5,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 16),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../auth/session_controller.dart';
 import '../common.dart';
@@ -42,7 +43,8 @@ class _PlacementHomeState extends State<PlacementHome> {
   @override
   Widget build(BuildContext context) {
     final resume = widget.session.placement['status'] == 'IN_PROGRESS';
-    return FigmaPage(
+    return LookupScope.disabled(
+      child: FigmaPage(
       title: 'Kiểm tra đầu vào',
       headerHeight: 42,
       trailing: profileAction(context, widget.session),
@@ -121,6 +123,7 @@ class _PlacementHomeState extends State<PlacementHome> {
             ),
           if (error != null) ErrorNotice(error!),
         ],
+      ),
       ),
     );
   }
@@ -203,9 +206,10 @@ class _QuestionPageState extends State<QuestionPage> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: controller,
-    builder: (context, _) {
+  Widget build(BuildContext context) => LookupScope.disabled(
+    child: ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
       final item = controller.item;
       if (item == null) {
         return FigmaPage(
@@ -349,7 +353,8 @@ class _QuestionPageState extends State<QuestionPage> {
           ],
         ),
       );
-    },
+      },
+    ),
   );
 }
 

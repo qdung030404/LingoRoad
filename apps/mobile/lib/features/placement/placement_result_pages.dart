@@ -3,6 +3,7 @@ import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../auth/session_controller.dart';
 import '../common.dart';
@@ -44,8 +45,9 @@ class _ResultPageState extends State<ResultPage> {
           '/placement/${widget.sessionId}/result',
         );
   @override
-  Widget build(BuildContext context) => FutureBuilder<Json>(
-    future: future,
+  Widget build(BuildContext context) => LookupScope.disabled(
+    child: FutureBuilder<Json>(
+      future: future,
     builder: (context, snapshot) {
       if (!snapshot.hasData) {
         return FigmaPage(
@@ -155,6 +157,7 @@ class _ResultPageState extends State<ResultPage> {
         ),
       );
     },
+    ),
   );
 }
 
@@ -269,8 +272,9 @@ class _ReviewPageState extends State<ReviewPage> {
   late int position = widget.initialIndex;
   bool mistakesOnly = false;
   @override
-  Widget build(BuildContext context) => FutureBuilder<Json>(
-    future: future,
+  Widget build(BuildContext context) => LookupScope.disabled(
+    child: FutureBuilder<Json>(
+      future: future,
     builder: (context, snapshot) {
       if (!snapshot.hasData) {
         return FigmaPage(
@@ -443,6 +447,7 @@ class _ReviewPageState extends State<ReviewPage> {
         ),
       );
     },
+    ),
   );
   Widget _filter(String text, bool selected, VoidCallback onPressed) =>
       OutlinedButton(

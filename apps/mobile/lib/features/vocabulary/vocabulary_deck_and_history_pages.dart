@@ -350,362 +350,379 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
         final int rememberedWords = deck?.rememberedWords ??
             words.where((w) => w.learningState == 'REMEMBERED').length;
 
-        final Widget scaffold = Scaffold(
-    backgroundColor: AppColors.grey25,
-    bottomNavigationBar: VocabularyDeckBottomDock(
-      hasActiveAttempt: deck?.activeAttemptId != null,
-      horizontalPadding: hPad,
-      onStartReview:
-          deck == null || deck!.totalWords == 0 || widget.controller.busy
-          ? null
-          : () async {
-              await openVocabularyReview(
-                context,
-                widget.controller,
-                widget.deckId,
-              );
-              if (mounted) load();
-            },
-    ),
-    body: Stack(
-      children: <Widget>[
-        CustomScrollView(
-          controller: _scrollController,
-          primary: false,
-          slivers: <Widget>[
-            SliverToBoxAdapter(
-              child: Stack(
-                children: <Widget>[
-                  Positioned.fill(
-                    child: CuratedTopicHeroBackdrop(
-                      imageUrl:
-                          deck?.coverImageUrl ?? matchedTopic?.imageUrl,
-                      slug: matchedTopic?.slug ?? '',
+        return LookupScope(
+          enabled: true,
+          defaultSource: switch (deck?.systemKey) {
+            'READING_WORDS' => 'reading',
+            'LISTENING_WORDS' => 'listening',
+            'SPEAKING_WORDS' => 'speaking',
+            'GRAMMAR_WORDS' => 'grammar',
+            'WRITING_WORDS' => 'writing',
+            'AI_TUTOR_WORDS' => 'ai_tutor',
+            _ => 'general',
+          },
+          vocabulary: widget.controller,
+          child: Builder(
+            builder: (BuildContext context) {
+              final Widget scaffold = Scaffold(
+          backgroundColor: AppColors.grey25,
+          bottomNavigationBar: VocabularyDeckBottomDock(
+            hasActiveAttempt: deck?.activeAttemptId != null,
+            horizontalPadding: hPad,
+            onStartReview:
+                deck == null || deck!.totalWords == 0 || widget.controller.busy
+                ? null
+                : () async {
+                    await openVocabularyReview(
+                      context,
+                      widget.controller,
+                      widget.deckId,
+                    );
+                    if (mounted) load();
+                  },
+          ),
+          body: Stack(
+            children: <Widget>[
+              CustomScrollView(
+                controller: _scrollController,
+                primary: false,
+                slivers: <Widget>[
+                  SliverToBoxAdapter(
+                    child: Stack(
+                      children: <Widget>[
+                        Positioned.fill(
+                          child: CuratedTopicHeroBackdrop(
+                            imageUrl:
+                                deck?.coverImageUrl ?? matchedTopic?.imageUrl,
+                            slug: matchedTopic?.slug ?? '',
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            SizedBox(height: topChromeHeight),
+                            VocabularyDeckHeroHeader(
+                              deckName: deckName,
+                              matchedTopic: matchedTopic,
+                              totalWords: totalWords,
+                              rememberedWords: rememberedWords,
+                            ),
+                            const SizedBox(height: 14),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: hPad),
+                              child: ValueListenableBuilder<TextEditingValue>(
+                                valueListenable: _searchController,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      TextEditingValue searchVal,
+                                      _,
+                                    ) => CuratedTopicControlCard(
+                                      searchController: _searchController,
+                                      hasSearchText: searchVal.text.isNotEmpty,
+                                      onSearchChanged: _onSearchChanged,
+                                      onClearSearch: _clearSearch,
+                                      tabs: _statusTabs(),
+                                      selectedPosKey:
+                                          totalWords == 0 ? 'ALL' : _statusFilter,
+                                      onSelectPos: totalWords == 0
+                                          ? null
+                                          : _selectStatusFilter,
+                                      searchFieldKey: const ValueKey<String>(
+                                        'vocabulary-deck-search',
+                                      ),
+                                      clearSearchKey: const ValueKey<String>(
+                                        'vocabulary-deck-search-clear',
+                                      ),
+                                      tabKeyPrefix: 'deck-status-',
+                                      hintText: 'Tìm từ hoặc nghĩa trong bộ...',
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      SizedBox(height: topChromeHeight),
-                      VocabularyDeckHeroHeader(
-                        deckName: deckName,
-                        matchedTopic: matchedTopic,
-                        totalWords: totalWords,
-                        rememberedWords: rememberedWords,
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 0),
+                      child: VocabularyPendingNotice(
+                        controller: widget.controller,
+                        onResolved: () => load(),
                       ),
-                      const SizedBox(height: 14),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: hPad),
-                        child: ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: _searchController,
-                          builder:
-                              (
-                                BuildContext context,
-                                TextEditingValue searchVal,
-                                _,
-                              ) => CuratedTopicControlCard(
-                                searchController: _searchController,
-                                hasSearchText: searchVal.text.isNotEmpty,
-                                onSearchChanged: _onSearchChanged,
-                                onClearSearch: _clearSearch,
-                                tabs: _statusTabs(),
-                                selectedPosKey:
-                                    totalWords == 0 ? 'ALL' : _statusFilter,
-                                onSelectPos: totalWords == 0
-                                    ? null
-                                    : _selectStatusFilter,
-                                searchFieldKey: const ValueKey<String>(
-                                  'vocabulary-deck-search',
-                                ),
-                                clearSearchKey: const ValueKey<String>(
-                                  'vocabulary-deck-search-clear',
-                                ),
-                                tabKeyPrefix: 'deck-status-',
-                                hintText: 'Tìm từ hoặc nghĩa trong bộ...',
-                              ),
+                    ),
+                  ),
+                  if (error != null)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 0),
+                        child: LearningError(error!, retry: () => load()),
+                      ),
+                    ),
+                  if (loading && words.isEmpty)
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 48),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary500,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 0),
-                child: VocabularyPendingNotice(
-                  controller: widget.controller,
-                  onResolved: () => load(),
-                ),
-              ),
-            ),
-            if (error != null)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 0),
-                  child: LearningError(error!, retry: () => load()),
-                ),
-              ),
-            if (loading && words.isEmpty)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primary500,
-                    ),
-                  ),
-                ),
-              )
-            else ...<Widget>[
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 10),
-                  child: VocabularyDeckMetaBar(
-                    totalWords: totalWords,
-                    rememberedWords: rememberedWords,
-                    visibleCount: visibleWords.length,
-                    totalLoadedCount: words.length,
-                    hasActiveFilter: hasActiveFilter,
-                    hideMeanings: _hideMeanings,
-                    onResetFilters: _resetFilters,
-                    onToggleHideMeanings: _toggleHideMeanings,
-                    onAddWord: widget.controller.busy
-                        ? null
-                        : () => editWord(),
-                  ),
-                ),
-              ),
-              if (visibleWords.isEmpty)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      hPad,
-                      4,
-                      hPad,
-                      AppSpacing.md,
-                    ),
-                    child: FilterRevealBox(
-                      filterKey: filterKey,
-                      child: VocabularyDeckEmptyCard(
-                        hasFilter: hasActiveFilter,
-                        onResetFilters: _resetFilters,
-                        onAddWord: widget.controller.busy
-                            ? null
-                            : () => editWord(),
+                    )
+                  else ...<Widget>[
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 10),
+                        child: VocabularyDeckMetaBar(
+                          totalWords: totalWords,
+                          rememberedWords: rememberedWords,
+                          visibleCount: visibleWords.length,
+                          totalLoadedCount: words.length,
+                          hasActiveFilter: hasActiveFilter,
+                          hideMeanings: _hideMeanings,
+                          onResetFilters: _resetFilters,
+                          onToggleHideMeanings: _toggleHideMeanings,
+                          onAddWord: widget.controller.busy
+                              ? null
+                              : () => editWord(),
+                        ),
                       ),
                     ),
-                  ),
-                )
-              else
-                FilterRevealSliver(
-                  filterKey: filterKey,
-                  sliverBuilder:
-                      (BuildContext context, Animation<double> reveal) =>
-                          SliverPadding(
-                            padding: EdgeInsets.fromLTRB(
-                              hPad,
-                              0,
-                              hPad,
-                              cursor != null ? 8 : AppSpacing.md,
+                    if (visibleWords.isEmpty)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            hPad,
+                            4,
+                            hPad,
+                            AppSpacing.md,
+                          ),
+                          child: FilterRevealBox(
+                            filterKey: filterKey,
+                            child: VocabularyDeckEmptyCard(
+                              hasFilter: hasActiveFilter,
+                              onResetFilters: _resetFilters,
+                              onAddWord: widget.controller.busy
+                                  ? null
+                                  : () => editWord(),
                             ),
-                            sliver: SliverList.separated(
-                              itemCount: visibleWords.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (
-                                BuildContext context,
-                                int index,
-                              ) {
-                                final VocabularyWord word =
-                                    visibleWords[index];
-                                return FadeTransition(
-                                  opacity: reveal,
-                                  child: VocabularyWordCard(
-                                    key: ValueKey<String>(
-                                      'deck-word-${word.id}',
-                                    ),
-                                    english: word.english,
-                                    phonetic: word.field('phonetic'),
-                                    partOfSpeech: word.field(
-                                      'partOfSpeech',
-                                    ),
-                                    meaning: word.meaning,
-                                    example: word.field('example'),
-                                    translation: word.field(
-                                      'translation',
-                                    ),
-                                    imageUrl: resolveDeckWordImageUrl(
-                                      word,
-                                      matchedTopic,
-                                    ),
-                                    learningState: word.learningState,
-                                    isPlaying:
-                                        _playingWordId == word.id,
-                                    onPlayAudio: () => _playAudio(word),
-                                    hideMeaning:
-                                        _hideMeanings &&
-                                        !_revealedWordIds.contains(
-                                          word.id,
-                                        ),
-                                    onRevealMeaning: _hideMeanings
-                                        ? () => setState(
-                                              () => _revealedWordIds.add(
+                          ),
+                        ),
+                      )
+                    else
+                      FilterRevealSliver(
+                        filterKey: filterKey,
+                        sliverBuilder:
+                            (BuildContext context, Animation<double> reveal) =>
+                                SliverPadding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    hPad,
+                                    0,
+                                    hPad,
+                                    cursor != null ? 8 : AppSpacing.md,
+                                  ),
+                                  sliver: SliverList.separated(
+                                    itemCount: visibleWords.length,
+                                    separatorBuilder: (_, _) =>
+                                        const SizedBox(height: 12),
+                                    itemBuilder: (
+                                      BuildContext context,
+                                      int index,
+                                    ) {
+                                      final VocabularyWord word =
+                                          visibleWords[index];
+                                      return FadeTransition(
+                                        opacity: reveal,
+                                        child: VocabularyWordCard(
+                                          key: ValueKey<String>(
+                                            'deck-word-${word.id}',
+                                          ),
+                                          english: word.english,
+                                          phonetic: word.field('phonetic'),
+                                          partOfSpeech: word.field(
+                                            'partOfSpeech',
+                                          ),
+                                          meaning: word.meaning,
+                                          example: word.field('example'),
+                                          translation: word.field(
+                                            'translation',
+                                          ),
+                                          imageUrl: resolveDeckWordImageUrl(
+                                            word,
+                                            matchedTopic,
+                                          ),
+                                          learningState: word.learningState,
+                                          isPlaying:
+                                              _playingWordId == word.id,
+                                          onPlayAudio: () => _playAudio(word),
+                                          hideMeaning:
+                                              _hideMeanings &&
+                                              !_revealedWordIds.contains(
                                                 word.id,
                                               ),
-                                            )
-                                        : null,
-                                    topAction: Container(
-                                      width: 36,
-                                      height: 36,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xF5FFFFFF),
-                                        borderRadius:
-                                            BorderRadius.circular(10),
-                                        border: Border.all(
-                                          color: const Color(0xFFE4E9F0),
-                                        ),
-                                        boxShadow: AppShadows.level1,
-                                      ),
-                                      child: PopupMenuButton<String>(
-                                        key: ValueKey<String>(
-                                          'vocabulary-word-menu-${word.id}',
-                                        ),
-                                        tooltip: 'Quản lý từ',
-                                        padding: EdgeInsets.zero,
-                                        icon: const FigmaAsset(
-                                          'word-list/imgVuesaxOutlineMore',
-                                          size: 18,
-                                        ),
-                                        onSelected: (String action) =>
-                                            action == 'edit'
-                                            ? editWord(word)
-                                            : removeWord(word),
-                                        itemBuilder: (_) =>
-                                            <PopupMenuEntry<String>>[
-                                              const PopupMenuItem<String>(
-                                                value: 'edit',
-                                                child: Row(
-                                                  children: <Widget>[
-                                                    Icon(
-                                                      Icons
-                                                          .edit_outlined,
-                                                      size: 18,
-                                                      color: AppColors
-                                                          .grey800,
+                                          onRevealMeaning: _hideMeanings
+                                              ? () => setState(
+                                                    () => _revealedWordIds.add(
+                                                      word.id,
                                                     ),
-                                                    SizedBox(width: 8),
-                                                    Text('Chỉnh sửa'),
-                                                  ],
-                                                ),
+                                                  )
+                                              : null,
+                                          topAction: Container(
+                                            width: 36,
+                                            height: 36,
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xF5FFFFFF),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                color: const Color(0xFFE4E9F0),
                                               ),
-                                              const PopupMenuItem<String>(
-                                                value: 'delete',
-                                                child: Row(
-                                                  children: <Widget>[
-                                                    Icon(
-                                                      Icons
-                                                          .delete_outline,
-                                                      size: 18,
-                                                      color: AppColors
-                                                          .error200,
+                                              boxShadow: AppShadows.level1,
+                                            ),
+                                            child: PopupMenuButton<String>(
+                                              key: ValueKey<String>(
+                                                'vocabulary-word-menu-${word.id}',
+                                              ),
+                                              tooltip: 'Quản lý từ',
+                                              padding: EdgeInsets.zero,
+                                              icon: const FigmaAsset(
+                                                'word-list/imgVuesaxOutlineMore',
+                                                size: 18,
+                                              ),
+                                              onSelected: (String action) =>
+                                                  action == 'edit'
+                                                  ? editWord(word)
+                                                  : removeWord(word),
+                                              itemBuilder: (_) =>
+                                                  <PopupMenuEntry<String>>[
+                                                    const PopupMenuItem<String>(
+                                                      value: 'edit',
+                                                      child: Row(
+                                                        children: <Widget>[
+                                                          Icon(
+                                                            Icons
+                                                                .edit_outlined,
+                                                            size: 18,
+                                                            color: AppColors
+                                                                .grey800,
+                                                          ),
+                                                          SizedBox(width: 8),
+                                                          Text('Chỉnh sửa'),
+                                                        ],
+                                                      ),
                                                     ),
-                                                    SizedBox(width: 8),
-                                                    Text(
-                                                      'Xóa',
-                                                      style: TextStyle(
-                                                        color: AppColors
-                                                            .error200,
+                                                    const PopupMenuItem<String>(
+                                                      value: 'delete',
+                                                      child: Row(
+                                                        children: <Widget>[
+                                                          Icon(
+                                                            Icons
+                                                                .delete_outline,
+                                                            size: 18,
+                                                            color: AppColors
+                                                                .error200,
+                                                          ),
+                                                          SizedBox(width: 8),
+                                                          Text(
+                                                            'Xóa',
+                                                            style: TextStyle(
+                                                              color: AppColors
+                                                                  .error200,
+                                                            ),
+                                                          ),
+                                                        ],
                                                       ),
                                                     ),
                                                   ],
-                                                ),
-                                              ),
-                                            ],
-                                      ),
-                                    ),
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
-                                );
-                              },
+                                ),
+                      ),
+                    if (cursor != null)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            hPad,
+                            4,
+                            hPad,
+                            AppSpacing.md,
+                          ),
+                          child: Center(
+                            child: OutlinedButton.icon(
+                              onPressed: loading
+                                  ? null
+                                  : () => load(more: true),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.primary700,
+                                side: const BorderSide(
+                                  color: AppColors.grey200,
+                                ),
+                                backgroundColor: AppColors.surfaceLight,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 11,
+                                ),
+                              ),
+                              icon: loading
+                                  ? const SizedBox(
+                                      width: 15,
+                                      height: 15,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.primary600,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.expand_more_rounded,
+                                      size: 18,
+                                    ),
+                              label: const Text('Xem thêm từ'),
                             ),
                           ),
-                ),
-              if (cursor != null)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      hPad,
-                      4,
-                      hPad,
-                      AppSpacing.md,
-                    ),
-                    child: Center(
-                      child: OutlinedButton.icon(
-                        onPressed: loading
-                            ? null
-                            : () => load(more: true),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary700,
-                          side: const BorderSide(
-                            color: AppColors.grey200,
-                          ),
-                          backgroundColor: AppColors.surfaceLight,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 11,
-                          ),
                         ),
-                        icon: loading
-                            ? const SizedBox(
-                                width: 15,
-                                height: 15,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.primary600,
-                                ),
-                              )
-                            : const Icon(
-                                Icons.expand_more_rounded,
-                                size: 18,
-                              ),
-                        label: const Text('Xem thêm từ'),
                       ),
-                    ),
-                  ),
-                ),
-            ],
-          ],
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: VocabularyDeckTopBar(
-            scrolled: _scrolled,
-            deckName: deckName,
-            canPop: canPop,
-            showMenu: deck != null,
-            canEditCover: deck?.canEditCover ?? false,
-            onBack: () => Navigator.of(context).maybePop(),
-            onMenuSelected: (action) =>
-                manage(action, callerContext: context),
-          ),
-        ),
-      ],
-    ),
-  );
-
-        return ValueListenableBuilder<bool>(
-          valueListenable: _scrolled,
-          builder: (BuildContext context, bool isScrolled, Widget? child) =>
-              AnnotatedRegion<SystemUiOverlayStyle>(
-                value: isScrolled ? _darkOverlay : _lightOverlay,
-                child: child!,
+                  ],
+                ],
               ),
-          child: scaffold,
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: VocabularyDeckTopBar(
+                  scrolled: _scrolled,
+                  deckName: deckName,
+                  canPop: canPop,
+                  showMenu: deck != null,
+                  canEditCover: deck?.canEditCover ?? false,
+                  onBack: () => Navigator.of(context).maybePop(),
+                  onMenuSelected: (action) =>
+                      manage(action, callerContext: context),
+                ),
+              ),
+            ],
+          ),
+        );
+
+              return ValueListenableBuilder<bool>(
+                valueListenable: _scrolled,
+                builder: (BuildContext context, bool isScrolled, Widget? child) =>
+                    AnnotatedRegion<SystemUiOverlayStyle>(
+                      value: isScrolled ? _darkOverlay : _lightOverlay,
+                      child: child!,
+                    ),
+                child: scaffold,
+              );
+            },
+          ),
         );
       },
     );

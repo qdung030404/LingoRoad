@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_typography.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart' show designHeading, designText;
 import '../../shared/learning_detail_header.dart';
 import 'grammar_repository.dart';
@@ -656,7 +657,7 @@ class GrammarFormulasSection extends StatelessWidget {
               const _DashedRuleDivider(),
               const SizedBox(height: 4),
             ],
-            Text.rich(
+            ContextualLookupText.rich(
               TextSpan(
                 children: buildFormulaBranchSpans(
                   branches[b],
@@ -838,7 +839,7 @@ class GrammarUsageSection extends StatelessWidget {
                             borderRadius: AppRadius.tagRadius,
                             border: Border.all(color: const Color(0xFFC6E8D1)),
                           ),
-                          child: Text(
+                          child: ContextualLookupText.plain(
                             word,
                             style: designText(
                               _detailAnnotationSize,
@@ -897,7 +898,7 @@ class GrammarUsageSection extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        ContextualLookupText.plain(
                           notes[i].commonMistakeVi!,
                           style: designText(
                             _detailBodySize,
@@ -961,7 +962,7 @@ class GrammarExamplesSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text.rich(
+                ContextualLookupText.rich(
                   TextSpan(
                     children: buildExampleHighlightSpans(
                       examples[i].sentenceEn,

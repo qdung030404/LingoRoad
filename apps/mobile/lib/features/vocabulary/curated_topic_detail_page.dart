@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_feedback.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_detail_header.dart';
 import '../learning/learning_pages.dart' show LearningError;
@@ -306,12 +307,14 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: false,
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadius.bottomSheetRadius,
       ),
-      builder: (_) => _SaveWordToDeckSheet(
+      builder: (_) => LookupScope.disabled(
+        child: _SaveWordToDeckSheet(
         controller: ctrl,
         word: word,
         onSaved: (String deckId, String deckName) {
@@ -327,6 +330,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                 : null,
           );
         },
+      ),
       ),
     );
   }
@@ -389,8 +393,12 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     final bool hasFilter = _selectedPos != 'ALL' || _search.trim().isNotEmpty;
     final String filterKey = '$_selectedPos|${_search.trim()}';
 
-    return AnimatedBuilder(
-      animation: widget.controller,
+    return LookupScope(
+      enabled: true,
+      defaultSource: 'general',
+      vocabulary: widget.controller,
+      child: AnimatedBuilder(
+        animation: widget.controller,
       builder: (BuildContext context, _) {
         final String? clonedDeckId = widget.controller.getClonedDeckId(
           widget.topic['id']?.toString() ?? '',
@@ -663,6 +671,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
           },
         );
       },
+      ),
     );
   }
 }

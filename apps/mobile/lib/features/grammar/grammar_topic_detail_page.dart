@@ -6,6 +6,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/learning_detail_header.dart';
 import '../learning/learning_controller.dart';
 import '../learning/learning_pages.dart' show LearningError, openLearningLesson;
@@ -473,9 +474,12 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
         ? detail.lessons.first
         : null;
 
-    return ValueListenableBuilder<bool>(
-      valueListenable: _scrolled,
-      builder: (BuildContext context, bool isScrolled, Widget? child) {
+    return LookupScope(
+      defaultSource: 'grammar',
+      cefr: detail.cefrLevel,
+      child: ValueListenableBuilder<bool>(
+        valueListenable: _scrolled,
+        builder: (BuildContext context, bool isScrolled, Widget? child) {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: isScrolled ? _darkOverlay : _lightOverlay,
           child: Scaffold(
@@ -570,6 +574,7 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
               child: sections[i],
             ),
         ],
+      ),
       ),
     );
   }

@@ -297,7 +297,7 @@ class PracticeAnswerTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        ContextualLookupText.plain(
                           text,
                           style: designText(
                             15,
@@ -454,7 +454,7 @@ class AnswerOption extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: Text(
+                    child: ContextualLookupText.plain(
                       text,
                       style: designText(
                         16,

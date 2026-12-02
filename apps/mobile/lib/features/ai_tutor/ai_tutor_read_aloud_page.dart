@@ -8,6 +8,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../speaking/recording_waveform.dart';
 import '../speaking/speaking_recorder.dart';
@@ -224,7 +225,12 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
         ((_result?['overall'] ?? _result?['pronunciation'] ?? _result?['total'])
                 as num?)
             ?.round();
-    return Scaffold(
+    return LookupScope(
+      enabled: !(_recording || _scoring),
+      defaultSource: 'speaking',
+      cefr: widget.card.cefr,
+      tutor: widget.controller,
+      child: Scaffold(
       backgroundColor: AppColors.grey25,
       appBar: AppBar(
         title: Text(
@@ -256,7 +262,7 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
                       style: designHeading(17, color: AppColors.grey900),
                     ),
                     AppSpacing.gapSm,
-                    Text(
+                    ContextualLookupText.plain(
                       widget.card.promptEn,
                       style: designText(
                         16,
@@ -385,6 +391,7 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
             ],
           ),
         ),
+      ),
       ),
     );
   }

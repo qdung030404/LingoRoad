@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import 'learning_widgets.dart';
 import 'sample_audio.dart';
@@ -217,135 +218,137 @@ class _SrsReviewPageState extends State<SrsReviewPage>
   }
 
   @override
-  Widget build(BuildContext context) => PreviewSurface(
-    child: FigmaPage(
-      title: deck.name,
-      titleStyle: designHeading(18),
-      headerHeight: complete ? 42 : 52,
-      leading: IconButton(
-        tooltip: 'Quay lại bộ từ',
-        onPressed: busy ? null : () => Navigator.pop(context),
-        icon: const FigmaAsset('intro/imgVuesaxLinearArrowLeft', size: 24),
-      ),
-      bottom: complete ? _completionActions() : _toolbar(),
-      child: _ratingTransition(
-        complete
-            ? _completion()
-            : ListView(
-                key: ValueKey('word-practice-$index'),
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if (stage == 2)
-                    _recall()
-                  else ...[
-                    LayoutBuilder(
-                      builder: (context, bounds) => Semantics(
-                        button: true,
-                        label: stage == 0
-                            ? 'Lật thẻ xem nghĩa'
-                            : 'Xem mặt trước',
-                        customSemanticsActions: busy
-                            ? null
-                            : {
-                                CustomSemanticsAction(label: 'Bỏ qua từ này'):
-                                    skip,
-                                CustomSemanticsAction(
-                                  label: 'Ôn lại từ này sau',
-                                ): reviewLater,
-                              },
-                        child: GestureDetector(
-                          key: const Key('srsFlashcard'),
-                          onHorizontalDragStart: busy
+  Widget build(BuildContext context) => LookupScope.disabled(
+    child: PreviewSurface(
+      child: FigmaPage(
+        title: deck.name,
+        titleStyle: designHeading(18),
+        headerHeight: complete ? 42 : 52,
+        leading: IconButton(
+          tooltip: 'Quay lại bộ từ',
+          onPressed: busy ? null : () => Navigator.pop(context),
+          icon: const FigmaAsset('intro/imgVuesaxLinearArrowLeft', size: 24),
+        ),
+        bottom: complete ? _completionActions() : _toolbar(),
+        child: _ratingTransition(
+          complete
+              ? _completion()
+              : ListView(
+                  key: ValueKey('word-practice-$index'),
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    if (stage == 2)
+                      _recall()
+                    else ...[
+                      LayoutBuilder(
+                        builder: (context, bounds) => Semantics(
+                          button: true,
+                          label: stage == 0
+                              ? 'Lật thẻ xem nghĩa'
+                              : 'Xem mặt trước',
+                          customSemanticsActions: busy
                               ? null
-                              : (_) => setState(() => dragging = true),
-                          onHorizontalDragUpdate: busy
-                              ? null
-                              : (details) => setState(() {
-                                  dragOffset = (dragOffset + details.delta.dx)
-                                      .clamp(-bounds.maxWidth, bounds.maxWidth);
-                                }),
-                          onHorizontalDragEnd: busy
-                              ? null
-                              : (details) => endDrag(details, bounds.maxWidth),
-                          onHorizontalDragCancel: () => setState(() {
-                            dragging = false;
-                            dragOffset = 0;
-                          }),
-                          onTap: busy
-                              ? null
-                              : () =>
-                                    setState(() => stage = stage == 0 ? 1 : 0),
-                          child: AnimatedContainer(
-                            key: const Key('flashcardSwipeTransform'),
-                            duration:
-                                dragging ||
-                                    MediaQuery.disableAnimationsOf(context)
-                                ? Duration.zero
-                                : const Duration(milliseconds: 180),
-                            curve: Curves.easeOutCubic,
-                            transformAlignment: Alignment.bottomCenter,
-                            transform:
-                                Matrix4.translationValues(dragOffset, 0, 0)
-                                  ..rotateZ(
-                                    MediaQuery.disableAnimationsOf(context)
-                                        ? 0
-                                        : (dragOffset / bounds.maxWidth * .28)
-                                              .clamp(-.14, .14),
-                                  ),
-                            child: Stack(
-                              fit: StackFit.passthrough,
-                              children: [
-                                TweenAnimationBuilder<double>(
-                                  key: ValueKey(word.id),
-                                  tween: Tween(end: stage == 0 ? 0 : 1),
-                                  duration:
+                              : {
+                                  CustomSemanticsAction(label: 'Bỏ qua từ này'):
+                                      skip,
+                                  CustomSemanticsAction(
+                                    label: 'Ôn lại từ này sau',
+                                  ): reviewLater,
+                                },
+                          child: GestureDetector(
+                            key: const Key('srsFlashcard'),
+                            onHorizontalDragStart: busy
+                                ? null
+                                : (_) => setState(() => dragging = true),
+                            onHorizontalDragUpdate: busy
+                                ? null
+                                : (details) => setState(() {
+                                    dragOffset = (dragOffset + details.delta.dx)
+                                        .clamp(-bounds.maxWidth, bounds.maxWidth);
+                                  }),
+                            onHorizontalDragEnd: busy
+                                ? null
+                                : (details) => endDrag(details, bounds.maxWidth),
+                            onHorizontalDragCancel: () => setState(() {
+                              dragging = false;
+                              dragOffset = 0;
+                            }),
+                            onTap: busy
+                                ? null
+                                : () =>
+                                      setState(() => stage = stage == 0 ? 1 : 0),
+                            child: AnimatedContainer(
+                              key: const Key('flashcardSwipeTransform'),
+                              duration:
+                                  dragging ||
                                       MediaQuery.disableAnimationsOf(context)
-                                      ? Duration.zero
-                                      : const Duration(milliseconds: 320),
-                                  curve: Curves.easeInOutCubic,
-                                  builder: (context, value, _) {
-                                    final back = value > .5;
-                                    return Transform(
-                                      alignment: Alignment.center,
-                                      transform: Matrix4.identity()
-                                        ..setEntry(3, 2, .001)
-                                        ..rotateY(value * math.pi),
-                                      child: Transform(
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 180),
+                              curve: Curves.easeOutCubic,
+                              transformAlignment: Alignment.bottomCenter,
+                              transform:
+                                  Matrix4.translationValues(dragOffset, 0, 0)
+                                    ..rotateZ(
+                                      MediaQuery.disableAnimationsOf(context)
+                                          ? 0
+                                          : (dragOffset / bounds.maxWidth * .28)
+                                                .clamp(-.14, .14),
+                                    ),
+                              child: Stack(
+                                fit: StackFit.passthrough,
+                                children: [
+                                  TweenAnimationBuilder<double>(
+                                    key: ValueKey(word.id),
+                                    tween: Tween(end: stage == 0 ? 0 : 1),
+                                    duration:
+                                        MediaQuery.disableAnimationsOf(context)
+                                        ? Duration.zero
+                                        : const Duration(milliseconds: 320),
+                                    curve: Curves.easeInOutCubic,
+                                    builder: (context, value, _) {
+                                      final back = value > .5;
+                                      return Transform(
                                         alignment: Alignment.center,
-                                        transform: Matrix4.rotationY(
-                                          back ? math.pi : 0,
+                                        transform: Matrix4.identity()
+                                          ..setEntry(3, 2, .001)
+                                          ..rotateY(value * math.pi),
+                                        child: Transform(
+                                          alignment: Alignment.center,
+                                          transform: Matrix4.rotationY(
+                                            back ? math.pi : 0,
+                                          ),
+                                          child: back
+                                              ? _meaningCard()
+                                              : _frontCard(),
                                         ),
-                                        child: back
-                                            ? _meaningCard()
-                                            : _frontCard(),
-                                      ),
-                                    );
-                                  },
-                                ),
-                                if (dragOffset != 0)
-                                  _swipeFeedback(bounds.maxWidth),
-                              ],
+                                      );
+                                    },
+                                  ),
+                                  if (dragOffset != 0)
+                                    _swipeFeedback(bounds.maxWidth),
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    _difficultyChoices(),
-                    const SizedBox(height: 12),
-                    Text(
-                      dragging && dragOffset.abs() > 16
-                          ? (dragOffset < 0
-                                ? '← Bỏ qua từ này'
-                                : 'Ôn lại sau →')
-                          : '← Bỏ qua  ·  Ôn lại sau →',
-                      key: const Key('flashcardSwipeHint'),
-                      textAlign: TextAlign.center,
-                      style: designText(12, color: AppColors.grey800),
-                    ),
+                      const SizedBox(height: 12),
+                      _difficultyChoices(),
+                      const SizedBox(height: 12),
+                      Text(
+                        dragging && dragOffset.abs() > 16
+                            ? (dragOffset < 0
+                                  ? '← Bỏ qua từ này'
+                                  : 'Ôn lại sau →')
+                            : '← Bỏ qua  ·  Ôn lại sau →',
+                        key: const Key('flashcardSwipeHint'),
+                        textAlign: TextAlign.center,
+                        style: designText(12, color: AppColors.grey800),
+                      ),
+                    ],
                   ],
-                ],
-              ),
+                ),
+        ),
       ),
     ),
   );

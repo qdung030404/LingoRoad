@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_typography.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
@@ -241,7 +242,7 @@ class VocabularyWordCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
+                      ContextualLookupText.plain(
                         english,
                         style: designHeading(
                           isNarrow ? 20 : (hasCustomMedia ? 22 : 20.5),
@@ -355,7 +356,7 @@ class VocabularyWordCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text.rich(
+                  ContextualLookupText.rich(
                     TextSpan(
                       style: designText(
                         14.5,
@@ -399,7 +400,7 @@ class VocabularyWordCard extends StatelessWidget {
         ],
       ),
     );
-    return card;
+    return hideMeaning ? LookupScope.disabled(child: card) : card;
   }
 
   Widget _buildCardImage(int imageCacheWidth, double mediaHeight) {

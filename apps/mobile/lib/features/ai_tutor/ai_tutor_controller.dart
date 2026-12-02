@@ -14,17 +14,63 @@ class AiTutorController extends ChangeNotifier {
     required this.accountId,
     required this.isCurrent,
     Future<SharedPreferences> Function()? preferencesLoader,
-  }) : _preferencesLoader =
-           preferencesLoader ?? SharedPreferences.getInstance;
+    this.wordFocus,
+    this.wordSurfaceKind,
+    this.wordCefr,
+    this.onQuotaChanged,
+    Map<String, TutorChatResult>? wordExplainCache,
+  }) : _preferencesLoader = preferencesLoader ?? SharedPreferences.getInstance,
+       _wordExplainCache = wordExplainCache ?? <String, TutorChatResult>{};
 
   static const int maxStoredMessages = 24;
   static const int maxHistoryTurnsForApi = 6;
   static const int maxInputChars = 500;
+  static const int _maxWordExplainCacheEntries = 50;
 
   final AiTutorRepository repository;
   final String accountId;
   final bool Function() isCurrent;
   final Future<SharedPreferences> Function() _preferencesLoader;
+  final ({String word, String sentence})? wordFocus;
+  final String? wordSurfaceKind;
+  final String? wordCefr;
+  final void Function(int remaining, int limit)? onQuotaChanged;
+  final Map<String, TutorChatResult> _wordExplainCache;
+
+  int get inputLimit => maxInputChars;
+
+  void syncQuota({required int remaining, int? limit}) {
+    if (!active) return;
+    remainingDailyQuota = remaining;
+    if (limit != null) {
+      dailyLimit = limit;
+    }
+    notifyListeners();
+  }
+
+  AiTutorController focusOnWord({
+    required String word,
+    required String sentence,
+    String? cefr,
+    String? surfaceKind,
+    void Function(int remaining, int limit)? onQuotaChanged,
+  }) =>
+      AiTutorController(
+          repository: repository,
+          accountId: accountId,
+          isCurrent: () => active,
+          wordFocus: (word: word, sentence: sentence),
+          wordSurfaceKind: surfaceKind,
+          wordCefr: cefr ?? currentCefr,
+          wordExplainCache: _wordExplainCache,
+          onQuotaChanged: (remaining, limit) {
+            syncQuota(remaining: remaining, limit: limit);
+            onQuotaChanged?.call(remaining, limit);
+          },
+        )
+        ..currentCefr = cefr ?? currentCefr
+        ..remainingDailyQuota = remainingDailyQuota
+        ..dailyLimit = dailyLimit;
 
   List<TutorMessage> messages = [];
   List<TutorSuggestion> suggestions = _defaultSuggestions;
@@ -84,7 +130,7 @@ class AiTutorController extends ChangeNotifier {
   }
 
   Future<void> initialize() async {
-    if (_loadedPrefs || !active) return;
+    if (_loadedPrefs || !active || wordFocus != null) return;
     _loadedPrefs = true;
     try {
       final prefs = await _preferencesLoader();
@@ -258,7 +304,11 @@ class AiTutorController extends ChangeNotifier {
     String? effectiveAction = quickAction;
     String apiMessage = text;
 
-    if (quickAction == null) {
+    final focus = wordFocus;
+    if (focus != null) {
+      effectiveAction = quickAction;
+      apiMessage = text;
+    } else if (quickAction == null) {
       if (selectedSkill != null) {
         effectiveAction = 'PRACTICE_PROMPT';
         apiMessage =
@@ -275,7 +325,10 @@ class AiTutorController extends ChangeNotifier {
     }
 
     final displaySource = (displayOverride ?? text).trim();
-    final clippedDisplay = _clipSafe(displaySource, maxInputChars);
+    final clippedDisplay = _clipSafe(
+      displaySource,
+      displayOverride == null ? inputLimit : maxInputChars,
+    );
     final clippedApi = _clipSafe(apiMessage, maxInputChars);
 
     errorMessage = null;
@@ -308,15 +361,47 @@ class AiTutorController extends ChangeNotifier {
     notifyListeners();
     unawaited(_persistHistory());
 
+    final wordContext = focus == null
+        ? null
+        : <String, dynamic>{
+            'selectedText': _clipSafe(focus.word.trim(), 80),
+            if (focus.sentence.trim().isNotEmpty)
+              'sentence': _clipSafe(focus.sentence.trim(), 600),
+            if (wordSurfaceKind != null && wordSurfaceKind!.trim().isNotEmpty)
+              'surfaceKind': wordSurfaceKind!.trim(),
+            if ((wordCefr ?? currentCefr).trim().isNotEmpty)
+              'cefr': (wordCefr ?? currentCefr).trim(),
+          };
+    final cacheKey = focus != null && historyForApi.isEmpty
+        ? '${focus.word.trim().toLowerCase()}|${focus.sentence.trim()}|${effectiveAction ?? ''}|$clippedApi'
+        : null;
+
     try {
-      final result = await repository.sendMessage(
-        message: clippedApi,
-        quickAction: effectiveAction,
-        history: historyForApi,
-      );
+      TutorChatResult? cachedResult;
+      if (cacheKey != null) {
+        cachedResult = _wordExplainCache.remove(cacheKey);
+        if (cachedResult != null) {
+          _wordExplainCache[cacheKey] = cachedResult;
+        }
+      }
+      final result =
+          cachedResult ??
+          await repository.sendMessage(
+            message: clippedApi,
+            quickAction: effectiveAction,
+            history: historyForApi,
+            wordContext: wordContext,
+          );
       if (!active) return;
-      if (result.remainingDailyQuota != null) {
+      if (cacheKey != null && cachedResult == null && result.status == 'ok') {
+        if (_wordExplainCache.length >= _maxWordExplainCacheEntries) {
+          _wordExplainCache.remove(_wordExplainCache.keys.first);
+        }
+        _wordExplainCache[cacheKey] = result;
+      }
+      if (cachedResult == null && result.remainingDailyQuota != null) {
         remainingDailyQuota = result.remainingDailyQuota!;
+        onQuotaChanged?.call(remainingDailyQuota, dailyLimit);
       }
       final botMsg = TutorMessage(
         id: 'a_${DateTime.now().microsecondsSinceEpoch}',
@@ -324,10 +409,10 @@ class AiTutorController extends ChangeNotifier {
         text: result.replyVi,
         isRefused: result.status == 'refused',
         vocabCard: result.vocabCard,
-        lessonCard: result.lessonCard,
-        miniQuiz: result.miniQuiz,
-        miniQuizzes: result.miniQuizzes,
-        practicePromptCard: result.practicePromptCard,
+        lessonCard: focus == null ? result.lessonCard : null,
+        miniQuiz: focus == null ? result.miniQuiz : null,
+        miniQuizzes: focus == null ? result.miniQuizzes : const [],
+        practicePromptCard: focus == null ? result.practicePromptCard : null,
       );
       messages = _trimStored([...messages, botMsg]);
       unawaited(_persistHistory());
@@ -419,6 +504,7 @@ class AiTutorController extends ChangeNotifier {
     pendingLessonRecommend = false;
     errorMessage = null;
     notifyListeners();
+    if (wordFocus != null) return;
     try {
       final prefs = await _preferencesLoader();
       await prefs.remove(_prefsHistoryKey);
@@ -484,6 +570,7 @@ class AiTutorController extends ChangeNotifier {
   }
 
   Future<void> _persistHistory() async {
+    if (wordFocus != null) return;
     try {
       final prefs = await _preferencesLoader();
       final encoded = jsonEncode(messages.map((m) => m.toJson()).toList());
@@ -494,6 +581,9 @@ class AiTutorController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (wordFocus == null) {
+      _wordExplainCache.clear();
+    }
     super.dispose();
   }
 }

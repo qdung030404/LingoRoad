@@ -5,6 +5,7 @@ import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_spacing.dart';
 import 'package:mobile/shared/app_button.dart';
+import 'package:mobile/shared/contextual_lookup_text.dart';
 import 'package:mobile/shared/figma_widgets.dart';
 import 'package:mobile/features/learning/learning_widgets.dart';
 import 'package:mobile/features/learning/learning_pages.dart' show LearningError;
@@ -281,12 +282,16 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
   @override
   Widget build(BuildContext context) {
     final attempt = review.attempt;
-    return PopScope(
-      canPop: leaving,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) exit();
-      },
-      child: FigmaPage(
+    return LookupScope(
+      enabled: true,
+      defaultSource: 'general',
+      vocabulary: widget.controller,
+      child: PopScope(
+        canPop: leaving,
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop) exit();
+        },
+        child: FigmaPage(
         title: attempt?.deckName ?? 'Ôn từ vựng',
         leading: IconButton(
           key: const Key('vocabularySaveExit'),
@@ -433,6 +438,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
                   ],
                 ],
               ),
+        ),
       ),
     );
   }

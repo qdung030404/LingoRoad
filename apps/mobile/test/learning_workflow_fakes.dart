@@ -219,16 +219,36 @@ class _MemoryVocabularyRepository implements VocabularyRepository {
 
   final List<Json> activeItems = [];
   final List<Json> savedBodies = [];
+  final List<Json> personalDecks = [];
+  final Map<String, List<Json>> deckLookupSaved = {};
+  final Map<String, Json> dictionary = {};
+  final List<String> lookedUp = [];
   Completer<void>? delayedGetReadingWords;
 
   @override
   Future<Json> request(String method, String path, {Json? body}) async {
+    final uri = Uri.parse(path);
+    if (method == 'GET' && uri.path == '/vocabulary/lookup') {
+      final word = uri.queryParameters['word']!;
+      lookedUp.add(word);
+      return dictionary[word] ?? {};
+    }
     if (method == 'GET' && path == '/vocabulary/reading-words') {
       final snapshot = [for (final item in activeItems) copy(item)];
       await delayedGetReadingWords?.future;
       return {
         'deck': {'id': 'reading-deck', 'name': 'Từ vựng Bài đọc'},
         'items': snapshot,
+      };
+    }
+    if (method == 'GET' && path.startsWith('/vocabulary/lesson-words/')) {
+      final source = path.replaceFirst('/vocabulary/lesson-words/', '');
+      return {
+        'deck': {
+          'id': '$source-deck',
+          'name': VocabularyController.deckNameForSource(source),
+        },
+        'items': <Json>[],
       };
     }
     if (method == 'POST' && path == '/vocabulary/reading-words') {
@@ -247,16 +267,65 @@ class _MemoryVocabularyRepository implements VocabularyRepository {
         'alreadyExisted': false,
       };
     }
+    if (method == 'POST' && path.startsWith('/vocabulary/lesson-words/')) {
+      final source = path.replaceFirst('/vocabulary/lesson-words/', '');
+      final entry = copy(body ?? {});
+      savedBodies.add(entry);
+      final wordRow = {
+        'id': 'word-${savedBodies.length}',
+        'english': entry['english'],
+        'meaning': entry['meaning'],
+        'phonetic': entry['phonetic'],
+      };
+      activeItems.add(wordRow);
+      return {
+        'receipt': {'commandId': entry['commandId']},
+        'deck': {
+          'id': '$source-deck',
+          'name': VocabularyController.deckNameForSource(source),
+        },
+        'word': copy(wordRow),
+        'alreadyExisted': false,
+      };
+    }
+    if (method == 'POST' &&
+        path.startsWith('/vocabulary/decks/') &&
+        path.endsWith('/lookup-words')) {
+      final deckId = path
+          .replaceFirst('/vocabulary/decks/', '')
+          .replaceFirst('/lookup-words', '');
+      final entry = copy(body ?? {});
+      savedBodies.add(entry);
+      deckLookupSaved.putIfAbsent(deckId, () => []).add(entry);
+      final matched = personalDecks.where((d) => d['id'] == deckId).toList();
+      final deckName = matched.isNotEmpty
+          ? (matched.first['name'] as String? ?? 'Bộ từ cá nhân')
+          : 'Bộ từ cá nhân';
+      return {
+        'receipt': {'commandId': entry['commandId']},
+        'deck': {'id': deckId, 'name': deckName},
+        'word': {
+          'id': 'deck-word-${savedBodies.length}',
+          'english': entry['english'],
+          'meaning': entry['meaning'],
+          'phonetic': entry['phonetic'],
+        },
+        'alreadyExisted': false,
+      };
+    }
     if (method == 'GET' && path == '/vocabulary/summary') {
       return {
-        'deckCount': 1,
+        'deckCount': 1 + personalDecks.length,
         'wordCount': activeItems.length,
         'dueCount': 0,
         'masteredCount': 0,
       };
     }
     if (method == 'GET' && path.startsWith('/vocabulary/decks')) {
-      return {'items': [], 'nextCursor': null};
+      return {
+        'items': [for (final deck in personalDecks) copy(deck)],
+        'nextCursor': null,
+      };
     }
     return {};
   }

@@ -3,6 +3,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
@@ -259,7 +260,11 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: c,
-    builder: (context, _) => PopScope(
+    builder: (context, _) => LookupScope(
+      enabled: !(c.recording || c.busy),
+      defaultSource: 'speaking',
+      vocabulary: c.vocabulary,
+      child: PopScope(
       canPop: !c.busy,
       child: SizedBox.expand(
         child: FigmaPage(
@@ -309,7 +314,12 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                   const SizedBox(height: 12),
                 ],
                 LearningCard(
-                  children: [Text(c.sentence, style: designHeading(26))],
+                  children: [
+                    ContextualLookupText.plain(
+                      c.sentence,
+                      style: designHeading(26),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
               ],
@@ -407,6 +417,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
             ],
           ),
         ),
+      ),
       ),
     ),
   );

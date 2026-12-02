@@ -1,20 +1,31 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flip_card/flip_card_controller.dart';
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mobile/core/api/api_client.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_theme.dart';
+import 'package:mobile/features/ai_tutor/ai_tutor_controller.dart';
+import 'package:mobile/features/ai_tutor/ai_tutor_models.dart';
+import 'package:mobile/features/ai_tutor/ai_tutor_repository.dart';
 import 'package:mobile/features/learning/activity_clock.dart';
 import 'package:mobile/features/learning/daily_learning.dart';
 import 'package:mobile/features/learning/learning_controller.dart';
 import 'package:mobile/features/learning/learning_pages.dart';
 import 'package:mobile/features/learning/learning_repository.dart';
 import 'package:mobile/features/learning/learning_widgets.dart';
+import 'package:mobile/features/learning/reading_word_lookup_sheet.dart';
 import 'package:mobile/features/vocabulary/vocabulary_controller.dart';
+import 'package:mobile/features/vocabulary/vocabulary_models.dart';
 import 'package:mobile/features/vocabulary/vocabulary_repository.dart';
+import 'package:mobile/features/vocabulary/vocabulary_word_card.dart';
+import 'package:mobile/features/vocabulary/widgets/vocabulary_flip_card_item.dart';
 import 'package:mobile/shared/app_button.dart';
+import 'package:mobile/shared/contextual_lookup_text.dart';
 import 'package:mobile/shared/figma_widgets.dart';
 import 'package:mobile/shared/history_controls.dart';
 
@@ -22,6 +33,7 @@ part 'learning_workflow_fakes.dart';
 part 'learning_workflow_part2.dart';
 part 'learning_workflow_part3.dart';
 part 'learning_workflow_part4.dart';
+part 'learning_word_lookup_cases.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -598,4 +610,5 @@ void main() {
   _registerLearningWorkflowPart2Tests();
   _registerLearningWorkflowPart3Tests();
   _registerLearningWorkflowPart4Tests();
+  _registerReadingWordLookupTests();
 }

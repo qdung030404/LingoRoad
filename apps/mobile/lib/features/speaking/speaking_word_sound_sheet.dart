@@ -1,8 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
+import '../ai_tutor/ai_tutor_controller.dart';
+import '../learning/reading_word_lookup_sheet.dart';
+import '../vocabulary/vocabulary_controller.dart';
 import 'assessment_details.dart';
 import 'speaking_repository.dart';
 
@@ -134,8 +141,11 @@ void showCompactWordSheet(
       padding: const EdgeInsets.symmetric(horizontal: 8),
     ),
   );
+  final hostContext = context;
+  final inheritedScope = LookupScope.maybeUnlistenedOf(context);
   showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: false,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
@@ -251,6 +261,20 @@ void showCompactWordSheet(
                   issues: issues,
                   isIpa: isIpa,
                 ),
+                if (wordText.trim().isNotEmpty &&
+                    (inheritedScope?.vocabulary?.active == true ||
+                        inheritedScope?.apiClient != null ||
+                        inheritedScope?.tutor?.active == true)) ...[
+                  const SizedBox(height: 14),
+                  _CompactWordQuickMeaningCard(
+                    hostContext: hostContext,
+                    word: wordText.trim(),
+                    ipa: ipa,
+                    vocabulary: inheritedScope?.vocabulary,
+                    apiClient: inheritedScope?.apiClient,
+                    tutor: inheritedScope?.tutor,
+                  ),
+                ],
               ],
             ),
           ),
@@ -675,6 +699,252 @@ class _PronunciationUnit extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CompactWordQuickMeaningCard extends StatefulWidget {
+  const _CompactWordQuickMeaningCard({
+    required this.hostContext,
+    required this.word,
+    required this.ipa,
+    required this.vocabulary,
+    required this.apiClient,
+    required this.tutor,
+  });
+
+  final BuildContext hostContext;
+  final String word;
+  final String ipa;
+  final VocabularyController? vocabulary;
+  final ApiClient? apiClient;
+  final AiTutorController? tutor;
+
+  @override
+  State<_CompactWordQuickMeaningCard> createState() =>
+      _CompactWordQuickMeaningCardState();
+}
+
+class _CompactWordQuickMeaningCardState
+    extends State<_CompactWordQuickMeaningCard> {
+  bool _loading = false;
+  bool _saving = false;
+  String? _meaning;
+  String _phonetic = '';
+  String _pos = '';
+  String _example = '';
+  String _translation = '';
+  String? _savedDeckName;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _phonetic = widget.ipa.isNotEmpty ? '/${widget.ipa}/' : '';
+    unawaited(_lookup());
+  }
+
+  Future<void> _lookup() async {
+    if (_loading) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    Json? data;
+    final vocab = widget.vocabulary;
+    if (vocab != null && vocab.active) {
+      data = await vocab.lookupWord(widget.word);
+    } else if (widget.apiClient != null) {
+      data = await VocabularyController.lookupWordPublic(
+        widget.apiClient!,
+        widget.word,
+      );
+    }
+    if (!mounted) return;
+    String? meaning;
+    var pos = '';
+    var example = '';
+    var translation = '';
+    var phonetic = _phonetic;
+    if (data != null) {
+      final rawPhonetic = (data['phonetic'] as String? ?? '').trim();
+      if (rawPhonetic.isNotEmpty) phonetic = rawPhonetic;
+      for (final item in (data['meanings'] as List? ?? []).whereType<Map>()) {
+        final def = (item['definition'] as String? ?? '').trim();
+        if (def.isEmpty) continue;
+        meaning = def;
+        pos = (item['pos'] as String? ?? '').trim();
+        example = (item['example'] as String? ?? '').trim();
+        translation = (item['translation'] as String? ?? '').trim();
+        break;
+      }
+    }
+    setState(() {
+      _loading = false;
+      _meaning = meaning;
+      _phonetic = phonetic;
+      _pos = pos;
+      _example = example;
+      _translation = translation;
+    });
+  }
+
+  Future<void> _saveToSpeakingDeck() async {
+    final vocab = widget.vocabulary;
+    final meaning = _meaning;
+    if (vocab == null || !vocab.active || meaning == null || _saving) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final res = await vocab.saveReadingWord({
+        'english': widget.word,
+        'meaning': meaning,
+        if (_phonetic.isNotEmpty) 'phonetic': _phonetic,
+        if (_pos.isNotEmpty) 'partOfSpeech': _pos,
+        if (_example.isNotEmpty) 'example': _example,
+        if (_translation.isNotEmpty) 'translation': _translation,
+      }, source: 'speaking');
+      final deckName = ((res['deck'] as Map?)?['name'] as String? ?? '').trim();
+      if (mounted) {
+        setState(() {
+          _savedDeckName = deckName.isNotEmpty ? deckName : 'Từ vựng Bài nói';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = vocab.message(e));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.grey0,
+        borderRadius: AppRadius.cardRadius,
+        border: Border.all(color: AppColors.grey100),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.menu_book_outlined,
+                size: 18,
+                color: AppColors.primary700,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Nghĩa nhanh',
+                  style: designHeading(15, color: AppColors.grey900),
+                ),
+              ),
+              if (widget.tutor?.active == true)
+                TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  onPressed: () {
+                    final vocab = widget.vocabulary;
+                    final tutor = widget.tutor;
+                    final apiClient = widget.apiClient;
+                    final hostContext = widget.hostContext;
+                    Navigator.pop(context);
+                    if (!hostContext.mounted) return;
+                    unawaited(
+                      showContextualWordLookup(
+                        context: hostContext,
+                        word: widget.word,
+                        sentence: '',
+                        source: 'speaking',
+                        vocabulary: vocab,
+                        tutor: tutor,
+                        apiClient: apiClient,
+                        openAiImmediately: true,
+                      ),
+                    );
+                  },
+                  child: const Text('Hỏi AI'),
+                ),
+            ],
+          ),
+          if (_loading) ...[
+            const SizedBox(height: 8),
+            const LinearProgressIndicator(
+              minHeight: 3,
+              color: AppColors.primary500,
+              backgroundColor: AppColors.primary50,
+            ),
+          ] else if (_meaning != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              _meaning!,
+              style: designText(
+                15,
+                weight: FontWeight.w600,
+                color: AppColors.grey900,
+              ),
+            ),
+            if (_pos.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                _pos,
+                style: designText(12, color: AppColors.grey700),
+              ),
+            ],
+            if (_example.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                _example,
+                style: designText(13, color: AppColors.grey800),
+              ),
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: 6),
+              Text(_error!, style: designText(12, color: AppColors.error200)),
+            ],
+            if (widget.vocabulary?.active == true) ...[
+              const SizedBox(height: 10),
+              CustomAppButton(
+                text: _savedDeckName != null
+                    ? 'Đã lưu vào: $_savedDeckName'
+                    : _saving
+                    ? 'Đang lưu…'
+                    : 'Lưu vào Từ vựng Bài nói',
+                isSecondary: _savedDeckName != null,
+                onPressed: _savedDeckName != null || _saving
+                    ? null
+                    : _saveToSpeakingDeck,
+              ),
+            ],
+          ] else ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Chưa có nghĩa từ điển cho từ này.',
+                    style: designText(13, color: AppColors.grey700),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _lookup,
+                  child: const Text('Thử lại'),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }

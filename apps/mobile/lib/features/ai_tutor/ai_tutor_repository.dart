@@ -46,6 +46,7 @@ abstract class AiTutorRepository {
     required String message,
     String? quickAction,
     required List<Map<String, String>> history,
+    Map<String, dynamic>? wordContext,
   });
 
   Future<Json> scoreReadAloud({
@@ -83,12 +84,15 @@ class ApiAiTutorRepository implements AiTutorRepository {
     required String message,
     String? quickAction,
     required List<Map<String, String>> history,
+    Map<String, dynamic>? wordContext,
   }) async {
     final body = <String, dynamic>{
       'message': message,
       if (quickAction != null && quickAction.isNotEmpty)
         'quickAction': quickAction,
       if (history.isNotEmpty) 'history': history,
+      if (wordContext != null && wordContext.isNotEmpty)
+        'wordContext': wordContext,
     };
     final res = await api.request(
       'POST',

@@ -7,6 +7,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import '../vocabulary/vocabulary_models.dart';
@@ -14,31 +15,50 @@ import 'ai_tutor_cards.dart';
 import 'ai_tutor_controller.dart';
 import 'ai_tutor_models.dart';
 
+typedef TutorWordSaveActions = ({
+  bool Function(TutorVocabCard) canSave,
+  String? Function(TutorVocabCard) savedDeck,
+  Future<String> Function(TutorVocabCard) save,
+});
+
 Future<void> showAiTutorSheet({
   required BuildContext context,
   required AiTutorController controller,
   required VocabularyController? vocabularyController,
-  required void Function(TutorLessonCard card) onOpenLesson,
+  void Function(TutorLessonCard card)? onOpenLesson,
   void Function(TutorPracticePromptCard card)? onOpenPracticePrompt,
+  TutorWordSaveActions? wordSaveActions,
 }) {
-  unawaited(controller.loadSuggestions());
+  if (controller.wordFocus == null) unawaited(controller.loadSuggestions());
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: false,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (sheetContext) => _AiTutorSheetContent(
+    builder: (sheetContext) => LookupScope(
+      enabled: true,
+      defaultSource: 'ai_tutor',
+      cefr: controller.currentCefr,
+      vocabulary: vocabularyController,
+      tutor: controller,
+      isInsideAiTutorSheet: true,
+      child: _AiTutorSheetContent(
       controller: controller,
       vocabularyController: vocabularyController,
-      onOpenLesson: (card) {
-        Navigator.of(sheetContext).pop();
-        onOpenLesson(card);
-      },
+      onOpenLesson: onOpenLesson == null
+          ? null
+          : (card) {
+              Navigator.of(sheetContext).pop();
+              onOpenLesson(card);
+            },
       onOpenPracticePrompt: onOpenPracticePrompt == null
           ? null
           : (card) {
               Navigator.of(sheetContext).pop();
               onOpenPracticePrompt(card);
             },
+      wordSaveActions: wordSaveActions,
+    ),
     ),
   );
 }
@@ -47,14 +67,16 @@ class _AiTutorSheetContent extends StatefulWidget {
   const _AiTutorSheetContent({
     required this.controller,
     required this.vocabularyController,
-    required this.onOpenLesson,
+    this.onOpenLesson,
     this.onOpenPracticePrompt,
+    this.wordSaveActions,
   });
 
   final AiTutorController controller;
   final VocabularyController? vocabularyController;
-  final void Function(TutorLessonCard card) onOpenLesson;
+  final void Function(TutorLessonCard card)? onOpenLesson;
   final void Function(TutorPracticePromptCard card)? onOpenPracticePrompt;
+  final TutorWordSaveActions? wordSaveActions;
 
   @override
   State<_AiTutorSheetContent> createState() => _AiTutorSheetContentState();
@@ -63,6 +85,15 @@ class _AiTutorSheetContent extends StatefulWidget {
 class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
   final TextEditingController _input = TextEditingController();
   final ScrollController _scroll = ScrollController();
+  bool _dismissedWordSave = false;
+  bool _savingContextWord = false;
+  String? _contextSaveError;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.controller.wordFocus != null) _scrollToBottom();
+  }
 
   @override
   void dispose() {
@@ -72,6 +103,14 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
   }
 
   void _handleChipTap(TutorSuggestion s) {
+    if (widget.controller.wordFocus != null) {
+      _send(
+        s.prompt,
+        s.quickAction.isEmpty ? null : s.quickAction,
+        s.label,
+      );
+      return;
+    }
     if (s.quickAction == 'VOCAB_EXPLAIN') {
       widget.controller.startVocabExplainFlow();
       _scrollToBottom();
@@ -90,7 +129,38 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
     _send(s.prompt, s.quickAction);
   }
 
-  void _send([String? overrideText, String? quickAction]) {
+  List<TutorSuggestion> _wordFocusSuggestions(String word) => [
+    TutorSuggestion(
+      id: 'word_grammar',
+      label: 'Ngữ pháp trong câu',
+      prompt: 'Phân tích ngắn gọn vai trò ngữ pháp của "$word" trong câu này.',
+      quickAction: '',
+    ),
+    TutorSuggestion(
+      id: 'word_synonyms',
+      label: 'Từ đồng nghĩa',
+      prompt: 'Gợi ý 2–3 từ đồng nghĩa hoặc cách nói tương đương cho "$word".',
+      quickAction: 'VOCAB_EXPLAIN',
+    ),
+    TutorSuggestion(
+      id: 'word_pronunciation',
+      label: 'Mẹo phát âm',
+      prompt: 'Hướng dẫn cách phát âm, trọng âm và nối âm cho "$word".',
+      quickAction: 'VOCAB_EXPLAIN',
+    ),
+    TutorSuggestion(
+      id: 'word_more_examples',
+      label: 'Thêm ví dụ',
+      prompt: 'Cho mình thêm 2 câu ví dụ tiếng Anh ngắn dùng "$word" kèm dịch tiếng Việt.',
+      quickAction: '',
+    ),
+  ];
+
+  void _send([
+    String? overrideText,
+    String? quickAction,
+    String? displayOverride,
+  ]) {
     final text = (overrideText ?? _input.text).trim();
     if (text.isEmpty || widget.controller.isSending) return;
     if (overrideText == null) {
@@ -98,7 +168,11 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
     }
     unawaited(
       widget.controller
-          .sendMessage(text, quickAction: quickAction)
+          .sendMessage(
+            text,
+            quickAction: quickAction,
+            displayOverride: displayOverride,
+          )
           .then((_) => _scrollToBottom()),
     );
     _scrollToBottom();
@@ -115,10 +189,29 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
     });
   }
 
-  Future<void> _handleSaveVocab(
-    String messageId,
-    TutorVocabCard card,
-  ) async {
+  Future<void> _handleSaveVocab(String messageId, TutorVocabCard card) async {
+    final wordActions = widget.wordSaveActions;
+    if (wordActions != null) {
+      if (_savingContextWord) return;
+      setState(() {
+        _savingContextWord = true;
+        _contextSaveError = null;
+      });
+      try {
+        final name = await wordActions.save(card);
+        if (mounted) widget.controller.markVocabSaved(messageId, name);
+      } catch (error) {
+        if (mounted) {
+          _contextSaveError =
+              widget.vocabularyController?.message(error) ??
+              'Không lưu được từ. Hãy thử lại.';
+        }
+      } finally {
+        if (mounted) setState(() => _savingContextWord = false);
+      }
+      return;
+    }
+
     final vocab = widget.vocabularyController;
     if (vocab == null) {
       _showToast('Vui lòng đăng nhập để lưu từ vựng.');
@@ -297,18 +390,31 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
               animation: widget.controller,
               builder: (context, _) {
                 final ctrl = widget.controller;
+                final focused = ctrl.wordFocus != null;
+                final wordActions = widget.wordSaveActions;
+                final wordSaveIndex = wordActions == null
+                    ? -1
+                    : ctrl.messages.indexWhere(
+                        (message) =>
+                            !message.isRefused &&
+                            message.vocabCard != null &&
+                            wordActions.canSave(message.vocabCard!),
+                      );
                 return Column(
                   children: [
                     _SheetHeader(
                       cefr: ctrl.currentCefr,
+                      focusedWord: ctrl.wordFocus?.word,
                       remainingQuota: ctrl.remainingDailyQuota,
                       dailyLimit: ctrl.dailyLimit,
-                      hasMessages: ctrl.messages.isNotEmpty,
+                      hasMessages: !focused && ctrl.messages.isNotEmpty,
                       onClear: ctrl.clearHistory,
                       onClose: () => Navigator.of(context).pop(),
                     ),
                     _QuickActionChips(
-                      suggestions: ctrl.suggestions,
+                      suggestions: focused
+                          ? _wordFocusSuggestions(ctrl.wordFocus!.word)
+                          : ctrl.suggestions,
                       enabled: !ctrl.isSending,
                       onTapChip: _handleChipTap,
                     ),
@@ -324,12 +430,18 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                               controller: _scroll,
                               padding: const EdgeInsets.all(AppSpacing.md),
                               itemCount:
-                                  ctrl.messages.length + (ctrl.isSending ? 1 : 0),
+                                  ctrl.messages.length +
+                                  (ctrl.isSending ? 1 : 0),
                               itemBuilder: (context, index) {
                                 if (index >= ctrl.messages.length) {
                                   return const _TypingIndicator();
                                 }
                                 final msg = ctrl.messages[index];
+                                final contextCard = index == wordSaveIndex
+                                    ? msg.vocabCard
+                                    : null;
+                                final showWordSave =
+                                    contextCard != null && !_dismissedWordSave;
                                 return _MessageBubble(
                                   message: msg,
                                   onSelectQuizOption: (qIdx, opt) =>
@@ -359,12 +471,28 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                   onOpenPracticePrompt:
                                       widget.onOpenPracticePrompt,
                                   onAskFollowUp: (prompt) => _send(prompt),
-                                  onSaveVocab: msg.vocabCard == null
+                                  savedWordDeck: contextCard == null
                                       ? null
-                                      : () => _handleSaveVocab(
+                                      : wordActions!.savedDeck(contextCard),
+                                  onSaveVocab:
+                                      msg.vocabCard != null &&
+                                          (!focused || showWordSave)
+                                      ? () => _handleSaveVocab(
                                           msg.id,
                                           msg.vocabCard!,
-                                        ),
+                                        )
+                                      : null,
+                                  onSkipVocab: showWordSave
+                                      ? () => setState(() {
+                                          _dismissedWordSave = true;
+                                          _contextSaveError = null;
+                                        })
+                                      : null,
+                                  savingWord:
+                                      showWordSave && _savingContextWord,
+                                  wordSaveError: showWordSave
+                                      ? _contextSaveError
+                                      : null,
                                 );
                               },
                             ),
@@ -383,6 +511,8 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                     _ChatInputBar(
                       controller: _input,
                       isSending: ctrl.isSending,
+                      maxLength: ctrl.inputLimit,
+                      hint: focused ? 'Hỏi thêm về từ này…' : null,
                       onSend: () => _send(),
                     ),
                   ],
@@ -399,6 +529,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
 class _SheetHeader extends StatelessWidget {
   const _SheetHeader({
     required this.cefr,
+    this.focusedWord,
     required this.remainingQuota,
     required this.dailyLimit,
     required this.hasMessages,
@@ -407,6 +538,7 @@ class _SheetHeader extends StatelessWidget {
   });
 
   final String cefr;
+  final String? focusedWord;
   final int remainingQuota;
   final int dailyLimit;
   final bool hasMessages;
@@ -415,6 +547,7 @@ class _SheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isWordChat = focusedWord != null && focusedWord!.trim().isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -443,11 +576,15 @@ class _SheetHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Trợ lý Học tập AI',
+                  isWordChat ? 'Giải thích “$focusedWord”' : 'Trợ lý Học tập AI',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: designHeading(16, color: AppColors.grey900),
                 ),
                 Text(
-                  'Trình độ $cefr · Còn $remainingQuota/$dailyLimit lượt hôm nay',
+                  isWordChat
+                      ? 'Trợ lý AI · Còn $remainingQuota/$dailyLimit lượt hôm nay'
+                      : 'Trình độ $cefr · Còn $remainingQuota/$dailyLimit lượt hôm nay',
                   style: designText(12, color: AppColors.grey600),
                 ),
               ],
@@ -574,104 +711,188 @@ class _MessageBubble extends StatelessWidget {
     required this.onAskFollowUp,
     this.onOpenPracticePrompt,
     this.onSaveVocab,
+    this.onSkipVocab,
+    this.savedWordDeck,
+    this.savingWord = false,
+    this.wordSaveError,
   });
 
   final TutorMessage message;
   final void Function(int questionIndex, int optionIndex) onSelectQuizOption;
   final VoidCallback onNextQuiz;
-  final void Function(TutorLessonCard card) onOpenLesson;
+  final void Function(TutorLessonCard card)? onOpenLesson;
   final void Function(String skillCode, String label) onChooseLessonSkill;
   final void Function(String skillCode, String label) onChooseSkill;
   final VoidCallback onRandomTopic;
   final ValueChanged<String> onAskFollowUp;
   final void Function(TutorPracticePromptCard card)? onOpenPracticePrompt;
   final VoidCallback? onSaveVocab;
+  final VoidCallback? onSkipVocab;
+  final String? savedWordDeck;
+  final bool savingWord;
+  final String? wordSaveError;
+
+  static TextSpan _buildFormattedAiSpan(String text, TextStyle baseStyle) {
+    final pattern = RegExp(r'\*\*(.+?)\*\*', dotAll: true);
+    final children = <InlineSpan>[];
+    var cursor = 0;
+    for (final match in pattern.allMatches(text)) {
+      if (match.start > cursor) {
+        children.add(TextSpan(text: text.substring(cursor, match.start)));
+      }
+      final boldContent = match.group(1);
+      if (boldContent != null && boldContent.isNotEmpty) {
+        children.add(
+          TextSpan(
+            text: boldContent,
+            style: baseStyle.copyWith(fontWeight: FontWeight.w700),
+          ),
+        );
+      }
+      cursor = match.end;
+    }
+    if (cursor < text.length) {
+      children.add(TextSpan(text: text.substring(cursor)));
+    }
+    if (children.isEmpty) {
+      return TextSpan(text: text, style: baseStyle);
+    }
+    return TextSpan(style: baseStyle, children: children);
+  }
 
   @override
   Widget build(BuildContext context) {
     final isUser = message.isUser;
-    return Align(
-      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.86,
+    final aiBaseStyle = designText(14, color: AppColors.grey900, height: 1.45);
+    final bubble = Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 10,
+      ),
+      decoration: BoxDecoration(
+        color: isUser
+            ? AppColors.primary600
+            : (message.isRefused ? AppColors.warning0 : AppColors.grey0),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(isUser ? 18 : 6),
+          topRight: Radius.circular(isUser ? 6 : 18),
+          bottomLeft: const Radius.circular(18),
+          bottomRight: const Radius.circular(18),
         ),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: AppSpacing.md),
-          child: Column(
-            crossAxisAlignment:
-                isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: BoxDecoration(
-                  color: isUser
-                      ? AppColors.primary600
-                      : (message.isRefused
-                          ? AppColors.warning0
-                          : AppColors.grey0),
-                  borderRadius: AppRadius.cardRadius,
-                  border: isUser
-                      ? null
-                      : Border.all(
-                          color: message.isRefused
-                              ? AppColors.warning200
-                              : AppColors.grey200,
-                        ),
-                  boxShadow: isUser ? null : AppShadows.level1,
-                ),
-                child: Text(
-                  message.text,
-                  style: designText(
-                    14,
-                    color: isUser ? AppColors.grey0 : AppColors.grey900,
-                    height: 1.45,
-                  ),
-                ),
+        border: isUser
+            ? null
+            : Border.all(
+                color: message.isRefused
+                    ? AppColors.warning200
+                    : AppColors.grey200,
               ),
-              if (message.vocabCard != null)
-                TutorVocabCardView(
-                  card: message.vocabCard!,
-                  savedDeckName: message.savedDeckName,
-                  onSaveWord: onSaveVocab,
-                ),
-              if (message.lessonCard != null)
-                TutorLessonCardView(
-                  card: message.lessonCard!,
-                  onStartLesson: () => onOpenLesson(message.lessonCard!),
-                ),
-              if (message.effectiveQuizzes.isNotEmpty)
-                TutorMiniQuizView(
-                  quizzes: message.effectiveQuizzes,
-                  quizAnswers: message.quizAnswers,
-                  currentIndex: message.currentQuizIndex,
-                  onSelectOption: onSelectQuizOption,
-                  onNextQuestion: onNextQuiz,
-                ),
-              if (message.promptStep == TutorPromptStep.chooseLessonSkill)
-                TutorLessonSkillChoiceCard(onChooseSkill: onChooseLessonSkill),
-              if (message.promptStep == TutorPromptStep.chooseSkill)
-                TutorSkillChoiceCard(onChooseSkill: onChooseSkill),
-              if (message.promptStep == TutorPromptStep.chooseTopic)
-                TutorTopicChoiceCard(onRandomTopic: onRandomTopic),
-              if (message.practicePromptCard != null)
-                TutorPracticePromptCardView(
-                  card: message.practicePromptCard!,
-                  onStartPractice: () =>
-                      onOpenPracticePrompt?.call(message.practicePromptCard!),
-                ),
-              if (message.evaluationCard != null)
-                TutorEvaluationSummaryCardView(
-                  card: message.evaluationCard!,
-                  onAskFollowUp: () =>
-                      onAskFollowUp(message.evaluationCard!.followUpPrompt),
-                ),
-            ],
+        boxShadow: isUser ? null : AppShadows.level1,
+      ),
+      child: isUser || message.isRefused
+          ? Text(
+              message.text,
+              style: designText(
+                14,
+                color: isUser ? AppColors.grey0 : AppColors.grey900,
+                height: 1.45,
+              ),
+            )
+          : ContextualLookupText.rich(
+              _buildFormattedAiSpan(message.text, aiBaseStyle),
+              style: aiBaseStyle,
+            ),
+    );
+
+    final contentColumn = Column(
+      crossAxisAlignment: isUser
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      children: [
+        bubble,
+        if (message.vocabCard != null)
+          TutorVocabCardView(
+            card: message.vocabCard!,
+            savedDeckName: savedWordDeck ?? message.savedDeckName,
+            onSaveWord: onSaveVocab,
+            onSkipSave: onSkipVocab,
+            isSaving: savingWord,
+          ),
+        if (wordSaveError case final String error)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(error, style: designText(12, color: AppColors.error200)),
+          ),
+        if (message.lessonCard != null && onOpenLesson != null)
+          TutorLessonCardView(
+            card: message.lessonCard!,
+            onStartLesson: () => onOpenLesson!(message.lessonCard!),
+          ),
+        if (message.effectiveQuizzes.isNotEmpty)
+          TutorMiniQuizView(
+            quizzes: message.effectiveQuizzes,
+            quizAnswers: message.quizAnswers,
+            currentIndex: message.currentQuizIndex,
+            onSelectOption: onSelectQuizOption,
+            onNextQuestion: onNextQuiz,
+          ),
+        if (message.promptStep == TutorPromptStep.chooseLessonSkill)
+          TutorLessonSkillChoiceCard(onChooseSkill: onChooseLessonSkill),
+        if (message.promptStep == TutorPromptStep.chooseSkill)
+          TutorSkillChoiceCard(onChooseSkill: onChooseSkill),
+        if (message.promptStep == TutorPromptStep.chooseTopic)
+          TutorTopicChoiceCard(onRandomTopic: onRandomTopic),
+        if (message.practicePromptCard != null)
+          TutorPracticePromptCardView(
+            card: message.practicePromptCard!,
+            onStartPractice: () =>
+                onOpenPracticePrompt?.call(message.practicePromptCard!),
+          ),
+        if (message.evaluationCard != null)
+          TutorEvaluationSummaryCardView(
+            card: message.evaluationCard!,
+            onAskFollowUp: () =>
+                onAskFollowUp(message.evaluationCard!.followUpPrompt),
+          ),
+      ],
+    );
+
+    if (isUser) {
+      return Align(
+        alignment: Alignment.centerRight,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.82,
+          ),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: contentColumn,
           ),
         ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            margin: const EdgeInsets.only(top: 2),
+            decoration: const BoxDecoration(
+              color: AppColors.primary100,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.auto_awesome_rounded,
+              size: 16,
+              color: AppColors.primary700,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: contentColumn),
+        ],
       ),
     );
   }
@@ -682,23 +903,46 @@ class _TypingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.md),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.grey0,
-          borderRadius: AppRadius.cardRadius,
-          border: Border.all(color: AppColors.grey200),
-        ),
-        child: Text(
-          'Trợ lý AI đang trả lời...',
-          style: designText(13, color: AppColors.grey600),
-        ),
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: const BoxDecoration(
+              color: AppColors.primary100,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.auto_awesome_rounded,
+              size: 16,
+              color: AppColors.primary700,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: 10,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.grey0,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(6),
+                topRight: Radius.circular(18),
+                bottomLeft: Radius.circular(18),
+                bottomRight: Radius.circular(18),
+              ),
+              border: Border.all(color: AppColors.grey200),
+            ),
+            child: Text(
+              'Trợ lý AI đang giải thích…',
+              style: designText(13, color: AppColors.grey600),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -708,11 +952,15 @@ class _ChatInputBar extends StatelessWidget {
   const _ChatInputBar({
     required this.controller,
     required this.isSending,
+    required this.maxLength,
+    required this.hint,
     required this.onSend,
   });
 
   final TextEditingController controller;
   final bool isSending;
+  final int maxLength;
+  final String? hint;
   final VoidCallback onSend;
 
   @override
@@ -733,32 +981,33 @@ class _ChatInputBar extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
-              maxLength: AiTutorController.maxInputChars,
+              maxLength: maxLength,
               maxLines: 3,
               minLines: 1,
+              textAlignVertical: TextAlignVertical.top,
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => onSend(),
               decoration: InputDecoration(
-                hintText: 'Hỏi từ vựng, ngữ pháp hoặc ôn bài...',
-                hintStyle: designText(14, color: AppColors.grey500),
+                hintText: hint ?? 'Hỏi từ vựng, ngữ pháp hoặc ôn bài...',
+                hintStyle: designText(14, color: AppColors.grey600),
                 counterText: '',
                 filled: true,
                 fillColor: AppColors.grey50,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
+                contentPadding: const EdgeInsets.all(14),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: AppColors.grey200),
                 ),
-                border: const OutlineInputBorder(
-                  borderRadius: AppRadius.inputRadius,
-                  borderSide: BorderSide(color: AppColors.grey200),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: AppColors.grey200),
                 ),
-                enabledBorder: const OutlineInputBorder(
-                  borderRadius: AppRadius.inputRadius,
-                  borderSide: BorderSide(color: AppColors.grey200),
-                ),
-                focusedBorder: const OutlineInputBorder(
-                  borderRadius: AppRadius.inputRadius,
-                  borderSide: BorderSide(color: AppColors.primary500),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(
+                    color: AppColors.primary500,
+                    width: 1.5,
+                  ),
                 ),
               ),
             ),
@@ -766,6 +1015,7 @@ class _ChatInputBar extends StatelessWidget {
           AppSpacing.gapSm,
           IconButton.filled(
             key: const Key('aiTutorSendButton'),
+            tooltip: 'Gửi câu hỏi AI',
             onPressed: isSending ? null : onSend,
             style: IconButton.styleFrom(
               backgroundColor: AppColors.primary600,

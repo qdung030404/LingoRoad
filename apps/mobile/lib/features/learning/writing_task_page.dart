@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import 'learning_widgets.dart';
 import 'preview_model.dart';
@@ -222,7 +223,10 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
+  Widget build(BuildContext context) => LookupScope(
+    defaultSource: 'writing',
+    cefr: widget.item.cefrLevel,
+    child: PopScope(
     onPopInvokedWithResult: (didPop, _) {
       if (didPop) save();
     },
@@ -301,9 +305,12 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   if (promptExpanded)
-                    learningHeading(widget.item.prompt, size: 18)
+                    ContextualLookupText.plain(
+                      widget.item.prompt,
+                      style: designHeading(18, height: 1.4),
+                    )
                   else
-                    Text(
+                    ContextualLookupText.plain(
                       widget.item.prompt,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -334,11 +341,13 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
                           size: 18,
                         ),
                         const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          'Thử thách Ngữ pháp Mục tiêu',
-                          style: designHeading(
-                            14,
-                            color: AppColors.primary800,
+                        Expanded(
+                          child: Text(
+                            'Thử thách Ngữ pháp Mục tiêu',
+                            style: designHeading(
+                              14,
+                              color: AppColors.primary800,
+                            ),
                           ),
                         ),
                       ],
@@ -557,6 +566,7 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
           ],
         ),
       ),
+    ),
     ),
   );
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import 'learning_repository.dart';
@@ -508,7 +509,10 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
     final hasTranslation = segments.any(
       (segment) => (segment['translationVi'] as String? ?? '').isNotEmpty,
     );
-    return PopScope(
+    return LookupScope(
+      defaultSource: 'listening',
+      lessonWords: learningItems(widget.content['keyVocabulary']),
+      child: PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) unawaited(audio?.pause());
       },
@@ -610,7 +614,7 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
                   itemBuilder: (context, index) {
                     if (segments.isEmpty) {
                       return FigmaCard(
-                        child: Text(
+                        child: ContextualLookupText.plain(
                           widget.content['transcript'] as String? ?? '',
                           style: designText(16, height: 1.5),
                         ),
@@ -630,6 +634,7 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -723,7 +728,7 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
                         ),
                       ],
                     ),
-                    Text(
+                    ContextualLookupText.plain(
                       segment['text'] as String,
                       style: designText(
                         15,
