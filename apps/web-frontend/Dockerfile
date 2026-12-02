@@ -52,6 +52,7 @@ ENV NEXT_PUBLIC_APP_VERSION=${APP_VERSION}
 RUN apt-get update -y \
     && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
     && groupadd --system --gid 1001 nodejs \
     && useradd --system --uid 1001 --gid nodejs nextjs
 
