@@ -389,7 +389,7 @@ void main() {
     await tap(tester, find.byKey(const Key('previewTab3')));
     await tap(tester, find.text('Viết').first);
 
-    expect(find.text('Ngân hàng Đề Luyện Viết (CEFR)'), findsOneWidget);
+    expect(find.byKey(const ValueKey('writing-level-dropdown')), findsOneWidget);
     expect(api.requestedPaths, contains('/api/v1/assessment/writing/items'));
   });
 
@@ -485,7 +485,7 @@ void main() {
       );
       await tap(tester, tab.first);
       if (skill == PracticeSkill.writing) {
-        expect(find.text('Ngân hàng Đề Luyện Viết (CEFR)'), findsOneWidget);
+        expect(find.byKey(const ValueKey('writing-level-dropdown')), findsOneWidget);
         await capture(tester, skill.source);
         continue;
       }
@@ -519,7 +519,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tap(tester, find.text('Tiếp tục học'));
+    await tap(
+      tester,
+      find.descendant(of: find.byType(WordDeckCard), matching: find.text('Gia đình')),
+    );
     await capture(tester, 'word-list');
     expect(find.text('mother'), findsOneWidget);
     await tap(tester, find.byKey(const Key('practiceWordDeck')));

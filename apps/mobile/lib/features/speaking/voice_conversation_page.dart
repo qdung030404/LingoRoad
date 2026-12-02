@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import 'speaking_controller.dart';
 import 'speaking_repository.dart';
@@ -612,7 +613,11 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
     final ended = !connected && !connecting && conversationId != null;
     final hasReply =
         hasPersistedUserTurns || turns.any((turn) => turn['isUser'] == true);
-    return Scaffold(
+    return LookupScope(
+      enabled: !(connected || connecting),
+      defaultSource: 'speaking',
+      vocabulary: widget.controller.vocabulary,
+      child: Scaffold(
       backgroundColor: AppColors.grey25,
       appBar: AppBar(
         centerTitle: true,
@@ -751,6 +756,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
               ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -72,6 +72,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Seed demo thất bại' }
     & npm.cmd run seed:learning
     if ($LASTEXITCODE -ne 0) { throw 'Seed bài học thất bại' }
+    & npm.cmd run seed:grammar
+    if ($LASTEXITCODE -ne 0) { throw 'Seed danh mục ngữ pháp thất bại' }
     & npm.cmd run seed:topic-vocab -- --from-json
     if ($LASTEXITCODE -ne 0) { throw 'Seed chủ đề từ vựng thất bại' }
 } finally { Pop-Location }

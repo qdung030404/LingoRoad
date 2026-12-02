@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
+import '../ai_tutor/ai_tutor_controller.dart';
 import '../grammar/grammar_controller.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import 'learning_repository.dart';
@@ -18,6 +19,7 @@ class LearningController extends ChangeNotifier {
     this.isAccountCurrent,
     this.daily,
     this.vocabulary,
+    this.aiTutor,
     this.grammar,
     this.fetchHome,
     this.onHome,
@@ -32,6 +34,7 @@ class LearningController extends ChangeNotifier {
   final bool Function()? isAccountCurrent;
   final DailyLearningController? daily;
   final VocabularyController? vocabulary;
+  final AiTutorController? aiTutor;
   final GrammarController? grammar;
   final Future<Json> Function()? fetchHome;
   final void Function(Json value)? onHome;

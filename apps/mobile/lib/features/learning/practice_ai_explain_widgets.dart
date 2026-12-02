@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 
 String formatAiExplanationText(String raw) {
@@ -40,7 +41,7 @@ class ReadingFormattedText extends StatelessWidget {
     final cleaned = formatAiExplanationText(text);
     final matches = _boldPattern.allMatches(cleaned).toList();
     if (matches.isEmpty) {
-      return Text(cleaned, style: style);
+      return ContextualLookupText.plain(cleaned, style: style);
     }
     final spans = <InlineSpan>[];
     var cursor = 0;
@@ -62,7 +63,9 @@ class ReadingFormattedText extends StatelessWidget {
     if (cursor < cleaned.length) {
       spans.add(TextSpan(text: cleaned.substring(cursor)));
     }
-    return Text.rich(TextSpan(style: style, children: spans));
+    return ContextualLookupText.rich(
+      TextSpan(style: style, children: spans),
+    );
   }
 }
 
@@ -118,7 +121,7 @@ class ReadingEvidenceQuote extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
+                ContextualLookupText.plain(
                   '"${evidence.trim()}"',
                   style: designText(14, color: AppColors.grey900, height: 1.5),
                 ),

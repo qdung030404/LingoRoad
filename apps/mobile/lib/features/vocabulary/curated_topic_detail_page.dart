@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../shared/app_feedback.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_detail_header.dart';
 import '../learning/learning_pages.dart' show LearningError;
@@ -305,30 +307,30 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: false,
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadius.bottomSheetRadius,
       ),
-      builder: (_) => _SaveWordToDeckSheet(
+      builder: (_) => LookupScope.disabled(
+        child: _SaveWordToDeckSheet(
         controller: ctrl,
         word: word,
         onSaved: (String deckId, String deckName) {
           setState(() => _bookmarkedWordIds.add(wordId));
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Đã lưu "$eng" vào bộ từ "$deckName"!'),
-              backgroundColor: AppColors.primary700,
-              action: widget.onOpenDeck != null
-                  ? SnackBarAction(
-                      label: 'Mở bộ từ',
-                      textColor: Colors.white,
-                      onPressed: () => widget.onOpenDeck!(deckId),
-                    )
-                  : null,
-            ),
+          showAppFeedback(
+            context,
+            'Đã lưu “$eng”',
+            icon: Icons.check_circle_outline_rounded,
+            success: true,
+            actionLabel: 'Mở bộ từ',
+            onAction: widget.onOpenDeck != null
+                ? () => widget.onOpenDeck!(deckId)
+                : null,
           );
         },
+      ),
       ),
     );
   }
@@ -340,29 +342,27 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     setState(() => _isCloning = true);
     try {
       final Map<String, dynamic> res = await widget.controller
-          .cloneCuratedTopic(slug);
+          .cloneCuratedTopic(
+            slug,
+            topicId: widget.topic['id']?.toString() ?? '',
+          );
       if (!mounted) return;
       final String? deckId = res['deckId']?.toString();
       final Object? count =
           res['importedWordsCount'] ?? widget.topic['totalWords'];
-      final Object? name = res['deckName'] ?? widget.topic['titleVi'];
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Đã thêm $count từ vào bộ từ "$name"!'),
-          backgroundColor: AppColors.primary700,
-          action: deckId != null && widget.onOpenDeck != null
-              ? SnackBarAction(
-                  label: 'Mở bộ từ',
-                  textColor: Colors.white,
-                  onPressed: () => widget.onOpenDeck!(deckId),
-                )
-              : null,
-        ),
+      showAppFeedback(
+        context,
+        res['alreadySaved'] == true ? 'Bộ từ đã được lưu' : 'Đã lưu $count từ',
+        icon: Icons.check_circle_outline_rounded,
+        success: true,
+        actionLabel: 'Mở bộ từ',
+        onAction: deckId != null && widget.onOpenDeck != null
+            ? () => widget.onOpenDeck!(deckId)
+            : null,
       );
     } catch (e) {
       if (mounted) {
-        previewMessage(context, widget.controller.message(e));
+        showAppFeedback(context, widget.controller.message(e));
       }
     } finally {
       if (mounted) setState(() => _isCloning = false);
@@ -393,11 +393,17 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     final bool hasFilter = _selectedPos != 'ALL' || _search.trim().isNotEmpty;
     final String filterKey = '$_selectedPos|${_search.trim()}';
 
-    return AnimatedBuilder(
-      animation: widget.controller,
+    return LookupScope(
+      enabled: true,
+      defaultSource: 'general',
+      vocabulary: widget.controller,
+      child: AnimatedBuilder(
+        animation: widget.controller,
       builder: (BuildContext context, _) {
-        final bool isCloned = widget.controller.isTopicCloned(titleVi);
-        final String? clonedDeckId = widget.controller.getClonedDeckId(titleVi);
+        final String? clonedDeckId = widget.controller.getClonedDeckId(
+          widget.topic['id']?.toString() ?? '',
+        );
+        final bool isCloned = clonedDeckId != null;
         final int savedIndividualCount = _words
             .where(
               (Map<String, dynamic> w) =>
@@ -505,7 +511,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(hPad, 4, hPad, AppSpacing.md),
-                    child: _CuratedFilterRevealBox(
+                    child: FilterRevealBox(
                       filterKey: filterKey,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -541,7 +547,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                   ),
                 )
               else
-                _CuratedFilterRevealSliver(
+                FilterRevealSliver(
                   filterKey: filterKey,
                   sliverBuilder:
                       (
@@ -665,116 +671,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
           },
         );
       },
-    );
-  }
-}
-
-class _CuratedFilterRevealSliver extends StatefulWidget {
-  const _CuratedFilterRevealSliver({
-    required this.filterKey,
-    required this.sliverBuilder,
-  });
-
-  final String filterKey;
-  final Widget Function(BuildContext context, Animation<double> reveal)
-  sliverBuilder;
-
-  @override
-  State<_CuratedFilterRevealSliver> createState() =>
-      _CuratedFilterRevealSliverState();
-}
-
-class _CuratedFilterRevealSliverState extends State<_CuratedFilterRevealSliver>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 220),
-    value: 1,
-  );
-  late final CurvedAnimation _curved = CurvedAnimation(
-    parent: _controller,
-    curve: Curves.easeOutCubic,
-  );
-  late final Animation<double> _opacity = Tween<double>(
-    begin: 0.2,
-    end: 1,
-  ).animate(_curved);
-
-  @override
-  void didUpdateWidget(covariant _CuratedFilterRevealSliver oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.filterKey != widget.filterKey) {
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _controller.value = 1;
-      } else {
-        _controller.forward(from: 0);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _curved.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverFadeTransition(
-      opacity: _opacity,
-      sliver: widget.sliverBuilder(context, _curved),
-    );
-  }
-}
-
-class _CuratedFilterRevealBox extends StatefulWidget {
-  const _CuratedFilterRevealBox({required this.filterKey, required this.child});
-
-  final String filterKey;
-  final Widget child;
-
-  @override
-  State<_CuratedFilterRevealBox> createState() =>
-      _CuratedFilterRevealBoxState();
-}
-
-class _CuratedFilterRevealBoxState extends State<_CuratedFilterRevealBox>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 220),
-    value: 1,
-  );
-  late final CurvedAnimation _curved = CurvedAnimation(
-    parent: _controller,
-    curve: Curves.easeOutCubic,
-  );
-
-  @override
-  void didUpdateWidget(covariant _CuratedFilterRevealBox oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.filterKey != widget.filterKey) {
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _controller.value = 1;
-      } else {
-        _controller.forward(from: 0);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _curved.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: Tween<double>(begin: 0.2, end: 1).animate(_curved),
-      child: widget.child,
+      ),
     );
   }
 }

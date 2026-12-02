@@ -10,10 +10,13 @@ import '../core/theme/app_typography.dart';
 import '../core/theme/figma_assets.dart';
 import '../core/theme/learning_assets.dart';
 import '../core/theme/updated_figma_assets.dart';
+import '../features/learning/reading_word_lookup_sheet.dart';
 import 'app_button.dart';
+import 'contextual_lookup_text.dart';
 import 'learning_media_image.dart';
 
 part 'figma_widgets_practice.dart';
+part 'figma_widgets_passage_lookup.dart';
 
 TextStyle designText(
   double size, {
@@ -240,6 +243,7 @@ class PassageCard extends StatelessWidget {
     this.highlightText,
     this.onExpandedChanged,
     this.onInteraction,
+    this.onLookupWord,
     this.practice = false,
     this.evidencePreview = false,
   });
@@ -247,6 +251,7 @@ class PassageCard extends StatelessWidget {
   final String? highlightText;
   final ValueChanged<bool>? onExpandedChanged;
   final VoidCallback? onInteraction;
+  final Future<void> Function(BuildContext, TextRange)? onLookupWord;
   final bool practice, evidencePreview;
 
   int get _evidenceStart {
@@ -259,49 +264,115 @@ class PassageCard extends StatelessWidget {
       evidencePreview ? AppColors.primary100 : const Color(0xFFFFF3C4);
 
   Widget _buildPassageText(
+    BuildContext context,
     TextStyle baseStyle, {
     int? maxLines,
     TextOverflow? overflow,
   }) {
-    final matchStart = _evidenceStart;
-    if (matchStart < 0) {
-      return Text(
-        passage,
-        maxLines: maxLines,
-        overflow: overflow,
-        style: baseStyle,
+    final explicitLookup = onLookupWord;
+    final scope = LookupScope.maybeOf(context);
+    Future<void> Function(BuildContext, TextRange)? lookup = explicitLookup;
+    if (lookup == null && scope != null && scope.canLookup) {
+      lookup = (ctx, range) => showContextualWordLookup(
+        context: ctx,
+        word: passage.substring(range.start, range.end),
+        sentence: extractSentenceAround(passage, range),
+        source: scope.defaultSource,
+        cefr: scope.cefr,
+        lessonWords: scope.lessonWords,
+        vocabulary: scope.vocabulary,
+        tutor: scope.tutor,
+        apiClient: scope.apiClient,
+        onInteraction: scope.onInteraction,
+        onLookupOpenChanged: scope.onLookupOpenChanged,
+        onTutorChanged: scope.onTutorOpenChanged,
+        isInsideAiTutorSheet: scope.isInsideAiTutorSheet,
       );
     }
-    final matchEnd = (matchStart + highlightText!.trim().length).clamp(
-      matchStart,
-      passage.length,
-    );
-    return Text.rich(
-      TextSpan(
-        style: baseStyle,
-        children: [
-          if (matchStart > 0) TextSpan(text: passage.substring(0, matchStart)),
-          TextSpan(
-            text: passage.substring(matchStart, matchEnd),
-            style: baseStyle.copyWith(
-              backgroundColor: _highlightColor,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          if (matchEnd < passage.length)
-            TextSpan(text: passage.substring(matchEnd)),
-        ],
-      ),
+    if (lookup != null) {
+      return _PassageLookupText(
+        passage: passage,
+        onLookup: lookup,
+        buildText: (key, selection) => _buildPassageTextContent(
+          baseStyle,
+          key: key,
+          selection: selection,
+          maxLines: maxLines,
+          overflow: overflow,
+        ),
+      );
+    }
+    return _buildPassageTextContent(
+      baseStyle,
       maxLines: maxLines,
       overflow: overflow,
     );
   }
 
-  Widget _buildPreview() {
+  Widget _buildPassageTextContent(
+    TextStyle baseStyle, {
+    Key? key,
+    TextRange? selection,
+    int? maxLines,
+    TextOverflow? overflow,
+  }) {
+    final matchStart = _evidenceStart;
+    if (matchStart < 0 && selection == null) {
+      return Text(
+        passage,
+        key: key,
+        maxLines: maxLines,
+        overflow: overflow,
+        style: baseStyle,
+      );
+    }
+    final matchEnd = matchStart < 0
+        ? -1
+        : (matchStart + highlightText!.trim().length).clamp(
+            matchStart,
+            passage.length,
+          );
+    final cuts = {
+      0,
+      passage.length,
+      if (matchStart >= 0) ...[matchStart, matchEnd],
+      if (selection != null) ...[selection.start, selection.end],
+    }.toList()..sort();
+    return Text.rich(
+      TextSpan(
+        style: baseStyle,
+        children: List.generate(cuts.length - 1, (i) {
+          final start = cuts[i];
+          final evidence = start >= matchStart && start < matchEnd;
+          final selected =
+              selection != null &&
+              start >= selection.start &&
+              start < selection.end;
+          return TextSpan(
+            text: passage.substring(start, cuts[i + 1]),
+            style: evidence || selected
+                ? TextStyle(
+                    backgroundColor: selected
+                        ? AppColors.primary200
+                        : _highlightColor,
+                    fontWeight: evidence ? FontWeight.w600 : null,
+                  )
+                : null,
+          );
+        }),
+      ),
+      key: key,
+      maxLines: maxLines,
+      overflow: overflow,
+    );
+  }
+
+  Widget _buildPreview(BuildContext context) {
     final style = designText(14, color: AppColors.grey800, height: 1.45);
     final start = evidencePreview ? _evidenceStart : -1;
     if (start < 0) {
       return _buildPassageText(
+        context,
         style,
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
@@ -332,8 +403,12 @@ class PassageCard extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: ContextualLookupText.plain(
                 passage.substring(start, end),
+                sentenceContext: extractSentenceAround(
+                  passage,
+                  TextRange(start: start, end: end),
+                ),
                 style: designText(
                   14,
                   weight: FontWeight.w500,
@@ -369,7 +444,10 @@ class PassageCard extends StatelessWidget {
               child: SingleChildScrollView(
                 primary: true,
                 padding: const EdgeInsets.fromLTRB(0, 6, 8, 16),
-                child: _buildPassageText(designText(16, height: 1.6)),
+                child: _buildPassageText(
+                  context,
+                  designText(16, height: 1.6),
+                ),
               ),
             ),
           ),
@@ -384,6 +462,7 @@ class PassageCard extends StatelessWidget {
 
   Future<void> _expand(BuildContext context) async {
     onExpandedChanged?.call(true);
+    final inheritedScope = LookupScope.maybeUnlistenedOf(context);
     final moveWatch = Stopwatch();
     void handleThrottledInteraction() {
       if (!moveWatch.isRunning || moveWatch.elapsedMilliseconds >= 500) {
@@ -397,36 +476,45 @@ class PassageCard extends StatelessWidget {
     try {
       await showModalBottomSheet<void>(
         context: context,
+        useRootNavigator: false,
         isScrollControlled: true,
         showDragHandle: true,
-        builder: (sheetContext) => SafeArea(
-          child: FractionallySizedBox(
-            heightFactor: practice ? .82 : .75,
-            child: Listener(
-              onPointerDown: (_) {
-                moveWatch
-                  ..reset()
-                  ..start();
-                onInteraction?.call();
-              },
-              onPointerMove: (_) => handleThrottledInteraction(),
-              onPointerSignal: (_) => handleThrottledInteraction(),
-              child: practice
-                  ? _readingSheet(sheetContext)
-                  : SingleChildScrollView(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Đoạn văn', style: designHeading(20)),
-                          const SizedBox(height: 24),
-                          _buildPassageText(designText(16, height: 1.6)),
-                        ],
+        builder: (sheetContext) {
+          final sheetBody = SafeArea(
+            child: FractionallySizedBox(
+              heightFactor: practice ? .82 : .75,
+              child: Listener(
+                onPointerDown: (_) {
+                  moveWatch
+                    ..reset()
+                    ..start();
+                  onInteraction?.call();
+                },
+                onPointerMove: (_) => handleThrottledInteraction(),
+                onPointerSignal: (_) => handleThrottledInteraction(),
+                child: practice
+                    ? _readingSheet(sheetContext)
+                    : SingleChildScrollView(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Đoạn văn', style: designHeading(20)),
+                            const SizedBox(height: 24),
+                            _buildPassageText(
+                              sheetContext,
+                              designText(16, height: 1.6),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+              ),
             ),
-          ),
-        ),
+          );
+          return inheritedScope == null
+              ? sheetBody
+              : LookupScope.fromData(data: inheritedScope, child: sheetBody);
+        },
       );
     } finally {
       onExpandedChanged?.call(false);
@@ -438,6 +526,9 @@ class PassageCard extends StatelessWidget {
     final wordsCount = passage.trim().isEmpty
         ? 0
         : passage.trim().split(RegExp(r'\s+')).length;
+    final scope = LookupScope.maybeOf(context);
+    final hasLookup =
+        onLookupWord != null || (scope != null && scope.canLookup);
     return FigmaCard(
       padding: EdgeInsets.all(practice ? 16 : AppSpacing.lg),
       child: Column(
@@ -464,7 +555,14 @@ class PassageCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: practice ? 12 : 24),
-          _buildPreview(),
+          _buildPreview(context),
+          if (hasLookup && passage.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Nhấn giữ từ hoặc kéo chọn cụm để tra nghĩa',
+              style: designText(12, color: AppColors.grey700),
+            ),
+          ],
           if (evidencePreview && _evidenceStart >= 0) ...[
             const SizedBox(height: 8),
             Text(

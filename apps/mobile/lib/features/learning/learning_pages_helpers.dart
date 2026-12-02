@@ -15,13 +15,45 @@ extension _LearningAttemptPageHelpers on _LearningAttemptPageState {
     },
   );
 
-  Widget _passageCard(String passage, {String? highlightText}) {
+  Widget _passageCard(
+    LearningAttempt attempt,
+    String passage, {
+    String? highlightText,
+  }) {
+    final vocabulary = widget.owner.vocabulary;
+    final tutor = widget.owner.aiTutor;
     return PassageCard(
       passage: passage,
       highlightText: highlightText,
       practice: true,
       onExpandedChanged: (expanded) => _viewingPassage = expanded,
       onInteraction: () => activity?.touch(),
+      onLookupWord: vocabulary == null && tutor == null
+          ? null
+          : (context, wordRange) async {
+              if (_viewingWord || !controller.active) return;
+              _viewingWord = true;
+              _touchImmediately();
+              try {
+                await showReadingWordLookup(
+                  context: context,
+                  passage: passage,
+                  wordRange: wordRange,
+                  lessonWords: learningItems(attempt.content['keyVocabulary']),
+                  cefr: attempt.lesson.cefrLevel,
+                  vocabulary: vocabulary,
+                  tutor: tutor,
+                  onInteraction: _touchImmediately,
+                  onTutorChanged: (showing) {
+                    _viewingWordTutor = showing;
+                    if (!showing && mounted) _touchImmediately();
+                  },
+                );
+              } finally {
+                _viewingWord = false;
+                if (mounted) _touchImmediately();
+              }
+            },
     );
   }
 

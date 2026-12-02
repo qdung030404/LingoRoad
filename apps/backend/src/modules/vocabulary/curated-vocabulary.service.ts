@@ -1,6 +1,8 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import axios from 'axios';
 import { PrismaService } from '../prisma/prisma.service';
+import { MlClientService } from '../ml/ml-client.service';
+import { lookupBundledWord } from './bundled-dictionary';
 
 export interface CuratedTopicItem {
   id: string;
@@ -29,16 +31,20 @@ export interface OnlineLookupMeaningItem {
   definition: string;
   pos?: string;
   example?: string | null;
+  translation?: string;
 }
 
 export interface OnlineLookupResult {
   word: string;
+  lemma?: string;
   phonetic: string;
   partOfSpeech: string;
   meanings: OnlineLookupMeaningItem[];
   meaningsByPos: Record<string, Array<{ definition: string; example?: string | null }>>;
   availablePos: string[];
   audioUrl: string;
+  source?: 'curated' | 'wiktionary' | 'ai';
+  attribution?: { name: string; sourceUrl: string; licenseUrl: string };
 }
 
 interface MinhqndMeaningItem {
@@ -79,15 +85,20 @@ interface SuggestCacheEntry {
 
 @Injectable()
 export class CuratedVocabularyService {
+  private readonly logger = new Logger(CuratedVocabularyService.name);
   private readonly lookupCache = new Map<string, LookupCacheEntry>();
   private readonly suggestCache = new Map<string, SuggestCacheEntry>();
+  private retryDictionaryAfter = 0;
   private topicsCache: { topics: CuratedTopicItem[]; cachedAt: number } | null = null;
   private static readonly CACHE_TTL_MS = 60 * 60 * 1000; // 1 giờ
   private static readonly TOPICS_CACHE_TTL_MS = 5 * 60 * 1000; // 5 phút cache cho danh sách chủ đề
   private static readonly MAX_CACHE_SIZE = 1000;
   private static readonly DICT_BASE_URL = process.env.DICTIONARY_API_URL?.replace(/\/+$/, '') || 'https://dict.minhqnd.com/api/v1';
 
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly mlClient?: MlClientService,
+  ) { }
 
   invalidateTopicsCache(): void {
     this.topicsCache = null;
@@ -98,17 +109,43 @@ export class CuratedVocabularyService {
    * - Áp dụng chuẩn Unicode NFKC để chuẩn hóa các ký tự homoglyph (như ʼ U+02BC thành ' U+0027).
    * - Loại bỏ khoảng trắng đầu/cuối.
    * - Gom các ký tự khoảng trắng thừa (kể cả tab \t, xuống dòng \r, \n) thành 1 dấu cách duy nhất.
-   * - Chặn các chuỗi rỗng, vượt quá 60 ký tự, hoặc chứa ký tự đặc biệt ngoài [a-z '-].
+   * - Chỉ nhận chữ cái Latin, dấu phụ, khoảng trắng, dấu nháy và gạch nối.
    */
   private normalizeWordQuery(input: string): string | null {
     if (!input || typeof input !== 'string') return null;
     const clean = input
       .normalize('NFKC')
       .replace(/[\u2018\u2019\u02BC\u02BB]/g, "'")
+      .replace(/[\u2010\u2011]/g, '-')
       .trim()
       .toLowerCase()
       .replace(/\s+/g, ' ');
-    if (!clean || clean.length > 60 || !/^[a-z '-]{1,60}$/.test(clean)) {
+    if (!clean || clean.length > 60 || !/^[\p{Script=Latin}\p{M} '-]+$/u.test(clean)) {
+      return null;
+    }
+    return clean;
+  }
+
+  /**
+   * Chuẩn hóa cụm từ / mệnh đề ngắn tiếng Anh (tối đa 60 ký tự) để hỗ trợ kéo quét nhiều từ.
+   * Cho phép dấu phẩy, số, dấu gạch nối, dấu nháy bên trong cụm nhưng từ chối ký tự lạ ($#@!).
+   */
+  private normalizePhraseQuery(input: string): string | null {
+    if (!input || typeof input !== 'string') return null;
+    const clean = input
+      .normalize('NFKC')
+      .replace(/[\u2018\u2019\u02BC\u02BB]/g, "'")
+      .replace(/[\u2010\u2011]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^[.,;:"'«»“”()[\]{}]+|[.,;:"'«»“”()[\]{}]+$/g, '')
+      .trim();
+    if (
+      !clean ||
+      clean.length > 60 ||
+      !/\p{Script=Latin}/u.test(clean) ||
+      !/^[\p{Script=Latin}\p{M}0-9 ',;:/&%()–—-]+$/u.test(clean)
+    ) {
       return null;
     }
     return clean;
@@ -256,7 +293,7 @@ export class CuratedVocabularyService {
   async cloneTopicToUserDeck(
     userId: string,
     slug: string,
-  ): Promise<{ deckId: string; deckName: string; importedWordsCount: number }> {
+  ): Promise<{ deckId: string; deckName: string; importedWordsCount: number; alreadySaved: boolean }> {
     const topic = await this.prisma.curatedTopic.findUnique({
       where: { slug },
       include: { words: true },
@@ -266,24 +303,30 @@ export class CuratedVocabularyService {
       throw new NotFoundException(`Không tìm thấy chủ đề với mã: ${slug}`);
     }
 
-    if (!topic.words || topic.words.length === 0) {
-      throw new BadRequestException('Chủ đề chưa có từ vựng để sao chép.');
-    }
-
     const deckName = topic.titleVi.slice(0, 60);
 
     return await this.prisma.$transaction(async (tx) => {
-      // H4/H5: Kiểm tra xem user đã sở hữu bộ từ được clone từ chủ đề này chưa dựa trên sourceTopicId
+      // Serialize saves of the same topic for this user, including retries.
+      await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`${userId}:${topic.id}`}, 0))`;
       const existingDeck = await tx.vocabularyDeck.findFirst({
         where: {
           userId,
           sourceTopicId: topic.id,
           deletedAt: null,
         },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       });
 
       if (existingDeck) {
-        throw new ConflictException(`Bạn đã sao chép chủ đề "${topic.titleVi}" trước đó.`);
+        return {
+          deckId: existingDeck.id,
+          deckName: existingDeck.name,
+          importedWordsCount: 0,
+          alreadySaved: true,
+        };
+      }
+      if (topic.words.length === 0) {
+        throw new BadRequestException('Chủ đề chưa có từ vựng để sao chép.');
       }
 
       // Tạo bộ từ mới cho user
@@ -326,17 +369,42 @@ export class CuratedVocabularyService {
         deckId: deck.id,
         deckName: deck.name,
         importedWordsCount: uniqueTopicWords.length,
+        alreadySaved: false,
       };
     });
   }
 
   /**
-   * Tra cứu từ điển trực tuyến mở rộng qua API dict.minhqnd.com
-   * Có tích hợp bộ nhớ đệm (In-memory LRU Cache) và kiểm tra định dạng an toàn
+   * Tra trực tuyến, sau đó dùng kho từ LingoRoad, từ điển đi kèm và cuối cùng fallback dịch/giải nghĩa AI cho cụm từ/mệnh đề.
+   * Chuẩn hóa truy vấn và dùng bộ nhớ đệm cho kết quả.
    */
-  async lookupOnline(word: string): Promise<OnlineLookupResult | null> {
-    const cleanWord = this.normalizeWordQuery(word);
-    if (!cleanWord) {
+  async lookupOnline(word: string, sentence?: string): Promise<OnlineLookupResult | null> {
+    const cleanPhrase = this.normalizePhraseQuery(word);
+    if (!cleanPhrase) {
+      return null;
+    }
+    const cleanWord = this.normalizeWordQuery(cleanPhrase);
+    const wordCount = cleanPhrase.split(' ').length;
+
+    let dictResult: OnlineLookupResult | null = null;
+    if (cleanWord) {
+      dictResult =
+        wordCount >= 4
+          ? await this.lookupLocalWord(cleanWord)
+          : await this.fetchLookup(cleanWord, 0);
+    }
+    if (dictResult) {
+      return dictResult;
+    }
+
+    if (this.mlClient) {
+      return this.lookupViaMl(cleanPhrase, sentence);
+    }
+    return null;
+  }
+
+  private async fetchLookup(cleanWord: string, depth = 0): Promise<OnlineLookupResult | null> {
+    if (depth > 1) {
       return null;
     }
 
@@ -351,56 +419,275 @@ export class CuratedVocabularyService {
       this.lookupCache.delete(cleanWord);
     }
 
+    if (Date.now() < this.retryDictionaryAfter) {
+      return this.lookupLocalWord(cleanWord);
+    }
     try {
       const url = `${CuratedVocabularyService.DICT_BASE_URL}/lookup?word=${encodeURIComponent(cleanWord)}&lang=en&def_lang=vi`;
       const res = await axios.get<MinhqndApiResponse>(url, { timeout: 5000 });
 
       if (!res.data?.exists || !res.data.results?.[0]) {
-        this.cacheResult(cleanWord, null);
-        return null;
+        const local = await this.lookupLocalWord(cleanWord);
+        if (!local && !this.mlClient) this.cacheResult(cleanWord, null);
+        return local;
       }
 
       const primary = res.data.results[0];
-      const meanings = (primary.meanings || []).map((m: MinhqndMeaningItem) => ({
+      const meanings: OnlineLookupMeaningItem[] = (primary.meanings || []).map((m: MinhqndMeaningItem) => ({
         definition: m.definition || '',
         pos: m.pos || 'Từ vựng',
         example: m.example || null,
       }));
-
-      const ipa = primary.pronunciations?.[0]?.ipa || '';
-
-      const meaningsByPos: Record<string, Array<{ definition: string; example?: string | null }>> = {};
-      const posSet = new Set<string>();
-
-      for (const m of meanings) {
-        const pos = m.pos || 'Từ vựng';
-        posSet.add(pos);
-        if (!meaningsByPos[pos]) {
-          meaningsByPos[pos] = [];
-        }
-        meaningsByPos[pos].push({
-          definition: m.definition,
-          example: m.example,
-        });
+      if (!meanings.some(({ definition }) => definition.trim())) {
+        return this.lookupLocalWord(cleanWord);
       }
 
-      const availablePos = Array.from(posSet);
+      const ipa = primary.pronunciations?.[0]?.ipa || '';
+      const grouped = this.groupMeaningsByPos(meanings);
 
-      const lookupResult: OnlineLookupResult = {
+      let lookupResult: OnlineLookupResult = {
         word: cleanWord,
         phonetic: ipa,
-        partOfSpeech: availablePos[0] || 'Từ vựng',
+        partOfSpeech: grouped.availablePos[0] || 'Từ vựng',
         meanings,
-        meaningsByPos,
-        availablePos,
+        meaningsByPos: grouped.meaningsByPos,
+        availablePos: grouped.availablePos,
         audioUrl: `${CuratedVocabularyService.DICT_BASE_URL}/tts?word=${encodeURIComponent(cleanWord)}&lang=en`,
       };
 
+      if (depth === 0) {
+        const morphLemma = this.extractMorphologicalLemma(meanings, cleanWord);
+        const localEntry = morphLemma ? null : await this.lookupLocalWord(cleanWord);
+        const rootTarget = morphLemma ?? (localEntry?.lemma ? this.normalizeWordQuery(localEntry.lemma) : null);
+
+        if (rootTarget && rootTarget !== cleanWord) {
+          const rootResult = await this.fetchLookup(rootTarget, depth + 1);
+          const resolvedLemma = rootResult?.lemma || localEntry?.lemma || rootTarget;
+          if (rootResult && rootResult.meanings.length > 0) {
+            const combinedMeanings = morphLemma
+              ? rootResult.meanings
+              : this.mergeMeaningLists(meanings, rootResult.meanings);
+            const combinedGrouped = this.groupMeaningsByPos(combinedMeanings);
+            lookupResult = {
+              ...lookupResult,
+              lemma: resolvedLemma,
+              phonetic: lookupResult.phonetic || rootResult.phonetic,
+              audioUrl: lookupResult.audioUrl || rootResult.audioUrl,
+              partOfSpeech: combinedGrouped.availablePos[0] || lookupResult.partOfSpeech,
+              meanings: combinedMeanings,
+              meaningsByPos: combinedGrouped.meaningsByPos,
+              availablePos: combinedGrouped.availablePos,
+              ...(rootResult.source && (morphLemma || !lookupResult.source)
+                ? {
+                    source: rootResult.source,
+                    attribution: rootResult.attribution,
+                  }
+                : {}),
+            };
+          } else {
+            lookupResult = {
+              ...lookupResult,
+              lemma: resolvedLemma,
+            };
+          }
+        }
+      }
+
       this.cacheResult(cleanWord, lookupResult);
       return lookupResult;
-    } catch {
+    } catch (error) {
+      if (axios.isAxiosError(error) &&
+          (error.response?.status === 402 || !error.response || error.response.status >= 500)) {
+        this.retryDictionaryAfter = Date.now() + 60_000;
+      }
+      return this.lookupLocalWord(cleanWord);
+    }
+  }
+
+  private groupMeaningsByPos(meanings: OnlineLookupMeaningItem[]) {
+    const meaningsByPos: Record<string, Array<{ definition: string; example?: string | null }>> = {};
+    const posSet = new Set<string>();
+    for (const m of meanings) {
+      const pos = m.pos || 'Từ vựng';
+      posSet.add(pos);
+      if (!meaningsByPos[pos]) {
+        meaningsByPos[pos] = [];
+      }
+      meaningsByPos[pos].push({
+        definition: m.definition,
+        example: m.example,
+      });
+    }
+    return {
+      meaningsByPos,
+      availablePos: Array.from(posSet),
+    };
+  }
+
+  private mergeMeaningLists(
+    primary: OnlineLookupMeaningItem[],
+    secondary: OnlineLookupMeaningItem[],
+  ): OnlineLookupMeaningItem[] {
+    const merged: OnlineLookupMeaningItem[] = [];
+    const seen = new Set<string>();
+    for (const item of [...primary, ...secondary]) {
+      const key = `${(item.pos || 'Từ vựng').trim().toLowerCase()}::${item.definition.trim().toLowerCase()}`;
+      if (!item.definition.trim() || seen.has(key)) continue;
+      seen.add(key);
+      merged.push(item);
+    }
+    return merged.length > 0 ? merged : primary;
+  }
+
+  private extractMorphologicalLemma(
+    meanings: OnlineLookupMeaningItem[],
+    cleanWord: string,
+  ): string | null {
+    const nonEmpty = meanings.map(m => m.definition.trim()).filter(Boolean);
+    if (nonEmpty.length === 0 || nonEmpty.length > 3) {
       return null;
     }
+    const patterns = [
+      /^(?:(?:dạng|thể|hình thái|ngôi)\s+)?(?:số nhiều|quá khứ(?:\s+đơn)?(?:\s+và\s+quá khứ phân từ)?|quá khứ phân từ|phân từ quá khứ|phân từ hiện tại|hiện tại phân từ|danh động từ|ngôi thứ ba số ít|so sánh hơn|so sánh nhất|dạng khác|biến thể|dạng)\s+(?:hiện tại\s+)?(?:(?:của(?:\s+(?:từ|động từ|danh từ|tính từ|trạng từ))?)|từ)\s+["'«“]?([a-zA-Z][a-zA-Z'-]{0,39})["'»”]?\.?$/i,
+      /^(?:(?:simple\s+)?past(?:\s+tense)?(?:\s+and\s+past\s+participle)?|past\s+participle|present\s+participle|plural|third[- ]person\s+singular(?:\s+(?:simple\s+)?present(?:\s+indicative)?)?|comparative|superlative|inflection|gerund)\s+(?:form\s+)?of\s+["'«“]?([a-zA-Z][a-zA-Z'-]{0,39})["'»”]?\.?$/i,
+    ];
+    let detectedLemma: string | null = null;
+    for (const def of nonEmpty) {
+      if (def.length > 80) return null;
+      let matched: string | null = null;
+      for (const pattern of patterns) {
+        const m = def.match(pattern);
+        if (m?.[1]) {
+          matched = this.normalizeWordQuery(m[1]);
+          break;
+        }
+      }
+      if (!matched || matched === cleanWord) {
+        return null;
+      }
+      if (detectedLemma && detectedLemma !== matched) {
+        return null;
+      }
+      detectedLemma = matched;
+    }
+    return detectedLemma;
+  }
+
+  private async lookupViaMl(
+    phrase: string,
+    sentence?: string,
+  ): Promise<OnlineLookupResult | null> {
+    if (!this.mlClient) return null;
+    const cleanSentence = typeof sentence === 'string'
+      ? sentence.replace(/\s+/g, ' ').trim().slice(0, 400)
+      : '';
+    const cacheKey = cleanSentence && cleanSentence.toLowerCase() !== phrase.toLowerCase()
+      ? `ai::${phrase.toLowerCase()}::${cleanSentence.toLowerCase()}`
+      : `ai::${phrase.toLowerCase()}`;
+
+    const cached = this.lookupCache.get(cacheKey);
+    if (cached) {
+      if (Date.now() - cached.cachedAt < CuratedVocabularyService.CACHE_TTL_MS) {
+        this.lookupCache.delete(cacheKey);
+        this.lookupCache.set(cacheKey, cached);
+        return cached.result;
+      }
+      this.lookupCache.delete(cacheKey);
+    }
+
+    try {
+      const mlRes = await this.mlClient.lookupWordOrPhrase({
+        text: phrase,
+        ...(cleanSentence ? { sentence: cleanSentence } : {}),
+      });
+      const meanings: OnlineLookupMeaningItem[] = (mlRes.senses ?? [])
+        .map((sense) => ({
+          definition: (sense.definition_vi ?? '').trim(),
+          pos: (sense.pos ?? '').trim() || (phrase.includes(' ') ? 'Cụm từ' : 'Từ vựng'),
+          example: (sense.example_en ?? '').trim() || null,
+          ...((sense.example_vi ?? '').trim() ? { translation: sense.example_vi!.trim() } : {}),
+        }))
+        .filter((item) => item.definition.length > 0);
+      if (meanings.length === 0) {
+        return null;
+      }
+      const grouped = this.groupMeaningsByPos(meanings);
+      const lemma = (mlRes.lemma ?? '').trim();
+      const result: OnlineLookupResult = {
+        word: (mlRes.word ?? '').trim() || phrase,
+        ...(lemma && lemma.toLowerCase() !== phrase.toLowerCase() ? { lemma } : {}),
+        phonetic: (mlRes.phonetic ?? '').trim(),
+        partOfSpeech: grouped.availablePos[0] || (phrase.includes(' ') ? 'Cụm từ' : 'Từ vựng'),
+        meanings,
+        meaningsByPos: grouped.meaningsByPos,
+        availablePos: grouped.availablePos,
+        audioUrl: '',
+        source: 'ai',
+      };
+      this.cacheResult(cacheKey, result);
+      return result;
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error);
+      this.logger.warn(`ML word/phrase lookup fallback failed for "${phrase}": ${msg}`);
+      return null;
+    }
+  }
+
+  private async lookupLocalWord(word: string): Promise<OnlineLookupResult | null> {
+    const [curated, bundled] = await Promise.all([
+      this.lookupCuratedWord(word).catch(() => null),
+      lookupBundledWord(word).catch(() => null),
+    ]);
+    if (curated && bundled) {
+      const combinedMeanings = this.mergeMeaningLists(curated.meanings, bundled.meanings);
+      const grouped = this.groupMeaningsByPos(combinedMeanings);
+      return {
+        ...curated,
+        ...(curated.lemma || bundled.lemma ? { lemma: curated.lemma ?? bundled.lemma } : {}),
+        phonetic: curated.phonetic || bundled.phonetic,
+        partOfSpeech: grouped.availablePos[0] || curated.partOfSpeech,
+        meanings: combinedMeanings,
+        meaningsByPos: grouped.meaningsByPos,
+        availablePos: grouped.availablePos,
+      };
+    }
+    return curated ?? bundled;
+  }
+
+  private async lookupCuratedWord(word: string): Promise<OnlineLookupResult | null> {
+    const entry = await this.prisma.curatedTopicWord.findFirst({
+      where: {
+        word: { equals: word, mode: 'insensitive' },
+        meaningVi: { not: '' },
+      },
+      orderBy: [{ topic: { displayOrder: 'asc' } }, { id: 'asc' }],
+      select: {
+        phonetic: true,
+        partOfSpeech: true,
+        meaningVi: true,
+        exampleEn: true,
+        exampleVi: true,
+        audioUrl: true,
+      },
+    });
+    if (!entry?.meaningVi.trim()) return null;
+    const pos = entry.partOfSpeech || 'Từ vựng';
+    const meaning = {
+      definition: entry.meaningVi,
+      pos,
+      example: entry.exampleEn || null,
+      ...(entry.exampleVi ? { translation: entry.exampleVi } : {}),
+    };
+    return {
+      word,
+      phonetic: entry.phonetic,
+      partOfSpeech: pos,
+      meanings: [meaning],
+      meaningsByPos: { [pos]: [meaning] },
+      availablePos: [pos],
+      audioUrl: entry.audioUrl ?? '',
+      source: 'curated',
+    };
   }
 
   /**

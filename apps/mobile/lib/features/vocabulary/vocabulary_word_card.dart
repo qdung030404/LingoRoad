@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_typography.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
@@ -141,9 +142,21 @@ class VocabularyWordCard extends StatelessWidget {
       }
     }
 
-    final bool hasCustomMedia = (imageUrl?.trim() ?? '').isNotEmpty;
+    final String trimmedImageUrl = imageUrl?.trim() ?? '';
+    final bool hasCustomMedia =
+        trimmedImageUrl.isNotEmpty &&
+        (resolveBundledIllustrationAsset(trimmedImageUrl) != null ||
+            resolveNetworkLearningImageUrl(trimmedImageUrl) != null);
+    final Widget? headerTrailingAction = topAction ??
+        (onBookmark != null
+            ? _WordCardBookmarkButton(
+                isBookmarked: isBookmarked,
+                isLoading: isBookmarkLoading,
+                onTap: onBookmark!,
+              )
+            : null);
 
-    return Container(
+    final Widget card = Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
@@ -161,30 +174,30 @@ class VocabularyWordCard extends StatelessWidget {
             : AppShadows.level1,
       ),
       padding: EdgeInsets.fromLTRB(
-        isNarrow ? 11 : 12,
-        isNarrow ? 11 : 12,
-        isNarrow ? 11 : 12,
-        isNarrow ? 14 : 16,
+        isNarrow ? 12 : (hasCustomMedia ? 12 : 14),
+        isNarrow ? 12 : (hasCustomMedia ? 12 : 14),
+        isNarrow ? 12 : (hasCustomMedia ? 12 : 14),
+        isNarrow ? 14 : (hasCustomMedia ? 16 : 15),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          // 1. Khung ảnh minh họa với nút hành động nổi ở góc trên bên phải
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE5ECF3)),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(11),
-              child: SizedBox(
-                width: double.infinity,
-                height: mediaHeight,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: <Widget>[
-                    _buildCardImage(imageCacheWidth, mediaHeight),
-                    if (hasCustomMedia)
+          if (hasCustomMedia) ...<Widget>[
+            // 1. Khung ảnh minh họa với nút hành động nổi ở góc trên bên phải
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE5ECF3)),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(11),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: mediaHeight,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      _buildCardImage(imageCacheWidth, mediaHeight),
                       const Positioned(
                         top: 0,
                         left: 0,
@@ -205,26 +218,21 @@ class VocabularyWordCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                    if (topAction != null)
-                      Positioned(top: 10, right: 10, child: topAction!)
-                    else if (onBookmark != null)
-                      Positioned(
-                        top: 10,
-                        right: 10,
-                        child: _WordCardBookmarkButton(
-                          isBookmarked: isBookmarked,
-                          isLoading: isBookmarkLoading,
-                          onTap: onBookmark!,
+                      if (headerTrailingAction != null)
+                        Positioned(
+                          top: 10,
+                          right: 10,
+                          child: headerTrailingAction,
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(height: isNarrow ? 12 : 14),
+            SizedBox(height: isNarrow ? 12 : 14),
+          ],
 
-          // 2. Từ vựng, phiên âm/từ loại và nút loa tròn tối đặc trưng
+          // 2. Từ vựng, phiên âm/từ loại và cụm thao tác gọn bên phải
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Row(
@@ -234,10 +242,10 @@ class VocabularyWordCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
+                      ContextualLookupText.plain(
                         english,
                         style: designHeading(
-                          isNarrow ? 20 : 22,
+                          isNarrow ? 20 : (hasCustomMedia ? 22 : 20.5),
                           color: AppColors.grey900,
                         ).copyWith(height: 1.2, letterSpacing: -0.4),
                       ),
@@ -282,13 +290,28 @@ class VocabularyWordCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                if (onPlayAudio != null)
-                  _CircleSpeakerButton(
-                    size: isNarrow ? 42 : 46,
-                    isPlaying: isPlaying,
-                    onTap: onPlayAudio!,
+                if (onPlayAudio != null ||
+                    (!hasCustomMedia && headerTrailingAction != null)) ...<Widget>[
+                  const SizedBox(width: 10),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      if (onPlayAudio != null)
+                        _CircleSpeakerButton(
+                          size: hasCustomMedia
+                              ? (isNarrow ? 42 : 46)
+                              : (isNarrow ? 38 : 40),
+                          isPlaying: isPlaying,
+                          onTap: onPlayAudio!,
+                        ),
+                      if (!hasCustomMedia &&
+                          headerTrailingAction != null) ...<Widget>[
+                        if (onPlayAudio != null) const SizedBox(width: 8),
+                        headerTrailingAction,
+                      ],
+                    ],
                   ),
+                ],
               ],
             ),
           ),
@@ -333,7 +356,7 @@ class VocabularyWordCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text.rich(
+                  ContextualLookupText.rich(
                     TextSpan(
                       style: designText(
                         14.5,
@@ -377,6 +400,7 @@ class VocabularyWordCard extends StatelessWidget {
         ],
       ),
     );
+    return hideMeaning ? LookupScope.disabled(child: card) : card;
   }
 
   Widget _buildCardImage(int imageCacheWidth, double mediaHeight) {

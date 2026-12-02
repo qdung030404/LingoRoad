@@ -44,6 +44,7 @@ class VocabularyController extends ChangeNotifier {
   final VocabularyPendingStore store;
   Json? summary;
   List<VocabularyDeck> decks = [];
+  Map<String, String> _curatedDeckIds = {};
   List<Map<String, dynamic>> curatedTopics = [];
   bool loadingCuratedTopics = false;
   String? curatedTopicsError;
@@ -59,6 +60,9 @@ class VocabularyController extends ChangeNotifier {
   Json? pending;
   bool _preparing = false;
   final Map<String, List<Map<String, String>>> _suggestCache = {};
+  final Map<String, Json> _lookupCache = {};
+  static final Map<String, Json> _publicLookupCache = {};
+  static const int _maxLookupCacheEntries = 150;
   bool get active => !_disposed && isCurrent();
   int get mutationVersion => _mutationVersion;
   int get summaryRefreshVersion => _summaryRefreshVersion;
@@ -115,6 +119,7 @@ class VocabularyController extends ChangeNotifier {
       final cache = await store.read('summary');
       if (summary == null && cache != null && active && epoch == _epoch) {
         summary = cache;
+        if (_curatedDeckIds.isEmpty) _readCuratedDeckIds(cache);
         stale = true;
         notifyListeners();
       }
@@ -124,6 +129,7 @@ class VocabularyController extends ChangeNotifier {
         throw const ApiFailure('Dữ liệu từ vựng chưa đầy đủ.');
       }
       summary = result;
+      _readCuratedDeckIds(result);
       _summaryRefreshVersion++;
       stale = false;
       await store.write('summary', result);
@@ -184,6 +190,15 @@ class VocabularyController extends ChangeNotifier {
     '/vocabulary/decks/${deck.id}',
     {'name': name, 'expectedVersion': deck.version},
   );
+  Future<Json> updateDeckCover(VocabularyDeck deck, String? imageUrl) => mutate(
+    'PATCH',
+    '/vocabulary/decks/${deck.id}',
+    {
+      'name': deck.name,
+      'coverImageUrl': imageUrl,
+      'expectedVersion': deck.version,
+    },
+  );
   Future<Json> deleteDeck(VocabularyDeck deck) => mutate(
     'DELETE',
     '/vocabulary/decks/${deck.id}',
@@ -234,15 +249,84 @@ class VocabularyController extends ChangeNotifier {
     }
   }
 
-  Future<Json?> lookupWord(String word) async {
+  static String _lookupCacheKey(String word, String sentence) {
+    final lowerWord = word.toLowerCase();
+    if (word.contains(' ') && sentence.isNotEmpty) {
+      return '$lowerWord::${sentence.toLowerCase()}';
+    }
+    return lowerWord;
+  }
+
+  Future<Json?> lookupWord(String word, {String? sentence}) async {
     final clean = word.trim();
     if (clean.isEmpty) return null;
+    final cleanSentence = (sentence ?? '').trim();
+    final boundedSentence = cleanSentence.length > 400
+        ? cleanSentence.substring(0, 400)
+        : cleanSentence;
+    final cacheKey = _lookupCacheKey(clean, boundedSentence);
+    final cached = _lookupCache.remove(cacheKey);
+    if (cached != null) {
+      _lookupCache[cacheKey] = cached;
+      return vocabularyCopy(cached);
+    }
     try {
       final res = await repository.request(
         'GET',
-        vocabularyQuery('/vocabulary/lookup', {'word': clean}),
+        vocabularyQuery('/vocabulary/lookup', {
+          'word': clean,
+          if (boundedSentence.isNotEmpty) 'sentence': boundedSentence,
+        }),
       );
-      return res.isNotEmpty ? res : null;
+      if (res.isNotEmpty) {
+        if (_lookupCache.length >= _maxLookupCacheEntries) {
+          _lookupCache.remove(_lookupCache.keys.first);
+        }
+        _lookupCache[cacheKey] = vocabularyCopy(res);
+        return res;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<Json?> lookupWordPublic(
+    ApiClient api,
+    String word, {
+    String? sentence,
+  }) async {
+    final clean = word.trim();
+    if (clean.isEmpty) return null;
+    final cleanSentence = (sentence ?? '').trim();
+    final boundedSentence = cleanSentence.length > 400
+        ? cleanSentence.substring(0, 400)
+        : cleanSentence;
+    final cacheKey = _lookupCacheKey(clean, boundedSentence);
+    final cached = _publicLookupCache.remove(cacheKey);
+    if (cached != null) {
+      _publicLookupCache[cacheKey] = cached;
+      return vocabularyCopy(cached);
+    }
+    try {
+      final raw = await api.request(
+        'GET',
+        vocabularyQuery('/vocabulary/lookup', {
+          'word': clean,
+          if (boundedSentence.isNotEmpty) 'sentence': boundedSentence,
+        }),
+      );
+      final res = raw['data'] is Map
+          ? vocabularyJson(raw['data'])
+          : (raw.containsKey('data') ? const <String, dynamic>{} : raw);
+      if (res.isNotEmpty) {
+        if (_publicLookupCache.length >= _maxLookupCacheEntries) {
+          _publicLookupCache.remove(_publicLookupCache.keys.first);
+        }
+        _publicLookupCache[cacheKey] = vocabularyCopy(res);
+        return res;
+      }
+      return null;
     } catch (_) {
       return null;
     }
@@ -301,43 +385,36 @@ class VocabularyController extends ChangeNotifier {
     );
   }
 
-  Future<Map<String, dynamic>> cloneCuratedTopic(String slug) async {
+  Future<Map<String, dynamic>> cloneCuratedTopic(
+    String slug, {
+    required String topicId,
+  }) async {
     if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
     final res = await repository.request(
       'POST',
       '/vocabulary/curated-topics/$slug/clone',
     );
+    if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+    final deckId = res['deckId'];
+    if (deckId is! String || deckId.isEmpty) {
+      throw const ApiFailure('Máy chủ chưa xác nhận bộ từ đã lưu.');
+    }
+    if (topicId.isNotEmpty) _curatedDeckIds[topicId] = deckId;
     _mutationVersion++;
-    await refresh(force: true);
+    unawaited(refresh(force: true));
     return res;
   }
 
-  bool isTopicCloned(String titleVi) {
-    final list = summary?['decks'];
-    if (list is! List) return false;
-    final normalized = titleVi.trim().toLowerCase();
-    return list.any((d) {
-      if (d is Map && d['name'] is String) {
-        final name = (d['name'] as String).trim().toLowerCase();
-        return name == normalized;
-      }
-      return false;
-    });
-  }
+  String? getClonedDeckId(String topicId) => _curatedDeckIds[topicId];
 
-  String? getClonedDeckId(String titleVi) {
-    final list = summary?['decks'];
-    if (list is! List) return null;
-    final normalized = titleVi.trim().toLowerCase();
-    for (final d in list) {
-      if (d is Map && d['name'] is String) {
-        final name = (d['name'] as String).trim().toLowerCase();
-        if (name == normalized) {
-          return d['id'] as String?;
-        }
-      }
-    }
-    return null;
+  void _readCuratedDeckIds(Json data) {
+    final saved = data['curatedDecks'];
+    if (saved is! Map) return;
+    _curatedDeckIds = {
+      for (final entry in saved.entries)
+        if (entry.key is String && entry.value is String)
+          entry.key as String: entry.value as String,
+    };
   }
 
   Future<Json> updateWord(VocabularyWord word, Json body) => mutate(
@@ -495,6 +572,32 @@ class VocabularyController extends ChangeNotifier {
     return result;
   }
 
+  /// Idempotently saves a contextual lookup word into a specific user deck.
+  Future<Json> saveLookupWordToDeck(String deckId, Json body) async {
+    if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+    final result = await repository.request(
+      'POST',
+      '/vocabulary/decks/$deckId/lookup-words',
+      body: {...vocabularyCopy(body), 'commandId': vocabularyCommandId()},
+    );
+    if (active) {
+      _mutationVersion++;
+      unawaited(refresh(force: true).catchError((_) {}));
+    }
+    return result;
+  }
+
+  static String deckNameForSource(String source) => switch (source) {
+    'reading' => 'Từ vựng Bài đọc',
+    'listening' => 'Từ vựng Bài nghe',
+    'speaking' => 'Từ vựng Bài nói',
+    'grammar' => 'Từ vựng Ngữ pháp',
+    'writing' => 'Từ vựng Luyện viết',
+    'ai_tutor' => 'Từ vựng Trợ lý AI',
+    'general' => 'Từ đã lưu',
+    _ => 'Từ đã lưu',
+  };
+
   String _lessonWordsPath(String source) => source == 'reading'
       ? '/vocabulary/reading-words'
       : '/vocabulary/lesson-words/$source';
@@ -504,6 +607,7 @@ class VocabularyController extends ChangeNotifier {
     _disposed = true;
     _epoch++;
     _suggestCache.clear();
+    _lookupCache.clear();
     super.dispose();
   }
 }

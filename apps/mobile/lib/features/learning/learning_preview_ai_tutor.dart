@@ -53,7 +53,8 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
           item: item,
           evaluationService: writing,
           onEvaluated: (result, essay) {
-            final statusText = '${result.levelEvaluation.labelVi} (${card.cefr})';
+            final statusText =
+                '${result.levelEvaluation.labelVi} (${card.cefr})';
             final highlights = <String>[
               ...result.improvementSteps.take(3),
               if (result.feedback.isNotEmpty)
@@ -134,22 +135,13 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
     final ctrl = aiTutor;
     if (ctrl == null) return;
     unawaited(ctrl.setBubbleEnabled(false));
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Đã ẩn Trợ lý AI nổi. Bạn có thể bật lại trong Hồ sơ → Cài đặt.',
-          ),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 4),
-          action: SnackBarAction(
-            label: 'Hoàn tác',
-            onPressed: () => unawaited(ctrl.setBubbleEnabled(true)),
-          ),
-        ),
-      );
+    showAppFeedback(
+      context,
+      'Đã ẩn Trợ lý AI nổi',
+      icon: Icons.visibility_off_outlined,
+      bottomInset: PreviewNavigationBar.feedbackInsetOf(context),
+      actionLabel: 'Hoàn tác',
+      onAction: () => unawaited(ctrl.setBubbleEnabled(true)),
+    );
   }
 }

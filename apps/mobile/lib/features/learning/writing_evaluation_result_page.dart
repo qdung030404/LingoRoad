@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import 'writing_evaluation_service.dart';
 
@@ -58,7 +59,9 @@ class WritingEvaluationResultPage extends StatelessWidget {
     final levelColor = _getStatusTextColor(levelStatus);
     final levelIcon = _getStatusIcon(levelStatus);
 
-    return Scaffold(
+    return LookupScope(
+      defaultSource: 'writing',
+      child: Scaffold(
       backgroundColor: AppColors.grey5,
       appBar: AppBar(
         title: Text(
@@ -204,9 +207,11 @@ class WritingEvaluationResultPage extends StatelessWidget {
                           size: 20,
                         ),
                         const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          'Thử thách Ngữ pháp Mục tiêu',
-                          style: designHeading(16),
+                        Expanded(
+                          child: Text(
+                            'Thử thách Ngữ pháp Mục tiêu',
+                            style: designHeading(16),
+                          ),
                         ),
                       ],
                     ),
@@ -244,9 +249,11 @@ class WritingEvaluationResultPage extends StatelessWidget {
                           size: 20,
                         ),
                         const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          'Cần làm gì để cải thiện bài viết?',
-                          style: designHeading(16),
+                        Expanded(
+                          child: Text(
+                            'Cần làm gì để cải thiện bài viết?',
+                            style: designHeading(16),
+                          ),
                         ),
                       ],
                     ),
@@ -314,17 +321,19 @@ class WritingEvaluationResultPage extends StatelessWidget {
                           size: 20,
                         ),
                         const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          'Nhận xét từ Giám khảo AI',
-                          style: designHeading(
-                            16,
-                            color: AppColors.primary800,
+                        Expanded(
+                          child: Text(
+                            'Nhận xét từ Giám khảo AI',
+                            style: designHeading(
+                              16,
+                              color: AppColors.primary800,
+                            ),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    Text(
+                    ContextualLookupText.plain(
                       result.overallCommentVi,
                       style: designText(
                         14,
@@ -417,6 +426,7 @@ class WritingEvaluationResultPage extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
           ],
         ),
+      ),
       ),
     );
   }
@@ -523,7 +533,7 @@ class WritingEvaluationResultPage extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Text(
+                    child: ContextualLookupText.plain(
                       item.evidenceSentence,
                       style: designText(
                         12,
@@ -573,7 +583,7 @@ class WritingEvaluationResultPage extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: Text(
+                child: ContextualLookupText.plain(
                   item.originalSentence,
                   style: designText(
                     14,
@@ -588,7 +598,7 @@ class WritingEvaluationResultPage extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Padding(
             padding: const EdgeInsets.only(left: AppSpacing.lg),
-            child: Text(
+            child: ContextualLookupText.plain(
               item.issueVi,
               style: designText(13, color: AppColors.error100),
             ),
@@ -613,7 +623,7 @@ class WritingEvaluationResultPage extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
-                  child: Text(
+                  child: ContextualLookupText.plain(
                     item.suggestion,
                     style: designText(
                       13,
@@ -629,7 +639,7 @@ class WritingEvaluationResultPage extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Padding(
               padding: const EdgeInsets.only(left: AppSpacing.sm),
-              child: Text(
+              child: ContextualLookupText.plain(
                 item.explanationVi,
                 style: designText(
                   12,

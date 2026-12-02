@@ -212,7 +212,7 @@ class _SentenceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _PreparationListCard(
     children: [
-      Text(
+      ContextualLookupText.plain(
         item['text'].toString(),
         style: designText(16, weight: FontWeight.w600, height: 1.45),
       ),
@@ -233,7 +233,7 @@ class _Phrase extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
+      ContextualLookupText.plain(
         item['text'].toString(),
         style: designText(15, weight: FontWeight.w500),
       ),

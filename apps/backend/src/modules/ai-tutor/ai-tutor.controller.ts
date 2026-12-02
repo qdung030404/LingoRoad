@@ -37,7 +37,7 @@ export class AiTutorController {
 
   @Post('chat')
   @HttpCode(200)
-  @Throttle({ default: { limit: 6, ttl: 60000 } })
+  @Throttle({ default: { limit: 12, ttl: 60000 } })
   async chat(
     @CurrentUser('sub') userId: string,
     @Body() dto: TutorChatDto,

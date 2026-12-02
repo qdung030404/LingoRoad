@@ -54,23 +54,32 @@ export class EvaluateCefrWritingUseCase {
 
     if (dto.itemId) {
       const item = await this.repository.findItemById(dto.itemId);
-      if (!item) {
+      if (item) {
+        taskPrompt = item.prompt;
+        targetCefr = item.cefrLevel;
+        if (item.skillCode) {
+          rawTaskType = item.skillCode;
+        }
+        if (
+          (!targetGrammars || targetGrammars.length === 0) &&
+          item.rubricCriteria &&
+          typeof item.rubricCriteria === "object" &&
+          Array.isArray(
+            (item.rubricCriteria as Record<string, unknown>).targetGrammars,
+          )
+        ) {
+          targetGrammars = (
+            item.rubricCriteria as { targetGrammars: string[] }
+          ).targetGrammars;
+        }
+      } else if (!dto.taskPrompt?.trim()) {
         throw new NotFoundException(
           `Không tìm thấy đề bài viết với mã itemId: ${dto.itemId}`,
         );
-      }
-      taskPrompt = item.prompt;
-      targetCefr = item.cefrLevel;
-      if (item.skillCode) {
-        rawTaskType = item.skillCode;
-      }
-      if (
-        (!targetGrammars || targetGrammars.length === 0) &&
-        item.rubricCriteria &&
-        typeof item.rubricCriteria === "object" &&
-        Array.isArray((item.rubricCriteria as Record<string, unknown>).targetGrammars)
-      ) {
-        targetGrammars = (item.rubricCriteria as { targetGrammars: string[] }).targetGrammars;
+      } else {
+        this.logger.warn(
+          `Không tìm thấy itemId ${dto.itemId} trong DB; sử dụng taskPrompt từ client để đánh giá.`,
+        );
       }
     }
 
@@ -82,12 +91,22 @@ export class EvaluateCefrWritingUseCase {
 
     try {
       const upperTaskType = rawTaskType.toUpperCase();
-      const normalizedTaskType: 'TASK_1' | 'TASK_2' =
-        upperTaskType.includes('TASK_1') ||
-        upperTaskType.includes('LETTER') ||
-        upperTaskType.includes('EMAIL')
-          ? 'TASK_1'
-          : 'TASK_2';
+      const task1Keywords = [
+        "TASK_1",
+        "LETTER",
+        "EMAIL",
+        "MESSAGE",
+        "POSTCARD",
+        "NOTE",
+        "SENTENCE",
+        "DIARY",
+        "STORY",
+      ];
+      const normalizedTaskType: "TASK_1" | "TASK_2" = task1Keywords.some(
+        (keyword) => upperTaskType.includes(keyword),
+      )
+        ? "TASK_1"
+        : "TASK_2";
 
       const mlResult = await this.mlClientService.evaluateCefrWriting({
         task_type: normalizedTaskType,

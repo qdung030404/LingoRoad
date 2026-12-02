@@ -1,13 +1,32 @@
 import { Transform, Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUrl, IsUUID, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, isURL, Max, MaxLength, Min, MinLength, Validate, ValidateNested, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
 
 const trim = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
+const BUNDLED_IMAGE_PATH = /^(?:\/media\/learning\/v1\/images|assets\/(?:illustrations|vocabulary\/photos))\/[a-z0-9-]+\.(?:png|webp|jpg|jpeg)$/i;
+const UPLOADED_IMAGE_PATH = /^\/media\/vocabulary\/[a-z0-9-]+\.(?:png|webp|jpg|jpeg|gif)$/i;
+
+@ValidatorConstraint({ name: 'vocabularyImageUrl', async: false })
+class VocabularyImageUrlConstraint implements ValidatorConstraintInterface {
+  validate(value: unknown): boolean {
+    if (typeof value !== 'string') return false;
+    return isURL(value, { protocols: ['https', 'http'], require_protocol: true })
+      || BUNDLED_IMAGE_PATH.test(value)
+      || UPLOADED_IMAGE_PATH.test(value);
+  }
+
+  defaultMessage(): string {
+    return 'Ảnh phải là URL hợp lệ hoặc đường dẫn ảnh của LingoRoad.';
+  }
+}
 export class VocabularyCommandDto { @IsUUID() commandId!: string; }
 export class VocabularyVersionDto extends VocabularyCommandDto { @IsInt() @Min(0) expectedVersion!: number; }
 export class VocabularyCreateDeckDto extends VocabularyCommandDto {
   @Transform(trim) @IsString() @MinLength(1) @MaxLength(60) name!: string;
 }
-export class VocabularyUpdateDeckDto extends VocabularyCreateDeckDto { @IsInt() @Min(0) expectedVersion!: number; }
+export class VocabularyUpdateDeckDto extends VocabularyCreateDeckDto {
+  @IsInt() @Min(0) expectedVersion!: number;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(500) @Validate(VocabularyImageUrlConstraint) coverImageUrl?: string | null;
+}
 export class VocabularyCreateWordDto extends VocabularyCommandDto {
   @Transform(trim) @IsString() @MinLength(1) @MaxLength(100) english!: string;
   @Transform(trim) @IsString() @MinLength(1) @MaxLength(500) meaning!: string;
@@ -15,7 +34,7 @@ export class VocabularyCreateWordDto extends VocabularyCommandDto {
   @IsOptional() @Transform(trim) @IsString() @MaxLength(50) partOfSpeech?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(1000) example?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(1000) translation?: string;
-  @IsOptional() @Transform(trim) @IsUrl({ protocols: ['https', 'http'], require_protocol: true }) @MaxLength(500) imageUrl?: string;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(500) @Validate(VocabularyImageUrlConstraint) imageUrl?: string | null;
   @IsOptional() @IsArray() @ArrayMaxSize(11) @IsString({ each: true }) @MinLength(1, { each: true }) @MaxLength(100, { each: true }) acceptedAnswers?: string[];
 }
 export class VocabularyUpdateWordDto extends VocabularyCreateWordDto { @IsInt() @Min(0) expectedVersion!: number; }
@@ -27,7 +46,7 @@ export class VocabularyBatchWordItemDto {
   @IsOptional() @Transform(trim) @IsString() @MaxLength(50) partOfSpeech?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(1000) example?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(1000) translation?: string;
-  @IsOptional() @Transform(trim) @IsUrl({ protocols: ['https', 'http'], require_protocol: true }) @MaxLength(500) imageUrl?: string;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(500) @Validate(VocabularyImageUrlConstraint) imageUrl?: string | null;
   @IsOptional() @IsArray() @ArrayMaxSize(11) @IsString({ each: true }) @MinLength(1, { each: true }) @MaxLength(100, { each: true }) acceptedAnswers?: string[];
 }
 
@@ -86,6 +105,12 @@ export class LookupOnlineQueryDto {
   @MinLength(1)
   @MaxLength(60)
   word!: string;
+
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(400)
+  sentence?: string;
 }
 
 export class VocabularySuggestQueryDto {

@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import 'learning_widgets.dart';
 import 'preview_model.dart';
@@ -84,7 +85,9 @@ class WritingResultPage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => PreviewSurface(
+  Widget build(BuildContext context) => LookupScope(
+    defaultSource: 'writing',
+    child: PreviewSurface(
     showSampleLabel: false,
     child: FigmaPage(
       titleStyle: designHeading(18),
@@ -164,13 +167,16 @@ class WritingResultPage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                learningHeading(_items[i].prompt, size: 16),
+                ContextualLookupText.plain(
+                  _items[i].prompt,
+                  style: designHeading(16, height: 1.4),
+                ),
                 const SizedBox(height: 12),
-                learningBody(
+                ContextualLookupText.plain(
                   i < model.drafts.length && model.drafts[i].isNotEmpty
                       ? model.drafts[i]
                       : '(Chưa có bài viết cho câu này)',
-                  size: 14,
+                  style: designText(14, color: AppColors.grey800, height: 1.5),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -193,6 +199,7 @@ class WritingResultPage extends StatelessWidget {
           ],
         ],
       ),
+    ),
     ),
   );
 }
@@ -233,7 +240,9 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
       widget.model.getDraft(currentItem.id, index);
 
   @override
-  Widget build(BuildContext context) => PreviewSurface(
+  Widget build(BuildContext context) => LookupScope(
+    defaultSource: 'writing',
+    child: PreviewSurface(
     showSampleLabel: false,
     child: FigmaPage(
       titleStyle: designHeading(18),
@@ -294,7 +303,10 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
           const SizedBox(height: 12),
           learningBody('Đề bài từ Ngân hàng đề:', size: 16),
           const SizedBox(height: 8),
-          learningHeading(currentItem.prompt, size: 20),
+          ContextualLookupText.plain(
+            currentItem.prompt,
+            style: designHeading(20, height: 1.35),
+          ),
           const SizedBox(height: 20),
           Row(
             children: [
@@ -314,7 +326,7 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
               border: Border.all(color: AppColors.grey100),
               borderRadius: AppRadius.tagRadius,
             ),
-            child: SelectableText(
+            child: ContextualLookupText.plain(
               currentDraft.isEmpty
                   ? '(Chưa có bài làm cho đề bài này)'
                   : currentDraft,
@@ -404,6 +416,7 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
           ),
         ],
       ),
+    ),
     ),
   );
 }

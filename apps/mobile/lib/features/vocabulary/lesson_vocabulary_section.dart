@@ -71,7 +71,13 @@ class _LessonVocabularySectionState extends State<LessonVocabularySection> {
       await controller.saveReadingWord({
         'english': word,
         'meaning': meaning,
-        for (final field in ['phonetic', 'example', 'translation'])
+        for (final field in [
+          'phonetic',
+          'partOfSpeech',
+          'example',
+          'translation',
+          'imageUrl',
+        ])
           if (item[field] case final String value when value.trim().isNotEmpty)
             field: value.trim(),
       }, source: widget.source);

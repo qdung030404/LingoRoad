@@ -6,9 +6,11 @@ import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
+import '../../shared/app_feedback.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_pages.dart' show LearningError;
 import '../learning/learning_widgets.dart';
+import '../learning/preview_navigation_bar.dart';
 import 'curated_topic_detail_page.dart';
 import 'curated_vocabulary_photos.dart';
 import 'vocabulary_controller.dart';
@@ -145,28 +147,31 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
 
     setState(() => _cloningMap[slug] = true);
     try {
-      final Map<String, dynamic> res = await ctrl.cloneCuratedTopic(slug);
+      final Map<String, dynamic> res = await ctrl.cloneCuratedTopic(
+        slug,
+        topicId: topic['id']?.toString() ?? '',
+      );
       if (!mounted) return;
       final String? deckId = res['deckId']?.toString();
       final Object? count = res['importedWordsCount'] ?? topic['totalWords'];
-      final Object? name = res['deckName'] ?? topic['titleVi'];
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Đã lưu $count từ vào bộ từ "$name"!'),
-          backgroundColor: AppColors.primary700,
-          action: deckId != null && widget.onOpenDeck != null
-              ? SnackBarAction(
-                  label: 'Mở bộ từ',
-                  textColor: Colors.white,
-                  onPressed: () => widget.onOpenDeck!(deckId),
-                )
-              : null,
-        ),
+      showAppFeedback(
+        context,
+        res['alreadySaved'] == true ? 'Bộ từ đã được lưu' : 'Đã lưu $count từ',
+        icon: Icons.check_circle_outline_rounded,
+        success: true,
+        bottomInset: PreviewNavigationBar.feedbackInsetOf(context),
+        actionLabel: 'Mở bộ từ',
+        onAction: deckId != null && widget.onOpenDeck != null
+            ? () => widget.onOpenDeck!(deckId)
+            : null,
       );
     } catch (e) {
       if (mounted) {
-        previewMessage(context, ctrl.message(e));
+        showAppFeedback(
+          context,
+          ctrl.message(e),
+          bottomInset: PreviewNavigationBar.feedbackInsetOf(context),
+        );
       }
     } finally {
       if (mounted) setState(() => _cloningMap[slug] = false);
@@ -438,26 +443,27 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
     Map<String, dynamic> topic, {
     required bool compact,
   }) {
-    final String titleVi = topic['titleVi']?.toString() ?? '';
     final String slug = topic['slug']?.toString() ?? '';
+    final String? deckId = ctrl.getClonedDeckId(topic['id']?.toString() ?? '');
     return _CuratedTopicGridCard(
       topic: topic,
       compact: compact,
-      isCloned: ctrl.isTopicCloned(titleVi),
+      isCloned: deckId != null,
       isCloning: _cloningMap[slug] == true,
       onClone: () => _cloneTopic(topic),
       onOpenCloned: () {
-        final String? deckId = ctrl.getClonedDeckId(titleVi);
         if (deckId != null && widget.onOpenDeck != null) {
           widget.onOpenDeck!(deckId);
         }
       },
       onTap: () => previewPush<void>(
         context,
-        CuratedTopicDetailPage(
-          controller: ctrl,
-          topic: topic,
-          onOpenDeck: widget.onOpenDeck,
+        ScaffoldMessenger(
+          child: CuratedTopicDetailPage(
+            controller: ctrl,
+            topic: topic,
+            onOpenDeck: widget.onOpenDeck,
+          ),
         ),
       ),
     );
@@ -630,9 +636,9 @@ class _CuratedTopicGridCard extends StatelessWidget {
             ),
           ),
           DecoratedBox(
-            decoration: BoxDecoration(
-              color: isCloned ? AppColors.primary25 : const Color(0xFFFAFDFB),
-              border: const Border(top: BorderSide(color: AppColors.grey100)),
+            decoration: const BoxDecoration(
+              color: Color(0xFFFAFDFB),
+              border: Border(top: BorderSide(color: AppColors.grey100)),
             ),
             child: Material(
               color: Colors.transparent,
@@ -658,32 +664,24 @@ class _CuratedTopicGridCard extends StatelessWidget {
                             ),
                           )
                         : Center(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: isCloned
-                                    ? const <Widget>[
-                                        Text(
-                                          'Mở bộ từ',
-                                          style: TextStyle(
-                                            fontFamily:
-                                                AppTextStyles.fontFamily,
-                                            fontFamilyFallback:
-                                                AppTextStyles.fontFallback,
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.primary800,
-                                          ),
-                                        ),
-                                        SizedBox(width: 4),
-                                        Icon(
-                                          Icons.chevron_right_rounded,
-                                          size: 16,
-                                          color: AppColors.primary800,
-                                        ),
-                                      ]
-                                    : const <Widget>[
+                            child: isCloned
+                                ? Tooltip(
+                                    message: 'Mở bộ từ đã lưu',
+                                    child: Semantics(
+                                      label: 'Mở bộ từ',
+                                      button: true,
+                                      child: const Icon(
+                                        Icons.bookmark_added_rounded,
+                                        size: 20,
+                                        color: AppColors.primary700,
+                                      ),
+                                    ),
+                                  )
+                                : const FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
                                         Icon(
                                           Icons.bookmark_add_outlined,
                                           size: 15,
@@ -703,8 +701,8 @@ class _CuratedTopicGridCard extends StatelessWidget {
                                           ),
                                         ),
                                       ],
-                              ),
-                            ),
+                                    ),
+                                  ),
                           ),
                   ),
                 ),

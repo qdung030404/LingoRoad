@@ -5,7 +5,9 @@ import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_radius.dart';
 import 'package:mobile/core/theme/app_shadows.dart';
 import 'package:mobile/core/theme/app_spacing.dart';
+import 'package:mobile/shared/contextual_lookup_text.dart';
 import 'package:mobile/shared/figma_widgets.dart';
+import 'package:mobile/shared/learning_media_image.dart';
 import 'package:mobile/features/vocabulary/vocabulary_models.dart';
 
 class VocabularyFlipCardItem extends StatelessWidget {
@@ -43,84 +45,86 @@ class VocabularyFlipCardItem extends StatelessWidget {
 
   Widget _frontSide(BuildContext context) {
     final word = item.word;
-    return _buildCardContainer(
-      context: context,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Header tag: Từ loại
-          Align(
-            alignment: Alignment.topLeft,
-            child: word.partOfSpeech.isNotEmpty
-                ? Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.xs,
-                    ),
-                    decoration: const BoxDecoration(
-                      color: AppColors.grey50,
-                      borderRadius: AppRadius.cardSm,
-                    ),
-                    child: Text(
-                      word.partOfSpeech,
-                      style: designText(
-                        13,
-                        weight: FontWeight.w600,
-                        color: AppColors.grey700,
+    return LookupScope.disabled(
+      child: _buildCardContainer(
+        context: context,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            // Header tag: Từ loại
+            Align(
+              alignment: Alignment.topLeft,
+              child: word.partOfSpeech.isNotEmpty
+                  ? Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.xs,
                       ),
-                    ),
-                  )
-                : const SizedBox(height: AppSpacing.lg),
-          ),
+                      decoration: const BoxDecoration(
+                        color: AppColors.grey50,
+                        borderRadius: AppRadius.cardSm,
+                      ),
+                      child: Text(
+                        word.partOfSpeech,
+                        style: designText(
+                          13,
+                          weight: FontWeight.w600,
+                          color: AppColors.grey700,
+                        ),
+                      ),
+                    )
+                  : const SizedBox(height: AppSpacing.lg),
+            ),
 
-          // Center: Từ vựng to + Phiên âm
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  word.english,
-                  textAlign: TextAlign.center,
-                  style: designHeading(38, height: 1.15),
-                  maxLines: 2,
+            // Center: Từ vựng to + Phiên âm
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    word.english,
+                    textAlign: TextAlign.center,
+                    style: designHeading(38, height: 1.15),
+                    maxLines: 2,
+                  ),
                 ),
-              ),
-              if (word.phonetic.isNotEmpty) ...[
+                if (word.phonetic.isNotEmpty) ...[
+                  AppSpacing.gapSm,
+                  Text(
+                    word.phonetic,
+                    textAlign: TextAlign.center,
+                    style: designText(
+                      20,
+                      weight: FontWeight.w500,
+                      color: AppColors.grey600,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+
+            // Footer: Hướng dẫn chạm lật thẻ
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.touch_app_outlined,
+                  size: 18,
+                  color: AppColors.grey500,
+                ),
                 AppSpacing.gapSm,
-                Text(
-                  word.phonetic,
-                  textAlign: TextAlign.center,
-                  style: designText(
-                    20,
-                    weight: FontWeight.w500,
-                    color: AppColors.grey600,
+                Flexible(
+                  child: Text(
+                    'Chạm để xem nghĩa',
+                    textAlign: TextAlign.center,
+                    style: designText(13, color: AppColors.grey500),
                   ),
                 ),
               ],
-            ],
-          ),
-
-          // Footer: Hướng dẫn chạm lật thẻ
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.touch_app_outlined,
-                size: 18,
-                color: AppColors.grey500,
-              ),
-              AppSpacing.gapSm,
-              Flexible(
-                child: Text(
-                  'Chạm để xem nghĩa',
-                  textAlign: TextAlign.center,
-                  style: designText(13, color: AppColors.grey500),
-                ),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -141,31 +145,12 @@ class VocabularyFlipCardItem extends StatelessWidget {
           children: [
             // Ảnh minh họa nếu có
             if (imageUrl != null && imageUrl.isNotEmpty) ...[
-              ClipRRect(
+              LearningMediaImage(
+                imageUrl: imageUrl,
                 borderRadius: AppRadius.cardSm,
-                child: Container(
-                  height: 160,
-                  width: double.infinity,
-                  color: AppColors.grey25,
-                  child: Image.network(
-                    imageUrl,
-                    cacheWidth: 800,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return const Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) => const Center(
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        color: AppColors.grey400,
-                        size: 36,
-                      ),
-                    ),
-                  ),
-                ),
+                height: 160,
+                width: double.infinity,
+                semanticLabel: 'Ảnh minh họa từ vựng',
               ),
               AppSpacing.gapMd,
             ],
@@ -174,7 +159,7 @@ class VocabularyFlipCardItem extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: ContextualLookupText.plain(
                     word.english,
                     style: designHeading(22),
                   ),
@@ -253,7 +238,10 @@ class VocabularyFlipCardItem extends StatelessWidget {
   Widget _buildHighlightedExample(String example, String targetWord) {
     final trimmed = targetWord.trim();
     if (trimmed.isEmpty) {
-      return Text(example, style: designText(15, color: AppColors.grey800));
+      return ContextualLookupText.plain(
+        example,
+        style: designText(15, color: AppColors.grey800),
+      );
     }
 
     final pattern = RegExp(
@@ -263,14 +251,17 @@ class VocabularyFlipCardItem extends StatelessWidget {
     final match = pattern.firstMatch(example);
 
     if (match == null) {
-      return Text(example, style: designText(15, color: AppColors.grey800));
+      return ContextualLookupText.plain(
+        example,
+        style: designText(15, color: AppColors.grey800),
+      );
     }
 
     final before = example.substring(0, match.start);
     final matchedText = example.substring(match.start, match.end);
     final after = example.substring(match.end);
 
-    return Text.rich(
+    return ContextualLookupText.rich(
       TextSpan(
         style: designText(15, color: AppColors.grey800),
         children: [

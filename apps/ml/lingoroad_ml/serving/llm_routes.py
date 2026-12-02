@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from lingoroad_ml.llm import advisor, rag
 from lingoroad_ml.llm import exercises as ex_mod, awe as awe_mod, reading_explain as reading_explain_mod
 from lingoroad_ml.llm import tutor as tutor_mod
+from lingoroad_ml.llm import word_lookup as word_lookup_mod
 
 router = APIRouter()
 INDEX = Path(os.environ.get("QG_RAG_INDEX", "data/corpus_index.npz"))
@@ -286,6 +287,7 @@ class TutorChatReq(BaseModel):
         default_factory=list, max_length=tutor_mod.MAX_HISTORY_TURNS
     )
     context: tutor_mod.TutorUserContext = Field(default_factory=tutor_mod.TutorUserContext)
+    word_context: tutor_mod.TutorWordContext | None = None
 
 
 @router.post("/llm/tutor", response_model=tutor_mod.TutorResponse)
@@ -317,6 +319,7 @@ def llm_tutor(req: TutorChatReq) -> tutor_mod.TutorResponse:
             client=client,
             history=req.history,
             quick_action=req.quick_action,
+            word_context=req.word_context,
         )
     except RateLimitError as exc:
         raise HTTPException(
@@ -337,4 +340,47 @@ def llm_tutor(req: TutorChatReq) -> tutor_mod.TutorResponse:
         raise HTTPException(
             status_code=502,
             detail=f"LLM returned malformed or truncated JSON response: {exc}",
+        ) from exc
+
+
+class WordLookupReq(BaseModel):
+    text: str = Field(..., min_length=1, max_length=word_lookup_mod.MAX_TEXT_LENGTH)
+    sentence: str = Field(default="", max_length=word_lookup_mod.MAX_SENTENCE_LENGTH)
+
+
+@router.post("/llm/lookup", response_model=word_lookup_mod.WordLookupResponse)
+def llm_lookup(req: WordLookupReq) -> word_lookup_mod.WordLookupResponse:
+    try:
+        client = _client()
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"AI model service not configured: {exc}",
+        ) from exc
+
+    try:
+        return word_lookup_mod.lookup(
+            client,
+            text=req.text,
+            sentence=req.sentence,
+        )
+    except RateLimitError as exc:
+        raise HTTPException(
+            status_code=429,
+            detail=f"AI model rate limit exceeded: {exc}",
+        ) from exc
+    except APITimeoutError as exc:
+        raise HTTPException(
+            status_code=504,
+            detail=f"AI model request timed out: {exc}",
+        ) from exc
+    except (APIConnectionError, APIError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"AI model service temporarily unavailable: {exc}",
+        ) from exc
+    except (ValueError, json.JSONDecodeError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"LLM returned malformed or empty lookup response: {exc}",
         ) from exc

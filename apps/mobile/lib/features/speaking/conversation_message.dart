@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import 'conversation_live_view.dart';
@@ -78,13 +79,20 @@ class _ConversationMessageState extends State<ConversationMessage> {
               height: 36,
               borderRadius: BorderRadius.circular(18),
             );
-      final message = SelectableText(
-        widget.text,
-        style: _messageStyle(
-          14,
-          user ? AppColors.primary900 : AppColors.grey900,
-        ),
+      final canLookup = LookupScope.maybeOf(context)?.canLookup == true;
+      final textStyle = _messageStyle(
+        14,
+        user ? AppColors.primary900 : AppColors.grey900,
       );
+      final message = canLookup
+          ? ContextualLookupText.plain(
+              widget.text,
+              style: textStyle,
+            )
+          : SelectableText(
+              widget.text,
+              style: textStyle,
+            );
       return Align(
         alignment: user ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(

@@ -19,8 +19,22 @@ String vocabularyCommandId() {
 class VocabularyDeck {
   VocabularyDeck(this.json);
   final Json json;
+  static const Set<String> systemDeckNames = {
+    'Từ vựng Bài đọc',
+    'Từ vựng Bài nghe',
+    'Từ vựng Bài nói',
+    'Từ vựng Ngữ pháp',
+    'Từ vựng Luyện viết',
+    'Từ vựng Trợ lý AI',
+    'Từ đã lưu',
+  };
   String get id => json['id'] as String;
   String get name => json['name'] as String;
+  String? get systemKey => json['systemKey'] as String?;
+  bool get isSystem =>
+      (systemKey ?? '').isNotEmpty || systemDeckNames.contains(name.trim());
+  String? get coverImageUrl => json['coverImageUrl'] as String?;
+  bool get canEditCover => json['canEditCover'] == true;
   int get version => (json['version'] as num).toInt();
   int get totalWords => (json['totalWords'] as num? ?? 0).toInt();
   int get rememberedWords => (json['rememberedWords'] as num? ?? 0).toInt();

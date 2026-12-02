@@ -4,8 +4,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
+import '../../shared/app_feedback.dart';
 import '../../shared/figma_widgets.dart';
-import '../learning/learning_widgets.dart';
 import 'vocabulary_controller.dart';
 import 'vocabulary_image_helper.dart';
 
@@ -48,7 +48,8 @@ class WordCardData {
   bool get isEmpty =>
       englishController.text.trim().isEmpty &&
       meaningController.text.trim().isEmpty &&
-      exampleController.text.trim().isEmpty;
+      exampleController.text.trim().isEmpty &&
+      imageUrl == null;
 
   bool get isValid =>
       englishController.text.trim().isNotEmpty &&
@@ -73,6 +74,9 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
   final List<WordCardData> _cards = [];
   final ScrollController _scrollController = ScrollController();
   bool _isSaving = false;
+  WordCardData? _uploadingCard;
+
+  bool get _imageActionsDisabled => _isSaving || _uploadingCard != null;
   int _cardIdCounter = 0;
 
   static const List<String> _fallbackPosList = [
@@ -229,35 +233,32 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
     });
   }
 
-  Future<void> _showImageDialog(WordCardData card) async {
+  Future<void> _pickImage(WordCardData card) async {
+    if (_imageActionsDisabled) return;
+    setState(() => _uploadingCard = card);
     final result = await VocabularyImageHelper.pickImageFromGallery(
       context: context,
       controller: widget.controller,
     );
 
-    if (result != null && mounted) {
-      setState(() {
-        card.imageUrl = result;
-      });
-    }
-  }
-
-  bool _isValidImageUrl(String? url) {
-    if (url == null || url.trim().isEmpty) return false;
-    final uri = Uri.tryParse(url.trim());
-    return uri != null && (uri.scheme == 'http' || uri.scheme == 'https');
+    if (!mounted) return;
+    setState(() {
+      if (result != null) card.imageUrl = result;
+      _uploadingCard = null;
+    });
   }
 
   Future<void> _saveAll() async {
+    if (_imageActionsDisabled) return;
     final validCards = _cards.where((c) => !c.isEmpty).toList();
     if (validCards.isEmpty) {
-      previewMessage(context, 'Nhập ít nhất 1 từ tiếng Anh và nghĩa.');
+      showAppFeedback(context, 'Nhập ít nhất 1 từ tiếng Anh và nghĩa.');
       return;
     }
 
     final invalidCard = validCards.where((c) => !c.isValid).firstOrNull;
     if (invalidCard != null) {
-      previewMessage(
+      showAppFeedback(
         context,
         'Vui lòng nhập đủ từ tiếng Anh và nghĩa cho tất cả các thẻ.',
       );
@@ -272,7 +273,7 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
       final pos = (c.selectedPos ?? '').trim().toLowerCase();
       final key = '$eng:::$pos';
       if (seenKeys.contains(key)) {
-        previewMessage(
+        showAppFeedback(
           context,
           'Từ "$eng"${pos.isNotEmpty ? ' ($pos)' : ''} bị nhập trùng lặp trong danh sách này.',
         );
@@ -290,18 +291,38 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
         'phonetic': c.phonetic ?? '',
         'partOfSpeech': (c.selectedPos ?? 'Từ vựng').trim(),
         'example': c.exampleController.text.trim(),
-        if (_isValidImageUrl(c.imageUrl)) 'imageUrl': c.imageUrl!.trim(),
+        if (c.imageUrl != null) 'imageUrl': c.imageUrl,
       };
     }).toList();
 
     try {
-      await widget.controller.createBatchWords(widget.deckId, wordsPayload);
+      final result = await widget.controller.createBatchWords(
+        widget.deckId,
+        wordsPayload,
+      );
       if (!mounted) return;
-      previewMessage(context, 'Đã lưu ${validCards.length} từ thành công.');
+      final count = (result['words'] as List?)?.length ?? validCards.length;
+      if (count == 0) {
+        showAppFeedback(context, 'Các từ này đã có trong bộ từ.');
+        return;
+      }
+      final skipped = validCards.length - count;
+      showAppFeedback(
+        context,
+        skipped > 0
+            ? 'Đã lưu $count từ. $skipped từ đã có trong bộ.'
+            : 'Đã lưu $count từ thành công.',
+        icon: Icons.check_circle_outline_rounded,
+        success: true,
+      );
       Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
-        previewMessage(context, widget.controller.message(e));
+        showAppFeedback(
+          context,
+          widget.controller.message(e),
+          icon: Icons.error_outline_rounded,
+        );
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -348,7 +369,7 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
         child: CustomAppButton(
           text: saveLabel,
           isLoading: _isSaving,
-          onPressed: _isSaving ? null : _saveAll,
+          onPressed: _imageActionsDisabled ? null : _saveAll,
         ),
       ),
       child: ListView.builder(
@@ -429,7 +450,7 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   icon: const Icon(Icons.close, size: 20, color: AppColors.grey500),
-                  onPressed: _isSaving ? null : () => _removeCard(card),
+                  onPressed: _imageActionsDisabled ? null : () => _removeCard(card),
                 ),
             ],
           ),
@@ -620,53 +641,14 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
   }
 
   Widget _buildImagePickerArea(WordCardData card) {
-    final hasImage = _isValidImageUrl(card.imageUrl);
-
-    return InkWell(
-      onTap: _isSaving ? null : () => _showImageDialog(card),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF9FAFB),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: hasImage ? AppColors.primary500 : const Color(0xFFD1D5DB),
-            style: BorderStyle.solid,
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              hasImage ? Icons.image : Icons.add_photo_alternate_outlined,
-              size: 32,
-              color: hasImage ? AppColors.primary700 : AppColors.grey500,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              hasImage ? 'Đã liên kết ảnh minh họa' : 'Chọn ảnh cho ví dụ cho từ vựng',
-              style: designText(
-                13,
-                color: hasImage ? AppColors.primary700 : AppColors.grey600,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              ),
-              onPressed: _isSaving ? null : () => _showImageDialog(card),
-              child: Text(
-                hasImage ? 'Đổi ảnh' : 'Chọn ảnh',
-                style: designText(13, weight: FontWeight.w500),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return VocabularyImageField(
+      imageUrl: card.imageUrl,
+      semanticLabel: 'Ảnh minh họa từ vựng',
+      isUploading: identical(_uploadingCard, card),
+      onChoose: _imageActionsDisabled ? null : () => _pickImage(card),
+      onRemove: _imageActionsDisabled
+          ? null
+          : () => setState(() => card.imageUrl = null),
     );
   }
 }

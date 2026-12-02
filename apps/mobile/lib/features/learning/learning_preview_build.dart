@@ -73,11 +73,14 @@ extension _LearningPreviewBuild on _LearningPreviewState {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: math.max(24, MediaQuery.paddingOf(context).bottom),
+                bottom: PreviewNavigationBar.bottomInsetOf(context),
                 child: ValueListenableBuilder<int>(
                   valueListenable: selectedTab,
                   builder: (context, tab, _) => Container(
-                    padding: const EdgeInsets.only(top: 24, bottom: 8),
+                    padding: const EdgeInsets.only(
+                      top: 24,
+                      bottom: PreviewNavigationBar.bottomPadding,
+                    ),
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
@@ -123,7 +126,10 @@ extension _LearningPreviewBuild on _LearningPreviewState {
         child: child!,
       ),
     );
-    return widget.account == null ? PreviewSurface(child: surface) : surface;
+    return LookupScope.fromData(
+      data: _previewLookupScopeData(),
+      child: widget.account == null ? PreviewSurface(child: surface) : surface,
+    );
   }
 
   Widget tabContent(int page) {

@@ -243,11 +243,19 @@ export interface TutorMessageTurn {
   content: string;
 }
 
+export interface TutorWordContext {
+  selected_text: string;
+  sentence?: string;
+  surface_kind?: string;
+  cefr?: string;
+}
+
 export interface TutorChatRequest {
   message: string;
   quick_action?: TutorQuickAction;
   history: TutorMessageTurn[];
   context: TutorUserContext;
+  word_context?: TutorWordContext;
 }
 
 export interface TutorChatResponse {
@@ -259,4 +267,23 @@ export interface TutorChatResponse {
   mini_quiz: TutorMiniQuiz | null;
   mini_quizzes?: TutorMiniQuiz[];
   practice_prompt_card: TutorPracticePromptCard | null;
+}
+
+export interface MlWordLookupRequest {
+  text: string;
+  sentence?: string;
+}
+
+export interface MlWordLookupSense {
+  pos: string;
+  definition_vi: string;
+  example_en?: string;
+  example_vi?: string;
+}
+
+export interface MlWordLookupResponse {
+  word: string;
+  lemma?: string;
+  phonetic?: string;
+  senses: MlWordLookupSense[];
 }

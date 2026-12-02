@@ -82,3 +82,6 @@ AGENTS.md
 **/*firebase-adminsdk*.json
 **/service-account*.json
 firebase-debug.log*
+
+# Local runtime uploaded vocabulary media
+/apps/backend/media/vocabulary/

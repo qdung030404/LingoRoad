@@ -5,6 +5,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import 'ai_tutor_models.dart';
 
@@ -14,11 +15,15 @@ class TutorVocabCardView extends StatelessWidget {
     required this.card,
     this.savedDeckName,
     this.onSaveWord,
+    this.onSkipSave,
+    this.isSaving = false,
   });
 
   final TutorVocabCard card;
   final String? savedDeckName;
   final VoidCallback? onSaveWord;
+  final VoidCallback? onSkipSave;
+  final bool isSaving;
 
   @override
   Widget build(BuildContext context) {
@@ -44,14 +49,17 @@ class TutorVocabCardView extends StatelessWidget {
                   runSpacing: AppSpacing.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(
+                    ContextualLookupText.plain(
                       card.word,
                       style: designHeading(18, color: AppColors.grey900),
                     ),
                     if (card.phonetic.isNotEmpty)
                       Text(
                         card.phonetic,
-                        style: designText(13, color: AppColors.grey600),
+                        style: designText(
+                          13,
+                          color: AppColors.grey600,
+                        ).copyWith(fontFamily: 'Inter'),
                       ),
                     if (card.partOfSpeech.isNotEmpty)
                       Text(
@@ -86,7 +94,7 @@ class TutorVocabCardView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  ContextualLookupText.plain(
                     card.exampleEn,
                     style: designText(
                       14,
@@ -105,13 +113,31 @@ class TutorVocabCardView extends StatelessWidget {
               ),
             ),
           ],
-          if (onSaveWord != null) ...[
+          if (onSaveWord != null || isSaved) ...[
             AppSpacing.gapMd,
+            if (onSkipSave != null && !isSaved) ...[
+              Text(
+                'Bạn có muốn lưu từ này để ôn lại không?',
+                style: designText(14),
+              ),
+              AppSpacing.gapSm,
+            ],
             CustomAppButton(
-              text: isSaved ? 'Đã lưu vào: $savedDeckName' : 'Lưu vào từ vựng',
+              text: isSaved
+                  ? 'Đã lưu vào: $savedDeckName'
+                  : isSaving
+                  ? 'Đang lưu…'
+                  : onSkipSave != null
+                  ? 'Lưu từ'
+                  : 'Lưu vào từ vựng',
               isSecondary: isSaved,
-              onPressed: isSaved ? null : onSaveWord,
+              onPressed: isSaved || isSaving ? null : onSaveWord,
             ),
+            if (onSkipSave != null && !isSaved)
+              TextButton(
+                onPressed: isSaving ? null : onSkipSave,
+                child: const Text('Để sau'),
+              ),
           ],
         ],
       ),
@@ -646,7 +672,7 @@ class TutorPracticePromptCardView extends StatelessWidget {
               color: AppColors.primary25,
               borderRadius: AppRadius.cardSm,
             ),
-            child: Text(
+            child: ContextualLookupText.plain(
               card.promptEn,
               style: designText(
                 14,

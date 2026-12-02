@@ -7,6 +7,7 @@ import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../vocabulary/lesson_vocabulary_section.dart';
@@ -77,8 +78,22 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
       MediaQuery.paddingOf(context).bottom + 8,
     );
     final canPop = Navigator.of(context).canPop();
+    final defaultSource = switch (lesson?.kind) {
+      'READING' => 'reading',
+      'LISTENING' => 'listening',
+      'GRAMMAR' => 'grammar',
+      _ => 'general',
+    };
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    return LookupScope(
+      enabled: true,
+      vocabulary: widget.owner.vocabulary,
+      tutor: widget.owner.aiTutor,
+      defaultSource: defaultSource,
+      cefr: lesson?.cefrLevel,
+      lessonWords: learningItems(_introContent['keyVocabulary']),
+      child: Builder(
+        builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: AppColors.grey25,
@@ -388,6 +403,8 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
             ),
           ],
         ),
+      ),
+      ),
       ),
     );
   }

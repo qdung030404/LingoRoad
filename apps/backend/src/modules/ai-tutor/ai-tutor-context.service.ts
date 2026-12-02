@@ -44,6 +44,39 @@ interface DayPlanItemRaw {
 export class AiTutorContextService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async buildWordLookupContext(
+    userId: string,
+    cefrHint?: string,
+  ): Promise<TutorUserContext> {
+    const [profile, placement] = await Promise.all([
+      this.prisma.userProfile.findUnique({ where: { userId } }),
+      this.prisma.placementSession.findFirst({
+        where: { userId, status: 'COMPLETED', estimatedCefr: { not: null } },
+        orderBy: { completedAt: 'desc' },
+        select: { estimatedCefr: true },
+      }),
+    ]);
+
+    const normalizedHint = cefrHint?.trim().toUpperCase();
+    const validHint =
+      normalizedHint && normalizedHint in CEFR_RANK
+        ? (normalizedHint as CefrLevel)
+        : undefined;
+    const currentCefr =
+      validHint ?? placement?.estimatedCefr ?? profile?.selfAssessedCefr ?? 'A1';
+    const targetCefr = profile?.targetCefr ?? 'B1';
+
+    return {
+      current_cefr: currentCefr,
+      target_cefr: targetCefr,
+      weak_skills: [],
+      yesterday_lessons: [],
+      recent_fallback_lessons: [],
+      due_vocab: [],
+      recommended_lessons: [],
+    };
+  }
+
   async buildUserContext(userId: string, now: Date = new Date()): Promise<TutorUserContext> {
     const todayStr = learningDate(now);
     const yesterdayStr = learningDate(new Date(now.getTime() - DAY_MS));

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../vocabulary/lesson_vocabulary_section.dart';
@@ -120,7 +121,7 @@ class ListeningPreparation extends StatelessWidget {
           style: designText(12, weight: FontWeight.w600, color: labelColor),
         ),
         const SizedBox(height: 4),
-        Text(
+        ContextualLookupText.plain(
           text,
           style: designText(14, weight: weight, color: textColor, height: 1.45),
         ),

@@ -8,8 +8,10 @@ import 'package:mobile/shared/learning_detail_header.dart';
 import 'package:mobile/features/vocabulary/curated_topics_widgets.dart';
 import 'package:mobile/features/vocabulary/vocabulary_controller.dart';
 import 'package:mobile/features/vocabulary/vocabulary_pending_store.dart';
+import 'package:mobile/features/vocabulary/vocabulary_pages.dart';
 import 'package:mobile/features/vocabulary/vocabulary_repository.dart';
 import 'package:mobile/features/vocabulary/vocabulary_word_card.dart';
+import 'package:mobile/features/vocabulary/word_collection_widgets.dart';
 import 'test_helpers.dart';
 
 class _CuratedTopicsApi extends FakeApi {
@@ -18,13 +20,18 @@ class _CuratedTopicsApi extends FakeApi {
   final List<Map<String, Object?>> decks = <Map<String, Object?>>[
     <String, Object?>{
       'id': 'deck-travel',
-      'name': 'Du lịch & Lữ hành',
-      'wordCount': 20,
+      'name': 'Chuyến đi của tôi',
+      'totalWords': 20,
+      'rememberedWords': 5,
+      'needsReviewWords': 15,
     },
+    <String, Object?>{'id': 'deck-other', 'name': 'Family', 'totalWords': 2},
   ];
+  final Map<String, String> saved = {'topic-travel': 'deck-travel'};
 
   final List<Map<String, Object?>> topics = <Map<String, Object?>>[
     <String, Object?>{
+      'id': 'topic-travel',
       'slug': 'travel',
       'titleVi': 'Du lịch & Lữ hành',
       'titleEn': 'Travel & Tourism',
@@ -32,6 +39,7 @@ class _CuratedTopicsApi extends FakeApi {
       'totalWords': 20,
     },
     <String, Object?>{
+      'id': 'topic-technology',
       'slug': 'technology',
       'titleVi': 'Công nghệ & Máy tính',
       'titleEn': 'Technology & Computing',
@@ -79,8 +87,12 @@ class _CuratedTopicsApi extends FakeApi {
     if (path == '/vocabulary/summary') {
       return <String, Object?>{
         'totals': <String, Object?>{'totalWords': 20, 'rememberedWords': 5},
-        'decks': decks,
+        'decks': decks.take(2).toList(),
+        'curatedDecks': Map<String, String>.of(saved),
       };
+    }
+    if (method == 'GET' && Uri.parse(path).path == '/vocabulary/decks') {
+      return {'items': List.of(decks), 'nextCursor': null};
     }
     if (path == '/vocabulary/curated-topics') {
       return <String, Object?>{'topics': topics};
@@ -124,10 +136,12 @@ class _CuratedTopicsApi extends FakeApi {
     }
     if (method == 'POST' &&
         path == '/vocabulary/curated-topics/technology/clone') {
+      saved['topic-technology'] = 'deck-technology';
       decks.add(<String, Object?>{
         'id': 'deck-technology',
         'name': 'Công nghệ & Máy tính',
-        'wordCount': 20,
+        'totalWords': 20,
+        'needsReviewWords': 20,
       });
       return <String, Object?>{
         'deckId': 'deck-technology',
@@ -212,14 +226,28 @@ void main() {
       );
       expect(saveRect.height, greaterThanOrEqualTo(44));
 
-      // Pre-cloned card shows 'Mở bộ từ' and tapping opens deck directly.
+      // Pre-cloned card shows saved bookmark icon (without 'Mở bộ từ' text) and tapping opens deck directly.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('vocab-action-travel')),
+          matching: find.byIcon(Icons.bookmark_added_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('vocab-action-travel')),
+          matching: find.text('Mở bộ từ'),
+        ),
+        findsNothing,
+      );
       await tester.tap(
         find.byKey(const ValueKey<String>('vocab-action-travel')),
       );
       await tester.pumpAndSettle();
       expect(openedDeckId, 'deck-travel');
 
-      // Clones 'technology' -> switches permanently to 'Mở bộ từ' + 'Đã lưu'.
+      // Clones 'technology' -> switches footer icon to saved bookmark cleanly.
       await tester.tap(
         find.byKey(const ValueKey<String>('vocab-action-technology')),
       );
@@ -227,10 +255,23 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey<String>('vocab-action-technology')),
-          matching: find.text('Mở bộ từ'),
+          matching: find.byIcon(Icons.bookmark_added_rounded),
         ),
         findsOneWidget,
       );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('vocab-action-technology')),
+          matching: find.text('Mở bộ từ'),
+        ),
+        findsNothing,
+      );
+      final Finder toast = find.text('Đã lưu 20 từ');
+      expect(toast, findsOneWidget);
+      expect(tester.widget<SnackBar>(find.byType(SnackBar)).persist, isFalse);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(toast, findsNothing);
 
       // Search toggle reveals box, filters (accent-insensitive), shows empty state, clears on close.
       await tester.tap(
@@ -263,6 +304,53 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('refreshes the retained My Words tab after saving a topic', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 760);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final api = _CuratedTopicsApi();
+    final ctrl = VocabularyController(
+      repository: ApiVocabularyRepository(api),
+      accountId: 'user-curated',
+      isCurrent: () => true,
+      store: _InMemoryPendingStore(),
+    );
+    addTearDown(ctrl.dispose);
+    await ctrl.refresh();
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(1.25)),
+          child: child!,
+        ),
+        home: Scaffold(body: VocabularyWordsTab(controller: ctrl)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Công nghệ & Máy tính'), findsNothing);
+    expect(find.text('Đã nhớ 5/20'), findsOneWidget);
+    expect(find.text('15 cần ôn'), findsOneWidget);
+
+    await ctrl.cloneCuratedTopic('technology', topicId: 'topic-technology');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Công nghệ & Máy tính'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Công nghệ & Máy tính'), findsOneWidget);
+    expect(ctrl.getClonedDeckId('topic-technology'), 'deck-technology');
+    final tile = tester.widget<WordCollectionTile>(
+      find.byKey(const Key('vocabulary-deck-deck-technology')),
+    );
+    expect(tile.cover, 'assets/vocabulary/photos/cover-technology.webp');
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('renders cleanly at 320px narrow width with zero overflow', (
     WidgetTester tester,
@@ -348,7 +436,11 @@ void main() {
         greaterThan(navSize),
       );
       expect(find.text('Technology & Computing'), findsOneWidget);
-      expect(find.text('3 từ vựng'), findsOneWidget);
+      expect(find.text('3 từ vựng'), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('topic-reset-filters')),
+        findsNothing,
+      );
       expect(find.byType(VocabularyWordCard), findsAtLeastNWidgets(1));
       expect(find.textContaining('Thuật toán xử lý dữ liệu.'), findsOneWidget);
 
@@ -369,19 +461,20 @@ void main() {
       expect(verbY, allY);
       expect(adjY, allY);
 
-      // Filter by POS -> narrows strictly to 'digital'
+      // Filter by POS -> narrows strictly to 'digital' without reset filter button
       await tester.tap(find.byKey(const ValueKey<String>('topic-pos-Tính từ')));
       await tester.pumpAndSettle();
-      expect(find.text('Hiển thị 1 / 3 từ'), findsOneWidget);
+      expect(find.text('Hiển thị 1 / 3 từ'), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('topic-reset-filters')),
+        findsNothing,
+      );
       expect(find.text('digital'), findsOneWidget);
       expect(find.text('algorithm'), findsNothing);
 
-      // Reset filters -> restores all 3
-      await tester.tap(
-        find.byKey(const ValueKey<String>('topic-reset-filters')),
-      );
+      // Select 'Tất cả' -> restores all 3
+      await tester.tap(find.byKey(const ValueKey<String>('topic-pos-ALL')));
       await tester.pumpAndSettle();
-      expect(find.text('3 từ vựng'), findsOneWidget);
 
       // Search & clear
       await tester.enterText(
@@ -390,12 +483,21 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 260));
       await tester.pumpAndSettle();
-      expect(find.text('Hiển thị 1 / 3 từ'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(VocabularyWordCard),
+          matching: find.text('algorithm'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(
         find.byKey(const ValueKey<String>('curated-topic-search-clear')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('3 từ vựng'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('topic-reset-filters')),
+        findsNothing,
+      );
       expect(find.byType(VocabularyWordCard), findsAtLeastNWidgets(1));
 
       // Toggle 'Ẩn nghĩa' self-check mode & reveal card
@@ -424,19 +526,17 @@ void main() {
         findsOneWidget,
       );
 
-      // Clone topic -> bottom dock transitions to 'Học bộ từ này ngay'
+      // A saved topic opens the existing deck directly.
       await tester.tap(
         find.byKey(const ValueKey<String>('topic-save-to-library')),
       );
       await tester.pumpAndSettle();
+      expect(find.textContaining('Đã lưu vào Từ của tôi'), findsNothing);
       expect(
         find.byKey(const ValueKey<String>('topic-study-now')),
         findsOneWidget,
       );
-      expect(
-        find.byKey(const ValueKey<String>('topic-clone-copy')),
-        findsOneWidget,
-      );
+      expect(find.text('Mở bộ từ đã lưu'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey<String>('topic-study-now')));
       await tester.pump();
       expect(openedDeckId, 'deck-technology');

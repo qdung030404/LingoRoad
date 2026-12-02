@@ -7,6 +7,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import '../vocabulary/vocabulary_models.dart';
@@ -15,31 +16,50 @@ import 'ai_tutor_history_view.dart';
 import 'ai_tutor_models.dart';
 import 'ai_tutor_sheet_widgets.dart';
 
+typedef TutorWordSaveActions = ({
+  bool Function(TutorVocabCard) canSave,
+  String? Function(TutorVocabCard) savedDeck,
+  Future<String> Function(TutorVocabCard) save,
+});
+
 Future<void> showAiTutorSheet({
   required BuildContext context,
   required AiTutorController controller,
   required VocabularyController? vocabularyController,
-  required void Function(TutorLessonCard card) onOpenLesson,
+  void Function(TutorLessonCard card)? onOpenLesson,
   void Function(TutorPracticePromptCard card)? onOpenPracticePrompt,
+  TutorWordSaveActions? wordSaveActions,
 }) {
-  unawaited(controller.loadSuggestions());
+  if (controller.wordFocus == null) unawaited(controller.loadSuggestions());
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: false,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (sheetContext) => _AiTutorSheetContent(
-      controller: controller,
-      vocabularyController: vocabularyController,
-      onOpenLesson: (card) {
-        Navigator.of(sheetContext).pop();
-        onOpenLesson(card);
-      },
-      onOpenPracticePrompt: onOpenPracticePrompt == null
-          ? null
-          : (card) {
-              Navigator.of(sheetContext).pop();
-              onOpenPracticePrompt(card);
-            },
+    builder: (sheetContext) => LookupScope(
+      enabled: true,
+      defaultSource: 'ai_tutor',
+      cefr: controller.currentCefr,
+      vocabulary: vocabularyController,
+      tutor: controller,
+      isInsideAiTutorSheet: true,
+      child: _AiTutorSheetContent(
+        controller: controller,
+        vocabularyController: vocabularyController,
+        onOpenLesson: onOpenLesson == null
+            ? null
+            : (card) {
+                Navigator.of(sheetContext).pop();
+                onOpenLesson(card);
+              },
+        onOpenPracticePrompt: onOpenPracticePrompt == null
+            ? null
+            : (card) {
+                Navigator.of(sheetContext).pop();
+                onOpenPracticePrompt(card);
+              },
+        wordSaveActions: wordSaveActions,
+      ),
     ),
   );
 }
@@ -48,14 +68,16 @@ class _AiTutorSheetContent extends StatefulWidget {
   const _AiTutorSheetContent({
     required this.controller,
     required this.vocabularyController,
-    required this.onOpenLesson,
+    this.onOpenLesson,
     this.onOpenPracticePrompt,
+    this.wordSaveActions,
   });
 
   final AiTutorController controller;
   final VocabularyController? vocabularyController;
-  final void Function(TutorLessonCard card) onOpenLesson;
+  final void Function(TutorLessonCard card)? onOpenLesson;
   final void Function(TutorPracticePromptCard card)? onOpenPracticePrompt;
+  final TutorWordSaveActions? wordSaveActions;
 
   @override
   State<_AiTutorSheetContent> createState() => _AiTutorSheetContentState();
@@ -65,6 +87,15 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
   final TextEditingController _input = TextEditingController();
   final ScrollController _scroll = ScrollController();
   bool _showHistory = false;
+  bool _dismissedWordSave = false;
+  bool _savingContextWord = false;
+  String? _contextSaveError;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.controller.wordFocus != null) _scrollToBottom();
+  }
 
   @override
   void dispose() {
@@ -74,6 +105,14 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
   }
 
   void _handleChipTap(TutorSuggestion s) {
+    if (widget.controller.wordFocus != null) {
+      _send(
+        s.prompt,
+        s.quickAction.isEmpty ? null : s.quickAction,
+        s.label,
+      );
+      return;
+    }
     if (s.quickAction == 'VOCAB_EXPLAIN') {
       widget.controller.startVocabExplainFlow();
       _scrollToBottom();
@@ -92,7 +131,39 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
     _send(s.prompt, s.quickAction);
   }
 
-  void _send([String? overrideText, String? quickAction]) {
+  List<TutorSuggestion> _wordFocusSuggestions(String word) => [
+    TutorSuggestion(
+      id: 'word_grammar',
+      label: 'Ngữ pháp trong câu',
+      prompt: 'Phân tích ngắn gọn vai trò ngữ pháp của "$word" trong câu này.',
+      quickAction: '',
+    ),
+    TutorSuggestion(
+      id: 'word_synonyms',
+      label: 'Từ đồng nghĩa',
+      prompt: 'Gợi ý 2–3 từ đồng nghĩa hoặc cách nói tương đương cho "$word".',
+      quickAction: 'VOCAB_EXPLAIN',
+    ),
+    TutorSuggestion(
+      id: 'word_pronunciation',
+      label: 'Mẹo phát âm',
+      prompt: 'Hướng dẫn cách phát âm, trọng âm và nối âm cho "$word".',
+      quickAction: 'VOCAB_EXPLAIN',
+    ),
+    TutorSuggestion(
+      id: 'word_more_examples',
+      label: 'Thêm ví dụ',
+      prompt:
+          'Cho mình thêm 2 câu ví dụ tiếng Anh ngắn dùng "$word" kèm dịch tiếng Việt.',
+      quickAction: '',
+    ),
+  ];
+
+  void _send([
+    String? overrideText,
+    String? quickAction,
+    String? displayOverride,
+  ]) {
     final text = (overrideText ?? _input.text).trim();
     if (text.isEmpty || widget.controller.isSending) return;
     if (overrideText == null) {
@@ -100,7 +171,11 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
     }
     unawaited(
       widget.controller
-          .sendMessage(text, quickAction: quickAction)
+          .sendMessage(
+            text,
+            quickAction: quickAction,
+            displayOverride: displayOverride,
+          )
           .then((_) => _scrollToBottom()),
     );
     _scrollToBottom();
@@ -117,10 +192,29 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
     });
   }
 
-  Future<void> _handleSaveVocab(
-    String messageId,
-    TutorVocabCard card,
-  ) async {
+  Future<void> _handleSaveVocab(String messageId, TutorVocabCard card) async {
+    final wordActions = widget.wordSaveActions;
+    if (wordActions != null) {
+      if (_savingContextWord) return;
+      setState(() {
+        _savingContextWord = true;
+        _contextSaveError = null;
+      });
+      try {
+        final name = await wordActions.save(card);
+        if (mounted) widget.controller.markVocabSaved(messageId, name);
+      } catch (error) {
+        if (mounted) {
+          _contextSaveError =
+              widget.vocabularyController?.message(error) ??
+              'Không lưu được từ. Hãy thử lại.';
+        }
+      } finally {
+        if (mounted) setState(() => _savingContextWord = false);
+      }
+      return;
+    }
+
     final vocab = widget.vocabularyController;
     if (vocab == null) {
       _showToast('Vui lòng đăng nhập để lưu từ vựng.');
@@ -299,7 +393,8 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
               animation: widget.controller,
               builder: (context, _) {
                 final ctrl = widget.controller;
-                if (_showHistory) {
+                final focused = ctrl.wordFocus != null;
+                if (_showHistory && !focused) {
                   return AiTutorHistoryView(
                     sessions: ctrl.sessions,
                     activeSessionId: ctrl.activeSessionId,
@@ -319,18 +414,32 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                     onClearAll: ctrl.clearAllSessions,
                   );
                 }
+                final wordActions = widget.wordSaveActions;
+                final wordSaveIndex = wordActions == null
+                    ? -1
+                    : ctrl.messages.indexWhere(
+                        (message) =>
+                            !message.isRefused &&
+                            message.vocabCard != null &&
+                            wordActions.canSave(message.vocabCard!),
+                      );
                 return Column(
                   children: [
                     _SheetHeader(
                       cefr: ctrl.currentCefr,
+                      focusedWord: ctrl.wordFocus?.word,
                       remainingQuota: ctrl.remainingDailyQuota,
                       dailyLimit: ctrl.dailyLimit,
                       isSending: ctrl.isSending,
-                      onOpenHistory: () => setState(() => _showHistory = true),
+                      onOpenHistory: focused
+                          ? null
+                          : () => setState(() => _showHistory = true),
                       onClose: () => Navigator.of(context).pop(),
                     ),
                     _QuickActionChips(
-                      suggestions: ctrl.suggestions,
+                      suggestions: focused
+                          ? _wordFocusSuggestions(ctrl.wordFocus!.word)
+                          : ctrl.suggestions,
                       enabled: !ctrl.isSending,
                       onTapChip: _handleChipTap,
                     ),
@@ -346,12 +455,22 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                               controller: _scroll,
                               padding: const EdgeInsets.all(AppSpacing.md),
                               itemCount:
-                                  ctrl.messages.length + (ctrl.isSending ? 1 : 0),
+                                  ctrl.messages.length +
+                                  (ctrl.isSending ? 1 : 0),
                               itemBuilder: (context, index) {
                                 if (index >= ctrl.messages.length) {
-                                  return const AiTutorTypingIndicator();
+                                  return AiTutorTypingIndicator(
+                                    label: focused
+                                        ? 'Trợ lý AI đang giải thích…'
+                                        : null,
+                                  );
                                 }
                                 final msg = ctrl.messages[index];
+                                final contextCard = index == wordSaveIndex
+                                    ? msg.vocabCard
+                                    : null;
+                                final showWordSave =
+                                    contextCard != null && !_dismissedWordSave;
                                 return AiTutorMessageBubble(
                                   message: msg,
                                   onSelectQuizOption: (qIdx, opt) =>
@@ -381,12 +500,28 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                   onOpenPracticePrompt:
                                       widget.onOpenPracticePrompt,
                                   onAskFollowUp: (prompt) => _send(prompt),
-                                  onSaveVocab: msg.vocabCard == null
+                                  savedWordDeck: contextCard == null
                                       ? null
-                                      : () => _handleSaveVocab(
+                                      : wordActions!.savedDeck(contextCard),
+                                  onSaveVocab:
+                                      msg.vocabCard != null &&
+                                          (!focused || showWordSave)
+                                      ? () => _handleSaveVocab(
                                           msg.id,
                                           msg.vocabCard!,
-                                        ),
+                                        )
+                                      : null,
+                                  onSkipVocab: showWordSave
+                                      ? () => setState(() {
+                                          _dismissedWordSave = true;
+                                          _contextSaveError = null;
+                                        })
+                                      : null,
+                                  savingWord:
+                                      showWordSave && _savingContextWord,
+                                  wordSaveError: showWordSave
+                                      ? _contextSaveError
+                                      : null,
                                 );
                               },
                             ),
@@ -405,6 +540,8 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                     AiTutorChatInputBar(
                       controller: _input,
                       isSending: ctrl.isSending,
+                      maxLength: ctrl.inputLimit,
+                      hint: focused ? 'Hỏi thêm về từ này…' : null,
                       onSend: () => _send(),
                     ),
                   ],
@@ -421,22 +558,25 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
 class _SheetHeader extends StatelessWidget {
   const _SheetHeader({
     required this.cefr,
+    this.focusedWord,
     required this.remainingQuota,
     required this.dailyLimit,
     required this.isSending,
-    required this.onOpenHistory,
+    this.onOpenHistory,
     required this.onClose,
   });
 
   final String cefr;
+  final String? focusedWord;
   final int remainingQuota;
   final int dailyLimit;
   final bool isSending;
-  final VoidCallback onOpenHistory;
+  final VoidCallback? onOpenHistory;
   final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
+    final isWordChat = focusedWord != null && focusedWord!.trim().isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -465,24 +605,29 @@ class _SheetHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Trợ lý Học tập AI',
+                  isWordChat ? 'Giải thích “$focusedWord”' : 'Trợ lý Học tập AI',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: designHeading(16, color: AppColors.grey900),
                 ),
                 Text(
-                  'Trình độ $cefr · Còn $remainingQuota/$dailyLimit lượt hôm nay',
+                  isWordChat
+                      ? 'Trợ lý AI · Còn $remainingQuota/$dailyLimit lượt hôm nay'
+                      : 'Trình độ $cefr · Còn $remainingQuota/$dailyLimit lượt hôm nay',
                   style: designText(12, color: AppColors.grey600),
                 ),
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'Lịch sử hội thoại',
-            onPressed: isSending ? null : onOpenHistory,
-            icon: Icon(
-              Icons.history_rounded,
-              color: isSending ? AppColors.grey400 : AppColors.grey700,
+          if (onOpenHistory != null)
+            IconButton(
+              tooltip: 'Lịch sử hội thoại',
+              onPressed: isSending ? null : onOpenHistory,
+              icon: Icon(
+                Icons.history_rounded,
+                color: isSending ? AppColors.grey400 : AppColors.grey700,
+              ),
             ),
-          ),
           IconButton(
             tooltip: 'Đóng',
             onPressed: onClose,

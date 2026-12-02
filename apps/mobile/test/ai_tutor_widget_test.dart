@@ -51,6 +51,7 @@ class _FakeAiTutorRepository implements AiTutorRepository {
     required String message,
     String? quickAction,
     required List<Map<String, String>> history,
+    Map<String, dynamic>? wordContext,
   }) async {
     if (quickAction == 'PRACTICE_PROMPT') {
       return const TutorChatResult(

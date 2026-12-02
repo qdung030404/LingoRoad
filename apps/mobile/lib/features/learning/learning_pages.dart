@@ -4,6 +4,7 @@ import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import 'activity_collector.dart';
@@ -14,6 +15,7 @@ import 'learning_lesson_intro_page.dart';
 import 'learning_repository.dart';
 import 'learning_widgets.dart';
 import 'listening_audio.dart';
+import 'reading_word_lookup_sheet.dart';
 
 export 'grammar_lesson_launcher.dart';
 export 'learning_catalogue.dart';
@@ -80,6 +82,8 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
   String? _audioIdentity;
   bool _leaving = false;
   bool _viewingPassage = false;
+  bool _viewingWord = false;
+  bool _viewingWordTutor = false;
   @override
   void initState() {
     super.initState();
@@ -148,7 +152,10 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
       attemptId: attempt.id,
       isEligible: () =>
           mounted &&
-          (_viewingPassage || ModalRoute.of(context)?.isCurrent == true) &&
+          !_viewingWordTutor &&
+          (_viewingPassage ||
+              _viewingWord ||
+              ModalRoute.of(context)?.isCurrent == true) &&
           !controller.loading &&
           controller.attempt?.completed == false,
     );
@@ -332,7 +339,29 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
       final checked = answer?['checked'] == true;
       final blocked = controller.busy;
       final last = index == items.length - 1;
-      return Listener(
+      final defaultSource = switch (attempt.lesson.kind) {
+        'READING' => 'reading',
+        'LISTENING' => 'listening',
+        'GRAMMAR' => 'grammar',
+        _ => 'general',
+      };
+      return LookupScope(
+        enabled: true,
+        vocabulary: widget.owner.vocabulary,
+        tutor: widget.owner.aiTutor,
+        defaultSource: defaultSource,
+        cefr: attempt.lesson.cefrLevel,
+        lessonWords: learningItems(attempt.content['keyVocabulary']),
+        onInteraction: _touchImmediately,
+        onLookupOpenChanged: (open) {
+          _viewingWord = open;
+          if (!open && mounted) _touchImmediately();
+        },
+        onTutorOpenChanged: (showing) {
+          _viewingWordTutor = showing;
+          if (!showing && mounted) _touchImmediately();
+        },
+        child: Listener(
         onPointerDown: (_) => _touchImmediately(),
         onPointerMove: (_) => _touchThrottled(),
         onPointerSignal: (_) => _touchThrottled(),
@@ -541,9 +570,9 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                 if (study)
                   LearningCard(
                     children: [
-                      learningHeading(
+                      ContextualLookupText.plain(
                         item['word'] as String? ?? item['title'] as String,
-                        size: 28,
+                        style: designHeading(28),
                       ),
                       if (item['phonetic'] case final String text)
                         learningBody(text),
@@ -556,9 +585,23 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                         ),
                       if (item['meaning'] case final String text)
                         learningHeading(text),
-                      learningBody(item['body'] as String? ?? '', size: 18),
+                      ContextualLookupText.plain(
+                        item['body'] as String? ?? '',
+                        style: designText(
+                          18,
+                          color: AppColors.grey800,
+                          height: 1.5,
+                        ),
+                      ),
                       if (item['example'] case final String text)
-                        learningBody(text, size: 18),
+                        ContextualLookupText.plain(
+                          text,
+                          style: designText(
+                            18,
+                            color: AppColors.grey800,
+                            height: 1.5,
+                          ),
+                        ),
                     ],
                   )
                 else ...[
@@ -580,6 +623,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                       const SizedBox(height: 12),
                     ],
                     _passageCard(
+                      attempt,
                       passage,
                       highlightText: checked
                           ? (answer!['evidence'] as String?)
@@ -628,12 +672,15 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                     const SizedBox(height: 16),
                   ],
                   if (reading || listening || isGrammarQuiz)
-                    Text(
+                    ContextualLookupText.plain(
                       item['prompt'] as String,
                       style: designHeading(18, height: 1.4),
                     )
                   else
-                    learningHeading(item['prompt'] as String, size: 22),
+                    ContextualLookupText.plain(
+                      item['prompt'] as String,
+                      style: designHeading(22),
+                    ),
                   const SizedBox(height: 16),
                   if ((reading || listening) &&
                       hasVisualImageOptions(options)) ...[
@@ -709,6 +756,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
               ],
             ),
           ),
+        ),
         ),
       );
     },
@@ -793,7 +841,10 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(option['text'] as String, style: designText(16)),
+                child: ContextualLookupText.plain(
+                  option['text'] as String,
+                  style: designText(16),
+                ),
               ),
             ],
           ),

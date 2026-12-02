@@ -55,10 +55,10 @@ export class VocabularyController {
 
   @Public()
   @UseGuards(ThrottlerGuard)
-  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Get('lookup')
   async lookupOnline(@Query() q: LookupOnlineQueryDto) {
-    return response(await this.curated.lookupOnline(q.word));
+    return response(await this.curated.lookupOnline(q.word, q.sentence));
   }
 
   @UseGuards(ThrottlerGuard)
@@ -97,6 +97,15 @@ export class VocabularyController {
   @Delete('decks/:id') async deleteDeck(@CurrentUser('sub') u: string, @Param('id', ParseUUIDPipe) id: string, @Body() d: VocabularyVersionDto) { return response(await this.library.deleteDeck(u, id, d)); }
   @Get('decks/:id/words') async words(@CurrentUser('sub') u: string, @Param('id', ParseUUIDPipe) id: string, @Query() q: VocabularyListQuery) { return response(await this.library.words(u, id, q)); }
   @Post('decks/:id/words') async createWord(@CurrentUser('sub') u: string, @Param('id', ParseUUIDPipe) id: string, @Body() d: VocabularyCreateWordDto) { return response(await this.library.createWord(u, id, d)); }
+  @Post('decks/:id/lookup-words')
+  @HttpCode(200)
+  async saveLookupWordToDeck(
+    @CurrentUser('sub') u: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() d: VocabularyCreateWordDto,
+  ) {
+    return response(await this.library.saveLookupWordToDeck(u, id, d));
+  }
   @Post('decks/:id/words/batch') async createBatchWords(@CurrentUser('sub') u: string, @Param('id', ParseUUIDPipe) id: string, @Body() d: VocabularyCreateBatchWordsDto) { return response(await this.library.createBatchWords(u, id, d)); }
   @Patch('words/:id') async updateWord(@CurrentUser('sub') u: string, @Param('id', ParseUUIDPipe) id: string, @Body() d: VocabularyUpdateWordDto) { return response(await this.library.updateWord(u, id, d)); }
   @Delete('words/:id') async deleteWord(@CurrentUser('sub') u: string, @Param('id', ParseUUIDPipe) id: string, @Body() d: VocabularyVersionDto) { return response(await this.library.deleteWord(u, id, d)); }

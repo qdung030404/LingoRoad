@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import 'learning_controller.dart';
@@ -152,7 +153,18 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
     final explanation = (answer?['explanation'] as String? ?? '').trim();
     final audio = widget.audio;
     final controller = widget.controller;
-    return PopScope(
+    final defaultSource = switch (attempt.lesson.kind) {
+      'READING' => 'reading',
+      'LISTENING' => 'listening',
+      'GRAMMAR' => 'grammar',
+      _ => 'general',
+    };
+    return LookupScope(
+      defaultSource: defaultSource,
+      cefr: attempt.lesson.cefrLevel,
+      lessonWords: learningItems(attempt.content['keyVocabulary']),
+      child: Builder(
+        builder: (context) => PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) unawaited(audio?.pause());
       },
@@ -343,8 +355,9 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                               ),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text(
+                                child: ContextualLookupText.plain(
                                   '${segment['speaker']} · ${segment['text']}',
+                                  sentenceContext: segment['text'] as String? ?? '',
                                   style: designText(
                                     14,
                                     weight: FontWeight.w500,
@@ -418,7 +431,10 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                       ),
               ),
             const SizedBox(height: 20),
-            learningHeading(question['prompt'] as String, size: 18),
+            ContextualLookupText.plain(
+              question['prompt'] as String,
+              style: designHeading(18, height: 1.35),
+            ),
             const SizedBox(height: 12),
             if (hasVisualImageOptions(learningItems(question['options']))) ...[
               PracticeImageAnswerGrid(
@@ -462,7 +478,14 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                   spacing: 6,
                   children: [
                     learningHeading('Lời giải', size: 16),
-                    learningBody(explanation, size: 14),
+                    ContextualLookupText.plain(
+                      explanation,
+                      style: designText(
+                        14,
+                        color: AppColors.grey800,
+                        height: 1.5,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -505,6 +528,8 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
             ],
           ],
         ),
+      ),
+      ),
       ),
     );
   }

@@ -20,15 +20,15 @@ class CuratedPosFilterTab {
   final int count;
 }
 
-/// Topic cover photo masked with an emerald scrim dissolving smoothly into canvas.
+/// Topic cover photo (or pure emerald backdrop) masked into canvas background.
 class CuratedTopicHeroBackdrop extends StatelessWidget {
   const CuratedTopicHeroBackdrop({
     super.key,
-    required this.imageUrl,
-    required this.slug,
+    this.imageUrl,
+    this.slug = '',
   });
 
-  final String imageUrl;
+  final String? imageUrl;
   final String slug;
 
   static const double _fadeHeight = 100;
@@ -36,38 +36,56 @@ class CuratedTopicHeroBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool hasImage = imageUrl != null && imageUrl!.trim().isNotEmpty;
+
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
         Positioned.fill(
           bottom: _fadeHeight,
-          child: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              LearningMediaImage(
-                imageUrl: imageUrl,
-                width: double.infinity,
-                height: double.infinity,
-                fit: BoxFit.cover,
-                fallbackIcon: getTopicIcon(slug),
-              ),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: <Color>[
-                      Color(0xB8112D1B),
-                      Color(0xBD163821),
-                      Color(0xF0265638),
-                      _midGreen,
-                    ],
-                    stops: <double>[0, 0.48, 0.86, 1],
+          child: hasImage
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    LearningMediaImage(
+                      imageUrl: imageUrl,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.cover,
+                      fallbackIcon: getTopicIcon(slug),
+                    ),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: <Color>[
+                            Color(0xB8112D1B),
+                            Color(0xBD163821),
+                            Color(0xF0265638),
+                            _midGreen,
+                          ],
+                          stops: <double>[0, 0.48, 0.86, 1],
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[
+                        Color(0xFF112D1B),
+                        Color(0xFF163821),
+                        Color(0xFF265638),
+                        _midGreen,
+                      ],
+                      stops: <double>[0, 0.48, 0.86, 1],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
         ),
         const Positioned(
           left: 0,
@@ -186,7 +204,7 @@ class CuratedTopicHeroHeader extends StatelessWidget {
   }
 }
 
-/// Lead card holding the search field and single-row POS segmented filter bar.
+/// Lead card holding the search field and single-row segmented filter bar.
 class CuratedTopicControlCard extends StatelessWidget {
   const CuratedTopicControlCard({
     super.key,
@@ -197,6 +215,12 @@ class CuratedTopicControlCard extends StatelessWidget {
     required this.tabs,
     required this.selectedPosKey,
     required this.onSelectPos,
+    this.searchFieldKey = const ValueKey<String>('curated-topic-search'),
+    this.clearSearchKey = const ValueKey<String>(
+      'curated-topic-search-clear',
+    ),
+    this.tabKeyPrefix = 'topic-pos-',
+    this.hintText = 'Tìm từ vựng hoặc nghĩa...',
   });
 
   final TextEditingController searchController;
@@ -205,10 +229,15 @@ class CuratedTopicControlCard extends StatelessWidget {
   final VoidCallback onClearSearch;
   final List<CuratedPosFilterTab> tabs;
   final String selectedPosKey;
-  final ValueChanged<String> onSelectPos;
+  final ValueChanged<String>? onSelectPos;
+  final Key searchFieldKey;
+  final Key clearSearchKey;
+  final String tabKeyPrefix;
+  final String hintText;
 
   @override
   Widget build(BuildContext context) {
+    final selectPos = onSelectPos;
     final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
     final Duration animDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
@@ -234,7 +263,7 @@ class CuratedTopicControlCard extends StatelessWidget {
           SizedBox(
             height: 42,
             child: TextField(
-              key: const ValueKey<String>('curated-topic-search'),
+              key: searchFieldKey,
               controller: searchController,
               onChanged: onSearchChanged,
               textAlignVertical: TextAlignVertical.center,
@@ -244,7 +273,7 @@ class CuratedTopicControlCard extends StatelessWidget {
                 color: AppColors.grey900,
               ),
               decoration: InputDecoration(
-                hintText: 'Tìm từ vựng hoặc nghĩa...',
+                hintText: hintText,
                 hintStyle: designText(13.5, color: AppColors.grey500),
                 prefixIcon: const Icon(
                   Icons.search_rounded,
@@ -253,9 +282,7 @@ class CuratedTopicControlCard extends StatelessWidget {
                 ),
                 suffixIcon: hasSearchText
                     ? IconButton(
-                        key: const ValueKey<String>(
-                          'curated-topic-search-clear',
-                        ),
+                        key: clearSearchKey,
                         tooltip: 'Xóa tìm kiếm',
                         onPressed: onClearSearch,
                         icon: Container(
@@ -309,10 +336,13 @@ class CuratedTopicControlCard extends StatelessWidget {
                       flex: tabs[i].label.length + (isNarrow ? 1 : 4),
                       child: _PosSegmentItem(
                         tab: tabs[i],
+                        keyPrefix: tabKeyPrefix,
                         selected: selectedPosKey == tabs[i].key,
                         showCount: !isNarrow,
                         duration: animDuration,
-                        onTap: () => onSelectPos(tabs[i].key),
+                        onTap: selectPos == null
+                            ? null
+                            : () => selectPos(tabs[i].key),
                       ),
                     ),
                   ],
@@ -329,6 +359,7 @@ class CuratedTopicControlCard extends StatelessWidget {
 class _PosSegmentItem extends StatelessWidget {
   const _PosSegmentItem({
     required this.tab,
+    required this.keyPrefix,
     required this.selected,
     required this.showCount,
     required this.duration,
@@ -336,15 +367,16 @@ class _PosSegmentItem extends StatelessWidget {
   });
 
   final CuratedPosFilterTab tab;
+  final String keyPrefix;
   final bool selected;
   final bool showCount;
   final Duration duration;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      key: ValueKey<String>('topic-pos-${tab.key}'),
+      key: ValueKey<String>('$keyPrefix${tab.key}'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: AnimatedContainer(
@@ -378,7 +410,9 @@ class _PosSegmentItem extends StatelessWidget {
                   fontFamilyFallback: AppTextStyles.fontFallback,
                   fontSize: showCount ? 11.5 : 11,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                  color: selected ? AppColors.grey900 : AppColors.grey700,
+                  color: onTap == null
+                      ? AppColors.grey500
+                      : selected ? AppColors.grey900 : AppColors.grey700,
                 ),
               ),
               if (showCount) ...<Widget>[
@@ -445,123 +479,77 @@ class CuratedTopicMetaBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String countText = hasActiveFilter
-        ? 'Hiển thị $visibleCount / $totalLoadedCount từ'
-        : '$totalLoadedCount từ vựng';
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: HideMeaningsToggleChip(
+        chipKey: const ValueKey<String>('topic-hide-meanings-toggle'),
+        hideMeanings: hideMeanings,
+        onTap: onToggleHideMeanings,
+      ),
+    );
+  }
+}
 
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
+/// Shared self-test pill toggle for hiding/showing Vietnamese definitions.
+class HideMeaningsToggleChip extends StatelessWidget {
+  const HideMeaningsToggleChip({
+    super.key,
+    this.chipKey,
+    required this.hideMeanings,
+    required this.onTap,
+  });
+
+  final Key? chipKey;
+  final bool hideMeanings;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color foreground = onTap == null
+        ? AppColors.grey500
+        : hideMeanings ? AppColors.primary800 : AppColors.grey700;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: chipKey,
+        borderRadius: BorderRadius.circular(99),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: hideMeanings ? AppColors.primary25 : AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(
+              color: hideMeanings ? AppColors.primary500 : AppColors.grey200,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
-                countText,
-                style:
-                    designText(
-                      12.5,
-                      weight: FontWeight.w700,
-                      color: AppColors.grey900,
-                    ).copyWith(
-                      fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures(),
-                      ],
-                    ),
+              Icon(
+                hideMeanings
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                size: 14,
+                color: foreground,
               ),
-              if (hasActiveFilter)
-                GestureDetector(
-                  key: const ValueKey<String>('topic-reset-filters'),
-                  onTap: onResetFilters,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary25,
-                      borderRadius: BorderRadius.circular(7),
-                    ),
-                    child: Text(
-                      'Đặt lại lọc',
-                      style: designText(
-                        11.5,
-                        weight: FontWeight.w700,
-                        color: AppColors.primary700,
-                      ),
-                    ),
-                  ),
-                )
-              else if (isCloned)
-                Text(
-                  '✓ Đã lưu vào Từ của tôi',
-                  style: designText(
-                    12,
-                    weight: FontWeight.w600,
-                    color: AppColors.primary700,
-                  ),
-                )
-              else if (savedIndividualCount > 0)
-                Text(
-                  'Đã lưu riêng $savedIndividualCount từ',
-                  style: designText(
-                    12,
-                    weight: FontWeight.w600,
-                    color: AppColors.primary700,
-                  ),
+              const SizedBox(width: 5),
+              Text(
+                'Ẩn nghĩa',
+                style: designText(
+                  11.5,
+                  weight: FontWeight.w700,
+                  color: foreground,
                 ),
+              ),
             ],
           ),
         ),
-        const SizedBox(width: 8),
-        InkWell(
-          key: const ValueKey<String>('topic-hide-meanings-toggle'),
-          borderRadius: BorderRadius.circular(99),
-          onTap: onToggleHideMeanings,
-          child: AnimatedContainer(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
-            height: 32,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(
-              color: hideMeanings
-                  ? AppColors.primary25
-                  : AppColors.surfaceLight,
-              borderRadius: BorderRadius.circular(99),
-              border: Border.all(
-                color: hideMeanings ? AppColors.primary500 : AppColors.grey200,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Icon(
-                  hideMeanings
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                  size: 14,
-                  color: hideMeanings
-                      ? AppColors.primary800
-                      : AppColors.grey700,
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  'Ẩn nghĩa',
-                  style: designText(
-                    11.5,
-                    weight: FontWeight.w700,
-                    color: hideMeanings
-                        ? AppColors.primary800
-                        : AppColors.grey700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -587,10 +575,9 @@ class CuratedTopicBottomDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
     final String saveText = totalWordsLabel.isNotEmpty
-        ? 'Thêm $totalWordsLabel từ vào Từ của tôi'
-        : 'Thêm vào Từ của tôi';
+        ? 'Lưu $totalWordsLabel từ vào Từ của tôi'
+        : 'Lưu vào Từ của tôi';
 
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -613,83 +600,138 @@ class CuratedTopicBottomDock extends StatelessWidget {
             horizontalPadding,
             12,
           ),
-          child: isCloned
-              ? Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: SizedBox(
-                        height: isNarrow ? 46 : 48,
-                        child: ElevatedButton.icon(
-                          key: const ValueKey<String>('topic-study-now'),
-                          onPressed: onOpenClonedDeck,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.grey900,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: const StadiumBorder(),
-                          ),
-                          iconAlignment: IconAlignment.end,
-                          icon: const Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 18,
-                          ),
-                          label: Text(
-                            'Học bộ từ này ngay',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: designText(
-                              isNarrow ? 13.5 : 14.5,
-                              weight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Container(
-                      width: isNarrow ? 46 : 48,
-                      height: isNarrow ? 46 : 48,
-                      decoration: BoxDecoration(
-                        color: AppColors.grey50,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.grey200),
-                      ),
-                      child: IconButton(
-                        key: const ValueKey<String>('topic-clone-copy'),
-                        tooltip: 'Lưu bản sao mới',
-                        onPressed: isCloning ? null : onClone,
-                        icon: isCloning
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.grey800,
-                                ),
-                              )
-                            : const Icon(
-                                Icons.copy_rounded,
-                                size: 19,
-                                color: AppColors.grey800,
-                              ),
-                      ),
-                    ),
-                  ],
-                )
-              : CustomAppButton(
-                  key: const ValueKey<String>('topic-save-to-library'),
-                  text: saveText,
-                  isLoading: isCloning,
-                  icon: const Icon(
-                    Icons.bookmark_add_outlined,
-                    color: Colors.white,
-                    size: 19,
-                  ),
-                  onPressed: onClone,
-                ),
+          child: CustomAppButton(
+            key: ValueKey<String>(
+              isCloned ? 'topic-study-now' : 'topic-save-to-library',
+            ),
+            text: isCloned ? 'Mở bộ từ đã lưu' : saveText,
+            isLoading: isCloning && !isCloned,
+            icon: Icon(
+              isCloned
+                  ? Icons.bookmark_added_outlined
+                  : Icons.bookmark_add_outlined,
+              color: Colors.white,
+              size: 19,
+            ),
+            onPressed: isCloned ? onOpenClonedDeck : onClone,
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Smooth fade transition when filter tabs or search text changes on slivers.
+class FilterRevealSliver extends StatefulWidget {
+  const FilterRevealSliver({
+    super.key,
+    required this.filterKey,
+    required this.sliverBuilder,
+  });
+
+  final String filterKey;
+  final Widget Function(BuildContext context, Animation<double> reveal)
+  sliverBuilder;
+
+  @override
+  State<FilterRevealSliver> createState() => _FilterRevealSliverState();
+}
+
+class _FilterRevealSliverState extends State<FilterRevealSliver>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+    value: 1,
+  );
+  late final CurvedAnimation _curved = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+  late final Animation<double> _opacity = Tween<double>(
+    begin: 0.2,
+    end: 1,
+  ).animate(_curved);
+
+  @override
+  void didUpdateWidget(covariant FilterRevealSliver oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.filterKey != widget.filterKey) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.value = 1;
+      } else {
+        _controller.forward(from: 0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _curved.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverFadeTransition(
+      opacity: _opacity,
+      sliver: widget.sliverBuilder(context, _curved),
+    );
+  }
+}
+
+/// Smooth fade transition wrapper for box empty states during filtering.
+class FilterRevealBox extends StatefulWidget {
+  const FilterRevealBox({
+    super.key,
+    required this.filterKey,
+    required this.child,
+  });
+
+  final String filterKey;
+  final Widget child;
+
+  @override
+  State<FilterRevealBox> createState() => _FilterRevealBoxState();
+}
+
+class _FilterRevealBoxState extends State<FilterRevealBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+    value: 1,
+  );
+  late final CurvedAnimation _curved = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+
+  @override
+  void didUpdateWidget(covariant FilterRevealBox oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.filterKey != widget.filterKey) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.value = 1;
+      } else {
+        _controller.forward(from: 0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _curved.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween<double>(begin: 0.2, end: 1).animate(_curved),
+      child: widget.child,
     );
   }
 }

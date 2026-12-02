@@ -1,10 +1,11 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/app_startup_timing.dart';
 import '../../core/theme/app_colors.dart';
+import '../../shared/app_feedback.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../ai_tutor/ai_tutor_controller.dart';
 import '../ai_tutor/ai_tutor_floating_bubble.dart';
@@ -196,6 +197,7 @@ class _LearningPreviewState extends State<LearningPreview>
           accountId: _accountId,
           daily: daily,
           vocabulary: vocabularyController,
+          aiTutor: aiTutor,
           grammar: grammarController,
           fetchHome: ApiLearningRepository(widget.account!.api).home,
           onHome: (value) {
@@ -376,6 +378,37 @@ class _LearningPreviewState extends State<LearningPreview>
     if (_rememberedWordsCount.value != next) {
       _rememberedWordsCount.value = next;
     }
+  }
+
+  LookupScopeData _previewLookupScopeData() => LookupScopeData(
+    enabled: true,
+    vocabulary: vocabularyController,
+    tutor: aiTutor,
+    apiClient: widget.account?.api,
+    defaultSource: 'general',
+  );
+
+  void _syncLookupScopeHost() {
+    final host = LookupScopeHost.maybeNotifierOf(context);
+    if (host == null) return;
+    final data = _previewLookupScopeData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        host.update(data);
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncLookupScopeHost();
+  }
+
+  @override
+  void didUpdateWidget(covariant LearningPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncLookupScopeHost();
   }
 
   @override

@@ -4,6 +4,7 @@ import {
   HttpStatus,
   Injectable,
   Logger,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { MlClientService } from '../ml/ml-client.service';
 import { TutorChatResponse } from '../ml/interfaces/ml-client.interface';
@@ -114,6 +115,14 @@ export class AiTutorService {
       );
     }
 
+    const isWordLookup = dto.wordContext != null;
+    const selectedText = dto.wordContext?.selectedText.trim() ?? '';
+    if (isWordLookup && !selectedText) {
+      throw new BadRequestException(
+        'Vui lòng chọn từ hoặc cụm từ cần giải thích.',
+      );
+    }
+
     const sanitizedHistory = (dto.history ?? [])
       .map((h) => ({
         role: h.role,
@@ -121,13 +130,33 @@ export class AiTutorService {
       }))
       .filter((h) => h.content.length > 0);
 
-    const context = await this.contextService.buildUserContext(userId);
+    const context = isWordLookup
+      ? await this.contextService.buildWordLookupContext(
+          userId,
+          dto.wordContext?.cefr,
+        )
+      : await this.contextService.buildUserContext(userId);
+    const wordContext = dto.wordContext
+      ? {
+          selected_text: selectedText,
+          ...(dto.wordContext.sentence?.trim()
+            ? { sentence: dto.wordContext.sentence.trim() }
+            : {}),
+          ...(dto.wordContext.surfaceKind?.trim()
+            ? { surface_kind: dto.wordContext.surfaceKind.trim() }
+            : {}),
+          ...(dto.wordContext.cefr?.trim()
+            ? { cefr: dto.wordContext.cefr.trim().toUpperCase() }
+            : {}),
+        }
+      : undefined;
     try {
       const response = await this.mlClient.askTutor({
         message: trimmedMessage,
         quick_action: dto.quickAction,
         history: sanitizedHistory,
         context,
+        ...(wordContext ? { word_context: wordContext } : {}),
       });
 
       // Blocked OUT_OF_SCOPE messages still hit rate-limit but do not consume learning quota
@@ -142,6 +171,14 @@ export class AiTutorService {
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       this.logger.warn(`AI Tutor request failed for user ${userId}: ${message}`);
+      if (isWordLookup) {
+        if (error instanceof HttpException) {
+          throw error;
+        }
+        throw new ServiceUnavailableException(
+          'Trợ lý AI đang bận trong giây lát. Vui lòng thử lại sau nhé.',
+        );
+      }
       return {
         status: 'ok',
         intent: 'LESSON_RECOMMEND',
