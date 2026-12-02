@@ -14,18 +14,25 @@ class AiTutorController extends ChangeNotifier {
     required this.accountId,
     required this.isCurrent,
     Future<SharedPreferences> Function()? preferencesLoader,
+    DateTime Function()? nowProvider,
   }) : _preferencesLoader =
-           preferencesLoader ?? SharedPreferences.getInstance;
+           preferencesLoader ?? SharedPreferences.getInstance,
+       _nowProvider = nowProvider ?? (() => DateTime.now().toUtc());
 
+  static const int maxStoredSessions = 10;
   static const int maxStoredMessages = 24;
   static const int maxHistoryTurnsForApi = 6;
   static const int maxInputChars = 500;
+  static const int maxSessionTitleChars = 48;
 
   final AiTutorRepository repository;
   final String accountId;
   final bool Function() isCurrent;
   final Future<SharedPreferences> Function() _preferencesLoader;
+  final DateTime Function() _nowProvider;
 
+  List<TutorChatSession> sessions = [];
+  String? activeSessionId;
   List<TutorMessage> messages = [];
   List<TutorSuggestion> suggestions = _defaultSuggestions;
   String currentCefr = 'A1';
@@ -43,6 +50,8 @@ class AiTutorController extends ChangeNotifier {
   bool pendingLessonRecommend = false;
   bool _disposed = false;
   bool _loadedPrefs = false;
+  int _sessionSeq = 0;
+  int _messageSeq = 0;
 
   static const List<TutorSuggestion> _defaultSuggestions = [
     TutorSuggestion(
@@ -76,7 +85,9 @@ class AiTutorController extends ChangeNotifier {
   String get _prefsEnabledKey => 'ai_tutor.bubble_enabled.$accountId';
   String get _prefsDockedRightKey => 'ai_tutor.docked_right.$accountId';
   String get _prefsYFractionKey => 'ai_tutor.y_fraction.$accountId';
-  String get _prefsHistoryKey => 'ai_tutor.history.$accountId';
+  String get _prefsLegacyHistoryKey => 'ai_tutor.history.$accountId';
+  String get _prefsSessionsKey => 'ai_tutor.sessions.$accountId';
+  String get _prefsActiveSessionKey => 'ai_tutor.active_session.$accountId';
 
   @override
   void notifyListeners() {
@@ -95,18 +106,68 @@ class AiTutorController extends ChangeNotifier {
         0.12,
         1.0,
       );
-      final rawHistory = prefs.getString(_prefsHistoryKey);
-      if (rawHistory != null && rawHistory.isNotEmpty) {
-        final decoded = jsonDecode(rawHistory);
+
+      final rawSessions = prefs.getString(_prefsSessionsKey);
+      if (rawSessions != null && rawSessions.isNotEmpty) {
+        final decoded = jsonDecode(rawSessions);
         if (decoded is List) {
-          messages = decoded
-              .whereType<Map>()
-              .map(
-                (e) => TutorMessage.fromJson(Map<String, dynamic>.from(e)),
-              )
-              .toList();
+          sessions = _normalizeSessions(
+            decoded
+                .whereType<Map>()
+                .map(
+                  (e) => TutorChatSession.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList(),
+          );
+        }
+      } else {
+        // Migrate legacy single-thread history into the first session
+        final rawLegacy = prefs.getString(_prefsLegacyHistoryKey);
+        if (rawLegacy != null && rawLegacy.isNotEmpty) {
+          final decoded = jsonDecode(rawLegacy);
+          if (decoded is List) {
+            final legacyMessages = _trimStored(
+              decoded
+                  .whereType<Map>()
+                  .map(
+                    (e) => TutorMessage.fromJson(Map<String, dynamic>.from(e)),
+                  )
+                  .toList(),
+            );
+            if (legacyMessages.isNotEmpty) {
+              final now = _nowProvider().toUtc();
+              final migrated = TutorChatSession(
+                id: _nextSessionId(now),
+                title: _deriveTitle(legacyMessages),
+                createdAtUtc: now,
+                updatedAtUtc: now,
+                messages: legacyMessages,
+              );
+              sessions = [migrated];
+              activeSessionId = migrated.id;
+              messages = List<TutorMessage>.from(migrated.messages);
+              await _persistSessions();
+              await prefs.remove(_prefsLegacyHistoryKey);
+            }
+          }
         }
       }
+
+      if (sessions.isNotEmpty && activeSessionId == null) {
+        final savedActiveId = prefs.getString(_prefsActiveSessionKey);
+        final matched = savedActiveId == null
+            ? null
+            : sessions.cast<TutorChatSession?>().firstWhere(
+                (s) => s?.id == savedActiveId,
+                orElse: () => null,
+              );
+        final initialSession = matched ?? sessions.first;
+        activeSessionId = initialSession.id;
+        messages = List<TutorMessage>.from(initialSession.messages);
+      }
+
       notifyListeners();
     } catch (_) {
       // Ignore storage read errors and keep defaults
@@ -136,17 +197,69 @@ class AiTutorController extends ChangeNotifier {
     }
   }
 
+  void startNewChat() {
+    if (isSending || !active) return;
+    activeSessionId = null;
+    messages = [];
+    _resetTransientState();
+    notifyListeners();
+    unawaited(_persistActiveSessionId());
+  }
+
+  void selectSession(String sessionId) {
+    if (isSending || !active) return;
+    final idx = sessions.indexWhere((s) => s.id == sessionId);
+    if (idx < 0) return;
+    final selected = sessions[idx];
+    activeSessionId = selected.id;
+    messages = List<TutorMessage>.from(selected.messages);
+    _resetTransientState();
+    notifyListeners();
+    unawaited(_persistActiveSessionId());
+  }
+
+  Future<void> deleteSession(String sessionId) async {
+    if (isSending || !active) return;
+    final beforeLen = sessions.length;
+    sessions = sessions.where((s) => s.id != sessionId).toList();
+    if (sessions.length == beforeLen) return;
+
+    if (activeSessionId == sessionId) {
+      activeSessionId = null;
+      messages = [];
+      _resetTransientState();
+    }
+    notifyListeners();
+    await _persistSessions();
+  }
+
+  Future<void> clearAllSessions() async {
+    if (isSending || !active) return;
+    sessions = [];
+    activeSessionId = null;
+    messages = [];
+    _resetTransientState();
+    notifyListeners();
+    try {
+      final prefs = await _preferencesLoader();
+      await prefs.remove(_prefsSessionsKey);
+      await prefs.remove(_prefsActiveSessionKey);
+      await prefs.remove(_prefsLegacyHistoryKey);
+    } catch (_) {}
+  }
+
+  Future<void> clearHistory() => clearAllSessions();
+
   void startVocabExplainFlow() {
     if (isSending || !active) return;
     pendingPracticeSkill = null;
     pendingLessonRecommend = false;
     pendingVocabExplain = true;
-    final ts = DateTime.now().microsecondsSinceEpoch;
-    messages = _trimStored([
+    _commitToActiveSession([
       ...messages,
-      TutorMessage(id: 'u_$ts', isUser: true, text: 'Giải thích từ vựng'),
+      TutorMessage(id: _nextMessageId('u'), isUser: true, text: 'Giải thích từ vựng'),
       TutorMessage(
-        id: 'a_${ts + 1}',
+        id: _nextMessageId('a'),
         isUser: false,
         text:
             'Bạn muốn mình giải thích từ tiếng Anh nào? Hãy gõ từ đó vào ô chat nhé.',
@@ -154,7 +267,7 @@ class AiTutorController extends ChangeNotifier {
       ),
     ]);
     notifyListeners();
-    unawaited(_persistHistory());
+    unawaited(_persistSessions());
   }
 
   void startLessonRecommendFlow() {
@@ -162,12 +275,11 @@ class AiTutorController extends ChangeNotifier {
     pendingPracticeSkill = null;
     pendingVocabExplain = false;
     pendingLessonRecommend = true;
-    final ts = DateTime.now().microsecondsSinceEpoch;
-    messages = _trimStored([
+    _commitToActiveSession([
       ...messages,
-      TutorMessage(id: 'u_$ts', isUser: true, text: 'Hôm nay nên học gì?'),
+      TutorMessage(id: _nextMessageId('u'), isUser: true, text: 'Hôm nay nên học gì?'),
       TutorMessage(
-        id: 'a_${ts + 1}',
+        id: _nextMessageId('a'),
         isUser: false,
         text:
             'Hôm nay bạn muốn tập trung vào kỹ năng nào? Chọn nhanh bên dưới hoặc nhắn chủ đề bạn muốn học nhé.',
@@ -175,7 +287,7 @@ class AiTutorController extends ChangeNotifier {
       ),
     ]);
     notifyListeners();
-    unawaited(_persistHistory());
+    unawaited(_persistSessions());
   }
 
   Future<void> selectLessonSkill(String skillCode, String label) async {
@@ -196,30 +308,28 @@ class AiTutorController extends ChangeNotifier {
     pendingPracticeSkill = null;
     pendingVocabExplain = false;
     pendingLessonRecommend = false;
-    final ts = DateTime.now().microsecondsSinceEpoch;
-    messages = _trimStored([
+    _commitToActiveSession([
       ...messages,
-      TutorMessage(id: 'u_$ts', isUser: true, text: 'Tạo đề Viết / Nói'),
+      TutorMessage(id: _nextMessageId('u'), isUser: true, text: 'Tạo đề Viết / Nói'),
       TutorMessage(
-        id: 'a_${ts + 1}',
+        id: _nextMessageId('a'),
         isUser: false,
         text: 'Bạn muốn tạo đề luyện kỹ năng nào?',
         promptStep: TutorPromptStep.chooseSkill,
       ),
     ]);
     notifyListeners();
-    unawaited(_persistHistory());
+    unawaited(_persistSessions());
   }
 
   void selectPracticeSkill(String skillCode, String label) {
     if (isSending || !active) return;
     pendingPracticeSkill = skillCode;
-    final ts = DateTime.now().microsecondsSinceEpoch;
-    messages = _trimStored([
+    _commitToActiveSession([
       ...messages,
-      TutorMessage(id: 'u_$ts', isUser: true, text: label),
+      TutorMessage(id: _nextMessageId('u'), isUser: true, text: label),
       TutorMessage(
-        id: 'a_${ts + 1}',
+        id: _nextMessageId('a'),
         isUser: false,
         text:
             'Bạn muốn làm đề về chủ đề gì? Hãy nhắn chủ đề bạn muốn hoặc bấm "Chủ đề ngẫu nhiên" bên dưới nhé.',
@@ -227,7 +337,7 @@ class AiTutorController extends ChangeNotifier {
       ),
     ]);
     notifyListeners();
-    unawaited(_persistHistory());
+    unawaited(_persistSessions());
   }
 
   Future<void> submitRandomPracticeTopic() async {
@@ -299,14 +409,14 @@ class AiTutorController extends ChangeNotifier {
         .toList();
 
     final userMsg = TutorMessage(
-      id: 'u_${DateTime.now().microsecondsSinceEpoch}',
+      id: _nextMessageId('u'),
       isUser: true,
       text: clippedDisplay,
     );
-    messages = _trimStored([...messages, userMsg]);
+    final sendingSessionId = _commitToActiveSession([...messages, userMsg]);
     isSending = true;
     notifyListeners();
-    unawaited(_persistHistory());
+    unawaited(_persistSessions());
 
     try {
       final result = await repository.sendMessage(
@@ -319,7 +429,7 @@ class AiTutorController extends ChangeNotifier {
         remainingDailyQuota = result.remainingDailyQuota!;
       }
       final botMsg = TutorMessage(
-        id: 'a_${DateTime.now().microsecondsSinceEpoch}',
+        id: _nextMessageId('a'),
         isUser: false,
         text: result.replyVi,
         isRefused: result.status == 'refused',
@@ -329,8 +439,8 @@ class AiTutorController extends ChangeNotifier {
         miniQuizzes: result.miniQuizzes,
         practicePromptCard: result.practicePromptCard,
       );
-      messages = _trimStored([...messages, botMsg]);
-      unawaited(_persistHistory());
+      _appendMessageToSession(sendingSessionId, botMsg);
+      unawaited(_persistSessions());
     } catch (e) {
       if (!active) return;
       errorMessage = e is ApiFailure
@@ -346,19 +456,21 @@ class AiTutorController extends ChangeNotifier {
 
   void recordEvaluationSummary(TutorEvaluationSummaryCard card) {
     if (!active) return;
-    final ts = DateTime.now().microsecondsSinceEpoch;
-    messages = _trimStored([
-      ...messages,
-      TutorMessage(
-        id: 'e_$ts',
-        isUser: false,
-        text:
-            'Mình đã nhận kết quả bài ${card.skill == 'WRITING' ? 'Viết' : 'Đọc phát âm'} của bạn. Bạn có thể bấm nút bên dưới hoặc hỏi thêm về các lỗi cần sửa nhé!',
-        evaluationCard: card,
-      ),
-    ]);
+    _commitToActiveSession(
+      [
+        ...messages,
+        TutorMessage(
+          id: _nextMessageId('e'),
+          isUser: false,
+          text:
+              'Mình đã nhận kết quả bài ${card.skill == 'WRITING' ? 'Viết' : 'Đọc phát âm'} của bạn. Bạn có thể bấm nút bên dưới hoặc hỏi thêm về các lỗi cần sửa nhé!',
+          evaluationCard: card,
+        ),
+      ],
+      fallbackTitle: card.title,
+    );
     notifyListeners();
-    unawaited(_persistHistory());
+    unawaited(_persistSessions());
   }
 
   void answerMiniQuiz(String messageId, int questionIndex, int optionIndex) {
@@ -369,7 +481,7 @@ class AiTutorController extends ChangeNotifier {
     if (target.quizAnswers.containsKey(questionIndex)) return;
     final nextAnswers = Map<int, int>.from(target.quizAnswers)
       ..[questionIndex] = optionIndex;
-    messages = [
+    final updated = [
       ...messages.sublist(0, idx),
       target.copyWith(
         selectedQuizOption: questionIndex == 0
@@ -379,8 +491,9 @@ class AiTutorController extends ChangeNotifier {
       ),
       ...messages.sublist(idx + 1),
     ];
+    _updateActiveSessionMessagesInPlace(updated);
     notifyListeners();
-    unawaited(_persistHistory());
+    unawaited(_persistSessions());
   }
 
   void nextMiniQuiz(String messageId) {
@@ -390,39 +503,28 @@ class AiTutorController extends ChangeNotifier {
     final target = messages[idx];
     final total = target.effectiveQuizzes.length;
     if (target.currentQuizIndex + 1 >= total) return;
-    messages = [
+    final updated = [
       ...messages.sublist(0, idx),
       target.copyWith(currentQuizIndex: target.currentQuizIndex + 1),
       ...messages.sublist(idx + 1),
     ];
+    _updateActiveSessionMessagesInPlace(updated);
     notifyListeners();
-    unawaited(_persistHistory());
+    unawaited(_persistSessions());
   }
 
   void markVocabSaved(String messageId, String deckName) {
     if (!active) return;
     final idx = messages.indexWhere((m) => m.id == messageId);
     if (idx < 0) return;
-    messages = [
+    final updated = [
       ...messages.sublist(0, idx),
       messages[idx].copyWith(savedDeckName: deckName),
       ...messages.sublist(idx + 1),
     ];
+    _updateActiveSessionMessagesInPlace(updated);
     notifyListeners();
-    unawaited(_persistHistory());
-  }
-
-  Future<void> clearHistory() async {
-    messages = [];
-    pendingPracticeSkill = null;
-    pendingVocabExplain = false;
-    pendingLessonRecommend = false;
-    errorMessage = null;
-    notifyListeners();
-    try {
-      final prefs = await _preferencesLoader();
-      await prefs.remove(_prefsHistoryKey);
-    } catch (_) {}
+    unawaited(_persistSessions());
   }
 
   Future<void> setBubbleEnabled(bool enabled) async {
@@ -447,6 +549,123 @@ class AiTutorController extends ChangeNotifier {
       await prefs.setBool(_prefsDockedRightKey, isDockedRight);
       await prefs.setDouble(_prefsYFractionKey, this.yFraction);
     } catch (_) {}
+  }
+
+  void _resetTransientState() {
+    pendingPracticeSkill = null;
+    pendingVocabExplain = false;
+    pendingLessonRecommend = false;
+    errorMessage = null;
+  }
+
+  String _nextSessionId(DateTime nowUtc) =>
+      's_${nowUtc.microsecondsSinceEpoch}_${_sessionSeq++}';
+
+  String _nextMessageId(String prefix) =>
+      '${prefix}_${_nowProvider().microsecondsSinceEpoch}_${_messageSeq++}';
+
+  String _commitToActiveSession(
+    List<TutorMessage> nextMessages, {
+    String? fallbackTitle,
+  }) {
+    final trimmed = _trimStored(nextMessages);
+    final now = _nowProvider().toUtc();
+    messages = trimmed;
+
+    final existingIdx = activeSessionId == null
+        ? -1
+        : sessions.indexWhere((s) => s.id == activeSessionId);
+
+    if (existingIdx < 0) {
+      final newId = _nextSessionId(now);
+      final newSession = TutorChatSession(
+        id: newId,
+        title: _deriveTitle(trimmed, fallbackTitle: fallbackTitle),
+        createdAtUtc: now,
+        updatedAtUtc: now,
+        messages: trimmed,
+      );
+      activeSessionId = newId;
+      sessions = _normalizeSessions([newSession, ...sessions]);
+      return newId;
+    }
+
+    final current = sessions[existingIdx];
+    final updatedSession = current.copyWith(
+      title: current.title.trim().isEmpty
+          ? _deriveTitle(trimmed, fallbackTitle: fallbackTitle)
+          : current.title,
+      updatedAtUtc: now,
+      messages: trimmed,
+    );
+    final nextList = [
+      updatedSession,
+      ...sessions.where((s) => s.id != current.id),
+    ];
+    sessions = _normalizeSessions(nextList);
+    return current.id;
+  }
+
+  void _appendMessageToSession(String sessionId, TutorMessage msg) {
+    final idx = sessions.indexWhere((s) => s.id == sessionId);
+    if (idx < 0) return;
+    final target = sessions[idx];
+    final trimmed = _trimStored([...target.messages, msg]);
+    final now = _nowProvider().toUtc();
+    final updated = target.copyWith(
+      updatedAtUtc: now,
+      messages: trimmed,
+    );
+    sessions = _normalizeSessions([
+      updated,
+      ...sessions.where((s) => s.id != sessionId),
+    ]);
+    if (activeSessionId == sessionId) {
+      messages = trimmed;
+    }
+  }
+
+  void _updateActiveSessionMessagesInPlace(List<TutorMessage> updated) {
+    messages = updated;
+    if (activeSessionId == null) return;
+    final idx = sessions.indexWhere((s) => s.id == activeSessionId);
+    if (idx < 0) return;
+    sessions = [
+      ...sessions.sublist(0, idx),
+      sessions[idx].copyWith(messages: updated),
+      ...sessions.sublist(idx + 1),
+    ];
+  }
+
+  List<TutorChatSession> _normalizeSessions(List<TutorChatSession> input) {
+    final valid = input
+        .where((s) => s.id.trim().isNotEmpty && s.messages.isNotEmpty)
+        .toList();
+    valid.sort((a, b) => b.updatedAtUtc.compareTo(a.updatedAtUtc));
+    if (valid.length <= maxStoredSessions) return valid;
+    return valid.sublist(0, maxStoredSessions);
+  }
+
+  String _deriveTitle(
+    List<TutorMessage> msgs, {
+    String? fallbackTitle,
+  }) {
+    for (final m in msgs) {
+      if (m.isUser && m.text.trim().isNotEmpty) {
+        final singleLine = m.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+        return _clipSafe(singleLine, maxSessionTitleChars);
+      }
+    }
+    if (fallbackTitle != null && fallbackTitle.trim().isNotEmpty) {
+      return _clipSafe(fallbackTitle.trim(), maxSessionTitleChars);
+    }
+    for (final m in msgs) {
+      if (m.text.trim().isNotEmpty) {
+        final singleLine = m.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+        return _clipSafe(singleLine, maxSessionTitleChars);
+      }
+    }
+    return 'Đoạn chat mới';
   }
 
   String _historyContentForMessage(TutorMessage m) {
@@ -483,11 +702,27 @@ class AiTutorController extends ChangeNotifier {
     return input.sublist(input.length - maxStoredMessages);
   }
 
-  Future<void> _persistHistory() async {
+  Future<void> _persistSessions() async {
     try {
       final prefs = await _preferencesLoader();
-      final encoded = jsonEncode(messages.map((m) => m.toJson()).toList());
-      await prefs.setString(_prefsHistoryKey, encoded);
+      final encoded = jsonEncode(sessions.map((s) => s.toJson()).toList());
+      await prefs.setString(_prefsSessionsKey, encoded);
+      if (activeSessionId != null) {
+        await prefs.setString(_prefsActiveSessionKey, activeSessionId!);
+      } else {
+        await prefs.remove(_prefsActiveSessionKey);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _persistActiveSessionId() async {
+    try {
+      final prefs = await _preferencesLoader();
+      if (activeSessionId != null) {
+        await prefs.setString(_prefsActiveSessionKey, activeSessionId!);
+      } else {
+        await prefs.remove(_prefsActiveSessionKey);
+      }
     } catch (_) {}
   }
 
