@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/ai_tutor/ai_tutor_controller.dart';
@@ -384,6 +386,199 @@ void main() {
     expect(find.text('Kết quả phát âm: 88/100'), findsOneWidget);
     expect(controller.messages.last.evaluationCard?.scoreLabel, '88/100');
   });
+
+  test(
+    'AiTutorController caps local history at 10 sessions, isolates by accountId, and migrates legacy history',
+    () async {
+      // 1. Legacy migration
+      final legacyPayload = jsonEncode([
+        const TutorMessage(
+          id: 'u_legacy',
+          isUser: true,
+          text: 'Tin nhắn cũ cần giữ lại',
+        ).toJson(),
+      ]);
+      SharedPreferences.setMockInitialValues({
+        'ai_tutor.history.acc-legacy': legacyPayload,
+      });
+
+      var tick = DateTime.utc(2026, 12, 1, 1, 0, 0);
+      DateTime nextNow() {
+        tick = tick.add(const Duration(minutes: 1));
+        return tick;
+      }
+
+      final migratedCtrl = AiTutorController(
+        repository: _FakeAiTutorRepository(),
+        accountId: 'acc-legacy',
+        isCurrent: () => true,
+        nowProvider: nextNow,
+      );
+      await migratedCtrl.initialize();
+      expect(migratedCtrl.sessions.length, 1);
+      expect(migratedCtrl.sessions.first.title, 'Tin nhắn cũ cần giữ lại');
+      expect(migratedCtrl.messages.length, 1);
+
+      final prefsAfterMigration = await SharedPreferences.getInstance();
+      expect(prefsAfterMigration.getString('ai_tutor.history.acc-legacy'), isNull);
+
+      // 2. Cap at 10 sessions (LRU/FIFO eviction of oldest updatedAtUtc)
+      final ctrlA = AiTutorController(
+        repository: _FakeAiTutorRepository(),
+        accountId: 'acc-history-a',
+        isCurrent: () => true,
+        nowProvider: nextNow,
+      );
+      await ctrlA.initialize();
+
+      // Starting a new chat without sending does not create an empty session
+      ctrlA.startNewChat();
+      expect(ctrlA.sessions, isEmpty);
+
+      for (var i = 1; i <= 12; i++) {
+        ctrlA.startNewChat();
+        await ctrlA.sendMessage('Chủ đề số $i');
+      }
+
+      expect(ctrlA.sessions.length, AiTutorController.maxStoredSessions);
+      expect(ctrlA.sessions.first.title, 'Chủ đề số 12');
+      expect(ctrlA.sessions.last.title, 'Chủ đề số 3');
+      expect(
+        ctrlA.sessions.any((s) => s.title == 'Chủ đề số 1'),
+        isFalse,
+      );
+      expect(
+        ctrlA.sessions.any((s) => s.title == 'Chủ đề số 2'),
+        isFalse,
+      );
+
+      // 3. Reloading same account restores active session; another account is isolated
+      final ctrlAReloaded = AiTutorController(
+        repository: _FakeAiTutorRepository(),
+        accountId: 'acc-history-a',
+        isCurrent: () => true,
+        nowProvider: nextNow,
+      );
+      await ctrlAReloaded.initialize();
+      expect(ctrlAReloaded.sessions.length, 10);
+      expect(ctrlAReloaded.activeSessionId, ctrlA.activeSessionId);
+      expect(ctrlAReloaded.messages.first.text, 'Chủ đề số 12');
+
+      final ctrlB = AiTutorController(
+        repository: _FakeAiTutorRepository(),
+        accountId: 'acc-history-b',
+        isCurrent: () => true,
+        nowProvider: nextNow,
+      );
+      await ctrlB.initialize();
+      expect(ctrlB.sessions, isEmpty);
+      expect(ctrlB.messages, isEmpty);
+
+      // 4. Deleting active session resets to empty draft; clearing removes all
+      final activeId = ctrlAReloaded.activeSessionId!;
+      await ctrlAReloaded.deleteSession(activeId);
+      expect(ctrlAReloaded.sessions.length, 9);
+      expect(ctrlAReloaded.activeSessionId, isNull);
+      expect(ctrlAReloaded.messages, isEmpty);
+
+      await ctrlAReloaded.clearAllSessions();
+      expect(ctrlAReloaded.sessions, isEmpty);
+      expect(ctrlAReloaded.messages, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'Chatbox header shows History icon, switches sessions, creates new chat, and deletes history with confirmation',
+    (tester) async {
+      final controller = AiTutorController(
+        repository: _FakeAiTutorRepository(),
+        accountId: 'acc-ui-history',
+        isCurrent: () => true,
+      );
+      await controller.initialize();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => showAiTutorSheet(
+                    context: context,
+                    controller: controller,
+                    vocabularyController: null,
+                    onOpenLesson: (_) {},
+                  ),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      // Header has History icon instead of Delete icon
+      expect(find.byIcon(Icons.history_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.delete_outline_rounded), findsNothing);
+
+      // Send first message in session 1
+      await tester.enterText(find.byType(TextField), 'Hỏi về thì hiện tại đơn');
+      await tester.tap(find.byIcon(Icons.send_rounded));
+      await tester.pumpAndSettle();
+      expect(controller.sessions.length, 1);
+
+      // Open history view
+      await tester.tap(find.byIcon(Icons.history_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Lịch sử hội thoại'), findsOneWidget);
+      expect(find.text('1/10 đoạn chat trên thiết bị'), findsOneWidget);
+      expect(find.text('Hỏi về thì hiện tại đơn'), findsOneWidget);
+      expect(find.text('Đang mở'), findsOneWidget);
+
+      // Create a new chat from history view
+      await tester.tap(find.text('Đoạn chat mới'));
+      await tester.pumpAndSettle();
+      expect(find.text('Trợ lý Học tập AI'), findsOneWidget);
+      expect(controller.messages, isEmpty);
+
+      // Send message in session 2
+      await tester.enterText(find.byType(TextField), 'Giải thích từ resilient');
+      await tester.tap(find.byIcon(Icons.send_rounded));
+      await tester.pumpAndSettle();
+      expect(controller.sessions.length, 2);
+
+      // Open history and switch back to session 1
+      await tester.tap(find.byIcon(Icons.history_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('2/10 đoạn chat trên thiết bị'), findsOneWidget);
+      await tester.tap(find.text('Hỏi về thì hiện tại đơn'));
+      await tester.pumpAndSettle();
+      expect(controller.messages.first.text, 'Hỏi về thì hiện tại đơn');
+      expect(find.text('Trợ lý Học tập AI'), findsOneWidget);
+
+      // Open history and delete one session with confirmation
+      await tester.tap(find.byIcon(Icons.history_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.delete_outline_rounded).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Xóa đoạn chat?'), findsOneWidget);
+      await tester.tap(find.text('Xóa'));
+      await tester.pumpAndSettle();
+      expect(controller.sessions.length, 1);
+
+      // Clear all remaining sessions with confirmation
+      await tester.tap(find.text('Xóa tất cả'));
+      await tester.pumpAndSettle();
+      expect(find.text('Xóa toàn bộ lịch sử?'), findsOneWidget);
+      await tester.tap(find.text('Xóa tất cả').last);
+      await tester.pumpAndSettle();
+      expect(controller.sessions, isEmpty);
+      expect(find.text('Chưa có lịch sử hội thoại'), findsOneWidget);
+    },
+  );
 }
 
 class _FakeSpeakingRecorder implements SpeakingRecorder {

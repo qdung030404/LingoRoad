@@ -404,3 +404,73 @@ class TutorMessage {
     if (savedDeckName != null) 'savedDeckName': savedDeckName,
   };
 }
+
+class TutorChatSession {
+  const TutorChatSession({
+    required this.id,
+    required this.title,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.messages,
+  });
+
+  final String id;
+  final String title;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+  final List<TutorMessage> messages;
+
+  String get previewText {
+    if (messages.isEmpty) return '';
+    final last = messages.last;
+    final trimmed = last.text.trim();
+    if (trimmed.isNotEmpty) return trimmed;
+    if (last.evaluationCard != null) {
+      return '${last.evaluationCard!.title} (${last.evaluationCard!.scoreLabel})';
+    }
+    return '';
+  }
+
+  TutorChatSession copyWith({
+    String? title,
+    DateTime? updatedAtUtc,
+    List<TutorMessage>? messages,
+  }) => TutorChatSession(
+    id: id,
+    title: title ?? this.title,
+    createdAtUtc: createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    messages: messages ?? this.messages,
+  );
+
+  factory TutorChatSession.fromJson(Json json) {
+    final rawMessages = json['messages'];
+    final parsedMessages = rawMessages is List
+        ? rawMessages
+              .whereType<Map>()
+              .map((e) => TutorMessage.fromJson(Map<String, dynamic>.from(e)))
+              .toList()
+        : const <TutorMessage>[];
+    final created =
+        DateTime.tryParse((json['createdAtUtc'] ?? '').toString())?.toUtc() ??
+        DateTime.now().toUtc();
+    final updated =
+        DateTime.tryParse((json['updatedAtUtc'] ?? '').toString())?.toUtc() ??
+        created;
+    return TutorChatSession(
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      createdAtUtc: created,
+      updatedAtUtc: updated,
+      messages: parsedMessages,
+    );
+  }
+
+  Json toJson() => {
+    'id': id,
+    'title': title,
+    'createdAtUtc': createdAtUtc.toIso8601String(),
+    'updatedAtUtc': updatedAtUtc.toIso8601String(),
+    'messages': messages.map((m) => m.toJson()).toList(),
+  };
+}
