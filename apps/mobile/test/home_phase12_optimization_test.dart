@@ -451,6 +451,7 @@ void main() {
       await tester.scrollUntilVisible(
         find.byKey(const Key('writingInput')),
         200,
+        scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
       expect(

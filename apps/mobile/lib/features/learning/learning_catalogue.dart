@@ -30,6 +30,8 @@ class LearningCatalogue extends StatefulWidget {
     this.placementCefr,
     this.showPreviousLevels = false,
     this.onTogglePreviousLevels,
+    this.preferredLevel,
+    this.preferredLevelEpoch = 0,
     this.asSliver = false,
   });
   final LearningController controller;
@@ -38,6 +40,8 @@ class LearningCatalogue extends StatefulWidget {
   final String? placementCefr;
   final bool showPreviousLevels;
   final VoidCallback? onTogglePreviousLevels;
+  final String? preferredLevel;
+  final int preferredLevelEpoch;
   final bool asSliver;
 
   @override
@@ -46,6 +50,36 @@ class LearningCatalogue extends StatefulWidget {
 
 class _LearningCatalogueState extends State<LearningCatalogue> {
   String? selectedLevel;
+  int _appliedPreferredEpoch = 0;
+  String? _pendingPreferredLevel;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncPreferredLevel();
+  }
+
+  @override
+  void didUpdateWidget(covariant LearningCatalogue oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.preferredLevelEpoch != widget.preferredLevelEpoch ||
+        (widget.preferredLevelEpoch > 0 &&
+            oldWidget.preferredLevel != widget.preferredLevel)) {
+      _syncPreferredLevel();
+    }
+  }
+
+  void _syncPreferredLevel() {
+    if (widget.preferredLevelEpoch <= 0 ||
+        widget.preferredLevelEpoch == _appliedPreferredEpoch) {
+      return;
+    }
+    _appliedPreferredEpoch = widget.preferredLevelEpoch;
+    final normalized = widget.preferredLevel?.trim().toUpperCase();
+    _pendingPreferredLevel =
+        (normalized != null && normalized.isNotEmpty) ? normalized : null;
+    selectedLevel = _pendingPreferredLevel;
+  }
 
   Widget _levelDropdown(List<String> levels, String? level) {
     final foreground = level == null ? AppColors.grey900 : Colors.white;
@@ -58,8 +92,10 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardSm),
       borderRadius: AppRadius.tagRadius,
       initialValue: level ?? '',
-      onSelected: (value) =>
-          setState(() => selectedLevel = value.isEmpty ? null : value),
+      onSelected: (value) => setState(() {
+        _pendingPreferredLevel = null;
+        selectedLevel = value.isEmpty ? null : value;
+      }),
       itemBuilder: (context) => [
         for (final option in <String?>[null, ...levels])
           CheckedPopupMenuItem<String>(
@@ -191,6 +227,12 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
               .toList()
             ..sort())
         : <String>[];
+    if (_pendingPreferredLevel != null && levels.isNotEmpty) {
+      selectedLevel = levels.contains(_pendingPreferredLevel)
+          ? _pendingPreferredLevel
+          : null;
+      _pendingPreferredLevel = null;
+    }
     final level = levels.contains(selectedLevel) ? selectedLevel : null;
     final List<LearningLesson> visible = level == null
         ? lessons

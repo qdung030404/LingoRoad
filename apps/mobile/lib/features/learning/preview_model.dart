@@ -22,6 +22,8 @@ class PreviewModel extends ChangeNotifier {
   final Map<String, String> itemDrafts = {};
   final Map<String, double> itemScores = {};
   final Map<String, WritingEvaluationResult> itemEvaluations = {};
+  final Map<String, List<WritingSubmissionRecord>> itemSubmissions = {};
+  static const int _maxSubmissionsPerTopic = 20;
   SharedPreferences? _prefs;
   Future<void>? _restoring;
   bool _restored = false;
@@ -80,6 +82,28 @@ class PreviewModel extends ChangeNotifier {
               itemEvaluations[itemId] = WritingEvaluationResult.fromJson(
                 jsonDecode(jsonStr) as Map<String, dynamic>,
               );
+            } catch (_) {}
+          }
+        } else if (k.startsWith('${_prefix}subs_')) {
+          final itemId = k.replaceFirst('${_prefix}subs_', '');
+          final jsonStr = prefs.getString(k);
+          if (jsonStr != null && jsonStr.isNotEmpty) {
+            try {
+              final decoded = jsonDecode(jsonStr);
+              if (decoded is List) {
+                final parsed = decoded
+                    .whereType<Map>()
+                    .map(
+                      (m) => WritingSubmissionRecord.fromJson(
+                        Map<String, dynamic>.from(m),
+                      ),
+                    )
+                    .toList()
+                  ..sort((a, b) => b.attemptNumber.compareTo(a.attemptNumber));
+                if (parsed.isNotEmpty) {
+                  itemSubmissions[itemId] = parsed;
+                }
+              }
             } catch (_) {}
           }
         }
@@ -146,11 +170,97 @@ class PreviewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> clearEvaluation(String key) async {
+  Future<void> clearEvaluation(String key, [int? fallbackIndex]) async {
     await ensureRestored();
+    await _preserveLegacySubmission(key, fallbackIndex);
     itemEvaluations.remove(key);
     await _prefs?.remove('${_prefix}eval_$key');
     notifyListeners();
+  }
+
+  List<WritingSubmissionRecord> getSubmissions(
+    String key, [
+    int? fallbackIndex,
+  ]) {
+    final existing = itemSubmissions[key];
+    if (existing != null && existing.isNotEmpty) {
+      return List.unmodifiable(existing);
+    }
+    final legacy = _legacySubmission(key, fallbackIndex);
+    return legacy == null ? const [] : List.unmodifiable([legacy]);
+  }
+
+  WritingSubmissionRecord? _legacySubmission(String key, int? fallbackIndex) {
+    final evaluation = itemEvaluations[key];
+    if (evaluation == null) return null;
+    return WritingSubmissionRecord(
+      id: '$key-legacy-1',
+      attemptNumber: 1,
+      submittedAt: DateTime.fromMillisecondsSinceEpoch(0),
+      essay: getDraft(key, fallbackIndex),
+      evaluation: evaluation,
+    );
+  }
+
+  Future<void> _preserveLegacySubmission(String key, [int? fallbackIndex]) async {
+    if (itemSubmissions[key]?.isNotEmpty ?? false) return;
+    final legacy = _legacySubmission(key, fallbackIndex);
+    if (legacy != null) await _persistSubmissions(key, [legacy]);
+  }
+
+  Future<void> _persistSubmissions(
+    String key,
+    List<WritingSubmissionRecord> submissions,
+  ) async {
+    itemSubmissions[key] = submissions;
+    await _prefs?.setString(
+      '${_prefix}subs_$key',
+      jsonEncode(submissions.map((record) => record.toJson()).toList()),
+    );
+  }
+
+  Future<WritingSubmissionRecord> addSubmission(
+    String key, {
+    required String essay,
+    required WritingEvaluationResult evaluation,
+    DateTime? submittedAt,
+  }) async {
+    await ensureRestored();
+    final normalizedEssay = essay.trim();
+    final current = List<WritingSubmissionRecord>.of(
+      itemSubmissions[key] ?? const [],
+    );
+    if (current.isEmpty) {
+      final legacy = _legacySubmission(key, null);
+      if (legacy != null && legacy.essay.trim() != normalizedEssay) {
+        current.add(legacy);
+      }
+    }
+
+    var maxAttempt = 0;
+    for (final entry in current) {
+      if (entry.attemptNumber > maxAttempt) {
+        maxAttempt = entry.attemptNumber;
+      }
+    }
+    final nextAttempt = maxAttempt + 1;
+    final timestamp = submittedAt ?? DateTime.now();
+    final record = WritingSubmissionRecord(
+      id: '$key-$nextAttempt-${timestamp.microsecondsSinceEpoch}',
+      attemptNumber: nextAttempt,
+      submittedAt: timestamp,
+      essay: normalizedEssay,
+      evaluation: evaluation,
+    );
+
+    current.insert(0, record);
+    if (current.length > _maxSubmissionsPerTopic) {
+      current.removeRange(_maxSubmissionsPerTopic, current.length);
+    }
+
+    await _persistSubmissions(key, current);
+    notifyListeners();
+    return record;
   }
 
   double getScore(String key, [int? fallbackIndex]) {
@@ -179,9 +289,8 @@ class PreviewModel extends ChangeNotifier {
   }
 
   String getDraft(String key, [int? fallbackIndex]) {
-    if (itemDrafts.containsKey(key) && itemDrafts[key]!.isNotEmpty) {
-      return itemDrafts[key]!;
-    }
+    final savedDraft = itemDrafts[key];
+    if (savedDraft != null) return savedDraft;
     if (fallbackIndex != null &&
         fallbackIndex >= 0 &&
         fallbackIndex < drafts.length) {
@@ -196,18 +305,22 @@ class PreviewModel extends ChangeNotifier {
     int? fallbackIndex,
   ]) async {
     await ensureRestored();
+    final legacySave = _preserveLegacySubmission(key, fallbackIndex);
     itemDrafts[key] = text;
-    if (fallbackIndex != null &&
+    final hasFallback =
+        fallbackIndex != null &&
         fallbackIndex >= 0 &&
-        fallbackIndex < drafts.length) {
-      drafts[fallbackIndex] = text;
-    }
-    await _prefs?.setString('${_prefix}draft_$key', text);
-    if (fallbackIndex != null &&
-        fallbackIndex >= 0 &&
-        fallbackIndex < drafts.length) {
-      await _prefs?.setString('${_prefix}draft$fallbackIndex', text);
-    }
+        fallbackIndex < drafts.length;
+    if (hasFallback) drafts[fallbackIndex] = text;
+
+    final prefs = _prefs;
+    await Future.wait([
+      legacySave,
+      if (prefs != null) ...[
+        prefs.setString('${_prefix}draft_$key', text),
+        if (hasFallback) prefs.setString('${_prefix}draft$fallbackIndex', text),
+      ],
+    ]);
     notifyListeners();
   }
 
@@ -260,4 +373,10 @@ const sampleWriting = [
   'Dear Hotel Receptionist, My name is Nam and I stayed in room 302 last weekend. Unfortunately, I forgot my dark blue jacket in the closet. Could you please check with housekeeping and inform me how I can arrange to get it back? Thank you very much for your assistance.',
   'Nowadays, the debate between working remotely and working in an office has gained widespread attention. On the one hand, remote work offers flexibility and saves commuting time. On the other hand, office environments promote direct communication and team bonding. In my opinion, a hybrid model combining both approaches provides the optimal balance for modern workers.',
 ];
-int wordCount(String value) => RegExp(r"\S+").allMatches(value.trim()).length;
+final _writtenWord = RegExp(r'[\p{L}\p{N}]', unicode: true);
+final _wordToken = RegExp(r'\S+');
+
+int wordCount(String value) => _wordToken
+    .allMatches(value)
+    .where((token) => _writtenWord.hasMatch(token[0]!))
+    .length;

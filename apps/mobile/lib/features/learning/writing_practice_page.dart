@@ -118,13 +118,323 @@ List<WritingPracticeItem> mergeWithCuratedWritingItems(
 }
 
 typedef _WritingItemProgress = ({
-  String draft,
   int words,
   WritingEvaluationResult? eval,
   double effectiveScore,
   bool complete,
   bool inProgress,
+  int submissionCount,
+  String storageKey,
 });
+
+/// Một lượt nộp bài luyện viết đã được chuẩn hóa điểm (`overallScore`).
+class ReconciledWritingAttemptEntry {
+  const ReconciledWritingAttemptEntry({
+    required this.id,
+    required this.topicKey,
+    required this.title,
+    required this.cefrLevel,
+    required this.score10,
+    required this.score100,
+    required this.submittedAt,
+    required this.attemptNumber,
+  });
+
+  final String id;
+  final String topicKey;
+  final String title;
+  final String cefrLevel;
+  final double score10;
+  final int score100;
+  final DateTime submittedAt;
+  final int attemptNumber;
+}
+
+/// Trạng thái hợp nhất của 1 đề luyện viết (khử trùng `id` / `externalId` và
+/// bao gồm cả các đề tự tạo lưu trong `PreviewModel`).
+class ReconciledWritingTopicSummary {
+  const ReconciledWritingTopicSummary({
+    required this.item,
+    required this.storageKey,
+    required this.realIndex,
+    required this.words,
+    required this.latestEvaluation,
+    required this.effectiveScore10,
+    required this.score100,
+    required this.complete,
+    required this.inProgress,
+    required this.submissions,
+    required this.latestSubmittedAt,
+  });
+
+  final WritingPracticeItem item;
+  final String storageKey;
+  final int realIndex;
+  final int words;
+  final WritingEvaluationResult? latestEvaluation;
+  final double effectiveScore10;
+  final int score100;
+  final bool complete;
+  final bool inProgress;
+  final List<WritingSubmissionRecord> submissions;
+  final DateTime? latestSubmittedAt;
+}
+
+/// Kết quả đối soát luyện viết dùng chung cho cả `WritingHistoryPage` và
+/// `ProgressDashboard` nhằm đảm bảo số bài và điểm số luôn trùng khớp 100%.
+class ReconciledWritingProgress {
+  const ReconciledWritingProgress({
+    required this.topics,
+    required this.completedTopics,
+    required this.attempts,
+  });
+
+  final List<ReconciledWritingTopicSummary> topics;
+  final List<ReconciledWritingTopicSummary> completedTopics;
+  final List<ReconciledWritingAttemptEntry> attempts;
+}
+
+List<String> _writingCandidateKeys(WritingPracticeItem item) {
+  final keys = <String>[];
+  final id = item.id.trim();
+  if (id.isNotEmpty) keys.add(id);
+  final ext = item.externalId?.trim();
+  if (ext != null && ext.isNotEmpty && !keys.contains(ext)) {
+    keys.add(ext);
+  }
+  return keys;
+}
+
+List<WritingSubmissionRecord> _collectTopicSubmissions(
+  PreviewModel model,
+  List<String> candidateKeys,
+) {
+  final seenIds = <String>{};
+  final merged = <WritingSubmissionRecord>[];
+  for (final key in candidateKeys) {
+    final list = model.itemSubmissions[key];
+    if (list == null || list.isEmpty) continue;
+    for (final rec in list) {
+      if (seenIds.add(rec.id)) {
+        merged.add(rec);
+      }
+    }
+  }
+  merged.sort((a, b) {
+    final cmpTime = b.submittedAt.compareTo(a.submittedAt);
+    if (cmpTime != 0) return cmpTime;
+    return b.attemptNumber.compareTo(a.attemptNumber);
+  });
+  return merged;
+}
+
+/// Thu thập và đối soát toàn bộ dữ liệu luyện viết lưu trên thiết bị theo từng
+/// đề bài chuẩn hóa (luôn dùng `evaluation.overallScore` thay vì `scaledScore10`).
+ReconciledWritingProgress reconcileWritingProgress({
+  required PreviewModel model,
+  List<WritingPracticeItem> knownItems = const [],
+}) {
+  final mergedItems = mergeWithCuratedWritingItems(knownItems);
+  final claimedKeys = <String>{};
+  final topics = <ReconciledWritingTopicSummary>[];
+  final completedTopics = <ReconciledWritingTopicSummary>[];
+  final attempts = <ReconciledWritingAttemptEntry>[];
+
+  void addTopic({
+    required WritingPracticeItem item,
+    required int realIndex,
+    required List<String> candidateKeys,
+    required int safeIndex,
+    bool allowLegacyFallbackIndex = true,
+  }) {
+    for (final k in candidateKeys) {
+      claimedKeys.add(k);
+    }
+
+    final submissions = _collectTopicSubmissions(model, candidateKeys);
+    String storageKey = item.id;
+    for (final k in candidateKeys) {
+      if ((model.itemSubmissions[k]?.isNotEmpty ?? false) ||
+          model.itemEvaluations.containsKey(k) ||
+          (model.itemScores[k] ?? 0) > 0) {
+        storageKey = k;
+        break;
+      }
+    }
+
+    WritingEvaluationResult? eval = submissions.firstOrNull?.evaluation;
+    if (eval == null) {
+      for (final k in candidateKeys) {
+        final found = model.getEvaluation(k);
+        if (found != null) {
+          eval = found;
+          break;
+        }
+      }
+    }
+
+    double rawScore = 0.0;
+    for (final k in candidateKeys) {
+      final s = model.getScore(
+        k,
+        allowLegacyFallbackIndex && k == item.id ? safeIndex : null,
+      );
+      if (s > 0) {
+        rawScore = s;
+        break;
+      }
+    }
+
+    String draft = '';
+    for (final k in candidateKeys) {
+      final d = model.getDraft(
+        k,
+        allowLegacyFallbackIndex && k == item.id ? safeIndex : null,
+      );
+      if (d.trim().isNotEmpty) {
+        draft = d;
+        break;
+      }
+    }
+
+    final words = wordCount(draft);
+    final effectiveScore10 = eval?.overallScore ?? rawScore;
+    final score100 = (effectiveScore10 * 10).round().clamp(0, 100);
+    final complete = eval != null || effectiveScore10 > 0;
+    final inProgress = !complete && words > 0;
+
+    if (!complete && words <= 0) return;
+
+    final summary = ReconciledWritingTopicSummary(
+      item: item,
+      storageKey: storageKey,
+      realIndex: realIndex,
+      words: words,
+      latestEvaluation: eval,
+      effectiveScore10: effectiveScore10,
+      score100: score100,
+      complete: complete,
+      inProgress: inProgress,
+      submissions: submissions,
+      latestSubmittedAt: submissions.firstOrNull?.submittedAt,
+    );
+    topics.add(summary);
+
+    if (complete) {
+      completedTopics.add(summary);
+      if (submissions.isNotEmpty) {
+        for (final sub in submissions) {
+          final subScore10 = sub.evaluation.overallScore;
+          attempts.add(
+            ReconciledWritingAttemptEntry(
+              id: sub.id,
+              topicKey: storageKey,
+              title: item.displayTitle,
+              cefrLevel: item.cefrLevel,
+              score10: subScore10,
+              score100: (subScore10 * 10).round().clamp(0, 100),
+              submittedAt: sub.submittedAt,
+              attemptNumber: sub.attemptNumber,
+            ),
+          );
+        }
+      } else {
+        attempts.add(
+          ReconciledWritingAttemptEntry(
+            id: '$storageKey-latest',
+            topicKey: storageKey,
+            title: item.displayTitle,
+            cefrLevel: item.cefrLevel,
+            score10: effectiveScore10,
+            score100: score100,
+            submittedAt: DateTime.fromMillisecondsSinceEpoch(0),
+            attemptNumber: 1,
+          ),
+        );
+      }
+    }
+  }
+
+  final knownIdSet = <String>{
+    for (final item in knownItems) ...[
+      item.id.trim().toLowerCase(),
+      if (item.externalId != null && item.externalId!.trim().isNotEmpty)
+        item.externalId!.trim().toLowerCase(),
+    ],
+  };
+
+  for (var i = 0; i < mergedItems.length; i++) {
+    final item = mergedItems[i];
+    final knownIdx = knownItems.indexOf(item);
+    final safeIndex = item.isCustomPrompt
+        ? math.max(2, i)
+        : (knownIdx >= 0 ? knownIdx : i);
+    final bool allowLegacy =
+        !item.isCustomPrompt &&
+        (knownItems.isEmpty ||
+            knownIdx >= 0 ||
+            knownIdSet.contains(item.id.trim().toLowerCase()));
+    addTopic(
+      item: item,
+      realIndex: safeIndex,
+      candidateKeys: _writingCandidateKeys(item),
+      safeIndex: safeIndex,
+      allowLegacyFallbackIndex: allowLegacy,
+    );
+  }
+
+  final extraKeys = <String>{
+    ...model.itemSubmissions.keys,
+    ...model.itemEvaluations.keys,
+    ...model.itemScores.keys,
+  };
+  var extraIdx = mergedItems.length;
+  for (final rawKey in extraKeys) {
+    final key = rawKey.trim();
+    if (key.isEmpty || claimedKeys.contains(key)) continue;
+    final subs = model.itemSubmissions[key] ?? const <WritingSubmissionRecord>[];
+    final eval = subs.firstOrNull?.evaluation ?? model.getEvaluation(key);
+    final rawScore = model.getScore(key);
+    final draft = model.getDraft(key);
+    final words = wordCount(draft);
+    final effectiveScore10 = eval?.overallScore ?? rawScore;
+    final complete = eval != null || effectiveScore10 > 0;
+    final isCustom = key.startsWith('custom-');
+    if (!complete && !(isCustom && words > 0)) continue;
+
+    final cefr = (eval?.estimatedCefr.trim().isNotEmpty ?? false)
+        ? eval!.estimatedCefr.trim().toUpperCase()
+        : 'A1';
+    final fallbackItem = WritingPracticeItem(
+      id: key,
+      skillCode: 'writing.custom',
+      cefrLevel: _cefrOrder.contains(cefr) ? cefr : 'A1',
+      title: isCustom ? 'Đề viết tự chọn' : 'Bài luyện viết AI',
+      prompt: 'Chủ đề luyện viết đã thực hiện trên thiết bị.',
+      isCustomPrompt: isCustom,
+    );
+    final safeIndex = math.max(2, extraIdx++);
+    addTopic(
+      item: fallbackItem,
+      realIndex: safeIndex,
+      candidateKeys: [key],
+      safeIndex: safeIndex,
+      allowLegacyFallbackIndex: false,
+    );
+  }
+
+  attempts.sort((a, b) {
+    final cmp = b.submittedAt.compareTo(a.submittedAt);
+    if (cmp != 0) return cmp;
+    return b.attemptNumber.compareTo(a.attemptNumber);
+  });
+
+  return ReconciledWritingProgress(
+    topics: topics,
+    completedTopics: completedTopics,
+    attempts: attempts,
+  );
+}
 
 _WritingItemProgress _writingItemProgress(
   PreviewModel model,
@@ -134,31 +444,57 @@ _WritingItemProgress _writingItemProgress(
   final safeIndex = item.isCustomPrompt
       ? math.max(2, realIndex)
       : (realIndex >= 0 ? realIndex : 0);
-  final draft = model.getDraft(item.id, safeIndex);
+  final candidateKeys = _writingCandidateKeys(item);
+  final submissions = _collectTopicSubmissions(model, candidateKeys);
+  String storageKey = item.id;
+  for (final k in candidateKeys) {
+    if ((model.itemSubmissions[k]?.isNotEmpty ?? false) ||
+        model.itemEvaluations.containsKey(k) ||
+        (model.itemScores[k] ?? 0) > 0) {
+      storageKey = k;
+      break;
+    }
+  }
+  String draft = '';
+  for (final k in candidateKeys) {
+    final d = model.getDraft(k, k == item.id ? safeIndex : null);
+    if (d.trim().isNotEmpty) {
+      draft = d;
+      break;
+    }
+  }
   final words = wordCount(draft);
-  final eval = model.getEvaluation(item.id);
-  final rawScore = model.getScore(item.id, safeIndex);
-  final effectiveScore = eval?.scaledScore10 ?? rawScore;
+  WritingEvaluationResult? eval = submissions.firstOrNull?.evaluation;
+  if (eval == null) {
+    for (final k in candidateKeys) {
+      final found = model.getEvaluation(k);
+      if (found != null) {
+        eval = found;
+        break;
+      }
+    }
+  }
+  double rawScore = 0.0;
+  for (final k in candidateKeys) {
+    final s = model.getScore(k, k == item.id ? safeIndex : null);
+    if (s > 0) {
+      rawScore = s;
+      break;
+    }
+  }
+  final effectiveScore = eval?.overallScore ?? rawScore;
   final complete = eval != null || effectiveScore > 0;
   final inProgress = !complete && words > 0;
   return (
-    draft: draft,
     words: words,
     eval: eval,
     effectiveScore: effectiveScore,
     complete: complete,
     inProgress: inProgress,
+    submissionCount: submissions.length,
+    storageKey: storageKey,
   );
 }
-
-Widget _writingFlag(BuildContext context) => IconButton(
-  tooltip: 'Báo vấn đề',
-  onPressed: () => previewMessage(
-    context,
-    'Đây là bài mẫu. Báo cáo chưa được gửi lên máy chủ.',
-  ),
-  icon: const FigmaAsset('speaking/imgVuesaxLinearFlag'),
-);
 
 /// Component: Danh sách Đề bài Luyện Viết từ Ngân hàng Đề thi Database (Single-Task Selection)
 /// Dùng được cả ở trang độc lập lẫn nhúng trực tiếp trong Tab Luyện tập
@@ -255,6 +591,11 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
   Future<void> _openTask(WritingPracticeItem item, int realIndex) async {
     await widget.model.ensureRestored();
     if (!mounted) return;
+    final levels = _availableLevels;
+    final effectiveLevel = levels.contains(selectedLevel)
+        ? selectedLevel
+        : null;
+    final filtered = _filteredItems(effectiveLevel);
     await previewPush<Object?>(
       context,
       WritingTaskPage(
@@ -262,6 +603,7 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
         item: item,
         itemIndex: realIndex,
         evaluationService: service,
+        candidateItems: filtered.isNotEmpty ? filtered : items,
       ),
     );
     if (mounted) setState(() {});
@@ -1151,16 +1493,36 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
     if (!mounted) return;
 
     if (progress.complete && progress.eval != null) {
+      WritingSubmissionRecord? pendingLoadRecord;
+      final submissions = _collectTopicSubmissions(
+        widget.model,
+        _writingCandidateKeys(item),
+      );
+      final latestSubmission = submissions.isNotEmpty
+          ? submissions.first
+          : widget.model.getSubmissions(progress.storageKey, realIndex).firstOrNull;
       final shouldRewrite = await previewPush<bool>(
         context,
         WritingEvaluationResultPage(
-          result: progress.eval!,
+          result: latestSubmission?.evaluation ?? progress.eval!,
           prompt: item.prompt,
-          essay: progress.draft,
+          essay: latestSubmission?.essay ?? '',
+          item: item,
+          model: widget.model,
+          itemIndex: realIndex,
+          attemptNumber: latestSubmission?.attemptNumber,
+          onLoadEssayIntoEditor: (record) {
+            pendingLoadRecord = record;
+          },
         ),
       );
-      if (shouldRewrite == true && mounted) {
-        await widget.model.clearEvaluation(item.id);
+      if (pendingLoadRecord != null && mounted) {
+        final loaded = pendingLoadRecord!;
+        await widget.model.saveItemDraft(
+          progress.storageKey,
+          loaded.essay,
+          realIndex,
+        );
         if (!mounted) return;
         await previewPush<Object?>(
           context,
@@ -1169,6 +1531,22 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
             item: item,
             itemIndex: realIndex,
             evaluationService: _service,
+            candidateItems: widget.items,
+            startInRewriteMode: true,
+          ),
+        );
+      } else if (shouldRewrite == true && mounted) {
+        await widget.model.clearEvaluation(progress.storageKey, realIndex);
+        if (!mounted) return;
+        await previewPush<Object?>(
+          context,
+          WritingTaskPage(
+            model: widget.model,
+            item: item,
+            itemIndex: realIndex,
+            evaluationService: _service,
+            candidateItems: widget.items,
+            startInRewriteMode: true,
           ),
         );
       }
@@ -1183,6 +1561,7 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
         item: item,
         itemIndex: realIndex,
         evaluationService: _service,
+        candidateItems: widget.items,
       ),
     );
     if (mounted) setState(() {});
@@ -1193,18 +1572,29 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
     return ListenableBuilder(
       listenable: widget.model,
       builder: (context, _) {
+        final reconciled = reconcileWritingProgress(
+          model: widget.model,
+          knownItems: widget.items,
+        );
         final entries =
             <
               (WritingPracticeItem item, int index, _WritingItemProgress progress)
-            >[];
-        for (var i = 0; i < widget.items.length; i++) {
-          final item = widget.items[i];
-          final realIndex = item.isCustomPrompt ? math.max(2, i) : i;
-          final progress = _writingItemProgress(widget.model, item, realIndex);
-          if (progress.complete || progress.words > 0) {
-            entries.add((item, realIndex, progress));
-          }
-        }
+            >[
+              for (final summary in reconciled.topics)
+                (
+                  summary.item,
+                  summary.realIndex,
+                  (
+                    words: summary.words,
+                    eval: summary.latestEvaluation,
+                    effectiveScore: summary.effectiveScore10,
+                    complete: summary.complete,
+                    inProgress: summary.inProgress,
+                    submissionCount: summary.submissions.length,
+                    storageKey: summary.storageKey,
+                  ),
+                ),
+            ];
 
         return FigmaPage(
           title: 'Lịch sử luyện viết',
@@ -1232,10 +1622,13 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
     int realIndex,
     _WritingItemProgress progress,
   ) {
+    final attemptsSuffix = progress.submissionCount > 1
+        ? '  ·  ${progress.submissionCount} lần nộp'
+        : '';
     final meta = progress.complete
         ? (progress.eval != null
-              ? '${progress.effectiveScore.toStringAsFixed(1)}/10 điểm  ·  ${progress.eval!.levelEvaluation.labelVi}  ·  ${item.cefrLevel}'
-              : '${progress.effectiveScore.toStringAsFixed(1)}/10 điểm  ·  ${item.cefrLevel}')
+              ? '${progress.effectiveScore.toStringAsFixed(1)}/10 điểm  ·  ${progress.eval!.levelEvaluation.labelVi}  ·  ${item.cefrLevel}$attemptsSuffix'
+              : '${progress.effectiveScore.toStringAsFixed(1)}/10 điểm  ·  ${item.cefrLevel}$attemptsSuffix')
         : 'Bản nháp  ·  ${progress.words} từ  ·  ${item.cefrLevel}  ·  Tiếp tục';
 
     return Material(
@@ -1299,7 +1692,6 @@ class WritingPracticeListPage extends StatelessWidget {
     child: FigmaPage(
       titleStyle: designHeading(18),
       title: 'Đề Luyện Viết (CEFR)',
-      trailing: _writingFlag(context),
       child: ListView(
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.horizontal(context),

@@ -4,6 +4,42 @@ import '../../core/auth/auth_identity.dart';
 import '../../core/auth/firebase_identity.dart';
 import '../../core/config/app_config.dart';
 
+/// Tách chuỗi ngữ pháp dạng "Tên chủ điểm tiếng Việt (Công thức / ví dụ tiếng Anh)"
+/// thành (title, formula). Nếu không có ngoặc đóng cân bằng ở cuối hoặc phần trước
+/// vẫn còn dấu ngoặc rời rạc thì trả về (trimmed, null).
+(String title, String? formula) splitWritingGrammarPoint(String raw) {
+  final trimmed = raw.trim();
+  if (!trimmed.endsWith(')')) {
+    return (trimmed, null);
+  }
+  var depth = 0;
+  var openIdx = -1;
+  for (var i = trimmed.length - 1; i >= 0; i--) {
+    final ch = trimmed[i];
+    if (ch == ')') {
+      depth++;
+    } else if (ch == '(') {
+      depth--;
+      if (depth == 0) {
+        openIdx = i;
+        break;
+      }
+    }
+  }
+  if (openIdx <= 0 || trimmed[openIdx - 1] != ' ') {
+    return (trimmed, null);
+  }
+  final title = trimmed.substring(0, openIdx).trim();
+  final formula = trimmed.substring(openIdx + 1, trimmed.length - 1).trim();
+  if (title.isEmpty ||
+      formula.isEmpty ||
+      title.contains('(') ||
+      title.contains(')')) {
+    return (trimmed, null);
+  }
+  return (title, formula);
+}
+
 enum LevelEvaluationStatus {
   exceedsExpectations,
   meetsExpectations,
@@ -214,7 +250,7 @@ class WritingEvaluationResult {
     this.feedback = const [],
     required this.overallCommentVi,
     this.scores = const WritingScores(),
-    this.scaledScore10 = 7.5,
+    this.scaledScore10 = _missingLegacyScore,
     this.estimatedCefr = 'B1',
   });
 
@@ -229,7 +265,15 @@ class WritingEvaluationResult {
   final double scaledScore10;
   final String estimatedCefr;
 
+  static const double _missingLegacyScore = 7.5;
+
   double get overallScore {
+    // Older qualitative results stored 7.5 even when the API sent no score.
+    if (scaledScore10 != _missingLegacyScore &&
+        scaledScore10 >= 0 &&
+        scaledScore10 <= 10) {
+      return scaledScore10;
+    }
     switch (levelEvaluation.status) {
       case LevelEvaluationStatus.exceedsExpectations:
         return 9.0;
@@ -310,7 +354,7 @@ class WritingEvaluationResult {
       scores: json['scores'] is Map<String, dynamic>
           ? WritingScores.fromJson(json['scores'] as Map<String, dynamic>)
           : const WritingScores(),
-      scaledScore10: (json['scaledScore10'] as num?)?.toDouble() ?? 7.5,
+      scaledScore10: (json['scaledScore10'] as num?)?.toDouble() ?? _missingLegacyScore,
       estimatedCefr: json['estimatedCefr']?.toString() ?? 'B1',
     );
   }
@@ -327,6 +371,87 @@ class WritingEvaluationResult {
   };
 }
 
+class WritingSubmissionRecord {
+  const WritingSubmissionRecord({
+    required this.id,
+    required this.attemptNumber,
+    required this.submittedAt,
+    required this.essay,
+    required this.evaluation,
+  });
+
+  final String id;
+  final int attemptNumber;
+  final DateTime submittedAt;
+  final String essay;
+  final WritingEvaluationResult evaluation;
+
+  static int _parseAttemptNumber(Object? raw) {
+    if (raw is int) return raw > 0 ? raw : 1;
+    if (raw is num) {
+      final value = raw.toInt();
+      return value > 0 ? value : 1;
+    }
+    final parsed = int.tryParse(raw?.toString().trim() ?? '');
+    if (parsed != null && parsed > 0) return parsed;
+    return 1;
+  }
+
+  static DateTime _parseSubmittedAt(Object? raw) {
+    if (raw is DateTime) return raw;
+    if (raw is int) {
+      return DateTime.fromMillisecondsSinceEpoch(raw);
+    }
+    if (raw is num) {
+      return DateTime.fromMillisecondsSinceEpoch(raw.toInt());
+    }
+    final text = raw?.toString().trim() ?? '';
+    if (text.isEmpty) {
+      return DateTime.fromMillisecondsSinceEpoch(0);
+    }
+    final parsedIso = DateTime.tryParse(text);
+    if (parsedIso != null) return parsedIso;
+    final parsedMillis = int.tryParse(text);
+    if (parsedMillis != null) {
+      return DateTime.fromMillisecondsSinceEpoch(parsedMillis);
+    }
+    return DateTime.fromMillisecondsSinceEpoch(0);
+  }
+
+  factory WritingSubmissionRecord.fromJson(Map<String, dynamic> json) {
+    final attemptNumber = _parseAttemptNumber(
+      json['attemptNumber'] ?? json['attempt_number'] ?? json['attemptNo'],
+    );
+    final submittedAt = _parseSubmittedAt(
+      json['submittedAt'] ?? json['submitted_at'],
+    );
+    final rawEvaluation = json['evaluation'];
+    final evalMap = rawEvaluation is Map<String, dynamic>
+        ? rawEvaluation
+        : (rawEvaluation is Map
+              ? Map<String, dynamic>.from(rawEvaluation)
+              : <String, dynamic>{});
+    final rawId = json['id']?.toString().trim() ?? '';
+    return WritingSubmissionRecord(
+      id: rawId.isNotEmpty
+          ? rawId
+          : 'sub-$attemptNumber-${submittedAt.millisecondsSinceEpoch}',
+      attemptNumber: attemptNumber,
+      submittedAt: submittedAt,
+      essay: json['essay']?.toString() ?? '',
+      evaluation: WritingEvaluationResult.fromJson(evalMap),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'attemptNumber': attemptNumber,
+    'submittedAt': submittedAt.toIso8601String(),
+    'essay': essay,
+    'evaluation': evaluation.toJson(),
+  };
+}
+
 class WritingPracticeItem {
   const WritingPracticeItem({
     required this.id,
@@ -338,6 +463,7 @@ class WritingPracticeItem {
     this.title,
     this.rubricCriteria,
     this.sampleText,
+    this.coverImageUrl,
     this.isCustomPrompt = false,
   });
 
@@ -357,6 +483,34 @@ class WritingPracticeItem {
     categoryEssay,
   };
 
+  static const Map<String, String> _curatedCoverAssets = {
+    'cefr-write-a1-001': 'assets/illustrations/scene-reading-book-club.jpg',
+    'cefr-write-a1-002': 'assets/illustrations/scene-campus-cafe.jpg',
+    'cefr-write-a1-003': 'assets/illustrations/scene-pilot-ocean.jpg',
+    'cefr-write-a1-004': 'assets/illustrations/topic-my-day.jpg',
+    'cefr-write-a2-001': 'assets/illustrations/scene-voa-rooms.jpg',
+    'cefr-write-a2-002': 'assets/illustrations/scene-first-class.jpg',
+    'cefr-write-a2-003': 'assets/illustrations/topic-where-i-live.jpg',
+    'cefr-write-a2-004': 'assets/illustrations/picture-street-food.jpg',
+    'cefr-write-b1-001': 'assets/illustrations/scene-pilot-tour.jpg',
+    'cefr-write-b1-002': 'assets/illustrations/scene-pilot-seafood.jpg',
+    'cefr-write-b1-003': 'assets/illustrations/topic-travel-holidays.jpg',
+    'cefr-write-b1-004': 'assets/illustrations/scene-voa-skills.jpg',
+    'cefr-write-b2-001': 'assets/illustrations/scene-reading-hybrid-office.jpg',
+    'cefr-write-b2-002': 'assets/illustrations/picture-study-library.jpg',
+    'cefr-write-b2-003': 'assets/illustrations/topic-technology-daily.jpg',
+    'cefr-write-b2-004': 'assets/illustrations/scene-reading-pocket-park.jpg',
+    'cefr-write-b2-005': 'assets/illustrations/scene-reading-deep-reading.jpg',
+    'cefr-write-c1-001': 'assets/illustrations/scene-underground.jpg',
+    'cefr-write-c1-002': 'assets/illustrations/picture-office-brainstorm.jpg',
+    'cefr-write-c1-003':
+        'assets/illustrations/scene-reading-algorithmic-curation.jpg',
+    'cefr-write-c2-001':
+        'assets/illustrations/scene-reading-linguistic-memory.jpg',
+    'cefr-write-c2-002':
+        'assets/illustrations/scene-reading-biophilic-design.jpg',
+  };
+
   final String id;
   final String skillCode;
   final String cefrLevel;
@@ -366,7 +520,49 @@ class WritingPracticeItem {
   final String? title;
   final Map<String, dynamic>? rubricCriteria;
   final String? sampleText;
+  final String? coverImageUrl;
   final bool isCustomPrompt;
+
+  /// Chỉ bài đầu tiên (cefr-write-a1-001) hỗ trợ chức năng "Điền mẫu" để test nhanh.
+  bool get supportsQuickSampleFill =>
+      !isCustomPrompt &&
+      (id.trim().toLowerCase() == 'cefr-write-a1-001' ||
+          externalId?.trim().toLowerCase() == 'cefr-write-a1-001');
+
+  String get coverImageAsset {
+    final explicit = coverImageUrl?.trim();
+    if (explicit != null && explicit.isNotEmpty) {
+      return explicit;
+    }
+    final normalizedExternal = externalId?.trim().toLowerCase();
+    if (normalizedExternal != null && normalizedExternal.isNotEmpty) {
+      final byExternal = _curatedCoverAssets[normalizedExternal];
+      if (byExternal != null) return byExternal;
+    }
+    final byId = _curatedCoverAssets[id.trim().toLowerCase()];
+    if (byId != null) return byId;
+    switch (resolvedCategory) {
+      case categoryMessageNote:
+        return 'assets/illustrations/scene-campus-cafe.jpg';
+      case categoryLetterEmail:
+        return 'assets/illustrations/scene-voa-rooms.jpg';
+      case categoryStoryDiary:
+        return 'assets/illustrations/scene-reading-book-club.jpg';
+      case categoryReviewArticle:
+        return 'assets/illustrations/scene-reading-deep-reading.jpg';
+      case categoryReportProposal:
+        return 'assets/illustrations/scene-reading-pocket-park.jpg';
+      default:
+        return 'assets/illustrations/scene-reading-hybrid-office.jpg';
+    }
+  }
+
+  List<Json> get promptVocabulary {
+    final words = rubricCriteria?['promptVocabulary'];
+    return words is List
+        ? words.whereType<Map<String, dynamic>>().toList()
+        : const [];
+  }
 
   int get minWords {
     final wc = rubricCriteria?['wordCount'];
@@ -586,6 +782,14 @@ class WritingPracticeItem {
       prompt:
           'You just joined an English club. Write a short note (25-40 words) to introduce yourself: say your name and hometown, your job or study, and one hobby you enjoy.',
       rubricCriteria: {
+        'promptVocabulary': [
+          {'word': 'club', 'meaning': 'câu lạc bộ', 'partOfSpeech': 'Danh từ'},
+          {
+            'word': 'English club',
+            'meaning': 'câu lạc bộ tiếng Anh',
+            'partOfSpeech': 'Cụm danh từ',
+          },
+        ],
         'minWords': 25,
         'maxWords': 40,
         'expectedPoints': [
@@ -1183,11 +1387,83 @@ class WritingPracticeItem {
 
   static String _normalizedPromptKey(String text) {
     final cleaned = text
+        .replaceAll('–', '-')
+        .replaceAll('—', '-')
         .replaceAll(_promptWordRange, ' ')
+        .replaceAll(RegExp(r'\([^)]*$'), ' ')
+        .replaceAll(RegExp(r'[…\.!?:]+$'), '')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim()
         .toLowerCase();
     return cleaned.length > 48 ? cleaned.substring(0, 48) : cleaned;
+  }
+
+  /// Resolves a [WritingPracticeItem] from [candidates] + [defaultItems] by exact
+  /// id/externalId first, then by displayTitle or normalized prompt prefix (so
+  /// truncated English prompts like `"Write a short message (25–40 w…"` reliably
+  /// resolve to the curated Vietnamese title & item).
+  static WritingPracticeItem? resolveMatchingItem({
+    String? itemId,
+    String? externalId,
+    String? rawTitleOrPrompt,
+    String? cefrLevel,
+    Iterable<WritingPracticeItem> candidates = const [],
+  }) {
+    final pool = <WritingPracticeItem>[...candidates, ...defaultItems];
+    final normId = itemId?.trim().toLowerCase() ?? '';
+    final normExt = externalId?.trim().toLowerCase() ?? '';
+    final normCefr = cefrLevel?.trim().toUpperCase() ?? '';
+
+    if (normId.isNotEmpty) {
+      for (final item in pool) {
+        if (item.id.trim().toLowerCase() == normId ||
+            (item.externalId?.trim().toLowerCase() ?? '') == normId) {
+          return item;
+        }
+      }
+    }
+    if (normExt.isNotEmpty) {
+      for (final item in pool) {
+        if (item.id.trim().toLowerCase() == normExt ||
+            (item.externalId?.trim().toLowerCase() ?? '') == normExt) {
+          return item;
+        }
+      }
+    }
+
+    final rawTitle = rawTitleOrPrompt?.trim() ?? '';
+    if (rawTitle.isEmpty) return null;
+    final lowerTitle = rawTitle.toLowerCase();
+
+    WritingPracticeItem? pickBest(Iterable<WritingPracticeItem> matches) {
+      final list = matches.toList(growable: false);
+      if (list.isEmpty) return null;
+      if (normCefr.isNotEmpty) {
+        final sameCefr = list
+            .where((e) => e.cefrLevel.trim().toUpperCase() == normCefr)
+            .firstOrNull;
+        if (sameCefr != null) return sameCefr;
+      }
+      return list.first;
+    }
+
+    final titleMatches = pool.where(
+      (item) => item.displayTitle.trim().toLowerCase() == lowerTitle,
+    );
+    final byExactTitle = pickBest(titleMatches);
+    if (byExactTitle != null) return byExactTitle;
+
+    final normQuery = _normalizedPromptKey(rawTitle);
+    if (normQuery.length >= 12) {
+      final promptMatches = pool.where((item) {
+        final itemKey = _normalizedPromptKey(item.prompt);
+        if (itemKey.isEmpty) return false;
+        return itemKey.startsWith(normQuery) || normQuery.startsWith(itemKey);
+      });
+      final byPrompt = pickBest(promptMatches);
+      if (byPrompt != null) return byPrompt;
+    }
+    return null;
   }
 
   static WritingPracticeItem? _findDefaultMatch({
@@ -1250,6 +1526,11 @@ class WritingPracticeItem {
       rubric?['sampleText']?.toString(),
       defaultMatch?.sampleText,
     ]);
+    final resolvedCoverImageUrl = _firstNonEmpty([
+      json['coverImageUrl']?.toString(),
+      json['cover_image_url']?.toString(),
+      defaultMatch?.coverImageUrl,
+    ]);
 
     final range = _promptWordRange.firstMatch(prompt);
     final min = int.tryParse(range?.group(1) ?? '');
@@ -1258,6 +1539,13 @@ class WritingPracticeItem {
     final mergedRubric = <String, dynamic>{...?rubric};
     final defaultRubric = defaultMatch?.rubricCriteria;
     if (defaultRubric != null) {
+      final defaultPromptVocabulary = defaultRubric['promptVocabulary'];
+      if (defaultPromptVocabulary != null) {
+        mergedRubric.putIfAbsent(
+          'promptVocabulary',
+          () => defaultPromptVocabulary,
+        );
+      }
       final hasExpectedPoints =
           mergedRubric['expectedPoints'] is List &&
           (mergedRubric['expectedPoints'] as List).isNotEmpty;
@@ -1306,6 +1594,7 @@ class WritingPracticeItem {
       prompt: prompt,
       rubricCriteria: mergedRubric.isNotEmpty ? mergedRubric : rubric,
       sampleText: resolvedSample,
+      coverImageUrl: resolvedCoverImageUrl,
     );
   }
 }

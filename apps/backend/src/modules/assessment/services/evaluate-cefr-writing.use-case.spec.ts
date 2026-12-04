@@ -52,6 +52,17 @@ describe("EvaluateCefrWritingUseCase", () => {
     expect(mlClientService.evaluateCefrWriting).not.toHaveBeenCalled();
   });
 
+  it("rejects punctuation-only input before calling the evaluator", async () => {
+    await expect(
+      useCase.execute({
+        taskType: CefrWritingTaskType.TASK_1,
+        taskPrompt: "Write a note.",
+        essay: ". ".repeat(20),
+      }),
+    ).rejects.toThrow(/Bài viết quá ngắn \(0 từ\)/);
+    expect(mlClientService.evaluateCefrWriting).not.toHaveBeenCalled();
+  });
+
   it("should process and map qualitative result when essay has >= 20 words", async () => {
     const validEssay =
       "Technology plays a crucial role in modern education. Students can easily access tons of information, collaborate with peers worldwide, and learn at their own pace without geographical boundaries."; // 26 words

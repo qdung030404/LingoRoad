@@ -236,6 +236,7 @@ Future<void> _longPressTextSlice(
   String fullText,
   String target, {
   bool settle = true,
+  bool tap = false,
 }) async {
   final finder = find.byWidgetPredicate((widget) {
     if (widget is RichText) {
@@ -251,9 +252,13 @@ Future<void> _longPressTextSlice(
     TextSelection(baseOffset: start, extentOffset: start + target.length),
   );
   final center = paragraph.localToGlobal(boxes.first.toRect().center);
-  final gesture = await tester.startGesture(center);
-  await tester.pump(kLongPressTimeout + const Duration(milliseconds: 80));
-  await gesture.up();
+  if (tap) {
+    await tester.tapAt(center);
+  } else {
+    final gesture = await tester.startGesture(center);
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 80));
+    await gesture.up();
+  }
   if (settle) {
     await tester.pumpAndSettle();
   } else {
@@ -488,6 +493,37 @@ void main() {
       owner.dispose();
     },
   );
+
+  testWidgets('tap on the Writing prompt shows the curated club meaning', (
+    tester,
+  ) async {
+    _usePhoneViewport(tester);
+    final repository = _CovVocabularyRepository()
+      ..dictionary['club'] = {
+        'word': 'club',
+        'meanings': [
+          {'definition': 'Dùi cui', 'pos': 'Danh từ'},
+        ],
+      };
+    final vocabulary = VocabularyController(
+      repository: repository,
+      accountId: 'writer',
+      isCurrent: () => true,
+    );
+    final item = WritingPracticeItem.defaultItems.first;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LookupScope(
+          vocabulary: vocabulary,
+          child: WritingTaskPage(model: PreviewModel(), item: item),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _longPressTextSlice(tester, item.prompt, 'club', tap: true);
+    expect(find.text('câu lạc bộ'), findsOneWidget);
+    expect(find.text('Dùi cui'), findsNothing);
+  });
 
   testWidgets(
     'WritingTaskPage & WritingEvaluationResultPage support lookup with source writing while TextField stays editable',
