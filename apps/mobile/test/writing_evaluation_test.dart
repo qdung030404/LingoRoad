@@ -5,8 +5,11 @@ import 'package:mobile/core/api/api_client.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_radius.dart';
 import 'package:mobile/features/learning/preview_model.dart';
+import 'package:mobile/features/learning/writing_chrome_widgets.dart';
+import 'package:mobile/features/learning/writing_evaluation_result_page.dart';
 import 'package:mobile/features/learning/writing_evaluation_service.dart';
 import 'package:mobile/features/learning/writing_practice_page.dart';
+import 'package:mobile/shared/learning_media_image.dart';
 import 'test_helpers.dart';
 
 class _RecordingWritingApi extends FakeApi {
@@ -53,6 +56,32 @@ class _RecordingWritingApi extends FakeApi {
   }
 }
 
+WritingEvaluationResult _sampleEvaluation({
+  LevelEvaluationStatus status = LevelEvaluationStatus.meetsExpectations,
+  String summaryVi = 'Bài viết đạt chuẩn.',
+  String encouragementVi = 'Tiếp tục luyện tập nhé!',
+  String overallCommentVi = 'Bài viết tốt.',
+  List<GrammarChecklistItem> grammarChecklist = const [],
+  List<String> improvementSteps = const [],
+  List<WritingFeedbackItem> feedback = const [],
+  double scaledScore10 = 7.5,
+  String estimatedCefr = 'A2',
+}) {
+  return WritingEvaluationResult(
+    levelEvaluation: LevelEvaluation(
+      status: status,
+      summaryVi: summaryVi,
+      encouragementVi: encouragementVi,
+    ),
+    grammarChecklist: grammarChecklist,
+    improvementSteps: improvementSteps,
+    feedback: feedback,
+    overallCommentVi: overallCommentVi,
+    scaledScore10: scaledScore10,
+    estimatedCefr: estimatedCefr,
+  );
+}
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -70,7 +99,24 @@ void main() {
     expect(item.expectedPoints, ['Describe the jacket']);
   });
 
-  group('WritingEvaluationResult', () {
+  test('splitWritingGrammarPoint separates title and trailing formula safely', () {
+    expect(
+      splitWritingGrammarPoint(
+        'Động từ to be ở hiện tại đơn (I am, My name is)',
+      ),
+      ('Động từ to be ở hiện tại đơn', 'I am, My name is'),
+    );
+    expect(
+      splitWritingGrammarPoint('Mệnh đề thời gian với while / when'),
+      ('Mệnh đề thời gian với while / when', null),
+    );
+    expect(
+      splitWritingGrammarPoint('Cấu trúc (A) hoặc (B)'),
+      ('Cấu trúc (A) hoặc (B)', null),
+    );
+  });
+
+  group('WritingEvaluationResult & WritingSubmissionRecord', () {
     test('parses full valid qualitative JSON correctly', () {
       final json = <String, dynamic>{
         'levelEvaluation': {
@@ -155,6 +201,159 @@ void main() {
     );
 
     test(
+      'WritingSubmissionRecord round-trips JSON and safely parses edge timestamps/attempt numbers',
+      () {
+        final submittedAt = DateTime.utc(2026, 6, 15, 14, 30, 0);
+        final eval = _sampleEvaluation(
+          status: LevelEvaluationStatus.exceedsExpectations,
+          summaryVi: 'Vượt chuẩn A1.',
+          overallCommentVi: 'Rất tự nhiên.',
+        );
+        final original = WritingSubmissionRecord(
+          id: 'sub-a1-2',
+          attemptNumber: 2,
+          submittedAt: submittedAt,
+          essay: 'Hi everyone! My name is Linh and I am from Da Nang.',
+          evaluation: eval,
+        );
+
+        final parsed = WritingSubmissionRecord.fromJson(original.toJson());
+        expect(parsed.id, 'sub-a1-2');
+        expect(parsed.attemptNumber, 2);
+        expect(parsed.submittedAt.toUtc(), submittedAt);
+        expect(parsed.essay, original.essay);
+        expect(
+          parsed.evaluation.levelEvaluation.status,
+          LevelEvaluationStatus.exceedsExpectations,
+        );
+        expect(parsed.evaluation.overallCommentVi, 'Rất tự nhiên.');
+
+        // Milliseconds + snake_case + fallback defaults
+        final fromMillis = WritingSubmissionRecord.fromJson({
+          'attempt_number': '3',
+          'submitted_at': 1700000000000,
+          'essay': 'Third attempt essay.',
+          'evaluation': <String, dynamic>{},
+        });
+        expect(fromMillis.attemptNumber, 3);
+        expect(
+          fromMillis.submittedAt,
+          DateTime.fromMillisecondsSinceEpoch(1700000000000),
+        );
+        expect(fromMillis.id, startsWith('sub-3-'));
+
+        final fromEmpty = WritingSubmissionRecord.fromJson({
+          'attemptNumber': 0,
+          'submittedAt': '',
+        });
+        expect(fromEmpty.attemptNumber, 1);
+        expect(
+          fromEmpty.submittedAt,
+          DateTime.fromMillisecondsSinceEpoch(0),
+        );
+        expect(
+          formatWritingSubmissionTime(DateTime.fromMillisecondsSinceEpoch(0)),
+          'Lần nộp trước',
+        );
+      },
+    );
+
+    test('wordCount ignores standalone marks and keeps words and numbers', () {
+      expect(wordCount(List.filled(20, '.').join(' ')), 0);
+      expect(wordCount("Hello! ... don't 25 Hồ-Chí-Minh"), 4);
+    });
+
+    test('editing an empty legacy submission keeps its essay unavailable', () async {
+      final model = PreviewModel(accountId: 'old-writer');
+      const key = 'cefr-write-a1-001';
+      final result = _sampleEvaluation(
+        status: LevelEvaluationStatus.exceedsExpectations,
+      );
+      await model.saveEvaluation(key, result);
+      await model.saveItemDraft(key, 'This is a new draft.', 0);
+      await model.clearEvaluation(key);
+
+      final restored = PreviewModel(accountId: 'old-writer');
+      await restored.ensureRestored();
+      final oldAttempt = restored.getSubmissions(key, 0).single;
+      expect(oldAttempt.essay, isEmpty);
+      expect(oldAttempt.evaluation.overallScore, 9);
+      expect(restored.getDraft(key, 0), 'This is a new draft.');
+    });
+
+    test(
+      'PreviewModel.addSubmission / getSubmissions persists multi-attempts, survives clearEvaluation, and stays backward-compatible with saveEvaluation',
+      () async {
+        final model = PreviewModel(accountId: 'writer-1');
+        const key = 'cefr-write-a1-001';
+        final eval1 = _sampleEvaluation(
+          status: LevelEvaluationStatus.needsImprovement,
+          summaryVi: 'Lần 1 cần bổ sung động từ to be.',
+        );
+        final eval2 = _sampleEvaluation(
+          status: LevelEvaluationStatus.meetsExpectations,
+          summaryVi: 'Lần 2 đã đạt chuẩn A1.',
+        );
+        final eval3 = _sampleEvaluation(
+          status: LevelEvaluationStatus.exceedsExpectations,
+          summaryVi: 'Lần 3 vượt chuẩn A1.',
+        );
+
+        // Backward compatibility: legacy saveEvaluation without subs_* yields 1 virtual record
+        await model.saveItemDraft(key, 'Legacy essay attempt one.', 0);
+        await model.saveEvaluation(key, eval1);
+        final legacySubs = model.getSubmissions(key, 0);
+        expect(legacySubs.length, 1);
+        expect(legacySubs.first.attemptNumber, 1);
+        expect(legacySubs.first.essay, 'Legacy essay attempt one.');
+        expect(
+          legacySubs.first.evaluation.levelEvaluation.status,
+          LevelEvaluationStatus.needsImprovement,
+        );
+
+        // Adding a new submission with a different essay preserves legacy as attempt 1 and inserts attempt 2
+        final sub2 = await model.addSubmission(
+          key,
+          essay: 'Improved second attempt essay for English club.',
+          evaluation: eval2,
+          submittedAt: DateTime(2026, 5, 10, 9, 30),
+        );
+        expect(sub2.attemptNumber, 2);
+
+        final sub3 = await model.addSubmission(
+          key,
+          essay: 'Third polished essay with rich hobbies and clear grammar.',
+          evaluation: eval3,
+          submittedAt: DateTime(2026, 5, 11, 10, 15),
+        );
+        expect(sub3.attemptNumber, 3);
+
+        final subs = model.getSubmissions(key, 0);
+        expect(subs.map((e) => e.attemptNumber).toList(), [3, 2, 1]);
+
+        // clearEvaluation removes active evaluation only, preserving topic submission history
+        await model.clearEvaluation(key);
+        expect(model.itemEvaluations.containsKey(key), isFalse);
+        expect(model.getSubmissions(key, 0).length, 3);
+
+        // Restoring a fresh PreviewModel reloads subs_* sorted descending by attemptNumber
+        final restored = PreviewModel(accountId: 'writer-1');
+        await restored.ensureRestored();
+        final reloadedSubs = restored.getSubmissions(key, 0);
+        expect(reloadedSubs.length, 3);
+        expect(reloadedSubs.map((e) => e.attemptNumber).toList(), [3, 2, 1]);
+        expect(
+          reloadedSubs.first.essay,
+          'Third polished essay with rich hobbies and clear grammar.',
+        );
+        expect(
+          reloadedSubs.first.evaluation.levelEvaluation.status,
+          LevelEvaluationStatus.exceedsExpectations,
+        );
+      },
+    );
+
+    test(
       'PreviewModel.getEvaluation fallback accurately maps full CEFR spectrum',
       () {
         final model = PreviewModel();
@@ -219,11 +418,15 @@ void main() {
         expect(item.taskPillLabel, 'Bài luận');
         expect(item.resolvedCategory, WritingPracticeItem.categoryEssay);
         expect(item.sampleText, isNotNull);
+        expect(
+          item.coverImageAsset,
+          'assets/illustrations/scene-reading-hybrid-office.jpg',
+        );
       },
     );
 
     test(
-      'defaultItems contain 22 curated prompts covering A1-C2 and all 6 categories',
+      'defaultItems contain 22 curated prompts covering A1-C2, all 6 categories, valid coverImageAsset in kBundledIllustrations, and supportsQuickSampleFill only on cefr-write-a1-001',
       () {
         final items = WritingPracticeItem.defaultItems;
         expect(items.length, 22);
@@ -243,6 +446,30 @@ void main() {
           expect(item.sampleText, isNotNull);
           expect(item.sampleText!.trim(), isNotEmpty);
           expect(skillCodePattern.hasMatch(item.skillCode), isTrue);
+
+          // Every curated item maps to a real bundled illustration
+          expect(
+            item.coverImageAsset,
+            startsWith('assets/illustrations/'),
+            reason: 'Missing bundled asset prefix for ${item.id}',
+          );
+          final fileName = item.coverImageAsset.replaceFirst(
+            'assets/illustrations/',
+            '',
+          );
+          expect(
+            kBundledIllustrations.contains(fileName),
+            isTrue,
+            reason: 'Cover asset $fileName for ${item.id} not in kBundledIllustrations',
+          );
+          expect(resolveBundledIllustrationAsset(item.coverImageAsset), isNotNull);
+
+          // Only cefr-write-a1-001 supports quick sample fill
+          expect(
+            item.supportsQuickSampleFill,
+            item.id == 'cefr-write-a1-001',
+            reason: 'Unexpected supportsQuickSampleFill on ${item.id}',
+          );
         }
 
         expect(levelCounts, {
@@ -254,6 +481,64 @@ void main() {
           'C2': 2,
         });
         expect(categories, WritingPracticeItem.validCategories);
+
+        // UUID server item with externalId cefr-write-a1-001 -> true
+        final uuidFirstItem = WritingPracticeItem.fromJson({
+          'id': '00000000-1111-4222-8333-444444444444',
+          'externalId': 'cefr-write-a1-001',
+          'skillCode': 'writing.personal_note',
+          'cefrLevel': 'A1',
+          'prompt': WritingPracticeItem.defaultItems.first.prompt,
+        });
+        expect(uuidFirstItem.supportsQuickSampleFill, isTrue);
+        expect(
+          uuidFirstItem.coverImageAsset,
+          'assets/illustrations/scene-reading-book-club.jpg',
+        );
+
+        // UUID server item matching cefr-write-a1-001 via prompt prefix -> true
+        final prefixMatchedFirstItem = WritingPracticeItem.fromJson({
+          'id': '00000000-1111-4222-8333-555555555555',
+          'skillCode': 'writing.personal_note',
+          'cefrLevel': 'A1',
+          'prompt': WritingPracticeItem.defaultItems.first.prompt,
+        });
+        expect(prefixMatchedFirstItem.supportsQuickSampleFill, isTrue);
+
+        // UUID server item for another prompt -> false
+        final uuidOtherItem = WritingPracticeItem.fromJson({
+          'id': '00000000-1111-4222-8333-666666666666',
+          'externalId': 'cefr-write-a1-002',
+          'skillCode': 'writing.message_postcard',
+          'cefrLevel': 'A1',
+          'prompt': WritingPracticeItem.defaultItems[1].prompt,
+        });
+        expect(uuidOtherItem.supportsQuickSampleFill, isFalse);
+
+        // Custom prompt is always false (even if crafted with id cefr-write-a1-001)
+        const customPrompt = WritingPracticeItem(
+          id: 'cefr-write-a1-001',
+          externalId: 'cefr-write-a1-001',
+          skillCode: 'writing.opinion_essay',
+          cefrLevel: 'B1',
+          prompt: 'Write a custom essay about reading habits.',
+          isCustomPrompt: true,
+        );
+        expect(customPrompt.supportsQuickSampleFill, isFalse);
+        expect(resolveBundledIllustrationAsset(customPrompt.coverImageAsset), isNotNull);
+
+        // Explicit coverImageUrl takes precedence
+        final explicitCover = WritingPracticeItem.fromJson({
+          'id': 'custom-server-cover',
+          'skillCode': 'writing.opinion_essay',
+          'cefrLevel': 'B2',
+          'prompt': 'Discuss urban transport.',
+          'cover_image_url': 'assets/illustrations/scene-underground.jpg',
+        });
+        expect(
+          explicitCover.coverImageAsset,
+          'assets/illustrations/scene-underground.jpg',
+        );
 
         final a2Email = items.firstWhere((e) => e.id == 'cefr-write-a2-001');
         expect(a2Email.skillTitle, 'Thư tín / Email');
@@ -424,7 +709,7 @@ void main() {
 
   group('WritingPracticeListPage & WritingTaskPage Widget Tests', () {
     testWidgets(
-      'WritingPracticeListPage hides status pills, merges server subset, and renders 7 category chips',
+      'WritingPracticeListPage hides flag icon & status pills, merges server subset, and renders 7 category chips',
       (tester) async {
         final api = _RecordingWritingApi(
           writingItemsResponse: [
@@ -455,6 +740,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Đề Luyện Viết (CEFR)'), findsOneWidget);
+        expect(find.byTooltip('Báo vấn đề'), findsNothing);
         expect(find.text('Ngân hàng Đề Luyện Viết (CEFR)'), findsNothing);
         expect(find.text('Bắt đầu viết'), findsNothing);
         expect(find.text('0.0'), findsNothing);
@@ -519,11 +805,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Even with a saved draft, no "Đang viết" or "Chưa làm" pill is displayed
         expect(find.text('Đang viết'), findsNothing);
         expect(find.text('Chưa làm'), findsNothing);
 
-        // Filter to Báo cáo & Đề xuất
         final proposalChip = find.byKey(
           const ValueKey('writing-filter-REPORT_PROPOSAL'),
         );
@@ -545,7 +829,6 @@ void main() {
         );
         expect(find.text('Giới thiệu bản thân với câu lạc bộ'), findsNothing);
 
-        // Filter CEFR dropdown to A1 while REPORT_PROPOSAL is selected -> empty state
         final dropdown = find.byKey(const ValueKey('writing-level-dropdown'));
         await tester.ensureVisible(dropdown);
         await tester.pumpAndSettle();
@@ -569,7 +852,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Tất cả cấp độ'), findsOneWidget);
 
-        // Filter CEFR dropdown to C1 -> shows C1 prompts only
         await tester.ensureVisible(dropdown);
         await tester.pumpAndSettle();
         await tester.tap(dropdown);
@@ -585,7 +867,6 @@ void main() {
         );
         expect(find.text('Giới thiệu bản thân với câu lạc bộ'), findsNothing);
 
-        // Filter CEFR dropdown to C2 -> shows C2 prompts only
         await tester.ensureVisible(dropdown);
         await tester.pumpAndSettle();
         await tester.tap(dropdown);
@@ -603,7 +884,7 @@ void main() {
     );
 
     testWidgets(
-      'Custom writing prompt sheet supports 6 categories and A1-C2, enforces ui-dna multiline geometry, validates length, and opens WritingTaskPage',
+      'Custom writing prompt sheet supports 6 categories and A1-C2, enforces ui-dna multiline geometry, validates length, and opens WritingTaskPage without fillSampleWritingButton',
       (tester) async {
         final model = PreviewModel();
         tester.view.physicalSize = const Size(320, 720);
@@ -632,7 +913,6 @@ void main() {
           expect(find.byKey(ValueKey('custom-cefr-$level')), findsOneWidget);
         }
 
-        // Select category REPORT_PROPOSAL and level C1
         await tester.ensureVisible(
           find.byKey(const ValueKey('custom-category-REPORT_PROPOSAL')),
         );
@@ -664,7 +944,6 @@ void main() {
           expect(outline.borderSide.width, 1.5);
         }
 
-        // Short prompt fails validation and stays in sheet
         await tester.enterText(
           find.byKey(const Key('customWritingPromptInput')),
           'Too short',
@@ -679,9 +958,8 @@ void main() {
           find.text('Vui lòng nhập nội dung đề bài ít nhất 15 ký tự.'),
           findsOneWidget,
         );
-        expect(find.text('Luyện Viết'), findsNothing);
+        expect(find.text('Luyện viết'), findsNothing);
 
-        // Fill sample for chosen category/level and submit
         await tester.ensureVisible(
           find.byKey(const ValueKey('custom-writing-sample-idea')),
         );
@@ -696,8 +974,13 @@ void main() {
         await tester.tap(find.byKey(const Key('startCustomWritingPrompt')));
         await tester.pumpAndSettle();
 
-        expect(find.text('Luyện Viết'), findsOneWidget);
-        expect(find.text('Báo cáo & Đề xuất'), findsOneWidget);
+        expect(find.text('Luyện viết'), findsOneWidget);
+        expect(find.textContaining('Đề xuất · '), findsOneWidget);
+        expect(
+          find.byKey(const Key('fillSampleWritingButton'), skipOffstage: false),
+          findsNothing,
+        );
+        expect(find.byTooltip('Báo vấn đề'), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
@@ -723,7 +1006,6 @@ void main() {
           findsOneWidget,
         );
 
-        // Populate 1 evaluated item and 1 drafted item
         final model = PreviewModel();
         final gradedItem = WritingPracticeItem.defaultItems.firstWhere(
           (e) => e.id == 'cefr-write-a2-001',
@@ -742,12 +1024,9 @@ void main() {
         await model.saveScore(gradedItem.id, 8.2, gradedIdx);
         await model.saveEvaluation(
           gradedItem.id,
-          const WritingEvaluationResult(
-            levelEvaluation: LevelEvaluation(
-              status: LevelEvaluationStatus.meetsExpectations,
-              summaryVi: 'Bài làm tốt ở mức A2.',
-              encouragementVi: 'Tiếp tục phát huy!',
-            ),
+          _sampleEvaluation(
+            summaryVi: 'Bài làm tốt ở mức A2.',
+            encouragementVi: 'Tiếp tục phát huy!',
             overallCommentVi: 'Đủ ý chính và rõ ràng.',
             scaledScore10: 8.2,
             estimatedCefr: 'A2',
@@ -780,24 +1059,19 @@ void main() {
         expect(find.textContaining('Đang viết'), findsNothing);
         expect(find.textContaining('Chưa làm'), findsNothing);
 
-        // Tap evaluated item -> opens result page -> rewrite clears eval & opens WritingTaskPage
         await tester.tap(
           find.byKey(ValueKey('writing-history-item-${gradedItem.id}')),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Đánh giá Bài viết AI'), findsOneWidget);
+        expect(find.text('Kết quả đánh giá'), findsOneWidget);
 
-        await tester.scrollUntilVisible(
-          find.byKey(const Key('rewriteButton')),
-          200,
-        );
         await tester.tap(find.byKey(const Key('rewriteButton')));
         await tester.pumpAndSettle();
 
-        expect(find.text('Luyện Viết'), findsOneWidget);
+        expect(find.text('Luyện viết'), findsOneWidget);
+        expect(find.text('Gửi bài để AI đánh giá'), findsOneWidget);
         expect(model.itemEvaluations.containsKey(gradedItem.id), isFalse);
 
-        // Back to history and tap draft item -> opens WritingTaskPage directly
         await tester.tap(find.byTooltip('Quay lại'));
         await tester.pumpAndSettle();
 
@@ -805,16 +1079,162 @@ void main() {
           find.byKey(ValueKey('writing-history-item-${draftItem.id}')),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Luyện Viết'), findsOneWidget);
+        expect(find.text('Luyện viết'), findsOneWidget);
       },
     );
 
     testWidgets(
-      'WritingTaskPage renders prompt, target grammars, and updates word count',
+      'fillSampleWritingButton appears ONLY on cefr-write-a1-001 (including UUID with externalId) and disappears on other prompts and when advancing via Đề tiếp theo',
       (tester) async {
+        tester.view.physicalSize = const Size(414, 888);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final firstItem = WritingPracticeItem.defaultItems.firstWhere(
+          (e) => e.id == 'cefr-write-a1-001',
+        );
+        final secondItem = WritingPracticeItem.defaultItems.firstWhere(
+          (e) => e.id == 'cefr-write-a1-002',
+        );
+        final a2Item = WritingPracticeItem.defaultItems.firstWhere(
+          (e) => e.id == 'cefr-write-a2-001',
+        );
+        final b2Item = WritingPracticeItem.defaultItems.firstWhere(
+          (e) => e.id == 'cefr-write-b2-004',
+        );
+
+        // 1. First prompt (cefr-write-a1-001): button visible & fills sample draft
+        final model = PreviewModel();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: WritingTaskPage(
+              model: model,
+              item: firstItem,
+              candidateItems: [firstItem, secondItem],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final fillBtn = find.byKey(const Key('fillSampleWritingButton'));
+        await tester.scrollUntilVisible(
+          fillBtn,
+          150,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(fillBtn, findsOneWidget);
+        expect(find.text('Điền mẫu'), findsOneWidget);
+
+        await tester.tap(fillBtn);
+        await tester.pumpAndSettle();
+
+        final editor = tester.widget<TextField>(
+          find.byKey(const Key('writingInput')),
+        );
+        expect(editor.controller!.text, firstItem.sampleText);
+
+        // 2. Server UUID item with externalId cefr-write-a1-001: button visible
+        final uuidFirst = WritingPracticeItem.fromJson({
+          'id': '12345678-1234-4321-8123-1234567890ab',
+          'externalId': 'cefr-write-a1-001',
+          'skillCode': 'writing.personal_note',
+          'cefrLevel': 'A1',
+          'prompt': firstItem.prompt,
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            home: WritingTaskPage(model: PreviewModel(), item: uuidFirst),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('fillSampleWritingButton'), skipOffstage: false),
+          findsOneWidget,
+        );
+
+        // 3. Other curated prompts & custom prompt: findsNothing
+        const customItem = WritingPracticeItem(
+          id: 'custom-write-999',
+          skillCode: 'writing.opinion_essay',
+          cefrLevel: 'B1',
+          prompt: 'Write an essay about your favourite weekend activity.',
+          isCustomPrompt: true,
+        );
+        for (final other in [secondItem, a2Item, b2Item, customItem]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              key: UniqueKey(),
+              home: WritingTaskPage(model: PreviewModel(), item: other),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const Key('fillSampleWritingButton'), skipOffstage: false),
+            findsNothing,
+            reason: 'fillSampleWritingButton must not render for ${other.id}',
+          );
+          expect(
+            find.text('Điền mẫu', skipOffstage: false),
+            findsNothing,
+            reason: 'Label Điền mẫu must not render for ${other.id}',
+          );
+        }
+
+        // 4. Advancing via Đề tiếp theo from item 1 -> item 2 hides fillSampleWritingButton
+        final transitionModel = PreviewModel();
+        await transitionModel.saveItemDraft(
+          firstItem.id,
+          firstItem.sampleText!,
+          0,
+        );
+        await transitionModel.saveEvaluation(
+          firstItem.id,
+          _sampleEvaluation(summaryVi: 'Đạt chuẩn A1.', estimatedCefr: 'A1'),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            home: WritingTaskPage(
+              model: transitionModel,
+              item: firstItem,
+              candidateItems: [firstItem, secondItem],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('fillSampleWritingButton'), skipOffstage: false),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Xem đánh giá của AI'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('nextWritingPromptButton')));
+        await tester.pumpAndSettle();
+
+        expect(find.text(secondItem.displayTitle), findsOneWidget);
+        expect(
+          find.byKey(const Key('fillSampleWritingButton'), skipOffstage: false),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'WritingTaskPage & WritingEvaluationResultPage hide flag, expose topic history button/badge, open history sheet, view past evaluation, and load old essay into editor',
+      (tester) async {
+        tester.view.physicalSize = const Size(414, 888);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
         final model = PreviewModel();
         final item = WritingPracticeItem.defaultItems.firstWhere(
-          (e) => e.id == 'cefr-write-a2-001',
+          (e) => e.id == 'cefr-write-a1-001',
         );
 
         await tester.pumpWidget(
@@ -824,24 +1244,399 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Luyện Viết'), findsOneWidget);
-        expect(find.text('Thư tín / Email'), findsOneWidget);
-        expect(find.text('Thu gọn đề'), findsOneWidget);
-        expect(find.text('Thử thách Ngữ pháp Mục tiêu'), findsOneWidget);
-        expect(find.text('Gửi bài để AI đánh giá'), findsOneWidget);
-
-        await tester.scrollUntilVisible(
-          find.byKey(const Key('writingInput')),
-          200,
+        // No flag button; topic history button present without badge when 0 submissions
+        expect(find.byTooltip('Báo vấn đề'), findsNothing);
+        expect(
+          find.byKey(const Key('writingTopicHistoryButton')),
+          findsOneWidget,
         );
-        await tester.enterText(
-          find.byKey(const Key('writingInput')),
-          'Dear Sir, I am writing to report my lost jacket.',
+        expect(
+          find.byKey(const Key('writingTopicHistoryBadge')),
+          findsNothing,
+        );
+
+        // Open empty topic history bottom sheet
+        await tester.tap(find.byKey(const Key('writingTopicHistoryButton')));
+        await tester.pumpAndSettle();
+        expect(find.text('Bài đã viết · Chủ đề này'), findsOneWidget);
+        expect(
+          find.text('Chưa có bài viết nào cho chủ đề này'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byTooltip('Đóng'));
+        await tester.pumpAndSettle();
+
+        // Add 2 submissions -> badge updates to 2
+        const essay1 =
+            'Hello everyone. My name Linh, I from Da Nang. I study university. I like music and cook with my sister. Nice to meet you.';
+        const essay2 =
+            'Hi everyone! My name is Linh and I am from Da Nang. I am a university student. In my free time, I love listening to music and cooking with my sister.';
+        final sub1 = await model.addSubmission(
+          item.id,
+          essay: essay1,
+          evaluation: _sampleEvaluation(
+            status: LevelEvaluationStatus.needsImprovement,
+            summaryVi: 'Lần 1 cần bổ sung động từ to be.',
+            overallCommentVi: 'Đủ ý nhưng còn lỗi câu.',
+            estimatedCefr: 'A1',
+          ),
+          submittedAt: DateTime.now().subtract(const Duration(days: 1)),
+        );
+        final sub2 = await model.addSubmission(
+          item.id,
+          essay: essay2,
+          evaluation: _sampleEvaluation(
+            status: LevelEvaluationStatus.exceedsExpectations,
+            summaryVi: 'Lần 2 viết rất tự nhiên.',
+            overallCommentVi: 'Đạt vượt kỳ vọng A1.',
+            estimatedCefr: 'A1',
+          ),
+          submittedAt: DateTime.now(),
         );
         await tester.pumpAndSettle();
 
         expect(
-          find.textContaining('10 từ', skipOffstage: false),
+          find.byKey(const Key('writingTopicHistoryBadge')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('writingTopicHistoryBadge')),
+            matching: find.text('2'),
+          ),
+          findsOneWidget,
+        );
+
+        // Open topic history sheet -> inspect cards -> tap "Xem đánh giá AI" on attempt 1
+        await tester.tap(find.byKey(const Key('writingTopicHistoryButton')));
+        await tester.pumpAndSettle();
+        expect(find.text('Bài đã viết · Chủ đề này'), findsOneWidget);
+        expect(
+          find.text('${item.displayTitle} · 2 lần viết'),
+          findsOneWidget,
+        );
+        expect(find.byKey(ValueKey('topicHistoryCard_${sub2.id}')), findsOneWidget);
+        expect(find.byKey(ValueKey('topicHistoryCard_${sub1.id}')), findsOneWidget);
+        expect(find.text('Mới nhất'), findsOneWidget);
+
+        await tester.ensureVisible(
+          find.byKey(ValueKey('topicHistoryView_${sub1.id}')),
+        );
+        await tester.tap(find.byKey(ValueKey('topicHistoryView_${sub1.id}')));
+        await tester.pumpAndSettle();
+
+        // Result page opens showing Attempt 1 evaluation + topic history button with badge "2"
+        expect(find.text('Kết quả đánh giá'), findsOneWidget);
+        expect(find.byTooltip('Báo vấn đề'), findsNothing);
+        expect(find.text('Lần nộp thứ 1'), findsOneWidget);
+        expect(find.text('5.0'), findsOneWidget);
+        expect(
+          find.text('Lần 1 cần bổ sung động từ to be. Đủ ý nhưng còn lỗi câu.'),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('writingTopicHistoryButton')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('writingTopicHistoryBadge')),
+            matching: find.text('2'),
+          ),
+          findsOneWidget,
+        );
+
+        // From Result page, switch to Attempt 2 via topic history sheet
+        await tester.tap(find.byKey(const Key('writingTopicHistoryButton')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey('topicHistoryView_${sub2.id}')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Lần nộp thứ 2'), findsOneWidget);
+        expect(find.text('9.0'), findsOneWidget);
+        expect(
+          find.text('Lần 2 viết rất tự nhiên. Đạt vượt kỳ vọng A1.'),
+          findsOneWidget,
+        );
+
+        // From Result page, tap "Đưa vào khung viết" on Attempt 1 -> pops back and populates writingInput
+        await tester.tap(find.byKey(const Key('writingTopicHistoryButton')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byKey(ValueKey('topicHistoryLoad_${sub1.id}')),
+        );
+        await tester.tap(find.byKey(ValueKey('topicHistoryLoad_${sub1.id}')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Luyện viết'), findsOneWidget);
+        final editor = tester.widget<TextField>(
+          find.byKey(const Key('writingInput')),
+        );
+        expect(editor.controller!.text, essay1);
+        expect(
+          find.text('Đã đưa nội dung Lần 1 vào khung viết.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'WritingTaskPage renders Option A 2-tab layout at 320px, strict ui-dna editor geometry, checklist without injecting hint text, and respects disableAnimations',
+      (tester) async {
+        final model = PreviewModel();
+        final item = WritingPracticeItem.defaultItems.firstWhere(
+          (e) => e.id == 'cefr-write-a2-001',
+        );
+        tester.view.physicalSize = const Size(320, 720);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(320, 720),
+                disableAnimations: true,
+              ),
+              child: WritingTaskPage(model: model, item: item),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Luyện viết'), findsOneWidget);
+        expect(find.text('Email hỏi tìm áo khoác bỏ quên'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('writing-task-hero-image')),
+          findsOneWidget,
+        );
+        expect(find.byTooltip('Báo vấn đề'), findsNothing);
+        expect(find.byKey(const Key('writingTabCompose')), findsOneWidget);
+        expect(find.byKey(const Key('writingHints')), findsOneWidget);
+        expect(find.text('Soạn bài'), findsOneWidget);
+        expect(find.text('Dàn ý'), findsOneWidget);
+        expect(find.text('Thu gọn đề'), findsOneWidget);
+        expect(find.byKey(const Key('quickViewGuideButton')), findsNothing);
+        expect(find.text('Gửi bài để AI đánh giá'), findsOneWidget);
+        // Guide tab content is hidden while Compose tab is active
+        expect(find.text('Identity'), findsNothing);
+
+        // Collapse and re-expand prompt card smoothly
+        await tester.tap(find.byKey(const Key('togglePromptExpand')));
+        await tester.pumpAndSettle();
+        expect(find.text('Xem đề'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('togglePromptExpand')));
+        await tester.pumpAndSettle();
+        expect(find.text('Thu gọn đề'), findsOneWidget);
+
+        // Switch to Dàn ý.
+        await tester.tap(find.byKey(const Key('writingHints')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('expectedPoint_0')), findsOneWidget);
+        expect(find.text('Identity'), findsOneWidget);
+        expect(find.text('0/3 đã tích'), findsNothing);
+        expect(find.text('3 cấu trúc'), findsNothing);
+        expect(find.byKey(const Key('backToComposeTabButton')), findsNothing);
+
+        await tester.tap(find.byKey(const Key('expectedPoint_0')));
+        await tester.pumpAndSettle();
+        expect(find.text('1/3 đã tích'), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('writingGuideTabBadge')),
+            matching: find.text('1/3'),
+          ),
+          findsOneWidget,
+        );
+
+        await Scrollable.ensureVisible(
+          tester.element(find.byKey(const ValueKey('targetGrammarCard_0'))),
+          alignment: 0.5,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('targetGrammarCard_0')),
+          findsOneWidget,
+        );
+        expect(find.text('Thì quá khứ đơn'), findsOneWidget);
+        expect(
+          find.textContaining('Past Simple: stayed, forgot'),
+          findsOneWidget,
+        );
+
+        final chrome = tester.widget<AnimatedContainer>(
+          find.byKey(const ValueKey('writingOverlayTopBarSurface')),
+        );
+        final header = chrome.decoration! as BoxDecoration;
+        expect(header.color, AppColors.grey0);
+        expect(
+          header.borderRadius,
+          const BorderRadius.vertical(bottom: Radius.circular(16)),
+        );
+
+        // The tabs also provide the way back to Compose.
+        tester
+            .widget<WritingHeroScaffold>(find.byType(WritingHeroScaffold))
+            .scrollController
+            .jumpTo(0);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('writingTabCompose')));
+        await tester.pumpAndSettle();
+
+        await Scrollable.ensureVisible(
+          tester.element(find.byKey(const Key('writingInput'))),
+          alignment: 0.5,
+        );
+        await tester.pumpAndSettle();
+
+        // Checking expectedPoint must NOT inject text; verify strict ui-dna editor geometry
+        final editor = tester.widget<TextField>(
+          find.byKey(const Key('writingInput')),
+        );
+        expect(editor.controller!.text, isEmpty);
+        expect(editor.textAlignVertical, TextAlignVertical.top);
+        final decoration = editor.decoration!;
+        expect(decoration.fillColor, AppColors.grey50);
+        expect(decoration.contentPadding, const EdgeInsets.all(16));
+        for (final border in [
+          decoration.border,
+          decoration.enabledBorder,
+          decoration.focusedBorder,
+          decoration.errorBorder,
+          decoration.focusedErrorBorder,
+        ]) {
+          final outline = border as OutlineInputBorder;
+          expect(outline.borderRadius, AppRadius.tagRadius);
+          expect(outline.borderSide.width, 1.5);
+        }
+
+        await tester.enterText(
+          find.byKey(const Key('writingInput')),
+          'Dear Sir, I am writing to report my lost jacket.',
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('10 / 60–80 từ (cần ≥ 20)', skipOffstage: false),
+          findsOneWidget,
+        );
+
+        final input = find.byKey(const Key('writingInput'));
+        final handle = find.byKey(const Key('writingEditorResizeHandle'));
+        await Scrollable.ensureVisible(tester.element(handle), alignment: 0.5);
+        await tester.pumpAndSettle();
+        final initialHeight = tester.getSize(input).height;
+
+        await tester.drag(handle, const Offset(0, 100));
+        await tester.pumpAndSettle();
+        final expandedHeight = tester.getSize(input).height;
+        expect(expandedHeight, greaterThan(initialHeight));
+
+        await Scrollable.ensureVisible(tester.element(handle), alignment: 0.5);
+        await tester.pumpAndSettle();
+        await tester.drag(handle, const Offset(0, -160));
+        await tester.pumpAndSettle();
+        expect(tester.getSize(input).height, lessThan(initialHeight));
+        expect(
+          editor.controller!.text,
+          'Dear Sir, I am writing to report my lost jacket.',
+        );
+        expect(
+          model.getDraft(item.id),
+          'Dear Sir, I am writing to report my lost jacket.',
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'WritingTaskPage supports 4-state adaptive CTA and previous evaluation link when editing after grading',
+      (tester) async {
+        final model = PreviewModel();
+        final item = WritingPracticeItem.defaultItems.firstWhere(
+          (e) => e.id == 'cefr-write-a2-001',
+        );
+        tester.view.physicalSize = const Size(414, 888);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: WritingTaskPage(model: model, item: item),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        ElevatedButton ctaButton() => tester.widget<ElevatedButton>(
+          find.descendant(
+            of: find.byKey(const Key('writingAiEvaluate')),
+            matching: find.byType(ElevatedButton),
+          ),
+        );
+
+        // State 1: Not evaluated & < 20 words -> disabled
+        expect(find.text('Gửi bài để AI đánh giá'), findsOneWidget);
+        expect(ctaButton().onPressed, isNull);
+
+        // State 2: Not evaluated & >= 20 words -> enabled
+        const longDraft =
+            'Dear Hotel Receptionist, my name is Nam and I stayed in room 302 last weekend from Friday to Sunday. I left my blue jacket inside the closet.';
+        await tester.enterText(
+          find.byKey(const Key('writingInput')),
+          longDraft,
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+        expect(find.text('Gửi bài để AI đánh giá'), findsOneWidget);
+        expect(ctaButton().onPressed, isNotNull);
+
+        // State 3: Evaluated & unchanged draft -> Xem đánh giá của AI
+        await model.saveItemDraft(item.id, longDraft, 4);
+        await model.saveEvaluation(
+          item.id,
+          _sampleEvaluation(
+            summaryVi: 'Đạt chuẩn A2.',
+            encouragementVi: 'Rất tốt!',
+            overallCommentVi: 'Bố cục rõ ràng.',
+          ),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            home: WritingTaskPage(model: model, item: item),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Xem đánh giá của AI'), findsOneWidget);
+        expect(ctaButton().onPressed, isNotNull);
+        expect(
+          find.byKey(const Key('viewPreviousEvaluationButton')),
+          findsNothing,
+        );
+
+        // State 4: Evaluated & edited -> Chấm lại bài viết với AI + Xem đánh giá trước
+        await tester.enterText(
+          find.byKey(const Key('writingInput')),
+          '$longDraft Could you please check with housekeeping and reply soon?',
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Chấm lại bài viết với AI'), findsOneWidget);
+        expect(ctaButton().onPressed, isNotNull);
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('viewPreviousEvaluationButton')),
+          120,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('viewPreviousEvaluationButton')),
           findsOneWidget,
         );
       },
@@ -868,38 +1663,67 @@ void main() {
     });
 
     testWidgets(
-      'WritingTaskPage shows Xem đánh giá của AI when evaluated and reverts when rewriting',
+      'WritingEvaluationResultPage renders Option A score circle, 3 sliding tabs (Sửa câu / Ngữ pháp / Bài mẫu), submitted vs sample switch, rewrite, and next prompt',
       (tester) async {
         final model = PreviewModel();
         final item = WritingPracticeItem.defaultItems.firstWhere(
           (e) => e.id == 'cefr-write-a2-001',
         );
-        await model.saveScore(item.id, 8.0);
-        await model.saveEvaluation(
-          item.id,
-          const WritingEvaluationResult(
-            levelEvaluation: LevelEvaluation(
-              status: LevelEvaluationStatus.meetsExpectations,
-              summaryVi: 'Bài viết đạt chuẩn A2.',
-              encouragementVi: 'Tiếp tục luyện tập nhé!',
+        final nextItem = WritingPracticeItem.defaultItems.firstWhere(
+          (e) => e.id == 'cefr-write-a2-002',
+        );
+        tester.view.physicalSize = const Size(414, 888);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        const submittedEssay =
+            'Dear Hotel Receptionist, my name is Nam and I stayed in room 302 last weekend. Yesterday I realize I forgot my dark blue jacket.';
+        final evaluation = _sampleEvaluation(
+          summaryVi: 'Bài viết đạt chuẩn A2.',
+          encouragementVi: 'Tiếp tục luyện tập nhé!',
+          grammarChecklist: const [
+            GrammarChecklistItem(
+              grammarPoint: 'Thì quá khứ đơn (Past Simple: stayed, forgot)',
+              status: GrammarStatus.mastered,
+              evidenceSentence: 'I stayed in room 302.',
+              feedbackVi: 'Sử dụng tốt quá khứ đơn.',
             ),
-            grammarChecklist: [
-              GrammarChecklistItem(
-                grammarPoint: 'Thì quá khứ đơn',
-                status: GrammarStatus.mastered,
-                evidenceSentence: 'I stayed in room 302.',
-                feedbackVi: 'Sử dụng tốt quá khứ đơn.',
-              ),
-            ],
-            improvementSteps: ['Bổ sung thêm mô tả chi tiết'],
-            feedback: [],
-            overallCommentVi: 'Bài viết tốt.',
-          ),
+            GrammarChecklistItem(
+              grammarPoint: 'Câu hỏi đề nghị lịch sự (Can you / Could you)',
+              status: GrammarStatus.notUsed,
+              evidenceSentence: '',
+              feedbackVi: 'Nên thêm câu hỏi lịch sự Could you...',
+            ),
+          ],
+          improvementSteps: const ['Bổ sung thêm mô tả chi tiết'],
+          feedback: const [
+            WritingFeedbackItem(
+              originalSentence: 'Yesterday I realize I forgot my jacket.',
+              issueVi: 'Chưa chia quá khứ đơn',
+              suggestion: 'Yesterday I realized that I had left my jacket.',
+              explanationVi: 'Dùng realized với mốc Yesterday.',
+            ),
+          ],
+          overallCommentVi: 'Bài viết tốt.',
+        );
+
+        await model.saveItemDraft(item.id, submittedEssay);
+        await model.saveScore(item.id, 7.5);
+        await model.saveEvaluation(item.id, evaluation);
+        await model.addSubmission(
+          item.id,
+          essay: submittedEssay,
+          evaluation: evaluation,
         );
 
         await tester.pumpWidget(
           MaterialApp(
-            home: WritingTaskPage(model: model, item: item),
+            home: WritingTaskPage(
+              model: model,
+              item: item,
+              candidateItems: [item, nextItem],
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -910,21 +1734,150 @@ void main() {
         await tester.tap(find.text('Xem đánh giá của AI'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Đánh giá Bài viết AI'), findsOneWidget);
-        expect(find.text('Thử thách Ngữ pháp Mục tiêu'), findsOneWidget);
-        expect(find.text('Đã áp dụng tốt'), findsOneWidget);
+        Finder resultScrollable() => find.byType(Scrollable).first;
 
-        await tester.scrollUntilVisible(
-          find.text('Viết lại để áp dụng góp ý'),
-          200,
+        expect(find.text('Kết quả đánh giá'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('writing-result-hero-image')),
+          findsOneWidget,
         );
-        expect(find.text('Viết lại để áp dụng góp ý'), findsOneWidget);
+        expect(
+          find.byKey(const Key('writingResultScoreCircle')),
+          findsOneWidget,
+        );
+        expect(find.text('7.5'), findsOneWidget);
+        expect(find.text('/ 10'), findsOneWidget);
+        expect(find.textContaining('/ 5.0'), findsNothing);
+        expect(find.text('Bài viết đạt chuẩn A2. Bài viết tốt.'), findsOneWidget);
 
-        await tester.tap(find.text('Viết lại để áp dụng góp ý'));
+        // Tab 0 (Sửa câu) is selected by default: sentence feedback + improvement steps card
+        await tester.scrollUntilVisible(
+          find.text('Phân tích & Sửa từng câu'),
+          150,
+          scrollable: resultScrollable(),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Phân tích & Sửa từng câu'), findsOneWidget);
+        expect(
+          find.text('Yesterday I realized that I had left my jacket.'),
+          findsOneWidget,
+        );
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('resultStepsCard')),
+          150,
+          scrollable: resultScrollable(),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Bổ sung thêm mô tả chi tiết'), findsOneWidget);
+
+        // Tab 1 (Ngữ pháp): WritingGrammarFormulaCard + status pills
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('resultGrammarAccordion')),
+          -150,
+          scrollable: resultScrollable(),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Đã áp dụng tốt'), findsNothing);
+        await tester.tap(find.byKey(const Key('resultGrammarAccordion')));
+        await tester.pumpAndSettle();
+        expect(find.text('Đối chiếu ngữ pháp mục tiêu'), findsOneWidget);
+        expect(find.text('Đã áp dụng tốt'), findsOneWidget);
+        expect(find.text('Chưa sử dụng'), findsOneWidget);
+
+        // Tab 2 (Bài mẫu): switch between Bài đã nộp and Bài mẫu chuẩn A2
+        await tester.tap(find.byKey(const Key('resultEssaySampleAccordion')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('resultSubmittedEssayTab')), findsOneWidget);
+        expect(find.byKey(const Key('resultSampleEssayTab')), findsOneWidget);
+        expect(find.textContaining('Yesterday I realize'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('resultSampleEssayTab')));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('with two white pockets inside the closet'),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(const Key('resultSubmittedEssayTab')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Yesterday I realize'), findsOneWidget);
+
+        // Đề tiếp theo switches WritingTaskPage in-place to nextItem
+        await tester.tap(find.byKey(const Key('nextWritingPromptButton')));
+        await tester.pumpAndSettle();
+        expect(find.text('Luyện viết'), findsOneWidget);
+        expect(find.text(nextItem.displayTitle), findsOneWidget);
+
+        // Re-open item 1 to verify Viết lại clears active evaluation while keeping topic history
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            home: WritingTaskPage(
+              model: model,
+              item: item,
+              candidateItems: [item, nextItem],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Xem đánh giá của AI'));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('rewriteButton')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('rewriteButton')));
         await tester.pumpAndSettle();
 
         expect(find.text('Gửi bài để AI đánh giá'), findsOneWidget);
         expect(find.text('Xem đánh giá của AI'), findsNothing);
+        expect(model.getSubmissions(item.id).length, 1);
+      },
+    );
+
+    testWidgets(
+      'WritingEvaluationResultPage renders zero-error state cleanly at 320px with animations disabled',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 720);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final item = WritingPracticeItem.defaultItems.firstWhere(
+          (e) => e.id == 'cefr-write-b2-004',
+        );
+        final result = _sampleEvaluation(
+          status: LevelEvaluationStatus.exceedsExpectations,
+          summaryVi: 'Vượt chuẩn B2.',
+          encouragementVi: 'Xuất sắc!',
+          overallCommentVi: 'Rất thuyết phục.',
+          feedback: const [],
+          estimatedCefr: 'B2',
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(320, 720),
+                disableAnimations: true,
+              ),
+              child: WritingEvaluationResultPage(
+                result: result,
+                prompt: item.prompt,
+                essay: item.sampleText!,
+                item: item,
+                attemptNumber: 1,
+                onNextItem: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('9.0'), findsOneWidget);
+        expect(find.text('Vượt kỳ vọng'), findsOneWidget);
+        expect(find.text('0 lỗi câu'), findsOneWidget);
+        expect(find.text('Không phát hiện lỗi câu cần sửa'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       },
     );
   });

@@ -417,6 +417,17 @@ class ContextualSelectionController {
     return changed;
   }
 
+  Future<void> tapWord(
+    BuildContext context,
+    String plainText,
+    Offset globalPosition,
+    Future<void> Function(TextRange range) onConfirm,
+  ) async {
+    if (_openingSheet || selection != null) return;
+    selection = wordAtGlobalPosition(plainText, globalPosition);
+    await finishSelection(context, plainText, onConfirm);
+  }
+
   Future<void> finishSelection(
     BuildContext context,
     String plainText,
@@ -816,6 +827,14 @@ class _ContextualLookupTextState extends State<ContextualLookupText> {
       },
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
+        onTapUp: (widget.surfaceKind ?? scope?.defaultSource) == 'writing'
+            ? (details) => _selectionController.tapWord(
+                  context,
+                  plainText,
+                  details.globalPosition,
+                  (range) => _handleConfirm(context, scope, plainText, range),
+                )
+            : null,
         onLongPressStart: (details) {
           if (_selectionController.startSelection(context, plainText, details) &&
               mounted) {
