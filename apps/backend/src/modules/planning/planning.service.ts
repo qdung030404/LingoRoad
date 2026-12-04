@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { CefrLevel, LearningAttempt, LearningDayPlan, LearningKind, LearningSkillLevel, Prisma } from '@prisma/client';
+import { CefrLevel, LearningDayPlan, LearningKind, LearningSkillLevel, Prisma } from '@prisma/client';
 import { isDeepStrictEqual } from 'node:util';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -28,6 +28,7 @@ import {
   buildProgressResponseHelper,
   fetchHomeLessonHelper,
 } from './planning-queries.helper';
+import { buildProgressExtendedHelper } from './planning-progress-extended.helper';
 import {
   readPreferredSkillsForUser,
   resolvePreferredSkills,
@@ -575,6 +576,15 @@ export class PlanningService {
           }
           return upgradedSkill;
         }),
+    });
+  }
+
+  progressExtended(userId: string, now: Date = new Date()) {
+    return buildProgressExtendedHelper({
+      prisma: this.prisma,
+      userId,
+      now,
+      getProfile: (db, uid) => this.profile(db, uid),
     });
   }
 
