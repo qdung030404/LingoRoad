@@ -22,6 +22,8 @@ import 'learning_pages.dart' show LearningError, openLearningLesson;
 import 'learning_repository.dart';
 import 'learning_widgets.dart' show previewMessage, previewPush;
 import 'preview_model.dart';
+import 'progress_charts_widgets.dart'
+    show ProgressPressScale, ProgressStaggerEntrance;
 import 'speaking_practice_pages.dart' show SpeakingPreviewPage;
 import 'writing_evaluation_service.dart';
 import 'writing_task_page.dart';
@@ -1535,6 +1537,21 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: <Widget>[
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: const BoxDecoration(
+                        color: AppColors.primary25,
+                        borderRadius: BorderRadius.all(Radius.circular(10)),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.flag_rounded,
+                        size: 18,
+                        color: AppColors.primary700,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1701,7 +1718,16 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
       padding: EdgeInsets.fromLTRB(hPad, 14, hPad, bottomPadding),
       itemCount: section.tiles.length,
       separatorBuilder: (_, _) => const SizedBox(height: 10),
-      itemBuilder: (_, int index) => section.tiles[index],
+      itemBuilder: (_, int index) {
+        final Widget tile = section.tiles[index];
+        if (index >= 8) return tile;
+        return ProgressStaggerEntrance(
+          index: index,
+          duration: const Duration(milliseconds: 240),
+          slideDy: 0.04,
+          child: tile,
+        );
+      },
     );
   }
 }
@@ -1889,22 +1915,24 @@ class _MilestoneItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color pillBg, Color pillBorder, Color pillFg) = _pillColors();
-    return Semantics(
-      button: true,
-      child: Material(
-        color: AppColors.grey0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.grey100),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: tileKey,
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
+    return ProgressPressScale(
+      pressedScale: 0.985,
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: AppColors.grey0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(color: AppColors.grey100),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: tileKey,
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
               children: <Widget>[
                 Container(
                   width: 36,
@@ -1992,6 +2020,7 @@ class _MilestoneItemTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

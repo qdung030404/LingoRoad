@@ -31,7 +31,7 @@ export 'progress_roadmap_card.dart'
     show CefrMilestoneEntry, ProgressRoadmapCard, ProgressSuggestedLesson;
 
 /// Displays the learner's frosted-glass 3-tab analytics dashboard
-/// (`Nhịp độ` | `Kỹ năng` | `Lộ trình CEFR`).
+/// (`Chuyên cần` | `Kỹ năng` | `Lộ trình`).
 class ProgressDashboard extends StatefulWidget {
   const ProgressDashboard({
     super.key,
@@ -333,6 +333,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   void _selectTab(int nextTab) {
     if (nextTab == _activeTab) return;
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (!reduceMotion) {
+      HapticFeedback.selectionClick();
+    }
     setState(() {
       _tabDirection = nextTab > _activeTab ? 1 : -1;
       _activeTab = nextTab;
@@ -2443,38 +2446,6 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     return out;
   }
 
-  String? _resolveNextTodayTitle(
-    String activeCefr,
-    Map<String, ProgressSuggestedLesson> suggestedByCefr,
-  ) {
-    if (!_isSample) {
-      for (final item in learningItems(widget.daily?.plan?['items'])) {
-        if (_isPlanItemCompleted(item)) continue;
-        final kind = (item['kind'] as String? ?? '').trim().toUpperCase();
-        final title = (item['title'] as String?)?.trim() ?? '';
-        if (kind == 'WRITING') {
-          final matched = _resolveWritingItemForPlan(
-            lessonId:
-                (item['lessonId'] as String?)?.trim() ??
-                (item['id'] as String?)?.trim(),
-            externalId: (item['externalId'] as String?)?.trim(),
-            rawTitle: title,
-            hintCefr: activeCefr,
-          );
-          if (matched != null) return matched.displayTitle;
-        }
-        if (title.isNotEmpty) return title;
-      }
-      final continueLesson = widget.learning?.continueLesson;
-      if (continueLesson != null &&
-          continueLesson.state != 'COMPLETED' &&
-          continueLesson.title.trim().isNotEmpty) {
-        return continueLesson.title.trim();
-      }
-    }
-    return suggestedByCefr[activeCefr.trim().toUpperCase()]?.title;
-  }
-
   @override
   Widget build(BuildContext context) {
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
@@ -2556,8 +2527,6 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
 
     final Map<String, ProgressSuggestedLesson> suggestedByCefr =
         _resolveSuggestedByCefr(activeMilestone.cefrLevel, allMilestones);
-    final String? nextTodayTitle =
-        _resolveNextTodayTitle(activeMilestone.cefrLevel, suggestedByCefr);
 
     final scoreSummary = _resolveScoreSummary(progress, learningEntries);
 
@@ -2679,61 +2648,73 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
             padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, 120),
             children: [
               _buildTopBar(narrow: narrow, onOpenHistory: openHistoryModal),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               _ProgressThreeTabBar(
                 activeTab: _activeTab,
                 reduceMotion: reduceMotion,
                 onSelected: _selectTab,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 18),
               if (widget.learning?.error != null) ...[
                 LearningError(
                   widget.learning!.error!,
                   retry: widget.daily?.loadDetails ?? widget.learning!.refresh,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
               ],
-              _ProgressTabBodySwitcher(
-                activeTab: _activeTab,
-                direction: _tabDirection,
-                reduceMotion: reduceMotion,
-                child: KeyedSubtree(
-                  key: ValueKey<int>(_activeTab),
-                  child: _buildActiveTabBody(
-                    startCefr: startCefr,
-                    startRank: startRank,
-                    targetCefr: targetCefr,
-                    activeMilestone: activeMilestone,
-                    allMilestones: allMilestones,
-                    roadmapLoading: roadmapLoading,
-                    days7: days7,
-                    trackedDays7: trackedDays7,
-                    todayMinutes: todayMinutes,
-                    todayGoalMinutes: todayGoalMinutes,
-                    nextTodayTitle: nextTodayTitle,
-                    weeks4: weeks4,
-                    avgMinutesPerDay: avgMinutesPerDay,
-                    hasAnyStudyActivity: hasAnyStudyActivity,
-                    streakDays: streakDays,
-                    daysData: daysData,
-                    skills: skills,
-                    recommendedReadingLabel: recommendedReadingLabel,
-                    trendBySkill: trendBySkill,
-                    ungradedCountsBySkill: ungradedCountsBySkill,
-                    last7Avg: scoreSummary.last7Avg,
-                    prev7Avg: scoreSummary.prev7Avg,
-                    cumulativeAvg: scoreSummary.cumulativeAvg,
-                    deltaPercent: scoreSummary.deltaPercent,
-                    vocab: vocab,
-                    skillCountsByLevel: skillCountsByLevel,
-                    suggestedByCefr: suggestedByCefr,
-                    allCurriculumDone: allCurriculumDone,
-                    allCurriculumTotal: allCurriculumTotal,
-                    totalGrammar: totalGrammar,
-                    totalListening: totalListening,
-                    totalReading: totalReading,
-                    recentActivities: recentActivities,
-                    onOpenHistoryModal: openHistoryModal,
+              GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragEnd: (details) {
+                  final double velocity = details.primaryVelocity ?? 0;
+                  if (velocity.abs() < 380) return;
+                  if (velocity < 0 && _activeTab < 2) {
+                    _selectTab(_activeTab + 1);
+                  } else if (velocity > 0 && _activeTab > 0) {
+                    _selectTab(_activeTab - 1);
+                  }
+                },
+                child: _ProgressTabBodySwitcher(
+                  activeTab: _activeTab,
+                  direction: _tabDirection,
+                  reduceMotion: reduceMotion,
+                  child: KeyedSubtree(
+                    key: ValueKey<int>(_activeTab),
+                    child: _buildActiveTabBody(
+                      narrow: narrow,
+                      startCefr: startCefr,
+                      startRank: startRank,
+                      targetCefr: targetCefr,
+                      activeMilestone: activeMilestone,
+                      allMilestones: allMilestones,
+                      roadmapLoading: roadmapLoading,
+                      days7: days7,
+                      trackedDays7: trackedDays7,
+                      todayMinutes: todayMinutes,
+                      todayGoalMinutes: todayGoalMinutes,
+                      weeks4: weeks4,
+                      avgMinutesPerDay: avgMinutesPerDay,
+                      hasAnyStudyActivity: hasAnyStudyActivity,
+                      streakDays: streakDays,
+                      daysData: daysData,
+                      skills: skills,
+                      recommendedReadingLabel: recommendedReadingLabel,
+                      trendBySkill: trendBySkill,
+                      ungradedCountsBySkill: ungradedCountsBySkill,
+                      last7Avg: scoreSummary.last7Avg,
+                      prev7Avg: scoreSummary.prev7Avg,
+                      cumulativeAvg: scoreSummary.cumulativeAvg,
+                      deltaPercent: scoreSummary.deltaPercent,
+                      vocab: vocab,
+                      skillCountsByLevel: skillCountsByLevel,
+                      suggestedByCefr: suggestedByCefr,
+                      allCurriculumDone: allCurriculumDone,
+                      allCurriculumTotal: allCurriculumTotal,
+                      totalGrammar: totalGrammar,
+                      totalListening: totalListening,
+                      totalReading: totalReading,
+                      recentActivities: recentActivities,
+                      onOpenHistoryModal: openHistoryModal,
+                    ),
                   ),
                 ),
               ),
@@ -2767,22 +2748,24 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
           label: 'Mở lịch sử học tập',
           child: Tooltip(
             message: 'Lịch sử học tập',
-            child: Material(
-              color: Colors.white.withValues(alpha: 0.18),
-              shape: CircleBorder(
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.34)),
-              ),
-              child: InkWell(
-                key: const Key('progressHistoryBtn'),
-                customBorder: const CircleBorder(),
-                onTap: onOpenHistory,
-                child: const SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Icon(
-                    Icons.history_rounded,
-                    size: 20,
-                    color: Colors.white,
+            child: ProgressPressScale(
+              child: Material(
+                color: Colors.white.withValues(alpha: 0.18),
+                shape: CircleBorder(
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.34)),
+                ),
+                child: InkWell(
+                  key: const Key('progressHistoryBtn'),
+                  customBorder: const CircleBorder(),
+                  onTap: onOpenHistory,
+                  child: const SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Icon(
+                      Icons.history_rounded,
+                      size: 20,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -2795,11 +2778,13 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
           label: 'Tài khoản',
           child: Tooltip(
             message: 'Hồ sơ của tôi',
-            child: InkWell(
-              key: const Key('progressAvatar'),
-              customBorder: const CircleBorder(),
-              onTap: widget.onProfile ?? widget.onLevelTap,
-              child: _buildHeaderAvatar(),
+            child: ProgressPressScale(
+              child: InkWell(
+                key: const Key('progressAvatar'),
+                customBorder: const CircleBorder(),
+                onTap: widget.onProfile ?? widget.onLevelTap,
+                child: _buildHeaderAvatar(),
+              ),
             ),
           ),
         ),
@@ -2808,6 +2793,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   }
 
   Widget _buildActiveTabBody({
+    required bool narrow,
     required String startCefr,
     required int startRank,
     required String targetCefr,
@@ -2818,7 +2804,6 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     required int trackedDays7,
     required int todayMinutes,
     required int todayGoalMinutes,
-    required String? nextTodayTitle,
     required List<ProgressCycleEntry> weeks4,
     required int avgMinutesPerDay,
     required bool hasAnyStudyActivity,
@@ -2850,42 +2835,44 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     required List<ProgressActivityItem> recentActivities,
     required VoidCallback onOpenHistoryModal,
   }) {
+    final double cardGap = narrow ? 14.0 : 18.0;
     if (_activeTab == 0) {
       return Column(
         children: [
-          ProgressRhythmCard(
-            days7: days7,
-            weeks4: weeks4,
-            avgMinutesPerDay: avgMinutesPerDay,
-            hasAnyStudyActivity: hasAnyStudyActivity,
-            streakDays: streakDays,
-            trackedDays7: trackedDays7,
-            trackedDays28: daysData.trackedDays28,
-            todayMinutes: todayMinutes,
-            todayGoalMinutes: todayGoalMinutes,
-            nextLessonTitle: nextTodayTitle,
-            onContinueToday:
-                widget.onContinueToday ??
-                widget.onOpenDailyPlan ??
-                () => _openMilestoneDetail(
-                  cefr: activeMilestone.cefrLevel,
-                  startCefr: startCefr,
-                ),
+          ProgressStaggerEntrance(
+            index: 0,
+            child: ProgressRhythmCard(
+              days7: days7,
+              weeks4: weeks4,
+              avgMinutesPerDay: avgMinutesPerDay,
+              hasAnyStudyActivity: hasAnyStudyActivity,
+              streakDays: streakDays,
+              trackedDays7: trackedDays7,
+              trackedDays28: daysData.trackedDays28,
+              todayMinutes: todayMinutes,
+              todayGoalMinutes: todayGoalMinutes,
+            ),
           ),
-          const SizedBox(height: 13),
-          ProgressHeatmapCard(
-            cells: daysData.days28,
-            leadingSpacers: daysData.leadingSpacers,
-            trailingSpacers: daysData.trailingSpacers,
-            activeDays28: daysData.activeDays28,
-            trackedDays28: daysData.trackedDays28,
-            firstTrackedDateShort: daysData.firstTrackedDateShort,
+          SizedBox(height: cardGap),
+          ProgressStaggerEntrance(
+            index: 1,
+            child: ProgressHeatmapCard(
+              cells: daysData.days28,
+              leadingSpacers: daysData.leadingSpacers,
+              trailingSpacers: daysData.trailingSpacers,
+              activeDays28: daysData.activeDays28,
+              trackedDays28: daysData.trackedDays28,
+              firstTrackedDateShort: daysData.firstTrackedDateShort,
+            ),
           ),
-          const SizedBox(height: 13),
-          ProgressRecentActivitiesCard(
-            activities: recentActivities,
-            maxItems: 4,
-            onOpenAll: onOpenHistoryModal,
+          SizedBox(height: cardGap),
+          ProgressStaggerEntrance(
+            index: 2,
+            child: ProgressRecentActivitiesCard(
+              activities: recentActivities,
+              maxItems: 4,
+              onOpenAll: onOpenHistoryModal,
+            ),
           ),
         ],
       );
@@ -2894,43 +2881,55 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     if (_activeTab == 1) {
       return Column(
         children: [
-          ProgressSkillsCard(
-            skills: skills,
-            targetCefr: targetCefr,
-            recommendedReadingLabel: recommendedReadingLabel,
-            onPracticeSkill: (skillKey) {
-              final matched = skills
-                  .where((s) => s.skillKey == skillKey)
-                  .firstOrNull;
-              _handlePracticeSkill(
-                skillKey,
-                matched?.cefr,
-                activeMilestone.cefrLevel,
-                startCefr,
-              );
-            },
+          ProgressStaggerEntrance(
+            index: 0,
+            child: ProgressSkillsCard(
+              skills: skills,
+              targetCefr: targetCefr,
+              recommendedReadingLabel: recommendedReadingLabel,
+              onPracticeSkill: (skillKey) {
+                final matched = skills
+                    .where((s) => s.skillKey == skillKey)
+                    .firstOrNull;
+                _handlePracticeSkill(
+                  skillKey,
+                  matched?.cefr,
+                  activeMilestone.cefrLevel,
+                  startCefr,
+                );
+              },
+            ),
           ),
-          const SizedBox(height: 13),
-          ProgressOverallScoreCard(
-            last7Avg: last7Avg,
-            prev7Avg: prev7Avg,
-            cumulativeAvg: cumulativeAvg,
-            deltaPercent: deltaPercent,
+          SizedBox(height: cardGap),
+          ProgressStaggerEntrance(
+            index: 1,
+            child: ProgressOverallScoreCard(
+              last7Avg: last7Avg,
+              prev7Avg: prev7Avg,
+              cumulativeAvg: cumulativeAvg,
+              deltaPercent: deltaPercent,
+            ),
           ),
-          const SizedBox(height: 13),
-          ProgressScoreTrendCard(
-            trendBySkill: trendBySkill,
-            ungradedCountsBySkill: ungradedCountsBySkill,
+          SizedBox(height: cardGap),
+          ProgressStaggerEntrance(
+            index: 2,
+            child: ProgressScoreTrendCard(
+              trendBySkill: trendBySkill,
+              ungradedCountsBySkill: ungradedCountsBySkill,
+            ),
           ),
-          const SizedBox(height: 13),
-          ProgressVocabSrsCard(
-            data: vocab,
-            onReviewVocabulary: widget.onReviewVocabulary ??
-                () => _openMilestoneDetail(
-                  cefr: activeMilestone.cefrLevel,
-                  startCefr: startCefr,
-                  initialSkill: 'VOCABULARY',
-                ),
+          SizedBox(height: cardGap),
+          ProgressStaggerEntrance(
+            index: 3,
+            child: ProgressVocabSrsCard(
+              data: vocab,
+              onReviewVocabulary: widget.onReviewVocabulary ??
+                  () => _openMilestoneDetail(
+                    cefr: activeMilestone.cefrLevel,
+                    startCefr: startCefr,
+                    initialSkill: 'VOCABULARY',
+                  ),
+            ),
           ),
         ],
       );
@@ -2938,62 +2937,71 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
 
     return Column(
       children: [
-        ProgressRoadmapCard(
-          cefrLabel: roadmapLoading ? startCefr : activeMilestone.cefrLevel,
-          completedCount: activeMilestone.completedLessonCount,
-          totalCount: activeMilestone.totalLessons,
-          milestones: allMilestones,
-          activeCefr: activeMilestone.cefrLevel,
-          targetCefr: targetCefr,
-          skillCountsByLevel: skillCountsByLevel,
-          suggestedByCefr: suggestedByCefr,
-          canTogglePreviousLevels:
-              startRank > 0 && widget.onTogglePreviousLevels != null,
-          showPreviousLevels: widget.showPreviousLevels,
-          onTogglePreviousLevels: widget.onTogglePreviousLevels,
-          onSelectMilestone: (m) => _openMilestoneDetail(
-            cefr: m.cefrLevel,
-            startCefr: startCefr,
-          ),
-          onOpenMilestoneDetail: (m) => _openMilestoneDetail(
-            cefr: m.cefrLevel,
-            startCefr: startCefr,
-          ),
-          onContinueMilestone: (m, suggested) {
-            if (widget.onContinueMilestone != null) {
-              widget.onContinueMilestone!(m.cefrLevel, suggested);
-            } else {
-              _openMilestoneDetail(
-                cefr: m.cefrLevel,
-                startCefr: startCefr,
-                initialSkill: suggested?.skillKey,
-              );
-            }
-          },
-          loading: roadmapLoading,
-        ),
-        if (!roadmapLoading) ...[
-          const SizedBox(height: 13),
-          ProgressCurriculumSummaryCard(
-            totalDone: allCurriculumDone,
-            totalLessons: allCurriculumTotal,
-            grammarCount: totalGrammar,
-            listeningCount: totalListening,
-            readingCount: totalReading,
+        ProgressStaggerEntrance(
+          index: 0,
+          child: ProgressRoadmapCard(
+            cefrLabel: roadmapLoading ? startCefr : activeMilestone.cefrLevel,
+            completedCount: activeMilestone.completedLessonCount,
+            totalCount: activeMilestone.totalLessons,
             milestones: allMilestones,
             activeCefr: activeMilestone.cefrLevel,
             targetCefr: targetCefr,
+            skillCountsByLevel: skillCountsByLevel,
+            suggestedByCefr: suggestedByCefr,
+            canTogglePreviousLevels:
+                startRank > 0 && widget.onTogglePreviousLevels != null,
+            showPreviousLevels: widget.showPreviousLevels,
+            onTogglePreviousLevels: widget.onTogglePreviousLevels,
             onSelectMilestone: (m) => _openMilestoneDetail(
               cefr: m.cefrLevel,
               startCefr: startCefr,
             ),
+            onOpenMilestoneDetail: (m) => _openMilestoneDetail(
+              cefr: m.cefrLevel,
+              startCefr: startCefr,
+            ),
+            onContinueMilestone: (m, suggested) {
+              if (widget.onContinueMilestone != null) {
+                widget.onContinueMilestone!(m.cefrLevel, suggested);
+              } else {
+                _openMilestoneDetail(
+                  cefr: m.cefrLevel,
+                  startCefr: startCefr,
+                  initialSkill: suggested?.skillKey,
+                );
+              }
+            },
+            loading: roadmapLoading,
+          ),
+        ),
+        if (!roadmapLoading) ...[
+          SizedBox(height: cardGap),
+          ProgressStaggerEntrance(
+            index: 1,
+            child: ProgressCurriculumSummaryCard(
+              totalDone: allCurriculumDone,
+              totalLessons: allCurriculumTotal,
+              grammarCount: totalGrammar,
+              listeningCount: totalListening,
+              readingCount: totalReading,
+              milestones: allMilestones,
+              activeCefr: activeMilestone.cefrLevel,
+              targetCefr: targetCefr,
+              onSelectMilestone: (m) => _openMilestoneDetail(
+                cefr: m.cefrLevel,
+                startCefr: startCefr,
+              ),
+            ),
           ),
         ],
-        const SizedBox(height: 13),
-        ProgressRecentActivitiesCard(
-          activities: recentActivities,
-          maxItems: 3,
-          onOpenAll: onOpenHistoryModal,
+        SizedBox(height: cardGap),
+        ProgressStaggerEntrance(
+          index: 2,
+          child: ProgressRecentActivitiesCard(
+            activities: recentActivities,
+            maxItems: 3,
+            onOpenAll: onOpenHistoryModal,
+          ),
         ),
       ],
     );
@@ -3017,21 +3025,16 @@ class _ProgressTabBodySwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (reduceMotion) return child;
     final activeKey = ValueKey<int>(activeTab);
     return ClipRect(
       child: AnimatedSize(
-        duration: reduceMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 240),
+        duration: const Duration(milliseconds: 260),
         curve: _springCurve,
         alignment: Alignment.topCenter,
         child: AnimatedSwitcher(
-          duration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 250),
-          reverseDuration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 110),
+          duration: const Duration(milliseconds: 270),
+          reverseDuration: const Duration(milliseconds: 180),
           layoutBuilder: (currentChild, previousChildren) => Stack(
             alignment: Alignment.topCenter,
             children: <Widget>[
@@ -3045,33 +3048,41 @@ class _ProgressTabBodySwitcher extends StatelessWidget {
             if (isIncoming) {
               final fade = CurvedAnimation(
                 parent: animation,
-                curve: const Interval(0.18, 1.0, curve: Curves.easeOutCubic),
+                curve: const Interval(0.06, 1.0, curve: Curves.easeOutCubic),
               );
               final slide = Tween<Offset>(
-                begin: Offset(0.045 * direction, 0),
+                begin: Offset(0.04 * direction, 0),
                 end: Offset.zero,
               ).animate(
                 CurvedAnimation(parent: animation, curve: _springCurve),
               );
+              final scale = Tween<double>(begin: 0.988, end: 1.0).animate(
+                CurvedAnimation(parent: animation, curve: _springCurve),
+              );
               return FadeTransition(
                 opacity: fade,
-                child: SlideTransition(position: slide, child: tabChild),
+                child: SlideTransition(
+                  position: slide,
+                  child: ScaleTransition(scale: scale, child: tabChild),
+                ),
               );
             }
             final fadeOut = CurvedAnimation(
               parent: animation,
-              curve: const Interval(0.35, 1.0, curve: Curves.easeIn),
+              curve: Curves.easeOutCubic,
             );
             final slideOut = Tween<Offset>(
-              begin: Offset(-0.035 * direction, 0),
+              begin: Offset(-0.03 * direction, 0),
               end: Offset.zero,
             ).animate(
-              CurvedAnimation(parent: animation, curve: Curves.easeOut),
+              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
             );
-            return IgnorePointer(
-              child: FadeTransition(
-                opacity: fadeOut,
-                child: SlideTransition(position: slideOut, child: tabChild),
+            return ExcludeSemantics(
+              child: IgnorePointer(
+                child: FadeTransition(
+                  opacity: fadeOut,
+                  child: SlideTransition(position: slideOut, child: tabChild),
+                ),
               ),
             );
           },
@@ -3099,9 +3110,13 @@ class _ProgressThreeTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
     const tabs = [
-      (Key('progressTabRhythm'), 'Nhịp độ'),
-      (Key('progressTabSkills'), 'Kỹ năng'),
-      (Key('progressTabCefr'), 'Lộ trình CEFR'),
+      (
+        Key('progressTabRhythm'),
+        'Chuyên cần',
+        Icons.event_available_rounded,
+      ),
+      (Key('progressTabSkills'), 'Kỹ năng', Icons.radar_rounded),
+      (Key('progressTabCefr'), 'Lộ trình', Icons.route_rounded),
     ];
     final Duration thumbDuration = reduceMotion
         ? Duration.zero
@@ -3186,34 +3201,51 @@ class _ProgressThreeTabBar extends StatelessWidget {
                                 ),
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: AnimatedDefaultTextStyle(
-                                    duration: textDuration,
-                                    curve: Curves.easeOutCubic,
-                                    style: designHeading(
-                                      narrow ? 12 : 13,
-                                      color: i == activeTab
-                                          ? ProgressPalette.emerald700
-                                          : Colors.white.withValues(alpha: 0.95),
-                                      height: 1.2,
-                                    ).copyWith(
-                                      fontWeight: i == activeTab
-                                          ? FontWeight.w700
-                                          : FontWeight.w600,
-                                      shadows: i == activeTab
-                                          ? const []
-                                          : const [
-                                              Shadow(
-                                                color: Color(0x38082012),
-                                                blurRadius: 4,
-                                                offset: Offset(0, 1),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        tabs[i].$3,
+                                        size: narrow ? 14 : 15,
+                                        color: i == activeTab
+                                            ? ProgressPalette.emerald700
+                                            : Colors.white.withValues(
+                                                alpha: 0.95,
                                               ),
-                                            ],
-                                    ),
-                                    child: Text(
-                                      tabs[i].$2,
-                                      maxLines: 1,
-                                      softWrap: false,
-                                    ),
+                                      ),
+                                      const SizedBox(width: 5),
+                                      AnimatedDefaultTextStyle(
+                                        duration: textDuration,
+                                        curve: Curves.easeOutCubic,
+                                        style: designHeading(
+                                          narrow ? 12 : 13,
+                                          color: i == activeTab
+                                              ? ProgressPalette.emerald700
+                                              : Colors.white.withValues(
+                                                  alpha: 0.95,
+                                                ),
+                                          height: 1.2,
+                                        ).copyWith(
+                                          fontWeight: i == activeTab
+                                              ? FontWeight.w700
+                                              : FontWeight.w600,
+                                          shadows: i == activeTab
+                                              ? const []
+                                              : const [
+                                                  Shadow(
+                                                    color: Color(0x38082012),
+                                                    blurRadius: 4,
+                                                    offset: Offset(0, 1),
+                                                  ),
+                                                ],
+                                        ),
+                                        child: Text(
+                                          tabs[i].$2,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),

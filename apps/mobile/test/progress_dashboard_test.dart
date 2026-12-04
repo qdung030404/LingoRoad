@@ -1066,12 +1066,49 @@ void main() {
       expect(find.textContaining('so với tuần trước'), findsNothing);
       expect(find.text('Đã hoàn thành 3 trên 12 bài'), findsNothing);
 
-      // Tab 0: Nhịp độ
+      // Tab 0: Chuyên cần (3-tab bar renamed: Chuyên cần / Kỹ năng / Lộ trình)
+      final tabBar = find.byKey(const Key('progressThreeTabBar'));
       expect(find.byKey(const Key('progressTabRhythm')), findsOneWidget);
       expect(find.byKey(const Key('progressTabSkills')), findsOneWidget);
       expect(find.byKey(const Key('progressTabCefr')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressTabRhythm')),
+          matching: find.text('Chuyên cần'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressTabSkills')),
+          matching: find.text('Kỹ năng'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressTabCefr')),
+          matching: find.text('Lộ trình'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: tabBar, matching: find.text('Nhịp độ')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: tabBar, matching: find.text('Lộ trình CEFR')),
+        findsNothing,
+      );
       expect(find.byKey(const Key('progressRhythmCard')), findsOneWidget);
       expect(find.text('Thời gian học'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressRhythmCard')),
+          matching: find.byIcon(Icons.schedule_rounded),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('TB 20p/ngày'), findsOneWidget);
 
       await tester.scrollUntilVisible(
@@ -1081,6 +1118,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Chuyên cần 28 ngày'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressHeatmapCard')),
+          matching: find.byIcon(Icons.calendar_month_rounded),
+        ),
+        findsOneWidget,
+      );
 
       // Tab 1: Kỹ năng
       tester.state<ScrollableState>(_dashboardScrollable()).position.jumpTo(0);
@@ -1089,6 +1133,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('progressSkillsCard')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressSkillsCard')),
+          matching: find.byIcon(Icons.radar_rounded),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const ValueKey('radarVertex_READING')), findsOneWidget);
       expect(
         find.byKey(const ValueKey('radarVertex_SPEAKING')),
@@ -1122,6 +1173,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('progressRoadmapCard')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressRoadmapCard')),
+          matching: find.byIcon(Icons.route_rounded),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('progressMilestone_A1')), findsOneWidget);
       expect(find.byKey(const Key('progressMilestone_B1')), findsOneWidget);
       expect(find.byKey(const Key('progressMilestone_C2')), findsOneWidget);
@@ -1349,6 +1407,7 @@ void main() {
 
       // Tap untracked cell 0 -> shows Chưa có dữ liệu thời lượng
       await tester.ensureVisible(find.byKey(const ValueKey('heatmapCell_0')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('heatmapCell_0')));
       await tester.pumpAndSettle();
       expect(
@@ -2360,11 +2419,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // Tab 2 Lộ trình CEFR + Curriculum Distribution Sheet at 320x640
+      // Tab 2 Lộ trình + ascending CEFR chart + Curriculum Distribution Sheet at 320x640
       tester.state<ScrollableState>(_dashboardScrollable()).position.jumpTo(0);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('progressTabCefr')));
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('progressRoadmapChartCanvas')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('progressMilestone_B2')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(
         find.byKey(const Key('progressCurriculumSummaryCard')),
         200,
@@ -3026,7 +3089,7 @@ void main() {
   );
 
   testWidgets(
-    'regression Tab 0 Rhythm: syncs 23/11 Speaking activity on unmeasured day, tracked-days pill, 28 ngày qua, liên tiếp có học, day numbers 1..31, and Học tiếp hôm nay CTA',
+    'regression Tab 0 Rhythm: syncs 23/11 Speaking activity on unmeasured day, tracked-days pill, 28 ngày qua, liên tiếp có học, day numbers 1..31, and omits next-lesson/continue-today footer',
     (tester) async {
       final daily =
           DailyLearningController(
@@ -3108,8 +3171,6 @@ void main() {
         isCurrent: () => true,
       );
 
-      var continuedToday = false;
-
       await _pumpApp(
         tester,
         ProgressDashboard(
@@ -3119,12 +3180,11 @@ void main() {
           learning: learning,
           daily: daily,
           speakingController: speaking,
-          onContinueToday: () => continuedToday = true,
         ),
       );
 
       final rhythmCard = find.byKey(const Key('progressRhythmCard'));
-      // Tab "28 ngày qua" + "liên tiếp có học" + "Học tiếp hôm nay →"
+      // Tab "28 ngày qua" + "liên tiếp có học", without next-lesson / continue-today footer
       expect(
         find.descendant(
           of: find.byKey(const Key('progressRhythm4w')),
@@ -3139,22 +3199,18 @@ void main() {
       expect(
         find.descendant(
           of: rhythmCard,
-          matching: find.text('Tiếp theo: Danh từ Số ít & Số nhiều'),
+          matching: find.textContaining('Tiếp theo:'),
         ),
-        findsOneWidget,
+        findsNothing,
       );
-      final continueBtn = find.byKey(const Key('progressContinueTodayBtn'));
-      expect(continueBtn, findsOneWidget);
+      expect(find.byKey(const Key('progressContinueTodayBtn')), findsNothing);
       expect(
         find.descendant(
-          of: continueBtn,
+          of: rhythmCard,
           matching: find.text('Học tiếp hôm nay →'),
         ),
-        findsOneWidget,
+        findsNothing,
       );
-      await tester.tap(continueBtn);
-      await tester.pumpAndSettle();
-      expect(continuedToday, isTrue);
 
       // Heatmap 28 days: pill "ngày có dữ liệu", day numbers 1..31 (no '—'), and 23/11 activity synced
       await tester.scrollUntilVisible(
@@ -3317,6 +3373,14 @@ void main() {
       final a1Node = find.byKey(const Key('progressMilestone_A1'));
       final a2Node = find.byKey(const Key('progressMilestone_A2'));
       final b2Node = find.byKey(const Key('progressMilestone_B2'));
+
+      expect(
+        find.descendant(
+          of: roadmapCard,
+          matching: find.byKey(const Key('progressRoadmapChartCanvas')),
+        ),
+        findsOneWidget,
+      );
 
       // 1) No duplicate "4/18 bài" inside roadmapCard
       expect(
@@ -3587,6 +3651,182 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'progress screen animations settle cleanly mid-flight across all 3 tabs, charts, and horizontal fling',
+    (tester) async {
+      await _pumpApp(
+        tester,
+        ProgressDashboard(model: PreviewModel()),
+        settle: false,
+      );
+      // Sample mid-flight frame of initial stagger + bar/heatmap entrance
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.byKey(const Key('progressRhythmCard')), findsOneWidget);
+      await tester.pumpAndSettle();
+
+      // Tab 0: toggle 7 ngày qua <-> 28 ngày qua & tap bars + heatmap cells
+      await tester.tap(find.byKey(const Key('progressRhythm4w')));
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('progressRhythm7d')));
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('rhythmBar_2')));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('heatmapCell_10')),
+        200,
+        scrollable: _dashboardScrollable(),
+      );
+      await tester.ensureVisible(find.byKey(const ValueKey('heatmapCell_10')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('heatmapCell_10')));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+
+      // Horizontal fling left: Tab 0 (Nhịp độ) -> Tab 1 (Kỹ năng)
+      await tester.fling(
+        find.byKey(const Key('progressHeatmapCard')),
+        const Offset(-280, 0),
+        1200,
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('progressSkillsCard')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressSkillsCard')),
+          matching: find.byIcon(Icons.radar_rounded),
+        ),
+        findsOneWidget,
+      );
+
+      // Tab 1: Radar vertex/label selection + Vocab expand/collapse + Score Trend + Vocab Donut
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('radarLabel_WRITING')),
+        -220,
+        scrollable: _dashboardScrollable(),
+      );
+      await tester.tap(find.byKey(const ValueKey('radarLabel_WRITING')));
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('progressSkillRow_VOCABULARY')),
+        200,
+        scrollable: _dashboardScrollable(),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('progressSkillRow_VOCABULARY')),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('progressTrendSkill_GRAMMAR')),
+        220,
+        scrollable: _dashboardScrollable(),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('progressTrendSkill_GRAMMAR')),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('vocabDonut_mastered')),
+        240,
+        scrollable: _dashboardScrollable(),
+      );
+      await tester.tap(find.byKey(const ValueKey('vocabDonut_mastered')));
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+
+      // Horizontal fling left: Tab 1 (Kỹ năng) -> Tab 2 (Lộ trình CEFR)
+      await tester.fling(
+        find.byKey(const Key('progressVocabSrsCard')),
+        const Offset(-280, 0),
+        1200,
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('progressRoadmapCard')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressRoadmapCard')),
+          matching: find.byIcon(Icons.route_rounded),
+        ),
+        findsOneWidget,
+      );
+
+      // Tab 2: Select different CEFR milestones smoothly
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('progressMilestone_B2')),
+        -220,
+        scrollable: _dashboardScrollable(),
+      );
+      await tester.tap(find.byKey(const Key('progressMilestone_B2')));
+      await tester.pump(const Duration(milliseconds: 110));
+      await tester.pumpAndSettle();
+      expect(find.text('B2 · Trung cao'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'progress screen respects disableAnimations=true and settles immediately across all 3 tabs',
+    (tester) async {
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.runAsync(loadUiFonts);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(393, 852),
+              disableAnimations: true,
+            ),
+            child: Scaffold(body: ProgressDashboard(model: PreviewModel())),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const Key('progressRhythmCard')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('progressTabSkills')));
+      await tester.pump();
+      expect(find.byKey(const Key('progressSkillsCard')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressSkillsCard')),
+          matching: find.byIcon(Icons.radar_rounded),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('progressTabCefr')));
+      await tester.pump();
+      expect(find.byKey(const Key('progressRoadmapCard')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressRoadmapCard')),
+          matching: find.byIcon(Icons.route_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('progressRoadmapChartCanvas')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
