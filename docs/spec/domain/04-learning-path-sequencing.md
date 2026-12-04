@@ -364,6 +364,10 @@ sequenceDiagram
 - **`POST /learning/attempts/:attemptId/activity-sessions`** (`200 OK`): Mở phiên đo thời gian với `clientRunId` (UUID).
 - **`POST /learning/activity-sessions/:sessionId/segments`** (`200 OK`): Gửi lô các đoạn hoạt động `segments: [{ seq, startOffsetMs, endOffsetMs }]` (tối đa 50 đoạn/lần).
 
+## 8.4 Đồng bộ Bậc CEFR & Lộ trình Nâng bậc (`LevelUpModule`)
+- Khi hoàn thành ≥ 80% bài học mục tiêu (Grammar + Reading + Listening) tại `currentCefr`, `LearningService.submit()` kích hoạt `PlanningService.checkAndNotifyMilestoneLevelUp()` gửi thông báo `LEVEL_UP_READY`.
+- Khi vượt qua 4 chặng đánh giá nâng bậc (`PASSED`), `LevelUpService` cập nhật `UserProfile.currentCefr` (`LEVEL_UP_EXAM`), nâng sàn `LearningSkillLevel(READING)` không hạ bậc (`syncSkillLevelFloor`), đồng bộ `home` (`currentCefr`, `levelUpBanner`), và làm mới `LearningDayPlan` hôm nay. Xem chi tiết tại [Feature 30-01 Spec](../features/30-cefr-level-up-assessment/01-modular-level-up-checkpoints/spec.md).
+
 ---
 
 # 9. Product Recommendations & Future Improvements

@@ -17,6 +17,9 @@ import '../auth/session_controller.dart';
 import '../grammar/grammar_catalogue_view.dart';
 import '../grammar/grammar_controller.dart';
 import '../grammar/grammar_repository.dart';
+import '../level_up/level_up_controller.dart';
+import '../level_up/level_up_hub_page.dart';
+import '../level_up/level_up_repository.dart';
 import '../notifications/in_app_notification_banner.dart';
 import '../notifications/notification_banners.dart';
 import '../notifications/notification_controller.dart';
@@ -154,6 +157,23 @@ class _LearningPreviewState extends State<LearningPreview>
             authenticated: _accountId != null,
           ),
         );
+  late final LevelUpController? levelUpController =
+      widget.account == null || _accountId == null
+      ? null
+      : LevelUpController(
+          repository: ApiLevelUpRepository(widget.account!.api),
+          onPromoted: (promoted) async {
+            if (!mounted) return;
+            widget.account?.applyCurrentCefr(promoted.toCefr);
+            unawaited(widget.account?.loadAccount().catchError((Object _) {}));
+            await _refreshAfterChange();
+            if (!mounted) return;
+            unawaited(notifications.refresh());
+          },
+          onSessionChanged: () {
+            unawaited(learning?.refresh());
+          },
+        );
   late final DailyLearningController? daily =
       widget.account == null || _accountId == null
       ? null
@@ -239,6 +259,7 @@ class _LearningPreviewState extends State<LearningPreview>
           onHomeForbidden: widget.account!.rejectHomeSession,
           onGoalJustMet: _handleGoalJustMet,
           onLevelChanged: _handleLevelChanged,
+          onLevelUpReady: _handleLevelUpReady,
           isAccountCurrent: () =>
               _isSessionAccountCurrent() && learning?.accountId == _accountId,
         );
@@ -430,6 +451,7 @@ class _LearningPreviewState extends State<LearningPreview>
     learning?.dispose();
     vocabularyController?.dispose();
     grammarController?.dispose();
+    levelUpController?.dispose();
     if (widget.notificationController == null) notifications.dispose();
     library.dispose();
     tabs.dispose();
@@ -567,6 +589,29 @@ class _LearningPreviewState extends State<LearningPreview>
     unawaited(notifications.refresh());
   }
 
+  void _handleLevelUpReady(Map<String, dynamic> levelUpReady) {
+    notifications.showBanner(
+      buildLevelUpReadyBanner(levelUpReady: levelUpReady),
+    );
+    unawaited(notifications.refresh());
+  }
+
+  void openLevelUpHub() {
+    final controller = levelUpController;
+    final account = widget.account;
+    if (controller == null || account == null) return;
+    previewPush<void>(
+      context,
+      LevelUpHubPage(
+        controller: controller,
+        speakingRepository: ApiSpeakingRepository(account.api),
+        apiClient: account.api,
+        accountId: _accountId ?? 'learner',
+        onTargetCefrRaised: (_) => _refreshAfterChange(),
+      ),
+    );
+  }
+
   Future<void> _checkLaunchNotificationTarget() async {
     try {
       final target = await _reminderPlatform.consumeLaunchTarget();
@@ -647,6 +692,8 @@ class _LearningPreviewState extends State<LearningPreview>
       case AppNotificationTargetType.speaking:
         setState(() => skill = PracticeSkill.speaking);
         switchTab(3);
+      case AppNotificationTargetType.levelUp:
+        openLevelUpHub();
       case AppNotificationTargetType.none:
         break;
     }

@@ -509,8 +509,8 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
 
     final hasPlacement =
         widget.session.hasCompletedPlacement &&
-        widget.session.placementCefr != null;
-    final placementCefr = widget.session.placementCefr;
+        widget.session.currentCefr != null;
+    final placementCefr = widget.session.currentCefr;
     final placementSkills =
         ((widget.session.placementResult?['skills'] ??
                     widget.session.placement['skillResults'])

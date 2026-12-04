@@ -238,3 +238,41 @@ export function buildSkillLevelNotification(
   };
 }
 
+/** Builds notification payload when a learner reaches >= 80% of lessons at their current CEFR level. */
+export function buildLevelUpReadyNotification(
+  userId: string,
+  fromCefr: CefrLevel,
+  toCefr: CefrLevel,
+  completedLessons: number,
+  totalLessons: number,
+) {
+  return {
+    userId,
+    type: 'LEVEL_UP_READY' as const,
+    title: `Sẵn sàng nâng bậc ${toCefr}!`,
+    body: `Bạn đã hoàn thành ${completedLessons}/${totalLessons} bài học bậc ${fromCefr}. Làm bài đánh giá 4 kỹ năng để mở khóa ${toCefr}.`,
+    targetType: 'LEVEL_UP' as const,
+    targetPayload: { fromCefr, toCefr, triggerType: 'MILESTONE_PROGRESS' },
+    dedupeKey: `level_up_ready:${fromCefr}:${toCefr}`,
+  };
+}
+
+/** Builds notification payload when a learner passes the 4-skill CEFR level-up assessment. */
+export function buildLevelUpPassedNotification(
+  userId: string,
+  sessionId: string,
+  fromCefr: CefrLevel,
+  toCefr: CefrLevel,
+  overallScore: number,
+) {
+  return {
+    userId,
+    type: 'LEVEL_UP_PASSED' as const,
+    title: `Chúc mừng đạt trình độ ${toCefr}!`,
+    body: `Bạn đã vượt qua đánh giá nâng bậc từ ${fromCefr} lên ${toCefr} với điểm trung bình ${Math.round(overallScore)}/100.`,
+    targetType: 'LEVEL_UP' as const,
+    targetPayload: { sessionId, fromCefr, toCefr, overallScore },
+    dedupeKey: `level_up_passed:${sessionId}`,
+  };
+}
+

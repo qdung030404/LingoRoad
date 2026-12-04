@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { CefrLevel, LearningDayPlan, LearningKind, LearningSkillLevel, Prisma } from '@prisma/client';
+import { CefrLevel, CefrLevelSource, LearningAttempt, LearningDayPlan, LearningKind, LearningSkillLevel, Prisma } from '@prisma/client';
 import { isDeepStrictEqual } from 'node:util';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -8,12 +8,16 @@ import { ActivityBatchDto, LearningPreferencesDto, PreferredSkill } from './plan
 import { decideReadingLevel, initialReadingLevel, isEligibleReadingEvidence } from './skill-level.policy';
 import { readingEvidence, ReadingEvidenceAttempt } from './reading-focus.policy';
 import {
+  buildCefrMilestones,
   CURRENT_PLAN_POLICY_VERSION,
   learningDate,
+  MILESTONE_CEFR_ORDER,
+  MilestoneLessonInput,
   PlanItem,
   SkillLevelChange,
 } from './planning.helpers';
 import {
+  buildLevelUpReadyNotification,
   buildPlacementNotification,
   buildSkillLevelNotification,
 } from './planning-activity.helpers';
@@ -286,6 +290,35 @@ export class PlanningService {
         orderBy: { completedAt: 'desc' },
         select: { id: true, estimatedCefr: true, skillResults: true, completedAt: true },
       });
+      const resolvedPlacementCefr = (event.estimatedCefr ?? latestPlacement?.estimatedCefr) as CefrLevel | undefined;
+      if (
+        resolvedPlacementCefr &&
+        MILESTONE_CEFR_ORDER.includes(resolvedPlacementCefr) &&
+        typeof tx.userProfile?.findUnique === 'function' &&
+        typeof tx.userProfile?.upsert === 'function'
+      ) {
+        const currentProfile = await tx.userProfile.findUnique({
+          where: { userId: event.userId! },
+          select: { currentCefrUpdatedAt: true },
+        });
+        const placementAt = latestPlacement?.completedAt ?? new Date();
+        if (!currentProfile?.currentCefrUpdatedAt || placementAt >= currentProfile.currentCefrUpdatedAt) {
+          await tx.userProfile.upsert({
+            where: { userId: event.userId! },
+            create: {
+              userId: event.userId!,
+              currentCefr: resolvedPlacementCefr,
+              currentCefrSource: CefrLevelSource.PLACEMENT,
+              currentCefrUpdatedAt: placementAt,
+            },
+            update: {
+              currentCefr: resolvedPlacementCefr,
+              currentCefrSource: CefrLevelSource.PLACEMENT,
+              currentCefrUpdatedAt: placementAt,
+            },
+          });
+        }
+      }
       const { skillLevel, upgraded } = await this.resolveReadingSkillLevel(tx, event.userId!, latestPlacement);
       const existingPlan = await tx.learningDayPlan.findUnique({
         where: { userId_date: { userId: event.userId!, date: learningDate(new Date()) } },
@@ -303,6 +336,135 @@ export class PlanningService {
         );
       }
     });
+  }
+
+  /** Raises READING skill level to at least `targetCefr` without ever downgrading it. */
+  async syncSkillLevelFloor(
+    db: Db,
+    userId: string,
+    targetCefr: CefrLevel,
+    now: Date = new Date(),
+  ): Promise<LearningSkillLevel | null> {
+    if (!db.learningSkillLevel) return null;
+    const existing = await db.learningSkillLevel.findUnique({
+      where: { userId_kind: { userId, kind: 'READING' } },
+    });
+    if (!existing) {
+      return db.learningSkillLevel.create({
+        data: {
+          userId,
+          kind: 'READING',
+          cefrLevel: targetCefr,
+          source: 'PLACEMENT',
+          changedAt: now,
+        },
+      });
+    }
+    if (MILESTONE_CEFR_ORDER.indexOf(targetCefr) > MILESTONE_CEFR_ORDER.indexOf(existing.cefrLevel)) {
+      return db.learningSkillLevel.update({
+        where: { id: existing.id },
+        data: {
+          cefrLevel: targetCefr,
+          source: 'PLACEMENT',
+          previousCefr: existing.cefrLevel,
+          changedAt: now,
+        },
+      });
+    }
+    return existing;
+  }
+
+  /** Refreshes today's day plan in-place if one already exists when CEFR level changes. */
+  async refreshTodayPlanIfExists(
+    db: Db,
+    userId: string,
+    now: Date = new Date(),
+  ): Promise<void> {
+    const existing = await db.learningDayPlan.findUnique({
+      where: { userId_date: { userId, date: learningDate(now) } },
+      select: { id: true },
+    });
+    if (existing) {
+      await this.ensureIn(db, userId, { force: true, existingOnly: true, now });
+    }
+  }
+
+  /** Checks if >= 80% of objective lessons at current CEFR are done and sends an idempotent LEVEL_UP_READY notification. */
+  async checkAndNotifyMilestoneLevelUp(
+    tx: Db,
+    userId: string,
+  ): Promise<{ fromCefr: CefrLevel; toCefr: CefrLevel; completedLessons: number; totalLessons: number } | null> {
+    if (!tx.learningLesson?.findMany || !tx.learningUnit?.findMany || !tx.learningAttempt?.findMany) {
+      return null;
+    }
+    const [profile, placement, lessons, units, completedRows] = await Promise.all([
+      tx.userProfile?.findUnique({
+        where: { userId },
+        select: { currentCefr: true },
+      }) ?? Promise.resolve(null),
+      tx.placementSession?.findFirst({
+        where: { userId, status: 'COMPLETED' },
+        orderBy: [{ completedAt: 'desc' }, { id: 'desc' }],
+        select: { estimatedCefr: true },
+      }) ?? Promise.resolve(null),
+      tx.learningLesson.findMany({
+        where: { published: true },
+        select: {
+          id: true,
+          unitId: true,
+          kind: true,
+          grammarTopicId: true,
+          grammarTopic: { select: { cefrLevel: true } },
+        },
+      }),
+      tx.learningUnit.findMany({
+        orderBy: [{ cefrLevel: 'asc' }, { orderIndex: 'asc' }],
+        select: { id: true, cefrLevel: true },
+      }),
+      tx.learningAttempt.findMany({
+        where: { userId, status: 'COMPLETED' },
+        select: { lessonId: true },
+        distinct: ['lessonId'],
+      }),
+    ]);
+
+    const currentCefr = profile?.currentCefr ?? placement?.estimatedCefr ?? CefrLevel.A1;
+    const currentIdx = MILESTONE_CEFR_ORDER.indexOf(currentCefr);
+    if (currentIdx < 0 || currentIdx >= MILESTONE_CEFR_ORDER.length - 1) return null;
+    const nextCefr = MILESTONE_CEFR_ORDER[currentIdx + 1];
+
+    const completedIds = new Set(completedRows.map((row) => row.lessonId));
+    const milestones = buildCefrMilestones(
+      lessons as MilestoneLessonInput[],
+      units,
+      completedIds,
+      currentCefr,
+    );
+    const currentMilestone = milestones.find((m) => m.cefrLevel === currentCefr);
+    if (!currentMilestone || currentMilestone.totalLessons <= 0) return null;
+    if (currentMilestone.completedLessonCount / currentMilestone.totalLessons < 0.8) {
+      return null;
+    }
+
+    if (this.notifications) {
+      await this.notifications.createNotification(
+        buildLevelUpReadyNotification(
+          userId,
+          currentCefr,
+          nextCefr,
+          currentMilestone.completedLessonCount,
+          currentMilestone.totalLessons,
+        ),
+        tx,
+      );
+    }
+
+    return {
+      fromCefr: currentCefr,
+      toCefr: nextCefr,
+      completedLessons: currentMilestone.completedLessonCount,
+      totalLessons: currentMilestone.totalLessons,
+    };
   }
 
   /** Evaluates READING CEFR promotion/demotion within a caller transaction already holding `users FOR UPDATE`. */

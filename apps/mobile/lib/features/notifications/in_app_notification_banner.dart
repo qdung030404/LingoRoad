@@ -49,6 +49,16 @@ class NotificationTypeIcon extends StatelessWidget {
           background: const Color(0xFFFCE7F3),
           foreground: const Color(0xFFBE185D),
         ),
+        AppNotificationType.levelUpReady => (
+          icon: Icons.workspace_premium_rounded,
+          background: AppColors.primary25,
+          foreground: AppColors.primary700,
+        ),
+        AppNotificationType.levelUpPassed => (
+          icon: Icons.military_tech_rounded,
+          background: AppColors.success0,
+          foreground: AppColors.success300,
+        ),
         AppNotificationType.unknown => (
           icon: Icons.notifications_rounded,
           background: AppColors.grey50,
