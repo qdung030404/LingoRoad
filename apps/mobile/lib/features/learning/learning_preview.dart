@@ -189,6 +189,8 @@ class _LearningPreviewState extends State<LearningPreview>
   final ValueNotifier<bool> showPreviousLevels = ValueNotifier<bool>(false);
   final ValueNotifier<int?> _rememberedWordsCount = ValueNotifier<int?>(null);
   List<WritingPracticeItem>? _cachedWritingItems;
+  String? _preferredPracticeLevel;
+  int _preferredPracticeLevelEpoch = 0;
   late final LearningController? learning =
       widget.account == null || _accountId == null
       ? null

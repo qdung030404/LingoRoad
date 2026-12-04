@@ -29,6 +29,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
       widget.account,
       learning,
       daily,
+      vocabularyController,
       _rememberedWordsCount,
       showPreviousLevels,
     ]),
@@ -227,6 +228,10 @@ extension _LearningPreviewBuild on _LearningPreviewState {
               if (opened == false && mounted) {
                 _updateState(() => skill = PracticeSkill.writing);
                 switchTab(3);
+                previewMessage(
+                  context,
+                  _missingWritingSuggestionMessage,
+                );
                 return;
               }
               if (mounted && (learning?.active ?? false)) {
@@ -248,16 +253,21 @@ extension _LearningPreviewBuild on _LearningPreviewState {
       );
     }
     if (page == 4) {
+      final targetCefr =
+          widget.account?.profile['targetCefr'] as String?;
       return RepaintBoundary(
         child: ProgressDashboard(
           model: model,
           displayName: accountName,
           avatarUrl: accountAvatarUrl,
           level: widget.account == null ? 'A1' : widget.account!.placementCefr,
+          targetCefr: targetCefr,
           learning: learning,
           daily: daily,
           vocabularyController: vocabularyController,
           grammarController: grammarController,
+          speakingController: speaking,
+          writingService: writing,
           showPreviousLevels: showPreviousLevels.value,
           onTogglePreviousLevels: () =>
               showPreviousLevels.value = !showPreviousLevels.value,
@@ -271,10 +281,369 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           onOpenDailyPlan: learning != null && daily != null
               ? () => previewPush(context, DailyPlanPage(learning: learning!))
               : null,
+          onContinueToday: () async {
+            Future<void> refreshAfter() async {
+              if (!mounted) return;
+              daily?.invalidateDetails();
+              if (daily != null) {
+                unawaited(daily!.loadDetails().catchError((Object _) {}));
+              }
+              if (learning?.active ?? false) {
+                await learning!.refresh().catchError((Object _) {});
+              }
+            }
+
+            if (learning != null) {
+              final lesson = learning!.continueLesson;
+              if (lesson != null) {
+                if (lesson.kind == 'GRAMMAR' &&
+                    lesson.state != 'COMPLETED' &&
+                    learning!.grammar != null) {
+                  await openUncompletedGrammarCard(
+                    context,
+                    learning!,
+                    lessonId: lesson.id,
+                    lessonCode: lesson.code,
+                    grammarTopicCode: lesson.grammarTopicCode,
+                    title: lesson.title,
+                  );
+                } else {
+                  await openLearningLesson(context, learning!, lessonId: lesson.id);
+                }
+                await refreshAfter();
+                return;
+              }
+              final planItems = learningItems(daily?.plan?['items']);
+              for (final item in planItems) {
+                final status = (item['status'] as String?)?.trim().toUpperCase();
+                final state = (item['state'] as String?)?.trim().toUpperCase();
+                if (item['completed'] == true ||
+                    status == 'COMPLETED' ||
+                    status == 'COMPLETED_TODAY' ||
+                    state == 'COMPLETED' ||
+                    state == 'COMPLETED_TODAY') {
+                  continue;
+                }
+                final kind = (item['kind'] as String? ?? '').trim().toUpperCase();
+                final itemId =
+                    (item['lessonId'] as String?)?.trim() ??
+                    (item['id'] as String?)?.trim() ??
+                    '';
+                final rawTitle = (item['title'] as String?)?.trim() ?? '';
+                if (kind == 'WRITING') {
+                  final opened = await previewPush<bool>(
+                    context,
+                    _DeferredWritingTaskPage(
+                      model: model,
+                      itemId: itemId,
+                      fallbackExternalId: (item['externalId'] as String?)?.trim(),
+                      fallbackTitle: rawTitle,
+                      fallbackCefr: (item['cefrLevel'] as String?)?.trim(),
+                      evaluationService: writing,
+                      cachedItems: _cachedWritingItems,
+                      onItemsLoaded: (items) => _cachedWritingItems = items,
+                    ),
+                  );
+                  if (opened == false && mounted) {
+                    _updateState(() => skill = PracticeSkill.writing);
+                    switchTab(3);
+                    previewMessage(
+                      context,
+                      _missingWritingSuggestionMessage,
+                    );
+                    return;
+                  }
+                  await refreshAfter();
+                  return;
+                }
+                if (kind == 'SPEAKING' && speaking != null && itemId.isNotEmpty) {
+                  await openSpeakingTopicFromPlan(
+                    context,
+                    controller: speaking!,
+                    topicId: itemId,
+                    practicePage: () => SpeakingPreviewPage(
+                      model: model,
+                      speaking: speaking,
+                    ),
+                  );
+                  await refreshAfter();
+                  return;
+                }
+                if (itemId.isNotEmpty &&
+                    (kind == 'READING' ||
+                        kind == 'LISTENING' ||
+                        kind == 'GRAMMAR' ||
+                        kind == 'VOCABULARY')) {
+                  await openLearningLesson(context, learning!, lessonId: itemId);
+                  await refreshAfter();
+                  return;
+                }
+              }
+              if (daily != null) {
+                await previewPush(context, DailyPlanPage(learning: learning!));
+              } else {
+                switchTab(1);
+              }
+            } else {
+              await previewPush(context, VocabularyLessonPage(model: model));
+            }
+          },
+          onContinueMilestone: (cefrLevel, suggested) async {
+            final String normalizedCefr = cefrLevel.trim().toUpperCase();
+            final String placementCefr =
+                widget.account == null
+                    ? 'A1'
+                    : (widget.account!.placementCefr ?? 'A1');
+
+            Future<void> refreshAfter() async {
+              if (!mounted) return;
+              daily?.invalidateDetails();
+              if (daily != null) {
+                unawaited(daily!.loadDetails().catchError((Object _) {}));
+              }
+              if (learning?.active ?? false) {
+                await learning!.refresh().catchError((Object _) {});
+              }
+              if (grammarController != null) {
+                unawaited(
+                  grammarController!.load(force: true).catchError((Object _) {}),
+                );
+              }
+            }
+
+            void openMilestone({String? initialSkill, String? initialNotice}) {
+              if (!mounted) return;
+              if (learning == null) {
+                showCefrMilestoneDetailSheet(
+                  context: context,
+                  milestoneCefr: cefrLevel,
+                  initialSkill: initialSkill,
+                  initialNotice: initialNotice,
+                );
+                return;
+              }
+              showCefrMilestoneDetailSheet(
+                context: context,
+                milestoneCefr: cefrLevel,
+                placementCefr: placementCefr,
+                learningController: learning,
+                grammarController: grammarController,
+                dailyController: daily,
+                vocabularyController: vocabularyController,
+                speakingController: speaking,
+                writingService: writing,
+                model: model,
+                onOpenVocabularyDeck: openWordDeck,
+                speakingPracticePageBuilder: () =>
+                    SpeakingPreviewPage(model: model, speaking: speaking),
+                initialSkill: initialSkill,
+                initialNotice: initialNotice,
+              );
+            }
+
+            if (suggested != null) {
+              final String skillKey = suggested.skillKey.trim().toUpperCase();
+              final String? lessonId = suggested.lessonId?.trim();
+              final String? externalId = suggested.externalId?.trim();
+              final String? grammarCode = suggested.grammarTopicCode?.trim();
+
+              if (skillKey == 'WRITING') {
+                final opened = await previewPush<bool>(
+                  context,
+                  _DeferredWritingTaskPage(
+                    model: model,
+                    itemId: (lessonId != null && lessonId.isNotEmpty)
+                        ? lessonId
+                        : (externalId ?? ''),
+                    fallbackExternalId: externalId,
+                    fallbackTitle: suggested.title,
+                    fallbackCefr: normalizedCefr,
+                    evaluationService: writing,
+                    cachedItems: _cachedWritingItems,
+                    onItemsLoaded: (items) => _cachedWritingItems = items,
+                  ),
+                );
+                if (opened == false && mounted) {
+                  openMilestone(
+                    initialSkill: 'WRITING',
+                    initialNotice: _missingWritingSuggestionMessage,
+                  );
+                  return;
+                }
+                await refreshAfter();
+                return;
+              }
+
+              if (skillKey == 'SPEAKING') {
+                if (speaking != null &&
+                    lessonId != null &&
+                    lessonId.isNotEmpty) {
+                  await openSpeakingTopicFromPlan(
+                    context,
+                    controller: speaking!,
+                    topicId: lessonId,
+                    practicePage: () => SpeakingPreviewPage(
+                      model: model,
+                      speaking: speaking,
+                    ),
+                  );
+                } else {
+                  await previewPush<void>(
+                    context,
+                    SpeakingPreviewPage(model: model, speaking: speaking),
+                  );
+                }
+                await refreshAfter();
+                return;
+              }
+
+              if (learning != null) {
+                if (skillKey == 'GRAMMAR' &&
+                    grammarCode != null &&
+                    grammarCode.isNotEmpty &&
+                    grammarController != null) {
+                  if (lessonId != null && lessonId.isNotEmpty) {
+                    await openUncompletedGrammarCard(
+                      context,
+                      learning!,
+                      lessonId: lessonId,
+                      grammarTopicCode: grammarCode,
+                      title: suggested.title,
+                    );
+                  } else {
+                    await previewPush<void>(
+                      context,
+                      GrammarTopicDetailPage(
+                        controller: grammarController!,
+                        topicCode: grammarCode,
+                        initialTitleVi: suggested.title,
+                        initialCefrLevel: suggested.cefrLevel,
+                        learningController: learning,
+                        placementCefr: widget.account?.placementCefr,
+                      ),
+                    );
+                  }
+                  await refreshAfter();
+                  return;
+                }
+                if (lessonId != null &&
+                    lessonId.isNotEmpty &&
+                    (skillKey == 'READING' ||
+                        skillKey == 'LISTENING' ||
+                        skillKey == 'GRAMMAR' ||
+                        skillKey == 'VOCABULARY')) {
+                  await openLearningLesson(context, learning!, lessonId: lessonId);
+                  await refreshAfter();
+                  return;
+                }
+                if (skillKey == 'VOCABULARY') {
+                  openReview();
+                  return;
+                }
+              }
+            }
+
+            if (learning != null) {
+              await Future.wait<void>([
+                if (grammarController != null && !grammarController!.loaded)
+                  grammarController!.load().catchError((Object _) {}),
+                if (!learning!.catalogueLoaded)
+                  learning!.loadCatalogue().catchError((Object _) {}),
+              ]);
+              if (!mounted) return;
+              final topics =
+                  grammarController?.topicsForLevel(normalizedCefr) ?? const [];
+              final nextTopic =
+                  topics
+                      .where((t) => t.learnerStatus == 'IN_PROGRESS')
+                      .firstOrNull ??
+                  topics
+                      .where((t) => t.learnerStatus == 'AVAILABLE')
+                      .firstOrNull;
+              if (nextTopic != null && grammarController != null) {
+                await previewPush<void>(
+                  context,
+                  GrammarTopicDetailPage(
+                    controller: grammarController!,
+                    topicCode: nextTopic.code,
+                    initialTitleVi: nextTopic.titleVi.trim().isNotEmpty
+                        ? nextTopic.titleVi.trim()
+                        : nextTopic.titleEn.trim(),
+                    initialCefrLevel: nextTopic.cefrLevel,
+                    learningController: learning,
+                    placementCefr: widget.account?.placementCefr,
+                  ),
+                );
+                await refreshAfter();
+                return;
+              }
+              final matchingLessons = learning!.lessons.where(
+                (l) =>
+                    l.cefrLevel?.trim().toUpperCase() == normalizedCefr &&
+                    l.state != 'COMPLETED',
+              );
+              final nextLesson =
+                  matchingLessons
+                      .where((l) => l.state == 'IN_PROGRESS')
+                      .firstOrNull ??
+                  matchingLessons.firstOrNull;
+              if (nextLesson != null) {
+                await openLearningLesson(
+                  context,
+                  learning!,
+                  lessonId: nextLesson.id,
+                );
+                await refreshAfter();
+                return;
+              }
+            }
+
+            openMilestone(initialSkill: suggested?.skillKey);
+          },
           onOpenHistory: learning != null
               ? () => previewPush(context, LearningHistoryPage(controller: learning!))
               : null,
           onOpenWeeklyPlan: () => previewPush(context, WeeklyPlanPage(model: model)),
+          onReviewVocabulary: openReview,
+          onOpenVocabularyDeck: openWordDeck,
+          speakingPracticePageBuilder: () =>
+              SpeakingPreviewPage(model: model, speaking: speaking),
+          onOpenSkillPracticeWithLevel: (skillKey, cefrLevel) {
+            final normalizedLevel = cefrLevel?.trim().toUpperCase();
+            switch (skillKey.toUpperCase()) {
+              case 'VOCABULARY':
+                openReview();
+              case 'GRAMMAR':
+                _updateState(() => vocabulary = false);
+                switchTab(1);
+              case 'READING':
+                _updateState(() {
+                  skill = PracticeSkill.reading;
+                  _preferredPracticeLevel =
+                      (normalizedLevel != null && normalizedLevel.isNotEmpty)
+                      ? normalizedLevel
+                      : null;
+                  _preferredPracticeLevelEpoch++;
+                });
+                switchTab(3);
+              case 'LISTENING':
+                _updateState(() {
+                  skill = PracticeSkill.listening;
+                  _preferredPracticeLevel =
+                      (normalizedLevel != null && normalizedLevel.isNotEmpty)
+                      ? normalizedLevel
+                      : null;
+                  _preferredPracticeLevelEpoch++;
+                });
+                switchTab(3);
+              case 'WRITING':
+                _updateState(() => skill = PracticeSkill.writing);
+                switchTab(3);
+              case 'SPEAKING':
+                _updateState(() => skill = PracticeSkill.speaking);
+                switchTab(3);
+            }
+          },
         ),
       );
     }
@@ -396,8 +765,11 @@ extension _LearningPreviewBuild on _LearningPreviewState {
 
   Widget practiceCatalogue(String kind, {bool asSliver = false}) =>
       LearningCatalogue(
+        key: ValueKey('practice-catalogue-$kind'),
         controller: learning!,
         kinds: [kind],
+        preferredLevel: _preferredPracticeLevel,
+        preferredLevelEpoch: _preferredPracticeLevelEpoch,
         asSliver: asSliver,
         onOpenHistory: () => previewPush<void>(
           context,
@@ -413,7 +785,10 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           learningSegments(
             PracticeSkill.values.map((s) => s.label).toList(),
             skill.index,
-            (i) => _updateState(() => skill = PracticeSkill.values[i]),
+            (i) => _updateState(() {
+              skill = PracticeSkill.values[i];
+              _preferredPracticeLevel = null;
+            }),
             icons: [
               'imgVuesaxLinearHeadphone',
               'imgVuesaxLinearBook',
@@ -569,6 +944,9 @@ class _LearningRoadTransitionState extends State<_LearningRoadTransition>
   }
 }
 
+const String _missingWritingSuggestionMessage =
+    'Không tìm thấy đề viết được gợi ý. Vui lòng chọn một đề trong danh sách.';
+
 class _DeferredWritingTaskPage extends StatefulWidget {
   const _DeferredWritingTaskPage({
     required this.model,
@@ -576,6 +954,9 @@ class _DeferredWritingTaskPage extends StatefulWidget {
     required this.evaluationService,
     required this.cachedItems,
     required this.onItemsLoaded,
+    this.fallbackExternalId,
+    this.fallbackTitle,
+    this.fallbackCefr,
   });
 
   final PreviewModel model;
@@ -583,6 +964,9 @@ class _DeferredWritingTaskPage extends StatefulWidget {
   final WritingEvaluationService? evaluationService;
   final List<WritingPracticeItem>? cachedItems;
   final ValueChanged<List<WritingPracticeItem>> onItemsLoaded;
+  final String? fallbackExternalId;
+  final String? fallbackTitle;
+  final String? fallbackCefr;
 
   @override
   State<_DeferredWritingTaskPage> createState() =>
@@ -600,31 +984,88 @@ class _DeferredWritingTaskPageState extends State<_DeferredWritingTaskPage> {
     _resolve();
   }
 
+  List<WritingPracticeItem> _mergeWithDefaults(
+    List<WritingPracticeItem> remoteItems,
+  ) {
+    final merged = <WritingPracticeItem>[...remoteItems];
+    final seenIds = <String>{
+      for (final item in remoteItems) ...[
+        item.id.trim().toLowerCase(),
+        if (item.externalId != null && item.externalId!.trim().isNotEmpty)
+          item.externalId!.trim().toLowerCase(),
+      ],
+    };
+    for (final fallback in WritingPracticeItem.defaultItems) {
+      final idKey = fallback.id.trim().toLowerCase();
+      final extKey = fallback.externalId?.trim().toLowerCase() ?? '';
+      if (!seenIds.contains(idKey) &&
+          (extKey.isEmpty || !seenIds.contains(extKey))) {
+        merged.add(fallback);
+      }
+    }
+    return merged;
+  }
+
+  WritingPracticeItem? _findMatch(List<WritingPracticeItem> candidates) =>
+      WritingPracticeItem.resolveMatchingItem(
+        itemId: widget.itemId,
+        externalId: widget.fallbackExternalId,
+        rawTitleOrPrompt: widget.fallbackTitle,
+        cefrLevel: widget.fallbackCefr,
+        candidates: candidates,
+      );
+
   Future<void> _resolve() async {
-    List<WritingPracticeItem> items =
-        widget.cachedItems ?? WritingPracticeItem.defaultItems;
+    List<WritingPracticeItem> remoteItems =
+        widget.cachedItems ?? const <WritingPracticeItem>[];
     final restoreFuture = widget.model.ensureRestored().catchError((Object _) {});
-    if (widget.cachedItems == null) {
+    var fetchedRemote = false;
+    if (widget.cachedItems == null && widget.evaluationService != null) {
+      fetchedRemote = true;
       try {
-        final fetched = await (widget.evaluationService ??
-                WritingEvaluationService())
-            .fetchWritingItems();
+        final fetched = await widget.evaluationService!.fetchWritingItems();
         if (fetched.isNotEmpty) {
-          items = fetched;
+          remoteItems = fetched;
           widget.onItemsLoaded(fetched);
         }
       } catch (_) {}
     }
     await restoreFuture;
     if (!mounted) return;
-    final index = items.indexWhere((e) => e.id == widget.itemId);
-    final matched = index >= 0 ? items[index] : items.firstOrNull;
+
+    List<WritingPracticeItem> merged = _mergeWithDefaults(remoteItems);
+    WritingPracticeItem? matched = _findMatch(merged);
+
+    // If cached items didn't contain a newly-added server prompt, refresh once.
+    if (matched == null &&
+        !fetchedRemote &&
+        widget.evaluationService != null) {
+      try {
+        final fetched = await widget.evaluationService!.fetchWritingItems();
+        if (fetched.isNotEmpty) {
+          remoteItems = fetched;
+          widget.onItemsLoaded(fetched);
+          merged = _mergeWithDefaults(remoteItems);
+          matched = _findMatch(merged);
+        }
+      } catch (_) {}
+      if (!mounted) return;
+    }
+
     if (matched == null) {
-      Navigator.of(context).pop(false);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && Navigator.of(context).canPop()) {
+          Navigator.of(context).pop(false);
+        }
+      });
       return;
     }
+    final WritingPracticeItem resolved = matched;
+    final index = merged.indexWhere(
+      (e) => identical(e, resolved) || e.id == resolved.id,
+    );
     setState(() {
-      _matched = matched;
+      _matched = resolved;
       _matchedIndex = index >= 0 ? index : 0;
       _loading = false;
     });

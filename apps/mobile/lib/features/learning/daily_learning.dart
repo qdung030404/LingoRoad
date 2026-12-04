@@ -16,7 +16,22 @@ abstract class DailyRepository {
   Future<Json> sendSegments(String sessionId, List<Json> segments);
 }
 
-class ApiDailyRepository implements DailyRepository {
+/// Optional extended progress capability so existing `implements DailyRepository`
+/// test stubs remain 100% backward-compatible without compile errors.
+abstract interface class ExtendedDailyRepository implements DailyRepository {
+  Future<Json> progressExtended();
+}
+
+extension DailyRepositoryExtended on DailyRepository {
+  Future<Json> progressExtended() {
+    if (this is ExtendedDailyRepository) {
+      return (this as ExtendedDailyRepository).progressExtended();
+    }
+    return Future<Json>.value(const <String, dynamic>{});
+  }
+}
+
+class ApiDailyRepository implements DailyRepository, ExtendedDailyRepository {
   ApiDailyRepository(this.api);
   final ApiClient api;
   @override
@@ -29,6 +44,9 @@ class ApiDailyRepository implements DailyRepository {
       api.request('PATCH', '/learning/preferences', data: body);
   @override
   Future<Json> progress() => api.request('GET', '/learning/progress');
+  @override
+  Future<Json> progressExtended() =>
+      api.request('GET', '/learning/progress/extended');
   @override
   Future<Json> openActivity(String attemptId, String runId) => api.request(
     'POST',
@@ -60,7 +78,7 @@ class DailyLearningController extends ChangeNotifier {
   Future<void>? _details;
   DateTime? _detailsAt;
   int _detailsEpoch = 0;
-  Json? plan, preferences, progress;
+  Json? plan, preferences, progress, progressExtended;
   String? error;
   bool loading = false, _disposed = false;
   int _epoch = 0;
@@ -112,9 +130,19 @@ class DailyLearningController extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final value = await repository.progress();
+      final results = await Future.wait<Object?>([
+        repository.progress(),
+        repository
+            .progressExtended()
+            .then<Json?>((value) => value)
+            .catchError((Object _) => null),
+      ]);
       if (!active || epoch != _detailsEpoch) return;
-      progress = value;
+      progress = results[0]! as Json;
+      final extended = results[1] as Json?;
+      if (extended != null && extended.isNotEmpty) {
+        progressExtended = extended;
+      }
       _detailsAt = DateTime.now();
     } catch (e) {
       if (active && epoch == _detailsEpoch) {

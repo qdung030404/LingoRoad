@@ -496,10 +496,10 @@ void main() {
       await tester.pumpAndSettle();
     }
     await tap(tester, find.byKey(const Key('previewTab4')));
-    expect(
-      find.text('Tiến độ minh họa trên thiết bị; không phải kết quả đánh giá.'),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('progressHeroCard')), findsNothing);
+    expect(find.byKey(const Key('progressThreeTabBar')), findsOneWidget);
+    expect(find.byKey(const Key('progressTabRhythm')), findsOneWidget);
+    expect(find.byKey(const Key('progressRhythmCard')), findsOneWidget);
   });
 
   testWidgets('word library searches, opens a deck, flips and rates a card', (
