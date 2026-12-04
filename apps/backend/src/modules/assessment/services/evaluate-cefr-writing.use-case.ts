@@ -26,10 +26,10 @@ export class EvaluateCefrWritingUseCase {
   ) {}
 
   /**
-   * Đếm số từ thực tế trong bài viết bằng cách phân tách khoảng trắng.
+   * Đếm các cụm phân tách bằng khoảng trắng có chứa chữ hoặc số.
    */
   private countWords(text: string): number {
-    return text.trim().split(/\s+/).filter(Boolean).length;
+    return text.split(/\s+/).filter((token) => /[\p{L}\p{N}]/u.test(token)).length;
   }
 
   /**
