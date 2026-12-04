@@ -18,6 +18,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { MediaModule } from './modules/media/media.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AiTutorModule } from './modules/ai-tutor/ai-tutor.module';
+import { LevelUpModule } from './modules/level-up/level-up.module';
 
 @Module({
   controllers: [HealthController],
@@ -52,6 +53,7 @@ import { AiTutorModule } from './modules/ai-tutor/ai-tutor.module';
     NotificationsModule,
     AdminModule,
     AiTutorModule,
+    LevelUpModule,
   ],
 })
 export class AppModule implements NestModule {

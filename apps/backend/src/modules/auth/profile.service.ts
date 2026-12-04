@@ -8,7 +8,7 @@ import {
   writePreferredSkillsForUser,
 } from '../planning/planning.service';
 import { PreferredSkill } from '../planning/planning.dto';
-import { LearningKind, Prisma } from '@prisma/client';
+import { CefrLevelSource, LearningKind, Prisma } from '@prisma/client';
 
 const safeAccount = {
   id: true, name: true, email: true, role: true, status: true,
@@ -55,7 +55,26 @@ export class ProfileService {
       userId,
       user.profile?.preferredKinds,
     );
-    return normalizeAccountProfile(user, storedSkills);
+    const normalized = normalizeAccountProfile(user, storedSkills);
+    if (normalized?.profile && !normalized.profile.currentCefr && this.prisma.placementSession?.findFirst) {
+      const latestPlacement = await this.prisma.placementSession.findFirst({
+        where: { userId, status: 'COMPLETED', estimatedCefr: { not: null } },
+        orderBy: [{ completedAt: 'desc' }, { startedAt: 'desc' }],
+        select: { estimatedCefr: true, completedAt: true },
+      });
+      if (latestPlacement?.estimatedCefr) {
+        return {
+          ...normalized,
+          profile: {
+            ...normalized.profile,
+            currentCefr: latestPlacement.estimatedCefr,
+            currentCefrSource: CefrLevelSource.PLACEMENT,
+            currentCefrUpdatedAt: latestPlacement.completedAt ?? null,
+          },
+        };
+      }
+    }
+    return normalized;
   }
 
   private hasGoalMutation(dto: UpdateProfileDto): boolean {

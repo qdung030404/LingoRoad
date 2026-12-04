@@ -38,6 +38,7 @@
     "seed:grammar": "ts-node prisma/seed-grammar.ts",
     "seed:grammar:validate": "ts-node prisma/seed-grammar.ts --validate",
     "seed:cefr-bank": "ts-node prisma/seed-cefr-bank.ts",
+    "seed:level-up-test": "ts-node prisma/seed-level-up-test-user.ts",
     "seed:all": "ts-node prisma/seed-all.ts",
     "seed:all:validate": "ts-node prisma/seed-all.ts --validate",
     "prisma:migrate": "prisma migrate deploy",

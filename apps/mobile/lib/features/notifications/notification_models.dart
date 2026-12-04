@@ -5,6 +5,8 @@ enum AppNotificationType {
   placementCompleted,
   vocabularyReviewDue,
   speakingResultReady,
+  levelUpReady,
+  levelUpPassed,
   unknown;
 
   static AppNotificationType fromApi(Object? value) {
@@ -16,6 +18,8 @@ enum AppNotificationType {
       'PLACEMENT_COMPLETED' => AppNotificationType.placementCompleted,
       'VOCABULARY_REVIEW_DUE' => AppNotificationType.vocabularyReviewDue,
       'SPEAKING_RESULT_READY' => AppNotificationType.speakingResultReady,
+      'LEVEL_UP_READY' => AppNotificationType.levelUpReady,
+      'LEVEL_UP_PASSED' => AppNotificationType.levelUpPassed,
       _ => AppNotificationType.unknown,
     };
   }
@@ -27,6 +31,8 @@ enum AppNotificationType {
     AppNotificationType.placementCompleted => 'PLACEMENT_COMPLETED',
     AppNotificationType.vocabularyReviewDue => 'VOCABULARY_REVIEW_DUE',
     AppNotificationType.speakingResultReady => 'SPEAKING_RESULT_READY',
+    AppNotificationType.levelUpReady => 'LEVEL_UP_READY',
+    AppNotificationType.levelUpPassed => 'LEVEL_UP_PASSED',
     AppNotificationType.unknown => 'UNKNOWN',
   };
 }
@@ -37,6 +43,7 @@ enum AppNotificationTargetType {
   vocabularyReview,
   profile,
   speaking,
+  levelUp,
   none;
 
   static AppNotificationTargetType fromApi(Object? value) {
@@ -47,6 +54,7 @@ enum AppNotificationTargetType {
       'VOCABULARY_REVIEW' => AppNotificationTargetType.vocabularyReview,
       'PROFILE' => AppNotificationTargetType.profile,
       'SPEAKING' => AppNotificationTargetType.speaking,
+      'LEVEL_UP' => AppNotificationTargetType.levelUp,
       'NONE' || null || '' => AppNotificationTargetType.none,
       _ => AppNotificationTargetType.none,
     };
@@ -58,6 +66,7 @@ enum AppNotificationTargetType {
     AppNotificationTargetType.vocabularyReview => 'VOCABULARY_REVIEW',
     AppNotificationTargetType.profile => 'PROFILE',
     AppNotificationTargetType.speaking => 'SPEAKING',
+    AppNotificationTargetType.levelUp => 'LEVEL_UP',
     AppNotificationTargetType.none => 'NONE',
   };
 }

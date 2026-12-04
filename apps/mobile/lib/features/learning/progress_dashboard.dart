@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/figma_widgets.dart';
 import '../grammar/grammar_controller.dart';
+import '../level_up/level_up_models.dart';
 import '../speaking/speaking_controller.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import 'cefr_milestone_detail_page.dart';
@@ -60,6 +61,8 @@ class ProgressDashboard extends StatefulWidget {
     this.onOpenSkillPracticeWithLevel,
     this.onContinueToday,
     this.onContinueMilestone,
+    this.onOpenLevelUp,
+    this.levelUpOverview,
   });
 
   final PreviewModel model;
@@ -89,6 +92,8 @@ class ProgressDashboard extends StatefulWidget {
   final VoidCallback? onContinueToday;
   final void Function(String cefrLevel, ProgressSuggestedLesson? suggested)?
       onContinueMilestone;
+  final VoidCallback? onOpenLevelUp;
+  final LevelUpOverview? levelUpOverview;
 
   @override
   State<ProgressDashboard> createState() => _ProgressDashboardState();
@@ -2105,6 +2110,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       onOpenVocabularyDeck: widget.onOpenVocabularyDeck,
       speakingPracticePageBuilder: widget.speakingPracticePageBuilder,
       initialSkill: initialSkill,
+      onOpenLevelUp: cefr == startCefr ? widget.onOpenLevelUp : null,
+      levelUpOverview: cefr == startCefr ? widget.levelUpOverview : null,
     );
   }
 
@@ -2454,7 +2461,10 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     final Json? ext = widget.daily?.progressExtended;
 
     final String startCefr =
-        widget.level ?? (progress?['placementCefr'] as String?) ?? 'A1';
+        widget.level ??
+        (progress?['currentCefr'] as String?) ??
+        (progress?['placementCefr'] as String?) ??
+        'A1';
     final int startRank = math.max(0, GrammarController.cefrRank(startCefr));
     final List<Json> rawMilestones = learningItems(progress?['milestones']);
     final List<Json> rawUnits = learningItems(progress?['units']);

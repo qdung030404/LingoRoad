@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
+import '../level_up/level_up_milestone_banner.dart';
+import '../level_up/level_up_models.dart';
 import 'daily_pages.dart';
 import 'learning_controller.dart';
 import 'learning_pages.dart' show LearningError;
@@ -35,6 +38,8 @@ class HomeDashboard extends StatefulWidget {
     this.vocabularySection,
     this.onOpenSpeakingTopic,
     this.onOpenWritingItem,
+    this.levelUpBanner,
+    this.onOpenLevelUp,
   });
   final PreviewModel model;
   final WordLibrary library;
@@ -50,6 +55,8 @@ class HomeDashboard extends StatefulWidget {
   final Widget? vocabularySection;
   final Future<void> Function(String topicId)? onOpenSpeakingTopic;
   final Future<void> Function(String itemId)? onOpenWritingItem;
+  final LevelUpBannerInfo? levelUpBanner;
+  final VoidCallback? onOpenLevelUp;
 
   @override
   State<HomeDashboard> createState() => _HomeDashboardState();
@@ -438,6 +445,14 @@ class _HomeDashboardState extends State<HomeDashboard> {
                     ),
                     const SizedBox(height: 24),
                     if (widget.learning != null) ...[
+                      if (widget.levelUpBanner != null &&
+                          widget.onOpenLevelUp != null) ...[
+                        LevelUpHomeCard(
+                          banner: widget.levelUpBanner!,
+                          onOpenHub: widget.onOpenLevelUp!,
+                        ),
+                        AppSpacing.gapLg,
+                      ],
                       if (widget.learning!.daily != null) ...[
                         DailyPlanCard(
                           learning: widget.learning!,

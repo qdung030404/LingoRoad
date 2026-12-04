@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
 import '../ai_tutor/ai_tutor_controller.dart';
 import '../grammar/grammar_controller.dart';
+import '../level_up/level_up_models.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import 'learning_repository.dart';
 import 'daily_learning.dart';
@@ -28,6 +29,7 @@ class LearningController extends ChangeNotifier {
     this.onHomeForbidden,
     this.onGoalJustMet,
     this.onLevelChanged,
+    this.onLevelUpReady,
   });
   final LearningRepository repository;
   final String accountId;
@@ -44,14 +46,19 @@ class LearningController extends ChangeNotifier {
   final VoidCallback? onGoalJustMet;
   final void Function(LearningAttempt attempt, Json levelChange)?
   onLevelChanged;
+  final void Function(Json levelUpReady)? onLevelUpReady;
   int _catalogueEpoch = 0;
   Future<void>? _refreshing, _catalogueRequest;
   Future<Json>? _ensurePlanRequest;
   DateTime? _loadedAt, _catalogueAt;
   String? _loadedDate;
   Json? _home;
+  LevelUpBannerInfo? _cachedLevelUpBanner;
   int? get unreadNotificationCount =>
       (_home?['unreadNotificationCount'] as num?)?.toInt();
+  String? get currentCefr =>
+      (_home?['currentCefr'] ?? _home?['placementCefr']) as String?;
+  LevelUpBannerInfo? get levelUpBanner => _cachedLevelUpBanner;
   bool _legacy = false;
   bool catalogueLoading = false;
   bool get catalogueLoaded => _catalogueAt != null;
@@ -92,6 +99,10 @@ class LearningController extends ChangeNotifier {
 
   void _applyHome(Json value) {
     _home = value;
+    final rawBanner = value['levelUpBanner'];
+    _cachedLevelUpBanner = rawBanner is Map
+        ? LevelUpBannerInfo.fromJson(Map<String, dynamic>.from(rawBanner))
+        : null;
     summary = (value['totals'] as Map).cast<String, dynamic>();
     daily?.applyHome(value);
   }
@@ -755,6 +766,10 @@ class LearningAttemptController extends ChangeNotifier {
       final levelChange = submitted.levelChange;
       if (levelChange != null) {
         owner.onLevelChanged?.call(submitted, levelChange);
+      }
+      final levelUpReady = submitted.levelUpReady;
+      if (levelUpReady != null) {
+        owner.onLevelUpReady?.call(levelUpReady);
       }
       owner.invalidateHome();
     }

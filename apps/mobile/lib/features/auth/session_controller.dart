@@ -81,6 +81,33 @@ class SessionController extends ChangeNotifier {
               cachedAccount?['placementCefr'])
           as String?;
 
+  String? get currentCefr =>
+      (profile['currentCefr'] ??
+              cachedAccount?['currentCefr'] ??
+              placementCefr)
+          as String?;
+
+  void applyCurrentCefr(String cefrLevel) {
+    if (_disposed) return;
+    final currentUser = user;
+    if (currentUser != null) {
+      user = {
+        ...currentUser,
+        'profile': {
+          ...profile,
+          'currentCefr': cefrLevel,
+          'currentCefrSource': 'LEVEL_UP_EXAM',
+        },
+      };
+    }
+    final nextAccount = cachedAccount != null
+        ? {...cachedAccount!, 'currentCefr': cefrLevel}
+        : null;
+    clearHome();
+    cachedAccount = nextAccount;
+    notifyListeners();
+  }
+
   void _cacheOperation(Future<void> Function() operation) {
     _cacheOperations = _cacheOperations
         .then((_) => operation())
@@ -125,6 +152,7 @@ class SessionController extends ChangeNotifier {
         if (user!['name'] != null) 'name': user!['name'],
         if (user!['avatarUrl'] != null) 'avatarUrl': user!['avatarUrl'],
         if (placementCefr != null) 'placementCefr': placementCefr,
+        if (currentCefr != null) 'currentCefr': currentCefr,
       };
       cachedAccount = meta;
     }
