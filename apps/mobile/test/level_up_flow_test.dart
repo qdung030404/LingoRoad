@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/config/app_config.dart';
 import 'package:mobile/core/api/api_client.dart';
 import 'package:mobile/core/theme/app_theme.dart';
+import 'package:mobile/features/auth/session_controller.dart';
 import 'package:mobile/features/level_up/level_up_controller.dart';
 import 'package:mobile/features/level_up/level_up_hub_page.dart';
 import 'package:mobile/features/level_up/level_up_mcq_stage_page.dart';
@@ -13,8 +14,10 @@ import 'package:mobile/features/level_up/level_up_result_page.dart';
 import 'package:mobile/features/level_up/level_up_speaking_stage_page.dart';
 import 'package:mobile/features/level_up/level_up_writing_stage_page.dart';
 import 'package:mobile/features/notifications/notification_models.dart';
+import 'package:mobile/features/profile/profile_page.dart';
 import 'package:mobile/features/speaking/speaking_recorder.dart';
 import 'package:mobile/features/speaking/speaking_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'test_helpers.dart';
 
 class _FakeLevelUpRepository implements LevelUpRepository {
@@ -533,6 +536,115 @@ void main() {
       await controller.refreshSession('session-2');
       await controller.refreshSession('session-2');
       expect(promotedIds, ['session-1', 'session-2']);
+    },
+  );
+
+  testWidgets(
+    'ProfilePage integrates Level-Up CTA inside cefrOverviewCard on standard & narrow viewports and handles MAX_LEVEL',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final api = FakeApi(signedIn: true, completed: true, targetCefr: 'B2');
+      final session = SessionController(api);
+      await session.initialize();
+
+      var openedLevelUp = 0;
+      final levelUpController = LevelUpController(
+        repository: _FakeLevelUpRepository(
+          initialOverview: const LevelUpOverview(
+            currentCefr: 'B1',
+            nextCefr: 'B2',
+            targetCefr: 'B2',
+            eligible: true,
+            reasonCode: 'MILESTONE_READY',
+            cooldownWaived: false,
+            milestoneProgress: LevelUpMilestoneProgress(
+              cefrLevel: 'B1',
+              completedLessons: 16,
+              totalLessons: 18,
+              ratio: 0.89,
+              isReady: true,
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: ProfilePage(
+            session: session,
+            levelUpController: levelUpController,
+            onOpenLevelUp: () => openedLevelUp++,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('cefrOverviewCard')),
+          matching: find.byKey(const Key('profileLevelUpSection')),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('profileLevelUpButton')), findsOneWidget);
+      expect(find.text('Đánh giá nâng bậc B1 → B2'), findsOneWidget);
+      expect(find.byKey(const Key('retakePlacementButton')), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const Key('retakePlacementButton'))).height,
+        greaterThanOrEqualTo(48),
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('profileLevelUpButton')));
+      await tester.tap(find.byKey(const Key('profileLevelUpButton')));
+      await tester.pumpAndSettle();
+      expect(openedLevelUp, 1);
+
+      // Standard viewport (390x844) + C2 MAX_LEVEL badge.
+      tester.view.physicalSize = const Size(390, 844);
+      final c2Api = FakeApi(
+        signedIn: true,
+        completed: true,
+        targetCefr: 'C2',
+      );
+      final c2Session = SessionController(c2Api);
+      await c2Session.initialize();
+      c2Session.applyCurrentCefr('C2');
+
+      final c2Controller = LevelUpController(
+        repository: _FakeLevelUpRepository(
+          initialOverview: const LevelUpOverview(
+            currentCefr: 'C2',
+            nextCefr: null,
+            targetCefr: 'C2',
+            eligible: false,
+            reasonCode: 'MAX_LEVEL',
+            cooldownWaived: false,
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('c2-profile'),
+          theme: AppTheme.lightTheme,
+          home: ProfilePage(
+            session: c2Session,
+            levelUpController: c2Controller,
+            onOpenLevelUp: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('profileLevelUpMaxBadge')), findsOneWidget);
+      expect(find.byKey(const Key('profileLevelUpButton')), findsNothing);
+      expect(tester.takeException(), isNull);
     },
   );
 }

@@ -3,7 +3,11 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { gunzip } from 'node:zlib';
-import type { OnlineLookupMeaningItem, OnlineLookupResult } from './curated-vocabulary.service';
+import type {
+  OnlineLookupMeaningItem,
+  OnlineLookupResult,
+  SuggestionItem,
+} from './curated-vocabulary.service';
 
 interface DictionaryEntry {
   title?: string;
@@ -14,6 +18,7 @@ interface DictionaryEntry {
 interface DictionaryIndex {
   entries: Record<string, DictionaryEntry>;
   aliases: Record<string, string[]>;
+  sortedKeys?: string[];
 }
 
 const decompress = promisify(gunzip);
@@ -23,11 +28,60 @@ let indexPromise: Promise<DictionaryIndex | null> | undefined;
 async function loadIndex(): Promise<DictionaryIndex | null> {
   try {
     const buffer = await readFile(join(__dirname, 'dictionary', 'en-vi.json.gz'));
-    return JSON.parse((await decompress(buffer)).toString('utf8')) as DictionaryIndex;
+    const parsed = JSON.parse((await decompress(buffer)).toString('utf8')) as DictionaryIndex;
+    parsed.sortedKeys = Object.keys(parsed.entries).sort();
+    return parsed;
   } catch (error) {
     logger.error('Could not load the bundled English–Vietnamese dictionary', error);
     return null;
   }
+}
+
+export async function suggestBundledWords(
+  query: string,
+  limit = 5,
+): Promise<SuggestionItem[]> {
+  const clean = query.trim().toLowerCase();
+  if (!clean || limit <= 0) return [];
+  const index = await (indexPromise ??= loadIndex());
+  const keys = index?.sortedKeys;
+  if (!index || !keys || keys.length === 0) return [];
+
+  let lo = 0;
+  let hi = keys.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (keys[mid] < clean) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+
+  const matches: Array<{ word: string; pos: string; hasIpa: boolean }> = [];
+  const scanCap = 200;
+  for (let i = lo; i < keys.length && matches.length < scanCap; i++) {
+    const key = keys[i];
+    if (!key.startsWith(clean)) break;
+    const entry = ownValue(index.entries, key);
+    if (!entry) continue;
+    matches.push({
+      word: entry.title ?? key,
+      pos: entry.senses[0]?.[0] ?? '',
+      hasIpa: Boolean(entry.ipa),
+    });
+  }
+
+  matches.sort((a, b) => {
+    const aExact = a.word.toLowerCase() === clean ? 0 : 1;
+    const bExact = b.word.toLowerCase() === clean ? 0 : 1;
+    if (aExact !== bExact) return aExact - bExact;
+    if (a.hasIpa !== b.hasIpa) return a.hasIpa ? -1 : 1;
+    if (a.word.length !== b.word.length) return a.word.length - b.word.length;
+    return a.word.localeCompare(b.word);
+  });
+
+  return matches.slice(0, limit).map(({ word, pos }) => ({ word, pos }));
 }
 
 function ownValue<T>(index: Record<string, T>, key: string): T | undefined {

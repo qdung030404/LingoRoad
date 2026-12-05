@@ -716,6 +716,7 @@ class _LearningPreviewState extends State<LearningPreview>
       final beforeCompletedPlacementId =
           account.placement['completedSessionId'];
       final beforeHasCompleted = account.hasCompletedPlacement;
+      final beforeCurrentCefr = account.currentCefr;
       previewPush<void>(
         context,
         ProfilePage(
@@ -726,6 +727,8 @@ class _LearningPreviewState extends State<LearningPreview>
           onToggleAiTutorBubble: aiTutor == null
               ? null
               : (value) => unawaited(aiTutor!.setBubbleEnabled(value)),
+          levelUpController: levelUpController,
+          onOpenLevelUp: levelUpController != null ? openLevelUpHub : null,
         ),
       ).then((_) {
         if (!mounted) return;
@@ -741,7 +744,8 @@ class _LearningPreviewState extends State<LearningPreview>
             account.placementCefr != beforePlacementCefr ||
             account.placement['completedSessionId'] !=
                 beforeCompletedPlacementId ||
-            account.hasCompletedPlacement != beforeHasCompleted;
+            account.hasCompletedPlacement != beforeHasCompleted ||
+            account.currentCefr != beforeCurrentCefr;
         if (learningChanged) {
           _refreshAfterChange();
         }

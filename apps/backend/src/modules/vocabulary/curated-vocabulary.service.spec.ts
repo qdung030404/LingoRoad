@@ -2,6 +2,8 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import axios from 'axios';
 import { PrismaService } from '../prisma/prisma.service';
 import { CuratedVocabularyService } from './curated-vocabulary.service';
+import { groupMeaningsByPos } from './dictionary-fallback.helper';
+import { closeSqliteDictionary } from './sqlite-dictionary';
 
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -9,6 +11,10 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 describe('CuratedVocabularyService', () => {
   let service: CuratedVocabularyService;
   let mockPrisma: any;
+
+  afterAll(() => {
+    closeSqliteDictionary();
+  });
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -471,5 +477,63 @@ describe('CuratedVocabularyService', () => {
     const res = await aiService.lookupOnline('20 years old.', 'I am 20 years old.');
     expect(res?.source).toBe('ai');
     expect(res?.meanings[0]?.definition).toBe('20 tuổi');
+  });
+
+  it('falls back to SQLite dictionary for suggestOnline during external outage and respects cooldown', async () => {
+    mockedAxios.get.mockRejectedValueOnce(new Error('ETIMEDOUT'));
+
+    const suggestions = await service.suggestOnline('app');
+    expect(suggestions.length).toBeGreaterThan(0);
+    expect(suggestions.some((s) => s.word.toLowerCase().startsWith('app'))).toBe(true);
+    expect(suggestions[0]?.pos.length).toBeGreaterThan(0);
+
+    // Subsequent suggest query within cooldown skips external HTTP call completely
+    const secondSuggestions = await service.suggestOnline('envir');
+    expect(secondSuggestions.length).toBeGreaterThan(0);
+    expect(secondSuggestions.some((s) => s.word.toLowerCase().startsWith('envir'))).toBe(true);
+    expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to SQLite dictionary for lookupOnline when external dictionary fails', async () => {
+    mockedAxios.get.mockRejectedValueOnce(new Error('ECONNREFUSED'));
+
+    const res = await service.lookupOnline('apple');
+    expect(res).not.toBeNull();
+    expect(res?.word).toBe('apple');
+    expect(res?.phonetic).toContain('æp');
+    expect(res?.meanings.length).toBeGreaterThan(0);
+    expect(res?.meanings.map((m) => m.definition.toLowerCase()).join(' ')).toContain('táo');
+  });
+
+  it('triggers outage cooldown on HTTP 429 and closes SQLite dictionary on module destroy', async () => {
+    (mockedAxios.isAxiosError as unknown as jest.Mock).mockReturnValueOnce(true);
+    mockedAxios.get.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 429 },
+    });
+
+    const first = await service.suggestOnline('app');
+    expect(first.length).toBeGreaterThan(0);
+
+    const second = await service.suggestOnline('envir');
+    expect(second.length).toBeGreaterThan(0);
+    expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+
+    expect(() => service.onModuleDestroy()).not.toThrow();
+  });
+
+  it('groups prototype-named part-of-speech keys safely in groupMeaningsByPos', () => {
+    const grouped = groupMeaningsByPos([
+      { pos: 'constructor', definition: 'test' },
+      { pos: 'toString', definition: 'test2' },
+    ]);
+
+    expect(grouped.availablePos).toEqual(['constructor', 'toString']);
+    expect(grouped.meaningsByPos['constructor']).toEqual([
+      { definition: 'test', example: undefined },
+    ]);
+    expect(grouped.meaningsByPos['toString']).toEqual([
+      { definition: 'test2', example: undefined },
+    ]);
   });
 });
