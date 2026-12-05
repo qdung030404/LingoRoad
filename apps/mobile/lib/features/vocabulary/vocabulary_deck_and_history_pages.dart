@@ -30,7 +30,7 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<bool> _scrolled = ValueNotifier<bool>(false);
   final TextEditingController _searchController = TextEditingController();
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final VocabularyTtsHelper _tts = VocabularyTtsHelper();
   String? _playingWordId;
   VocabularyDeck? deck;
   List<VocabularyWord> words = [];
@@ -62,7 +62,7 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
       ..dispose();
     _scrolled.dispose();
     _searchController.dispose();
-    _audioPlayer.dispose();
+    _tts.dispose();
     timer?.cancel();
     super.dispose();
   }
@@ -149,40 +149,14 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
   }
 
   Future<void> _playAudio(VocabularyWord word) async {
-    final url = word.field('audioUrl');
-    if (url.isNotEmpty) {
-      try {
-        setState(() => _playingWordId = word.id);
-        await _audioPlayer.stop();
-        await _audioPlayer.play(UrlSource(url));
-        _audioPlayer.onPlayerComplete.first.then((_) {
-          if (mounted && _playingWordId == word.id) {
-            setState(() => _playingWordId = null);
-          }
-        });
-        return;
-      } catch (_) {
-        if (mounted) setState(() => _playingWordId = null);
+    if (word.english.trim().isEmpty) return;
+    setState(() => _playingWordId = word.id);
+    final spoken = await _tts.speak(word.english);
+    if (mounted && _playingWordId == word.id) {
+      setState(() => _playingWordId = null);
+      if (!spoken) {
+        previewMessage(context, 'Chưa có âm thanh phát âm cho từ này.');
       }
-    }
-    try {
-      final lookup = await widget.controller.lookupWord(word.english);
-      final remoteAudio = lookup?['audioUrl']?.toString() ?? '';
-      if (remoteAudio.isNotEmpty) {
-        setState(() => _playingWordId = word.id);
-        await _audioPlayer.stop();
-        await _audioPlayer.play(UrlSource(remoteAudio));
-        _audioPlayer.onPlayerComplete.first.then((_) {
-          if (mounted && _playingWordId == word.id) {
-            setState(() => _playingWordId = null);
-          }
-        });
-        return;
-      }
-    } catch (_) {}
-
-    if (mounted) {
-      previewMessage(context, 'Chưa có âm thanh phát âm cho từ này.');
     }
   }
 

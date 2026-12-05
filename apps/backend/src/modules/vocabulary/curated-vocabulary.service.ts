@@ -1,8 +1,22 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnModuleDestroy,
+  Optional,
+} from '@nestjs/common';
 import axios from 'axios';
 import { PrismaService } from '../prisma/prisma.service';
 import { MlClientService } from '../ml/ml-client.service';
-import { lookupBundledWord } from './bundled-dictionary';
+import { lookupBundledWord, suggestBundledWords } from './bundled-dictionary';
+import {
+  appendUniqueSuggestions,
+  groupMeaningsByPos,
+  mergeLocalLookupResults,
+  mergeMeaningLists,
+} from './dictionary-fallback.helper';
+import { closeSqliteDictionary, lookupSqliteWord, suggestSqliteWords } from './sqlite-dictionary';
 
 export interface CuratedTopicItem {
   id: string;
@@ -84,7 +98,7 @@ interface SuggestCacheEntry {
 }
 
 @Injectable()
-export class CuratedVocabularyService {
+export class CuratedVocabularyService implements OnModuleDestroy {
   private readonly logger = new Logger(CuratedVocabularyService.name);
   private readonly lookupCache = new Map<string, LookupCacheEntry>();
   private readonly suggestCache = new Map<string, SuggestCacheEntry>();
@@ -102,6 +116,10 @@ export class CuratedVocabularyService {
 
   invalidateTopicsCache(): void {
     this.topicsCache = null;
+  }
+
+  onModuleDestroy(): void {
+    closeSqliteDictionary();
   }
 
   /**
@@ -274,7 +292,7 @@ export class CuratedVocabularyService {
         exampleEn: w.exampleEn,
         exampleVi: w.exampleVi,
         imageUrl: w.imageUrl ?? null,
-        audioUrl: w.audioUrl,
+        audioUrl: null,
       })),
       pagination: {
         page,
@@ -419,7 +437,7 @@ export class CuratedVocabularyService {
       this.lookupCache.delete(cleanWord);
     }
 
-    if (Date.now() < this.retryDictionaryAfter) {
+    if (this.isDictionaryCoolingDown()) {
       return this.lookupLocalWord(cleanWord);
     }
     try {
@@ -443,7 +461,7 @@ export class CuratedVocabularyService {
       }
 
       const ipa = primary.pronunciations?.[0]?.ipa || '';
-      const grouped = this.groupMeaningsByPos(meanings);
+      const grouped = groupMeaningsByPos(meanings);
 
       let lookupResult: OnlineLookupResult = {
         word: cleanWord,
@@ -452,7 +470,7 @@ export class CuratedVocabularyService {
         meanings,
         meaningsByPos: grouped.meaningsByPos,
         availablePos: grouped.availablePos,
-        audioUrl: `${CuratedVocabularyService.DICT_BASE_URL}/tts?word=${encodeURIComponent(cleanWord)}&lang=en`,
+        audioUrl: '',
       };
 
       if (depth === 0) {
@@ -466,8 +484,8 @@ export class CuratedVocabularyService {
           if (rootResult && rootResult.meanings.length > 0) {
             const combinedMeanings = morphLemma
               ? rootResult.meanings
-              : this.mergeMeaningLists(meanings, rootResult.meanings);
-            const combinedGrouped = this.groupMeaningsByPos(combinedMeanings);
+              : mergeMeaningLists(meanings, rootResult.meanings);
+            const combinedGrouped = groupMeaningsByPos(combinedMeanings);
             lookupResult = {
               ...lookupResult,
               lemma: resolvedLemma,
@@ -496,47 +514,9 @@ export class CuratedVocabularyService {
       this.cacheResult(cleanWord, lookupResult);
       return lookupResult;
     } catch (error) {
-      if (axios.isAxiosError(error) &&
-          (error.response?.status === 402 || !error.response || error.response.status >= 500)) {
-        this.retryDictionaryAfter = Date.now() + 60_000;
-      }
+      this.markDictionaryOutage(error);
       return this.lookupLocalWord(cleanWord);
     }
-  }
-
-  private groupMeaningsByPos(meanings: OnlineLookupMeaningItem[]) {
-    const meaningsByPos: Record<string, Array<{ definition: string; example?: string | null }>> = {};
-    const posSet = new Set<string>();
-    for (const m of meanings) {
-      const pos = m.pos || 'Từ vựng';
-      posSet.add(pos);
-      if (!meaningsByPos[pos]) {
-        meaningsByPos[pos] = [];
-      }
-      meaningsByPos[pos].push({
-        definition: m.definition,
-        example: m.example,
-      });
-    }
-    return {
-      meaningsByPos,
-      availablePos: Array.from(posSet),
-    };
-  }
-
-  private mergeMeaningLists(
-    primary: OnlineLookupMeaningItem[],
-    secondary: OnlineLookupMeaningItem[],
-  ): OnlineLookupMeaningItem[] {
-    const merged: OnlineLookupMeaningItem[] = [];
-    const seen = new Set<string>();
-    for (const item of [...primary, ...secondary]) {
-      const key = `${(item.pos || 'Từ vựng').trim().toLowerCase()}::${item.definition.trim().toLowerCase()}`;
-      if (!item.definition.trim() || seen.has(key)) continue;
-      seen.add(key);
-      merged.push(item);
-    }
-    return merged.length > 0 ? merged : primary;
   }
 
   private extractMorphologicalLemma(
@@ -611,7 +591,7 @@ export class CuratedVocabularyService {
       if (meanings.length === 0) {
         return null;
       }
-      const grouped = this.groupMeaningsByPos(meanings);
+      const grouped = groupMeaningsByPos(meanings);
       const lemma = (mlRes.lemma ?? '').trim();
       const result: OnlineLookupResult = {
         word: (mlRes.word ?? '').trim() || phrase,
@@ -633,25 +613,33 @@ export class CuratedVocabularyService {
     }
   }
 
+  private isDictionaryCoolingDown(): boolean {
+    return (
+      process.env.DICTIONARY_SOURCE_MODE?.trim().toLowerCase() === 'local' ||
+      Date.now() < this.retryDictionaryAfter
+    );
+  }
+
+  private markDictionaryOutage(error: unknown): void {
+    if (axios.isAxiosError(error)) {
+      const status = error.response?.status;
+      if (status === undefined || status === 402 || status === 429 || status >= 500) {
+        this.retryDictionaryAfter = Date.now() + 60_000;
+      }
+      return;
+    }
+    if (error instanceof Error) {
+      this.retryDictionaryAfter = Date.now() + 60_000;
+    }
+  }
+
   private async lookupLocalWord(word: string): Promise<OnlineLookupResult | null> {
-    const [curated, bundled] = await Promise.all([
+    const [curated, bundled, sqlite] = await Promise.all([
       this.lookupCuratedWord(word).catch(() => null),
       lookupBundledWord(word).catch(() => null),
+      lookupSqliteWord(word).catch(() => null),
     ]);
-    if (curated && bundled) {
-      const combinedMeanings = this.mergeMeaningLists(curated.meanings, bundled.meanings);
-      const grouped = this.groupMeaningsByPos(combinedMeanings);
-      return {
-        ...curated,
-        ...(curated.lemma || bundled.lemma ? { lemma: curated.lemma ?? bundled.lemma } : {}),
-        phonetic: curated.phonetic || bundled.phonetic,
-        partOfSpeech: grouped.availablePos[0] || curated.partOfSpeech,
-        meanings: combinedMeanings,
-        meaningsByPos: grouped.meaningsByPos,
-        availablePos: grouped.availablePos,
-      };
-    }
-    return curated ?? bundled;
+    return mergeLocalLookupResults(curated, bundled, sqlite);
   }
 
   private async lookupCuratedWord(word: string): Promise<OnlineLookupResult | null> {
@@ -667,7 +655,6 @@ export class CuratedVocabularyService {
         meaningVi: true,
         exampleEn: true,
         exampleVi: true,
-        audioUrl: true,
       },
     });
     if (!entry?.meaningVi.trim()) return null;
@@ -685,13 +672,13 @@ export class CuratedVocabularyService {
       meanings: [meaning],
       meaningsByPos: { [pos]: [meaning] },
       availablePos: [pos],
-      audioUrl: entry.audioUrl ?? '',
+      audioUrl: '',
       source: 'curated',
     };
   }
 
   /**
-   * Gợi ý từ nhanh (Autocomplete) qua API dict.minhqnd.com
+   * Gợi ý từ nhanh (Autocomplete) qua API dict.minhqnd.com, tự động fallback sang SQLite + dữ liệu nội bộ khi API ngoài lỗi.
    * Tối ưu hiệu năng: không gọi N+1 lookup HTTP song song;
    * Nếu từ đã có trong lookupCache thì tận dụng pos, nếu chưa có thì trả về pos rỗng.
    */
@@ -712,6 +699,10 @@ export class CuratedVocabularyService {
       this.suggestCache.delete(clean);
     }
 
+    if (this.isDictionaryCoolingDown()) {
+      return this.suggestLocalAndCache(clean);
+    }
+
     try {
       const url = `${CuratedVocabularyService.DICT_BASE_URL}/suggest?q=${encodeURIComponent(clean)}&limit=5`;
       const res = await axios.get<{ suggestions?: string[] }>(url, { timeout: 4000 });
@@ -727,11 +718,60 @@ export class CuratedVocabularyService {
         };
       });
 
-      this.cacheSuggest(clean, suggestions);
-      return suggestions;
-    } catch {
-      return [];
+      if (suggestions.length > 0) {
+        this.cacheSuggest(clean, suggestions);
+        return suggestions;
+      }
+      return this.suggestLocalAndCache(clean);
+    } catch (error) {
+      this.markDictionaryOutage(error);
+      return this.suggestLocalAndCache(clean);
     }
+  }
+
+  private async suggestLocalAndCache(clean: string): Promise<SuggestionItem[]> {
+    const fallback = await this.suggestLocalWords(clean);
+    if (fallback.length > 0) {
+      this.cacheSuggest(clean, fallback);
+    }
+    return fallback;
+  }
+
+  private async suggestLocalWords(clean: string, limit = 5): Promise<SuggestionItem[]> {
+    const collected: SuggestionItem[] = [];
+    const seen = new Set<string>();
+
+    const sqliteItems = await suggestSqliteWords(clean, limit).catch(() => []);
+    appendUniqueSuggestions(collected, seen, sqliteItems, limit);
+
+    if (collected.length < limit) {
+      const bundledItems = await suggestBundledWords(clean, limit).catch(() => []);
+      appendUniqueSuggestions(collected, seen, bundledItems, limit);
+    }
+
+    if (collected.length < limit) {
+      const curatedRows = await this.prisma.curatedTopicWord
+        .findMany({
+          where: {
+            word: { startsWith: clean, mode: 'insensitive' },
+          },
+          orderBy: { word: 'asc' },
+          take: limit,
+          select: { word: true, partOfSpeech: true },
+        })
+        .catch(() => []);
+      appendUniqueSuggestions(
+        collected,
+        seen,
+        curatedRows.map((row) => ({
+          word: row.word,
+          pos: row.partOfSpeech || '',
+        })),
+        limit,
+      );
+    }
+
+    return collected;
   }
 
   private cacheSuggest(query: string, result: SuggestionItem[]): void {

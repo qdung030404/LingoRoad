@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:mobile/core/theme/app_colors.dart';
@@ -12,6 +11,7 @@ import 'package:mobile/features/learning/learning_pages.dart' show LearningError
 import 'vocabulary_controller.dart';
 import 'vocabulary_models.dart';
 import 'vocabulary_review_controller.dart';
+import 'vocabulary_tts_helper.dart';
 import 'widgets/vocabulary_flashcard_deck.dart';
 import 'widgets/vocabulary_review_bottom_bar.dart';
 import 'widgets/vocabulary_review_sheet.dart';
@@ -39,9 +39,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
   final CardSwiperController _swiperController = CardSwiperController();
   final GlobalKey<VocabularyFlashcardDeckState> _deckKey =
       GlobalKey<VocabularyFlashcardDeckState>();
-  final AudioPlayer _audioPlayer = AudioPlayer();
-  StreamSubscription<void>? _audioCompleteSub;
-  StreamSubscription<PlayerState>? _audioStateSub;
+  final VocabularyTtsHelper _tts = VocabularyTtsHelper();
   Timer? _flipDebounceTimer;
 
   bool _isFront = true;
@@ -56,18 +54,6 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _audioCompleteSub = _audioPlayer.onPlayerComplete.listen((_) {
-      if (mounted) {
-        setState(() => _isPlayingAudio = false);
-      }
-    });
-    _audioStateSub = _audioPlayer.onPlayerStateChanged.listen((state) {
-      if (state == PlayerState.completed || state == PlayerState.stopped) {
-        if (mounted && _isPlayingAudio) {
-          setState(() => _isPlayingAudio = false);
-        }
-      }
-    });
     review.addListener(changed);
     review.load(widget.attemptId, initialAttempt: widget.initialAttempt);
   }
@@ -79,7 +65,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
       _isFront = true;
       _playingWordId = null;
       if (_isPlayingAudio) {
-        unawaited(_audioPlayer.stop());
+        unawaited(_tts.stop());
         _isPlayingAudio = false;
       }
     }
@@ -110,7 +96,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
     if (state != AppLifecycleState.resumed) {
       _playingWordId = null;
       if (_isPlayingAudio) {
-        unawaited(_audioPlayer.stop());
+        unawaited(_tts.stop());
         _isPlayingAudio = false;
       }
       unawaited(checkpoint());
@@ -172,10 +158,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
     review.removeListener(changed);
     review.dispose();
     _swiperController.dispose();
-    _audioCompleteSub?.cancel();
-    _audioStateSub?.cancel();
-    unawaited(_audioPlayer.stop());
-    _audioPlayer.dispose();
+    _tts.dispose();
     super.dispose();
   }
 
@@ -231,26 +214,20 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
 
     setState(() => _isPlayingAudio = true);
     try {
-      await _audioPlayer.stop();
-      var audioUrl = current.word.audioUrl;
-      if (audioUrl == null || audioUrl.isEmpty) {
-        final lookup = await widget.controller.lookupWord(word);
-        if (_playingWordId != wordId || !mounted) return;
-        audioUrl = lookup?['audioUrl']?.toString();
-      }
-      if (_playingWordId != wordId || !mounted) return;
-      if (audioUrl != null && audioUrl.isNotEmpty) {
-        await _audioPlayer.play(UrlSource(audioUrl));
-      } else {
-        if (mounted) {
-          setState(() => _isPlayingAudio = false);
+      final spoken = await _tts.speak(word);
+      if (mounted && _playingWordId == wordId) {
+        setState(() => _isPlayingAudio = false);
+        if (!spoken) {
           previewMessage(context, 'Từ vựng này chưa có dữ liệu âm thanh.');
         }
       }
     } catch (e) {
       if (mounted && _playingWordId == wordId) {
         setState(() => _isPlayingAudio = false);
-        previewMessage(context, 'Không thể phát âm thanh: ${widget.controller.message(e)}');
+        previewMessage(
+          context,
+          'Không thể phát âm thanh: ${widget.controller.message(e)}',
+        );
       }
     }
   }

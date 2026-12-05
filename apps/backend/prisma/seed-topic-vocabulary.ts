@@ -220,7 +220,7 @@ export async function enrichWordWithMinhqnd(word: string): Promise<EnrichedWord 
       meaningVi: topMeaning.definition.replace(/\n+/g, ' ').trim(),
       exampleEn: topMeaning.example?.trim() || '',
       exampleVi: '',
-      audioUrl: `https://dict.minhqnd.com/api/v1/tts?word=${encodeURIComponent(word)}&lang=en`,
+      audioUrl: '',
       frequency: 1.0,
     };
   } catch {
