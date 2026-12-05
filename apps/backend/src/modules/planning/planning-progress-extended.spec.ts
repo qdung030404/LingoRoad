@@ -606,7 +606,81 @@ describe('PlanningService.progressExtended() & GET /learning/progress/extended',
     expect(res.trendBySkill.SPEAKING[5].rawDisplay).toBe('95/100');
     expect(res.trendBySkill.GRAMMAR).toEqual([]);
     expect(res.trendBySkill.LISTENING).toEqual([]);
+    expect(res.trendBySkill.VOCABULARY).toEqual([]);
     expect(res.trendBySkill.WRITING).toEqual([]);
+  });
+
+  it('populates trendBySkill.VOCABULARY in ascending order from scored vocab reviews and vocab lessons', async () => {
+    const prisma = createMockPrisma({
+      vocabReviewAttempts: [
+        {
+          id: 'vr-1',
+          submittedAt: new Date('2026-11-10T03:00:00.000Z'),
+          updatedAt: new Date('2026-11-10T03:00:00.000Z'),
+          deckSnapshot: { name: 'Bộ từ A1' },
+          items: [
+            { state: 'REVIEWED', rating: 'EASY', isCorrect: true },
+            { state: 'REVIEWED', rating: 'AGAIN', isCorrect: false },
+          ],
+        },
+        {
+          id: 'vr-2',
+          submittedAt: new Date('2026-11-12T03:00:00.000Z'),
+          updatedAt: new Date('2026-11-12T03:00:00.000Z'),
+          deckSnapshot: { name: 'Bộ từ Du lịch' },
+          items: [
+            { state: 'REVIEWED', rating: 'EASY', isCorrect: true },
+            { state: 'REVIEWED', rating: 'EASY', isCorrect: true },
+          ],
+        },
+      ],
+      completedAttempts: [
+        {
+          id: 'vl-1',
+          lessonId: 'lesson-v-1',
+          correctCount: 4,
+          totalQuestions: 5,
+          submittedAt: new Date('2026-11-11T03:00:00.000Z'),
+          historyHiddenAt: null,
+          lessonSnapshot: {
+            kind: 'VOCABULARY',
+            title: 'Từ vựng Gia đình',
+            cefrLevel: 'A1',
+          },
+        },
+      ],
+    });
+    const res = await new PlanningService(prisma).progressExtended(
+      'user-1',
+      new Date('2026-11-20T05:00:00.000Z'),
+    );
+
+    expect(res.trendBySkill.VOCABULARY).toEqual([
+      {
+        id: 'vr-1',
+        title: 'Bộ từ A1',
+        score: 50,
+        rawDisplay: '1/2 từ',
+        date: '2026-11-10',
+        cefrLevel: null,
+      },
+      {
+        id: 'vl-1',
+        title: 'Từ vựng Gia đình',
+        score: 80,
+        rawDisplay: '4/5 câu',
+        date: '2026-11-11',
+        cefrLevel: 'A1',
+      },
+      {
+        id: 'vr-2',
+        title: 'Bộ từ Du lịch',
+        score: 100,
+        rawDisplay: '2/2 từ',
+        date: '2026-11-12',
+        cefrLevel: null,
+      },
+    ]);
   });
 
   it('builds milestoneSkillCounts for A1..C2 matching curriculum rules (linked GRAMMAR, LISTENING, READING only)', async () => {
@@ -711,14 +785,94 @@ describe('PlanningService.progressExtended() & GET /learning/progress/extended',
       LISTENING: { done: 0, total: 0 },
       READING: { done: 0, total: 1 },
     });
+    // Because A1 is still incomplete (1/2), B1 is locked so its trial lesson must NOT count in milestoneSkillCounts
     expect(res.milestoneSkillCounts.B1).toEqual({
       GRAMMAR: { done: 0, total: 0 },
-      LISTENING: { done: 1, total: 2 },
+      LISTENING: { done: 0, total: 2 },
       READING: { done: 0, total: 0 },
     });
     expect(res.milestoneSkillCounts.C2).toEqual({
       GRAMMAR: { done: 0, total: 0 },
       LISTENING: { done: 0, total: 0 },
+      READING: { done: 0, total: 0 },
+    });
+
+    // Once A1 finishes (r-a1-1 completed BEFORE l-b1-1), B1 unlocks and counts l-b1-1
+    const unlockedPrisma = createMockPrisma({
+      units: [
+        { id: 'u-a1', cefrLevel: CefrLevel.A1 },
+        { id: 'u-b1', cefrLevel: CefrLevel.B1 },
+      ],
+      publishedLessons: [
+        {
+          id: 'g-a1-1',
+          unitId: 'u-b1',
+          kind: LearningKind.GRAMMAR,
+          title: 'Pronouns',
+          grammarTopicId: 'gt-a1',
+          grammarTopic: { cefrLevel: CefrLevel.A1 },
+        },
+        {
+          id: 'r-a1-1',
+          unitId: 'u-a1',
+          kind: LearningKind.READING,
+          title: 'Read A1',
+          grammarTopicId: null,
+        },
+        {
+          id: 'l-b1-1',
+          unitId: 'u-b1',
+          kind: LearningKind.LISTENING,
+          title: 'Listen B1 #1',
+          grammarTopicId: null,
+        },
+        {
+          id: 'l-b1-2',
+          unitId: 'u-b1',
+          kind: LearningKind.LISTENING,
+          title: 'Listen B1 #2',
+          grammarTopicId: null,
+        },
+      ],
+      completedAttempts: [
+        {
+          id: 'att-1',
+          lessonId: 'g-a1-1',
+          correctCount: 5,
+          totalQuestions: 5,
+          submittedAt: new Date('2026-12-01T02:00:00.000Z'),
+          historyHiddenAt: null,
+          lessonSnapshot: { kind: 'GRAMMAR', title: 'Pronouns' },
+        },
+        {
+          id: 'att-2',
+          lessonId: 'r-a1-1',
+          correctCount: 5,
+          totalQuestions: 5,
+          submittedAt: new Date('2026-12-02T01:00:00.000Z'),
+          historyHiddenAt: null,
+          lessonSnapshot: { kind: 'READING', title: 'Read A1' },
+        },
+        {
+          id: 'att-3',
+          lessonId: 'l-b1-1',
+          correctCount: 4,
+          totalQuestions: 5,
+          submittedAt: new Date('2026-12-02T04:00:00.000Z'),
+          historyHiddenAt: null,
+          lessonSnapshot: { kind: 'LISTENING', title: 'Listen B1 #1' },
+        },
+      ],
+    });
+    const unlockedRes = await new PlanningService(unlockedPrisma).progressExtended('user-1', fixedNow);
+    expect(unlockedRes.milestoneSkillCounts.A1).toEqual({
+      GRAMMAR: { done: 1, total: 1 },
+      LISTENING: { done: 0, total: 0 },
+      READING: { done: 1, total: 1 },
+    });
+    expect(unlockedRes.milestoneSkillCounts.B1).toEqual({
+      GRAMMAR: { done: 0, total: 0 },
+      LISTENING: { done: 1, total: 2 },
       READING: { done: 0, total: 0 },
     });
   });

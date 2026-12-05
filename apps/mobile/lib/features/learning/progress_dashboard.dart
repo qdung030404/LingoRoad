@@ -479,39 +479,83 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     List<(String level, int completed, int total)> buckets,
     int startRank,
   ) {
-    final List<String> statuses = List<String>.filled(
-      buckets.length,
-      'UPCOMING',
-    );
-    int? activeIndex;
+    final bool hasLessonsAtOrAboveStart = [
+      for (int i = startRank; i < buckets.length; i++) i,
+    ].any((i) => buckets[i].$3 > 0);
+    bool chainUnlocked = true;
+    final out = <CefrMilestoneEntry>[];
+
     for (int i = 0; i < buckets.length; i++) {
-      final (_, completed, total) = buckets[i];
-      if (total > 0 && completed >= total) {
-        statuses[i] = 'COMPLETED';
-      } else if (i >= startRank && total > 0 && activeIndex == null) {
-        activeIndex = i;
-        statuses[i] = 'IN_PROGRESS';
+      final (level, rawCompleted, total) = buckets[i];
+      if (i < startRank) {
+        final String status =
+            total > 0 && rawCompleted >= total ? 'COMPLETED' : 'UPCOMING';
+        out.add(
+          CefrMilestoneEntry(
+            cefrLevel: level,
+            completedLessonCount: rawCompleted,
+            totalLessons: total,
+            status: status,
+          ),
+        );
+        continue;
+      }
+
+      if (!chainUnlocked) {
+        out.add(
+          CefrMilestoneEntry(
+            cefrLevel: level,
+            completedLessonCount: 0,
+            totalLessons: total,
+            status: 'UPCOMING',
+          ),
+        );
+        continue;
+      }
+
+      if (total > 0) {
+        if (rawCompleted >= total) {
+          out.add(
+            CefrMilestoneEntry(
+              cefrLevel: level,
+              completedLessonCount: rawCompleted,
+              totalLessons: total,
+              status: 'COMPLETED',
+            ),
+          );
+        } else {
+          chainUnlocked = false;
+          out.add(
+            CefrMilestoneEntry(
+              cefrLevel: level,
+              completedLessonCount: rawCompleted,
+              totalLessons: total,
+              status: 'IN_PROGRESS',
+            ),
+          );
+        }
+      } else if (!hasLessonsAtOrAboveStart && i == startRank) {
+        chainUnlocked = false;
+        out.add(
+          CefrMilestoneEntry(
+            cefrLevel: level,
+            completedLessonCount: 0,
+            totalLessons: 0,
+            status: 'IN_PROGRESS',
+          ),
+        );
+      } else {
+        out.add(
+          CefrMilestoneEntry(
+            cefrLevel: level,
+            completedLessonCount: 0,
+            totalLessons: 0,
+            status: 'UPCOMING',
+          ),
+        );
       }
     }
-    if (activeIndex == null) {
-      final bool anyFromStart = [
-        for (int i = startRank; i < buckets.length; i++) i,
-      ].any((i) => buckets[i].$3 > 0);
-      if (!anyFromStart &&
-          startRank < buckets.length &&
-          statuses[startRank] != 'COMPLETED') {
-        statuses[startRank] = 'IN_PROGRESS';
-      }
-    }
-    return [
-      for (int i = 0; i < buckets.length; i++)
-        CefrMilestoneEntry(
-          cefrLevel: buckets[i].$1,
-          completedLessonCount: buckets[i].$2,
-          totalLessons: buckets[i].$3,
-          status: statuses[i],
-        ),
-    ];
+    return out;
   }
 
   List<CefrMilestoneEntry> _resolveMilestones(Json? progress, int startRank) {
@@ -531,17 +575,14 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
         for (final m in rawMilestones)
           if (m['cefrLevel'] is String) m['cefrLevel'] as String: m,
       };
-      return [
+      return _withComputedStatuses([
         for (final level in _cefrOrder)
-          CefrMilestoneEntry(
-            cefrLevel: level,
-            totalLessons:
-                (byLevel[level]?['totalLessons'] as num?)?.toInt() ?? 0,
-            completedLessonCount:
-                (byLevel[level]?['completedLessonCount'] as num?)?.toInt() ?? 0,
-            status: byLevel[level]?['status'] as String? ?? 'UPCOMING',
+          (
+            level,
+            (byLevel[level]?['completedLessonCount'] as num?)?.toInt() ?? 0,
+            (byLevel[level]?['totalLessons'] as num?)?.toInt() ?? 0,
           ),
-      ];
+      ], startRank);
     }
     final List<Json> units = learningItems(progress?['units']);
     final Map<String, int> totals = {for (final l in _cefrOrder) l: 0};
@@ -559,6 +600,34 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     return _withComputedStatuses([
       for (final level in _cefrOrder) (level, completed[level]!, totals[level]!),
     ], startRank);
+  }
+
+  int? _firstIncompleteMilestoneRank(
+    List<CefrMilestoneEntry> milestones,
+    int startRank,
+  ) {
+    for (final m in milestones) {
+      final int rank = GrammarController.cefrRank(m.cefrLevel);
+      if (rank < startRank) continue;
+      final bool completed = m.status == 'COMPLETED' ||
+          (m.totalLessons > 0 && m.completedLessonCount >= m.totalLessons);
+      if (m.status == 'IN_PROGRESS' || (m.totalLessons > 0 && !completed)) {
+        return rank;
+      }
+    }
+    return null;
+  }
+
+  bool _isMilestoneLocked(
+    String cefr,
+    List<CefrMilestoneEntry> milestones,
+    int startRank,
+  ) {
+    final int? firstIncomplete =
+        _firstIncompleteMilestoneRank(milestones, startRank);
+    if (firstIncomplete == null) return false;
+    final int rank = GrammarController.cefrRank(cefr);
+    return rank > firstIncomplete;
   }
 
   CefrMilestoneEntry _resolveActiveMilestone(
@@ -1659,6 +1728,32 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
             weekdayLabel: 'T6',
           ),
         ],
+        'VOCABULARY': [
+          ProgressTrendPoint(
+            id: 's-v1',
+            title: 'Từ vựng Giao tiếp',
+            score: 60,
+            rawDisplay: '6/10 từ',
+            dateShort: '18/11',
+            weekdayLabel: 'T4',
+          ),
+          ProgressTrendPoint(
+            id: 's-v2',
+            title: 'Từ vựng Công sở',
+            score: 75,
+            rawDisplay: '9/12 từ',
+            dateShort: '25/11',
+            weekdayLabel: 'T4',
+          ),
+          ProgressTrendPoint(
+            id: 's-v3',
+            title: 'Từ vựng Du lịch',
+            score: 85,
+            rawDisplay: '17/20 từ',
+            dateShort: '02/12',
+            weekdayLabel: 'T4',
+          ),
+        ],
         'WRITING': [
           ProgressTrendPoint(
             id: 's-w1',
@@ -1721,6 +1816,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
         'READING',
         'GRAMMAR',
         'LISTENING',
+        'VOCABULARY',
         'WRITING',
         'SPEAKING',
       ]) {
@@ -1746,8 +1842,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       }
     }
 
-    // Fallback trends for Reading / Grammar / Listening from /learning/history
-    for (final kind in const ['READING', 'GRAMMAR', 'LISTENING']) {
+    // Fallback trends for Reading / Grammar / Listening / Vocabulary from /learning/history
+    for (final kind in const ['READING', 'GRAMMAR', 'LISTENING', 'VOCABULARY']) {
       if ((result[kind] ?? const []).isNotEmpty) continue;
       final matched = learningEntries
           .where((e) => e.kind == kind && e.score100 != null)
@@ -1771,6 +1867,57 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
               cefrLevel: m.cefrLevel,
             ),
         ];
+      }
+    }
+
+    // Fallback trend for Vocabulary from recentActivities if trendBySkill lacked VOCABULARY
+    if ((result['VOCABULARY'] ?? const []).isEmpty) {
+      final vocabRows = learningItems(ext?['recentActivities'])
+          .where(
+            (r) =>
+                (r['skillKey'] as String? ?? '').trim().toUpperCase() ==
+                'VOCABULARY',
+          )
+          .toList(growable: false);
+      final parsedVocab = <ProgressTrendPoint>[];
+      for (final row in vocabRows) {
+        final scoreText = (row['scoreText'] as String? ?? '').trim();
+        int? score100;
+        String rawDisplay = '';
+        final frac = RegExp(r'^(\d+)\s*/\s*(\d+)$').firstMatch(scoreText);
+        final pct = RegExp(r'^(\d+)%$').firstMatch(scoreText);
+        if (frac != null) {
+          final done = int.tryParse(frac.group(1)!) ?? 0;
+          final total = int.tryParse(frac.group(2)!) ?? 0;
+          if (total > 0) {
+            score100 = ((done * 100) / total).round().clamp(0, 100);
+            rawDisplay = '$done/$total từ';
+          }
+        } else if (pct != null) {
+          score100 = (int.tryParse(pct.group(1)!) ?? 0).clamp(0, 100);
+          rawDisplay = '$score100%';
+        }
+        if (score100 == null) continue;
+        final rawDate = row['date'] as String? ?? '';
+        final dt = _parseVietnamDateTime(row['submittedAt'] ?? rawDate) ??
+            DateTime.tryParse(rawDate);
+        parsedVocab.add(
+          ProgressTrendPoint(
+            id: row['id']?.toString() ?? '',
+            title: (row['title'] as String?)?.trim().isNotEmpty == true
+                ? (row['title'] as String).trim()
+                : 'Ôn tập từ vựng',
+            score: score100,
+            rawDisplay: rawDisplay,
+            dateShort: dt != null ? _shortDate(dt) : rawDate,
+            weekdayLabel: dt != null ? _weekdayOf(dt) : '',
+            cefrLevel: row['cefrLevel'] as String?,
+          ),
+        );
+        if (parsedVocab.length >= 6) break;
+      }
+      if (parsedVocab.isNotEmpty) {
+        result['VOCABULARY'] = parsedVocab.reversed.toList(growable: false);
       }
     }
 
@@ -1826,6 +1973,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
 
   Map<String, CefrMilestoneSkillBreakdown> _resolveMilestoneSkillCounts(
     Json? ext,
+    List<CefrMilestoneEntry> milestones,
+    int startRank,
   ) {
     if (_isSample) {
       return const {
@@ -1868,10 +2017,11 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     for (final level in _cefrOrder) {
       final bucket = raw[level] as Map?;
       if (bucket == null) continue;
+      final bool locked = _isMilestoneLocked(level, milestones, startRank);
       CefrSkillCount readSkill(String k) {
         final m = bucket[k] as Map?;
         return CefrSkillCount(
-          done: (m?['done'] as num?)?.toInt() ?? 0,
+          done: locked ? 0 : ((m?['done'] as num?)?.toInt() ?? 0),
           total: (m?['total'] as num?)?.toInt() ?? 0,
         );
       }
@@ -2095,6 +2245,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     required String cefr,
     required String startCefr,
     String? initialSkill,
+    bool isMilestoneLocked = false,
+    String? unlockRequirementCefr,
   }) {
     showCefrMilestoneDetailSheet(
       context: context,
@@ -2110,6 +2262,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       onOpenVocabularyDeck: widget.onOpenVocabularyDeck,
       speakingPracticePageBuilder: widget.speakingPracticePageBuilder,
       initialSkill: initialSkill,
+      isMilestoneLocked: isMilestoneLocked,
+      unlockRequirementCefr: unlockRequirementCefr,
       onOpenLevelUp: cefr == startCefr ? widget.onOpenLevelUp : null,
       levelUpOverview: cefr == startCefr ? widget.levelUpOverview : null,
     );
@@ -2292,6 +2446,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   Map<String, ProgressSuggestedLesson> _resolveSuggestedByCefr(
     String activeCefr,
     List<CefrMilestoneEntry> milestones,
+    int startRank,
   ) {
     if (_isSample) {
       const sampleDefaults = <String, ProgressSuggestedLesson>{
@@ -2336,7 +2491,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       for (final m in milestones) {
         final bool completed = m.status == 'COMPLETED' ||
             (m.totalLessons > 0 && m.completedLessonCount >= m.totalLessons);
-        if (completed) continue;
+        if (completed || _isMilestoneLocked(m.cefrLevel, milestones, startRank)) {
+          continue;
+        }
         final level = m.cefrLevel.trim().toUpperCase();
         final entry = sampleDefaults[level];
         if (entry != null) {
@@ -2364,7 +2521,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     for (final m in milestones) {
       final bool completed = m.status == 'COMPLETED' ||
           (m.totalLessons > 0 && m.completedLessonCount >= m.totalLessons);
-      if (completed) continue;
+      if (completed || _isMilestoneLocked(m.cefrLevel, milestones, startRank)) {
+        continue;
+      }
       final level = m.cefrLevel.trim().toUpperCase();
       final bool isActive = level == normalizedActive;
       ProgressSuggestedLesson? picked;
@@ -2536,7 +2695,11 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     final int avgMinutesPerDay = _resolveAvgMinutes(progress, days7, weeks4);
 
     final Map<String, ProgressSuggestedLesson> suggestedByCefr =
-        _resolveSuggestedByCefr(activeMilestone.cefrLevel, allMilestones);
+        _resolveSuggestedByCefr(
+          activeMilestone.cefrLevel,
+          allMilestones,
+          startRank,
+        );
 
     final scoreSummary = _resolveScoreSummary(progress, learningEntries);
 
@@ -2590,7 +2753,11 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       speakingEntries,
       reconciledWriting,
     );
-    final skillCountsByLevel = _resolveMilestoneSkillCounts(ext);
+    final skillCountsByLevel = _resolveMilestoneSkillCounts(
+      ext,
+      allMilestones,
+      startRank,
+    );
     final recentActivities = _resolveRecentActivities(
       progress,
       ext,
@@ -2729,6 +2896,28 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
                 ),
               ),
             ],
+          ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 88,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0x00F4F7FB),
+                      Color(0xCCF4F7FB),
+                      AppColors.grey25,
+                    ],
+                    stops: [0.0, 0.48, 0.85],
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -2926,6 +3115,10 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
             child: ProgressScoreTrendCard(
               trendBySkill: trendBySkill,
               ungradedCountsBySkill: ungradedCountsBySkill,
+              skillScores: {
+                for (final s in skills)
+                  if (s.hasData) s.skillKey: s.score,
+              },
             ),
           ),
           SizedBox(height: cardGap),
@@ -2962,15 +3155,36 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
                 startRank > 0 && widget.onTogglePreviousLevels != null,
             showPreviousLevels: widget.showPreviousLevels,
             onTogglePreviousLevels: widget.onTogglePreviousLevels,
-            onSelectMilestone: (m) => _openMilestoneDetail(
-              cefr: m.cefrLevel,
-              startCefr: startCefr,
-            ),
-            onOpenMilestoneDetail: (m) => _openMilestoneDetail(
-              cefr: m.cefrLevel,
-              startCefr: startCefr,
-            ),
+            onSelectMilestone: (m) {
+              final bool locked = _isMilestoneLocked(
+                m.cefrLevel,
+                allMilestones,
+                startRank,
+              );
+              _openMilestoneDetail(
+                cefr: m.cefrLevel,
+                startCefr: startCefr,
+                isMilestoneLocked: locked,
+                unlockRequirementCefr: locked ? activeMilestone.cefrLevel : null,
+              );
+            },
+            onOpenMilestoneDetail: (m) {
+              final bool locked = _isMilestoneLocked(
+                m.cefrLevel,
+                allMilestones,
+                startRank,
+              );
+              _openMilestoneDetail(
+                cefr: m.cefrLevel,
+                startCefr: startCefr,
+                isMilestoneLocked: locked,
+                unlockRequirementCefr: locked ? activeMilestone.cefrLevel : null,
+              );
+            },
             onContinueMilestone: (m, suggested) {
+              if (_isMilestoneLocked(m.cefrLevel, allMilestones, startRank)) {
+                return;
+              }
               if (widget.onContinueMilestone != null) {
                 widget.onContinueMilestone!(m.cefrLevel, suggested);
               } else {
@@ -2997,10 +3211,20 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
               milestones: allMilestones,
               activeCefr: activeMilestone.cefrLevel,
               targetCefr: targetCefr,
-              onSelectMilestone: (m) => _openMilestoneDetail(
-                cefr: m.cefrLevel,
-                startCefr: startCefr,
-              ),
+              onSelectMilestone: (m) {
+                final bool locked = _isMilestoneLocked(
+                  m.cefrLevel,
+                  allMilestones,
+                  startRank,
+                );
+                _openMilestoneDetail(
+                  cefr: m.cefrLevel,
+                  startCefr: startCefr,
+                  isMilestoneLocked: locked,
+                  unlockRequirementCefr:
+                      locked ? activeMilestone.cefrLevel : null,
+                );
+              },
             ),
           ),
         ],
@@ -3120,13 +3344,9 @@ class _ProgressThreeTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
     const tabs = [
-      (
-        Key('progressTabRhythm'),
-        'Chuyên cần',
-        Icons.event_available_rounded,
-      ),
-      (Key('progressTabSkills'), 'Kỹ năng', Icons.radar_rounded),
-      (Key('progressTabCefr'), 'Lộ trình', Icons.route_rounded),
+      (Key('progressTabRhythm'), 'Chuyên cần'),
+      (Key('progressTabSkills'), 'Kỹ năng'),
+      (Key('progressTabCefr'), 'Lộ trình'),
     ];
     final Duration thumbDuration = reduceMotion
         ? Duration.zero
@@ -3211,51 +3431,36 @@ class _ProgressThreeTabBar extends StatelessWidget {
                                 ),
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        tabs[i].$3,
-                                        size: narrow ? 14 : 15,
-                                        color: i == activeTab
-                                            ? ProgressPalette.emerald700
-                                            : Colors.white.withValues(
-                                                alpha: 0.95,
+                                  child: AnimatedDefaultTextStyle(
+                                    duration: textDuration,
+                                    curve: Curves.easeOutCubic,
+                                    style: designHeading(
+                                      narrow ? 13 : 14,
+                                      color: i == activeTab
+                                          ? ProgressPalette.emerald700
+                                          : Colors.white.withValues(
+                                              alpha: 0.95,
+                                            ),
+                                      height: 1.2,
+                                    ).copyWith(
+                                      fontWeight: i == activeTab
+                                          ? FontWeight.w700
+                                          : FontWeight.w600,
+                                      shadows: i == activeTab
+                                          ? const []
+                                          : const [
+                                              Shadow(
+                                                color: Color(0x38082012),
+                                                blurRadius: 4,
+                                                offset: Offset(0, 1),
                                               ),
-                                      ),
-                                      const SizedBox(width: 5),
-                                      AnimatedDefaultTextStyle(
-                                        duration: textDuration,
-                                        curve: Curves.easeOutCubic,
-                                        style: designHeading(
-                                          narrow ? 12 : 13,
-                                          color: i == activeTab
-                                              ? ProgressPalette.emerald700
-                                              : Colors.white.withValues(
-                                                  alpha: 0.95,
-                                                ),
-                                          height: 1.2,
-                                        ).copyWith(
-                                          fontWeight: i == activeTab
-                                              ? FontWeight.w700
-                                              : FontWeight.w600,
-                                          shadows: i == activeTab
-                                              ? const []
-                                              : const [
-                                                  Shadow(
-                                                    color: Color(0x38082012),
-                                                    blurRadius: 4,
-                                                    offset: Offset(0, 1),
-                                                  ),
-                                                ],
-                                        ),
-                                        child: Text(
-                                          tabs[i].$2,
-                                          maxLines: 1,
-                                          softWrap: false,
-                                        ),
-                                      ),
-                                    ],
+                                            ],
+                                    ),
+                                    child: Text(
+                                      tabs[i].$2,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                    ),
                                   ),
                                 ),
                               ),

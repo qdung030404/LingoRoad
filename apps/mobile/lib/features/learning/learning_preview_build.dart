@@ -75,21 +75,35 @@ extension _LearningPreviewBuild on _LearningPreviewState {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: PreviewNavigationBar.bottomInsetOf(context),
-                child: ValueListenableBuilder<int>(
-                  valueListenable: selectedTab,
-                  builder: (context, tab, _) => Container(
-                    padding: const EdgeInsets.only(
-                      top: 24,
-                      bottom: PreviewNavigationBar.bottomPadding,
-                    ),
-                    decoration: const BoxDecoration(
+                bottom: 0,
+                height: PreviewNavigationBar.feedbackInsetOf(context) + 28,
+                child: const IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0x00FFFFFF), Colors.white],
-                        stops: [0, .48],
+                        colors: [
+                          Color(0x00F4F7FB),
+                          Color(0xDCF4F7FB),
+                          AppColors.grey25,
+                        ],
+                        stops: [0.0, 0.45, 0.78],
                       ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: PreviewNavigationBar.bottomInsetOf(context),
+                child: ValueListenableBuilder<int>(
+                  valueListenable: selectedTab,
+                  builder: (context, tab, _) => Padding(
+                    padding: const EdgeInsets.only(
+                      top: 24,
+                      bottom: PreviewNavigationBar.bottomPadding,
                     ),
                     child: PreviewNavigationBar(
                       selectedIndex: tab,
@@ -422,12 +436,38 @@ extension _LearningPreviewBuild on _LearningPreviewState {
 
             void openMilestone({String? initialSkill, String? initialNotice}) {
               if (!mounted) return;
+              final rawMilestones =
+                  learningItems(daily?.progress?['milestones']);
+              String? firstIncompleteCefr;
+              final int startRank = GrammarController.cefrRank(placementCefr);
+              for (final m in rawMilestones) {
+                final lvl = (m['cefrLevel'] as String?)?.trim().toUpperCase();
+                if (lvl == null || lvl.isEmpty) continue;
+                final r = GrammarController.cefrRank(lvl);
+                if (r < startRank) continue;
+                final total = (m['totalLessons'] as num?)?.toInt() ?? 0;
+                final done = (m['completedLessonCount'] as num?)?.toInt() ?? 0;
+                final st = (m['status'] as String?)?.trim().toUpperCase();
+                final bool completed =
+                    st == 'COMPLETED' || (total > 0 && done >= total);
+                if (st == 'IN_PROGRESS' || (total > 0 && !completed)) {
+                  firstIncompleteCefr = lvl;
+                  break;
+                }
+              }
+              final bool milestoneLocked =
+                  firstIncompleteCefr != null &&
+                  GrammarController.cefrRank(normalizedCefr) >
+                      GrammarController.cefrRank(firstIncompleteCefr);
               if (learning == null) {
                 showCefrMilestoneDetailSheet(
                   context: context,
                   milestoneCefr: cefrLevel,
                   initialSkill: initialSkill,
                   initialNotice: initialNotice,
+                  isMilestoneLocked: milestoneLocked,
+                  unlockRequirementCefr:
+                      milestoneLocked ? firstIncompleteCefr : null,
                 );
                 return;
               }
@@ -447,6 +487,9 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                     SpeakingPreviewPage(model: model, speaking: speaking),
                 initialSkill: initialSkill,
                 initialNotice: initialNotice,
+                isMilestoneLocked: milestoneLocked,
+                unlockRequirementCefr:
+                    milestoneLocked ? firstIncompleteCefr : null,
               );
             }
 

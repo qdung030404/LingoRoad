@@ -8,6 +8,7 @@ import {
   learningDayStart,
   MILESTONE_CEFR_ORDER,
   MilestoneLessonInput,
+  resolveQualifyingMilestoneLessonIds,
 } from './planning.helpers';
 import { readWritingHistoryForUser } from './planning-receipts.helpers';
 
@@ -23,6 +24,7 @@ export type TrendSkillKey =
   | 'READING'
   | 'GRAMMAR'
   | 'LISTENING'
+  | 'VOCABULARY'
   | 'WRITING'
   | 'SPEAKING';
 
@@ -332,6 +334,7 @@ export async function buildProgressExtendedHelper(params: {
     completedAttempts,
     publishedLessons,
     units,
+    placement,
     readingSkillLevel,
     vocabWords,
     vocabReviewAttempts,
@@ -383,6 +386,11 @@ export async function buildProgressExtendedHelper(params: {
     prisma.learningUnit?.findMany?.({
       select: { id: true, cefrLevel: true },
     }) ?? Promise.resolve([] as { id: string; cefrLevel: CefrLevel }[]),
+    prisma.placementSession?.findFirst?.({
+      where: { userId, status: 'COMPLETED' },
+      orderBy: [{ completedAt: 'desc' }, { id: 'desc' }],
+      select: { estimatedCefr: true },
+    }) ?? Promise.resolve(null as { estimatedCefr: CefrLevel | null } | null),
     prisma.learningSkillLevel?.findUnique?.({
       where: { userId_kind: { userId, kind: 'READING' } },
       select: { cefrLevel: true },
@@ -588,9 +596,16 @@ export async function buildProgressExtendedHelper(params: {
   // Group completed learningAttempt rows by Vietnam date
   const attemptsByDate = new Map<string, CompletedAttemptRow[]>();
   const completedPublishedIds = new Set<string>();
+  const latestCompletedAtByLessonId = new Map<string, Date | null>();
   for (const attempt of sortedAttempts) {
     if (lessonById.has(attempt.lessonId)) {
       completedPublishedIds.add(attempt.lessonId);
+      if (!latestCompletedAtByLessonId.has(attempt.lessonId)) {
+        latestCompletedAtByLessonId.set(
+          attempt.lessonId,
+          attempt.submittedAt ?? null,
+        );
+      }
     }
     if (attempt.submittedAt) {
       const d = learningDate(attempt.submittedAt);
@@ -853,19 +868,67 @@ export async function buildProgressExtendedHelper(params: {
       cefrLevel: entry.cefrLevel,
     }));
 
+  const vocabularyTrendCandidates: Array<ExtendedTrendItem & { sortTime: number }> = [
+    ...normalizedVocabReviews
+      .filter((review) => review.score != null)
+      .map((review) => ({
+        id: review.id,
+        title: review.title,
+        score: review.score!,
+        rawDisplay: `${review.rememberedCount}/${review.reviewedCount} từ`,
+        date: learningDate(review.submittedAt),
+        cefrLevel: null,
+        sortTime: review.submittedAt.getTime(),
+      })),
+    ...attemptsByKind.VOCABULARY
+      .filter(
+        (a) =>
+          a.historyHiddenAt == null &&
+          a.submittedAt != null &&
+          a.correctCount != null &&
+          a.totalQuestions > 0,
+      )
+      .map((a) => {
+        const { title, cefrLevel } = resolveAttemptMeta(a);
+        const score = Math.round((a.correctCount! / a.totalQuestions) * 100);
+        return {
+          id: a.id,
+          title,
+          score,
+          rawDisplay: `${a.correctCount}/${a.totalQuestions} câu`,
+          date: learningDate(a.submittedAt!),
+          cefrLevel,
+          sortTime: a.submittedAt!.getTime(),
+        };
+      }),
+  ];
+  const vocabularyTrend: ExtendedTrendItem[] = vocabularyTrendCandidates
+    .sort((a, b) => b.sortTime - a.sortTime || b.id.localeCompare(a.id))
+    .slice(0, MAX_TREND_ITEMS)
+    .reverse()
+    .map(({ sortTime: _sortTime, ...item }) => item);
+
   const trendBySkill: Record<TrendSkillKey, ExtendedTrendItem[]> = {
     READING: buildLessonTrend('READING'),
     GRAMMAR: buildLessonTrend('GRAMMAR'),
     LISTENING: buildLessonTrend('LISTENING'),
+    VOCABULARY: vocabularyTrend,
     WRITING: [],
     SPEAKING: speakingTrend,
   };
 
-  // 6. Build milestoneSkillCounts
+  // 6. Build milestoneSkillCounts (sequentially unlocked CEFR milestones only)
+  const qualifyingMilestoneIds = resolveQualifyingMilestoneLessonIds(
+    publishedLessons,
+    units,
+    completedPublishedIds,
+    profile.currentCefr ?? placement?.estimatedCefr ?? null,
+    latestCompletedAtByLessonId,
+  );
   const milestoneSkillCounts = buildMilestoneSkillCounts(
     publishedLessons,
     unitLevelById,
-    completedPublishedIds,
+    qualifyingMilestoneIds,
   );
 
   // 7. Build recentActivities (max 25, newest first)

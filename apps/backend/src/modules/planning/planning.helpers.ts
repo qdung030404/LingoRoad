@@ -23,6 +23,7 @@ export {
   learningDayStart,
   MILESTONE_CEFR_ORDER,
   resolveGrammarTopicCode,
+  resolveQualifyingMilestoneLessonIds,
 } from './planning-progress.helpers';
 export type {
   LearningDaySummary,

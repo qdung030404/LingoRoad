@@ -148,16 +148,27 @@ export function buildProgressUnits(
   });
 }
 
-/** Aggregates server-synced objective lessons (linked GRAMMAR, READING, LISTENING) into A1..C2 milestones. */
-export function buildCefrMilestones(
+function toTimestampMs(value: Date | number | null | undefined): number | null {
+  if (value instanceof Date) {
+    const ms = value.getTime();
+    return Number.isFinite(ms) ? ms : null;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value;
+  }
+  return null;
+}
+
+function resolveCefrMilestoneState(
   lessons: readonly MilestoneLessonInput[],
   units: readonly Pick<LearningUnit, 'id' | 'cefrLevel'>[],
   completedLessonIds: ReadonlySet<string>,
   startCefr?: CefrLevel | null,
-): ProgressMilestone[] {
+  latestCompletedAtByLessonId?: ReadonlyMap<string, Date | number | null>,
+): { milestones: ProgressMilestone[]; qualifyingLessonIds: Set<string> } {
   const unitLevelById = new Map<string, CefrLevel>(units.map((u) => [u.id, u.cefrLevel]));
-  const countsByLevel = new Map<CefrLevel, { total: number; completed: number }>(
-    MILESTONE_CEFR_ORDER.map((level) => [level, { total: 0, completed: 0 }]),
+  const lessonIdsByLevel = new Map<CefrLevel, string[]>(
+    MILESTONE_CEFR_ORDER.map((level) => [level, []]),
   );
 
   for (const lesson of lessons) {
@@ -168,41 +179,127 @@ export function buildCefrMilestones(
       level = unitLevelById.get(lesson.unitId ?? '');
     }
     if (!level) continue;
-    const bucket = countsByLevel.get(level);
-    if (!bucket) continue;
-    bucket.total += 1;
-    if (completedLessonIds.has(lesson.id)) {
-      bucket.completed += 1;
-    }
+    const list = lessonIdsByLevel.get(level);
+    if (list) list.push(lesson.id);
   }
 
   const startRank = Math.max(0, MILESTONE_CEFR_ORDER.indexOf(startCefr ?? 'A1'));
   const hasLessonsAtOrAboveStart = MILESTONE_CEFR_ORDER.some(
-    (level, rank) => rank >= startRank && countsByLevel.get(level)!.total > 0,
+    (level, rank) => rank >= startRank && lessonIdsByLevel.get(level)!.length > 0,
   );
-  let assignedActive = false;
 
-  return MILESTONE_CEFR_ORDER.map((cefrLevel, rank) => {
-    const { total: totalLessons, completed: completedLessonCount } = countsByLevel.get(cefrLevel)!;
-    let status: ProgressUnitStatus = 'UPCOMING';
-    if (totalLessons > 0 && completedLessonCount >= totalLessons) {
-      status = 'COMPLETED';
-    } else if (!hasLessonsAtOrAboveStart) {
-      if (rank === startRank) {
-        status = 'IN_PROGRESS';
-        assignedActive = true;
-      }
-    } else if (!assignedActive && rank >= startRank && totalLessons > 0) {
-      status = 'IN_PROGRESS';
-      assignedActive = true;
+  const qualifyingLessonIds = new Set<string>();
+  const milestones: ProgressMilestone[] = [];
+  let chainUnlocked = true;
+  let unlockedAtMs = 0;
+
+  for (let rank = 0; rank < MILESTONE_CEFR_ORDER.length; rank += 1) {
+    const cefrLevel = MILESTONE_CEFR_ORDER[rank];
+    const levelLessonIds = lessonIdsByLevel.get(cefrLevel)!;
+    const totalLessons = levelLessonIds.length;
+
+    if (rank < startRank) {
+      const qualifying = levelLessonIds.filter((id) => completedLessonIds.has(id));
+      for (const id of qualifying) qualifyingLessonIds.add(id);
+      const completedLessonCount = qualifying.length;
+      const status: ProgressUnitStatus =
+        totalLessons > 0 && completedLessonCount >= totalLessons ? 'COMPLETED' : 'UPCOMING';
+      milestones.push({
+        cefrLevel,
+        totalLessons,
+        completedLessonCount,
+        status,
+      });
+      continue;
     }
-    return {
+
+    if (!chainUnlocked) {
+      milestones.push({
+        cefrLevel,
+        totalLessons,
+        completedLessonCount: 0,
+        status: 'UPCOMING',
+      });
+      continue;
+    }
+
+    const qualifying = levelLessonIds.filter((id) => {
+      if (!completedLessonIds.has(id)) return false;
+      if (unlockedAtMs > 0 && latestCompletedAtByLessonId !== undefined) {
+        if (!latestCompletedAtByLessonId.has(id)) return false;
+        const ts = toTimestampMs(latestCompletedAtByLessonId.get(id)) ?? 0;
+        return ts >= unlockedAtMs;
+      }
+      return true;
+    });
+
+    for (const id of qualifying) qualifyingLessonIds.add(id);
+    const completedLessonCount = qualifying.length;
+
+    let status: ProgressUnitStatus = 'UPCOMING';
+    if (totalLessons > 0) {
+      if (completedLessonCount >= totalLessons) {
+        status = 'COMPLETED';
+        if (latestCompletedAtByLessonId !== undefined) {
+          for (const id of qualifying) {
+            const ms = toTimestampMs(latestCompletedAtByLessonId.get(id));
+            if (ms != null && ms > unlockedAtMs) {
+              unlockedAtMs = ms;
+            }
+          }
+        }
+      } else {
+        status = 'IN_PROGRESS';
+        chainUnlocked = false;
+      }
+    } else if (!hasLessonsAtOrAboveStart && rank === startRank) {
+      status = 'IN_PROGRESS';
+      chainUnlocked = false;
+    }
+
+    milestones.push({
       cefrLevel,
       totalLessons,
       completedLessonCount,
       status,
-    };
-  });
+    });
+  }
+
+  return { milestones, qualifyingLessonIds };
+}
+
+/** Aggregates server-synced objective lessons (linked GRAMMAR, READING, LISTENING) into sequentially unlocked A1..C2 milestones. */
+export function buildCefrMilestones(
+  lessons: readonly MilestoneLessonInput[],
+  units: readonly Pick<LearningUnit, 'id' | 'cefrLevel'>[],
+  completedLessonIds: ReadonlySet<string>,
+  startCefr?: CefrLevel | null,
+  latestCompletedAtByLessonId?: ReadonlyMap<string, Date | number | null>,
+): ProgressMilestone[] {
+  return resolveCefrMilestoneState(
+    lessons,
+    units,
+    completedLessonIds,
+    startCefr,
+    latestCompletedAtByLessonId,
+  ).milestones;
+}
+
+/** Returns only completed lesson IDs that qualify under sequential CEFR milestone unlocking. */
+export function resolveQualifyingMilestoneLessonIds(
+  lessons: readonly MilestoneLessonInput[],
+  units: readonly Pick<LearningUnit, 'id' | 'cefrLevel'>[],
+  completedLessonIds: ReadonlySet<string>,
+  startCefr?: CefrLevel | null,
+  latestCompletedAtByLessonId?: ReadonlyMap<string, Date | number | null>,
+): Set<string> {
+  return resolveCefrMilestoneState(
+    lessons,
+    units,
+    completedLessonIds,
+    startCefr,
+    latestCompletedAtByLessonId,
+  ).qualifyingLessonIds;
 }
 
 /** Computes 0-100 practice attempt average and 7-day Vietnam-timezone trend; never alters CEFR. */

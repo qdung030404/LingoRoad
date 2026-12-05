@@ -135,6 +135,17 @@ async function legacyProgressReference(prisma: PrismaService, userId: string, no
   const completedPublishedIds = new Set(
     completed.filter((a) => publishedIds.has(a.lessonId)).map((a) => a.lessonId),
   );
+  const latestCompletedAtByLessonId = new Map<string, Date | null>();
+  for (const a of completed) {
+    if (!publishedIds.has(a.lessonId)) continue;
+    const prev = latestCompletedAtByLessonId.get(a.lessonId);
+    if (
+      !latestCompletedAtByLessonId.has(a.lessonId) ||
+      (a.submittedAt != null && (prev == null || a.submittedAt.getTime() > prev.getTime()))
+    ) {
+      latestCompletedAtByLessonId.set(a.lessonId, a.submittedAt ?? null);
+    }
+  }
   const measuredDays = days.filter((d) => d.timeMeasured);
   const averageActiveSeconds = measuredDays.length
     ? Math.round(measuredDays.reduce((sum, d) => sum + d.activeSeconds, 0) / measuredDays.length)
@@ -184,7 +195,13 @@ async function legacyProgressReference(prisma: PrismaService, userId: string, no
       averageStudyMinutes: Math.floor(averageActiveSeconds / 60),
     },
     units: buildProgressUnits(units, totalLessons, completedPublishedIds),
-    milestones: buildCefrMilestones(totalLessons, units, completedPublishedIds, effectiveCefr),
+    milestones: buildCefrMilestones(
+      totalLessons,
+      units,
+      completedPublishedIds,
+      effectiveCefr,
+      latestCompletedAtByLessonId,
+    ),
     scoreStats: computeScoreStats(completed, now),
     latestResults,
     placement: placement?.skillResults ?? null,

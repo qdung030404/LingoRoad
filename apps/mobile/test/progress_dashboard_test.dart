@@ -12,6 +12,12 @@ import 'package:mobile/features/learning/learning_controller.dart';
 import 'package:mobile/features/learning/learning_preview.dart';
 import 'package:mobile/features/learning/learning_repository.dart';
 import 'package:mobile/features/learning/preview_model.dart';
+import 'package:mobile/features/learning/progress_charts_widgets.dart'
+    show
+        ProgressActionPillButton,
+        ProgressPalette,
+        ProgressPillTone,
+        ProgressTonePill;
 import 'package:mobile/features/learning/progress_dashboard.dart';
 import 'package:mobile/features/learning/writing_evaluation_service.dart';
 import 'package:mobile/features/learning/writing_practice_page.dart';
@@ -1093,6 +1099,10 @@ void main() {
         findsOneWidget,
       );
       expect(
+        find.descendant(of: tabBar, matching: find.byType(Icon)),
+        findsNothing,
+      );
+      expect(
         find.descendant(of: tabBar, matching: find.text('Nhịp độ')),
         findsNothing,
       );
@@ -1109,7 +1119,41 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('TB 20p/ngày'), findsOneWidget);
+      final rhythmCardFinder = find.byKey(const Key('progressRhythmCard'));
+      final avgPillFinder = find.descendant(
+        of: rhythmCardFinder,
+        matching: find.byType(ProgressTonePill),
+      );
+      expect(avgPillFinder, findsOneWidget);
+      final avgPill = tester.widget<ProgressTonePill>(avgPillFinder);
+      expect(avgPill.label, 'TB 20 phút/ngày');
+      expect(avgPill.tone, ProgressPillTone.emerald);
+      final streakCardContainer = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.descendant(
+                of: rhythmCardFinder,
+                matching: find.text('Chuỗi ngày'),
+              ),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect(
+        (streakCardContainer.decoration! as BoxDecoration).color,
+        ProgressPalette.slate25,
+      );
+      expect(
+        find.byKey(const Key('progressTodayAchievementBanner')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: rhythmCardFinder,
+          matching: find.byType(VerticalDivider),
+        ),
+        findsNothing,
+      );
 
       await tester.scrollUntilVisible(
         find.byKey(const Key('progressHeatmapCard')),
@@ -1117,7 +1161,14 @@ void main() {
         scrollable: _dashboardScrollable(),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Chuyên cần 28 ngày'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressHeatmapCard')),
+          matching: find.text('Chuyên cần'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Chuyên cần 28 ngày'), findsNothing);
       expect(
         find.descendant(
           of: find.byKey(const Key('progressHeatmapCard')),
@@ -1152,7 +1203,8 @@ void main() {
         scrollable: _dashboardScrollable(),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Xu hướng điểm'), findsOneWidget);
+      expect(find.text('Xu hướng'), findsOneWidget);
+      expect(find.text('Xu hướng điểm'), findsNothing);
       expect(find.text('+6 điểm %'), findsOneWidget);
 
       await tester.scrollUntilVisible(
@@ -1277,12 +1329,32 @@ void main() {
       expect(openedHistory, isTrue);
       expect(find.text('Lịch sử học tập'), findsNothing);
 
-      // Tab 0 Rhythm: toggle 7 ngày qua <-> 4 chu kỳ
+      // Tab 0 Rhythm: toggle 7 ngày qua <-> 28 ngày qua + ⓘ goal explanation
       final rhythmCard = find.byKey(const Key('progressRhythmCard'));
       expect(
-        find.descendant(of: rhythmCard, matching: find.text('Mục tiêu 15p/ngày')),
+        find.byKey(const Key('progressTodayAchievementBanner')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: rhythmCard,
+          matching: find.byType(VerticalDivider),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: rhythmCard,
+          matching: find.text('Mục tiêu: 15 phút/ngày'),
+        ),
         findsOneWidget,
       );
+      await tester.tap(find.byKey(const Key('progressGoalInfoBtn')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('progressGoalInfoBox')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('progressGoalInfoClose')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('progressGoalInfoBox')), findsNothing);
       expect(
         find.descendant(
           of: rhythmCard,
@@ -1300,7 +1372,7 @@ void main() {
       expect(
         find.descendant(
           of: rhythmCard,
-          matching: find.text('Mục tiêu 105p/7 ngày'),
+          matching: find.text('Mục tiêu: 105 phút/7 ngày'),
         ),
         findsOneWidget,
       );
@@ -1319,7 +1391,10 @@ void main() {
       await tester.tap(find.byKey(const Key('progressRhythm7d')));
       await tester.pumpAndSettle();
       expect(
-        find.descendant(of: rhythmCard, matching: find.text('Mục tiêu 15p/ngày')),
+        find.descendant(
+          of: rhythmCard,
+          matching: find.text('Mục tiêu: 15 phút/ngày'),
+        ),
         findsOneWidget,
       );
 
@@ -1408,7 +1483,21 @@ void main() {
       // Tap untracked cell 0 -> shows Chưa có dữ liệu thời lượng
       await tester.ensureVisible(find.byKey(const ValueKey('heatmapCell_0')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('heatmapCell_0')));
+      final heatmapCell0 = find.byKey(const ValueKey('heatmapCell_0'));
+      expect(tester.getSize(heatmapCell0).height, greaterThanOrEqualTo(38));
+      final cellPadding = tester.widget<Padding>(
+        find.descendant(of: heatmapCell0, matching: find.byType(Padding)).first,
+      );
+      expect(cellPadding.padding, const EdgeInsets.all(4.7));
+      for (final container in tester.widgetList<AnimatedContainer>(
+        find.descendant(
+          of: heatmapCell0,
+          matching: find.byType(AnimatedContainer),
+        ),
+      )) {
+        expect((container.decoration as BoxDecoration?)?.boxShadow, isNull);
+      }
+      await tester.tap(heatmapCell0);
       await tester.pumpAndSettle();
       expect(
         find.descendant(
@@ -1472,12 +1561,13 @@ void main() {
       await tester.tap(find.byKey(const Key('progressTabSkills')));
       await tester.pumpAndSettle();
 
-      // Adaptive reading badge & honest 5-skill list + separated Vocab SRS (NO fake Radar when < 5 scored skills)
+      // Clear Reading recommendation label & honest 5-skill list + separated Vocab SRS (NO fake Radar when < 5 scored skills)
+      expect(find.text('Đọc B1 ↑'), findsNothing);
       expect(
         find.byKey(const Key('progressRecommendedLevel')),
         findsOneWidget,
       );
-      expect(find.text('Đọc B1 ↑'), findsOneWidget);
+      expect(find.text('Đọc · Gợi ý luyện B1 ↑'), findsOneWidget);
       expect(
         find.text('Mở biểu đồ Radar khi đủ 5 kỹ năng có điểm'),
         findsOneWidget,
@@ -1512,11 +1602,57 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Xu hướng điểm'), findsOneWidget);
+      expect(find.text('Xu hướng'), findsOneWidget);
+      expect(find.text('Xu hướng điểm'), findsNothing);
       expect(find.text('-5 điểm %'), findsOneWidget);
       expect(find.textContaining('so với tuần trước'), findsNothing);
+      final trendCard = find.byKey(const Key('progressScoreTrendCard'));
+      expect(
+        find.descendant(
+          of: trendCard,
+          matching: find.text('Điểm bài mới nhất'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: trendCard,
+          matching: find.textContaining('Bài liền trước:'),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: trendCard,
+          matching: find.text('TB 3 bài Đọc'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('progressTrendSkill_VOCABULARY')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: trendCard,
+          matching: find.textContaining('Trước:'),
+        ),
+        findsNothing,
+      );
 
-      // READING has 3 points -> sparkline interactive points rendered
+      // READING has 3 points & average 86% (>= 80% -> Emerald selected chip)
+      final readingChipContainer = tester.widget<AnimatedContainer>(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('progressTrendSkill_READING')),
+              matching: find.byType(AnimatedContainer),
+            )
+            .first,
+      );
+      expect(
+        (readingChipContainer.decoration! as ShapeDecoration).color,
+        ProgressPalette.emerald700,
+      );
       expect(find.byKey(const ValueKey('trendPoint_0')), findsOneWidget);
       expect(find.byKey(const ValueKey('trendPoint_1')), findsOneWidget);
       expect(find.byKey(const ValueKey('trendPoint_2')), findsOneWidget);
@@ -1535,11 +1671,23 @@ void main() {
       expect(find.text('2/3 bài Ngữ pháp'), findsOneWidget);
       expect(find.byKey(const ValueKey('trendPoint_0')), findsNothing);
 
-      // Switch to LISTENING (0 points < 3) -> honest locked state
+      // Switch to LISTENING (average 72% < 80% -> Petrol selected chip, 0 points < 3 -> locked)
       await tester.tap(
         find.byKey(const ValueKey('progressTrendSkill_LISTENING')),
       );
       await tester.pumpAndSettle();
+      final listeningChipContainer = tester.widget<AnimatedContainer>(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('progressTrendSkill_LISTENING')),
+              matching: find.byType(AnimatedContainer),
+            )
+            .first,
+      );
+      expect(
+        (listeningChipContainer.decoration! as ShapeDecoration).color,
+        ProgressPalette.petrol,
+      );
       expect(find.text('Cần đủ 3 bài'), findsOneWidget);
       expect(find.text('0/3 bài Nghe'), findsOneWidget);
 
@@ -1603,9 +1751,24 @@ void main() {
       await tester.tap(find.byKey(const Key('progressTabSkills')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Đọc B1 ↑'), findsOneWidget);
+      expect(find.text('Đọc B1 ↑'), findsNothing);
+      expect(
+        find.byKey(const Key('progressRecommendedLevel')),
+        findsOneWidget,
+      );
+      expect(find.text('Gợi ý luyện B1 ↑'), findsOneWidget);
       expect(find.text('Hiện tại'), findsOneWidget);
-      expect(find.text('Mục tiêu điểm trong app (80%)'), findsOneWidget);
+      expect(find.text('Mục tiêu 80%'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('progressRadarInfoBtn')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('progressRadarInfoBox')), findsOneWidget);
+      expect(
+        find.textContaining('không đồng nghĩa đạt chuẩn B2'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('progressRadarInfoClose')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('progressRadarInfoBox')), findsNothing);
       expect(
         find.text('Mở biểu đồ Radar khi đủ 5 kỹ năng có điểm'),
         findsNothing,
@@ -1695,7 +1858,12 @@ void main() {
       expect(find.text('0/13 bài'), findsOneWidget);
       expect(find.text('Xem chi tiết mốc B2 →'), findsOneWidget);
 
-      // Open CefrMilestoneDetailPage via progressOpenMilestoneDetail
+      // Tapping already-selected milestone B2 again MUST NOT open detail page
+      await tester.tap(find.byKey(const Key('progressMilestone_B2')));
+      await tester.pumpAndSettle();
+      expect(find.byType(CefrMilestoneDetailPage), findsNothing);
+
+      // Open CefrMilestoneDetailPage ONLY via dedicated button progressOpenMilestoneDetail
       await tester.ensureVisible(
         find.byKey(const Key('progressOpenMilestoneDetail')),
       );
@@ -2160,21 +2328,52 @@ void main() {
       final overallCard = find.byKey(const Key('progressOverallScoreCard'));
       final trendCard = find.byKey(const Key('progressScoreTrendCard'));
       expect(
+        find.descendant(of: overallCard, matching: find.text('7 ngày qua')),
+        findsOneWidget,
+      );
+      expect(
         find.descendant(of: overallCard, matching: find.text('40%')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: overallCard, matching: find.text('7 ngày trước')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: overallCard, matching: find.text('0%')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: overallCard, matching: find.text('Tất cả bài')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: overallCard, matching: find.text('37%')),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: overallCard,
-          matching: find.text('TB 7 ngày qua · Trước: 0% · Tích lũy: 37%'),
+          matching: find.textContaining('Trước:'),
         ),
-        findsOneWidget,
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: trendCard,
+          matching: find.textContaining('Trước:'),
+        ),
+        findsNothing,
       );
       expect(
         find.descendant(of: overallCard, matching: find.text('+40 điểm %')),
         findsOneWidget,
       );
       // Per-skill trend card MUST NOT leak global 40% / +40 điểm % into an ungraded skill
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('progressTrendSkill_SPEAKING')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey('progressTrendSkill_SPEAKING')),
       );
@@ -2210,10 +2409,18 @@ void main() {
         findsOneWidget,
       );
       expect(
+        find.descendant(of: overallCard, matching: find.text('—')),
+        findsOneWidget,
+      );
+      expect(
         find.descendant(
           of: overallCard,
-          matching: find.text('TB tích lũy · 7 ngày qua chưa có bài'),
+          matching: find.text('Chưa có bài chấm'),
         ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: overallCard, matching: find.text('Tất cả bài')),
         findsOneWidget,
       );
       expect(
@@ -2478,12 +2685,12 @@ void main() {
       final skillsCard = find.byKey(const Key('progressSkillsCard'));
       expect(
         find.descendant(of: skillsCard, matching: find.text('Đọc A1')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.descendant(
           of: skillsCard,
-          matching: find.text('Đọc · Mức A1 · Ít dữ liệu'),
+          matching: find.text('Đọc · Gợi ý luyện A1 · Ít dữ liệu'),
         ),
         findsOneWidget,
       );
@@ -2631,6 +2838,10 @@ void main() {
         findsOneWidget,
       );
 
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('progressTrendSkill_SPEAKING')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey('progressTrendSkill_SPEAKING')),
       );
@@ -2771,7 +2982,10 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: vocabRow, matching: find.text('· 1/100 từ')),
+        find.descendant(
+          of: vocabRow,
+          matching: find.text('Tiến độ SRS · 1/100 từ'),
+        ),
         findsOneWidget,
       );
       expect(
@@ -2961,26 +3175,49 @@ void main() {
 
       final skillsCard = find.byKey(const Key('progressSkillsCard'));
 
-      // 1) App target label (80%) + scope copy (no "Chuẩn B2")
+      // 1) Concise Radar legend + ⓘ info popover explaining internal 80% target (no "Chuẩn B2")
       expect(
-        find.descendant(
-          of: skillsCard,
-          matching: find.text('Mục tiêu điểm trong app (80%)'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: skillsCard,
-          matching: find.text(
-            'Điểm TB các bài đã làm · không đồng nghĩa đạt chuẩn B2',
-          ),
-        ),
+        find.descendant(of: skillsCard, matching: find.text('Mục tiêu 80%')),
         findsOneWidget,
       );
       expect(find.text('Chuẩn B2'), findsNothing);
+      await tester.tap(find.byKey(const Key('progressRadarInfoBtn')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('progressRadarInfoBox')),
+          matching: find.textContaining('không đồng nghĩa đạt chuẩn B2'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('progressRadarInfoClose')));
+      await tester.pumpAndSettle();
 
-      // 2) Vocabulary SRS separated from 5-axis Radar
+      // 1b) Honest 0–100% Radar geometry (10% Listening is NOT clamped up to 15%) + 48x48 vertex hit target
+      final listeningVertex = find.byKey(const ValueKey('radarVertex_LISTENING'));
+      final readingVertex = find.byKey(const ValueKey('radarVertex_READING'));
+      final writingVertex = find.byKey(const ValueKey('radarVertex_WRITING'));
+      final grammarVertex = find.byKey(const ValueKey('radarVertex_GRAMMAR'));
+      final speakingVertex = find.byKey(const ValueKey('radarVertex_SPEAKING'));
+      expect(tester.getSize(listeningVertex), const Size(48, 48));
+      // Derive radar center from symmetric horizontal/vertical axis positions:
+      // Reading (-90°) sits vertically above center (x == center.dx);
+      // Listening (-18°) has dx = +R*0.10*cos(-18°) and Reading has dy = -R*0.86.
+      final Offset readingPos = tester.getCenter(readingVertex);
+      final Offset listeningPos = tester.getCenter(listeningVertex);
+      final Offset speakingPos = tester.getCenter(speakingVertex);
+      final Offset grammarPos = tester.getCenter(grammarVertex);
+      final Offset writingPos = tester.getCenter(writingVertex);
+      expect(speakingPos.dx, lessThan(readingPos.dx));
+      expect(grammarPos.dx, greaterThan(writingPos.dx));
+      // dx of Listening (10%) relative to center.dx (readingPos.dx) vs expected 15% clamp:
+      // cos(18°) ≈ 0.951; with 10% score, dx/R ≈ 0.0951, whereas 15% clamp would give dx/R ≈ 0.1427.
+      final double listeningDx = (listeningPos.dx - readingPos.dx).abs();
+      final double speakingDx = (speakingPos.dx - readingPos.dx).abs();
+      // Ratio of Listening (10%) to Speaking (74%) horizontal offsets must be ~10/74 ≈ 0.135 (< 0.16), never 15/74 ≈ 0.203
+      expect(listeningDx / speakingDx, lessThan(0.16));
+
+      // 2) Vocabulary SRS separated from 5-axis Radar with concise "Ghi nhớ từ vựng" label
       expect(
         find.byKey(const ValueKey('radarVertex_VOCABULARY')),
         findsNothing,
@@ -2996,7 +3233,7 @@ void main() {
       expect(
         find.descendant(
           of: vocabSection,
-          matching: find.text('Chỉ số ghi nhớ · Tách khỏi Radar điểm'),
+          matching: find.text('Ghi nhớ từ vựng'),
         ),
         findsOneWidget,
       );
@@ -3023,12 +3260,32 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('radarLabel_LISTENING')));
       await tester.pumpAndSettle();
       expect(
+        tester.getSize(find.byKey(const Key('progressSkillDetailIcon'))),
+        const Size(46, 46),
+      );
+      expect(find.byKey(const Key('progressSkillTick50')), findsOneWidget);
+      expect(find.byKey(const Key('progressSkillTick80')), findsOneWidget);
+      final practiceBtnMaterial = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byKey(const Key('progressSkillPracticeBtn')),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(practiceBtnMaterial.color, ProgressPalette.white);
+      expect(
         find.descendant(of: skillsCard, matching: find.text('Nghe hiểu')),
         findsOneWidget,
       );
+      final listeningScoreFinder = find.descendant(
+        of: skillsCard,
+        matching: find.text('10/100'),
+      );
+      expect(listeningScoreFinder, findsOneWidget);
       expect(
-        find.descendant(of: skillsCard, matching: find.text('10/100')),
-        findsOneWidget,
+        tester.widget<Text>(listeningScoreFinder).style?.color,
+        ProgressPalette.amberInk,
       );
       expect(
         find.descendant(
@@ -3038,12 +3295,17 @@ void main() {
         findsOneWidget,
       );
 
-      // 4) Low-sample badge for < 3 attempts (GRAMMAR: 1 bài · 100/100) on Radar & honest list
+      // 4) Low-sample badge for < 3 attempts (GRAMMAR: 1 bài · 100/100 -> stays Emerald, not overridden to Amber)
       await tester.tap(find.byKey(const ValueKey('radarLabel_GRAMMAR')));
       await tester.pumpAndSettle();
+      final grammarScoreFinder = find.descendant(
+        of: skillsCard,
+        matching: find.text('100/100'),
+      );
+      expect(grammarScoreFinder, findsOneWidget);
       expect(
-        find.descendant(of: skillsCard, matching: find.text('100/100')),
-        findsOneWidget,
+        tester.widget<Text>(grammarScoreFinder).style?.color,
+        ProgressPalette.emerald700,
       );
       expect(
         find.descendant(
@@ -3382,9 +3644,13 @@ void main() {
         findsOneWidget,
       );
 
-      // 1) No duplicate "4/18 bài" inside roadmapCard
+      // 1) No duplicate "4/18 bài" or duplicate "Đang học" pill inside roadmapCard
       expect(
         find.descendant(of: roadmapCard, matching: find.text('4/18 bài')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: roadmapCard, matching: find.text('Đang học')),
         findsOneWidget,
       );
 
@@ -3416,6 +3682,13 @@ void main() {
       expect(continuedSuggested?.title, 'Danh từ Số ít & Số nhiều');
       expect(continuedSuggested?.grammarTopicCode, 'grammar.a1_nouns');
 
+      // 2b) Detail button on A1 uses identical petrolSecondary pill style as A2
+      final a1DetailBtn = tester.widget<ProgressActionPillButton>(
+        find.byKey(const Key('progressOpenMilestoneDetail')),
+      );
+      expect(a1DetailBtn.label, 'Xem chi tiết mốc A1 →');
+      expect(a1DetailBtn.petrolSecondary, isTrue);
+
       // 3) Select A2 -> distinguishes all 3 labels simultaneously:
       //    A1 = Đang học, A2 = Đang xem, B2 = Mục tiêu
       await tester.tap(a2Node);
@@ -3432,15 +3705,27 @@ void main() {
         find.descendant(of: b2Node, matching: find.text('Mục tiêu')),
         findsOneWidget,
       );
+      final a2DetailBtn = tester.widget<ProgressActionPillButton>(
+        find.byKey(const Key('progressOpenMilestoneDetail')),
+      );
+      expect(a2DetailBtn.label, 'Xem chi tiết mốc A2 →');
+      expect(a2DetailBtn.petrolSecondary, isTrue);
 
-      // 4) Tapping progressCurriculumSummaryCard opens distribution sheet A1-C2
+      // 4) Unified "Xem phân bố A1–C2 →" petrolSecondary button opens sheet A1-C2
       await tester.scrollUntilVisible(
-        find.byKey(const Key('progressCurriculumSummaryCard')),
+        find.byKey(const Key('progressOpenCurriculumDistBtn')),
         220,
         scrollable: _dashboardScrollable(),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('progressCurriculumSummaryCard')));
+      final distBtnFinder = find.byKey(
+        const Key('progressOpenCurriculumDistBtn'),
+      );
+      expect(distBtnFinder, findsOneWidget);
+      final distBtn = tester.widget<ProgressActionPillButton>(distBtnFinder);
+      expect(distBtn.label, 'Xem phân bố A1–C2 →');
+      expect(distBtn.petrolSecondary, isTrue);
+      await tester.tap(distBtnFinder);
       await tester.pumpAndSettle();
 
       final sheet = find.byKey(
@@ -3827,6 +4112,101 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('progressRoadmapChartCanvas')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'sequential CEFR roadmap locks higher milestones, hides % and blocks locked detail items even when stray B2/C2 trials exist',
+    (tester) async {
+      final api = _A1ReadingC2HistoryApi();
+      final session = SessionController(api);
+      await tester.runAsync(session.initialize);
+
+      await _pumpApp(tester, LearningPreview(account: session));
+
+      await tester.tap(find.byKey(const Key('previewTab4')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('progressTabCefr')));
+      await tester.pumpAndSettle();
+
+      // Active A1 shows percentage, while locked A2..C2 show lock icons and NEVER show %
+      final a1Node = find.byKey(const Key('progressMilestone_A1'));
+      final b2Node = find.byKey(const Key('progressMilestone_B2'));
+      final c2Node = find.byKey(const Key('progressMilestone_C2'));
+      expect(
+        find.descendant(of: a1Node, matching: find.text('6%')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('progressMilestoneLock_A2')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('progressMilestoneLock_B2')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('progressMilestoneLock_C2')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: b2Node, matching: find.textContaining('%')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: c2Node, matching: find.textContaining('%')),
+        findsNothing,
+      );
+
+      // Selecting locked C2 (which had 1/4 stray trial in payload) clamps to 0/4 bài, shows lock notice, hides Tiếp tục C2
+      await tester.tap(c2Node);
+      await tester.pumpAndSettle();
+      expect(find.text('C2 · Thành thạo'), findsOneWidget);
+      expect(find.text('Chưa mở khóa'), findsOneWidget);
+      expect(find.text('0/4 bài'), findsOneWidget);
+      expect(
+        find.byKey(const Key('progressLockedMilestoneNotice')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('progressContinueMilestone')),
+        findsNothing,
+      );
+
+      // Opening detail sheet for locked C2 shows locked banner & blocks lesson tap with SnackBar
+      await tester.ensureVisible(
+        find.byKey(const Key('progressOpenMilestoneDetail')),
+      );
+      await tester.tap(find.byKey(const Key('progressOpenMilestoneDetail')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CefrMilestoneDetailPage), findsOneWidget);
+      expect(find.byKey(const Key('milestoneLockedBanner')), findsOneWidget);
+
+      await tester.ensureVisible(
+        find.byKey(const Key('milestoneFilterReading')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('milestoneFilterReading')));
+      await tester.pumpAndSettle();
+      final c2LessonTile = find.byKey(const Key('milestoneLesson_r-c2'));
+      expect(c2LessonTile, findsOneWidget);
+      expect(
+        find.descendant(
+          of: c2LessonTile,
+          matching: find.text('Chưa mở khóa'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(c2LessonTile);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Hoàn thành mốc A1 trước để mở khóa mốc C2.'),
+        findsOneWidget,
+      );
+      expect(find.byType(CefrMilestoneDetailPage), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
