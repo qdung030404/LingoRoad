@@ -953,7 +953,8 @@ void main() {
       // Switch to Tab 1 Kỹ năng at 320px
       await tester.tap(find.byKey(const Key('progressTabSkills')));
       await tester.pumpAndSettle();
-      expect(find.text('7 ngày đầu'), findsOneWidget);
+      expect(find.text('Chưa có điểm'), findsOneWidget);
+      expect(find.text('7 ngày đầu'), findsNothing);
       expect(
         find.descendant(
           of: find.byKey(const Key('progressOverallScoreCard')),

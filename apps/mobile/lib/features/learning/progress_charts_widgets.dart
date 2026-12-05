@@ -5,7 +5,7 @@ import '../../core/theme/app_radius.dart';
 import '../../shared/figma_widgets.dart';
 import 'progress_roadmap_card.dart' show CefrMilestoneEntry;
 
-/// Unified Emerald + Slate design tokens for the redesigned Progress screen.
+/// Editorial Amber + Forest Emerald + Deep Petrol design tokens for the Progress screen.
 /// Note: [emerald500] (#59B070) is reserved strictly for strokes/fills and never
 /// used as text color on white surfaces.
 class ProgressPalette {
@@ -15,11 +15,29 @@ class ProgressPalette {
   static const Color emerald650 = Color(0xFF2E7D4A);
   static const Color emerald600 = Color(0xFF418A54);
   static const Color emerald500 = Color(0xFF59B070);
-  static const Color emerald200 = Color(0xFFA3DCB3);
-  static const Color emerald100 = Color(0xFFCCF4DC);
-  static const Color emerald50 = Color(0xFFDCF1E0);
-  static const Color emerald25 = Color(0xFFE7F6ED);
-  static const Color emeraldTint = Color(0xFFF5FBF7);
+  static const Color emerald200 = Color(0xFFBFE6CB);
+  static const Color emerald100 = Color(0xFFD5F0DD);
+  static const Color emerald50 = Color(0xFFE2F4E8);
+  static const Color emerald25 = Color(0xFFEDF8F1);
+  static const Color emeraldTint = Color(0xFFF4FBF6);
+
+  // Editorial Amber / Warm Ochre accent tokens
+  static const Color amberAccent = Color(0xFFC16A01);
+  static const Color amberBright = Color(0xFFE28F01);
+  static const Color amberInk = Color(0xFF9A5500);
+  static const Color amberBg = Color(0xFFFFF7EA);
+  static const Color amberBorder = Color(0xFFF5DEC0);
+  static const Color amberSoft = Color(0xFFFFECC8);
+
+  // Deep Petrol / Slate Blue accent tokens
+  static const Color petrol = Color(0xFF2B5B84);
+  static const Color petrolDark = Color(0xFF36506B);
+  static const Color petrolInk = Color(0xFF234B6E);
+  static const Color petrolDarkInk = Color(0xFF293F54);
+  static const Color petrolBg = Color(0xFFF2F6FA);
+  static const Color petrolIconBg = Color(0xFFE2ECF5);
+  static const Color petrolBorder = Color(0xFFC3D6E8);
+  static const Color petrolTrack = Color(0xFFDCE7F2);
 
   static const Color white = AppColors.grey0;
   static const Color slate5 = AppColors.grey5;
@@ -33,10 +51,10 @@ class ProgressPalette {
   static const Color inkSecondary = AppColors.grey800;
   static const Color inkTertiary = AppColors.grey700;
 
-  static const Color warningBg = AppColors.warning0;
-  static const Color warningBorder = Color(0xFFF5DEC0);
-  static const Color warningRing = AppColors.warning200;
-  static const Color warningInk = Color(0xFF9A5500);
+  static const Color warningBg = amberBg;
+  static const Color warningBorder = amberBorder;
+  static const Color warningRing = amberBright;
+  static const Color warningInk = amberInk;
 
   static const Color errorBg = AppColors.error0;
   static const Color errorBorder = AppColors.error25;
@@ -71,94 +89,111 @@ class ProgressSkillTheme {
   final IconData icon;
 }
 
-ProgressSkillTheme progressSkillThemeFor(String rawKey) {
-  switch (rawKey.trim().toUpperCase()) {
-    case 'LISTENING':
-      return const ProgressSkillTheme(
-        key: 'LISTENING',
-        label: 'Nghe',
-        fullName: 'Nghe hiểu',
-        accent: ProgressPalette.emerald650,
-        stripe: ProgressPalette.emerald600,
-        iconBg: Color(0xFFECF5EF),
-        badgeBg: Color(0xFFF2F8F4),
-        badgeBorder: Color(0xFFC2DFCB),
-        cardTint: Color(0xFFF7FAF8),
-        trackBg: Color(0xFFDFECE4),
-        icon: Icons.headphones_rounded,
-      );
-    case 'GRAMMAR':
-      return const ProgressSkillTheme(
-        key: 'GRAMMAR',
-        label: 'Ngữ pháp',
-        fullName: 'Ngữ pháp',
-        accent: ProgressPalette.ink,
-        stripe: ProgressPalette.inkSecondary,
-        iconBg: ProgressPalette.slate50,
-        badgeBg: ProgressPalette.slate25,
-        badgeBorder: Color(0xFFDCE3EC),
-        cardTint: Color(0xFFF8FAFC),
-        trackBg: ProgressPalette.slate100,
-        icon: Icons.edit_note_rounded,
-      );
-    case 'VOCABULARY':
-      return const ProgressSkillTheme(
-        key: 'VOCABULARY',
-        label: 'Từ vựng',
-        fullName: 'Từ vựng',
-        accent: Color(0xFF20623F),
-        stripe: ProgressPalette.emerald500,
-        iconBg: ProgressPalette.emerald25,
-        badgeBg: Color(0xFFF2FAF5),
-        badgeBorder: Color(0xFFC5E5D0),
-        cardTint: Color(0xFFF6FBF8),
-        trackBg: ProgressPalette.emerald50,
-        icon: Icons.style_rounded,
-      );
-    case 'SPEAKING':
-      return const ProgressSkillTheme(
-        key: 'SPEAKING',
-        label: 'Nói AI',
-        fullName: 'Nói AI',
-        accent: ProgressPalette.emerald700,
-        stripe: ProgressPalette.emerald650,
-        iconBg: ProgressPalette.emerald50,
-        badgeBg: ProgressPalette.emerald25,
-        badgeBorder: ProgressPalette.emerald200,
-        cardTint: Color(0xFFF4FBF6),
-        trackBg: Color(0xFFD4EEDD),
-        icon: Icons.mic_none_rounded,
-      );
-    case 'WRITING':
-      return const ProgressSkillTheme(
-        key: 'WRITING',
-        label: 'Viết AI',
-        fullName: 'Viết AI',
-        accent: Color(0xFF394452),
-        stripe: Color(0xFF475569),
-        iconBg: ProgressPalette.slate50,
-        badgeBg: ProgressPalette.slate25,
-        badgeBorder: ProgressPalette.slateDashed,
-        cardTint: Color(0xFFF8FAFC),
-        trackBg: ProgressPalette.slate100,
-        icon: Icons.description_outlined,
-      );
-    case 'READING':
-    default:
-      return const ProgressSkillTheme(
-        key: 'READING',
-        label: 'Đọc',
-        fullName: 'Đọc hiểu',
-        accent: ProgressPalette.emerald700,
-        stripe: ProgressPalette.emerald700,
-        iconBg: ProgressPalette.emerald25,
-        badgeBg: ProgressPalette.emerald25,
-        badgeBorder: ProgressPalette.emerald200,
-        cardTint: ProgressPalette.emeraldTint,
-        trackBg: ProgressPalette.emerald50,
-        icon: Icons.menu_book_rounded,
-      );
+Color progressScoreInkColor(int score) {
+  if (score >= 80) return ProgressPalette.emerald700;
+  if (score <= 50) return ProgressPalette.amberInk;
+  return ProgressPalette.petrolInk;
+}
+
+Color progressScoreAccentColor(int score) {
+  if (score >= 80) return ProgressPalette.emerald700;
+  if (score <= 50) return ProgressPalette.amberAccent;
+  return ProgressPalette.petrol;
+}
+
+ProgressSkillTheme progressSkillThemeFor(
+  String rawKey, {
+  bool metGoal = false,
+  int? score,
+}) {
+  final (String key, String label, String fullName, IconData icon) meta =
+      switch (rawKey.trim().toUpperCase()) {
+        'LISTENING' => (
+          'LISTENING',
+          'Nghe',
+          'Nghe hiểu',
+          Icons.headphones_rounded,
+        ),
+        'GRAMMAR' => (
+          'GRAMMAR',
+          'Ngữ pháp',
+          'Ngữ pháp',
+          Icons.edit_note_rounded,
+        ),
+        'VOCABULARY' => (
+          'VOCABULARY',
+          'Từ vựng',
+          'Từ vựng',
+          Icons.style_rounded,
+        ),
+        'SPEAKING' => (
+          'SPEAKING',
+          'Nói AI',
+          'Nói AI',
+          Icons.mic_none_rounded,
+        ),
+        'WRITING' => (
+          'WRITING',
+          'Viết AI',
+          'Viết AI',
+          Icons.description_outlined,
+        ),
+        'READING' || _ => (
+          'READING',
+          'Đọc',
+          'Đọc hiểu',
+          Icons.menu_book_rounded,
+        ),
+      };
+
+  final bool isEmerald = score != null ? score >= 80 : metGoal;
+  final bool isAmber = score != null && score <= 50;
+
+  if (isEmerald) {
+    return ProgressSkillTheme(
+      key: meta.$1,
+      label: meta.$2,
+      fullName: meta.$3,
+      accent: ProgressPalette.emerald700,
+      stripe: ProgressPalette.emerald700,
+      iconBg: const Color(0xFFE7F6ED),
+      badgeBg: ProgressPalette.emerald25,
+      badgeBorder: ProgressPalette.emerald200,
+      cardTint: ProgressPalette.emeraldTint,
+      trackBg: const Color(0xFFDCF1E0),
+      icon: meta.$4,
+    );
   }
+
+  if (isAmber) {
+    return ProgressSkillTheme(
+      key: meta.$1,
+      label: meta.$2,
+      fullName: meta.$3,
+      accent: ProgressPalette.amberInk,
+      stripe: ProgressPalette.amberAccent,
+      iconBg: ProgressPalette.amberSoft,
+      badgeBg: ProgressPalette.amberBg,
+      badgeBorder: ProgressPalette.amberBorder,
+      cardTint: ProgressPalette.amberBg,
+      trackBg: ProgressPalette.amberSoft,
+      icon: meta.$4,
+    );
+  }
+
+  return ProgressSkillTheme(
+    key: meta.$1,
+    label: meta.$2,
+    fullName: meta.$3,
+    accent: ProgressPalette.petrolInk,
+    stripe: ProgressPalette.petrol,
+    iconBg: ProgressPalette.petrolIconBg,
+    badgeBg: ProgressPalette.petrolBg,
+    badgeBorder: ProgressPalette.petrolBorder,
+    cardTint: ProgressPalette.petrolBg,
+    trackBg: ProgressPalette.petrolTrack,
+    icon: meta.$4,
+  );
 }
 
 class ProgressDayEntry {
@@ -233,6 +268,7 @@ class ProgressSkillStat {
   final String? countLabel;
 
   bool get hasData => attemptsCount > 0 && score != null;
+  bool get metTarget => hasData && (score ?? 0) >= targetScore;
   bool get isPracticedWithoutScore => attemptsCount > 0 && score == null;
   bool get isVocabularySrs => skillKey.toUpperCase() == 'VOCABULARY';
   bool get isLowSample => !isVocabularySrs && hasData && attemptsCount < 3;
@@ -323,7 +359,7 @@ class CefrMilestoneSkillBreakdown {
   int get doneLessons => grammar.done + listening.done + reading.done;
 }
 
-enum ProgressPillTone { emerald, warn, neutral, error }
+enum ProgressPillTone { emerald, warn, petrol, neutral, error }
 
 class ProgressSurfaceCard extends StatelessWidget {
   const ProgressSurfaceCard({
@@ -340,7 +376,7 @@ class ProgressSurfaceCard extends StatelessWidget {
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
     return Container(
       width: double.infinity,
-      padding: padding ?? EdgeInsets.all(narrow ? 14 : 18),
+      padding: padding ?? EdgeInsets.all(narrow ? 12 : 15),
       decoration: BoxDecoration(
         color: ProgressPalette.white,
         borderRadius: AppRadius.cardRadius,
@@ -364,34 +400,38 @@ class ProgressCardHeader extends StatelessWidget {
     required this.title,
     this.icon,
     this.trailing,
+    this.iconBackgroundColor,
+    this.iconColor,
   });
 
   final String title;
   final IconData? icon;
   final Widget? trailing;
+  final Color? iconBackgroundColor;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
-    final double badgeSize = narrow ? 30 : 32;
+    final double badgeSize = narrow ? 36 : 40;
     return Row(
       children: [
         if (icon != null) ...[
           Container(
             width: badgeSize,
             height: badgeSize,
-            decoration: const BoxDecoration(
-              color: AppColors.primary25,
-              borderRadius: BorderRadius.all(Radius.circular(10)),
+            decoration: BoxDecoration(
+              color: iconBackgroundColor ?? ProgressPalette.emerald25,
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
             ),
             alignment: Alignment.center,
             child: Icon(
               icon,
-              size: narrow ? 17 : 18,
-              color: AppColors.primary700,
+              size: narrow ? 21 : 23,
+              color: iconColor ?? ProgressPalette.emerald700,
             ),
           ),
-          SizedBox(width: narrow ? 8 : 10),
+          SizedBox(width: narrow ? 9 : 11),
         ],
         Expanded(
           child: Align(
@@ -645,6 +685,11 @@ class ProgressTonePill extends StatelessWidget {
         ProgressPalette.warningBorder,
         ProgressPalette.warningInk,
       ),
+      ProgressPillTone.petrol => (
+        ProgressPalette.petrolBg,
+        ProgressPalette.petrolBorder,
+        ProgressPalette.petrolInk,
+      ),
       ProgressPillTone.error => (
         ProgressPalette.errorBg,
         ProgressPalette.errorBorder,
@@ -694,44 +739,64 @@ class ProgressActionPillButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.secondary = false,
+    this.petrolSecondary = false,
+    this.elevatedOutline = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool secondary;
+  final bool petrolSecondary;
+  final bool elevatedOutline;
 
   @override
   Widget build(BuildContext context) {
-    final Color bg = secondary
+    final Color bg = elevatedOutline
+        ? ProgressPalette.white
+        : petrolSecondary
+        ? ProgressPalette.white
+        : secondary
         ? ProgressPalette.emerald25
         : ProgressPalette.emerald700;
-    final Color fg = secondary
+    final Color fg = elevatedOutline
+        ? ProgressPalette.ink
+        : petrolSecondary
+        ? ProgressPalette.petrolInk
+        : secondary
         ? ProgressPalette.emerald700
         : ProgressPalette.white;
-    return ProgressPressScale(
-      enabled: onPressed != null,
-      child: Material(
-        color: onPressed == null ? ProgressPalette.slate100 : bg,
-        shape: StadiumBorder(
-          side: secondary
-              ? const BorderSide(color: ProgressPalette.emerald200)
-              : BorderSide.none,
-        ),
-        child: InkWell(
-          onTap: onPressed,
-          customBorder: const StadiumBorder(),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 36),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Center(
-                widthFactor: 1,
+    final BorderSide side = elevatedOutline
+        ? BorderSide(
+            color: onPressed == null
+                ? ProgressPalette.slate200
+                : ProgressPalette.slate300,
+            width: 1.3,
+          )
+        : petrolSecondary
+        ? const BorderSide(color: ProgressPalette.petrolBorder)
+        : secondary
+        ? const BorderSide(color: ProgressPalette.emerald200)
+        : BorderSide.none;
+    Widget button = Material(
+      color: onPressed == null ? ProgressPalette.slate100 : bg,
+      shape: StadiumBorder(side: side),
+      child: InkWell(
+        onTap: onPressed,
+        customBorder: const StadiumBorder(),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Center(
+              widthFactor: 1,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Text(
                   label,
                   maxLines: 1,
                   softWrap: false,
                   style: designText(
-                    12.5,
+                    14,
                     weight: FontWeight.w700,
                     color: onPressed == null
                         ? ProgressPalette.inkTertiary
@@ -745,6 +810,29 @@ class ProgressActionPillButton extends StatelessWidget {
         ),
       ),
     );
+    if (elevatedOutline && onPressed != null) {
+      button = DecoratedBox(
+        decoration: const BoxDecoration(
+          borderRadius: AppRadius.pill,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0xFFCBD5E1),
+              offset: Offset(0, 2.5),
+            ),
+            BoxShadow(
+              color: Color(0x141A2029),
+              offset: Offset(0, 4),
+              blurRadius: 8,
+            ),
+          ],
+        ),
+        child: button,
+      );
+    }
+    return ProgressPressScale(
+      enabled: onPressed != null,
+      child: button,
+    );
   }
 }
 
@@ -755,6 +843,7 @@ final RegExp _kProminentMetricPattern = RegExp(
 Widget _buildProminentMetricValue(
   String raw, {
   required Color color,
+  Color? unitColor,
   required double numSize,
   required double unitSize,
 }) {
@@ -794,7 +883,7 @@ Widget _buildProminentMetricValue(
           text: unitPart,
           style: designHeading(
             unitSize,
-            color: color.withValues(alpha: 0.9),
+            color: unitColor ?? color.withValues(alpha: 0.9),
             height: 1.1,
           ).copyWith(fontWeight: FontWeight.w700),
         ),
@@ -877,7 +966,7 @@ class _ProgressReadoutStripState extends State<ProgressReadoutStrip>
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
                 style: designText(
-                  13.5,
+                  14,
                   weight: FontWeight.w700,
                   color: ProgressPalette.ink,
                   height: 1.25,
@@ -1068,6 +1157,7 @@ class ProgressRhythmCard extends StatefulWidget {
 class _ProgressRhythmCardState extends State<ProgressRhythmCard>
     with TickerProviderStateMixin {
   bool _is7d = true;
+  bool _showGoalInfo = false;
   late int _selectedIdx = math.max(0, widget.days7.length - 1);
   late int _prevSelectedIdx = _selectedIdx;
   bool _started = false;
@@ -1170,7 +1260,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
         ? (count > 0 ? widget.days7[idx].goalMinutes : 15)
         : (count > 0 ? widget.weeks4[idx].goalMinutes : 105);
     final String goalLabel =
-        'Mục tiêu ${goal}p${_is7d ? '/ngày' : '/7 ngày'}';
+        'Mục tiêu: $goal phút${_is7d ? '/ngày' : '/7 ngày'}';
 
     final List<_RhythmBarDatum> bars = _is7d
         ? [
@@ -1233,7 +1323,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
           metricColor = ProgressPalette.emerald700;
         } else if (sel.minutes > 0) {
           final missing = math.max(1, sel.goalMinutes - sel.minutes);
-          detailSub = '${sel.lessons} bài · Thiếu ${missing}p';
+          detailSub = '${sel.lessons} bài · Thiếu $missing phút';
           metricStr = '${sel.minutes} phút';
           metricColor = ProgressPalette.warningInk;
         } else {
@@ -1262,8 +1352,8 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
         widget.hasAnyStudyActivity ||
         widget.days7.any((d) => d.minutes > 0 || d.hasActivity || d.lessons > 0) ||
         widget.weeks4.any((w) => w.minutes > 0 || w.activeDays > 0);
-    final String avgPillLabel = widget.avgMinutesPerDay >= 1
-        ? 'TB ${widget.avgMinutesPerDay}p/ngày'
+    final String avgHeaderLabel = widget.avgMinutesPerDay >= 1
+        ? 'TB ${widget.avgMinutesPerDay} phút/ngày'
         : hasRecordedTime
         ? '<1 phút/ngày'
         : '0 phút/ngày';
@@ -1301,7 +1391,9 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
         : 'có hoạt động';
 
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
-    final double statGap = narrow ? 7.0 : 9.0;
+    final String goalInfoText = _is7d
+        ? 'Cách tính MT 7 ngày ($totalRangeGoal phút): Cộng dồn mục tiêu từng ngày đã lưu trong 7 ngày qua. Đường nét đứt thể hiện mục tiêu của ngày đang chọn ($goal phút/ngày).'
+        : 'Cách tính MT 28 ngày ($totalRangeGoal phút): Cộng dồn mục tiêu của 4 chu kỳ 7 ngày gần nhất. Đường nét đứt thể hiện mục tiêu của chu kỳ đang chọn ($goal phút/7 ngày).';
 
     return ProgressSurfaceCard(
       key: const Key('progressRhythmCard'),
@@ -1311,14 +1403,21 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
           ProgressCardHeader(
             title: 'Thời gian học',
             icon: Icons.schedule_rounded,
-            trailing: ProgressTonePill(
-              label: avgPillLabel,
-              tone: widget.avgMinutesPerDay >= 1 || hasRecordedTime
-                  ? ProgressPillTone.emerald
-                  : ProgressPillTone.neutral,
+            trailing: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: narrow ? 136 : 190),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: ProgressTonePill(
+                  label: avgHeaderLabel,
+                  tone: (widget.avgMinutesPerDay >= 1 || hasRecordedTime)
+                      ? ProgressPillTone.emerald
+                      : ProgressPillTone.neutral,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           _MiniSlidingTabs(
             leftKey: const Key('progressRhythm7d'),
             rightKey: const Key('progressRhythm4w'),
@@ -1328,93 +1427,189 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
             reduceMotion: reduceMotion,
             onSelected: (i) => _switchMode(i == 0),
           ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _RhythmMiniStatTile(
-                  label: _is7d ? 'Tổng 7 ngày' : 'Tổng 28 ngày',
-                  value: '${totalRangeMinutes}p',
-                  sublabel: 'mục tiêu ${totalRangeGoal}p',
-                  highlight: totalRangeMinutes > 0,
-                ),
-              ),
-              SizedBox(width: statGap),
-              Expanded(
-                child: _RhythmMiniStatTile(
-                  label: 'Ngày học',
-                  value: activeDaysValue,
-                  sublabel: activeDaysSublabel,
-                  highlight: activeDaysInRange > 0,
-                ),
-              ),
-              SizedBox(width: statGap),
-              Expanded(
-                child: _RhythmMiniStatTile(
-                  label: 'Chuỗi ngày',
-                  value: '${widget.streakDays} ngày',
-                  sublabel: 'liên tiếp có học',
-                  highlight: widget.streakDays > 0,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+          const SizedBox(height: 12),
+          IntrinsicHeight(
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 3.5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: ProgressPalette.emerald25,
-                    borderRadius: AppRadius.pill,
-                    border: Border.all(color: ProgressPalette.emerald200),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: 14,
-                        height: 2,
-                        child: CustomPaint(
-                          painter: _MiniDashLinePainter(
-                            color: ProgressPalette.emerald600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        goalLabel,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: designText(
-                          12,
-                          weight: FontWeight.w700,
-                          color: ProgressPalette.emerald700,
-                          height: 1.2,
-                        ),
-                      ),
-                    ],
+                Expanded(
+                  child: _RhythmCompactStatCell(
+                    label: _is7d ? 'Tổng 7 ngày' : 'Tổng 28 ngày',
+                    value: '$totalRangeMinutes phút',
+                    sublabel: 'MT $totalRangeGoal phút',
+                    narrow: narrow,
+                    numberAccentColor: totalRangeMinutes > 0
+                        ? ProgressPalette.emerald700
+                        : null,
                   ),
                 ),
-                const SizedBox(width: 12),
-                const _LegendSwatch(
-                  color: ProgressPalette.emerald700,
-                  label: 'Đạt mục tiêu',
+                SizedBox(width: narrow ? 6 : 8),
+                Expanded(
+                  child: _RhythmCompactStatCell(
+                    label: 'Ngày học',
+                    value: activeDaysValue,
+                    sublabel: activeDaysSublabel,
+                    narrow: narrow,
+                    numberAccentColor: activeDaysInRange > 0
+                        ? ProgressPalette.petrolInk
+                        : null,
+                  ),
                 ),
-                const SizedBox(width: 10),
-                const _LegendSwatch(
-                  color: ProgressPalette.emerald100,
-                  borderColor: ProgressPalette.emerald200,
-                  label: 'Có học',
+                SizedBox(width: narrow ? 6 : 8),
+                Expanded(
+                  child: _RhythmCompactStatCell(
+                    label: 'Chuỗi ngày',
+                    value: '${widget.streakDays} ngày',
+                    sublabel: 'liên tiếp có học',
+                    narrow: narrow,
+                    numberAccentColor: widget.streakDays > 0
+                        ? ProgressPalette.amberAccent
+                        : null,
+                    showFlameIcon: true,
+                  ),
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Semantics(
+                button: true,
+                toggled: _showGoalInfo,
+                label: '$goalLabel, xem cách tính mục tiêu',
+                child: Material(
+                  color: ProgressPalette.amberBg,
+                  shape: const StadiumBorder(
+                    side: BorderSide(color: ProgressPalette.amberBorder),
+                  ),
+                  child: InkWell(
+                    key: const Key('progressGoalInfoBtn'),
+                    customBorder: const StadiumBorder(),
+                    onTap: () => setState(() => _showGoalInfo = !_showGoalInfo),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 40),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 14,
+                              height: 2,
+                              child: CustomPaint(
+                                painter: _MiniDashLinePainter(
+                                  color: ProgressPalette.amberAccent,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              goalLabel,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: designText(
+                                12,
+                                weight: FontWeight.w700,
+                                color: ProgressPalette.amberInk,
+                                height: 1.2,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Icon(
+                              Icons.info_outline_rounded,
+                              size: 16,
+                              color: ProgressPalette.amberInk,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _LegendSwatch(
+                    color: ProgressPalette.emerald700,
+                    label: 'Đạt mục tiêu',
+                  ),
+                  SizedBox(width: 10),
+                  _LegendSwatch(
+                    color: ProgressPalette.emerald100,
+                    borderColor: ProgressPalette.emerald200,
+                    label: 'Có học',
+                  ),
+                ],
+              ),
+            ],
+          ),
+          ProgressAnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            child: _showGoalInfo
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Container(
+                      key: const Key('progressGoalInfoBox'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+                      decoration: BoxDecoration(
+                        color: ProgressPalette.petrolBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: ProgressPalette.petrolBorder,
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              goalInfoText,
+                              style: designText(
+                                12.5,
+                                weight: FontWeight.w500,
+                                color: ProgressPalette.petrolInk,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                          Semantics(
+                            button: true,
+                            label: 'Đóng giải thích mục tiêu',
+                            child: Material(
+                              color: Colors.transparent,
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                key: const Key('progressGoalInfoClose'),
+                                customBorder: const CircleBorder(),
+                                onTap: () =>
+                                    setState(() => _showGoalInfo = false),
+                                child: const SizedBox(
+                                  width: 36,
+                                  height: 36,
+                                  child: Icon(
+                                    Icons.close_rounded,
+                                    size: 17,
+                                    color: ProgressPalette.petrolInk,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -1441,7 +1636,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                 if (bars.isNotEmpty)
                   Positioned.fill(
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 30, right: 6),
+                      padding: const EdgeInsets.only(left: 34, right: 6),
                       child: Row(
                         children: [
                           for (var i = 0; i < bars.length; i++)
@@ -1479,77 +1674,85 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
   }
 }
 
-class _RhythmMiniStatTile extends StatelessWidget {
-  const _RhythmMiniStatTile({
+class _RhythmCompactStatCell extends StatelessWidget {
+  const _RhythmCompactStatCell({
     required this.label,
     required this.value,
-    required this.highlight,
+    required this.narrow,
     this.sublabel,
+    this.numberAccentColor,
+    this.showFlameIcon = false,
   });
 
   final String label;
   final String value;
-  final bool highlight;
+  final bool narrow;
   final String? sublabel;
+  final Color? numberAccentColor;
+  final bool showFlameIcon;
 
   @override
   Widget build(BuildContext context) {
-    final bool narrow = MediaQuery.sizeOf(context).width < 350;
-    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final Color valueColor = highlight
-        ? ProgressPalette.emerald700
-        : ProgressPalette.ink;
-    return AnimatedContainer(
-      duration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-      padding: EdgeInsets.symmetric(
-        horizontal: narrow ? 9 : 11,
-        vertical: narrow ? 10 : 12,
-      ),
+    final Color valueColor = numberAccentColor ?? ProgressPalette.ink;
+
+    return Container(
       decoration: BoxDecoration(
-        color: highlight
-            ? ProgressPalette.emeraldTint
-            : ProgressPalette.slate25,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(
-          color: highlight
-              ? ProgressPalette.emerald200
-              : ProgressPalette.slate100,
-        ),
+        color: ProgressPalette.slate25,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ProgressPalette.slate100),
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: narrow ? 8 : 10,
+        vertical: 10,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
-              label,
-              maxLines: 1,
-              softWrap: false,
-              style: designText(
-                11.5,
-                weight: FontWeight.w600,
-                color: ProgressPalette.inkSecondary,
-                height: 1.15,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: designText(
+                    12,
+                    weight: FontWeight.w600,
+                    color: ProgressPalette.inkSecondary,
+                    height: 1.15,
+                  ),
+                ),
+                if (showFlameIcon) ...[
+                  const SizedBox(width: 3),
+                  Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 14,
+                    color: numberAccentColor != null
+                        ? ProgressPalette.amberBright
+                        : ProgressPalette.inkTertiary,
+                  ),
+                ],
+              ],
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: _buildProminentMetricValue(
               value,
               color: valueColor,
-              numSize: narrow ? 20 : 24,
-              unitSize: narrow ? 12 : 13.5,
+              unitColor: ProgressPalette.inkSecondary,
+              numSize: narrow ? 18 : 20,
+              unitSize: 13,
             ),
           ),
           if (sublabel != null && sublabel!.isNotEmpty) ...[
-            const SizedBox(height: 5),
+            const SizedBox(height: 3),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -1558,7 +1761,7 @@ class _RhythmMiniStatTile extends StatelessWidget {
                 maxLines: 1,
                 softWrap: false,
                 style: designText(
-                  11,
+                  12,
                   weight: FontWeight.w500,
                   color: ProgressPalette.inkTertiary,
                   height: 1.15,
@@ -1803,7 +2006,7 @@ class _RhythmBarPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (bars.isEmpty) return;
-    const double padLeft = 30;
+    const double padLeft = 34;
     const double padRight = 6;
     const double yBase = 116;
     const double plotH = 86;
@@ -1867,10 +2070,10 @@ class _RhythmBarPainter extends CustomPainter {
         text: TextSpan(
           text: tickLabel,
           style: designText(
-            9.5,
-            weight: isGoalTick ? FontWeight.w600 : FontWeight.w500,
+            12,
+            weight: isGoalTick ? FontWeight.w700 : FontWeight.w500,
             color: isGoalTick
-                ? ProgressPalette.emerald700
+                ? ProgressPalette.amberInk
                 : ProgressPalette.inkTertiary,
             height: 1.0,
           ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
@@ -1885,8 +2088,8 @@ class _RhythmBarPainter extends CustomPainter {
     }
 
     final goalPaint = Paint()
-      ..color = ProgressPalette.emerald600
-      ..strokeWidth = 1.5;
+      ..color = ProgressPalette.amberAccent
+      ..strokeWidth = 1.6;
     _drawDashedLine(
       canvas,
       Offset(padLeft, yGoal),
@@ -2012,6 +2215,11 @@ class _RhythmBarPainter extends CustomPainter {
         valColor =
             Color.lerp(baseValColor, ProgressPalette.ink, selWeight) ??
             ProgressPalette.ink;
+      } else if (hasAct && b.measured) {
+        valLabel = '<1p';
+        valColor = isSel
+            ? ProgressPalette.emerald700
+            : const Color(0xFF52735D);
       } else if (isSel) {
         if (hasAct) {
           valLabel = '•';
@@ -2180,7 +2388,7 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
   @override
   Widget build(BuildContext context) {
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
-    final double gap = narrow ? 5 : 6;
+    final double gap = narrow ? 3 : 4;
     final int totalSlots =
         widget.leadingSpacers + widget.cells.length + widget.trailingSpacers;
     final int rowCount = (totalSlots / 7).ceil();
@@ -2247,7 +2455,7 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProgressCardHeader(
-            title: 'Chuyên cần 28 ngày',
+            title: 'Chuyên cần',
             icon: Icons.calendar_month_rounded,
             trailing: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: narrow ? 136 : 190),
@@ -2375,7 +2583,7 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
   }
 
   Widget _buildSlot(int slot, int selectedIdx, bool narrow) {
-    final double cellHeight = narrow ? 34 : 38;
+    final double cellHeight = narrow ? 40 : 44;
     final int cellIndex = slot - widget.leadingSpacers;
     if (cellIndex < 0 || cellIndex >= widget.cells.length) {
       return ExcludeSemantics(
@@ -2425,43 +2633,30 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
         ? Duration.zero
         : const Duration(milliseconds: 180);
 
-    Widget box = AnimatedContainer(
+    final double innerRadius = narrow ? 7.0 : 8.0;
+    final double ringGap = narrow ? 1.2 : 1.5;
+    final double ringStroke = narrow ? 2.6 : 3.2;
+    final double outerRadius = innerRadius + ringGap + ringStroke;
+    final Color ringColor = isSelected
+        ? ProgressPalette.ink
+        : cell.isToday
+        ? ProgressPalette.amberAccent
+        : Colors.transparent;
+
+    Widget innerBox = AnimatedContainer(
       duration: cellAnimDur,
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(innerRadius),
         border: untracked ? null : Border.all(color: border),
-        boxShadow: isSelected
-            ? const [
-                BoxShadow(
-                  color: ProgressPalette.white,
-                  spreadRadius: 1.5,
-                ),
-                BoxShadow(
-                  color: ProgressPalette.ink,
-                  spreadRadius: 3.0,
-                ),
-              ]
-            : cell.isToday
-            ? const [
-                BoxShadow(
-                  color: ProgressPalette.white,
-                  spreadRadius: 1.5,
-                ),
-                BoxShadow(
-                  color: ProgressPalette.emerald700,
-                  spreadRadius: 3.0,
-                ),
-              ]
-            : null,
       ),
       alignment: Alignment.center,
       child: AnimatedDefaultTextStyle(
         duration: cellAnimDur,
         curve: Curves.easeOutCubic,
         style: designText(
-          12.5,
+          narrow ? 12 : 12.5,
           weight: FontWeight.w700,
           color: fg,
           height: 1.0,
@@ -2474,22 +2669,26 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
     );
 
     if (untracked) {
-      box = CustomPaint(
-        foregroundPainter: const _DashedRRectPainter(
+      innerBox = CustomPaint(
+        foregroundPainter: _DashedRRectPainter(
           color: ProgressPalette.slateDashed,
-          radius: 7,
+          radius: innerRadius,
           dashWidth: 3.5,
           dashGap: 2.5,
         ),
-        child: box,
+        child: innerBox,
       );
     }
 
-    box = AnimatedScale(
-      scale: isSelected ? 1.06 : 1.0,
+    Widget box = AnimatedContainer(
       duration: cellAnimDur,
-      curve: kProgressSpringCurve,
-      child: box,
+      curve: Curves.easeOutCubic,
+      padding: EdgeInsets.all(ringGap),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(outerRadius),
+        border: Border.all(color: ringColor, width: ringStroke),
+      ),
+      child: innerBox,
     );
 
     if (!reduceMotion) {
@@ -2518,6 +2717,7 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
             '${cell.weekdayLabel} ${cell.dateShort}: $stateLabel${!cell.measured ? '' : ', ${cell.minutes} phút'}',
         child: GestureDetector(
           key: ValueKey('heatmapCell_$cellIndex'),
+          behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _selectedIdx = cellIndex),
           child: box,
         ),
@@ -2624,8 +2824,8 @@ class _HeatmapNavButton extends StatelessWidget {
                 maxLines: 1,
                 softWrap: false,
                 style: designText(
-                  12.5,
-                  weight: FontWeight.w600,
+                  13,
+                  weight: FontWeight.w700,
                   color: ProgressPalette.ink,
                   height: 1.2,
                 ),
@@ -2664,6 +2864,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
     with SingleTickerProviderStateMixin {
   int _selectedIdx = 0;
   bool _vocabSelected = false;
+  bool _showRadarInfo = false;
 
   late final AnimationController _detailCtrl;
 
@@ -2739,11 +2940,59 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
     final ProgressSkillStat? sel =
         scoredSkills.isEmpty ? null : scoredSkills[selIdx];
 
-    final Widget headerPill = widget.recommendedReadingLabel != null
-        ? ProgressTonePill(
-            key: const Key('progressRecommendedLevel'),
-            label: 'Đọc ${widget.recommendedReadingLabel}',
-            tone: ProgressPillTone.emerald,
+    final Widget headerTrailing = (allFiveReady && sel != null)
+        ? Semantics(
+            button: true,
+            toggled: _showRadarInfo,
+            label: 'Giải thích cách đọc biểu đồ Radar',
+            child: Material(
+              color: _showRadarInfo
+                  ? ProgressPalette.petrol
+                  : ProgressPalette.petrolBg,
+              shape: const StadiumBorder(
+                side: BorderSide(color: ProgressPalette.petrolBorder),
+              ),
+              child: InkWell(
+                key: const Key('progressRadarInfoBtn'),
+                customBorder: const StadiumBorder(),
+                onTap: () => setState(() => _showRadarInfo = !_showRadarInfo),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 16,
+                          color: _showRadarInfo
+                              ? ProgressPalette.white
+                              : ProgressPalette.petrolInk,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          'Giải thích',
+                          maxLines: 1,
+                          softWrap: false,
+                          style: designText(
+                            12,
+                            weight: FontWeight.w700,
+                            color: _showRadarInfo
+                                ? ProgressPalette.white
+                                : ProgressPalette.petrolInk,
+                            height: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           )
         : ProgressTonePill(
             label: '$practicedScoredCount/${scoredSkills.length} kỹ năng',
@@ -2758,10 +3007,10 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
           ProgressCardHeader(
             title: 'Kỹ năng',
             icon: Icons.radar_rounded,
-            trailing: headerPill,
+            trailing: headerTrailing,
           ),
           if (allFiveReady && sel != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 14,
               runSpacing: 6,
@@ -2798,13 +3047,13 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                       height: 2,
                       child: CustomPaint(
                         painter: _MiniDashLinePainter(
-                          color: ProgressPalette.inkTertiary,
+                          color: ProgressPalette.amberAccent,
                         ),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'Mục tiêu điểm trong app (${scoredSkills.first.targetScore}%)',
+                      'Mục tiêu ${scoredSkills.first.targetScore}%',
                       style: designText(
                         12.5,
                         weight: FontWeight.w600,
@@ -2816,22 +3065,72 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              'Điểm TB các bài đã làm · không đồng nghĩa đạt chuẩn ${widget.targetCefr}',
-              style: designText(
-                12,
-                color: ProgressPalette.inkSecondary,
-                height: 1.35,
-              ),
+            ProgressAnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              child: _showRadarInfo
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Container(
+                        key: const Key('progressRadarInfoBox'),
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+                        decoration: BoxDecoration(
+                          color: ProgressPalette.petrolBg,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: ProgressPalette.petrolBorder,
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Cách đọc biểu đồ: Điểm mỗi trục là trung bình các bài đã làm trong ứng dụng. Mốc ${scoredSkills.first.targetScore}% là mục tiêu luyện tập nội bộ · không đồng nghĩa đạt chuẩn ${widget.targetCefr}.',
+                                style: designText(
+                                  12.5,
+                                  weight: FontWeight.w500,
+                                  color: ProgressPalette.petrolInk,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                            Semantics(
+                              button: true,
+                              label: 'Đóng giải thích biểu đồ',
+                              child: Material(
+                                color: Colors.transparent,
+                                shape: const CircleBorder(),
+                                child: InkWell(
+                                  key: const Key('progressRadarInfoClose'),
+                                  customBorder: const CircleBorder(),
+                                  onTap: () =>
+                                      setState(() => _showRadarInfo = false),
+                                  child: const SizedBox(
+                                    width: 36,
+                                    height: 36,
+                                    child: Icon(
+                                      Icons.close_rounded,
+                                      size: 17,
+                                      color: ProgressPalette.petrolInk,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             _SkillsRadarInteractiveChart(
               skills: scoredSkills,
               selectedIndex: selIdx,
               onSelect: _selectSkillIndex,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             _buildCompactRadarDetailCard(sel),
           ] else if (sel != null) ...[
             const SizedBox(height: 14),
@@ -2881,7 +3180,10 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
   }
 
   Widget _buildVocabSeparatedSection(ProgressSkillStat vocab) {
-    final pal = progressSkillThemeFor(vocab.skillKey);
+    final pal = progressSkillThemeFor(
+      vocab.skillKey,
+      metGoal: vocab.metTarget,
+    );
     final bool hasData = vocab.hasData;
     final bool practicedNoScore = vocab.isPracticedWithoutScore;
     final bool activeVisual = hasData || practicedNoScore;
@@ -2899,96 +3201,84 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
       children: [
         const Divider(height: 1, thickness: 1, color: ProgressPalette.slate100),
         const SizedBox(height: 14),
-        Text(
-          'Chỉ số ghi nhớ · Tách khỏi Radar điểm',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: designText(
-            12,
-            weight: FontWeight.w600,
-            color: ProgressPalette.inkSecondary,
-            height: 1.3,
-          ),
-        ),
-        const SizedBox(height: 9),
         Material(
           color: Colors.transparent,
-          borderRadius: AppRadius.cardSm,
+          borderRadius: BorderRadius.circular(14),
           child: InkWell(
             key: const ValueKey('progressSkillRow_VOCABULARY'),
-            borderRadius: AppRadius.cardSm,
+            borderRadius: BorderRadius.circular(14),
             onTap: () => setState(() => _vocabSelected = !_vocabSelected),
             child: AnimatedContainer(
               duration: animDur,
               curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+              width: double.infinity,
+              padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(
-                color: _vocabSelected
-                    ? ProgressPalette.emeraldTint
-                    : ProgressPalette.white,
-                borderRadius: AppRadius.cardSm,
+                color: _vocabSelected ? pal.cardTint : ProgressPalette.slate25,
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: _vocabSelected
-                      ? ProgressPalette.emerald700
-                      : ProgressPalette.slate100,
+                      ? pal.stripe
+                      : activeVisual
+                      ? pal.badgeBorder
+                      : ProgressPalette.slate200,
                 ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Container(
-                        width: 24,
-                        height: 24,
+                        width: 42,
+                        height: 42,
                         decoration: BoxDecoration(
                           color: activeVisual
                               ? pal.iconBg
                               : ProgressPalette.slate50,
-                          borderRadius: BorderRadius.circular(7),
+                          borderRadius: BorderRadius.circular(11),
                         ),
                         alignment: Alignment.center,
                         child: Icon(
                           pal.icon,
-                          size: 14,
+                          size: 21,
                           color: activeVisual
                               ? pal.accent
                               : ProgressPalette.inkSecondary,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 11),
                       Expanded(
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Flexible(
-                              child: Text(
-                                pal.label,
-                                maxLines: 1,
-                                softWrap: false,
-                                overflow: TextOverflow.ellipsis,
-                                style: designHeading(
-                                  13.5,
-                                  color: ProgressPalette.ink,
-                                  height: 1.2,
-                                ).copyWith(fontWeight: FontWeight.w700),
+                            Text(
+                              'Ghi nhớ từ vựng',
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: designHeading(
+                                14.5,
+                                color: ProgressPalette.ink,
+                                height: 1.2,
+                              ).copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              activeVisual
+                                  ? 'Tiến độ SRS · $countMeta'
+                                  : 'Ôn tập theo hệ thống SRS',
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: designText(
+                                12,
+                                weight: FontWeight.w500,
+                                color: ProgressPalette.inkSecondary,
+                                height: 1.2,
                               ),
                             ),
-                            if (activeVisual) ...[
-                              const SizedBox(width: 5),
-                              Flexible(
-                                child: Text(
-                                  '· $countMeta',
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: designText(
-                                    12,
-                                    color: ProgressPalette.inkTertiary,
-                                    height: 1.2,
-                                  ),
-                                ),
-                              ),
-                            ],
                           ],
                         ),
                       ),
@@ -2999,20 +3289,11 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerRight,
-                            child: Text(
-                              vocab.formattedScore,
-                              maxLines: 1,
-                              softWrap: false,
-                              style: designHeading(
-                                12.5,
-                                color: ProgressPalette.emerald700,
-                                height: 1.2,
-                              ).copyWith(
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
+                            child: ProgressTonePill(
+                              label: vocab.formattedScore,
+                              backgroundColor: ProgressPalette.white,
+                              borderColor: pal.badgeBorder,
+                              textColor: pal.accent,
                             ),
                           ),
                         )
@@ -3036,7 +3317,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                     ],
                   ),
                   if (hasData) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 11),
                     ProgressAnimatedBar(
                       value: score / 100.0,
                       minHeight: 7,
@@ -3044,70 +3325,67 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                       color: pal.stripe,
                     ),
                   ],
+                  ProgressAnimatedSize(
+                    duration: const Duration(milliseconds: 220),
+                    child: AnimatedSwitcher(
+                      duration: animDur,
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      child: _vocabSelected
+                          ? Padding(
+                              key: const ValueKey('vocabExpandedStrip'),
+                              padding: const EdgeInsets.only(top: 11),
+                              child: Column(
+                                children: [
+                                  Divider(
+                                    height: 1,
+                                    thickness: 1,
+                                    color: pal.badgeBorder.withValues(
+                                      alpha: 0.7,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          hasData
+                                              ? 'Từ vựng · $score% đã thuộc'
+                                              : 'Từ vựng · Chưa ôn tập',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: designText(
+                                            12.5,
+                                            weight: FontWeight.w600,
+                                            color: ProgressPalette.inkSecondary,
+                                            height: 1.25,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      ProgressActionPillButton(
+                                        label: '${vocab.ctaLabel} →',
+                                        elevatedOutline: true,
+                                        onPressed:
+                                            widget.onPracticeSkill == null
+                                            ? null
+                                            : () => widget.onPracticeSkill!(
+                                                'VOCABULARY',
+                                              ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            )
+                          : const SizedBox.shrink(
+                              key: ValueKey('vocabCollapsedStrip'),
+                            ),
+                    ),
+                  ),
                 ],
               ),
             ),
-          ),
-        ),
-        ProgressAnimatedSize(
-          duration: const Duration(milliseconds: 220),
-          child: AnimatedSwitcher(
-            duration: animDur,
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, -0.08),
-                  end: Offset.zero,
-                ).animate(animation),
-                child: child,
-              ),
-            ),
-            child: _vocabSelected
-                ? Padding(
-                    key: const ValueKey('vocabExpandedStrip'),
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 9,
-                      ),
-                      decoration: BoxDecoration(
-                        color: ProgressPalette.slate25,
-                        borderRadius: AppRadius.cardSm,
-                        border: Border.all(color: ProgressPalette.slate100),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              hasData
-                                  ? 'Từ vựng · $score% đã thuộc'
-                                  : 'Từ vựng · Chưa ôn tập',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: designHeading(
-                                12.5,
-                                color: ProgressPalette.ink,
-                                height: 1.2,
-                              ).copyWith(fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          ProgressActionPillButton(
-                            label: '${vocab.ctaLabel} →',
-                            onPressed: widget.onPracticeSkill == null
-                                ? null
-                                : () => widget.onPracticeSkill!('VOCABULARY'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : const SizedBox.shrink(key: ValueKey('vocabCollapsedStrip')),
           ),
         ),
       ],
@@ -3115,36 +3393,41 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
   }
 
   Widget _buildCompactRadarDetailCard(ProgressSkillStat sel) {
-    final pal = progressSkillThemeFor(sel.skillKey);
+    final pal = progressSkillThemeFor(
+      sel.skillKey,
+      metGoal: sel.metTarget,
+      score: sel.hasData ? sel.score : null,
+    );
     final int score = (sel.score ?? 0).clamp(0, 100);
     final String pillText = sel.isVocabularySrs
         ? 'SRS · Đã thuộc $score%'
         : (sel.skillKey == 'WRITING' || sel.skillKey == 'SPEAKING')
         ? 'Đã chấm ${sel.attemptsCount} bài'
-        : (sel.adaptiveLabel ?? 'Mức ${sel.cefr ?? widget.targetCefr}');
+        : 'Gợi ý luyện ${sel.adaptiveLabel ?? (sel.cefr ?? widget.targetCefr)}';
     final String countText = sel.countLabel ??
         (sel.isVocabularySrs
             ? '${sel.attemptsCount} từ đã ôn'
             : '${sel.attemptsCount} bài đã làm');
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Widget headerContent = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         AnimatedContainer(
+          key: const Key('progressSkillDetailIcon'),
           duration: reduceMotion
               ? Duration.zero
               : const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
-          width: 32,
-          height: 32,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
             color: pal.iconBg,
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(12),
           ),
           alignment: Alignment.center,
-          child: Icon(pal.icon, size: 18, color: pal.accent),
+          child: Icon(pal.icon, size: 24, color: pal.accent),
         ),
-        const SizedBox(width: 9),
+        const SizedBox(width: 11),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -3155,12 +3438,12 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
                 style: designHeading(
-                  14.5,
+                  15,
                   color: ProgressPalette.ink,
                   height: 1.2,
-                ).copyWith(fontWeight: FontWeight.w700),
+                ).copyWith(fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 5),
               Wrap(
                 spacing: 6,
                 runSpacing: 4,
@@ -3169,16 +3452,13 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: ProgressTonePill(
+                      key: sel.skillKey == 'READING'
+                          ? const Key('progressRecommendedLevel')
+                          : null,
                       label: pillText,
-                      backgroundColor: sel.adaptiveLabel != null
-                          ? ProgressPalette.emerald25
-                          : pal.badgeBg,
-                      borderColor: sel.adaptiveLabel != null
-                          ? ProgressPalette.emerald200
-                          : pal.badgeBorder,
-                      textColor: sel.adaptiveLabel != null
-                          ? ProgressPalette.emerald700
-                          : pal.accent,
+                      backgroundColor: ProgressPalette.white,
+                      borderColor: pal.badgeBorder,
+                      textColor: pal.accent,
                     ),
                   ),
                   if (sel.isLowSample)
@@ -3253,12 +3533,114 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
               },
               child: headerContent,
             ),
-          const SizedBox(height: 9),
-          ProgressAnimatedBar(
-            value: score / 100.0,
-            minHeight: 7,
-            backgroundColor: pal.trackBg,
-            color: pal.stripe,
+          const SizedBox(height: 11),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final double w = constraints.maxWidth;
+              final double midX = (w * 0.50 - 2.0).clamp(
+                0.0,
+                math.max(0.0, w - 4.0),
+              );
+              final double targetX =
+                  (w * (sel.targetScore.clamp(0, 100) / 100.0) - 2.0).clamp(
+                    0.0,
+                    math.max(0.0, w - 4.0),
+                  );
+              Widget buildTick(Key tickKey, double left) => Positioned(
+                key: tickKey,
+                left: left,
+                top: 0,
+                bottom: 0,
+                child: Container(
+                  width: 4,
+                  padding: const EdgeInsets.symmetric(horizontal: 1),
+                  decoration: BoxDecoration(
+                    color: ProgressPalette.white.withValues(alpha: 0.92),
+                    borderRadius: AppRadius.pill,
+                  ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: ProgressPalette.inkSecondary.withValues(
+                        alpha: 0.72,
+                      ),
+                      borderRadius: AppRadius.pill,
+                    ),
+                  ),
+                ),
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    height: 14,
+                    child: Stack(
+                      alignment: Alignment.centerLeft,
+                      clipBehavior: Clip.none,
+                      children: [
+                        ProgressAnimatedBar(
+                          value: score / 100.0,
+                          minHeight: 8,
+                          backgroundColor: pal.trackBg,
+                          color: pal.stripe,
+                        ),
+                        if (!sel.isVocabularySrs)
+                          buildTick(const Key('progressSkillTick50'), midX),
+                        buildTick(const Key('progressSkillTick80'), targetX),
+                      ],
+                    ),
+                  ),
+                  if (!sel.isVocabularySrs) ...[
+                    const SizedBox(height: 3),
+                    SizedBox(
+                      height: 13,
+                      width: w,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned(
+                            left: (w * 0.50 - 10).clamp(
+                              0.0,
+                              math.max(0.0, w - 20),
+                            ),
+                            child: Text(
+                              '50',
+                              style: designText(
+                                10.5,
+                                weight: FontWeight.w700,
+                                color: ProgressPalette.inkTertiary,
+                                height: 1.1,
+                              ).copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: (w * (sel.targetScore.clamp(0, 100) / 100.0) -
+                                    10)
+                                .clamp(0.0, math.max(0.0, w - 20)),
+                            child: Text(
+                              '${sel.targetScore}',
+                              style: designText(
+                                10.5,
+                                weight: FontWeight.w700,
+                                color: ProgressPalette.inkSecondary,
+                                height: 1.1,
+                              ).copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
           const SizedBox(height: 10),
           Row(
@@ -3270,16 +3652,18 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
                   style: designText(
-                    12,
+                    12.5,
                     weight: FontWeight.w600,
-                    color: ProgressPalette.inkTertiary,
+                    color: ProgressPalette.inkSecondary,
                     height: 1.2,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               ProgressActionPillButton(
+                key: const Key('progressSkillPracticeBtn'),
                 label: '${sel.ctaLabel} →',
+                elevatedOutline: true,
                 onPressed: widget.onPracticeSkill == null
                     ? null
                     : () => widget.onPracticeSkill!(sel.skillKey),
@@ -3296,7 +3680,11 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
     int index,
     bool selected,
   ) {
-    final pal = progressSkillThemeFor(item.skillKey);
+    final pal = progressSkillThemeFor(
+      item.skillKey,
+      metGoal: item.metTarget,
+      score: item.hasData ? item.score : null,
+    );
     final bool hasData = item.hasData;
     final bool practicedNoScore = item.isPracticedWithoutScore;
     final bool activeVisual = hasData || practicedNoScore;
@@ -3319,12 +3707,12 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
           decoration: BoxDecoration(
             color: selected
-                ? ProgressPalette.emeraldTint
+                ? pal.cardTint
                 : ProgressPalette.white,
             borderRadius: AppRadius.cardSm,
             border: Border.all(
               color: selected
-                  ? ProgressPalette.emerald700
+                  ? pal.stripe
                   : ProgressPalette.slate100,
             ),
           ),
@@ -3360,7 +3748,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                             softWrap: false,
                             overflow: TextOverflow.ellipsis,
                             style: designHeading(
-                              13.5,
+                              14,
                               color: ProgressPalette.ink,
                               height: 1.2,
                             ).copyWith(fontWeight: FontWeight.w700),
@@ -3398,7 +3786,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                           softWrap: false,
                           style: designHeading(
                             item.isVocabularySrs ? 13.5 : 16,
-                            color: ProgressPalette.emerald700,
+                            color: pal.accent,
                             height: 1.15,
                           ).copyWith(
                             fontWeight: FontWeight.w800,
@@ -3472,9 +3860,11 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
           ? '${pal.label} · Ít dữ liệu (${sel.attemptsCount}/3 bài)'
           : '${pal.label} · Đã chấm ${sel.attemptsCount} bài';
     } else {
+      final String levelLabel =
+          sel.adaptiveLabel ?? (sel.cefr ?? widget.targetCefr);
       leftText = sel.isLowSample
-          ? '${pal.label} · Mức ${sel.cefr ?? widget.targetCefr} · Ít dữ liệu'
-          : '${pal.label} · Mức ${sel.cefr ?? widget.targetCefr}';
+          ? '${pal.label} · Gợi ý luyện $levelLabel · Ít dữ liệu'
+          : '${pal.label} · Gợi ý luyện $levelLabel';
     }
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Widget stripRow = Row(
@@ -3482,18 +3872,22 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
         Expanded(
           child: Text(
             leftText,
+            key: sel.skillKey == 'READING'
+                ? const Key('progressRecommendedLevel')
+                : null,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: designHeading(
-              12.5,
+              13.5,
               color: ProgressPalette.ink,
-              height: 1.2,
+              height: 1.25,
             ).copyWith(fontWeight: FontWeight.w700),
           ),
         ),
         const SizedBox(width: 8),
         ProgressActionPillButton(
           label: '${sel.ctaLabel} →',
+          elevatedOutline: true,
           onPressed: widget.onPracticeSkill == null
               ? null
               : () => widget.onPracticeSkill!(sel.skillKey),
@@ -3583,7 +3977,7 @@ class _SkillsRadarInteractiveChartState
 
   static List<double> _extractRatios(List<ProgressSkillStat> list) => [
     for (var i = 0; i < list.length && i < 5; i++)
-      ((list[i].score ?? 0) / 100.0).clamp(0.15, 1.0),
+      ((list[i].score ?? 0) / 100.0).clamp(0.0, 1.0),
   ];
 
   @override
@@ -3655,7 +4049,28 @@ class _SkillsRadarInteractiveChartState
     final double dx = localPos.dx - center.dx;
     final double dy = localPos.dy - center.dy;
     final double dist = math.sqrt(dx * dx + dy * dy);
-    if (dist > radius + 24) return;
+    if (dist > radius + 28) return;
+
+    int? nearestVertexIdx;
+    double nearestVertexDist = 26.0;
+    for (var i = 0; i < widget.skills.length && i < _anglesDeg.length; i++) {
+      final double ratio = ((widget.skills[i].score ?? 0) / 100.0).clamp(0.0, 1.0);
+      final double rad = _anglesDeg[i] * math.pi / 180;
+      final Offset vx = Offset(
+        center.dx + radius * ratio * math.cos(rad),
+        center.dy + radius * ratio * math.sin(rad),
+      );
+      final double d = (localPos - vx).distance;
+      if (d < nearestVertexDist) {
+        nearestVertexDist = d;
+        nearestVertexIdx = i;
+      }
+    }
+    if (nearestVertexIdx != null) {
+      widget.onSelect(nearestVertexIdx);
+      return;
+    }
+
     if (dist < 1) {
       widget.onSelect(0);
       return;
@@ -3778,14 +4193,18 @@ class _SkillsRadarInteractiveChartState
               for (var i = 0; i < skills.length && i < _anglesDeg.length; i++)
                 () {
                   final double sRatio =
-                      ((skills[i].score ?? 0) / 100.0).clamp(0.15, 1.0);
+                      ((skills[i].score ?? 0) / 100.0).clamp(0.0, 1.0);
                   final Offset pt = vertexAt(i, sRatio);
-                  final pal = progressSkillThemeFor(skills[i].skillKey);
+                  final pal = progressSkillThemeFor(
+                    skills[i].skillKey,
+                    metGoal: skills[i].metTarget,
+                    score: skills[i].hasData ? skills[i].score : null,
+                  );
                   return Positioned(
-                    left: (pt.dx - 22).clamp(0.0, math.max(0.0, width - 44)),
-                    top: (pt.dy - 22).clamp(0.0, height - 44),
-                    width: 44,
-                    height: 44,
+                    left: (pt.dx - 24).clamp(0.0, math.max(0.0, width - 48)),
+                    top: (pt.dy - 24).clamp(0.0, height - 48),
+                    width: 48,
+                    height: 48,
                     child: Semantics(
                       button: true,
                       selected: i == selectedIndex,
@@ -3801,7 +4220,11 @@ class _SkillsRadarInteractiveChartState
               for (var i = 0; i < skills.length && i < _anglesDeg.length; i++)
                 () {
                   final skill = skills[i];
-                  final pal = progressSkillThemeFor(skill.skillKey);
+                  final pal = progressSkillThemeFor(
+                    skill.skillKey,
+                    metGoal: skill.metTarget,
+                    score: skill.hasData ? skill.score : null,
+                  );
                   final bool isSel = i == selectedIndex;
                   final int score = (skill.score ?? 0).clamp(0, 100);
                   final pos = chipOriginFor(i);
@@ -3829,19 +4252,19 @@ class _SkillsRadarInteractiveChartState
                             child: AnimatedContainer(
                               duration: chipAnimDur,
                               curve: Curves.easeOutCubic,
-                              constraints: const BoxConstraints(minHeight: 40),
+                              constraints: const BoxConstraints(minHeight: 38),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 6,
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
                                 color: isSel
-                                    ? ProgressPalette.emerald25
+                                    ? pal.cardTint
                                     : ProgressPalette.white,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color: isSel
-                                      ? ProgressPalette.emerald700
+                                      ? pal.stripe
                                       : ProgressPalette.slate200,
                                   width: isSel ? 1.4 : 1.0,
                                 ),
@@ -3859,7 +4282,7 @@ class _SkillsRadarInteractiveChartState
                                         12.5,
                                         weight: FontWeight.w700,
                                         color: isSel
-                                            ? ProgressPalette.emerald700
+                                            ? pal.accent
                                             : ProgressPalette.ink,
                                         height: 1.15,
                                       ),
@@ -3876,30 +4299,23 @@ class _SkillsRadarInteractiveChartState
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        if (skill.isLowSample) ...[
-                                          Container(
-                                            width: 6,
-                                            height: 6,
-                                            decoration: const BoxDecoration(
-                                              color:
-                                                  ProgressPalette.warningRing,
-                                              shape: BoxShape.circle,
-                                            ),
+                                        Container(
+                                          width: 6,
+                                          height: 6,
+                                          decoration: BoxDecoration(
+                                            color: pal.stripe,
+                                            shape: BoxShape.circle,
                                           ),
-                                          const SizedBox(width: 4),
-                                        ],
+                                        ),
+                                        const SizedBox(width: 4),
                                         Text(
                                           '$score%',
                                           maxLines: 1,
                                           softWrap: false,
                                           style: designText(
                                             12,
-                                            weight: FontWeight.w600,
-                                            color: skill.isLowSample
-                                                ? ProgressPalette.warningInk
-                                                : isSel
-                                                ? ProgressPalette.emerald700
-                                                : ProgressPalette.inkSecondary,
+                                            weight: FontWeight.w700,
+                                            color: pal.accent,
                                             height: 1.15,
                                           ).copyWith(
                                             fontFeatures: const [
@@ -3988,11 +4404,12 @@ class _SkillsRadarPainter extends CustomPainter {
       morphAnimation.value.clamp(0.0, 1.0),
     );
 
-    // 3 Concentric Pentagon Rings (100%, 66%, 33%)
+    // 4 Concentric Pentagon Rings (100%, 75%, 50%, 25%) for true 0–100% reading
     const rings = [
-      (1.0, ProgressPalette.slate25, ProgressPalette.slate200, 1.1),
-      (0.66, ProgressPalette.white, ProgressPalette.slate200, 1.0),
-      (0.33, Color(0xFFFAFCFE), ProgressPalette.slate100, 1.0),
+      (1.0, ProgressPalette.slate25, ProgressPalette.slate200, 1.2),
+      (0.75, ProgressPalette.white, ProgressPalette.slate200, 1.0),
+      (0.50, Color(0xFFFAFCFE), ProgressPalette.slate100, 1.0),
+      (0.25, ProgressPalette.white, ProgressPalette.slate100, 1.0),
     ];
     for (final (ratio, fill, stroke, sw) in rings) {
       final path = _pentagonPath(ratio);
@@ -4006,7 +4423,7 @@ class _SkillsRadarPainter extends CustomPainter {
       );
     }
 
-    // 5 Spokes (with smooth highlight on the selected axis)
+    // 5 Spokes (with smooth semantic highlight on the selected axis)
     for (var i = 0; i < 5; i++) {
       final bool isSel = i == selectedIndex;
       final bool wasSel =
@@ -4016,10 +4433,15 @@ class _SkillsRadarPainter extends CustomPainter {
           : wasSel
           ? (1.0 - selT)
           : 0.0;
+      final Color activeAxisColor = progressSkillThemeFor(
+        skills[i].skillKey,
+        metGoal: skills[i].metTarget,
+        score: skills[i].hasData ? skills[i].score : null,
+      ).stripe;
       final Color spokeColor =
           Color.lerp(
             ProgressPalette.slate100,
-            ProgressPalette.emerald500.withValues(alpha: 0.65),
+            activeAxisColor.withValues(alpha: 0.72),
             axisW,
           ) ??
           ProgressPalette.slate100;
@@ -4032,20 +4454,20 @@ class _SkillsRadarPainter extends CustomPainter {
       );
     }
 
-    // Target dashed polygon (blooms radially with revealT)
+    // Target dashed polygon (Editorial Amber 80% target line)
     final double targetScale = 0.25 + 0.75 * revealT;
     final targetPts = <Offset>[
       for (var i = 0; i < 5; i++)
         _pt(
           i,
           radius *
-              (skills[i].targetScore / 100.0).clamp(0.15, 1.0) *
+              (skills[i].targetScore / 100.0).clamp(0.0, 1.0) *
               targetScale,
         ),
     ];
     final targetPaint = Paint()
-      ..color = ProgressPalette.inkTertiary.withValues(alpha: revealT)
-      ..strokeWidth = 1.35;
+      ..color = ProgressPalette.amberAccent.withValues(alpha: 0.9 * revealT)
+      ..strokeWidth = 1.6;
     for (var i = 0; i < 5; i++) {
       _drawDashedLine(
         canvas,
@@ -4057,13 +4479,13 @@ class _SkillsRadarPainter extends CustomPainter {
       );
     }
 
-    // Score filled polygon (blooms radially from center & morphs on score change)
+    // Score filled polygon (true 0–100% scale, NO artificial 15% floor)
     final scorePts = <Offset>[
       for (var i = 0; i < 5; i++)
         () {
           final double baseR = i < prevRatios.length && i < targetRatios.length
               ? prevRatios[i] + (targetRatios[i] - prevRatios[i]) * morphT
-              : ((skills[i].score ?? 0) / 100.0).clamp(0.15, 1.0);
+              : ((skills[i].score ?? 0) / 100.0).clamp(0.0, 1.0);
           return _pt(i, radius * baseR * revealT);
         }(),
     ];
@@ -4098,7 +4520,7 @@ class _SkillsRadarPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // 5 Vertex Dots (low-sample vertices use white center + warningRing stroke)
+    // 5 Vertex Dots (semantic skill colors; low-sample keeps warningRing stroke)
     final double dotScale = ((revealT - 0.15) / 0.85).clamp(0.0, 1.0);
     for (var i = 0; i < 5; i++) {
       final bool isSel = i == selectedIndex;
@@ -4109,56 +4531,37 @@ class _SkillsRadarPainter extends CustomPainter {
           : wasSel
           ? (1.0 - selT)
           : 0.0;
-      final bool lowSample = skills[i].isLowSample;
+      final Color skillColor = progressSkillThemeFor(
+        skills[i].skillKey,
+        metGoal: skills[i].metTarget,
+        score: skills[i].hasData ? skills[i].score : null,
+      ).stripe;
       final Offset sp = scorePts[i];
       if (selWeight > 0.01 && dotScale > 0.01) {
         canvas.drawCircle(
           sp,
           (6.5 + 6.0 * selWeight) * dotScale,
           Paint()
-            ..color = (lowSample
-                    ? ProgressPalette.warningRing
-                    : ProgressPalette.emerald500)
-                .withValues(alpha: 0.26 * selWeight * dotScale),
+            ..color = skillColor.withValues(alpha: 0.24 * selWeight * dotScale),
         );
       }
-      final double dotR = (5.5 + 1.5 * selWeight) * dotScale;
+      final double dotR = (5.0 + 1.5 * selWeight) * dotScale;
       if (dotR <= 0.2) continue;
-      if (lowSample) {
-        canvas.drawCircle(sp, dotR, Paint()..color = ProgressPalette.white);
-        canvas.drawCircle(
-          sp,
-          dotR,
-          Paint()
-            ..color = ProgressPalette.warningRing
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.4 + 0.4 * selWeight,
-        );
-      } else {
-        final Color fillC =
-            Color.lerp(
-              ProgressPalette.white,
-              ProgressPalette.emerald700,
-              selWeight,
-            ) ??
-            ProgressPalette.white;
-        final Color strokeC =
-            Color.lerp(
-              ProgressPalette.emerald700,
-              ProgressPalette.white,
-              selWeight,
-            ) ??
-            ProgressPalette.emerald700;
-        canvas.drawCircle(sp, dotR, Paint()..color = fillC);
-        canvas.drawCircle(
-          sp,
-          dotR,
-          Paint()
-            ..color = strokeC
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.4,
-        );
-      }
+      final Color fillC =
+          Color.lerp(ProgressPalette.white, skillColor, selWeight) ??
+          ProgressPalette.white;
+      final Color strokeC =
+          Color.lerp(skillColor, ProgressPalette.white, selWeight) ??
+          skillColor;
+      canvas.drawCircle(sp, dotR, Paint()..color = fillC);
+      canvas.drawCircle(
+        sp,
+        dotR,
+        Paint()
+          ..color = strokeC
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.4,
+      );
     }
   }
 
@@ -4204,38 +4607,86 @@ class ProgressOverallScoreCard extends StatelessWidget {
         prev7Avg != null &&
         (last7Avg! - prev7Avg!) == deltaPercent!;
 
-    final Widget deltaPill = canShowDelta
-        ? ProgressTonePill(
-            label: '${deltaPercent! >= 0 ? '+' : ''}$deltaPercent điểm %',
-            tone: deltaPercent! >= 0
-                ? ProgressPillTone.emerald
-                : ProgressPillTone.error,
-          )
-        : ProgressTonePill(
-            label: showingCumulativeFallback ? 'Chưa có tuần này' : '7 ngày đầu',
-            tone: ProgressPillTone.neutral,
-          );
-
-    final String primaryText = last7Avg != null
-        ? '$last7Avg%'
-        : showingCumulativeFallback
-        ? '$cumulativeAvg%'
-        : '—';
-    final StringBuffer metaBuf = StringBuffer(
-      showingCumulativeFallback
-          ? 'TB tích lũy · 7 ngày qua chưa có bài'
-          : 'TB 7 ngày qua',
+    final int? displayScore = last7Avg ?? cumulativeAvg;
+    final ProgressSkillTheme headerTheme = progressSkillThemeFor(
+      'READING',
+      score: displayScore,
     );
-    if (!showingCumulativeFallback) {
-      if (prev7Avg != null) {
-        metaBuf.write(' · Trước: $prev7Avg%');
-      }
-      if (cumulativeAvg != null && cumulativeAvg != last7Avg) {
-        metaBuf.write(' · Tích lũy: $cumulativeAvg%');
-      }
+    final Widget deltaPill;
+    if (canShowDelta) {
+      deltaPill = ProgressTonePill(
+        label: '${deltaPercent! >= 0 ? '+' : ''}$deltaPercent điểm %',
+        tone: deltaPercent! >= 0
+            ? ProgressPillTone.emerald
+            : ProgressPillTone.warn,
+      );
+    } else if (last7Avg != null) {
+      deltaPill = ProgressTonePill(
+        label: last7Avg! >= 80
+            ? 'Đạt mục tiêu'
+            : last7Avg! <= 50
+            ? 'Cần cải thiện'
+            : 'Đang tiến bộ',
+        tone: last7Avg! >= 80
+            ? ProgressPillTone.emerald
+            : last7Avg! <= 50
+            ? ProgressPillTone.warn
+            : ProgressPillTone.petrol,
+      );
+    } else if (showingCumulativeFallback) {
+      deltaPill = const ProgressTonePill(
+        label: 'Chưa có tuần này',
+        tone: ProgressPillTone.neutral,
+      );
+    } else {
+      deltaPill = const ProgressTonePill(
+        label: 'Chưa có điểm',
+        tone: ProgressPillTone.neutral,
+      );
     }
 
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
+    final List<Widget> statTiles = <Widget>[];
+    if (displayScore != null) {
+      statTiles.add(
+        _OverallScoreStatTile(
+          label: '7 ngày qua',
+          value: last7Avg != null ? '$last7Avg%' : '—',
+          valueColor: last7Avg != null
+              ? progressScoreAccentColor(last7Avg!)
+              : ProgressPalette.inkTertiary,
+          sublabel: last7Avg == null
+              ? 'Chưa có bài chấm'
+              : (cumulativeAvg != null && cumulativeAvg == last7Avg
+                    ? 'Bằng TB từ đầu'
+                    : 'Điểm gần đây'),
+          narrow: narrow,
+        ),
+      );
+      if (prev7Avg != null) {
+        statTiles.add(
+          _OverallScoreStatTile(
+            label: '7 ngày trước',
+            value: '$prev7Avg%',
+            valueColor: progressScoreAccentColor(prev7Avg!),
+            sublabel: 'Kỳ liền trước',
+            narrow: narrow,
+          ),
+        );
+      }
+      if (cumulativeAvg != null && cumulativeAvg != last7Avg) {
+        statTiles.add(
+          _OverallScoreStatTile(
+            label: 'Tất cả bài',
+            value: '$cumulativeAvg%',
+            valueColor: progressScoreAccentColor(cumulativeAvg!),
+            sublabel: 'Tính từ đầu',
+            narrow: narrow,
+          ),
+        );
+      }
+    }
+
     return ProgressSurfaceCard(
       key: const Key('progressOverallScoreCard'),
       padding: EdgeInsets.symmetric(
@@ -4248,41 +4699,229 @@ class ProgressOverallScoreCard extends StatelessWidget {
           ProgressCardHeader(
             title: 'Điểm TB chung',
             icon: Icons.analytics_outlined,
+            iconBackgroundColor: displayScore == null
+                ? ProgressPalette.slate50
+                : headerTheme.iconBg,
+            iconColor: displayScore == null
+                ? ProgressPalette.inkSecondary
+                : headerTheme.accent,
             trailing: deltaPill,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
+          if (statTiles.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              decoration: BoxDecoration(
+                color: ProgressPalette.slate25,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: ProgressPalette.slate100),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Chưa có bài chấm điểm',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: designText(
+                        13,
+                        weight: FontWeight.w600,
+                        color: ProgressPalette.inkSecondary,
+                        height: 1.25,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '—',
+                    maxLines: 1,
+                    style: designHeading(
+                      20,
+                      color: ProgressPalette.inkTertiary,
+                      height: 1.05,
+                    ).copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
+            )
+          else
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < statTiles.length; i++) ...[
+                    if (i > 0) SizedBox(width: narrow ? 6 : 8),
+                    Expanded(child: statTiles[i]),
+                  ],
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OverallScoreStatTile extends StatelessWidget {
+  const _OverallScoreStatTile({
+    required this.label,
+    required this.value,
+    required this.valueColor,
+    required this.sublabel,
+    required this.narrow,
+  });
+
+  final String label;
+  final String value;
+  final Color valueColor;
+  final String sublabel;
+  final bool narrow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: narrow ? 9 : 11,
+        vertical: 10,
+      ),
+      decoration: BoxDecoration(
+        color: ProgressPalette.slate25,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ProgressPalette.slate100),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  primaryText,
-                  maxLines: 1,
-                  style: designHeading(
-                    26,
-                    color: primaryText == '—'
-                        ? ProgressPalette.ink
-                        : ProgressPalette.emerald700,
-                    height: 1.05,
-                  ).copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  metaBuf.toString(),
-                  maxLines: 1,
-                  style: designText(
-                    12.5,
-                    color: ProgressPalette.inkSecondary,
-                    height: 1.25,
-                  ),
-                ),
-              ],
+            child: Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              style: designText(
+                12,
+                weight: FontWeight.w600,
+                color: ProgressPalette.inkSecondary,
+                height: 1.15,
+              ),
+            ),
+          ),
+          const SizedBox(height: 5),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              softWrap: false,
+              style: designHeading(
+                narrow ? 20 : 22,
+                color: valueColor,
+                height: 1.05,
+              ).copyWith(
+                fontWeight: FontWeight.w800,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              sublabel,
+              maxLines: 1,
+              softWrap: false,
+              style: designText(
+                11.5,
+                weight: FontWeight.w500,
+                color: ProgressPalette.inkTertiary,
+                height: 1.15,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrendStatBlock extends StatelessWidget {
+  const _TrendStatBlock({
+    required this.label,
+    required this.value,
+    required this.valueColor,
+    required this.borderColor,
+    required this.narrow,
+  });
+
+  final String label;
+  final String value;
+  final Color valueColor;
+  final Color borderColor;
+  final bool narrow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: narrow ? 10 : 12,
+        vertical: 10,
+      ),
+      decoration: BoxDecoration(
+        color: ProgressPalette.white,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: borderColor, width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: borderColor,
+            offset: const Offset(0, 2.5),
+          ),
+          const BoxShadow(
+            color: Color(0x0D1A2029),
+            offset: Offset(0, 4),
+            blurRadius: 8,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              style: designText(
+                12,
+                weight: FontWeight.w600,
+                color: ProgressPalette.inkSecondary,
+                height: 1.2,
+              ),
+            ),
+          ),
+          const SizedBox(height: 5),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              softWrap: false,
+              style: designHeading(
+                narrow ? 21 : 23,
+                color: valueColor,
+                height: 1.05,
+              ).copyWith(
+                fontWeight: FontWeight.w800,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ],
@@ -4300,10 +4939,12 @@ class ProgressScoreTrendCard extends StatefulWidget {
     super.key,
     required this.trendBySkill,
     this.ungradedCountsBySkill = const {},
+    this.skillScores = const {},
   });
 
   final Map<String, List<ProgressTrendPoint>> trendBySkill;
   final Map<String, int> ungradedCountsBySkill;
+  final Map<String, int?> skillScores;
 
   @override
   State<ProgressScoreTrendCard> createState() => _ProgressScoreTrendCardState();
@@ -4315,10 +4956,14 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
     ('READING', 'Đọc'),
     ('GRAMMAR', 'Ngữ pháp'),
     ('LISTENING', 'Nghe'),
+    ('VOCABULARY', 'Từ vựng'),
     ('WRITING', 'Viết AI'),
     ('SPEAKING', 'Nói AI'),
   ];
 
+  final Map<String, GlobalKey> _chipKeys = {
+    for (final s in _skills) s.$1: GlobalKey(),
+  };
   String _selectedSkill = 'READING';
   int _selectedPointIdx = 0;
   int _prevPointIdx = 0;
@@ -4401,6 +5046,20 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
       _pointCtrl.value = 1.0;
       _curveCtrl.forward(from: 0.0);
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = _chipKeys[key]?.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.5,
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    });
   }
 
   void _selectPoint(int nextIdx) {
@@ -4417,9 +5076,21 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
     }
   }
 
+  int? _representativeScoreFor(String skillKey) {
+    final pts = widget.trendBySkill[skillKey] ?? const [];
+    if (pts.length >= 3) {
+      return pts.last.score;
+    }
+    return widget.skillScores[skillKey] ??
+        (pts.isNotEmpty ? pts.last.score : null);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final pal = progressSkillThemeFor(_selectedSkill);
+    final pal = progressSkillThemeFor(
+      _selectedSkill,
+      score: _representativeScoreFor(_selectedSkill),
+    );
     final List<ProgressTrendPoint> pts =
         widget.trendBySkill[_selectedSkill] ?? const [];
     final int ungradedCount = widget.ungradedCountsBySkill[_selectedSkill] ?? 0;
@@ -4431,7 +5102,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
         label: '${skillDelta >= 0 ? '+' : ''}$skillDelta điểm %',
         tone: skillDelta >= 0
             ? ProgressPillTone.emerald
-            : ProgressPillTone.error,
+            : ProgressPillTone.warn,
       );
     } else {
       headerTrailing = ProgressTonePill(
@@ -4446,18 +5117,24 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProgressCardHeader(
-            title: 'Xu hướng điểm',
+            title: 'Xu hướng',
             icon: Icons.trending_up_rounded,
+            iconBackgroundColor: pal.iconBg,
+            iconColor: pal.accent,
             trailing: headerTrailing,
           ),
           const SizedBox(height: 14),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
             child: Row(
               children: [
                 for (var i = 0; i < _skills.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 7),
-                  _buildSkillChip(_skills[i].$1, _skills[i].$2),
+                  if (i > 0) const SizedBox(width: 6),
+                  KeyedSubtree(
+                    key: _chipKeys[_skills[i].$1],
+                    child: _buildSkillChip(_skills[i].$1, _skills[i].$2),
+                  ),
                 ],
               ],
             ),
@@ -4476,6 +5153,10 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
 
   Widget _buildSkillChip(String skillKey, String label) {
     final bool selected = _selectedSkill == skillKey;
+    final pal = progressSkillThemeFor(
+      skillKey,
+      score: _representativeScoreFor(skillKey),
+    );
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Duration chipDur = reduceMotion
         ? Duration.zero
@@ -4493,17 +5174,13 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
           child: AnimatedContainer(
             duration: chipDur,
             curve: Curves.easeOutCubic,
-            constraints: const BoxConstraints(minHeight: 32),
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+            constraints: const BoxConstraints(minHeight: 38),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: ShapeDecoration(
-              color: selected
-                  ? ProgressPalette.emerald700
-                  : ProgressPalette.white,
+              color: selected ? pal.stripe : ProgressPalette.white,
               shape: StadiumBorder(
                 side: BorderSide(
-                  color: selected
-                      ? ProgressPalette.emerald700
-                      : ProgressPalette.slate200,
+                  color: selected ? pal.stripe : ProgressPalette.slate200,
                 ),
               ),
             ),
@@ -4544,36 +5221,31 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
     const double padLeft = 36;
     const double padRight = 18;
 
+    final bool narrow = MediaQuery.sizeOf(context).width < 350;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
+        IntrinsicHeight(
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                '${pts.last.score}%',
-                maxLines: 1,
-                style: designHeading(
-                  24,
-                  color: ProgressPalette.emerald700,
-                  height: 1.05,
-                ).copyWith(
-                  fontWeight: FontWeight.w800,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              Expanded(
+                child: _TrendStatBlock(
+                  label: 'Điểm bài mới nhất',
+                  value: '${pts.last.score}%',
+                  valueColor: pal.accent,
+                  borderColor: pal.badgeBorder,
+                  narrow: narrow,
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                'Gần nhất · Trước: ${pts[pts.length - 2].score}% · TB ${pts.length} bài ${pal.label}: $skillAvg%',
-                maxLines: 1,
-                style: designText(
-                  12.5,
-                  color: ProgressPalette.inkSecondary,
-                  height: 1.2,
+              SizedBox(width: narrow ? 8 : 10),
+              Expanded(
+                child: _TrendStatBlock(
+                  label: 'TB ${pts.length} bài ${pal.label}',
+                  value: '$skillAvg%',
+                  valueColor: progressScoreInkColor(skillAvg),
+                  borderColor: ProgressPalette.slate200,
+                  narrow: narrow,
                 ),
               ),
             ],
@@ -4597,6 +5269,8 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
                           points: pts,
                           selectedIndex: selIdx,
                           prevSelectedIndex: _prevPointIdx,
+                          accentColor: pal.stripe,
+                          inkColor: pal.accent,
                           curveAnimation: _curveCtrl,
                           pointAnimation: _pointCtrl,
                           repaint: _painterRepaint,
@@ -4606,12 +5280,12 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
                   ),
                   for (var i = 0; i < pts.length; i++)
                     Positioned(
-                      left: (padLeft + i * stepX - 20).clamp(
+                      left: (padLeft + i * stepX - 24).clamp(
                         0.0,
-                        math.max(0.0, constraints.maxWidth - 40),
+                        math.max(0.0, constraints.maxWidth - 48),
                       ),
                       top: 0,
-                      width: 40,
+                      width: 48,
                       height: 164,
                       child: Semantics(
                         button: true,
@@ -4635,7 +5309,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
           subtitle:
               '${pal.label} · ${sel.weekdayLabel} ${sel.dateShort}${sel.rawDisplay.isNotEmpty ? ' · ${sel.rawDisplay}' : ''}',
           metric: '${sel.score}%',
-          metricColor: ProgressPalette.emerald700,
+          metricColor: progressScoreInkColor(sel.score),
         ),
       ],
     );
@@ -4712,7 +5386,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
                       height: 6,
                       decoration: BoxDecoration(
                         color: s < pts.length
-                            ? ProgressPalette.emerald700
+                            ? pal.stripe
                             : const Color(0xFFDCE3EC),
                         borderRadius: AppRadius.pill,
                       ),
@@ -4771,7 +5445,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
                       maxLines: 1,
                       style: designHeading(
                         18,
-                        color: ProgressPalette.emerald700,
+                        color: progressScoreInkColor(ep.score),
                         height: 1.1,
                       ).copyWith(
                         fontWeight: FontWeight.w800,
@@ -4794,6 +5468,8 @@ class _ScoreTrendPainter extends CustomPainter {
     required this.points,
     required this.selectedIndex,
     required this.prevSelectedIndex,
+    required this.accentColor,
+    required this.inkColor,
     required this.curveAnimation,
     required this.pointAnimation,
     super.repaint,
@@ -4802,6 +5478,8 @@ class _ScoreTrendPainter extends CustomPainter {
   final List<ProgressTrendPoint> points;
   final int selectedIndex;
   final int prevSelectedIndex;
+  final Color accentColor;
+  final Color inkColor;
   final Animation<double> curveAnimation;
   final Animation<double> pointAnimation;
 
@@ -4815,7 +5493,7 @@ class _ScoreTrendPainter extends CustomPainter {
     final double plotW = math.max(1, size.width - padLeft - padRight);
     final double plotH = math.max(1, size.height - padTop - padBottom);
     final double yBase = padTop + plotH;
-    final double yMid = padTop + plotH / 2;
+    final double y80 = padTop + plotH * 0.2;
 
     final double curveT = Curves.easeOutCubic.transform(
       curveAnimation.value.clamp(0.0, 1.0),
@@ -4834,10 +5512,12 @@ class _ScoreTrendPainter extends CustomPainter {
     );
     _drawDashedLine(
       canvas,
-      Offset(padLeft, yMid),
-      Offset(size.width - padRight, yMid),
-      gridPaint,
-      dash: 3,
+      Offset(padLeft, y80),
+      Offset(size.width - padRight, y80),
+      Paint()
+        ..color = ProgressPalette.slate300
+        ..strokeWidth = 1.2,
+      dash: 3.5,
       gap: 3,
     );
     canvas.drawLine(
@@ -4846,13 +5526,20 @@ class _ScoreTrendPainter extends CustomPainter {
       gridPaint,
     );
 
-    for (final (label, y) in [('100', padTop), ('50', yMid), ('0', yBase)]) {
+    for (final (label, y, isTarget) in [
+      ('100', padTop, false),
+      ('80', y80, true),
+      ('0', yBase, false),
+    ]) {
       final tp = TextPainter(
         text: TextSpan(
           text: label,
           style: designText(
             12,
-            color: ProgressPalette.inkTertiary,
+            weight: isTarget ? FontWeight.w700 : FontWeight.w500,
+            color: isTarget
+                ? ProgressPalette.inkSecondary
+                : ProgressPalette.inkTertiary,
             height: 1.0,
           ),
         ),
@@ -4907,11 +5594,11 @@ class _ScoreTrendPainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            stops: const [0.0, 0.7, 1.0],
+            stops: const [0.0, 0.72, 1.0],
             colors: [
-              const Color(0x3D59B070).withValues(alpha: 0.24 * areaAlpha),
-              const Color(0x0F59B070).withValues(alpha: 0.06 * areaAlpha),
-              const Color(0x0059B070),
+              accentColor.withValues(alpha: 0.20 * areaAlpha),
+              accentColor.withValues(alpha: 0.05 * areaAlpha),
+              accentColor.withValues(alpha: 0.0),
             ],
           ).createShader(Rect.fromLTWH(padLeft, padTop, plotW, plotH)),
       );
@@ -4934,11 +5621,9 @@ class _ScoreTrendPainter extends CustomPainter {
     canvas.drawPath(
       drawLinePath,
       Paint()
-        ..shader = const LinearGradient(
-          colors: [ProgressPalette.emerald500, ProgressPalette.emerald700],
-        ).createShader(Rect.fromLTWH(padLeft, padTop, plotW, plotH))
+        ..color = accentColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.8
+        ..strokeWidth = 2.6
         ..strokeCap = StrokeCap.round,
     );
 
@@ -4957,15 +5642,16 @@ class _ScoreTrendPainter extends CustomPainter {
           ? (1.0 - ptT)
           : 0.0;
 
+      final Color ptColor = accentColor;
+      final Color ptInkColor = inkColor;
+
       if (selWeight > 0.01 && reveal > 0.01) {
         _drawDashedLine(
           canvas,
           Offset(c.dx, padTop),
           Offset(c.dx, yBase),
           Paint()
-            ..color = ProgressPalette.emerald200.withValues(
-              alpha: selWeight * reveal,
-            )
+            ..color = ptColor.withValues(alpha: 0.42 * selWeight * reveal)
             ..strokeWidth = 1.3,
           dash: 3,
           gap: 3,
@@ -4974,28 +5660,17 @@ class _ScoreTrendPainter extends CustomPainter {
           c,
           (6.0 + 4.5 * selWeight) * reveal,
           Paint()
-            ..color = ProgressPalette.emerald500.withValues(
-              alpha: 0.24 * selWeight * reveal,
-            ),
+            ..color = ptColor.withValues(alpha: 0.22 * selWeight * reveal),
         );
       }
 
       if (reveal > 0.01) {
         final double dotR = (4.5 + 1.0 * selWeight) * reveal;
         final Color fillC =
-            Color.lerp(
-              ProgressPalette.white,
-              ProgressPalette.emerald700,
-              selWeight,
-            ) ??
+            Color.lerp(ProgressPalette.white, ptColor, selWeight) ??
             ProgressPalette.white;
         final Color strokeC =
-            Color.lerp(
-              ProgressPalette.emerald700,
-              ProgressPalette.white,
-              selWeight,
-            ) ??
-            ProgressPalette.emerald700;
+            Color.lerp(ptColor, ProgressPalette.white, selWeight) ?? ptColor;
         canvas.drawCircle(c, dotR, Paint()..color = fillC);
         canvas.drawCircle(
           c,
@@ -5008,11 +5683,7 @@ class _ScoreTrendPainter extends CustomPainter {
       }
 
       final Color dateColor =
-          Color.lerp(
-            ProgressPalette.inkTertiary,
-            ProgressPalette.emerald700,
-            selWeight,
-          ) ??
+          Color.lerp(ProgressPalette.inkTertiary, ptInkColor, selWeight) ??
           ProgressPalette.inkTertiary;
       final dateTp = TextPainter(
         text: TextSpan(
@@ -5041,6 +5712,8 @@ class _ScoreTrendPainter extends CustomPainter {
       points != oldDelegate.points ||
       selectedIndex != oldDelegate.selectedIndex ||
       prevSelectedIndex != oldDelegate.prevSelectedIndex ||
+      accentColor != oldDelegate.accentColor ||
+      inkColor != oldDelegate.inkColor ||
       curveAnimation != oldDelegate.curveAnimation ||
       pointAnimation != oldDelegate.pointAnimation;
 }
@@ -5078,11 +5751,11 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
     super.initState();
     _sweepCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 560),
     );
     _focusCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 220),
+      duration: const Duration(milliseconds: 560),
       value: 1.0,
     );
     _painterRepaint = Listenable.merge([_sweepCtrl, _focusCtrl]);
@@ -5120,8 +5793,13 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
       _selectedKey = nextKey;
     });
     if (reduceMotion) {
+      _sweepCtrl.value = 1.0;
       _focusCtrl.value = 1.0;
+    } else if (nextKey == null) {
+      _focusCtrl.value = 1.0;
+      _sweepCtrl.forward(from: 0.0);
     } else {
+      _sweepCtrl.value = 1.0;
       _focusCtrl.forward(from: 0.0);
     }
   }
@@ -5140,15 +5818,15 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
       key: 'learning',
       label: 'Đang ôn',
       count: widget.data.learning,
-      fillColor: ProgressPalette.emerald500,
-      textColor: ProgressPalette.emerald650,
+      fillColor: ProgressPalette.petrol,
+      textColor: ProgressPalette.petrolInk,
     ),
     _DonutSegment(
       key: 'due',
       label: 'Cần ôn',
       count: widget.data.due,
-      fillColor: ProgressPalette.warningRing,
-      textColor: ProgressPalette.warningInk,
+      fillColor: ProgressPalette.amberBright,
+      textColor: ProgressPalette.amberInk,
     ),
   ];
 
@@ -5323,25 +6001,24 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
       curve: kProgressSpringCurve,
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: AppRadius.pill,
         child: InkWell(
           key: ValueKey('vocabDonut_${seg.key}'),
-          borderRadius: BorderRadius.circular(11),
+          borderRadius: AppRadius.pill,
           onTap: () => _toggle(seg.key),
           child: AnimatedContainer(
             duration: animDur,
             curve: Curves.easeOutCubic,
             constraints: const BoxConstraints(minHeight: 42),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
               color: active
-                  ? ProgressPalette.emeraldTint
+                  ? ProgressPalette.slate25
                   : ProgressPalette.white,
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: AppRadius.pill,
               border: Border.all(
-                color: active
-                    ? ProgressPalette.emerald700
-                    : ProgressPalette.slate100,
+                color: active ? seg.fillColor : ProgressPalette.slate100,
+                width: active ? 1.3 : 1.0,
               ),
             ),
           child: Row(
@@ -5451,14 +6128,20 @@ class _VocabDonutPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final double scale = size.width / 180.0;
-    final double rIn = 56.0 * scale;
+    final double rIn = 55.0 * scale;
     final double rBaseOut = 75.0 * scale;
     final double rMid = (rIn + rBaseOut) / 2;
+    final double baseStrokeW = rBaseOut - rIn;
+    final Rect arcRect = Rect.fromCircle(center: center, radius: rMid);
 
-    final double sweepT = kProgressSpringCurve.transform(
+    double capAngle(double strokeW) =>
+        math.asin((strokeW / (2.0 * rMid)).clamp(0.0, 0.95));
+    const double gapRad = 0.07;
+
+    final double sweepT = Curves.easeOutCubic.transform(
       sweepAnimation.value.clamp(0.0, 1.0),
     );
-    final double focusT = kProgressSpringCurve.transform(
+    final double arcT = Curves.easeOutCubic.transform(
       focusAnimation.value.clamp(0.0, 1.0),
     );
 
@@ -5468,59 +6151,184 @@ class _VocabDonutPainter extends CustomPainter {
       Paint()
         ..color = ProgressPalette.slate50
         ..style = PaintingStyle.stroke
-        ..strokeWidth = rBaseOut - rIn,
+        ..strokeWidth = baseStrokeW,
     );
 
     if (total > 0 && sweepT > 0.005) {
       double startRad = -math.pi / 2;
-      final double maxTotalRad = math.pi * 2 * sweepT;
-      double drawnRad = 0;
       final nonEmptyCount = segments.where((s) => s.count > 0).length;
-      for (final seg in segments) {
-        if (seg.count <= 0) continue;
-        final double rawSweep = (seg.count / total) * math.pi * 2;
-        final double remaining = maxTotalRad - drawnRad;
-        if (remaining <= 0) break;
-        final double clippedSweep = math.min(rawSweep, remaining);
-        final double sweep = math.min(
-          math.pi * 1.999,
-          math.max(0.015, clippedSweep),
-        );
+      if (selectedKey == null) {
+        if (nonEmptyCount == 1) {
+          final seg = segments.firstWhere((s) => s.count > 0);
+          if (sweepT >= 0.999) {
+            canvas.drawCircle(
+              center,
+              rMid,
+              Paint()
+                ..color = seg.fillColor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = baseStrokeW,
+            );
+          } else {
+            final double cap = capAngle(baseStrokeW);
+            canvas.drawArc(
+              arcRect,
+              -math.pi / 2 + cap,
+              math.max(0.005, (math.pi * 2 - cap * 2) * sweepT),
+              false,
+              Paint()
+                ..color = seg.fillColor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = baseStrokeW
+                ..strokeCap = StrokeCap.round,
+            );
+          }
+        } else {
+          double drawnRad = 0;
+          for (final seg in segments) {
+            if (seg.count <= 0) continue;
+            final double rawSweep = (seg.count / total) * math.pi * 2;
+            final double localT =
+                ((sweepT * math.pi * 2 - drawnRad) / rawSweep).clamp(0.0, 1.0);
+            if (localT <= 0.005) break;
 
-        final double prevR = prevSelectedKey == seg.key ? 79.0 : 75.0;
-        final double nextR = selectedKey == seg.key ? 79.0 : 75.0;
-        final double rOut = (prevR + (nextR - prevR) * focusT) * scale;
+            final double avail = math.max(0.03, rawSweep - gapRad);
+            final double effCap = math.min(capAngle(baseStrokeW), avail * 0.46);
+            final double segStart = startRad + gapRad / 2 + effCap;
+            final double fullSweep = math.max(0.004, avail - effCap * 2);
 
-        final double prevAlpha =
-            prevSelectedKey != null && prevSelectedKey != seg.key ? 0.35 : 1.0;
-        final double nextAlpha =
-            selectedKey != null && selectedKey != seg.key ? 0.35 : 1.0;
-        final double opacity = prevAlpha + (nextAlpha - prevAlpha) * focusT;
-
-        final path = _annularPath(center, rOut, rIn, startRad, sweep);
-        canvas.drawPath(
-          path,
-          Paint()..color = seg.fillColor.withValues(alpha: opacity),
-        );
-        if (nonEmptyCount > 1) {
-          canvas.drawPath(
-            path,
-            Paint()
-              ..color = ProgressPalette.white
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2.0
-              ..strokeJoin = StrokeJoin.round,
-          );
+            canvas.drawArc(
+              arcRect,
+              segStart,
+              math.max(0.004, fullSweep * localT),
+              false,
+              Paint()
+                ..color = seg.fillColor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = baseStrokeW
+                ..strokeCap = StrokeCap.round,
+            );
+            startRad += rawSweep;
+            drawnRad += rawSweep;
+          }
         }
-        startRad += rawSweep;
-        drawnRad += rawSweep;
+      } else {
+        // Draw muted pill-rounded base ring for all segments first, then sweep
+        // the selected segment smoothly clockwise with rounded caps.
+        double? activeStartRad;
+        double? activeRawSweep;
+        _DonutSegment? activeSeg;
+        for (final seg in segments) {
+          if (seg.count <= 0) continue;
+          final double rawSweep = (seg.count / total) * math.pi * 2;
+          if (nonEmptyCount == 1) {
+            canvas.drawCircle(
+              center,
+              rMid,
+              Paint()
+                ..color = seg.fillColor.withValues(alpha: 0.18)
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = baseStrokeW,
+            );
+          } else {
+            final double avail = math.max(0.03, rawSweep - gapRad);
+            final double effCap = math.min(capAngle(baseStrokeW), avail * 0.46);
+            final double segStart = startRad + gapRad / 2 + effCap;
+            final double fullSweep = math.max(0.004, avail - effCap * 2);
+            canvas.drawArc(
+              arcRect,
+              segStart,
+              fullSweep,
+              false,
+              Paint()
+                ..color = seg.fillColor.withValues(alpha: 0.18)
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = baseStrokeW
+                ..strokeCap = StrokeCap.round,
+            );
+          }
+          if (seg.key == selectedKey) {
+            activeStartRad = startRad;
+            activeRawSweep = rawSweep;
+            activeSeg = seg;
+          }
+          startRad += rawSweep;
+        }
+
+        if (activeSeg != null &&
+            activeStartRad != null &&
+            activeRawSweep != null &&
+            arcT > 0.005) {
+          final double activeStrokeW = (20.0 + 3.6 * arcT) * scale;
+          if (nonEmptyCount == 1) {
+            if (arcT >= 0.999) {
+              canvas.drawCircle(
+                center,
+                rMid,
+                Paint()
+                  ..color = activeSeg.fillColor
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = activeStrokeW,
+              );
+            } else {
+              final double cap = capAngle(activeStrokeW);
+              canvas.drawArc(
+                arcRect,
+                -math.pi / 2 + cap,
+                math.max(0.005, (math.pi * 2 - cap * 2) * arcT),
+                false,
+                Paint()
+                  ..color = activeSeg.fillColor
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = activeStrokeW
+                  ..strokeCap = StrokeCap.round,
+              );
+            }
+          } else {
+            final double avail = math.max(0.03, activeRawSweep - gapRad);
+            final double effCap = math.min(
+              capAngle(activeStrokeW),
+              avail * 0.46,
+            );
+            final double arcStart = activeStartRad + gapRad / 2 + effCap;
+            final double fullSweep = math.max(0.004, avail - effCap * 2);
+            final double curSweep = math.max(0.004, fullSweep * arcT);
+
+            canvas.drawArc(
+              arcRect,
+              arcStart,
+              curSweep,
+              false,
+              Paint()
+                ..color = ProgressPalette.white
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = activeStrokeW + 3.5 * scale
+                ..strokeCap = StrokeCap.round,
+            );
+            canvas.drawArc(
+              arcRect,
+              arcStart,
+              curSweep,
+              false,
+              Paint()
+                ..color = activeSeg.fillColor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = activeStrokeW
+                ..strokeCap = StrokeCap.round,
+            );
+          }
+        }
       }
     }
 
-    final double centerAlpha = ((sweepT - 0.15) / 0.85).clamp(0.0, 1.0);
+    final double activeProgress = selectedKey != null ? arcT : sweepT;
+    final int displayedNum = activeProgress >= 0.999
+        ? centerNum
+        : (centerNum * activeProgress).round();
+    final double centerAlpha = ((activeProgress - 0.1) / 0.9).clamp(0.0, 1.0);
     final numTp = TextPainter(
       text: TextSpan(
-        text: '$centerNum',
+        text: '$displayedNum',
         style: designHeading(
           30 * scale,
           color: centerColor.withValues(alpha: centerAlpha),
@@ -5536,7 +6344,7 @@ class _VocabDonutPainter extends CustomPainter {
       text: TextSpan(
         text: centerLabel,
         style: designText(
-          math.max(10.5, 11.5 * scale),
+          12,
           weight: FontWeight.w600,
           color: ProgressPalette.inkSecondary.withValues(alpha: centerAlpha),
           height: 1.15,
@@ -5544,7 +6352,7 @@ class _VocabDonutPainter extends CustomPainter {
       ),
       maxLines: 1,
       textDirection: TextDirection.ltr,
-    )..layout(maxWidth: rIn * 1.85);
+    )..layout(maxWidth: rIn * 1.9);
 
     final double totalH = numTp.height + lblTp.height + 2;
     numTp.paint(
@@ -5558,24 +6366,6 @@ class _VocabDonutPainter extends CustomPainter {
         center.dy - totalH / 2 + numTp.height + 2,
       ),
     );
-  }
-
-  Path _annularPath(
-    Offset c,
-    double rOut,
-    double rIn,
-    double startRad,
-    double sweepRad,
-  ) {
-    final outerRect = Rect.fromCircle(center: c, radius: rOut);
-    final innerRect = Rect.fromCircle(center: c, radius: rIn);
-    final endRad = startRad + sweepRad;
-    return Path()
-      ..moveTo(c.dx + rOut * math.cos(startRad), c.dy + rOut * math.sin(startRad))
-      ..arcTo(outerRect, startRad, sweepRad, false)
-      ..lineTo(c.dx + rIn * math.cos(endRad), c.dy + rIn * math.sin(endRad))
-      ..arcTo(innerRect, endRad, -sweepRad, false)
-      ..close();
   }
 
   @override
@@ -5626,6 +6416,15 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
         readingCount != null &&
         (grammarCount!.total + listeningCount!.total + readingCount!.total) > 0;
     final bool canOpenSheet = milestones.isNotEmpty;
+    void openSheet() => showCurriculumDistributionSheet(
+      context: context,
+      milestones: milestones,
+      totalDone: totalDone,
+      totalLessons: totalLessons,
+      activeCefr: activeCefr,
+      targetCefr: targetCefr,
+      onSelectMilestone: onSelectMilestone,
+    );
 
     final Widget body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -5635,21 +6434,6 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
           icon: Icons.menu_book_rounded,
           trailing: ProgressTonePill(label: '$totalDone/$totalLessons bài'),
         ),
-        if (canOpenSheet) ...[
-          const SizedBox(height: 3),
-          Text(
-            'Xem phân bố A1–C2 ›',
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.ellipsis,
-            style: designText(
-              12,
-              weight: FontWeight.w600,
-              color: ProgressPalette.emerald700,
-              height: 1.2,
-            ),
-          ),
-        ],
         if (hasBreakdown) ...[
           const SizedBox(height: 14),
           Row(
@@ -5666,6 +6450,18 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
                 child: _tile('READING', 'Đọc hiểu', readingCount!),
               ),
             ],
+          ),
+        ],
+        if (canOpenSheet) ...[
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ProgressActionPillButton(
+              key: const Key('progressOpenCurriculumDistBtn'),
+              label: 'Xem phân bố A1–C2 →',
+              petrolSecondary: true,
+              onPressed: openSheet,
+            ),
           ),
         ],
       ],
@@ -5691,15 +6487,7 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
             borderRadius: AppRadius.cardRadius,
             child: InkWell(
               borderRadius: AppRadius.cardRadius,
-              onTap: () => showCurriculumDistributionSheet(
-                context: context,
-                milestones: milestones,
-                totalDone: totalDone,
-                totalLessons: totalLessons,
-                activeCefr: activeCefr,
-                targetCefr: targetCefr,
-                onSelectMilestone: onSelectMilestone,
-              ),
+              onTap: openSheet,
               child: Padding(
                 padding: EdgeInsets.all(narrow ? 14 : 18),
                 child: body,
@@ -5712,7 +6500,8 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
   }
 
   Widget _tile(String key, String label, CefrSkillCount count) {
-    final pal = progressSkillThemeFor(key);
+    final bool completedAll = count.total > 0 && count.done >= count.total;
+    final pal = progressSkillThemeFor(key, metGoal: completedAll);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
@@ -5820,6 +6609,22 @@ class _CurriculumDistributionSheet extends StatelessWidget {
         totalLessons ?? milestones.fold<int>(0, (s, m) => s + m.totalLessons);
     final String normalizedActive = (activeCefr ?? '').trim().toUpperCase();
     final String normalizedTarget = (targetCefr ?? '').trim().toUpperCase();
+    int activeIdx = -1;
+    for (var i = 0; i < milestones.length; i++) {
+      final m = milestones[i];
+      final code = m.cefrLevel.trim().toUpperCase();
+      if ((normalizedActive.isNotEmpty && code == normalizedActive) ||
+          m.status == 'IN_PROGRESS') {
+        activeIdx = i;
+        break;
+      }
+    }
+    final bool hasIncompleteActive =
+        activeIdx >= 0 &&
+        !(milestones[activeIdx].status == 'COMPLETED' ||
+            (milestones[activeIdx].totalLessons > 0 &&
+                milestones[activeIdx].completedLessonCount >=
+                    milestones[activeIdx].totalLessons));
     final double maxHeight = MediaQuery.sizeOf(context).height * 0.84;
 
     return Semantics(
@@ -5856,16 +6661,16 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          width: 32,
-                          height: 32,
+                          width: 38,
+                          height: 38,
                           decoration: const BoxDecoration(
                             color: AppColors.primary25,
-                            borderRadius: BorderRadius.all(Radius.circular(10)),
+                            borderRadius: BorderRadius.all(Radius.circular(12)),
                           ),
                           alignment: Alignment.center,
                           child: const Icon(
                             Icons.stacked_bar_chart_rounded,
-                            size: 18,
+                            size: 22,
                             color: AppColors.primary700,
                           ),
                         ),
@@ -5944,37 +6749,40 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                     itemBuilder: (itemCtx, index) {
                       final m = milestones[index];
                       final String code = m.cefrLevel.trim().toUpperCase();
-                      final bool completed =
-                          m.status == 'COMPLETED' ||
-                          (m.totalLessons > 0 &&
-                              m.completedLessonCount >= m.totalLessons);
-                      final bool isActive =
-                          (normalizedActive.isNotEmpty &&
-                              code == normalizedActive) ||
-                          m.status == 'IN_PROGRESS';
+                      final bool isLocked =
+                          hasIncompleteActive && index > activeIdx;
+                      final bool completed = !isLocked &&
+                          (m.status == 'COMPLETED' ||
+                              (m.totalLessons > 0 &&
+                                  m.completedLessonCount >= m.totalLessons));
+                      final bool isActive = !isLocked &&
+                          ((normalizedActive.isNotEmpty &&
+                                  code == normalizedActive) ||
+                              m.status == 'IN_PROGRESS');
                       final bool isTarget =
                           normalizedTarget.isNotEmpty &&
                           code == normalizedTarget;
-                      final double ratio = m.totalLessons > 0
-                          ? (m.completedLessonCount / m.totalLessons)
-                                .clamp(0.0, 1.0)
+                      final int effectiveDone =
+                          isLocked ? 0 : m.completedLessonCount;
+                      final double ratio = (!isLocked && m.totalLessons > 0)
+                          ? (effectiveDone / m.totalLessons).clamp(0.0, 1.0)
                           : 0.0;
                       final String levelName = _cefrNames[code] ?? 'CEFR';
 
                       final Color badgeBg = (completed || isActive)
                           ? ProgressPalette.emerald700
                           : isTarget
-                          ? ProgressPalette.emerald25
+                          ? ProgressPalette.amberBg
                           : ProgressPalette.slate50;
                       final Color badgeFg = (completed || isActive)
                           ? ProgressPalette.white
                           : isTarget
-                          ? ProgressPalette.emerald700
+                          ? ProgressPalette.amberInk
                           : ProgressPalette.inkSecondary;
                       final Color badgeBorder = (completed || isActive)
                           ? ProgressPalette.emerald700
                           : isTarget
-                          ? ProgressPalette.emerald200
+                          ? ProgressPalette.amberBorder
                           : ProgressPalette.slate200;
 
                       return ProgressStaggerEntrance(
@@ -6050,6 +6858,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                           ),
                                           if (completed ||
                                               isActive ||
+                                              isLocked ||
                                               isTarget) ...[
                                             const SizedBox(height: 4),
                                             Wrap(
@@ -6067,16 +6876,17 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                                     label: 'Đang học',
                                                     tone: ProgressPillTone
                                                         .emerald,
+                                                  )
+                                                else if (isLocked)
+                                                  const ProgressTonePill(
+                                                    label: 'Chưa mở khóa',
+                                                    tone: ProgressPillTone
+                                                        .neutral,
                                                   ),
                                                 if (isTarget && !completed)
                                                   const ProgressTonePill(
                                                     label: 'Mục tiêu',
-                                                    backgroundColor:
-                                                        ProgressPalette.white,
-                                                    borderColor: ProgressPalette
-                                                        .emerald700,
-                                                    textColor: ProgressPalette
-                                                        .emerald700,
+                                                    tone: ProgressPillTone.warn,
                                                   ),
                                               ],
                                             ),
@@ -6086,14 +6896,16 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 8),
                                     Text(
-                                      '${m.completedLessonCount}/${m.totalLessons} bài',
+                                      '$effectiveDone/${m.totalLessons} bài',
                                       maxLines: 1,
                                       softWrap: false,
                                       style: designHeading(
                                         12.5,
-                                        color: (completed ||
-                                                isActive ||
-                                                m.completedLessonCount > 0)
+                                        color: isLocked
+                                            ? ProgressPalette.inkTertiary
+                                            : (completed ||
+                                                    isActive ||
+                                                    effectiveDone > 0)
                                             ? ProgressPalette.emerald700
                                             : ProgressPalette.inkSecondary,
                                         height: 1.2,
@@ -6121,7 +6933,9 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                   backgroundColor: ProgressPalette.slate100,
                                   color: (completed || isActive)
                                       ? ProgressPalette.emerald700
-                                      : ProgressPalette.emerald500,
+                                      : isTarget
+                                      ? ProgressPalette.amberBright
+                                      : ProgressPalette.petrol,
                                 ),
                               ],
                             ),
@@ -6168,24 +6982,32 @@ class ProgressRecentActivitiesCard extends StatelessWidget {
           ProgressCardHeader(
             title: 'Hoạt động gần đây',
             icon: Icons.fact_check_outlined,
+            iconBackgroundColor: ProgressPalette.petrolIconBg,
+            iconColor: ProgressPalette.petrolInk,
             trailing: ProgressPressScale(
               child: GestureDetector(
                 key: const Key('progressRecentOpenAll'),
                 onTap: onOpenAll,
                 behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 2,
-                    vertical: 4,
-                  ),
-                  child: Text(
-                    'Tất cả →',
-                    maxLines: 1,
-                    style: designText(
-                      12.5,
-                      weight: FontWeight.w700,
-                      color: ProgressPalette.emerald700,
-                      height: 1.2,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        'Tất cả →',
+                        maxLines: 1,
+                        style: designText(
+                          13,
+                          weight: FontWeight.w700,
+                          color: ProgressPalette.emerald700,
+                          height: 1.2,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -6228,6 +7050,38 @@ class ProgressRecentActivitiesCard extends StatelessWidget {
   }
 }
 
+bool _activityScoreMetGoal(String scoreText) {
+  final String trimmed = scoreText.trim();
+  if (trimmed.isEmpty) return false;
+  if (trimmed.toLowerCase() == 'hoàn thành') return true;
+  if (trimmed.endsWith('%')) {
+    final double? pct = double.tryParse(
+      trimmed.substring(0, trimmed.length - 1).replaceAll(',', '.').trim(),
+    );
+    return pct != null && pct >= 80;
+  }
+  if (trimmed.contains('/')) {
+    final parts = trimmed.split('/');
+    if (parts.length == 2) {
+      final double? numVal = double.tryParse(
+        parts[0].replaceAll(',', '.').trim(),
+      );
+      final double? denVal = double.tryParse(
+        parts[1].replaceAll(',', '.').trim(),
+      );
+      if (numVal != null && denVal != null && denVal > 0) {
+        return (numVal / denVal) >= 0.8;
+      }
+    }
+    return false;
+  }
+  final double? val = double.tryParse(trimmed.replaceAll(',', '.'));
+  if (val != null) {
+    return val <= 10 ? val >= 8.0 : val >= 80;
+  }
+  return false;
+}
+
 class ProgressActivityRow extends StatelessWidget {
   const ProgressActivityRow({
     super.key,
@@ -6240,7 +7094,10 @@ class ProgressActivityRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pal = progressSkillThemeFor(item.skillKey);
+    final pal = progressSkillThemeFor(
+      item.skillKey,
+      metGoal: _activityScoreMetGoal(item.scoreText),
+    );
     final String meta = item.cefrLevel != null && item.cefrLevel!.isNotEmpty
         ? '${pal.label} · ${item.cefrLevel} · ${item.dateShort}'
         : '${pal.label} · ${item.dateShort}';
@@ -6275,7 +7132,7 @@ class ProgressActivityRow extends StatelessWidget {
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
                   style: designText(
-                    13,
+                    14,
                     weight: FontWeight.w700,
                     color: ProgressPalette.ink,
                     height: 1.3,
@@ -6415,16 +7272,16 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                     Row(
                       children: [
                         Container(
-                          width: 32,
-                          height: 32,
+                          width: 38,
+                          height: 38,
                           decoration: const BoxDecoration(
                             color: AppColors.primary25,
-                            borderRadius: BorderRadius.all(Radius.circular(10)),
+                            borderRadius: BorderRadius.all(Radius.circular(12)),
                           ),
                           alignment: Alignment.center,
                           child: const Icon(
                             Icons.history_rounded,
-                            size: 18,
+                            size: 22,
                             color: AppColors.primary700,
                           ),
                         ),

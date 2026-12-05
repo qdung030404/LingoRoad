@@ -293,6 +293,8 @@ Future<void> showCefrMilestoneDetailSheet({
   Widget Function()? speakingPracticePageBuilder,
   String? initialSkill,
   String? initialNotice,
+  bool isMilestoneLocked = false,
+  String? unlockRequirementCefr,
 }) {
   final inheritedScope = LookupScope.maybeUnlistenedOf(context);
   return showModalBottomSheet<void>(
@@ -318,6 +320,8 @@ Future<void> showCefrMilestoneDetailSheet({
           speakingPracticePageBuilder: speakingPracticePageBuilder,
           initialSkill: initialSkill,
           initialNotice: initialNotice,
+          isMilestoneLocked: isMilestoneLocked,
+          unlockRequirementCefr: unlockRequirementCefr,
         ),
       );
       return inheritedScope == null
@@ -346,6 +350,8 @@ class CefrMilestoneDetailPage extends StatefulWidget {
     this.speakingPracticePageBuilder,
     this.initialSkill,
     this.initialNotice,
+    this.isMilestoneLocked = false,
+    this.unlockRequirementCefr,
   });
 
   final String milestoneCefr;
@@ -361,6 +367,8 @@ class CefrMilestoneDetailPage extends StatefulWidget {
   final Widget Function()? speakingPracticePageBuilder;
   final String? initialSkill;
   final String? initialNotice;
+  final bool isMilestoneLocked;
+  final String? unlockRequirementCefr;
 
   @override
   State<CefrMilestoneDetailPage> createState() =>
@@ -417,6 +425,18 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
       return;
     }
     previewMessage(context, text);
+  }
+
+  static const _StatusPillSpec _lockedMilestonePill = _StatusPillSpec(
+    'Chưa mở khóa',
+    _MilestoneStatusTone.muted,
+  );
+
+  void _showLockedMilestoneMessage() {
+    final String req = (widget.unlockRequirementCefr ?? '').trim();
+    _showSheetMessage(
+      'Hoàn thành mốc ${req.isNotEmpty ? req : 'hiện tại'} trước để mở khóa mốc $_normalizedCefr.',
+    );
   }
 
   @override
@@ -1065,6 +1085,7 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
 
   List<Widget> _sampleTiles(BuildContext context, _MilestoneFilter skill) {
     final _SkillVisual visual = _skillVisuals[skill]!;
+    final bool milestoneLocked = widget.isMilestoneLocked;
     return <Widget>[
       for (final (String code, String title, String sub, bool done)
           in _sampleItems(skill))
@@ -1073,12 +1094,23 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
           visual: visual,
           title: title,
           subtitle: sub,
-          status: done
-              ? const _StatusPillSpec('Đã xong', _MilestoneStatusTone.positive)
-              : const _StatusPillSpec('Sẵn sàng', _MilestoneStatusTone.neutral),
-          onTap: () => _showSheetMessage(
-            'Nội dung minh họa cho mốc ${widget.milestoneCefr}.',
-          ),
+          locked: milestoneLocked,
+          status: milestoneLocked
+              ? _lockedMilestonePill
+              : (done
+                    ? const _StatusPillSpec(
+                        'Đã xong',
+                        _MilestoneStatusTone.positive,
+                      )
+                    : const _StatusPillSpec(
+                        'Sẵn sàng',
+                        _MilestoneStatusTone.neutral,
+                      )),
+          onTap: milestoneLocked
+              ? _showLockedMilestoneMessage
+              : () => _showSheetMessage(
+                  'Nội dung minh họa cho mốc ${widget.milestoneCefr}.',
+                ),
         ),
     ];
   }
@@ -1089,6 +1121,7 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
   ) {
     if (_isSample) return _sampleTiles(context, _MilestoneFilter.grammar);
     final _SkillVisual visual = _skillVisuals[_MilestoneFilter.grammar]!;
+    final bool milestoneLocked = widget.isMilestoneLocked;
     return <Widget>[
       for (final GrammarTreeNode t in topics)
         _MilestoneItemTile(
@@ -1098,9 +1131,13 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
           subtitle: t.titleEn.trim().isNotEmpty
               ? t.titleEn.trim()
               : 'Ngữ pháp · ${t.cefrLevel}',
-          status: _grammarStatus(t.learnerStatus),
-          locked: t.learnerStatus == 'LOCKED',
-          onTap: () => _openGrammarTopic(t),
+          status: milestoneLocked
+              ? _lockedMilestonePill
+              : _grammarStatus(t.learnerStatus),
+          locked: milestoneLocked || t.learnerStatus == 'LOCKED',
+          onTap: milestoneLocked
+              ? _showLockedMilestoneMessage
+              : () => _openGrammarTopic(t),
         ),
     ];
   }
@@ -1113,6 +1150,7 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
     if (_isSample) return _sampleTiles(context, _MilestoneFilter.vocabulary);
     final _SkillVisual visual = _skillVisuals[_MilestoneFilter.vocabulary]!;
     final VocabularyController? vc = widget.vocabularyController;
+    final bool milestoneLocked = widget.isMilestoneLocked;
     return <Widget>[
       for (final LearningLesson l in lessons)
         _MilestoneItemTile(
@@ -1124,8 +1162,13 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
               : (l.description.trim().isNotEmpty
                     ? l.description.trim()
                     : 'Bài từ vựng'),
-          status: _lessonStatus(l.state),
-          onTap: () => _openObjectiveLesson(l),
+          locked: milestoneLocked,
+          status: milestoneLocked
+              ? _lockedMilestonePill
+              : _lessonStatus(l.state),
+          onTap: milestoneLocked
+              ? _showLockedMilestoneMessage
+              : () => _openObjectiveLesson(l),
         ),
       for (final Map<String, dynamic> topic in topics)
         Builder(
@@ -1150,16 +1193,21 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
               subtitle: totalWords > 0
                   ? '$totalWords từ vựng'
                   : (titleEn.isNotEmpty ? titleEn : 'Chủ đề từ vựng'),
-              status: saved
-                  ? const _StatusPillSpec(
-                      'Đã lưu',
-                      _MilestoneStatusTone.positive,
-                    )
-                  : const _StatusPillSpec(
-                      'Sẵn sàng',
-                      _MilestoneStatusTone.neutral,
-                    ),
-              onTap: () => _openCuratedTopic(topic),
+              locked: milestoneLocked,
+              status: milestoneLocked
+                  ? _lockedMilestonePill
+                  : (saved
+                        ? const _StatusPillSpec(
+                            'Đã lưu',
+                            _MilestoneStatusTone.positive,
+                          )
+                        : const _StatusPillSpec(
+                            'Sẵn sàng',
+                            _MilestoneStatusTone.neutral,
+                          )),
+              onTap: milestoneLocked
+                  ? _showLockedMilestoneMessage
+                  : () => _openCuratedTopic(topic),
             );
           },
         ),
@@ -1174,6 +1222,7 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
   ) {
     if (_isSample) return _sampleTiles(context, skill);
     final _SkillVisual visual = _skillVisuals[skill]!;
+    final bool milestoneLocked = widget.isMilestoneLocked;
     return <Widget>[
       for (final LearningLesson l in lessons)
         _MilestoneItemTile(
@@ -1185,8 +1234,13 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
               : (l.description.trim().isNotEmpty
                     ? l.description.trim()
                     : skillPrefix),
-          status: _lessonStatus(l.state),
-          onTap: () => _openObjectiveLesson(l),
+          locked: milestoneLocked,
+          status: milestoneLocked
+              ? _lockedMilestonePill
+              : _lessonStatus(l.state),
+          onTap: milestoneLocked
+              ? _showLockedMilestoneMessage
+              : () => _openObjectiveLesson(l),
         ),
     ];
   }
@@ -1206,6 +1260,7 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
       );
     }
     final _SkillVisual visual = _skillVisuals[_MilestoneFilter.speaking]!;
+    final bool milestoneLocked = widget.isMilestoneLocked;
     return <Widget>[
       for (final _SpeakingMilestoneItem item in speakingItems)
         _MilestoneItemTile(
@@ -1215,13 +1270,21 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
           visual: visual,
           title: item.title,
           subtitle: item.subtitle,
-          status: _isSpeakingPracticed(item)
-              ? const _StatusPillSpec('Đã luyện', _MilestoneStatusTone.positive)
-              : const _StatusPillSpec(
-                  'Sẵn sàng',
-                  _MilestoneStatusTone.neutral,
-                ),
-          onTap: () => _openSpeakingItem(item),
+          locked: milestoneLocked,
+          status: milestoneLocked
+              ? _lockedMilestonePill
+              : (_isSpeakingPracticed(item)
+                    ? const _StatusPillSpec(
+                        'Đã luyện',
+                        _MilestoneStatusTone.positive,
+                      )
+                    : const _StatusPillSpec(
+                        'Sẵn sàng',
+                        _MilestoneStatusTone.neutral,
+                      )),
+          onTap: milestoneLocked
+              ? _showLockedMilestoneMessage
+              : () => _openSpeakingItem(item),
         ),
     ];
   }
@@ -1243,6 +1306,7 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
       );
     }
     final _SkillVisual visual = _skillVisuals[_MilestoneFilter.writing]!;
+    final bool milestoneLocked = widget.isMilestoneLocked;
     return <Widget>[
       for (final WritingPracticeItem item in writingItems)
         Builder(
@@ -1256,8 +1320,13 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
               title: item.displayTitle,
               subtitle:
                   '${item.taskPillLabel} · ${item.minWords}–${item.maxWords} từ',
-              status: _writingItemStatus(item, globalIdx),
-              onTap: () => _openWritingItem(item, globalIdx, writingItems),
+              locked: milestoneLocked,
+              status: milestoneLocked
+                  ? _lockedMilestonePill
+                  : _writingItemStatus(item, globalIdx),
+              onTap: milestoneLocked
+                  ? _showLockedMilestoneMessage
+                  : () => _openWritingItem(item, globalIdx, writingItems),
             );
           },
         ),
@@ -1645,6 +1714,45 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
             ],
           ),
         ),
+        if (widget.isMilestoneLocked)
+          Padding(
+            padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 0),
+            child: Container(
+              key: const Key('milestoneLockedBanner'),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.grey50,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.grey200),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Padding(
+                    padding: EdgeInsets.only(top: 1),
+                    child: Icon(
+                      Icons.lock_outline_rounded,
+                      size: 17,
+                      color: AppColors.grey800,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Mốc $_normalizedCefr đang khóa · Hoàn thành mốc ${(widget.unlockRequirementCefr ?? '').trim().isNotEmpty ? widget.unlockRequirementCefr!.trim() : 'hiện tại'} trước để mở khóa làm bài.',
+                      style: AppTextStyles.caption.copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.grey800,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         if (gc?.error != null)
           Padding(
             padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 0),
