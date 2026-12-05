@@ -96,6 +96,97 @@ describe('CEFR progress milestones and PlanningService home/progress integration
     ]);
   });
 
+  it('locks future milestones until prior milestones complete and excludes pre-unlock trials even after unlocking', () => {
+    const milestoneLessons: MilestoneLessonInput[] = [
+      { id: 'g-a1', unitId: 'u-a1', kind: 'GRAMMAR', grammarTopicId: 'topic-a1', grammarTopic: { cefrLevel: 'A1' } },
+      { id: 'r-a1', unitId: 'u-a1', kind: 'READING', grammarTopicId: null },
+      { id: 'l-a2', unitId: 'u-a2', kind: 'LISTENING', grammarTopicId: null },
+      { id: 'g-b2', unitId: 'u-b2', kind: 'GRAMMAR', grammarTopicId: 'topic-b2', grammarTopic: { cefrLevel: 'B2' } },
+    ];
+
+    // While A1 is incomplete (1/2), trials in A2 and B2 must NOT count and must stay UPCOMING (0 completed)
+    const lockedWhileA1Active = buildCefrMilestones(
+      milestoneLessons,
+      units,
+      new Set(['g-a1', 'l-a2', 'g-b2']),
+      'A1',
+    );
+    expect(lockedWhileA1Active).toEqual([
+      { cefrLevel: 'A1', totalLessons: 2, completedLessonCount: 1, status: 'IN_PROGRESS' },
+      { cefrLevel: 'A2', totalLessons: 1, completedLessonCount: 0, status: 'UPCOMING' },
+      { cefrLevel: 'B1', totalLessons: 0, completedLessonCount: 0, status: 'UPCOMING' },
+      { cefrLevel: 'B2', totalLessons: 1, completedLessonCount: 0, status: 'UPCOMING' },
+      { cefrLevel: 'C1', totalLessons: 0, completedLessonCount: 0, status: 'UPCOMING' },
+      { cefrLevel: 'C2', totalLessons: 0, completedLessonCount: 0, status: 'UPCOMING' },
+    ]);
+
+    // Once A1 completes on Dec 10, an A2 trial submitted earlier on Dec 4 still does NOT count toward A2
+    const preUnlockTrial = buildCefrMilestones(
+      milestoneLessons,
+      units,
+      new Set(['g-a1', 'r-a1', 'l-a2', 'g-b2']),
+      'A1',
+      new Map<string, Date>([
+        ['g-a1', new Date('2026-12-01T00:00:00Z')],
+        ['r-a1', new Date('2026-12-10T00:00:00Z')],
+        ['l-a2', new Date('2026-12-04T00:00:00Z')],
+        ['g-b2', new Date('2026-12-04T00:00:00Z')],
+      ]),
+    );
+    expect(preUnlockTrial).toEqual([
+      { cefrLevel: 'A1', totalLessons: 2, completedLessonCount: 2, status: 'COMPLETED' },
+      { cefrLevel: 'A2', totalLessons: 1, completedLessonCount: 0, status: 'IN_PROGRESS' },
+      { cefrLevel: 'B1', totalLessons: 0, completedLessonCount: 0, status: 'UPCOMING' },
+      { cefrLevel: 'B2', totalLessons: 1, completedLessonCount: 0, status: 'UPCOMING' },
+      { cefrLevel: 'C1', totalLessons: 0, completedLessonCount: 0, status: 'UPCOMING' },
+      { cefrLevel: 'C2', totalLessons: 0, completedLessonCount: 0, status: 'UPCOMING' },
+    ]);
+
+    // Completing A2 on Dec 12 (after A1 finished Dec 10) unlocks B2, while old Dec 4 B2 trial still doesn't count until redone >= Dec 12
+    const a2DoneB2StillPreUnlock = buildCefrMilestones(
+      milestoneLessons,
+      units,
+      new Set(['g-a1', 'r-a1', 'l-a2', 'g-b2']),
+      'A1',
+      new Map<string, Date>([
+        ['g-a1', new Date('2026-12-01T00:00:00Z')],
+        ['r-a1', new Date('2026-12-10T00:00:00Z')],
+        ['l-a2', new Date('2026-12-12T00:00:00Z')],
+        ['g-b2', new Date('2026-12-04T00:00:00Z')],
+      ]),
+    );
+    expect(a2DoneB2StillPreUnlock.map((m) => [m.cefrLevel, m.completedLessonCount, m.status])).toEqual([
+      ['A1', 2, 'COMPLETED'],
+      ['A2', 1, 'COMPLETED'],
+      ['B1', 0, 'UPCOMING'],
+      ['B2', 0, 'IN_PROGRESS'],
+      ['C1', 0, 'UPCOMING'],
+      ['C2', 0, 'UPCOMING'],
+    ]);
+
+    // Redoing B2 on Dec 15 (>= Dec 12 unlock) completes B2
+    const b2CompletedAfterUnlock = buildCefrMilestones(
+      milestoneLessons,
+      units,
+      new Set(['g-a1', 'r-a1', 'l-a2', 'g-b2']),
+      'A1',
+      new Map<string, Date>([
+        ['g-a1', new Date('2026-12-01T00:00:00Z')],
+        ['r-a1', new Date('2026-12-10T00:00:00Z')],
+        ['l-a2', new Date('2026-12-12T00:00:00Z')],
+        ['g-b2', new Date('2026-12-15T00:00:00Z')],
+      ]),
+    );
+    expect(b2CompletedAfterUnlock.map((m) => [m.cefrLevel, m.completedLessonCount, m.status])).toEqual([
+      ['A1', 2, 'COMPLETED'],
+      ['A2', 1, 'COMPLETED'],
+      ['B1', 0, 'UPCOMING'],
+      ['B2', 1, 'COMPLETED'],
+      ['C1', 0, 'UPCOMING'],
+      ['C2', 0, 'UPCOMING'],
+    ]);
+  });
+
   it('returns placementCefr and milestones from PlanningService.home and PlanningService.progress', async () => {
     const mockNow = new Date('2026-11-13T05:00:00Z');
     jest.useFakeTimers().setSystemTime(mockNow);

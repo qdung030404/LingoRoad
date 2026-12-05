@@ -178,9 +178,9 @@ export async function buildHomeResponseHelper(params: {
     }) ?? Promise.resolve([] as { id: string; cefrLevel: CefrLevel }[]),
     prisma.learningAttempt?.findMany?.({
       where: { userId, status: 'COMPLETED' },
-      select: { lessonId: true },
-      distinct: ['lessonId'],
-    }) ?? Promise.resolve([] as { lessonId: string }[]),
+      select: { lessonId: true, submittedAt: true },
+      orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
+    }) ?? Promise.resolve([] as { lessonId: string; submittedAt?: Date | null }[]),
   ]);
 
   const storedSkills = await readPreferredSkillsForUser(
@@ -221,11 +221,29 @@ export async function buildHomeResponseHelper(params: {
   const completedMilestoneIds = new Set(
     completedAttemptRows.map((row) => row.lessonId),
   );
+  const hasAttemptTimestamps = completedAttemptRows.some(
+    (row) => 'submittedAt' in row,
+  );
+  let latestCompletedAtByLessonId: Map<string, Date | null> | undefined;
+  if (hasAttemptTimestamps) {
+    latestCompletedAtByLessonId = new Map<string, Date | null>();
+    for (const row of completedAttemptRows) {
+      const next = row.submittedAt ?? null;
+      const existing = latestCompletedAtByLessonId.get(row.lessonId);
+      if (
+        !latestCompletedAtByLessonId.has(row.lessonId) ||
+        (next != null && (existing == null || next.getTime() > existing.getTime()))
+      ) {
+        latestCompletedAtByLessonId.set(row.lessonId, next);
+      }
+    }
+  }
   const milestones = buildCefrMilestones(
     milestoneLessons,
     milestoneUnits,
     completedMilestoneIds,
     placementCefr,
+    latestCompletedAtByLessonId,
   );
 
   return {
@@ -266,6 +284,10 @@ async function progressAttemptSummaryHelper(
       completedAttemptCount: number;
       activeAttemptCount: number;
       completedPublishedIds: string[] | null;
+      completedPublishedLatest?: Array<{
+        lessonId: string;
+        submittedAtIso: string | null;
+      }> | null;
       validScoreCount: number;
       allScoreSum: number | null;
       currentWeekCount: number;
@@ -396,6 +418,27 @@ async function progressAttemptSummaryHelper(
         INNER JOIN learning_lessons l ON l.id = ua.lesson_id AND l.published = true
         WHERE ua.status = 'COMPLETED'
       ) AS "completedPublishedIds",
+      COALESCE(
+        (
+          SELECT json_agg(
+            json_build_object(
+              'lessonId', t.lesson_id::text,
+              'submittedAtIso', CASE
+                WHEN t.max_sub IS NULL THEN NULL
+                ELSE to_char(t.max_sub, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+              END
+            )
+          )
+          FROM (
+            SELECT ua.lesson_id, MAX(ua.submitted_at) AS max_sub
+            FROM user_attempts ua
+            INNER JOIN learning_lessons l ON l.id = ua.lesson_id AND l.published = true
+            WHERE ua.status = 'COMPLETED'
+            GROUP BY ua.lesson_id
+          ) t
+        ),
+        '[]'::json
+      ) AS "completedPublishedLatest",
       cs.valid_score_count AS "validScoreCount",
       cs.all_score_sum AS "allScoreSum",
       cs.current_week_count AS "currentWeekCount",
@@ -545,6 +588,16 @@ export async function buildProgressResponseHelper(params: {
   const completedPublishedIds = new Set<string>(
     attemptStats?.completedPublishedIds ?? [],
   );
+  const latestCompletedAtByLessonId = Array.isArray(
+    attemptStats?.completedPublishedLatest,
+  )
+    ? new Map<string, Date | null>(
+        attemptStats.completedPublishedLatest.map((item) => [
+          item.lessonId,
+          item.submittedAtIso ? new Date(item.submittedAtIso) : null,
+        ]),
+      )
+    : undefined;
   const measuredDays = days.filter((d) => d.timeMeasured);
   const averageActiveSeconds = measuredDays.length
     ? Math.round(
@@ -637,6 +690,7 @@ export async function buildProgressResponseHelper(params: {
       units,
       completedPublishedIds,
       placementCefr,
+      latestCompletedAtByLessonId,
     ),
     scoreStats,
     latestResults,
