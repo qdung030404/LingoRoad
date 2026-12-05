@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
@@ -14,6 +12,7 @@ import '../ai_tutor/ai_tutor_models.dart';
 import '../ai_tutor/ai_tutor_sheet.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import '../vocabulary/vocabulary_models.dart';
+import '../vocabulary/vocabulary_tts_helper.dart';
 
 Future<void> showReadingWordLookup({
   required BuildContext context,
@@ -281,7 +280,6 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
 
   String? _lemma;
   String _phonetic = '';
-  String _audioUrl = '';
   bool _isWiktionary = false;
 
   String? _selectedDeckId;
@@ -292,8 +290,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
   bool _saving = false;
   String? _saveError;
   bool _isSpeakingAudio = false;
-  AudioPlayer? _audioPlayer;
-  FlutterTts? _tts;
+  final VocabularyTtsHelper _tts = VocabularyTtsHelper();
 
   String get _defaultDeckName =>
       VocabularyController.deckNameForSource(widget.source);
@@ -427,7 +424,6 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
     final posList = <String>[];
     String lemma = '';
     String phonetic = '';
-    String audioUrl = '';
     var isWiktionary = false;
 
     if (lookup != null) {
@@ -439,7 +435,6 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
         lemma = '';
       }
       phonetic = _text(lookup['phonetic']);
-      audioUrl = _text(lookup['audioUrl']);
       final rawSource = _text(lookup['source']);
       isWiktionary = rawSource == 'wiktionary';
       final srcLabel = switch (rawSource) {
@@ -488,7 +483,6 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
         _selectedMeaningIndex = 0;
         _lemma = lemma.isNotEmpty ? lemma : null;
         _phonetic = phonetic;
-        _audioUrl = audioUrl;
         _isWiktionary = isWiktionary;
       }
       _lookingUp = false;
@@ -498,30 +492,11 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
   Future<void> _playPronunciation() async {
     if (_isSpeakingAudio) return;
     widget.onInteraction?.call();
-    setState(() => _isSpeakingAudio = true);
     final targetText = widget.word.trim();
+    if (targetText.isEmpty) return;
+    setState(() => _isSpeakingAudio = true);
     try {
-      var played = false;
-      if (_audioUrl.isNotEmpty) {
-        try {
-          final player = _audioPlayer ??= AudioPlayer();
-          await player.stop();
-          await player.play(UrlSource(_audioUrl));
-          played = true;
-        } catch (_) {
-          played = false;
-        }
-      }
-      if (!played && targetText.isNotEmpty) {
-        try {
-          final tts = _tts ??= FlutterTts();
-          await tts.stop();
-          await tts.setLanguage('en-US');
-          await tts.speak(targetText);
-        } catch (_) {
-          // Platform TTS unavailable in headless/test runtime; keep UI clean.
-        }
-      }
+      await _tts.speak(targetText);
     } finally {
       if (mounted) {
         setState(() => _isSpeakingAudio = false);
@@ -740,13 +715,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
 
   @override
   void dispose() {
-    if (_audioPlayer != null) {
-      unawaited(_audioPlayer!.stop().catchError((_) {}));
-      unawaited(_audioPlayer!.dispose().catchError((_) {}));
-    }
-    if (_tts != null) {
-      unawaited(_tts!.stop().catchError((_) {}));
-    }
+    _tts.dispose();
     super.dispose();
   }
 

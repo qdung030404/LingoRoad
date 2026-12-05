@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -17,6 +16,7 @@ import 'curated_photo_credits.dart';
 import 'curated_topic_detail_widgets.dart';
 import 'curated_vocabulary_photos.dart';
 import 'vocabulary_controller.dart';
+import 'vocabulary_tts_helper.dart';
 import 'vocabulary_word_card.dart';
 
 String _normalizePosGroup(String? raw) {
@@ -84,9 +84,8 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
 
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<bool> _scrolled = ValueNotifier<bool>(false);
-  AudioPlayer? _audioPlayer;
-  StreamSubscription<void>? _audioCompleteSub;
   final WordPlaybackTracker _audioTracker = WordPlaybackTracker();
+  final VocabularyTtsHelper _tts = VocabularyTtsHelper();
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
 
@@ -118,8 +117,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     _scrolled.dispose();
     _searchDebounce?.cancel();
     _searchController.dispose();
-    _audioCompleteSub?.cancel();
-    _audioPlayer?.dispose();
+    _tts.dispose();
     _audioTracker.dispose();
     super.dispose();
   }
@@ -217,19 +215,6 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     });
   }
 
-  AudioPlayer _ensureAudioPlayer() {
-    final AudioPlayer? existing = _audioPlayer;
-    if (existing != null) return existing;
-    final AudioPlayer created = AudioPlayer();
-    _audioPlayer = created;
-    _audioCompleteSub = created.onPlayerComplete.listen((_) {
-      if (mounted) {
-        _audioTracker.setPlaying(null);
-      }
-    });
-    return created;
-  }
-
   Future<void> _loadWords() async {
     final String slug = widget.topic['slug']?.toString() ?? '';
     setState(() {
@@ -269,19 +254,16 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
   }
 
   Future<void> _playAudio(Map<String, dynamic> word) async {
-    final String? url = word['audioUrl']?.toString();
     final String? wordId = word['id']?.toString();
-    if (url == null || url.isEmpty || wordId == null) return;
+    final String wordText = word['word']?.toString().trim() ?? '';
+    if (wordId == null || wordText.isEmpty) {
+      return;
+    }
 
-    try {
-      _audioTracker.setPlaying(wordId);
-      final AudioPlayer player = _ensureAudioPlayer();
-      await player.stop();
-      await player.play(UrlSource(url));
-    } catch (_) {
-      if (mounted && _audioTracker.currentId == wordId) {
-        _audioTracker.setPlaying(null);
-      }
+    _audioTracker.setPlaying(wordId);
+    await _tts.speak(wordText);
+    if (mounted && _audioTracker.currentId == wordId) {
+      _audioTracker.setPlaying(null);
     }
   }
 
@@ -566,9 +548,9 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                             final Map<String, dynamic> word = filtered[index];
                             final String wordId =
                                 word['id']?.toString() ?? 'idx-$index';
-                            final bool hasAudio =
-                                word['audioUrl'] != null &&
-                                word['audioUrl'].toString().isNotEmpty;
+                            final String wordText =
+                                word['word']?.toString().trim() ?? '';
+                            final bool hasAudio = wordText.isNotEmpty;
                             final bool hiddenCardMeaning =
                                 _hideMeanings &&
                                 !_revealedWordIds.contains(wordId);

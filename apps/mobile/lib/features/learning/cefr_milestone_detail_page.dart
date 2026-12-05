@@ -11,6 +11,8 @@ import '../grammar/grammar_controller.dart';
 import '../grammar/grammar_repository.dart';
 import '../grammar/grammar_topic_detail_page.dart'
     show GrammarTopicDetailPage, showGrammarLockedDialog;
+import '../level_up/level_up_milestone_banner.dart';
+import '../level_up/level_up_models.dart';
 import '../speaking/speaking_controller.dart';
 import '../speaking/speaking_modes_page.dart';
 import '../speaking/speaking_topic_catalogue.dart' show openSpeakingTopicFromPlan;
@@ -295,6 +297,8 @@ Future<void> showCefrMilestoneDetailSheet({
   String? initialNotice,
   bool isMilestoneLocked = false,
   String? unlockRequirementCefr,
+  VoidCallback? onOpenLevelUp,
+  LevelUpOverview? levelUpOverview,
 }) {
   final inheritedScope = LookupScope.maybeUnlistenedOf(context);
   return showModalBottomSheet<void>(
@@ -322,6 +326,8 @@ Future<void> showCefrMilestoneDetailSheet({
           initialNotice: initialNotice,
           isMilestoneLocked: isMilestoneLocked,
           unlockRequirementCefr: unlockRequirementCefr,
+          onOpenLevelUp: onOpenLevelUp,
+          levelUpOverview: levelUpOverview,
         ),
       );
       return inheritedScope == null
@@ -352,6 +358,8 @@ class CefrMilestoneDetailPage extends StatefulWidget {
     this.initialNotice,
     this.isMilestoneLocked = false,
     this.unlockRequirementCefr,
+    this.onOpenLevelUp,
+    this.levelUpOverview,
   });
 
   final String milestoneCefr;
@@ -369,6 +377,8 @@ class CefrMilestoneDetailPage extends StatefulWidget {
   final String? initialNotice;
   final bool isMilestoneLocked;
   final String? unlockRequirementCefr;
+  final VoidCallback? onOpenLevelUp;
+  final LevelUpOverview? levelUpOverview;
 
   @override
   State<CefrMilestoneDetailPage> createState() =>
@@ -1410,6 +1420,11 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
         final int readingCount = readingTiles.length;
         final int writingCount = writingTiles.length;
         final int coreCount = grammarCount + listeningCount + readingCount;
+        final int completedCoreCount = _isSample
+            ? 0
+            : grammarTopics.where((t) => t.learnerStatus == 'COMPLETED').length +
+                listeningLessons.where((l) => l.state == 'COMPLETED').length +
+                readingLessons.where((l) => l.state == 'COMPLETED').length;
         final int extendedCount =
             vocabularyCount + speakingCount + writingCount;
         final int totalCount = coreCount + extendedCount;
@@ -1464,6 +1479,8 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
                   waitingLearning: waitingLearning,
                   waitingVocab: waitingVocab,
                   isInitialLoading: isInitialLoading,
+                  completedCoreCount: completedCoreCount,
+                  totalCoreCount: coreCount,
                 ),
               ),
             ),
@@ -1488,6 +1505,8 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
     required bool waitingLearning,
     required bool waitingVocab,
     required bool isInitialLoading,
+    required int completedCoreCount,
+    required int totalCoreCount,
   }) {
     final int grammarCount = grammarTiles.length;
     final int vocabularyCount = vocabularyTiles.length;
@@ -1498,6 +1517,11 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
 
     final double hPad = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 16.0;
     final double bottomInset = MediaQuery.paddingOf(context).bottom;
+    final bool showLevelUpBanner =
+        !_isSample &&
+        widget.onOpenLevelUp != null &&
+        widget.milestoneCefr == (widget.placementCefr ?? widget.milestoneCefr) &&
+        widget.milestoneCefr != 'C2';
     final List<(_MilestoneFilter, Key, String)> tabs =
         <(_MilestoneFilter, Key, String)>[
           (
@@ -1751,6 +1775,17 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
                   ),
                 ],
               ),
+            ),
+          ),
+        if (showLevelUpBanner && !widget.isMilestoneLocked)
+          Padding(
+            padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 0),
+            child: LevelUpMilestoneBanner(
+              milestoneCefr: widget.milestoneCefr,
+              completedCount: completedCoreCount,
+              totalCount: totalCoreCount,
+              overview: widget.levelUpOverview,
+              onOpenHub: widget.onOpenLevelUp!,
             ),
           ),
         if (gc?.error != null)

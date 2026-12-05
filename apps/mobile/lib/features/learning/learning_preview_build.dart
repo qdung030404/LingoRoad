@@ -32,6 +32,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
       vocabularyController,
       _rememberedWordsCount,
       showPreviousLevels,
+      levelUpController,
     ]),
   };
 
@@ -165,8 +166,12 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           onProfile: openProfile,
           displayName: accountName,
           avatarUrl: accountAvatarUrl,
-          level: widget.account == null ? 'A1' : widget.account!.placementCefr,
+          level: widget.account == null
+              ? 'A1'
+              : (learning?.currentCefr ?? widget.account!.currentCefr),
           learning: learning,
+          levelUpBanner: learning?.levelUpBanner,
+          onOpenLevelUp: levelUpController != null ? openLevelUpHub : null,
           vocabularyWordsCount: _rememberedWordsCount.value,
           vocabularySection: vocabularyController == null
               ? null
@@ -274,7 +279,9 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           model: model,
           displayName: accountName,
           avatarUrl: accountAvatarUrl,
-          level: widget.account == null ? 'A1' : widget.account!.placementCefr,
+          level: widget.account == null
+              ? 'A1'
+              : (learning?.currentCefr ?? widget.account!.currentCefr),
           targetCefr: targetCefr,
           learning: learning,
           daily: daily,
@@ -282,6 +289,8 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           grammarController: grammarController,
           speakingController: speaking,
           writingService: writing,
+          onOpenLevelUp: levelUpController != null ? openLevelUpHub : null,
+          levelUpOverview: levelUpController?.overview,
           showPreviousLevels: showPreviousLevels.value,
           onTogglePreviousLevels: () =>
               showPreviousLevels.value = !showPreviousLevels.value,

@@ -290,7 +290,7 @@ export async function computeDailyPlanItemsHelper(params: {
     writingItems,
     completedWritingIdsToday,
     practicedWritingAt,
-    placement?.estimatedCefr ?? null,
+    profile.currentCefr ?? placement?.estimatedCefr ?? null,
   );
 }
 

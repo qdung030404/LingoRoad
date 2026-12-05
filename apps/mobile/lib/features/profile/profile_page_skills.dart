@@ -24,6 +24,7 @@ class _SkillsSection extends StatelessWidget {
     required this.targetCefr,
     required this.isNarrow,
     required this.onRetakePlacement,
+    this.showRetakeButton = true,
   });
 
   final bool hasPlacement;
@@ -33,6 +34,7 @@ class _SkillsSection extends StatelessWidget {
   final String targetCefr;
   final bool isNarrow;
   final VoidCallback onRetakePlacement;
+  final bool showRetakeButton;
 
   List<_SkillDisplay> _buildSkills() {
     final readSrc = readingSnap?['source'] as String?;
@@ -122,7 +124,7 @@ class _SkillsSection extends StatelessWidget {
             isNarrow: isNarrow,
           ),
         ],
-        if (hasPlacement) ...[
+        if (hasPlacement && showRetakeButton) ...[
           const SizedBox(height: 16),
           SizedBox(
             height: 48,

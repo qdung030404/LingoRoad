@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
@@ -9,11 +10,14 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_text_field.dart';
 import '../../shared/figma_dropdown.dart';
 import '../../shared/figma_widgets.dart';
 import '../auth/session_controller.dart';
 import '../common.dart';
+import '../level_up/level_up_controller.dart';
+import '../level_up/level_up_models.dart';
 import '../placement/placement_pages.dart';
 import 'cefr_road_chart.dart';
 import 'learning_goals_edit_page.dart';
@@ -25,6 +29,7 @@ import 'reminder_coordinator.dart';
 export 'profile_constants.dart' show learningPurposes;
 
 part 'profile_page_hero.dart';
+part 'profile_page_level_up.dart';
 part 'profile_page_skills.dart';
 part 'profile_page_password.dart';
 
@@ -40,6 +45,8 @@ class ProfilePage extends StatefulWidget {
     this.completedLessonCount,
     this.aiTutorBubbleEnabled,
     this.onToggleAiTutorBubble,
+    this.levelUpController,
+    this.onOpenLevelUp,
   });
 
   final SessionController session;
@@ -50,6 +57,8 @@ class ProfilePage extends StatefulWidget {
   final int? completedLessonCount;
   final ValueListenable<bool>? aiTutorBubbleEnabled;
   final ValueChanged<bool>? onToggleAiTutorBubble;
+  final LevelUpController? levelUpController;
+  final VoidCallback? onOpenLevelUp;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -87,7 +96,26 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         platform: widget.reminderPlatform,
       )..initialize();
       _loadPreferences();
+      _ensureLevelUpOverviewLoaded();
     }
+  }
+
+  void _ensureLevelUpOverviewLoaded() {
+    final controller = widget.levelUpController;
+    if (widget.onboarding ||
+        controller == null ||
+        controller.overview != null ||
+        controller.loading) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          widget.session.hasCompletedPlacement &&
+          controller.overview == null &&
+          !controller.loading) {
+        unawaited(controller.loadOverview());
+      }
+    });
   }
 
   @override
@@ -115,6 +143,10 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         )..initialize();
         _loadPreferences();
       }
+    }
+    if (oldWidget.levelUpController != widget.levelUpController ||
+        oldWidget.onboarding != widget.onboarding) {
+      _ensureLevelUpOverviewLoaded();
     }
   }
 
@@ -269,6 +301,12 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
     try {
       await widget.session.refreshPlacement();
       await _loadPreferences();
+      final levelUpController = widget.levelUpController;
+      if (mounted &&
+          widget.session.hasCompletedPlacement &&
+          levelUpController != null) {
+        unawaited(levelUpController.loadOverview());
+      }
     } catch (_) {
       // Keep screen stable if refresh fails.
     }
@@ -326,6 +364,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
           listenable: Listenable.merge([
             widget.session,
             ?_reminderCoordinator,
+            ?widget.levelUpController,
           ]),
           builder: (context, _) => _buildOverviewScaffold(context),
         );
@@ -509,8 +548,8 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
 
     final hasPlacement =
         widget.session.hasCompletedPlacement &&
-        widget.session.placementCefr != null;
-    final placementCefr = widget.session.placementCefr;
+        widget.session.currentCefr != null;
+    final placementCefr = widget.session.currentCefr;
     final placementSkills =
         ((widget.session.placementResult?['skills'] ??
                     widget.session.placement['skillResults'])
@@ -629,6 +668,9 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                                     readingSnap: readingSnap,
                                     targetCefr: targetCefr,
                                     isNarrow: isNarrow,
+                                    levelUpOverview:
+                                        widget.levelUpController?.overview,
+                                    onOpenLevelUp: widget.onOpenLevelUp,
                                     onViewPlacement: placementSessionId == null
                                         ? null
                                         : () => Navigator.of(context).push<void>(

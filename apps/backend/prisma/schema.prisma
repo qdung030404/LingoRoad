@@ -78,6 +78,7 @@ model User {
   voiceConversations   VoiceConversation[]
   auditLogs            AuditLog[]
   notifications        UserNotification[]
+  levelUpSessions      LevelUpSession[]
 
   @@map("users")
 }
@@ -193,10 +194,13 @@ model SpeakingSubmission {
 }
 
 model UserProfile {
-  id               String    @id @default(uuid()) @db.Uuid
-  userId           String    @unique @map("user_id") @db.Uuid
-  targetCefr       CefrLevel @default(B1) @map("target_cefr")
-  dailyGoalMinutes Int       @default(10) @map("daily_goal_minutes")
+  id                   String           @id @default(uuid()) @db.Uuid
+  userId               String           @unique @map("user_id") @db.Uuid
+  targetCefr           CefrLevel        @default(B1) @map("target_cefr")
+  currentCefr          CefrLevel?       @map("current_cefr")
+  currentCefrSource    CefrLevelSource? @map("current_cefr_source")
+  currentCefrUpdatedAt DateTime?        @map("current_cefr_updated_at")
+  dailyGoalMinutes     Int              @default(10) @map("daily_goal_minutes")
   preferredKinds LearningKind[] @default([GRAMMAR, VOCABULARY, READING, LISTENING]) @map("preferred_kinds")
   preferencesVersion Int @default(0) @map("preferences_version")
   learningPurpose LearningPurpose? @map("learning_purpose")
@@ -759,6 +763,81 @@ model AuditLog {
   @@map("audit_logs")
 }
 
+enum CefrLevelSource {
+  PLACEMENT
+  LEVEL_UP_EXAM
+  ADMIN
+}
+
+enum LevelUpTriggerType {
+  MILESTONE_PROGRESS
+  FAST_TRACK
+}
+
+enum LevelUpSessionStatus {
+  IN_PROGRESS
+  AWAITING_RETRY
+  PASSED
+  FAILED
+  EXPIRED
+  ABANDONED
+}
+
+enum LevelUpStageStatus {
+  PENDING
+  IN_PROGRESS
+  PASSED
+  FAILED
+}
+
+model LevelUpSession {
+  id             String               @id @default(uuid()) @db.Uuid
+  userId         String               @map("user_id") @db.Uuid
+  activeUserId   String?              @unique @map("active_user_id") @db.Uuid
+  fromCefr       CefrLevel            @map("from_cefr")
+  toCefr         CefrLevel            @map("to_cefr")
+  triggerType    LevelUpTriggerType   @map("trigger_type")
+  status         LevelUpSessionStatus @default(IN_PROGRESS)
+  overallScore   Float?               @map("overall_score")
+  cooldownUntil  DateTime?            @map("cooldown_until")
+  cooldownWaived Boolean              @default(false) @map("cooldown_waived")
+  startedAt      DateTime             @default(now()) @map("started_at")
+  expiresAt      DateTime             @map("expires_at")
+  completedAt    DateTime?            @map("completed_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stages LevelUpStage[]
+
+  @@index([userId, status])
+  @@index([userId, fromCefr, toCefr, startedAt])
+  @@map("level_up_sessions")
+}
+
+model LevelUpStage {
+  id               String             @id @default(uuid()) @db.Uuid
+  sessionId        String             @map("session_id") @db.Uuid
+  skill            AssessmentSkill
+  status           LevelUpStageStatus @default(PENDING)
+  attemptsUsed     Int                @default(0) @map("attempts_used")
+  maxAttempts      Int                @default(2) @map("max_attempts")
+  score            Float?
+  passed           Boolean?
+  timeLimitSeconds Int?               @map("time_limit_seconds")
+  statePayload     Json?              @map("state_payload") @db.JsonB
+  resultPayload    Json?              @map("result_payload") @db.JsonB
+  startedAt        DateTime?          @map("started_at")
+  expiresAt        DateTime?          @map("expires_at")
+  completedAt      DateTime?          @map("completed_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+
+  session LevelUpSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, skill])
+  @@index([sessionId, status])
+  @@map("level_up_stages")
+}
+
 enum NotificationType {
   DAILY_PLAN_READY
   DAILY_GOAL_MET
@@ -766,6 +845,8 @@ enum NotificationType {
   PLACEMENT_COMPLETED
   VOCABULARY_REVIEW_DUE
   SPEAKING_RESULT_READY
+  LEVEL_UP_READY
+  LEVEL_UP_PASSED
 }
 
 enum NotificationTargetType {
@@ -774,6 +855,7 @@ enum NotificationTargetType {
   VOCABULARY_REVIEW
   PROFILE
   SPEAKING
+  LEVEL_UP
   NONE
 }
 

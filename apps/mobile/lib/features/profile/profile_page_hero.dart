@@ -476,6 +476,8 @@ class _CefrOverviewCard extends StatelessWidget {
     required this.isNarrow,
     required this.onViewPlacement,
     required this.onStartPlacement,
+    this.levelUpOverview,
+    this.onOpenLevelUp,
   });
 
   final bool hasPlacement;
@@ -486,6 +488,8 @@ class _CefrOverviewCard extends StatelessWidget {
   final bool isNarrow;
   final VoidCallback? onViewPlacement;
   final VoidCallback onStartPlacement;
+  final LevelUpOverview? levelUpOverview;
+  final VoidCallback? onOpenLevelUp;
 
   String _gapPillLabel() {
     if (!hasPlacement || placementCefr == null) {
@@ -611,38 +615,28 @@ class _CefrOverviewCard extends StatelessWidget {
               const SizedBox(height: 18),
             ] else ...[
               const SizedBox(height: 4),
-              TextButton(
-                key: const Key('viewPlacementResultButton'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 50),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  foregroundColor: ProfilePalette.routeGreen,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                onPressed: onViewPlacement,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              if (onOpenLevelUp == null)
+                _buildPlacementResultButton()
+              else if (isNarrow)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Flexible(
-                      child: Text(
-                        'Xem kết quả',
-                        style: designText(
-                          15.5,
-                          weight: FontWeight.w700,
-                          color: ProfilePalette.routeGreen,
-                        ),
-                      ),
-                    ),
-                    const ConceptSvgIcon(
-                      ConceptGlyph.arrow,
-                      size: 20,
-                      color: ProfilePalette.routeGreen,
+                    _buildPlacementResultButton(),
+                    AppSpacing.gapXs,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: _buildSecondaryRetakeButton(),
                     ),
                   ],
+                )
+              else
+                Row(
+                  children: [
+                    Expanded(child: _buildPlacementResultButton()),
+                    AppSpacing.gapSm,
+                    _buildSecondaryRetakeButton(),
+                  ],
                 ),
-              ),
               const SizedBox(height: 10),
             ],
             _SkillsSection(
@@ -653,11 +647,78 @@ class _CefrOverviewCard extends StatelessWidget {
               targetCefr: targetCefr,
               isNarrow: isNarrow,
               onRetakePlacement: onStartPlacement,
+              showRetakeButton: onOpenLevelUp == null,
             ),
+            if (hasPlacement &&
+                onOpenLevelUp != null &&
+                placementCefr != null) ...[
+              AppSpacing.gapMd,
+              _ProfileLevelUpAction(
+                currentCefr: placementCefr!,
+                overview: levelUpOverview,
+                onOpenLevelUp: onOpenLevelUp!,
+              ),
+            ],
           ],
         ),
       ),
     ],
   );
+
+  Widget _buildPlacementResultButton() => TextButton(
+    key: const Key('viewPlacementResultButton'),
+    style: TextButton.styleFrom(
+      minimumSize: const Size(double.infinity, 50),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      foregroundColor: ProfilePalette.routeGreen,
+      shape: const RoundedRectangleBorder(
+        borderRadius: AppRadius.cardSm,
+      ),
+    ),
+    onPressed: onViewPlacement,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Flexible(
+          child: Text(
+            'Xem kết quả',
+            style: designText(
+              15.5,
+              weight: FontWeight.w700,
+              color: ProfilePalette.routeGreen,
+            ),
+          ),
+        ),
+        const ConceptSvgIcon(
+          ConceptGlyph.arrow,
+          size: 20,
+          color: ProfilePalette.routeGreen,
+        ),
+      ],
+    ),
+  );
+
+  Widget _buildSecondaryRetakeButton() => TextButton(
+    key: const Key('retakePlacementButton'),
+    style: TextButton.styleFrom(
+      minimumSize: const Size(0, 48),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      foregroundColor: ProfilePalette.muted,
+      shape: const RoundedRectangleBorder(
+        borderRadius: AppRadius.buttonRadius,
+      ),
+    ),
+    onPressed: onStartPlacement,
+    child: Text(
+      'Đánh giá lại',
+      style: designText(
+        13.5,
+        weight: FontWeight.w600,
+        color: ProfilePalette.muted,
+        height: 1.2,
+      ),
+    ),
+  );
 }
+
 

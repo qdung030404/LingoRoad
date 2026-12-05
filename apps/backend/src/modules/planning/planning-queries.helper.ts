@@ -22,6 +22,50 @@ import {
 import { readPreferredSkillsForUser } from './planning-receipts.helpers';
 import { initialReadingLevel } from './skill-level.policy';
 
+function resolveLevelUpBannerHelper(
+  effectiveCefr: CefrLevel | null,
+  milestones: ReadonlyArray<{ cefrLevel: CefrLevel; totalLessons: number; completedLessonCount: number }>,
+  activeSession: {
+    id: string;
+    fromCefr: CefrLevel;
+    toCefr: CefrLevel;
+    expiresAt: Date;
+    stages: ReadonlyArray<{ status: string }>;
+  } | null,
+  activeCooldown: { cooldownUntil: Date | null } | null,
+  now: Date,
+) {
+  if (activeSession && activeSession.expiresAt > now) {
+    const completedStages = activeSession.stages.filter(
+      (s) => s.status === 'PASSED' || s.status === 'FAILED',
+    ).length;
+    return {
+      status: 'IN_PROGRESS' as const,
+      sessionId: activeSession.id,
+      fromCefr: activeSession.fromCefr,
+      toCefr: activeSession.toCefr,
+      completedStages,
+      totalStages: 4,
+    };
+  }
+  const current = effectiveCefr ?? 'A1';
+  const idx = MILESTONE_CEFR_ORDER.indexOf(current);
+  if (idx < 0 || idx >= MILESTONE_CEFR_ORDER.length - 1) return null;
+  const nextCefr = MILESTONE_CEFR_ORDER[idx + 1];
+  const milestone = milestones.find((m) => m.cefrLevel === current);
+  if (!milestone || milestone.totalLessons <= 0) return null;
+  if (milestone.completedLessonCount / milestone.totalLessons < 0.8) return null;
+  if (activeCooldown?.cooldownUntil && activeCooldown.cooldownUntil > now) return null;
+  return {
+    status: 'MILESTONE_READY' as const,
+    sessionId: null,
+    fromCefr: current,
+    toCefr: nextCefr,
+    completedLessons: milestone.completedLessonCount,
+    totalLessons: milestone.totalLessons,
+  };
+}
+
 export async function fetchHomeLessonHelper(
   prisma: PrismaService,
   userId: string,
@@ -127,6 +171,7 @@ export async function buildHomeResponseHelper(params: {
     milestoneLessons,
     milestoneUnits,
     completedAttemptRows,
+    activeLevelUpSession,
   ] = await Promise.all([
     getProfile(prisma, userId),
     prisma.learningDayPlan.findMany({
@@ -181,6 +226,16 @@ export async function buildHomeResponseHelper(params: {
       select: { lessonId: true, submittedAt: true },
       orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
     }) ?? Promise.resolve([] as { lessonId: string; submittedAt?: Date | null }[]),
+    prisma.levelUpSession?.findFirst?.({
+      where: { userId, activeUserId: userId },
+      select: {
+        id: true,
+        fromCefr: true,
+        toCefr: true,
+        expiresAt: true,
+        stages: { select: { status: true } },
+      },
+    }) ?? Promise.resolve(null),
   ]);
 
   const storedSkills = await readPreferredSkillsForUser(
@@ -218,6 +273,7 @@ export async function buildHomeResponseHelper(params: {
     first?.anchorAt ?? null,
   );
   const placementCefr = placement?.estimatedCefr ?? null;
+  const effectiveCefr = profile.currentCefr ?? placementCefr;
   const completedMilestoneIds = new Set(
     completedAttemptRows.map((row) => row.lessonId),
   );
@@ -242,8 +298,31 @@ export async function buildHomeResponseHelper(params: {
     milestoneLessons,
     milestoneUnits,
     completedMilestoneIds,
-    placementCefr,
+    effectiveCefr,
     latestCompletedAtByLessonId,
+  );
+  const cooldownCefr = effectiveCefr ?? 'A1';
+  const activeCooldown = prisma.levelUpSession?.findFirst
+    ? await prisma.levelUpSession.findFirst({
+        where: {
+          userId,
+          fromCefr: cooldownCefr,
+          cooldownUntil: { gt: now },
+        },
+        orderBy: { completedAt: 'desc' },
+        select: { cooldownUntil: true, triggerType: true, cooldownWaived: true },
+      })
+    : null;
+  const effectiveCooldown =
+    activeCooldown?.triggerType === 'FAST_TRACK' && !activeCooldown.cooldownWaived
+      ? null
+      : activeCooldown;
+  const levelUpBanner = resolveLevelUpBannerHelper(
+    effectiveCefr,
+    milestones,
+    activeLevelUpSession,
+    effectiveCooldown,
+    now,
   );
 
   return {
@@ -262,10 +341,12 @@ export async function buildHomeResponseHelper(params: {
       userId,
       plan?.continueLessonId ?? null,
       plan == null,
-      placement?.estimatedCefr ?? null,
+      effectiveCefr,
     ),
     unreadNotificationCount,
     placementCefr,
+    currentCefr: effectiveCefr,
+    levelUpBanner,
     milestones,
   };
 }
@@ -518,6 +599,7 @@ export async function buildProgressResponseHelper(params: {
     placement,
     skillLevel,
     seconds,
+    activeLevelUpSession,
   ] = await Promise.all([
     getProfile(prisma, userId),
     prisma.learningDayPlan.findMany({
@@ -560,6 +642,16 @@ export async function buildProgressResponseHelper(params: {
       where: { userId_kind: { userId, kind: 'READING' } },
     }) ?? Promise.resolve(null),
     queryHomeActiveSeconds(prisma, userId, [...week, { from: new Date(0), to: now }]),
+    prisma.levelUpSession?.findFirst?.({
+      where: { userId, activeUserId: userId },
+      select: {
+        id: true,
+        fromCefr: true,
+        toCefr: true,
+        expiresAt: true,
+        stages: { select: { status: true } },
+      },
+    }) ?? Promise.resolve(null),
   ]);
 
   const goalByDate = new Map(plans.map((p) => [p.date, p.dailyGoalMinutes]));
@@ -671,6 +763,37 @@ export async function buildProgressResponseHelper(params: {
     }
     : { ...placementInit, previousCefr: null };
   const placementCefr = placement?.estimatedCefr ?? null;
+  const effectiveCefr = profile.currentCefr ?? placementCefr;
+  const progressMilestones = buildCefrMilestones(
+    totalLessons,
+    units,
+    completedPublishedIds,
+    effectiveCefr,
+    latestCompletedAtByLessonId,
+  );
+  const cooldownCefr = effectiveCefr ?? 'A1';
+  const activeCooldown = prisma.levelUpSession?.findFirst
+    ? await prisma.levelUpSession.findFirst({
+        where: {
+          userId,
+          fromCefr: cooldownCefr,
+          cooldownUntil: { gt: now },
+        },
+        orderBy: { completedAt: 'desc' },
+        select: { cooldownUntil: true, triggerType: true, cooldownWaived: true },
+      })
+    : null;
+  const effectiveCooldown =
+    activeCooldown?.triggerType === 'FAST_TRACK' && !activeCooldown.cooldownWaived
+      ? null
+      : activeCooldown;
+  const levelUpBanner = resolveLevelUpBannerHelper(
+    effectiveCefr,
+    progressMilestones,
+    activeLevelUpSession,
+    effectiveCooldown,
+    now,
+  );
 
   return {
     today: days[6],
@@ -685,17 +808,13 @@ export async function buildProgressResponseHelper(params: {
       averageStudyMinutes: Math.floor(averageActiveSeconds / 60),
     },
     units: buildProgressUnits(units, totalLessons, completedPublishedIds),
-    milestones: buildCefrMilestones(
-      totalLessons,
-      units,
-      completedPublishedIds,
-      placementCefr,
-      latestCompletedAtByLessonId,
-    ),
+    milestones: progressMilestones,
     scoreStats,
     latestResults,
     placement: placement?.skillResults ?? null,
     placementCefr,
+    currentCefr: effectiveCefr,
+    levelUpBanner,
     recommendedLevels: { reading: readingLevel },
     trackingStartedAt: first?.anchorAt ?? null,
   };

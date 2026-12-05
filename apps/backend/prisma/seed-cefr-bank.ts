@@ -7,6 +7,7 @@ import {
   ItemType,
   ItemUsageScope,
 } from "@prisma/client";
+import { STANDALONE_READING_MC_ITEMS } from "./seed-cefr-reading-mc.data";
 
 export const CEFR_SEED_VERSION = "cefr-v1";
 
@@ -1054,6 +1055,36 @@ export async function seedCefrBank(
       options: item.options,
       correctOption: item.correctOption,
       explanation: item.explanation,
+      irtA: item.irtA,
+      irtB: item.irtB,
+      irtC: item.irtC,
+    };
+    itemOperations.push(
+      prisma.assessmentItem.upsert({
+        where: { externalId: item.externalId },
+        update: itemData,
+        create: {
+          externalId: item.externalId,
+          ...itemData,
+        },
+      }),
+    );
+  }
+
+  for (const item of STANDALONE_READING_MC_ITEMS) {
+    const itemData = {
+      groupId: null,
+      bankVersion: CEFR_SEED_VERSION,
+      skill: AssessmentSkill.READING,
+      skillCode: item.skillCode,
+      cefrLevel: item.cefrLevel,
+      type: item.type,
+      passage: item.passage,
+      prompt: item.prompt,
+      options: item.options,
+      correctOption: item.correctOption,
+      explanation: item.explanation,
+      usageScope: ItemUsageScope.MOCK_EXAM,
       irtA: item.irtA,
       irtB: item.irtB,
       irtC: item.irtC,

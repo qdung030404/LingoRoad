@@ -43,3 +43,18 @@ InAppBannerMessage buildSkillLevelChangedBanner({
     targetPayload: Map<String, dynamic>.from(levelChange),
   );
 }
+
+InAppBannerMessage buildLevelUpReadyBanner({
+  required Json levelUpReady,
+}) {
+  final fromCefr = levelUpReady['fromCefr']?.toString() ?? '';
+  final toCefr = levelUpReady['toCefr']?.toString() ?? '';
+  return InAppBannerMessage(
+    dedupeKey: 'level_up_ready:$fromCefr:$toCefr',
+    type: AppNotificationType.levelUpReady,
+    title: 'Sẵn sàng nâng bậc $toCefr!',
+    body: 'Bạn đã đạt ≥ 80% bài học bậc $fromCefr. Chạm để bắt đầu đánh giá 4 kỹ năng.',
+    targetType: AppNotificationTargetType.levelUp,
+    targetPayload: Map<String, dynamic>.from(levelUpReady),
+  );
+}

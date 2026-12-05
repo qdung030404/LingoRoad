@@ -450,7 +450,14 @@ export class LearningService {
           updatedAt: submittedAt,
         };
         const levelChange = this.planning ? await this.planning.evaluateReadingLevel(tx, userId, savedAttempt) : null;
-        return { ...this.publicAttempt(savedAttempt), levelChange };
+        const levelUpReady = this.planning?.checkAndNotifyMilestoneLevelUp
+          ? await this.planning.checkAndNotifyMilestoneLevelUp(tx, userId)
+          : null;
+        return {
+          ...this.publicAttempt(savedAttempt),
+          levelChange,
+          ...(levelUpReady ? { levelUpReady } : {}),
+        };
       });
     } catch (error) {
       if (error instanceof ConflictException) {

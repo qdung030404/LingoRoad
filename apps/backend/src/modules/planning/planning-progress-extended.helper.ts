@@ -922,7 +922,7 @@ export async function buildProgressExtendedHelper(params: {
     publishedLessons,
     units,
     completedPublishedIds,
-    placement?.estimatedCefr ?? null,
+    profile.currentCefr ?? placement?.estimatedCefr ?? null,
     latestCompletedAtByLessonId,
   );
   const milestoneSkillCounts = buildMilestoneSkillCounts(

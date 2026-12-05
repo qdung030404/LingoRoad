@@ -181,6 +181,7 @@ async function legacyProgressReference(prisma: PrismaService, userId: string, no
     : { ...placementInit, previousCefr: null };
 
   const placementCefr = placement?.estimatedCefr ?? null;
+  const effectiveCefr = profile.currentCefr ?? placementCefr;
   return {
     today: days[6],
     days,
@@ -198,13 +199,15 @@ async function legacyProgressReference(prisma: PrismaService, userId: string, no
       totalLessons,
       units,
       completedPublishedIds,
-      placementCefr,
+      effectiveCefr,
       latestCompletedAtByLessonId,
     ),
     scoreStats: computeScoreStats(completed, now),
     latestResults,
     placement: placement?.skillResults ?? null,
     placementCefr,
+    currentCefr: effectiveCefr,
+    levelUpBanner: null,
     recommendedLevels: { reading: readingLevel },
     trackingStartedAt: first?.anchorAt ?? null,
   };
