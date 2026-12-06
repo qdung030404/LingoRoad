@@ -1141,7 +1141,7 @@ void main() {
       );
       expect(
         (streakCardContainer.decoration! as BoxDecoration).color,
-        ProgressPalette.slate25,
+        ProgressPalette.white,
       );
       expect(
         find.byKey(const Key('progressTodayAchievementBanner')),
@@ -1404,22 +1404,27 @@ void main() {
       expect(
         find.descendant(
           of: heatmapCard,
-          matching: find.text('Chưa có dữ liệu'),
+          matching: find.byKey(const Key('progressHeatmapLegendRow')),
         ),
         findsOneWidget,
       );
-      expect(
-        find.descendant(of: heatmapCard, matching: find.text('Không học')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: heatmapCard, matching: find.text('Có học')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: heatmapCard, matching: find.text('Đạt mục tiêu')),
-        findsOneWidget,
-      );
+      final legendLabels = const [
+        'Chưa có dữ liệu',
+        'Không học',
+        'Có học',
+        'Đạt mục tiêu',
+      ];
+      double? firstLegendDy;
+      for (final label in legendLabels) {
+        final labelFinder = find.descendant(
+          of: heatmapCard,
+          matching: find.text(label),
+        );
+        expect(labelFinder, findsOneWidget);
+        final dy = tester.getCenter(labelFinder).dy;
+        firstLegendDy ??= dy;
+        expect((dy - firstLegendDy).abs(), lessThan(1.5));
+      }
 
       // Default selected is index 27 (2026-11-13 -> T6, 13/11 · Hôm nay)
       expect(
@@ -2264,6 +2269,14 @@ void main() {
         ),
         findsOneWidget,
       );
+
+      // Tab 2 Lộ trình: Recent Activities section must NOT be duplicated here
+      tester.state<ScrollableState>(_dashboardScrollable()).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('progressTabCefr')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('progressRecentActivitiesCard')), findsNothing);
+      expect(find.text('Hoạt động gần đây'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -2629,6 +2642,8 @@ void main() {
         find.byKey(const Key('progressRoadmapChartCanvas')),
         findsOneWidget,
       );
+      await tester.ensureVisible(find.byKey(const Key('progressMilestone_B2')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('progressMilestone_B2')));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -3353,6 +3368,14 @@ void main() {
         ),
         findsOneWidget,
       );
+
+      // Tab 2 Lộ trình: Recent Activities section must NOT be duplicated here
+      tester.state<ScrollableState>(_dashboardScrollable()).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('progressTabCefr')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('progressRecentActivitiesCard')), findsNothing);
+      expect(find.text('Hoạt động gần đây'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -3612,9 +3635,6 @@ void main() {
         grammar: grammarController,
       );
 
-      String? continuedCefr;
-      ProgressSuggestedLesson? continuedSuggested;
-
       await _pumpApp(
         tester,
         ProgressDashboard(
@@ -3624,14 +3644,10 @@ void main() {
           learning: learning,
           daily: daily,
           grammarController: grammarController,
-          onContinueMilestone: (cefrLevel, suggested) {
-            continuedCefr = cefrLevel;
-            continuedSuggested = suggested;
-          },
         ),
       );
 
-      // Switching to Tab 2 lazily loads grammarController -> populates A1 suggestion
+      // Switching to Tab 2 renders enlarged scrollable CEFR roadmap without next-lesson card
       await tester.tap(find.byKey(const Key('progressTabCefr')));
       await tester.pumpAndSettle();
 
@@ -3658,30 +3674,18 @@ void main() {
         findsOneWidget,
       );
 
-      // 2) Suggested next lesson strip & "Tiếp tục A1 →" CTA invoke callback
-      expect(
-        find.byKey(const Key('progressRoadmapSuggestion')),
-        findsOneWidget,
-      );
-      expect(find.text('Tiếp theo: Danh từ Số ít & Số nhiều'), findsOneWidget);
-      final continueMilestoneBtn = find.byKey(
-        const Key('progressContinueMilestone'),
-      );
-      expect(continueMilestoneBtn, findsOneWidget);
-      expect(
-        find.descendant(
-          of: continueMilestoneBtn,
-          matching: find.text('Tiếp tục A1 →'),
-        ),
-        findsOneWidget,
-      );
-
-      await tester.ensureVisible(continueMilestoneBtn);
-      await tester.tap(continueMilestoneBtn);
+      // 2) Next-lesson card ("Tiếp theo: ..." & "Tiếp tục A1 →") is removed; track scrolls horizontally
+      expect(find.byKey(const Key('progressRoadmapSuggestion')), findsNothing);
+      expect(find.textContaining('Tiếp theo:'), findsNothing);
+      expect(find.byKey(const Key('progressContinueMilestone')), findsNothing);
+      final trackScroll = find.byKey(const Key('progressRoadmapTrackScroll'));
+      expect(trackScroll, findsOneWidget);
+      expect(tester.getSize(a1Node).height, greaterThanOrEqualTo(96));
+      await tester.drag(trackScroll, const Offset(-160, 0));
       await tester.pumpAndSettle();
-      expect(continuedCefr, 'A1');
-      expect(continuedSuggested?.title, 'Danh từ Số ít & Số nhiều');
-      expect(continuedSuggested?.grammarTopicCode, 'grammar.a1_nouns');
+      expect(roadmapCard, findsOneWidget);
+      await tester.drag(trackScroll, const Offset(160, 0));
+      await tester.pumpAndSettle();
 
       // 2b) Detail button on A1 uses identical petrolSecondary pill style as A2
       final a1DetailBtn = tester.widget<ProgressActionPillButton>(
@@ -3850,7 +3854,7 @@ void main() {
   );
 
   testWidgets(
-    'LearningPreview Tiếp tục A1 maps truncated English writing prompt to Vietnamese title (maxLines 2) and opens WritingTaskPage directly',
+    'LearningPreview Lộ trình CEFR omits next-lesson card and opens WritingTaskPage via Xem chi tiết mốc A1',
     (tester) async {
       final api = _A1WritingPlanApi();
       final session = SessionController(api);
@@ -3864,33 +3868,32 @@ void main() {
       await tester.tap(find.byKey(const Key('progressTabCefr')));
       await tester.pumpAndSettle();
 
-      // Vietnamese curated title resolved from "Write a short message (25–40 w…"
-      final suggestionTextFinder = find.text(
-        'Tiếp theo: Tin nhắn rủ bạn đi uống cà phê',
-      );
-      expect(suggestionTextFinder, findsOneWidget);
-      expect(find.textContaining('Write a short message'), findsNothing);
-      final Text suggestionText = tester.widget<Text>(suggestionTextFinder);
-      expect(suggestionText.maxLines, 2);
+      expect(find.byKey(const Key('progressRoadmapSuggestion')), findsNothing);
+      expect(find.textContaining('Tiếp theo:'), findsNothing);
+      expect(find.byKey(const Key('progressContinueMilestone')), findsNothing);
 
-      // Tapping "Tiếp tục A1 →" opens WritingTaskPage directly (NOT CefrMilestoneDetailPage)
-      final continueBtn = find.byKey(const Key('progressContinueMilestone'));
-      await tester.ensureVisible(continueBtn);
-      await tester.tap(continueBtn);
+      final detailBtn = find.byKey(const Key('progressOpenMilestoneDetail'));
+      await tester.ensureVisible(detailBtn);
+      await tester.tap(detailBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CefrMilestoneDetailPage), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const Key('milestoneFilterWriting')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('milestoneFilterWriting')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tin nhắn rủ bạn đi uống cà phê'));
       await tester.pumpAndSettle();
 
       expect(find.byType(WritingTaskPage), findsOneWidget);
-      expect(find.byType(CefrMilestoneDetailPage), findsNothing);
-      expect(
-        find.text('Tin nhắn rủ bạn đi uống cà phê'),
-        findsAtLeastNWidgets(1),
-      );
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    'LearningPreview Tiếp tục A1 when writing item is not found opens CefrMilestoneDetailPage (Viết) with SnackBar notice instead of first writing item',
+    'LearningPreview Lộ trình CEFR with missing suggested writing lesson renders cleanly and opens CefrMilestoneDetailPage',
     (tester) async {
       final api = _A1WritingPlanApi(
         planLessonId: 'uuid-missing-writing-999',
@@ -3907,33 +3910,17 @@ void main() {
       await tester.tap(find.byKey(const Key('progressTabCefr')));
       await tester.pumpAndSettle();
 
-      final continueBtn = find.byKey(const Key('progressContinueMilestone'));
-      await tester.ensureVisible(continueBtn);
-      await tester.tap(continueBtn);
+      expect(find.byKey(const Key('progressRoadmapSuggestion')), findsNothing);
+      expect(find.byKey(const Key('progressContinueMilestone')), findsNothing);
+
+      final detailBtn = find.byKey(const Key('progressOpenMilestoneDetail'));
+      await tester.ensureVisible(detailBtn);
+      await tester.tap(detailBtn);
       await tester.pumpAndSettle();
 
-      // Must NOT silently open the first writing item (cefr-write-a1-001)
-      expect(find.byType(WritingTaskPage), findsNothing);
-      // Must fall back to CefrMilestoneDetailPage bottom sheet (Mốc A1 · Viết) + clear SnackBar notice
       expect(find.byType(CefrMilestoneDetailPage), findsOneWidget);
       expect(find.byKey(const Key('cefrMilestoneDetailSheet')), findsOneWidget);
-      expect(find.byKey(const Key('milestoneFilterAll')), findsNothing);
       expect(find.text('Mốc A1'), findsOneWidget);
-      final writingChipSemantics = tester.widget<Semantics>(
-        find
-            .descendant(
-              of: find.byKey(const Key('milestoneFilterWriting')),
-              matching: find.byType(Semantics),
-            )
-            .first,
-      );
-      expect(writingChipSemantics.properties.selected, isTrue);
-      expect(
-        find.text(
-          'Không tìm thấy đề viết được gợi ý. Vui lòng chọn một đề trong danh sách.',
-        ),
-        findsOneWidget,
-      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -4164,7 +4151,9 @@ void main() {
         findsNothing,
       );
 
-      // Selecting locked C2 (which had 1/4 stray trial in payload) clamps to 0/4 bài, shows lock notice, hides Tiếp tục C2
+      // Selecting locked C2 via horizontal scroll clamps to 0/4 bài, shows lock notice, hides Tiếp tục C2
+      await tester.ensureVisible(c2Node);
+      await tester.pumpAndSettle();
       await tester.tap(c2Node);
       await tester.pumpAndSettle();
       expect(find.text('C2 · Thành thạo'), findsOneWidget);

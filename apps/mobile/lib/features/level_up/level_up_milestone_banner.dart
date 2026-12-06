@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -135,97 +134,290 @@ class LevelUpMilestoneBanner extends StatelessWidget {
         ? backendMilestone.totalLessons
         : totalCount;
     final double ratio = useBackendMilestone
-        ? backendMilestone.ratio
-        : (effectiveTotal > 0 ? effectiveCompleted / effectiveTotal : 0);
+        ? backendMilestone.ratio.clamp(0.0, 1.0)
+        : (effectiveTotal > 0
+              ? (effectiveCompleted / effectiveTotal).clamp(0.0, 1.0)
+              : 0.0);
     final bool isReady = useBackendMilestone
         ? backendMilestone.isReady
         : (effectiveTotal > 0 && ratio >= 0.8);
     final bool hasActive = overview?.activeSession != null;
     final bool onCooldown = overview?.reasonCode == 'COOLDOWN_ACTIVE';
+    final int activeDone = overview?.activeSession?.completedStagesCount ?? 0;
 
     final String title;
     final String subtitle;
     final String buttonText;
+    final String? progressBadgeText;
     if (hasActive) {
-      final done = overview!.activeSession!.completedStagesCount;
       title = 'Phiên nâng bậc $milestoneCefr → $nextCefr đang mở';
-      subtitle = 'Đã hoàn thành $done/4 kỹ năng. Bạn có thể làm tiếp bất kỳ lúc nào.';
-      buttonText = 'Tiếp tục đánh giá ($done/4)';
+      subtitle =
+          'Đã hoàn thành $activeDone/4 kỹ năng. Bạn có thể làm tiếp bất kỳ lúc nào.';
+      buttonText = 'Tiếp tục đánh giá ($activeDone/4)';
+      progressBadgeText = '$activeDone/4 kỹ năng';
     } else if (onCooldown) {
       final until = formatVietnamDateTime(overview?.cooldownUntil);
       title = 'Đang chờ mở khóa lại $milestoneCefr → $nextCefr';
-      subtitle = 'Bạn có thể thi lại vào $until (GMT+7) (hoặc hoàn thành ≥ 80% bài học nếu từng thi vượt cấp).';
+      subtitle =
+          'Bạn có thể thi lại vào $until (GMT+7) (hoặc đạt ≥ 80% bài học nếu từng thi vượt cấp).';
       buttonText = 'Xem chi tiết đánh giá';
+      progressBadgeText = effectiveTotal > 0
+          ? '$effectiveCompleted/$effectiveTotal bài'
+          : null;
     } else if (isReady) {
       title = 'Đủ điều kiện nâng bậc lên $nextCefr!';
-      subtitle = 'Đã đạt ${(ratio * 100).round()}% bài học mốc $milestoneCefr. Vượt qua 4 chặng để nâng bậc chính thức.';
+      subtitle =
+          'Đã đạt ${(ratio * 100).round()}% bài học mốc $milestoneCefr. Vượt qua 4 chặng để nâng bậc chính thức.';
       buttonText = 'Bắt đầu đánh giá nâng bậc $nextCefr';
+      progressBadgeText = '$effectiveCompleted/$effectiveTotal bài · ${(ratio * 100).round()}%';
     } else {
       title = 'Thử sức nâng bậc $milestoneCefr → $nextCefr';
-      subtitle = 'Hoàn thành ≥ 80% bài học ($effectiveCompleted/$effectiveTotal) để nhận nhắc mốc, hoặc thi vượt cấp ngay.';
+      subtitle =
+          'Đạt ≥ 80% bài học để nhận nhắc mốc, hoặc thử sức vượt cấp qua 4 kỹ năng ngay.';
       buttonText = 'Thi thử sức lên $nextCefr';
+      progressBadgeText = effectiveTotal > 0
+          ? '$effectiveCompleted/$effectiveTotal bài · ${(ratio * 100).round()}%'
+          : null;
     }
+
+    final List<Color> gradientColors = onCooldown
+        ? const [AppColors.grey0, Color(0xFFFFFAF0)]
+        : const [AppColors.grey0, Color(0xFFF1FBF5)];
+    final Color borderColor = onCooldown
+        ? AppColors.warning200
+        : (isReady || hasActive ? AppColors.primary300 : AppColors.primary200);
+    final IconData badgeIcon = hasActive
+        ? Icons.timelapse_rounded
+        : onCooldown
+        ? Icons.schedule_rounded
+        : Icons.workspace_premium_rounded;
+    final double barProgress = hasActive
+        ? (activeDone / 4.0).clamp(0.0, 1.0)
+        : ratio;
 
     return Container(
       key: const Key('levelUpMilestoneBanner'),
       width: double.infinity,
-      padding: AppSpacing.cardPadding,
+      padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
       decoration: BoxDecoration(
-        color: isReady || hasActive ? AppColors.primary25 : AppColors.surfaceLight,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: gradientColors,
+        ),
         borderRadius: AppRadius.cardRadius,
-        border: isReady || hasActive
-            ? Border.all(color: AppColors.primary300)
-            : AppBorders.hairline(),
-        boxShadow: AppShadows.level1,
+        border: Border.all(color: borderColor, width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary900.withValues(alpha: 0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xs,
-                ),
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isReady || hasActive
-                      ? AppColors.primary700
-                      : AppColors.grey100,
-                  borderRadius: AppRadius.tagRadius,
-                ),
-                child: Text(
-                  '$milestoneCefr → $nextCefr',
-                  style: AppTextStyles.caption.copyWith(
-                    color: isReady || hasActive
-                        ? AppColors.grey0
-                        : AppColors.grey800,
-                    fontWeight: FontWeight.w700,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: onCooldown
+                        ? const [AppColors.warning200, AppColors.warning300]
+                        : const [AppColors.primary600, AppColors.primary800],
                   ),
+                  borderRadius: BorderRadius.circular(13),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (onCooldown
+                              ? AppColors.warning200
+                              : AppColors.primary700)
+                          .withValues(alpha: 0.22),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
+                child: Icon(badgeIcon, color: AppColors.grey0, size: 22),
               ),
-              AppSpacing.gapSm,
+              const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  title,
-                  style: AppTextStyles.bodyStrong.copyWith(
-                    color: AppColors.grey900,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8.5,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: onCooldown
+                                ? AppColors.warning0
+                                : AppColors.primary25,
+                            borderRadius: AppRadius.pill,
+                            border: Border.all(
+                              color: onCooldown
+                                  ? AppColors.warning200
+                                  : AppColors.primary200,
+                            ),
+                          ),
+                          child: Text(
+                            '$milestoneCefr → $nextCefr',
+                            style: AppTextStyles.caption.copyWith(
+                              fontSize: 11,
+                              color: onCooldown
+                                  ? AppColors.warning300
+                                  : AppColors.primary700,
+                              fontWeight: FontWeight.w700,
+                              height: 1.15,
+                            ),
+                          ),
+                        ),
+                        if (progressBadgeText != null)
+                          Text(
+                            progressBadgeText,
+                            style: AppTextStyles.caption.copyWith(
+                              fontSize: 11.5,
+                              color: AppColors.grey700,
+                              fontWeight: FontWeight.w600,
+                              height: 1.15,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      title,
+                      style: AppTextStyles.bodyStrong.copyWith(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.grey900,
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: AppTextStyles.caption.copyWith(
+                        fontSize: 12.5,
+                        color: AppColors.grey700,
+                        height: 1.36,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          AppSpacing.gapSm,
-          Text(
-            subtitle,
-            style: AppTextStyles.body.copyWith(color: AppColors.grey700),
-          ),
-          AppSpacing.gapMd,
-          CustomAppButton(
-            key: const Key('levelUpMilestoneCta'),
-            text: buttonText,
-            isSecondary: !isReady && !hasActive && !onCooldown,
-            onPressed: onOpenHub,
+          if (effectiveTotal > 0 || hasActive) ...[
+            const SizedBox(height: 11),
+            ClipRRect(
+              borderRadius: AppRadius.pill,
+              child: LinearProgressIndicator(
+                value: barProgress,
+                minHeight: 5.5,
+                backgroundColor: onCooldown
+                    ? AppColors.warning0
+                    : AppColors.primary50,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  onCooldown ? AppColors.warning200 : AppColors.primary600,
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 44,
+            width: double.infinity,
+            child: onCooldown
+                ? OutlinedButton(
+                    key: const Key('levelUpMilestoneCta'),
+                    onPressed: onOpenHub,
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.grey0,
+                      foregroundColor: AppColors.grey900,
+                      side: const BorderSide(color: AppColors.grey200),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.buttonRadius,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                    ),
+                    child: Text(
+                      buttonText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.button.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.grey900,
+                      ),
+                    ),
+                  )
+                : FilledButton(
+                    key: const Key('levelUpMilestoneCta'),
+                    onPressed: onOpenHub,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: isReady || hasActive
+                          ? AppColors.primary700
+                          : AppColors.grey900,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.buttonRadius,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isReady
+                              ? Icons.emoji_events_rounded
+                              : Icons.bolt_rounded,
+                          size: 17,
+                          color: isReady
+                              ? const Color(0xFFFDE68A)
+                              : AppColors.primary300,
+                        ),
+                        const SizedBox(width: 7),
+                        Flexible(
+                          child: Text(
+                            buttonText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.button.copyWith(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                              height: 1.2,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 17,
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ],
+                    ),
+                  ),
           ),
         ],
       ),
