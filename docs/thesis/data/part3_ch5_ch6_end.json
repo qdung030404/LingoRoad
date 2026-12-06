@@ -1,0 +1,1405 @@
+{
+  "sections": [
+    {
+      "id": "ch5",
+      "kind": "chapter",
+      "chapterNumber": 5,
+      "headerRight": "Chương 5: Hiện thực hóa và triển khai hệ thống",
+      "title": "CHƯƠNG 5: HIỆN THỰC HÓA VÀ TRIỂN KHAI HỆ THỐNG",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Trên cơ sở đặc tả yêu cầu và thiết kế kiến trúc ở Chương 3 và Chương 4, chương này trình bày kết quả hiện thực hóa và triển khai hệ sinh thái LingoRoad phiên bản v1.0.8+4012 (mã commit eec1ea6 ngày 05/12/2026). Thay vì lặp lại mô hình toán học hay các quy tắc giao dịch đã phân tích trước đó, nội dung chương tập trung vào nguyên tắc phân tách ngăn xếp công nghệ, quy trình tích hợp liên tục, giải pháp hiện thực khảo thí thích ứng, đồng bộ học tập ngoại tuyến, chấm điểm Nói – Viết, kiểm định tự động kho học liệu và triển khai cổng quản trị (chi tiết giao diện lập trình, cơ sở dữ liệu và thông số vận hành tra cứu tại Phụ lục A và Phụ lục B)."
+        },
+        {
+          "type": "h2",
+          "number": "5.1",
+          "title": "Ngăn xếp công nghệ và quy trình tích hợp liên tục"
+        },
+        {
+          "type": "p",
+          "text": "Một hệ thống học ngoại ngữ cá nhân hóa tích hợp trí tuệ nhân tạo (AI) phải vận hành đồng thời bốn nhóm tác vụ có đặc tính tải trái ngược: tương tác đa phương tiện trên thiết bị di động khi mạng chập chờn, giao dịch dữ liệu học tập yêu cầu tính nhất quán nghiêm ngặt, suy luận học máy (ML) và phân tích giọng nói tiêu tốn nhiều bộ nhớ lẫn chu kỳ vi xử lý, cùng giao diện biên tập học liệu trực quan. Nhằm ngăn các tác vụ suy luận giọng nói hoặc mô hình ngôn ngữ lớn (LLM) kéo dài làm nghẽn luồng giao dịch người học, hệ thống được phân tách thành bốn phân hệ độc lập trong cùng kho mã nguồn hợp nhất (Monorepo), với ngăn xếp công nghệ tổng hợp tại Bảng 5.1."
+        },
+        {
+          "type": "table",
+          "number": "5.1",
+          "caption": "Ngăn xếp công nghệ bốn phân hệ và hạ tầng triển khai",
+          "colWidthsPct": [
+            20,
+            26,
+            22,
+            32
+          ],
+          "headers": [
+            "Phân hệ kiến trúc",
+            "Ngăn xếp công nghệ cốt lõi",
+            "Môi trường vận hành",
+            "Lý do phù hợp với yêu cầu kiến trúc và bảo mật"
+          ],
+          "rows": [
+            [
+              "Ứng dụng di động người học",
+              "Flutter, Dart, WebRTC, lưu trữ cục bộ và kênh bản địa",
+              "Thiết bị di động Android (phiên bản v1.0.8+4012)",
+              "Lưu đệm hàng đợi ôn tập ngoại tuyến, thu phát âm thanh theo lượt và đọc đồng hồ đơn điệu phần cứng."
+            ],
+            [
+              "Tầng nghiệp vụ & Cơ sở dữ liệu",
+              "Node.js 22, NestJS, Prisma, PostgreSQL 16, SQLite nhúng, Redis",
+              "Dịch vụ ứng dụng đám mây Linux (ép buộc HTTPS/TLS 1.2)",
+              "Bảo đảm giao dịch nguyên tử, khóa lạc quan, hợp khoảng tstzrange và tra cứu từ điển SQLite 118.037 mục từ nội bộ."
+            ],
+            [
+              "Dịch vụ AI, Học máy & Giọng nói",
+              "Python 3.12, FastAPI, PyTorch CPU, Azure Speech, Gemini/OpenAI",
+              "Môi trường Container độc lập (1,0 vCPU, 2,0 GiB RAM, 1 bản sao)",
+              "Tách riêng tải suy luận AI và âm thanh khỏi luồng giao dịch, giảm khởi động lạnh, khóa nội bộ thời gian hằng số."
+            ],
+            [
+              "Cổng quản trị CMS & Web Simulator",
+              "Next.js (App Router, chế độ độc lập), React 18, Tailwind CSS",
+              "Dịch vụ ứng dụng Linux tách biệt cấu hình chỉ mục tìm kiếm",
+              "Cung cấp trình mô phỏng CAT/FSRS-4.5 công khai và công cụ biên tập giáo trình, kiểm định đồ thị ngữ pháp, kiểm toán."
+            ],
+            [
+              "Lưu trữ đa phương tiện & Đường ống CI/CD",
+              "Kho đối tượng Azure Blob riêng tư, Bicep, GitHub Actions OIDC, Trivy",
+              "Vùng đám mây Đông Á; triển khai theo mã băm ảnh bất biến",
+              "Chặn truy cập công khai trực tiếp, xác thực OIDC phi mật khẩu, quét lỗ hổng container và tự động khôi phục khi lỗi."
+            ]
+          ],
+          "source": "Tổng hợp ngăn xếp công nghệ và cấu hình hạ tầng của Nhóm D29 tại phiên bản v1.0.8+4012 (tra cứu chi tiết tại Phụ lục A và Phụ lục B)."
+        },
+        {
+          "type": "p",
+          "text": "Để bảo đảm tính tái lập giữa môi trường phát triển cục bộ và đám mây Microsoft Azure, toàn bộ tài nguyên hạ tầng được định nghĩa dưới dạng mã khai báo và vận hành qua đường ống tích hợp, chuyển giao liên tục (CI/CD) gồm năm nhánh tự động hóa song song: kiểm định lệch lược đồ và toàn vẹn học liệu trên container PostgreSQL 16, kiểm thử đơn vị và giao thức đầu cuối (E2E) tầng nghiệp vụ, kiểm thử toán học dịch vụ học máy, phân tích tĩnh cùng kiểm thử giao diện di động, và kiểm tra kiểu biên dịch cổng quản trị web. Trước khi xuất bản qua giao thức xác thực danh tính mở OIDC không lưu khóa tĩnh, đường ống quét lỗ hổng thư viện phụ thuộc và ảnh hệ điều hành bằng công cụ Trivy, triển khai theo mã băm ảnh container bất biến, đối chiếu phiên bản tại điểm kiểm tra sức khỏe và tự động khôi phục về bản dựng ổn định liền trước nếu bước kiểm tra khói sau triển khai ghi nhận bất thường."
+        },
+        {
+          "type": "h2",
+          "number": "5.2",
+          "title": "Hiện thực khảo thí thích ứng và đồng bộ ngoại tuyến"
+        },
+        {
+          "type": "p",
+          "text": "Kế thừa khung tham chiếu năng lực và mô hình khảo thí thích ứng tại Mục 2.2–2.4 cùng thiết kế phiên làm việc tại Mục 4.2–4.3, nhân ước lượng kỳ vọng hậu nghiệm EAP có chi phí tính toán thấp trên lưới rời rạc 161 điểm được triển khai thống nhất cho hai kịch bản đánh giá nhưng phân tách rõ chiến lược xử lý lịch sử trả lời. Trong bài kiểm tra xếp lớp đầu vào (Placement) gồm tổng cộng 10 câu hỏi (5 câu Đọc và 5 câu Nghe chọn thích ứng từ ngân hàng 40 câu bậc A1–B2), tiến trình ước lượng tách riêng chuỗi phản hồi Đọc và chuỗi phản hồi Nghe để năng lực đọc văn bản không che lấp điểm yếu nghe hiểu của người mới bắt đầu; kết quả đầu ra được gắn nhãn tường minh là ước lượng sơ bộ khởi điểm và cho phép làm lại mà vẫn bảo lưu lịch sử các phiên trước. Trong kỳ thi thăng bậc (CEFR Level-Up), hệ thống phối hợp đồng bộ 4 chặng kỹ năng (hai chặng trắc nghiệm Đọc và Nghe mỗi chặng gồm 10 câu thích ứng khởi tạo năng lực tiên nghiệm bám sát bậc mục tiêu, kết hợp chặng Nói tự do và chặng Viết tự luận) theo chính sách ngưỡng điều phối nội bộ chưa qua chuẩn hóa khảo thí độc lập (Council of Europe, 2020). Nhằm bảo đảm bài thi không đứt quãng khi dịch vụ học máy chậm hoặc gián đoạn kết nối, máy chủ nghiệp vụ chủ động lược bỏ trường đáp án đúng khỏi mọi gói tin gửi máy khách và tích hợp sẵn bộ chọn câu dự phòng nội tiến trình cài đặt tương đương toán học trên cùng lưới rời rạc 161 điểm."
+        },
+        {
+          "type": "p",
+          "text": "Ở luồng tự học hằng ngày và ôn tập từ vựng cá nhân, tầng nghiệp vụ hiện thực hóa trực tiếp cơ chế chụp nhanh đề bài, cờ lộ đáp án, khóa phiên bản lạc quan, biên nhận chống gửi trùng và phép hợp khoảng thời gian đã thiết kế tại Mục 4.2 và Mục 4.4, đồng thời kết hợp hai lựa chọn kỹ thuật nhằm triệt tiêu độ trễ mạng trên thiết bị di động. Thứ nhất, tiến trình máy chủ nhúng trực tiếp cơ sở dữ liệu quan hệ nhẹ SQLite mở ở chế độ chỉ đọc (chứa 118.037 mục từ và 189.010 nghĩa tiếng Việt) cùng bộ đệm bộ nhớ trong để giải quyết tức thời phần lớn truy vấn tra từ đơn mà không phát sinh chi phí gọi dịch vụ đám mây ngoài, kết hợp tách biệt rõ chế độ khách xem thử tĩnh với tài khoản xác thực JWT và hệ thống thông báo 3 tầng. Thứ hai, ứng dụng Flutter ghi nhận mọi thao tác lật thẻ ghi nhớ và gõ lại từ (áp dụng chuẩn hóa chuỗi ký tự Unicode NFKC) vào hàng đợi nhật ký bền vững cục bộ để chuyển thẻ mượt khi mất mạng, sau đó đồng bộ nền theo lô cùng các phân đoạn hoạt động đọc từ đồng hồ đơn điệu phần cứng về giao dịch PostgreSQL 16 cắt mốc ngày theo múi giờ Việt Nam."
+        },
+        {
+          "type": "h2",
+          "number": "5.3",
+          "title": "Hiện thực chấm Nói, Viết và hội thoại thời gian thực"
+        },
+        {
+          "type": "p",
+          "text": "Khác với các thao tác trắc nghiệm hoàn tất gọn trong một giao dịch ngắn, việc đánh giá kỹ năng sản sinh ngôn ngữ đòi hỏi điều phối bất đồng bộ giữa dịch vụ phân tích âm học và mô hình ngôn ngữ lớn (LLM). Phân hệ Luyện Nói hiện thực hóa bốn chế độ thực hành (đọc to câu chuẩn, xoắn lưỡi mở khóa tuần tự, nói tự do theo chủ đề qua luồng nhận dạng liên tục vượt giới hạn giao thức đơn lẻ, và mô tả tranh trực quan) thông qua sự kết hợp giữa chấm phát âm mức âm vị theo bảng ký hiệu phiên âm quốc tế (IPA) từ dịch vụ giọng nói với đánh giá mức độ bám sát ngữ cảnh bằng LLM. Đặc biệt ở chế độ mô tả tranh, trường văn bản đặc tả ngữ cảnh thị giác được giữ ẩn ở phía máy chủ trước khi nộp bài và chỉ truyền sang dịch vụ học máy để đối chiếu ngữ nghĩa sau khi học viên đã hoàn tất gửi bản thu âm. Tương tự, đường ống đánh giá bài viết tự động (AWE) phản hồi chi tiết theo các tiêu chí tham chiếu CEFR bằng tiếng Việt trên 6 thể loại văn bản và đặt bộ lọc tiền kiểm từ chối các bài nộp rỗng hoặc chỉ chứa dấu câu trước khi gọi LLM nhằm tiết kiệm chi phí suy luận. Theo máy trạng thái bất đồng bộ tại Mục 4.3, các trường hợp quá hạn chờ hoặc gặp lỗi dịch vụ đám mây ngoài đều được cô lập sang trạng thái không xác định thay vì ghi điểm 0 sai lệch cho người học."
+        },
+        {
+          "type": "p",
+          "text": "Đối với giao tiếp phản xạ hai chiều, mô-đun Hội thoại AI thời gian thực đàm phán giao thức mô tả phiên truyền thông (SDP) cho kết nối WebRTC thông qua cầu nối báo hiệu phía máy chủ nhằm bảo vệ khóa xác thực đám mây, tích hợp bộ phát hiện hoạt động giọng nói (VAD) nhận diện điểm ngắt lượt tự nhiên và lưu tách âm thanh theo từng lượt nói trên thiết bị giúp người học nghe lại, dịch nghĩa hoặc đối chiếu với giọng đọc mẫu thần kinh (TTS). Song song đó, Gia sư AI đa phiên tự động đính kèm ngữ cảnh tiến độ cá nhân để giải đáp thắc mắc kèm thẻ câu đố ngắn tương tác ngay trong luồng trò chuyện; toàn bộ tệp hình ảnh và âm thanh học liệu được bảo quản trong kho đối tượng đám mây riêng tư có kiểm định chữ ký tệp đầu vào chống chèn mã kịch bản và phân phối qua tầng ủy quyền hỗ trợ tải từng phần. Các ngưỡng thông số vận hành và kiểm định định dạng đầu vào được tổng hợp tại Phụ lục B."
+        },
+        {
+          "type": "h2",
+          "number": "5.4",
+          "title": "Kiểm định kho học liệu và triển khai cổng quản trị"
+        },
+        {
+          "type": "p",
+          "text": "Để kho học liệu sáu bậc A1–C2 có thể khởi tạo lặp lại an toàn trên mọi môi trường mà không ghi đè dữ liệu người học hiện hữu, quy trình nạp dữ liệu được xây dựng theo nguyên tắc hợp nhất lũy đẳng với định danh duy nhất sinh tất định từ hàm băm mật mã của từng khóa nội dung. Trước khi phép nạp chạm tới cơ sở dữ liệu, toàn bộ kho học liệu — bao gồm giáo trình Đọc – Nghe, đồ thị tiên quyết ngữ pháp có hướng không chu trình (DAG) 54 cạnh, ngân hàng câu hỏi gắn tham số Lý thuyết đáp ứng câu hỏi (IRT) và kho từ vựng khởi tạo 12 chủ đề, 243 từ — đều phải vượt qua cổng kiểm định tự động ngoại tuyến trên đường ống CI. Trình kiểm định thực thi thuật toán duyệt theo chiều sâu (DFS) ba trạng thái để chặn đứng mọi chu trình khép kín hoặc cạnh nối ngược bậc CEFR trên đồ thị ngữ pháp 54 cạnh, đồng thời kiểm tra miền tham số IRT 3PL và sự khớp nối giữa tệp âm thanh với ranh giới lời thoại phân đoạn như tổng hợp tại Bảng 5.2."
+        },
+        {
+          "type": "table",
+          "number": "5.2",
+          "caption": "Quy mô kho học liệu A1–C2 và cơ chế kiểm định tự động",
+          "colWidthsPct": [
+            22,
+            24,
+            28,
+            26
+          ],
+          "headers": [
+            "Mảng học liệu",
+            "Quy mô kiểm kê (v1.0.8+4012)",
+            "Phân bố bậc CEFR và cấu trúc",
+            "Cơ chế kiểm định toàn vẹn tự động"
+          ],
+          "rows": [
+            [
+              "Bài học Giáo trình Đọc – Nghe",
+              "10 đơn vị cốt lõi, 22 bài học, 114 câu hỏi (+18 bài nghe thử nghiệm)",
+              "15 bài Đọc phủ A1–C2; 5 bài Nghe kèm lời thoại phân đoạn; 2 bài mở đầu A1.",
+              "Kiểm tra lược đồ đề bài, cấu trúc đầu tệp âm thanh WAV và ranh giới lời thoại."
+            ],
+            [
+              "Đồ thị Ngữ pháp DAG & Bài tập",
+              "6 đơn vị, 67 nút (10 nhóm cha, 57 chủ đề lá), 54 cạnh tiên quyết, 171 câu",
+              "Phủ 6 bậc lá A1 (9), A2 (11), B1 (17), B2 (10), C1 (6), C2 (4); 3 câu mỗi chủ đề.",
+              "Duyệt sâu DFS ba trạng thái chặn chu trình khép kín, tự vòng và cạnh ngược bậc CEFR."
+            ],
+            [
+              "Ngân hàng Khảo thí Placement & CEFR",
+              "40 câu Placement đầu vào + 68 mục đánh giá CEFR (tổng 108 mục)",
+              "40 câu A1–B2 (20 Đọc, 20 Nghe) phục vụ phiên Placement 10 câu (5 Đọc + 5 Nghe); đa kỹ năng A1–C2.",
+              "Kiểm chứng miền tham số IRT 3PL (a, b, c), độ phủ 4 bậc đầu vào và ẩn đáp án."
+            ],
+            [
+              "Ngân hàng Đề Luyện Viết AWE",
+              "22 đề viết chuẩn hóa kèm tiêu chí đánh giá và khung giới hạn số từ",
+              "Phủ 6 bậc (A1: 4, A2: 4, B1: 4, B2: 5, C1: 3, C2: 2) trên 6 thể loại văn bản.",
+              "Xác minh danh sách cấu trúc ngữ pháp mục tiêu và tính hợp lệ của ngưỡng độ dài."
+            ],
+            [
+              "Ngân hàng Đề Luyện Nói & Hội thoại",
+              "44 đề luyện nói kèm gợi ý từ vựng, hình ảnh và ngữ cảnh thị giác",
+              "12 bài đọc to, 12 chủ đề nói tự do kiêm WebRTC, 12 bài xoắn lưỡi và 8 bài mô tả tranh.",
+              "Kiểm tra liên kết tệp minh họa và tách riêng trường ngữ cảnh thị giác phía máy chủ."
+            ],
+            [
+              "Kho Từ vựng Khởi tạo theo chủ đề",
+              "12 chủ đề thông dụng, 243 từ vựng chuẩn hóa",
+              "11 chủ đề 20 từ và chủ đề Giáo dục 23 từ, đủ phiên âm IPA, nghĩa Việt và ví dụ.",
+              "Kiểm tra tính duy nhất khóa từ vựng theo chủ đề và định danh nạp lũy đẳng."
+            ]
+          ],
+          "source": "Kiểm kê từ kho học liệu khởi tạo và cổng kiểm định ngoại tuyến của Nhóm D29 tại phiên bản v1.0.8+4012."
+        },
+        {
+          "type": "p",
+          "text": "Nhánh theo dõi kiến thức hiện được giới hạn ở nghiên cứu ngoại tuyến; điều kiện tích hợp và các hạn chế kiểm soát mô hình được trình bày tại Mục 4.5.3. Đối với phân hệ web, hệ thống triển khai trình mô phỏng trực tuyến thuật toán CAT và FSRS-4.5 (Ye và cộng sự, 2022) cùng cổng quản trị nội dung CMS phục vụ tra cứu hồ sơ học viên, biên tập giáo trình, kiểm định đồ thị ngữ pháp không chu trình, nhập xuất dữ liệu hai pha và kiểm toán vận hành (chi tiết tại Phụ lục B)."
+        },
+        {
+          "type": "h2",
+          "number": "5.5",
+          "title": "Tổng kết chương"
+        },
+        {
+          "type": "p",
+          "text": "Chương 5 đã trình bày phương thức chuyển hóa thiết kế kiến trúc của hệ sinh thái LingoRoad thành bốn phân hệ phần mềm tách biệt tải vận hành trên đường ống tích hợp liên tục tự động. Các giải pháp kỹ thuật trọng tâm — từ khảo thí thích ứng có dự phòng nội tiến trình, tra cứu từ điển nhúng và đồng bộ ôn tập ngoại tuyến, điều phối bất đồng bộ chấm điểm Nói – Viết và hội thoại thời gian thực, cho đến kiểm định tự động kho học liệu và triển khai cổng quản trị — đều được hiện thực hóa nhất quán với các ràng buộc an toàn dữ liệu tại Chương 4, đồng thời giữ ranh giới cô lập rõ ràng đối với nhánh mô hình nghiên cứu ngoại tuyến. Chương 6 tiếp theo trình bày phương pháp kiểm thử đa tầng, kết quả thực nghiệm định lượng và đánh giá mức độ đáp ứng mục tiêu đề tài."
+        }
+      ]
+    },
+    {
+      "id": "ch6",
+      "kind": "chapter",
+      "chapterNumber": 6,
+      "headerRight": "Chương 6: Kiểm thử, thực nghiệm và đánh giá kết quả",
+      "title": "CHƯƠNG 6: KIỂM THỬ, THỰC NGHIỆM VÀ ĐÁNH GIÁ KẾT QUẢ",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tiếp nối kết quả hiện thực hóa ở Chương 5, chương này trình bày phương pháp kiểm chứng và kết quả thực nghiệm trên toàn hệ thống LingoRoad. Nội dung chương đi từ chiến lược kiểm thử năm tầng, xác minh các nhóm bất biến kiến trúc và kết quả kiểm thử tự động – nghiệm thu thiết bị, đến thực nghiệm mô phỏng thuật toán thích ứng CAT 3PL/EAP, đánh giá các mô hình theo dõi kiến thức trên tập dữ liệu EdNet KT1 và đối chiếu mức độ đáp ứng các mục tiêu đề tài kèm những giới hạn hiện hữu."
+        },
+        {
+          "type": "h2",
+          "number": "6.1",
+          "title": "Phương pháp kiểm thử đa tầng và phân tách bằng chứng"
+        },
+        {
+          "type": "p",
+          "text": "Hệ thống áp dụng chiến lược kiểm thử năm tầng theo mô hình kim tự tháp (nhật ký dòng lệnh tại Phụ lục A):"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Tầng 1 — Kiểm định tĩnh, lược đồ và học liệu ngoại tuyến: kiểm tra kiểu biên dịch tĩnh, đồng bộ lược đồ SQL, kiểm định kho học liệu và đồ thị ngữ pháp 54 cạnh ngoại tuyến, kết hợp quét lỗ hổng ảnh container.",
+            "Tầng 2 — Kiểm thử đơn vị nghiệp vụ và thành phần giao diện: xác minh độc lập quy tắc chấm điểm, máy trạng thái, bộ chọn câu thích ứng, chuẩn hóa chuỗi ký tự và hành vi giao diện trên bốn phân hệ.",
+            "Tầng 3 — Kiểm thử tích hợp cơ sở dữ liệu thực và giao thức đầu cuối (E2E): kiểm chứng giao dịch đồng thời, khóa lạc quan, phép hợp khoảng tstzrange và 12 kịch bản nghiệp vụ đầu cuối trên container PostgreSQL 16 của đường ống CI.",
+            "Tầng 4 — Thực nghiệm định lượng mô hình thuật toán: mô phỏng Monte Carlo thuật toán CAT 3PL/EAP (N = 1.000, ngân hàng 312 câu) và đối chiếu DKT, DKVMN, SAINT+ trên EdNet KT1 (60.000 học viên, 7.504.848 tương tác).",
+            "Tầng 5 — Nghiệm thu bước đầu trên thiết bị thực tế và đám mây: kiểm chứng luồng chấm phát âm đám mây (câu ngắn và nói liên tục vượt 30 giây), thu âm micro phần cứng trên Android thật, giả lập Android 12 và kiểm tra khói sau triển khai."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Từng loại bằng chứng được phân tách minh bạch: không đánh đồng kiểm thử đơn vị dùng đối tượng giả lập (mock) với tích hợp đám mây thật; phân biệt tệp âm thanh tổng hợp với thu âm người thật trên điện thoại vật lý; và tách bạch mô hình vận hành sản phẩm (CAT 3PL/EAP) với mô hình nghiên cứu ngoại tuyến (SAINT+ gắn trạng thái shadow-blocked)."
+        },
+        {
+          "type": "h2",
+          "number": "6.2",
+          "title": "Kiểm chứng bất biến kiến trúc và an toàn thông tin"
+        },
+        {
+          "type": "p",
+          "text": "Trọng tâm kiểm thử phần mềm đặt vào chín nhóm bất biến kiến trúc gắn với yêu cầu Chương 3 nhằm chặn rò rỉ đáp án, cộng điểm khi đã lộ đáp án, ghi đè đồng bộ ngoại tuyến, cộng trùng thời gian học hoặc gán điểm 0 sai lệch khi dịch vụ ngoài gián đoạn (Bảng 6.1)."
+        },
+        {
+          "type": "table",
+          "number": "6.1",
+          "caption": "Các nhóm kịch bản kiểm thử bất biến kiến trúc và bảo mật",
+          "colWidthsPct": [
+            10,
+            24,
+            40,
+            15,
+            11
+          ],
+          "headers": [
+            "Mã nhóm",
+            "Nhóm bất biến kiến trúc",
+            "Điều kiện kiểm chứng và hành vi kỳ vọng",
+            "Phạm vi kiểm thử",
+            "Kết quả"
+          ],
+          "rows": [
+            [
+              "BK01",
+              "Xác thực phiên, phân quyền và cô lập khách",
+              "Từ chối JWT hết hạn hoặc sai chữ ký; chặn quyền quản trị trái phép (mã 403); chế độ khách không ghi CSDL.",
+              "Đơn vị, E2E & Giao diện",
+              "Đạt"
+            ],
+            [
+              "BK02",
+              "Toàn vẹn khảo thí CAT và dự phòng nội tiến trình",
+              "EAP lưới 161 điểm chọn câu Fisher không lặp cho Placement 10 câu (5 Đọc + 5 Nghe) và Level-Up; có dự phòng nội bộ.",
+              "Đơn vị & Tích hợp",
+              "Đạt"
+            ],
+            [
+              "BK03",
+              "Ẩn đáp án gốc và chống cộng điểm khi lộ đáp án",
+              "Lược bỏ đáp án đúng trước khi nộp bài; gắn cờ lộ đáp án bền vững để loại khỏi diện xét nâng bậc.",
+              "Đơn vị & Luồng E2E",
+              "Đạt"
+            ],
+            [
+              "BK04",
+              "Chụp nhanh đề bài bất biến khi biên tập song song",
+              "Đóng băng bản chụp bài học khi mở lượt làm; chỉnh sửa giáo trình trên CMS không làm sai điểm phiên đang mở.",
+              "Đơn vị & Nghiệp vụ",
+              "Đạt"
+            ],
+            [
+              "BK05",
+              "Đồng bộ ngoại tuyến và biên nhận chống gửi trùng",
+              "Gửi lặp cùng UUID và mã băm SHA-256 trả biên nhận cũ; lệch mã băm hoặc khóa phiên bản trả lỗi 409.",
+              "Đơn vị & Đồng bộ lô",
+              "Đạt"
+            ],
+            [
+              "BK06",
+              "Đo thời gian đơn điệu và hợp khoảng tstzrange",
+              "Hợp nhất các phân đoạn hoạt động chồng lấn đa thiết bị bằng kiểu tstzrange trên PostgreSQL 16 theo mốc 00:00 giờ Việt Nam.",
+              "Tích hợp PostgreSQL",
+              "Đạt (trên CI)"
+            ],
+            [
+              "BK07",
+              "Chịu lỗi chấm Nói/Viết và bảo vệ WebRTC",
+              "Quá hạn chờ chuyển trạng thái không xác định thay vì điểm 0; lọc bài viết rỗng; ẩn ngữ cảnh tranh và khóa đám mây.",
+              "Đơn vị, ML & Thiết bị",
+              "Đạt"
+            ],
+            [
+              "BK08",
+              "Kiểm định đồ thị ngữ pháp 54 cạnh và kho 243 từ",
+              "Chặn cạnh tạo chu trình hoặc ngược bậc CEFR trên đồ thị 54 cạnh; xác nhận 12 chủ đề (243 từ) và chữ ký ảnh.",
+              "Kiểm định tĩnh & Đơn vị",
+              "Đạt"
+            ],
+            [
+              "BK09",
+              "Khóa nội bộ dịch vụ học máy và đặc tả mô hình",
+              "Từ chối yêu cầu sai khóa nội bộ; trả mã 503 khi vắng trọng số; kiểm định ngoại tuyến SHA-256 và nhãn shadow-blocked.",
+              "Kiểm thử ML & CI",
+              "Đạt"
+            ]
+          ],
+          "source": "Tổng hợp từ bộ kịch bản kiểm thử tự động đa tầng của Nhóm D29 tại phiên bản v1.0.8+4012 (nhật ký tại Phụ lục A)."
+        },
+        {
+          "type": "h2",
+          "number": "6.3",
+          "title": "Kết quả kiểm thử tự động và nghiệm thu thiết bị"
+        },
+        {
+          "type": "p",
+          "text": "Ngày 05/12/2026, trên phiên bản v1.0.8+4012, đợt chạy 160 tệp kiểm thử tự động cục bộ đạt 1.322/1.326 ca thành công (99,70%) trong 221,79 giây, đạt 0 lỗi phân tích tĩnh Flutter và vượt qua 2/2 cổng kiểm định học liệu ngoại tuyến (Bảng 6.2). Bốn ca không đạt khi chạy ngoại tuyến (4/1.326 ca, thuộc 2/78 bộ tầng nghiệp vụ kiểm tra hợp khoảng tstzrange 500 lượt và đếm truy vấn SQL) do dịch vụ PostgreSQL cục bộ cổng 55432 chưa bật sẵn; trên đường ống CI, hệ thống khởi tạo container postgres:16-alpine để thực thi trọn vẹn các ca tích hợp này cùng 12 bộ kiểm thử E2E."
+        },
+        {
+          "type": "p",
+          "text": "Nghiệm thu trên điện thoại vật lý Samsung SM-A336E ghi nhận cả 4/4 lượt thu âm micro thật chấm qua đám mây đạt thành công (điểm số 83,8; 99,4; 100,0 và 79,6), tách biệt khỏi phiên học giáo trình; trên trình giả lập MuMu Android 12, luồng thu âm – tự xóa tệp tạm và bài nói chủ đề dài 37,31 giây (10 phát ngôn sau mốc 30 giây) đều thông suốt. Tuy vậy, mức 1.322/1.326 ca đạt mới xác nhận sự tuân thủ tập kịch bản đã lập trình, chưa bao phủ hết các lỗi biên thực tế như chuyển vùng mạng Wi-Fi/4G liên tục trong phiên WebRTC, tạp âm môi trường đa dạng, biến động trễ LLM giờ cao điểm hoặc tải đồng thời lớn."
+        },
+        {
+          "type": "table",
+          "number": "6.2",
+          "caption": "Tổng hợp kết quả kiểm thử tự động và nghiệm thu thiết bị",
+          "colWidthsPct": [
+            22,
+            23,
+            17,
+            13,
+            25
+          ],
+          "headers": [
+            "Phân hệ / Hạng mục",
+            "Phạm vi kiểm chứng",
+            "Kết quả ghi nhận",
+            "Thời lượng",
+            "Ghi nhận môi trường và đối chiếu CI"
+          ],
+          "rows": [
+            [
+              "Tầng nghiệp vụ Backend",
+              "78 bộ kiểm thử đơn vị và tích hợp",
+              "76/78 bộ; 637/641 ca đạt",
+              "74,94 s",
+              "637 ca đạt; 4/641 ca chờ PostgreSQL cục bộ cổng 55432, chạy trên postgres:16-alpine trong đường ống CI."
+            ],
+            [
+              "Kiểm định học liệu ngoại tuyến",
+              "Đồ thị ngữ pháp DAG, ngân hàng câu hỏi & âm thanh",
+              "2/2 cổng kiểm định đạt",
+              "5,20 s",
+              "Xác nhận đồ thị 54 cạnh không chu trình, kho 243 từ (12 chủ đề), 40 câu A1–B2 và ranh giới âm thanh."
+            ],
+            [
+              "Dịch vụ AI / Học máy",
+              "24 tệp kiểm thử thuật toán và giao diện nội bộ",
+              "185/185 ca đạt",
+              "85,39 s",
+              "Kiểm chứng IRT/CAT lưới 161 điểm, DKT/DKVMN/SAINT+, chấm phát âm, AWE, Gia sư AI và đặc tả mô hình ngoại tuyến."
+            ],
+            [
+              "Ứng dụng di động (Phân tích tĩnh)",
+              "Kiểm tra kiểu dữ liệu và quy tắc mã nguồn Dart",
+              "0 lỗi / 0 cảnh báo",
+              "3,10 s",
+              "Không phát sinh lỗi cú pháp, lệch kiểu dữ liệu hoặc cảnh báo phân tích tĩnh Dart."
+            ],
+            [
+              "Ứng dụng di động (Unit & Widget)",
+              "51 tệp kiểm thử trạng thái và giao diện 10 phân hệ",
+              "422/422 ca đạt",
+              "58,00 s",
+              "Xác minh luồng khảo thí, lộ trình ngày, tiến độ 3 thẻ, từ vựng ngoại tuyến, luyện nói/viết và Gia sư AI."
+            ],
+            [
+              "Cổng Web CMS & Simulator",
+              "7 tệp (10 nhóm kịch bản) công khai & quản trị",
+              "78/78 ca đạt",
+              "3,46 s",
+              "Xác minh trình mô phỏng CAT/FSRS-4.5, tách chỉ mục tìm kiếm, phân quyền quản trị và biểu mẫu CMS."
+            ],
+            [
+              "Tổng hợp tự động 4 phân hệ",
+              "160 tệp kiểm thử tự động chạy cục bộ",
+              "1.322/1.326 ca đạt (99,70%)",
+              "221,79 s",
+              "1.322 ca đạt; 4 ca tích hợp PostgreSQL cổng 55432 chạy tự động cùng 12 bộ E2E trên đường ống CI."
+            ],
+            [
+              "Nghiệm thu thiết bị & đám mây thật",
+              "Samsung SM-A336E, giả lập MuMu & Azure Speech",
+              "4/4 bài thu thật thành công",
+              "Thực địa",
+              "Điểm thu micro thật đạt 83,8 / 99,4 / 100,0 / 79,6; hoàn tất giả lập Android 12 và bài nói 37,31 s."
+            ]
+          ],
+          "source": "Nhật ký kiểm thử ngày 05/12/2026 và biên bản nghiệm thu thiết bị của Nhóm D29 (chi tiết tại Phụ lục A)."
+        },
+        {
+          "type": "h2",
+          "number": "6.4",
+          "title": "Thực nghiệm mô phỏng thuật toán thích ứng CAT 3PL/EAP"
+        },
+        {
+          "type": "p",
+          "text": "Nhóm thực hiện mô phỏng Monte Carlo trên N = 1.000 học viên ảo phân bố trải rộng khắp sáu bậc CEFR với ngân hàng 312 câu hỏi IRT 3PL để đối chiếu CAT 3PL/EAP (chi phí tính toán thấp trên lưới rời rạc 161 điểm) với đề cố định phân tầng cùng độ dài (Fixed-30). Dưới cấu hình số câu tối thiểu 8, tối đa 30 và ngưỡng dừng sai số chuẩn SE = 0,35, cả hai phương thức đều thực hiện đủ trần 30 câu hỏi (Bảng 6.3)."
+        },
+        {
+          "type": "table",
+          "number": "6.3",
+          "caption": "Kết quả mô phỏng Monte Carlo CAT 3PL/EAP so với đề Fixed-30",
+          "colWidthsPct": [
+            32,
+            18,
+            16,
+            34
+          ],
+          "headers": [
+            "Chỉ số đánh giá định lượng",
+            "CAT (3PL/EAP)",
+            "Fixed-30",
+            "Phân tích kết quả và giới hạn diễn giải"
+          ],
+          "rows": [
+            [
+              "Tỷ lệ xếp khớp chính xác bậc CEFR (Exact)",
+              "67,1% (0,671)",
+              "61,8% (0,618)",
+              "Tăng +5,3 điểm phần trăm (~8,58% tương đối) so với đề cố định phân tầng ở cùng độ dài 30 câu."
+            ],
+            [
+              "Tỷ lệ phân loại trong phạm vi ±1 bậc liền kề",
+              "99,7% (0,997)",
+              "—",
+              "997/1.000 trường hợp thuộc khoảng ±1 bậc; vẫn còn 0,3% (3/1.000 trường hợp) ngoại lệ lệch trên 1 bậc."
+            ],
+            [
+              "Sai số căn phương trung bình RMSE(θ)",
+              "0,431",
+              "—",
+              "Sai số ước lượng EAP trên thang logit [-4,0; +4,0]; báo cáo gốc chưa lưu chỉ số này cho Fixed-30."
+            ],
+            [
+              "Số câu hỏi trung bình mỗi phiên (Mean)",
+              "30,0",
+              "30",
+              "Cả hai phương thức đều dừng ở trần 30 câu; thực nghiệm chưa chứng minh khả năng rút ngắn bài thi."
+            ],
+            [
+              "Số câu hỏi trung vị mỗi phiên (Median)",
+              "30",
+              "30",
+              "Độ dài phiên làm bài đồng nhất 30 câu dưới ngưỡng dừng SE = 0,35 hiện hành."
+            ]
+          ],
+          "source": "Báo cáo thực nghiệm mô phỏng Monte Carlo trên dữ liệu sinh theo mô hình IRT 3PL của Nhóm D29 (N = 1.000 học viên ảo, ngân hàng 312 câu)."
+        },
+        {
+          "type": "p",
+          "text": "Cơ chế chọn câu theo thông tin Fisher nâng tỷ lệ xếp đúng bậc CEFR từ 61,8% lên 67,1% (+5,3 điểm phần trăm, tương đương ~8,58% tương đối), đạt RMSE(θ) = 0,431 và 99,7% trong phạm vi ±1 bậc, song vẫn còn 0,3% (3/1.000 trường hợp) ngoại lệ lệch từ hai bậc trở lên. Ba giới hạn diễn giải được xác định rõ: (1) số câu trung bình và trung vị của cả hai nhánh đều cố định bằng 30 (chưa lưu ±1 bậc và RMSE(θ) cho Fixed-30) nên kết quả chỉ chứng minh độ chính xác cao hơn ở cùng số câu trên dữ liệu sinh theo IRT 3PL, chưa chứng minh rút ngắn độ dài bài thi theo ngưỡng SE; (2) mô phỏng mới xét một phiên tĩnh, chưa chứng minh tốc độ hội tụ năng lực theo chiều dọc thời gian trên người học thật; và (3) bài Placement vận hành thực tế chỉ gồm 10 câu (5 Đọc + 5 Nghe) nên gắn nhãn sơ bộ nội bộ, bổ trợ bằng quyền làm lại và kỳ thi CEFR Level-Up 4 kỹ năng."
+        },
+        {
+          "type": "h2",
+          "number": "6.5",
+          "title": "Thực nghiệm mô hình theo dõi kiến thức trên EdNet KT1"
+        },
+        {
+          "type": "p",
+          "text": "Ở nhánh Theo dõi tri thức (KT), ba kiến trúc DKT (biến thể LSTM dịch phải một bước; Piech và cộng sự, 2015), DKVMN (Zhang và cộng sự, 2017) và SAINT+ (Shin và cộng sự, 2021) được huấn luyện đo chỉ số AUC trên tập con EdNet KT1 (Choi và cộng sự, 2020) gồm 60.000 học viên với 7.504.848 tương tác (tỷ lệ đúng 0,654), chia 80% / 10% / 10% theo người học (chuỗi tối đa 100, chiều ẩn 128, cỡ lô 128, Adam 0,001, 5 kỷ nguyên bằng độ chính xác hỗn hợp trên RTX 4060; Bảng 6.4)."
+        },
+        {
+          "type": "table",
+          "number": "6.4",
+          "caption": "Kết quả AUC các mô hình theo dõi kiến thức trên EdNet KT1",
+          "colWidthsPct": [
+            24,
+            13,
+            13,
+            22,
+            28
+          ],
+          "headers": [
+            "Mô hình ghi nhận",
+            "Val AUC",
+            "Test AUC",
+            "Trạng thái quản trị",
+            "Ghi nhận trung thực từ báo cáo thực nghiệm"
+          ],
+          "rows": [
+            [
+              "DKT (biến thể LSTM có điều kiện)",
+              "0,7593",
+              "0,7565",
+              "Thực nghiệm đối chiếu",
+              "Chuỗi LSTM dịch phải một bước chống rò rỉ nhãn; độ chênh Val–Test là 0,0028."
+            ],
+            [
+              "DKVMN",
+              "0,7588",
+              "0,7558",
+              "Thực nghiệm đối chiếu",
+              "Mạng bộ nhớ khóa – giá trị động 32 ô nhớ; thấp hơn DKT 0,0007 ở chuỗi 100 bước."
+            ],
+            [
+              "saint_plus (dòng ghi nhận 1)",
+              "0,7619",
+              "0,7586",
+              "shadow-blocked (ngoại tuyến)",
+              "Lượt ghi nhận đạt Test AUC cao nhất trong bảng, nhỉnh hơn DKT +0,0021."
+            ],
+            [
+              "saint_plus (dòng ghi nhận 2)",
+              "0,7475",
+              "0,7516",
+              "Thiếu siêu dữ liệu cấu hình",
+              "Dòng ghi nhận thứ hai của saint_plus (thấp hơn DKT -0,0049); chưa lưu tham số phân biệt."
+            ]
+          ],
+          "source": "Tổng hợp nguyên trạng bốn dòng kết quả thực nghiệm trên tập con EdNet KT1 (60.000 học viên, 7.504.848 tương tác) và trạng thái quản trị mô hình của Nhóm D29 (Mục 4.5.3)."
+        },
+        {
+          "type": "p",
+          "text": "Báo cáo gốc ghi nhận đồng thời hai dòng kết quả cho saint_plus (0,7619 / 0,7586 và 0,7475 / 0,7516) nhưng thiếu mã định danh lượt chạy (run_id), hạt giống ngẫu nhiên (seed), nhật ký hàm mất mát và cấu hình phân biệt hai lượt chạy, nên đồ án giữ nguyên cả hai dòng mà không suy diễn nguyên nhân. Mức chênh +0,0021 Test AUC giữa dòng saint_plus cao nhất và DKT trên một phép chia đơn lẻ cũng chưa được đánh giá qua nhiều hạt giống ngẫu nhiên và chưa có thí nghiệm cắt bỏ thành phần (ablation study). Cộng với độ lệch miền giữa đề TOEIC của EdNet và học liệu 6 bậc CEFR cùng bài toán khởi đầu lạnh, nhóm giới hạn nhánh mạng nơ-ron ở nghiên cứu ngoại tuyến (điều kiện tích hợp và kiểm soát mô hình xem tại Mục 4.5.3)."
+        },
+        {
+          "type": "h2",
+          "number": "6.6",
+          "title": "Đối chiếu mức độ đáp ứng các mục tiêu đề tài"
+        },
+        {
+          "type": "p",
+          "text": "Đến phiên bản v1.0.8+4012, LingoRoad đã trải qua 57 đợt kiểm duyệt hợp nhất mã nguồn qua chín mốc phát triển để vận hành đồng bộ bốn phân hệ. Bảng 6.5 đối chiếu mức độ đáp ứng tám mục tiêu cụ thể MT01–MT08 đề ra tại Chương 1."
+        },
+        {
+          "type": "table",
+          "number": "6.5",
+          "caption": "Tổng hợp mức độ đáp ứng các mục tiêu của đề tài",
+          "colWidthsPct": [
+            10,
+            27,
+            20,
+            43
+          ],
+          "headers": [
+            "Mã MT",
+            "Mục tiêu cụ thể",
+            "Trạng thái đánh giá",
+            "Bằng chứng đạt được và điều kiện giới hạn"
+          ],
+          "rows": [
+            [
+              "MT01",
+              "Kiến trúc đa phân hệ và quản lý tài khoản an toàn",
+              "Đã triển khai & kiểm chứng tự động",
+              "Vận hành đồng bộ 4 phân hệ (35 thực thể PostgreSQL 16), xác thực Email/Google, cô lập khách và thông báo 3 tầng."
+            ],
+            [
+              "MT02",
+              "Đánh giá thích ứng CAT 3PL/EAP cho Placement và CEFR Level-Up",
+              "Đã triển khai theo chính sách nội bộ",
+              "EAP lưới 161 điểm cho Placement 10 câu (5 Đọc + 5 Nghe) và Level-Up; mô phỏng +5,3 điểm phần trăm, ngưỡng nội bộ."
+            ],
+            [
+              "MT03",
+              "Nghiên cứu thực nghiệm DKT, DKVMN/SAINT+ và quản trị mô hình",
+              "Đạt ở mức nghiên cứu ngoại tuyến",
+              "Đánh giá trên EdNet KT1; giữ ngoại tuyến chờ dữ liệu nội bộ, bổ sung run_id/seed/ablation và kiểm soát nạp mô hình (Mục 4.5.3)."
+            ],
+            [
+              "MT04",
+              "Lộ trình cá nhân hóa hằng ngày, đồ thị DAG và đo tiến độ",
+              "Đã triển khai theo chính sách nội bộ",
+              "Lộ trình ngày đa tín hiệu, 57 chủ đề lá DAG (54 cạnh không chu trình), tiến độ 3 thẻ hợp khoảng tstzrange."
+            ],
+            [
+              "MT05",
+              "Thư viện từ vựng đồng bộ ngoại tuyến và Từ điển SQLite nhúng",
+              "Đã triển khai & kiểm chứng đồng bộ",
+              "Kho 12 chủ đề (243 từ), đồng bộ ngoại tuyến khóa lạc quan + biên nhận SHA-256, từ điển SQLite 118.037 mục từ."
+            ],
+            [
+              "MT06",
+              "Luyện Nói 4 chế độ, Hội thoại WebRTC, Viết AWE và Gia sư AI",
+              "Đã triển khai & nghiệm thu bước đầu",
+              "44 đề Nói (ẩn ngữ cảnh tranh), Hội thoại WebRTC + TTS, 22 đề Viết 6 thể loại chấm AWE và Gia sư AI."
+            ],
+            [
+              "MT07",
+              "Cổng quản trị Web Admin CMS và Trình mô phỏng trực tuyến",
+              "Đã triển khai & kiểm chứng hồi quy",
+              "Trình mô phỏng CAT và FSRS-4.5 công khai; cổng CMS quản trị học viên, biên tập học liệu/DAG và kiểm toán."
+            ],
+            [
+              "MT08",
+              "Kiểm thử đa tầng, đóng gói container và nghiệm thu thiết bị",
+              "Đạt 1.322/1.326 ca cục bộ (CI đủ CSDL)",
+              "Đợt chạy 05/12/2026 đạt 1.322/1.326 ca (99,70%), 4 ca PostgreSQL cổng 55432 chạy trên CI; nghiệm thu SM-A336E."
+            ]
+          ],
+          "source": "Đối chiếu tổng hợp giữa các mục tiêu cụ thể MT01–MT08 tại Chương 1 với kết quả kiểm thử và thực nghiệm của Nhóm D29."
+        },
+        {
+          "type": "h2",
+          "number": "6.7",
+          "title": "Tổng kết chương"
+        },
+        {
+          "type": "p",
+          "text": "Chương 6 đã thiết lập hệ thống bằng chứng kiểm chứng đa tầng và thực nghiệm định lượng gắn liền với nguyên tắc phân tách bằng chứng minh bạch. Kết quả kiểm thử tự động trên bốn phân hệ kết hợp nghiệm thu bước đầu trên thiết bị thực tế xác nhận các bất biến kiến trúc về toàn vẹn khảo thí, đồng bộ ngoại tuyến, đo thời gian thực học và xử lý lỗi bất đồng bộ đều vận hành đúng thiết kế. Ở bình diện thuật toán, mô phỏng Monte Carlo khẳng định lợi thế phân loại bậc năng lực của CAT 3PL/EAP so với đề cố định cùng độ dài, trong khi thực nghiệm đối chiếu trên EdNet KT1 cung cấp cơ sở thực chứng để giới hạn nhánh theo dõi kiến thức bằng mạng nơ-ron ở phạm vi nghiên cứu ngoại tuyến trước khi tích lũy đủ dữ liệu nội bộ."
+        }
+      ]
+    }
+  ],
+  "conclusion": {
+    "id": "ket-luan",
+    "kind": "back_section",
+    "headerRight": "Kết luận, kiến nghị",
+    "title": "KẾT LUẬN, KIẾN NGHỊ",
+    "blocks": [
+      {
+        "type": "subhead",
+        "number": "1",
+        "title": "Kết quả đạt được"
+      },
+      {
+        "type": "p",
+        "text": "Dưới sự hướng dẫn của giảng viên Nguyễn Văn Sáu, Nhóm D29 đã nghiên cứu, thiết kế và hiện thực hóa hệ sinh thái học tiếng Anh cá nhân hóa LingoRoad phiên bản v1.0.8+4012 với ba nhóm kết quả chính:"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Về đo lường thích ứng và thực nghiệm học máy: cài đặt mô hình IRT 3PL (Birnbaum, 1968), ước lượng kỳ vọng hậu nghiệm EAP có chi phí tính toán thấp trên lưới rời rạc 161 điểm (Bock & Mislevy, 1982) và tiêu chuẩn thông tin Fisher cực đại (Lord, 1980; Wainer và cộng sự, 2000), song song với ba kiến trúc theo dõi kiến thức DKT, DKVMN và SAINT+. Mô phỏng Monte Carlo N = 1.000 học viên ảo trên ngân hàng 312 câu ở độ dài cố định 30 câu nâng tỷ lệ xếp đúng bậc CEFR từ 61,8% (Fixed-30) lên 67,1% (+5,3 điểm phần trăm, ~8,58% tương đối), đạt RMSE(θ) = 0,431 và 99,7% trong phạm vi ±1 bậc (còn 0,3% ngoại lệ). Thực nghiệm trên EdNet KT1 (60.000 học viên, 7.504.848 tương tác) ghi nhận Test AUC đạt 0,7565 (DKT), 0,7558 (DKVMN) và hai dòng 0,7586 / 0,7516 (saint_plus).",
+          "Về kiến trúc hệ thống và giải pháp kỹ thuật sản phẩm: triển khai đồng bộ bốn phân hệ tách biệt tải (Flutter, NestJS trên PostgreSQL 16 với 35 thực thể, FastAPI cô lập nội bộ và cổng Next.js CMS kèm trình mô phỏng CAT/FSRS-4.5). Hệ thống vận hành bài đầu vào Placement 10 câu (5 câu Đọc + 5 câu Nghe) tách lịch sử kỹ năng và kỳ thi CEFR Level-Up 4 chặng kỹ năng (Đọc, Nghe mỗi chặng 10 câu thích ứng) có dự phòng nội tiến trình, bản chụp đề bài và cờ lộ đáp án, từ điển nhúng SQLite 118.037 mục từ, đồng bộ từ vựng ngoại tuyến dùng khóa lạc quan và biên nhận SHA-256, hợp khoảng thời gian thực học tstzrange, đường ống chấm Nói – Viết chịu lỗi cùng Hội thoại WebRTC, kho từ vựng khởi tạo 12 chủ đề (243 từ) và đồ thị ngữ pháp 54 cạnh không chu trình.",
+          "Về kiểm định chất lượng và triển khai đám mây: tự động hóa hạ tầng bằng mã khai báo, bảo vệ đa phương tiện trong kho lưu trữ riêng tư và vận hành đường ống CI/CD xác thực OIDC kết hợp quét lỗ hổng Trivy. Đợt chạy tự động cục bộ ngày 05/12/2026 trên 160 tệp đạt 1.322/1.326 ca (99,70%), với 4/1.326 ca phụ thuộc PostgreSQL cổng 55432 được thực thi trên dịch vụ postgres:16-alpine ở CI, kết hợp nghiệm thu thu âm thật trên điện thoại Samsung SM-A336E và trình giả lập Android 12."
+        ]
+      },
+      {
+        "type": "subhead",
+        "number": "2",
+        "title": "Hạn chế còn tồn tại"
+      },
+      {
+        "type": "p",
+        "text": "Nhóm nhìn nhận thẳng thắn ba nhóm hạn chế về phương pháp thực nghiệm và vận hành hiện tại:"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Giới hạn mô phỏng CAT và tính chất nội bộ của các ngưỡng quy đổi CEFR: kịch bản mô phỏng hiện cố định độ dài 30 câu (vẫn còn 0,3% ngoại lệ lệch từ hai bậc trở lên) nên chưa chứng minh khả năng rút ngắn bài thi theo ngưỡng SE hay tốc độ hội tụ năng lực theo chiều dọc thời gian trên người học thật; các ngưỡng điều phối lộ trình, xét duyệt Level-Up và trọng số phát âm hiện là chính sách kỹ thuật nội bộ, chưa qua hiệu chuẩn khảo thí CEFR độc lập.",
+          "Độ lệch miền dữ liệu, thiếu siêu dữ liệu truy vết KT và kiểm soát nạp mô hình lúc chạy: tập EdNet KT1 thuộc miền luyện thi TOEIC lệch với học liệu 6 bậc CEFR; báo cáo gốc thiếu run_id, seed, cấu hình phân biệt hai dòng saint_plus và chưa có thí nghiệm cắt bỏ thành phần (ablation study); đồng thời cơ chế nạp mô hình lúc chạy chưa kiểm tra đầy đủ tính toàn vẹn và trạng thái phê duyệt như ở khâu kiểm định ngoại tuyến (Mục 4.5.3).",
+          "Độ bao phủ lỗi biên thực địa và phạm vi nền tảng: bộ kiểm thử tự động chưa bao phủ hết tình huống chuyển mạng di động liên tục trong phiên WebRTC, nhiễu âm thanh môi trường phức tạp hoặc tải đồng thời lớn; học liệu âm thanh cần thêm vòng hiệu đính bản ngữ và ứng dụng di động hiện mới phát hành cho Android."
+        ]
+      },
+      {
+        "type": "subhead",
+        "number": "3",
+        "title": "Kiến nghị và hướng phát triển tiếp theo"
+      },
+      {
+        "type": "p",
+        "text": "Từ nền tảng kiến trúc đã xây dựng, nhóm đề xuất bốn hướng phát triển tiếp theo:"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Chuẩn hóa truy vết thực nghiệm học máy, gia cố kiểm soát nạp mô hình và nghiên cứu theo dõi dọc: lưu vết huấn luyện gắn run_id, lặp nhiều hạt giống ngẫu nhiên (seed), thực hiện đầy đủ ablation study, cưỡng chế xác thực tính toàn vẹn cùng trạng thái phê duyệt ngay ở bước nạp mô hình lúc chạy (Mục 4.5.3), và tổ chức thử nghiệm theo dõi dọc qua 1–2 học kỳ để kiểm chứng rút ngắn bài thi CAT theo SE cùng hiệu chuẩn IRT 3PL thực nghiệm.",
+          "Tích hợp thuật toán FSRS-4.5 (Ye và cộng sự, 2022) vào lõi lập lịch ôn tập trên máy chủ: ước lượng trực tiếp độ ổn định trí nhớ và độ khó cá nhân hóa cho từng thẻ từ vựng và chủ đề ngữ pháp dựa trên lịch sử phản hồi thực tế.",
+          "Mở rộng phiên bản iOS, tải trước gói bài học ngoại tuyến và thẩm định chuyên gia: xây dựng cầu nối bản địa tương ứng trên iOS, hỗ trợ lưu đệm ngoại tuyến trọn gói bài học Đọc – Nghe và phối hợp chuyên gia ngoại ngữ thẩm định ngân hàng câu hỏi bậc B2–C2.",
+          "Kiểm thử chịu tải và nâng cấp hạ tầng phân tán: bổ sung kịch bản mô phỏng suy giảm mạng WebRTC và tải đồng thời lớn, tách hàng đợi thông điệp chuyên dụng cho tác vụ chấm Nói/Viết bất đồng bộ và triển khai bộ nhớ đệm Redis phân tán."
+        ]
+      }
+    ]
+  },
+  "references": {
+    "id": "tai-lieu-tham-khao",
+    "kind": "references",
+    "headerRight": "Danh mục tài liệu tham khảo",
+    "title": "DANH MỤC TÀI LIỆU THAM KHẢO",
+    "vietnamese": [
+      "1. Bộ Giáo dục và Đào tạo (2014), Thông tư số 01/2014/TT-BGDĐT ban hành Khung năng lực ngoại ngữ 6 bậc dùng cho Việt Nam, tr. 1–68, Bộ Giáo dục và Đào tạo, Hà Nội.",
+      "2. Bộ Giáo dục và Đào tạo (2018), Chương trình Giáo dục phổ thông môn Tiếng Anh (ban hành kèm theo Thông tư số 32/2018/TT-BGDĐT), tr. 1–76, Bộ Giáo dục và Đào tạo, Hà Nội.",
+      "3. Học viện Công nghệ Bưu chính Viễn thông (2026), Quyết định số 449/QĐ-HV ngày 09/03/2026 về việc ban hành Quy định hướng dẫn làm Đồ án tốt nghiệp trình độ đại học, tr. 1–35, Học viện Công nghệ Bưu chính Viễn thông, Hà Nội.",
+      "4. Nguyễn Công Khanh và Đào Thị Oanh (2015), Giáo trình Kiểm tra đánh giá trong giáo dục, tr. 1–286, Nhà xuất bản Đại học Sư phạm, Hà Nội.",
+      "5. Lâm Quang Thiệp (2012), Đo lường và đánh giá hoạt động học tập trong nhà trường, tr. 1–312, Nhà xuất bản Đại học Sư phạm, Hà Nội."
+    ],
+    "english": [
+      "1. Baker, F. B. (2001), The Basics of Item Response Theory (2nd ed.), pp. 1–176, ERIC Clearinghouse on Assessment and Evaluation, University of Maryland, College Park, MD.",
+      "2. Birnbaum, A. (1968), Some Latent Trait Models and Their Use in Inferring an Examinee's Ability, in Statistical Theories of Mental Test Scores (F. M. Lord and M. R. Novick, eds.), pp. 397–479, Addison-Wesley, Reading, MA.",
+      "3. Bock, R. D. and Mislevy, R. J. (1982), Adaptive EAP Estimation of Ability in a Microcomputer Environment, Applied Psychological Measurement, Vol. 6, No. 4, pp. 431–444.",
+      "4. Choi, Y., Lee, Y., Shin, D., Cho, J., Park, S., Lee, S., Baek, J., Bae, C., Kim, B. and Heo, J. (2020), EdNet: A Large-Scale Hierarchical Dataset in Education, Proceedings of the 21st International Conference on Artificial Intelligence in Education (AIED 2020), Part II, pp. 69–73.",
+      "5. Council of Europe (2001), Common European Framework of Reference for Languages (CEFR): Learning, Teaching, Assessment, pp. 1–260, Cambridge University Press, Cambridge.",
+      "6. Council of Europe (2020), Common European Framework of Reference for Languages – Companion Volume, pp. 1–278, Council of Europe Publishing, Strasbourg.",
+      "7. Hambleton, R. K., Swaminathan, H. and Rogers, H. J. (1991), Fundamentals of Item Response Theory, pp. 1–174, Sage Publications, Newbury Park, CA.",
+      "8. Lord, F. M. (1980), Applications of Item Response Theory to Practical Testing Problems, pp. 1–266, Lawrence Erlbaum Associates, Hillsdale, NJ.",
+      "9. Piech, C., Bassen, J., Huang, J., Ganguli, S., Sahami, M., Guibas, L. J. and Sohl-Dickstein, J. (2015), Deep Knowledge Tracing, Advances in Neural Information Processing Systems (NeurIPS 2015), Vol. 28, pp. 505–513.",
+      "10. Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C. and Sutskever, I. (2023), Robust Speech Recognition via Large-Scale Weak Supervision, Proceedings of the 40th International Conference on Machine Learning (ICML 2023), Vol. 202, pp. 28492–28518.",
+      "11. Settles, B. and Meeder, B. (2016), A Trainable Spaced Repetition Model for Language Learning, Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (ACL 2016), pp. 1848–1858, Association for Computational Linguistics, Berlin.",
+      "12. Shin, D., Shim, Y., Yu, H., Lee, S., Kim, B. and Choi, Y. (2021), SAINT+: Integrating Temporal Features for EdNet Correctness Prediction, Proceedings of the 11th International Learning Analytics and Knowledge Conference (LAK 2021), pp. 490–496.",
+      "13. van der Linden, W. J. and Glas, C. A. W. (Eds.) (2000), Computerized Adaptive Testing: Theory and Practice, pp. 1–414, Kluwer Academic Publishers, Dordrecht.",
+      "14. Wainer, H., Dorans, N. J., Flaugher, R., Green, B. F. and Mislevy, R. J. (2000), Computerized Adaptive Testing: A Primer (2nd ed.), pp. 1–335, Lawrence Erlbaum Associates, Mahwah, NJ.",
+      "15. Ye, J., Su, J. and Cao, Y. (2022), A Stochastic Shortest Path Algorithm for Optimizing Spaced Repetition Scheduling, Proceedings of the 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD 2022), pp. 4381–4390.",
+      "16. Zhang, J., Shi, X., King, I. and Yeung, D.-Y. (2017), Dynamic Key-Value Memory Networks for Knowledge Tracing, Proceedings of the 26th International Conference on World Wide Web (WWW 2017), pp. 765–774."
+    ],
+    "websites": [
+      "1. Azure AI Speech Documentation – Pronunciation Assessment and Voice Live, Microsoft Learn: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/ (truy cập ngày 05/12/2026).",
+      "2. Duolingo Research (2020), Learning How to Help You Learn: Introducing Birdbrain: https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain/ (truy cập ngày 05/12/2026).",
+      "3. Educational Testing Service – ETS (2025), Understanding Your GRE General Test Scores: https://www.ets.org/gre/test-takers/general-test/scores/understand-scores.html (truy cập ngày 05/12/2026).",
+      "4. FastAPI Documentation – Modern Python Web Framework for APIs: https://fastapi.tiangolo.com/ (truy cập ngày 05/12/2026).",
+      "5. Firebase Authentication Documentation, Google Firebase: https://firebase.google.com/docs/auth (truy cập ngày 05/12/2026).",
+      "6. Flutter Official Documentation, Google: https://docs.flutter.dev/ (truy cập ngày 05/12/2026).",
+      "7. NestJS Documentation – A Progressive Node.js Framework: https://docs.nestjs.com/ (truy cập ngày 05/12/2026).",
+      "8. Next.js Documentation – The React Framework for the Web, Vercel: https://nextjs.org/docs (truy cập ngày 05/12/2026).",
+      "9. PostgreSQL 16 Documentation – Range Types and Range Aggregates, The PostgreSQL Global Development Group: https://www.postgresql.org/docs/16/rangetypes.html (truy cập ngày 05/12/2026).",
+      "10. Prisma ORM Documentation – Schema, Migrations and Client API: https://www.prisma.io/docs (truy cập ngày 05/12/2026).",
+      "11. PyTorch Documentation – Deep Learning Framework: https://pytorch.org/docs/stable/index.html (truy cập ngày 05/12/2026)."
+    ]
+  },
+  "appendices": {
+    "id": "phu-luc",
+    "kind": "back_section",
+    "headerRight": "Phụ lục",
+    "title": "PHỤ LỤC",
+    "blocks": [
+      {
+        "type": "h2",
+        "number": "Phụ lục A:",
+        "title": "Cấu trúc mã nguồn và hướng dẫn kiểm chứng"
+      },
+      {
+        "type": "p",
+        "text": "Kho mã nguồn Monorepo của LingoRoad v1.0.8+4012 (commit eec1ea6) gồm bốn phân vùng ứng dụng tại apps/ cùng mã hạ tầng và CI/CD:"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "apps/mobile/: ứng dụng Flutter & Dart (10 phân hệ trong lib/features/, 4 kênh bản địa Kotlin Android, 51 tệp kiểm thử).",
+          "apps/backend/: máy chủ NestJS & Prisma (16 mô-đun, 35 thực thể, nạp/kiểm định học liệu A1–C2, SQLite nhúng, 78 bộ Jest và 12 bộ E2E).",
+          "apps/ml/: dịch vụ FastAPI & PyTorch (irt.py, cat.py, kt/, rl/, llm/, speech/, serving/, models/manifest.json và 24 tệp Pytest).",
+          "apps/web-frontend/: cổng quản trị Web Admin CMS, trình mô phỏng trực tuyến CAT/FSRS-4.5 và 7 tệp kiểm thử.",
+          "infra/azure/ và .github/workflows/: mã hạ tầng Bicep, docker-compose.yml cục bộ và đường ống năm nhánh ci.yml."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Để kiểm chứng cục bộ, khởi động PostgreSQL 16 và Redis qua docker compose up -d postgres redis, nạp dữ liệu bằng npm run seed:all --workspace apps/backend rồi thực thi các lệnh tại Bảng A.1 (đợt chạy 05/12/2026 đạt 1.322/1.326 ca; 4 ca tích hợp cổng 55432 chạy tự động trên postgres:16-alpine tại CI)."
+      },
+      {
+        "type": "table",
+        "number": "A.1",
+        "caption": "Nhật ký thực thi các lệnh kiểm thử và kiểm định tự động",
+        "colWidthsPct": [
+          18,
+          28,
+          17,
+          13,
+          24
+        ],
+        "headers": [
+          "Thành phần",
+          "Lệnh thực thi kiểm chứng",
+          "Kết quả đầu ra",
+          "Thời lượng",
+          "Ghi chú môi trường thực thi"
+        ],
+        "rows": [
+          [
+            "Backend Tests (Jest)",
+            "npm test --workspace apps/backend -- --runInBand",
+            "76/78 suites; 637/641 tests passed",
+            "74,94 s",
+            "637/641 ca đạt; 4 ca tích hợp chờ PostgreSQL cổng 55432 cục bộ, chạy trên postgres:16-alpine tại CI."
+          ],
+          [
+            "Kiểm định Seed Offline",
+            "npm run seed:all:validate --workspace apps/backend",
+            "Validated placement, grammar, learning seeds",
+            "2,80 s",
+            "Exit code 0; xác nhận đồ thị DAG 54 cạnh không chu trình, kho 243 từ (12 chủ đề) và bài học."
+          ],
+          [
+            "Kiểm định Demo & WAV",
+            "npx ts-node prisma/demo-content/validate.spec.ts",
+            "PASS: coverage, WAV, transcript boundary",
+            "2,40 s",
+            "Exit code 0; xác nhận ngân hàng 40 câu A1–B2 (cho Placement 10 câu: 5 Đọc + 5 Nghe) và âm thanh PCM."
+          ],
+          [
+            "ML Service (Pytest)",
+            "python -m pytest tests -q (tại apps/ml)",
+            "185 passed (24 tệp kiểm thử)",
+            "85,39 s",
+            "Exit code 0; 185/185 ca đạt (IRT/CAT lưới 161 điểm, KT, LLM/AWE/Tutor, Speech và manifest.json ngoại tuyến)."
+          ],
+          [
+            "Web Frontend & Admin",
+            "npm test --workspace apps/web-frontend",
+            "78 passed, 10 suites (7 tệp)",
+            "3,46 s",
+            "Exit code 0; 78/78 ca đạt (trình mô phỏng CAT/FSRS-4.5, chỉ mục công khai và phân quyền Web Admin CMS)."
+          ],
+          [
+            "Mobile Analyze",
+            "flutter analyze --no-pub (tại apps/mobile)",
+            "No issues found!",
+            "3,10 s",
+            "Exit code 0; 0 lỗi biên dịch và 0 cảnh báo phân tích tĩnh Dart."
+          ],
+          [
+            "Mobile Unit & Widget",
+            "flutter test --no-pub (tại apps/mobile)",
+            "+422: All tests passed! (51 tệp)",
+            "58,00 s",
+            "Exit code 0; 422/422 ca đạt trên tập kịch bản đơn vị và giao diện của ứng dụng di động."
+          ],
+          [
+            "Tổng hợp 4 phân vùng",
+            "160 tệp kiểm thử tự động cục bộ",
+            "1.322 passed, 4 failed (env), 1.326 total",
+            "221,79 s",
+            "Đạt 99,70% cục bộ; 4/1.326 ca phụ thuộc PostgreSQL cổng 55432 chạy tự động trên đường ống CI."
+          ]
+        ],
+        "source": "Nhật ký đầu ra trực tiếp từ môi trường kiểm chứng của Nhóm D29 ngày 05/12/2026 tại commit eec1ea6."
+      },
+      {
+        "type": "h2",
+        "number": "Phụ lục B:",
+        "title": "Danh mục API, bảng dữ liệu và thông số vận hành"
+      },
+      {
+        "type": "p",
+        "text": "Phụ lục này tổng hợp tài liệu tra cứu kỹ thuật dẫn chiếu từ Chương 1–6: nhóm điểm cuối API tiêu biểu (Bảng B.1), ánh xạ 35 thực thể và 21 kiểu liệt kê trên PostgreSQL 16 (Bảng B.2), đối chiếu đặc tả manifest.json với cơ chế nạp lúc chạy (Bảng B.3) và thông số cấu hình vận hành cùng kiểm định đầu vào (Bảng B.4)."
+      },
+      {
+        "type": "table",
+        "number": "B.1",
+        "caption": "Tổng hợp các nhóm điểm cuối API tiêu biểu của hệ thống",
+        "colWidthsPct": [
+          20,
+          11,
+          43,
+          26
+        ],
+        "headers": [
+          "Nhóm mô-đun",
+          "Số tuyến",
+          "Các điểm cuối tiêu biểu",
+          "Cơ chế bảo vệ và ghi chú kiến trúc"
+        ],
+        "rows": [
+          [
+            "Health & Auth",
+            "10",
+            "GET /health; GET/PATCH /auth/me; POST /auth/register, /login, /google, /refresh, /logout, /logout-all, /change-password",
+            "Công khai cho đăng nhập và sức khỏe; bảo vệ bằng JWT Guard và thu hồi phiên."
+          ],
+          [
+            "Placement CAT",
+            "5",
+            "POST /placement/start; GET /placement/status; POST /placement/:id/answer; GET /placement/:id/result, /review",
+            "Phiên 10 câu (5 Đọc + 5 Nghe); ẩn đáp án đúng; gọi ML /cat/select kèm dự phòng nội bộ."
+          ],
+          [
+            "CEFR Level-Up",
+            "11",
+            "GET /level-up/overview; POST /level-up/sessions; POST .../stages/:skill/start, /answer, /timeout, /submit, /finalize",
+            "Khảo thí 4 chặng (Đọc, Nghe mỗi chặng 10 câu thích ứng); điểm sàn từng kỹ năng."
+          ],
+          [
+            "Learning & Planning",
+            "22",
+            "GET /learning/lessons, /home, /plan/today, /progress; POST .../attempts, /check, /explain, /submit, /activity-sessions",
+            "Bản chụp bất biến lesson_snapshot, cờ lộ đáp án, hợp khoảng thực học tstzrange giờ Việt Nam."
+          ],
+          [
+            "Grammar DAG",
+            "5 (+6 Admin)",
+            "GET /grammar/levels, /tree, /topics, /topics/:code/practice-items; CRUD /admin/grammar/topics, /prerequisites",
+            "Đồ thị 67 nút, 54 cạnh tiên quyết; duyệt sâu DFS chống chu trình trước khi lưu."
+          ],
+          [
+            "Vocabulary & Dictionary",
+            "28",
+            "GET /vocabulary/curated-topics, /lookup, /suggest, /summary; CRUD .../decks, /words; POST .../commands, /batch-submit",
+            "12 chủ đề (243 từ); từ điển SQLite 118.037 mục từ; khóa lạc quan + biên nhận SHA-256."
+          ],
+          [
+            "Speaking & WebRTC",
+            "23",
+            "GET /speaking/prompts; POST/PUT /speaking/submissions; CRUD /speaking/conversations, /turns, /assessment/*",
+            "Cầu nối WSS ẩn khóa đám mây; ẩn ngữ cảnh tranh; máy trạng thái 5 bước chịu lỗi."
+          ],
+          [
+            "Assessment & AI Tutor",
+            "9",
+            "GET /assessment/matrix, /writing/items; POST /assessment/writing/evaluate; GET/POST /ai-tutor/*",
+            "Chấm viết AWE 6 thể loại tham chiếu CEFR; Gia sư AI đa phiên gắn ngữ cảnh học viên."
+          ],
+          [
+            "Notifications & Media",
+            "8",
+            "GET /notifications; PATCH .../read; POST .../read-all; GET /media/learning/v1/:file, /images/:file, /vocabulary/:file",
+            "Chống sinh trùng thông báo đồng thời; ủy quyền tải HTTP 206 Range từ Azure Blob riêng tư."
+          ],
+          [
+            "Web Admin CMS & Ops",
+            "63",
+            "Auth (/admin/auth/*), Learner 360, Units/Lessons/Items/Vocab/Speaking, Media Orphan Cleanup, Audit, Export/Import",
+            "Admin JWT Guard; kiểm toán lưu giữ định kỳ; kiểm tra chữ ký byte đầu tệp ảnh."
+          ],
+          [
+            "Dịch vụ ML FastAPI",
+            "19",
+            "GET /health, /ready; POST /cat/select, /kt/predict; /llm/advisor, /awe, /tutor, /lookup; /speech/* (8 tuyến)",
+            "Khóa nội bộ thời gian hằng số; tầng nghiệp vụ chưa gọi /kt/predict trong luồng sản phẩm."
+          ]
+        ],
+        "source": "Kiểm kê từ 22 bộ điều khiển tại apps/backend/src/modules và các tuyến tại apps/ml/lingoroad_ml/serving (phiên bản v1.0.8+4012)."
+      },
+      {
+        "type": "table",
+        "number": "B.2",
+        "caption": "Ánh xạ 35 thực thể và 21 kiểu liệt kê trên PostgreSQL 16",
+        "colWidthsPct": [
+          20,
+          10,
+          40,
+          30
+        ],
+        "headers": [
+          "Miền dữ liệu nghiệp vụ",
+          "Số bảng",
+          "Tên thực thể trong lược đồ cơ sở dữ liệu (35 models)",
+          "Các kiểu liệt kê tương ứng (21 enums)"
+        ],
+        "rows": [
+          [
+            "1. Định danh, Hồ sơ & Thông báo",
+            "4",
+            "User, UserProfile (quan hệ 1 : 0..1 với User), RefreshSession, UserNotification",
+            "UserRole, UserStatus, AuthProvider, LearningPurpose, NotificationType, NotificationTargetType"
+          ],
+          [
+            "2. Khảo thí Placement & Level-Up",
+            "6",
+            "PlacementSession, AssessmentItemGroup, AssessmentItem, AssessmentResponse, LevelUpSession, LevelUpStage",
+            "CefrLevel, AssessmentSkill, SessionStatus, ItemType, ItemUsageScope, LevelUpTriggerType, LevelUpSessionStatus, LevelUpStageStatus"
+          ],
+          [
+            "3. Giáo trình, DAG & Lộ trình",
+            "12",
+            "LearningUnit, LearningLesson, GrammarTopic, GrammarPrerequisite, LearningAttempt, LearningAttemptAnswer, LearningDayPlan, LearningSkillLevel, LearningSkillLevelEvent, LearningAnswerExposure, LearningActivitySession, LearningActivitySegment",
+            "LearningKind, LearningAttemptStatus, SkillLevelSource, CefrLevelSource"
+          ],
+          [
+            "4. Từ vựng & Đồng bộ ngoại tuyến",
+            "7",
+            "VocabularyDeck, VocabularyWord, VocabularyReviewAttempt, VocabularyReviewItem, VocabularyCommandReceipt, CuratedTopic, CuratedTopicWord",
+            "Dùng chung CefrLevel kết hợp khóa phiên bản lạc quan và mã băm biên nhận."
+          ],
+          [
+            "5. Luyện Nói & Hội thoại WebRTC",
+            "5",
+            "SpeakingPrompt, SpeakingSubmission, SpeakingGameProgress, VoiceConversation, VoiceConversationTurn",
+            "SpeakingMode, SpeakingStatus, VoiceHistoryStatus"
+          ],
+          [
+            "6. Quản trị & Kiểm toán vận hành",
+            "1",
+            "AuditLog",
+            "Lưu vết thao tác quản trị kèm tác vụ dọn dẹp tự động theo chu kỳ."
+          ]
+        ],
+        "source": "Trích xuất trực tiếp từ apps/backend/prisma/schema.prisma (35 models, 21 enums, 35 migrations) tại phiên bản v1.0.8+4012."
+      },
+      {
+        "type": "table",
+        "number": "B.3",
+        "caption": "Đối chiếu đặc tả kiểm định mô hình và hành vi lúc chạy",
+        "colWidthsPct": [
+          20,
+          18,
+          30,
+          32
+        ],
+        "headers": [
+          "Mã thành phần",
+          "Trạng thái vòng đời",
+          "Tệp kiểm định SHA-256 ở tầng ngoại tuyến / CI",
+          "Hành vi thời gian chạy và cơ chế cô lập hiện tại"
+        ],
+        "rows": [
+          [
+            "cat-eap-3pl (v1.0.0)",
+            "production-baseline",
+            "lingoroad_ml/irt.py và lingoroad_ml/cat.py (đối chiếu SHA-256 tự động trong ml-ci)",
+            "Phục vụ trực tiếp tại POST /cat/select trên lưới 161 điểm kèm dự phòng nội tiến trình Backend."
+          ],
+          [
+            "saint-plus-ednet (2026.07)",
+            "shadow-blocked",
+            "lingoroad_ml/kt/saint_plus.py, reports/kt_results.md và biến kiểm chứng SHA-256 ngoại tuyến",
+            "Hàm _load() (kt_routes.py dòng 17) mới kiểm tệp tồn tại, chưa kiểm SHA-256/cờ chặn; cô lập nhờ chưa gọi /kt/predict."
+          ],
+          [
+            "faster-whisper-small",
+            "evaluation-only",
+            "lingoroad_ml/speech/scoring.py kèm danh sách điều kiện chặn triển khai",
+            "Chỉ đánh giá ngoại tuyến; luồng chấm phát âm sản phẩm sử dụng dịch vụ đám mây Azure Speech."
+          ]
+        ],
+        "source": "Trích xuất từ apps/ml/models/manifest.json, validate_model_manifest.py và apps/ml/lingoroad_ml/serving/kt_routes.py (commit eec1ea6)."
+      },
+      {
+        "type": "table",
+        "number": "B.4",
+        "caption": "Thông số cấu hình vận hành và ràng buộc kiểm định đầu vào",
+        "colWidthsPct": [
+          22,
+          24,
+          28,
+          26
+        ],
+        "headers": [
+          "Nhóm cơ chế nghiệp vụ",
+          "Tham số / Ràng buộc cấu hình",
+          "Giá trị thiết lập hiện hành (v1.0.8+4012)",
+          "Vai trò kỹ thuật và an toàn vận hành"
+        ],
+        "rows": [
+          [
+            "Khảo thí Placement & Level-Up",
+            "Độ dài phiên và giới hạn thời gian",
+            "Placement 10 câu (5 Đọc + 5 Nghe); Level-Up 10 câu/chặng MCQ (600 giây + 3 giây trễ), Viết 30–1.500 từ.",
+            "Tách lịch sử Đọc/Nghe đầu vào và bù dung sai trễ mạng khi khóa phiên thi."
+          ],
+          [
+            "Chính sách xét duyệt Level-Up",
+            "Ngưỡng mở khóa, điểm sàn và thi lại",
+            "Mở từ 80% học liệu; trung bình >= 70/100; sàn Đọc/Nghe 60, Nói/Viết 55; thử lại 2 lần, chờ 7 ngày.",
+            "Chính sách kỹ thuật điều phối nội bộ chống học nhảy bậc (chưa chuẩn hóa độc lập)."
+          ],
+          [
+            "Chấm phát âm & Thu âm",
+            "Trọng số câu chuẩn và định dạng âm thanh",
+            "40% âm vị, 25% trôi chảy, 25% ngữ điệu, 10% đầy đủ; PCM 16-bit đơn kênh 16 kHz, tối đa 2 MiB.",
+            "Chuẩn hóa đầu vào âm học trên bộ nhớ RAM và phản hồi tới mức âm vị IPA."
+          ],
+          [
+            "Máy trạng thái tác vụ AI",
+            "Ngưỡng thời gian chờ bất đồng bộ",
+            "Tối đa 120 giây (đọc to câu chuẩn) và 180 giây (nói tự do, mô tả tranh).",
+            "Cô lập lỗi mạng hoặc quá tải đám mây sang trạng thái không xác định thay vì điểm 0."
+          ],
+          [
+            "Đồng bộ từ vựng ngoại tuyến",
+            "Kích thước lô gửi và chuẩn hóa chuỗi",
+            "Đồng bộ theo lô mỗi 15 thẻ hoặc khi đóng phiên; chuẩn hóa chuỗi Unicode NFKC.",
+            "Giảm số lượt gọi mạng di động và tránh chấm sai gõ từ do tổ hợp dấu."
+          ],
+          [
+            "An toàn tệp đa phương tiện",
+            "Kiểm định chữ ký byte đầu tệp ảnh",
+            "Chỉ chấp nhận chữ ký tệp JPEG, PNG, WEBP trong kho riêng tư; từ chối định dạng SVG.",
+            "Phòng chống lỗ hổng chèn mã kịch bản XSS qua tệp ảnh từ vựng hoặc học liệu."
+          ],
+          [
+            "Gia sư AI & Kiểm toán CMS",
+            "Hạn mức truy vấn và chu kỳ lưu nhật ký",
+            "Gia sư AI giới hạn 20 lượt/ngày mỗi tài khoản; lưu nhật ký kiểm toán quản trị 180 ngày.",
+            "Kiểm soát chi phí suy luận LLM và bảo đảm khả năng truy vết thay đổi nội dung."
+          ]
+        ],
+        "source": "Tổng hợp cấu hình vận hành và bộ kiểm định đầu vào của hệ sinh thái LingoRoad phiên bản v1.0.8+4012."
+      }
+    ]
+  },
+  "summaryReport": {
+    "title": "BÁO CÁO TÓM TẮT ĐỒ ÁN TỐT NGHIỆP",
+    "thesisTitle": "Xây dựng ứng dụng di động học tiếng Anh cá nhân hóa dựa trên mô hình Thử nghiệm thích ứng Computerized Adaptive Testing và Deep Knowledge Tracing",
+    "advisor": "Nguyễn Văn Sáu",
+    "students": [
+      {
+        "id": "N22DCPT035",
+        "name": "Trần Quang Hùng",
+        "className": "D22CQPTUD01-N"
+      },
+      {
+        "id": "N22DCPT011",
+        "name": "Vũ Hoàng Quang Dũng",
+        "className": "D22CQPTUD01-N"
+      },
+      {
+        "id": "N22DCPT076",
+        "name": "Kiều Anh Quân",
+        "className": "D22CQPTUD01-N"
+      }
+    ],
+    "objectivesBlocks": [
+      {
+        "type": "p",
+        "text": "Người tự học tiếng Anh trên di động tại Việt Nam thường gặp bốn thách thức thực tiễn: (i) đánh đổi giữa độ dài và độ chính xác của bài xếp lớp đầu vào khi năng lực Đọc và Nghe lệch nhau; (ii) gián đoạn mạng di động làm đứt quãng việc tra từ và ôn tập từ vựng; (iii) thiếu môi trường luyện Nói, Hội thoại và Viết có phản hồi chi tiết bằng tiếng Việt và chịu lỗi khi dịch vụ trí tuệ nhân tạo (AI) biến động độ trễ; (iv) nhu cầu minh bạch hóa thời lượng thực học và giới hạn đo lường theo Khung năng lực ngoại ngữ chung châu Âu CEFR từ A1 đến C2 (Council of Europe, 2020). Đồ án thiết kế, hiện thực hóa và đánh giá hệ sinh thái LingoRoad phiên bản v1.0.8+4012 theo ba định hướng mục tiêu (MT01–MT08):"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Đo lường thích ứng và nghiên cứu theo dõi kiến thức (MT02, MT03): cài đặt Kiểm tra thích ứng trên máy tính (CAT; Wainer và cộng sự, 2000) dựa trên IRT 3PL (Birnbaum, 1968), ước lượng kỳ vọng hậu nghiệm EAP có chi phí tính toán thấp trên lưới rời rạc 161 điểm (Bock & Mislevy, 1982) và thông tin Fisher cực đại cho Placement 10 câu (5 Đọc + 5 Nghe) cùng CEFR Level-Up 4 chặng kỹ năng (Đọc, Nghe mỗi chặng 10 câu thích ứng); thực nghiệm đối chiếu DKT (Piech và cộng sự, 2015), DKVMN (Zhang và cộng sự, 2017) và SAINT+ (Shin và cộng sự, 2021) trên EdNet KT1 (Choi và cộng sự, 2020).",
+          "Kiến trúc đa phân hệ, toàn vẹn ngoại tuyến và thực hành đa kỹ năng (MT01, MT04, MT05, MT06): phân tách bốn phân hệ độc lập tải; bảo toàn phiên học, đồng bộ từ vựng ngoại tuyến chống gửi trùng kết hợp từ điển SQLite nhúng 118.037 mục từ, hợp khoảng thời gian thực học tstzrange, đồ thị ngữ pháp DAG 54 cạnh không chu trình, kho 12 chủ đề (243 từ) và đường ống chấm Nói, Hội thoại WebRTC, Luyện Viết AWE cùng Gia sư AI chịu lỗi.",
+          "Quản trị học liệu, mô phỏng trực quan và kiểm chứng đa tầng (MT07, MT08): xây dựng cổng quản trị nội dung CMS, trình mô phỏng trực tuyến CAT và FSRS-4.5 (Ye và cộng sự, 2022), đường ống CI/CD tự động hóa và kiểm chứng qua bộ kịch bản bất biến, mô phỏng định lượng cùng nghiệm thu trên thiết bị thật."
+        ]
+      }
+    ],
+    "resultsBlocks": [
+      {
+        "type": "h3",
+        "number": "5.1",
+        "title": "Ngăn xếp công nghệ và kiến trúc bốn phân hệ"
+      },
+      {
+        "type": "p",
+        "text": "Nhằm tách biệt luồng giao dịch người học thời gian ngắn với các tác vụ suy luận học máy và phân tích giọng nói kéo dài, hệ thống gồm bốn phân hệ độc lập triển khai trên nền tảng đám mây Microsoft Azure (Hình 1). Ứng dụng di động Flutter và Dart kết hợp lưu trữ cục bộ ngoại tuyến cùng các kênh giao tiếp bản địa Android giúp duy trì thao tác mượt ngay cả khi mất kết nối mạng. Tầng nghiệp vụ trung tâm sử dụng NestJS và Prisma trên hệ quản trị PostgreSQL 16 bảo đảm giao dịch nguyên tử, khóa phiên bản lạc quan, phép hợp khoảng thời gian tstzrange và nhúng trực tiếp từ điển SQLite chỉ đọc (118.037 mục từ, 189.010 nghĩa tiếng Việt) phục vụ tra cứu nội bộ không tốn chi phí gọi đám mây ngoài. Dịch vụ suy luận học máy FastAPI, PyTorch, Azure Speech và mô hình ngôn ngữ lớn Gemini/OpenAI chạy trong container cô lập, khóa truy cập nội bộ theo thời gian hằng số. Phân hệ web Next.js cung cấp song song trình mô phỏng trực tuyến công khai và cổng CMS quản trị học liệu lưu trữ an toàn trên kho đối tượng riêng tư."
+      },
+      {
+        "type": "figure",
+        "number": "1",
+        "asset": "fig_4_1_system_architecture.png",
+        "widthCm": 14.5,
+        "caption": "Kiến trúc tổng thể bốn phân hệ của hệ sinh thái LingoRoad",
+        "source": "Nhóm D29 thiết kế theo kiến trúc triển khai hệ thống tại phiên bản v1.0.8+4012."
+      },
+      {
+        "type": "h3",
+        "number": "5.2",
+        "title": "Thiết kế dữ liệu và bảo toàn tính nhất quán"
+      },
+      {
+        "type": "p",
+        "text": "Lược đồ PostgreSQL 16 gồm 35 thực thể và 21 kiểu liệt kê chia thành 6 miền nghiệp vụ (quan hệ tài khoản – hồ sơ là 1 : 0..1; tách bạch trường kiểu liệt kê trạng thái phiên và loại bài học với khóa phiên bản nguyên tử và nội dung JSONB), vận hành cùng bốn cơ chế bảo toàn nhất quán:"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Bản chụp đề bài và cờ lộ đáp án: đóng băng nội dung bài học khi mở lượt làm bài và gắn cờ lộ đáp án bền vững nếu xem gợi ý trước lúc nộp nhằm loại trừ lượt làm lại khỏi diện xét nâng bậc.",
+          "Đồng bộ ngoại tuyến chống gửi trùng: lưu nhật ký ôn tập cục bộ và đồng bộ theo lô qua khóa hàng tài khoản, khóa phiên bản lạc quan cùng biên nhận UUID kèm mã băm SHA-256 tải trọng.",
+          "Đo thời gian đơn điệu hợp khoảng: thu nhận phân đoạn hoạt động từ đồng hồ đơn điệu phần cứng và hợp nhất khoảng chồng lấn đa thiết bị bằng kiểu tstzrange theo ranh giới nửa đêm múi giờ Việt Nam.",
+          "Chấm Nói/Viết chịu lỗi và cầu nối WebRTC: ẩn mô tả tranh phía máy chủ trước khi nộp bài, chuyển tác vụ quá hạn sang trạng thái không xác định thay vì gán điểm 0 sai lệch, và đàm phán hội thoại WebRTC qua máy chủ kèm lưu âm thanh từng lượt."
+        ]
+      },
+      {
+        "type": "h3",
+        "number": "5.3",
+        "title": "Mô hình CAT 3PL/EAP, theo dõi kiến thức và lộ trình"
+      },
+      {
+        "type": "p",
+        "text": "Trên mô hình IRT 3PL (độ phân biệt a_i, độ khó b_i, mức đoán mò c_i; Birnbaum, 1968), xác suất trả lời đúng P_i(θ) và hàm thông tin Fisher I_i(θ) (Lord, 1980) tại năng lực θ được tính theo công thức (1):"
+      },
+      {
+        "type": "formula",
+        "expression": "P_i(θ) = c_i + (1 − c_i) / (1 + exp(−a_i · (θ − b_i)));   I_i(θ) = a_i² · [(P_i(θ) − c_i) / (1 − c_i)]² · [(1 − P_i(θ)) / P_i(θ)]",
+        "label": "(1)"
+      },
+      {
+        "type": "p",
+        "text": "Từ lịch sử phản hồi H = {(a_j, b_j, c_j, r_j)}, năng lực θ̂ và sai số chuẩn SE(θ̂) được cập nhật bằng kỳ vọng hậu nghiệm EAP trên 161 nút lưới cách đều θ_k ∈ [-4,0; +4,0] (Bock & Mislevy, 1982), sau đó chọn câu hỏi tiếp theo i* chưa làm cực đại hóa thông tin Fisher theo công thức (2):"
+      },
+      {
+        "type": "formula",
+        "expression": "θ̂ = ∑_k θ_k · P(θ_k | H);   SE(θ̂) = √(∑_k (θ_k − θ̂)² · P(θ_k | H));   i* = argmax_{i ∈ C_rem} I_i(θ̂)",
+        "label": "(2)"
+      },
+      {
+        "type": "p",
+        "text": "Nhờ chi phí tính toán thấp trên lưới rời rạc 161 điểm và luôn hội tụ hữu hạn, chu trình CAT (Hình 2) kèm bộ dự phòng nội tiến trình phục vụ bài kiểm tra đầu vào Placement gồm 10 câu (5 Đọc + 5 Nghe, tách riêng lịch sử từng kỹ năng và gắn nhãn sơ bộ) cùng kỳ thi thăng bậc CEFR Level-Up 4 chặng kỹ năng (hai chặng trắc nghiệm Đọc và Nghe mỗi chặng gồm 10 câu thích ứng). Các ngưỡng quy đổi bậc CEFR hiện là chính sách điều phối nội bộ, chưa chuẩn hóa khảo thí độc lập."
+      },
+      {
+        "type": "figure",
+        "number": "2",
+        "asset": "fig_2_2_cat_loop.png",
+        "widthCm": 13.4,
+        "caption": "Chu trình ước lượng và chọn câu hỏi thích ứng CAT 3PL/EAP",
+        "source": "Nhóm D29 thiết kế theo quy trình thuật toán CAT 3PL/EAP của hệ thống."
+      },
+      {
+        "type": "p",
+        "text": "Ở nhánh nghiên cứu theo dõi kiến thức theo chuỗi thời gian, biến thể mạng hồi quy LSTM có điều kiện kế thừa DKT (Piech và cộng sự, 2015) dịch chuyển chuỗi phản hồi sang phải một bước thời gian nhằm triệt tiêu rò rỉ nhãn tương lai, ghép nối trạng thái ẩn h_t với biểu diễn nhúng câu hỏi mục tiêu E_q(q_t) để dự báo xác suất trả lời đúng p̂_t theo công thức (3), đồng thời cài đặt đối chiếu với mạng bộ nhớ khóa – giá trị động DKVMN (Zhang và cộng sự, 2017) và kiến trúc Transformer tích hợp đặc trưng thời gian phản hồi SAINT+ (Shin và cộng sự, 2021):"
+      },
+      {
+        "type": "formula",
+        "expression": "x_t = E_q(q_{t−1}) + E_r(r_{t−1});   h_t = LSTM(x_t, h_{t−1});   p̂_t = σ(W_2 · ReLU(W_1 · [h_t ∥ E_q(q_t)] + b_1) + b_2)",
+        "label": "(3)"
+      },
+      {
+        "type": "p",
+        "text": "Khi ứng dụng mới triển khai chưa tích lũy được kho lịch sử tương tác nội bộ quy mô lớn, bộ điều phối kế hoạch học tập hằng ngày sử dụng hàm chấm điểm đa tín hiệu xác định kết hợp đồ thị tiên quyết ngữ pháp DAG (67 nút, 54 cạnh tiên quyết được kiểm định duyệt sâu không chu trình) trên kho học liệu sáu bậc A1–C2 gồm 22 bài học Đọc – Nghe, 12 chủ đề từ vựng khởi tạo (243 từ), 44 đề luyện nói 4 chế độ và 22 đề luyện viết thuộc 6 thể loại (Hình 3)."
+      },
+      {
+        "type": "figure",
+        "number": "3",
+        "asset": "screen_4_5_home_progress.png",
+        "widthCm": 11.5,
+        "caption": "Giao diện kế hoạch học tập hằng ngày và theo dõi tiến độ",
+        "source": "Ảnh chụp màn hình ứng dụng LingoRoad phiên bản v1.0.8+4012 chạy thực tế."
+      },
+      {
+        "type": "h3",
+        "number": "5.4",
+        "title": "Kết quả thực nghiệm định lượng và kiểm chứng hệ thống"
+      },
+      {
+        "type": "p",
+        "text": "Bảng 1 tổng hợp kết quả định lượng của hai nhánh thuật toán. Trên kịch bản mô phỏng Monte Carlo (N = 1.000 học viên ảo, ngân hàng 312 câu, độ dài cố định 30 câu), thuật toán CAT 3PL/EAP nâng tỷ lệ xếp đúng bậc CEFR từ 61,8% (Fixed-30) lên 67,1%, tức tăng +5,3 điểm phần trăm (~8,58% tương đối), đạt RMSE(θ) = 0,431 và 99,7% nằm trong phạm vi ±1 bậc (vẫn còn 0,3%, tức 3/1.000 trường hợp ngoại lệ lệch trên 1 bậc); do số câu trung bình đều cố định bằng 30 nên kết quả này mới chứng minh độ chính xác phân loại cao hơn ở cùng độ dài đề chứ chưa chứng minh khả năng rút ngắn bài thi theo ngưỡng SE hay tốc độ hội tụ năng lực theo thời gian trên người học thật. Trên tập dữ liệu EdNet KT1 (60.000 học viên, 7.504.848 tương tác, chia 80/10/10 theo người học), thực nghiệm ghi nhận Test AUC đạt 0,7565 với DKT, 0,7558 với DKVMN và hai dòng kết quả của saint_plus (0,7619 / 0,7586 và 0,7475 / 0,7516); báo cáo gốc thiếu mã lượt chạy (run_id), hạt giống ngẫu nhiên (seed), thí nghiệm cắt bỏ thành phần (ablation study) và có độ lệch miền giữa câu hỏi luyện thi TOEIC của EdNet với học liệu CEFR nội bộ. Bên cạnh đó, do cơ chế nạp mô hình lúc chạy chưa kiểm tra đầy đủ tính toàn vẹn và trạng thái phê duyệt như khâu kiểm định ngoại tuyến, nhánh theo dõi kiến thức bằng học sâu hiện được giới hạn ở phạm vi nghiên cứu ngoại tuyến và chưa kích hoạt trong luồng sản phẩm."
+      },
+      {
+        "type": "table",
+        "number": "1",
+        "caption": "Kết quả thực nghiệm CAT 3PL/EAP và đối chiếu trên EdNet KT1",
+        "colWidthsPct": [
+          24,
+          23,
+          28,
+          25
+        ],
+        "headers": [
+          "Mô hình / Bài toán",
+          "Thiết lập thực nghiệm",
+          "Kết quả định lượng ghi nhận",
+          "Trạng thái & Giới hạn diễn giải"
+        ],
+        "rows": [
+          [
+            "CAT 3PL/EAP so với Fixed-30",
+            "Ngân hàng 312 câu, N = 1.000 học viên ảo (cố định 30 câu)",
+            "67,1% so với 61,8%: +5,3 điểm phần trăm (~8,58% tương đối); ±1 bậc 99,7% (0,3% ngoại lệ); RMSE(θ) = 0,431",
+            "Vận hành sản phẩm; chưa chứng minh rút ngắn số câu theo SE hay hội tụ dọc."
+          ],
+          [
+            "DKT (LSTM có điều kiện)",
+            "EdNet KT1: 60.000 học viên, 7.504.848 tương tác (80/10/10)",
+            "Val AUC: 0,7593 | Test AUC: 0,7565",
+            "Đối chiếu ngoại tuyến; chuỗi hồi quy dịch phải chống rò rỉ nhãn."
+          ],
+          [
+            "DKVMN",
+            "EdNet KT1 (chuỗi 100, chiều ẩn 128, 32 ô nhớ)",
+            "Val AUC: 0,7588 | Test AUC: 0,7558",
+            "Đối chiếu ngoại tuyến; mạng bộ nhớ khóa – giá trị động."
+          ],
+          [
+            "saint_plus (hai dòng ghi nhận)",
+            "EdNet KT1 (5 kỷ nguyên, độ chính xác hỗn hợp)",
+            "Dòng 1: 0,7619 / 0,7586; Dòng 2: 0,7475 / 0,7516 (Val / Test)",
+            "Nghiên cứu ngoại tuyến; thiếu run_id, seed, ablation study; chưa kích hoạt sản phẩm."
+          ]
+        ],
+        "source": "Tổng hợp kết quả thực nghiệm mô phỏng CAT và đánh giá trên tập dữ liệu EdNet KT1 của Nhóm D29."
+      },
+      {
+        "type": "p",
+        "text": "Về kiểm chứng phần mềm (Bảng 2), đợt chạy cục bộ ngày 05/12/2026 trên 160 tệp đạt 1.322/1.326 ca (99,70%), còn 4/1.326 ca chờ PostgreSQL cổng 55432 được thực thi tự động trên container postgres:16-alpine cùng 12 bộ E2E trong đường ống CI, kết hợp nghiệm thu thu âm thật trên Samsung SM-A336E (4/4 lượt đạt: 83,8–100,0) và giả lập Android 12. Số ca đạt xác nhận sự tuân thủ tập kịch bản bất biến đã lập trình nhưng chưa bao phủ mọi lỗi biên thực địa như chuyển mạng WebRTC liên tục, nhiễu âm thanh phức tạp hay tải đồng thời lớn. Mức độ đáp ứng tám mục tiêu MT01–MT08 được tổng hợp tại Bảng 3."
+      },
+      {
+        "type": "table",
+        "number": "2",
+        "caption": "Tổng hợp kết quả kiểm thử tự động và nghiệm thu thiết bị",
+        "colWidthsPct": [
+          23,
+          24,
+          19,
+          34
+        ],
+        "headers": [
+          "Phân hệ kiểm chứng",
+          "Quy mô kiểm thử",
+          "Kết quả thực thi",
+          "Ghi nhận môi trường và kiểm chứng bổ sung"
+        ],
+        "rows": [
+          [
+            "Tầng nghiệp vụ Backend",
+            "78 bộ kiểm thử & 2 cổng kiểm định",
+            "637/641 ca đạt; 2/2 cổng đạt",
+            "4/641 ca chờ PostgreSQL cổng 55432 cục bộ (chạy trên postgres:16-alpine trong CI)."
+          ],
+          [
+            "Dịch vụ AI / Học máy",
+            "24 tệp kiểm thử thuật toán & giao diện",
+            "185/185 ca đạt",
+            "Kiểm chứng IRT/CAT lưới 161 điểm, DKT/DKVMN/SAINT+, chấm Nói/Viết và kiểm định đặc tả ngoại tuyến."
+          ],
+          [
+            "Ứng dụng di động Flutter",
+            "51 tệp Unit/Widget & phân tích tĩnh",
+            "422/422 ca đạt; 0 lỗi tĩnh",
+            "Nghiệm thu thu âm thật trên Samsung SM-A336E (4 bài đạt: 83,8–100,0) và giả lập Android 12."
+          ],
+          [
+            "Cổng Web CMS & Simulator",
+            "7 tệp (10 nhóm kịch bản)",
+            "78/78 ca đạt",
+            "Xác minh trình mô phỏng CAT/FSRS-4.5, phân quyền quản trị, biên tập học liệu và đồ thị ngữ pháp."
+          ],
+          [
+            "Tổng hợp tự động toàn đợt",
+            "160 tệp kiểm thử (4 phân hệ)",
+            "1.322/1.326 ca đạt (99,70%)",
+            "Tách bạch kiểm thử giả lập đơn vị với tích hợp CSDL trên CI và thiết bị thật."
+          ]
+        ],
+        "source": "Nhật ký kiểm thử ngày 05/12/2026 và biên bản nghiệm thu thiết bị của Nhóm D29."
+      },
+      {
+        "type": "table",
+        "number": "3",
+        "caption": "Tổng hợp trạng thái đáp ứng các mục tiêu của đề tài",
+        "colWidthsPct": [
+          11,
+          35,
+          21,
+          33
+        ],
+        "headers": [
+          "Mã MT",
+          "Nội dung mục tiêu cụ thể",
+          "Trạng thái đánh giá",
+          "Bằng chứng & Giới hạn thực tế"
+        ],
+        "rows": [
+          [
+            "MT01",
+            "Kiến trúc đa phân hệ và quản lý tài khoản an toàn",
+            "Đã triển khai & kiểm chứng tự động",
+            "4 phân hệ đồng bộ, 35 thực thể CSDL, xác thực Email/Google, cô lập khách và thông báo 3 tầng."
+          ],
+          [
+            "MT02",
+            "Đánh giá thích ứng CAT 3PL/EAP cho Placement và Level-Up",
+            "Đã triển khai theo chính sách nội bộ",
+            "Placement 10 câu (5 Đọc + 5 Nghe), Level-Up 4 kỹ năng; mô phỏng +5,3 điểm phần trăm (0,3% ngoại lệ)."
+          ],
+          [
+            "MT03",
+            "Thực nghiệm DKT, DKVMN, SAINT+ và quản trị mô hình",
+            "Đạt ở mức nghiên cứu ngoại tuyến",
+            "Thực nghiệm trên EdNet KT1; dừng ở nghiên cứu ngoại tuyến chờ dữ liệu nội bộ và kiểm toàn vẹn lúc chạy."
+          ],
+          [
+            "MT04",
+            "Lộ trình cá nhân hóa ngày, đồ thị DAG và đo tiến độ",
+            "Đã triển khai theo chính sách nội bộ",
+            "Lộ trình ngày đa tín hiệu, 57 chủ đề lá DAG (54 cạnh), đồng hồ đơn điệu hợp khoảng tstzrange."
+          ],
+          [
+            "MT05",
+            "Thư viện từ vựng đồng bộ ngoại tuyến và Từ điển SQLite",
+            "Đã triển khai & kiểm chứng đồng bộ",
+            "Kho 12 chủ đề (243 từ), đồng bộ ngoại tuyến khóa lạc quan + biên nhận SHA-256, SQLite 118.037 mục từ."
+          ],
+          [
+            "MT06",
+            "Luyện Nói 4 chế độ, Hội thoại WebRTC, Viết AWE và Gia sư AI",
+            "Đã triển khai & nghiệm thu bước đầu",
+            "44 đề Nói (ẩn ngữ cảnh tranh), cầu nối WebRTC + TTS, 22 đề Viết 6 thể loại và Gia sư AI."
+          ],
+          [
+            "MT07",
+            "Cổng quản trị Web Admin CMS và Trình mô phỏng trực tuyến",
+            "Đã triển khai & kiểm chứng hồi quy",
+            "Trình mô phỏng trực tuyến CAT/FSRS-4.5 công khai; cổng CMS quản trị học viên, biên tập học liệu và kiểm toán."
+          ],
+          [
+            "MT08",
+            "Kiểm thử đa tầng, đóng gói container và nghiệm thu thiết bị",
+            "Đạt 1.322/1.326 ca cục bộ (CI đủ CSDL)",
+            "1.322/1.326 ca tự động đạt, 4 ca PostgreSQL chạy trên CI; nghiệm thu bước đầu trên SM-A336E và giả lập."
+          ]
+        ],
+        "source": "Đối chiếu đánh giá của Nhóm D29 tại phiên bản v1.0.8+4012 (ngày 05/12/2026)."
+      }
+    ],
+    "conclusionBlocks": [
+      {
+        "type": "h3",
+        "number": "6.1",
+        "title": "Kết luận chung"
+      },
+      {
+        "type": "p",
+        "text": "Đồ án đã xây dựng và kiểm chứng hệ sinh thái học tiếng Anh cá nhân hóa LingoRoad phiên bản v1.0.8+4012 kết hợp khảo thí thích ứng CAT 3PL/EAP có chi phí tính toán thấp trên lưới rời rạc 161 điểm, thực nghiệm đối chiếu các mô hình theo dõi kiến thức trên EdNet KT1, cơ chế đồng bộ ngoại tuyến và đo thời lượng thực học tstzrange, đồ thị ngữ pháp 54 cạnh không chu trình cùng đường ống chấm Nói/Viết bất đồng bộ chịu lỗi, đồng thời phân định minh bạch giữa cơ chế vận hành sản phẩm, chính sách nội bộ và mô hình nghiên cứu ngoại tuyến."
+      },
+      {
+        "type": "h3",
+        "number": "6.2",
+        "title": "Hạn chế và hướng phát triển tiếp theo"
+      },
+      {
+        "type": "p",
+        "text": "Các hạn chế chính gồm: mô phỏng CAT cố định 30 câu (còn 0,3% ngoại lệ) chưa chứng minh rút ngắn bài thi theo SE hay hội tụ dọc trên người thật và các ngưỡng CEFR chưa chuẩn hóa độc lập; thực nghiệm EdNet KT1 lệch miền, thiếu lưu vết run_id, seed, ablation study và cần hoàn thiện kiểm tra toàn vẹn, trạng thái phê duyệt mô hình lúc chạy; bộ kiểm thử chưa bao phủ hết lỗi biên chuyển mạng WebRTC, tạp âm lớn và mới phát hành trên Android. Hướng phát triển tiếp theo tập trung chuẩn hóa truy vết học máy và xác thực mô hình lúc chạy, nghiên cứu theo dõi dọc hiệu chuẩn IRT 3PL, đưa FSRS-4.5 vào lõi lập lịch ôn tập trên máy chủ, mở rộng phiên bản iOS và kiểm thử chịu tải quy mô lớn."
+      }
+    ]
+  }
+}

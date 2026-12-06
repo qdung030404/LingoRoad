@@ -1,0 +1,1042 @@
+{
+  "metadata": {
+    "ministry": "BỘ KHOA HỌC VÀ CÔNG NGHỆ",
+    "university": "HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG",
+    "reportTypeLine1": "ĐỒ ÁN",
+    "reportTypeLine2": "TỐT NGHIỆP ĐẠI HỌC",
+    "thesisTitle": "XÂY DỰNG ỨNG DỤNG DI ĐỘNG HỌC TIẾNG ANH CÁ NHÂN HÓA DỰA TRÊN MÔ HÌNH THỬ NGHIỆM THÍCH ỨNG COMPUTERIZED ADAPTIVE TESTING VÀ DEEP KNOWLEDGE TRACING",
+    "advisor": "NGUYỄN VĂN SÁU",
+    "groupName": "D29",
+    "className": "D22CQPTUD01-N",
+    "major": "Công nghệ Đa phương tiện",
+    "locationYear": "TP. HỒ CHÍ MINH, NĂM 2026",
+    "signDate": "TPHCM, ngày 05 tháng 12 năm 2026",
+    "representative": "Trần Quang Hùng",
+    "students": [
+      {
+        "id": "N22DCPT035",
+        "name": "TRẦN QUANG HÙNG",
+        "nameTitle": "Trần Quang Hùng"
+      },
+      {
+        "id": "N22DCPT011",
+        "name": "VŨ HOÀNG QUANG DŨNG",
+        "nameTitle": "Vũ Hoàng Quang Dũng"
+      },
+      {
+        "id": "N22DCPT076",
+        "name": "KIỀU ANH QUÂN",
+        "nameTitle": "Kiều Anh Quân"
+      }
+    ]
+  },
+  "frontMatter": {
+    "taskAssignment": {
+      "title": "PHIẾU GIAO NHIỆM VỤ ĐỒ ÁN TỐT NGHIỆP",
+      "faculty": "KHOA ĐA PHƯƠNG TIỆN",
+      "theoryRequirements": [
+        "Nghiên cứu cơ sở lý thuyết giảng dạy tiếng Anh tham chiếu khung năng lực CEFR (A1–C2) và kiến trúc hệ thống học tập thích ứng.",
+        "Nghiên cứu lý thuyết đáp ứng câu hỏi ba tham số (IRT 3PL), ước lượng năng lực kỳ vọng hậu nghiệm (EAP), hàm thông tin Fisher và kiểm tra thích ứng mức câu hỏi (CAT).",
+        "Nghiên cứu mô hình Theo dõi tri thức sâu (DKT), các kiến trúc đối chiếu (DKVMN, SAINT+) cùng bài toán khởi động lạnh và dịch chuyển miền dữ liệu.",
+        "Nghiên cứu đồ thị tiên quyết ngữ pháp không chu trình (DAG), mô hình lặp lại ngắt quãng (FSRS) và phương pháp điều phối lộ trình học tập đa tín hiệu.",
+        "Nghiên cứu phương pháp thiết kế ngân hàng học liệu chuẩn hóa bốn kỹ năng (Đọc, Nghe, Nói, Viết) và quy trình đánh giá thực nghiệm mô hình học máy."
+      ],
+      "practiceRequirements": [
+        "Xây dựng phân hệ xác thực và hồ sơ học viên an toàn (Email/mật khẩu và Google Firebase), thiết lập mục tiêu CEFR, lịch nhắc học và chế độ khách cô lập.",
+        "Triển khai thuật toán CAT 3PL/EAP cho bài kiểm tra xếp lớp đầu vào 10 câu (5 Đọc + 5 Nghe), kỳ thi thăng bậc CEFR 4 kỹ năng (Level-Up) và gợi ý lộ trình hằng ngày.",
+        "Xây dựng môi trường rèn luyện gồm Đọc – Nghe – Ngữ pháp DAG – Từ vựng đồng bộ ngoại tuyến kèm từ điển SQLite nhúng, Luyện Nói 4 chế độ, Hội thoại AI WebRTC, Luyện Viết AWE và Gia sư AI.",
+        "Trực quan hóa tiến độ học tập đa chiều trên ứng dụng di động Flutter; xây dựng đồng bộ Cổng quản trị nội dung Web Admin CMS và Trình mô phỏng trực tuyến.",
+        "Thực hiện kiểm thử tự động đa tầng (đơn vị, tích hợp E2E, mô phỏng CAT và đối chiếu KT trên EdNet), đóng gói container và nghiệm thu trên thiết bị Android."
+      ],
+      "timeline": "Từ ngày 28/09/2026 đến ngày 06/12/2026",
+      "deliverables": [
+        "01 Quyển Báo cáo Đồ án Tốt nghiệp Đại học và 03 bản Báo cáo Tóm tắt ĐATN trình bày đúng quy cách theo Quyết định số 449/QĐ-HV ngày 09/03/2026 của Học viện.",
+        "Hệ thống phần mềm đồng bộ LingoRoad v1.0.8+4012 gồm: Ứng dụng di động Flutter Android, Máy chủ nghiệp vụ NestJS + PostgreSQL 16, Dịch vụ học máy FastAPI và Ứng dụng Web Next.js.",
+        "Toàn bộ mã nguồn, cấu hình triển khai đám mây và tích hợp liên tục CI/CD, bộ kiểm thử tự động cùng hồ sơ thực nghiệm mô phỏng CAT và đối chiếu DKT/DKVMN/SAINT+ trên EdNet."
+      ]
+    },
+    "acknowledgment": {
+      "title": "LỜI CẢM ƠN",
+      "paragraphs": [
+        "Lời đầu tiên, nhóm sinh viên D29 xin bày tỏ lòng biết ơn sâu sắc tới Ban Giám đốc Học viện Công nghệ Bưu chính Viễn thông, Ban Chủ nhiệm Khoa Đa phương tiện cùng toàn thể quý thầy cô đã tận tình giảng dạy, truyền đạt nền tảng kiến thức vững chắc về kỹ nghệ phần mềm, thiết kế tương tác đa phương tiện và trí tuệ nhân tạo trong suốt hơn bốn năm học tập tại Học viện.",
+        "Nhóm xin gửi lời tri ân đặc biệt tới thầy Nguyễn Văn Sáu — giảng viên hướng dẫn trực tiếp của đề tài. Trong suốt quá trình từ lúc xác định bài toán, chuẩn hóa cơ sở toán học của các mô hình kiểm tra thích ứng và theo dõi tri thức, thiết kế kiến trúc hệ thống cho đến triển khai, kiểm thử và biên soạn báo cáo, thầy luôn định hướng phương pháp nghiên cứu chặt chẽ và đặt yêu cầu cao về tính trung thực khoa học giúp nhóm phát triển sản phẩm LingoRoad.",
+        "Nhóm cũng trân trọng cảm ơn gia đình và các bạn sinh viên lớp D22CQPTUD01-N đã đồng hành, hỗ trợ thử nghiệm ứng dụng trên thiết bị di động thực tế và đóng góp nhiều ý kiến phản hồi quý báu về trải nghiệm người học.",
+        "Dù nhóm đã nỗ lực nghiên cứu và thực hiện đề tài, hệ thống vẫn còn những giới hạn nhất định về quy mô mẫu người học thực tế và phạm vi hiệu chuẩn dài hạn. Nhóm kính mong nhận được những ý kiến nhận xét, phản biện từ Hội đồng chấm Đồ án Tốt nghiệp để tiếp tục phát triển hệ thống trong thời gian tới."
+      ]
+    },
+    "pledge": {
+      "title": "LỜI CAM ĐOAN",
+      "paragraphs": [
+        "Chúng em xin cam đoan rằng đây là đồ án do nhóm sinh viên thực hiện dưới sự hướng dẫn khoa học của giảng viên Nguyễn Văn Sáu. Các nội dung nghiên cứu, thiết kế kiến trúc, triển khai phần mềm và kết quả thực nghiệm trình bày trong đề tài là trung thực và do các thành viên trong nhóm trực tiếp thực hiện. Những số liệu, công thức và nhận định tham khảo phục vụ việc phân tích, đối chiếu đều được trích dẫn nguồn rõ ràng trong phần Danh mục tài liệu tham khảo hoặc trích xuất từ kết quả thực nghiệm của nhóm.",
+        "Nếu phát hiện bất kỳ sự sao chép hay gian lận học thuật nào, các thành viên trong nhóm xin chịu trách nhiệm trước Khoa và Học viện."
+      ]
+    },
+    "abbreviations": [
+      [
+        "AI",
+        "Artificial Intelligence",
+        "Trí tuệ nhân tạo"
+      ],
+      [
+        "API",
+        "Application Programming Interface",
+        "Giao diện lập trình ứng dụng"
+      ],
+      [
+        "AUC",
+        "Area Under the ROC Curve",
+        "Diện tích dưới đường cong đặc trưng hoạt động máy thu"
+      ],
+      [
+        "AWE",
+        "Automated Writing Evaluation",
+        "Đánh giá bài viết tự động"
+      ],
+      [
+        "CAT",
+        "Computerized Adaptive Testing",
+        "Kiểm tra thích ứng trên máy tính"
+      ],
+      [
+        "CEFR",
+        "Common European Framework of Reference for Languages",
+        "Khung tham chiếu trình độ ngôn ngữ chung châu Âu"
+      ],
+      [
+        "CI/CD",
+        "Continuous Integration / Continuous Delivery",
+        "Tích hợp liên tục và chuyển giao liên tục"
+      ],
+      [
+        "CMS",
+        "Content Management System",
+        "Hệ thống quản trị nội dung"
+      ],
+      [
+        "DAG",
+        "Directed Acyclic Graph",
+        "Đồ thị có hướng không chu trình"
+      ],
+      [
+        "DFS",
+        "Depth-First Search",
+        "Thuật toán duyệt đồ thị theo chiều sâu"
+      ],
+      [
+        "DKT",
+        "Deep Knowledge Tracing",
+        "Theo dõi tri thức sâu"
+      ],
+      [
+        "DKVMN",
+        "Dynamic Key-Value Memory Networks",
+        "Mạng bộ nhớ khóa – giá trị động"
+      ],
+      [
+        "DQN",
+        "Deep Q-Network",
+        "Mạng Q sâu trong học tăng cường"
+      ],
+      [
+        "E2E",
+        "End-to-End",
+        "Kiểm thử tích hợp toàn luồng từ đầu đến cuối"
+      ],
+      [
+        "EAP",
+        "Expected A Posteriori",
+        "Ước lượng kỳ vọng hậu nghiệm"
+      ],
+      [
+        "ERD",
+        "Entity-Relationship Diagram",
+        "Sơ đồ thực thể – liên kết"
+      ],
+      [
+        "FSRS",
+        "Free Spaced Repetition Scheduler",
+        "Thuật toán lập lịch lặp lại ngắt quãng mã nguồn mở"
+      ],
+      [
+        "IPA",
+        "International Phonetic Alphabet",
+        "Bảng mẫu tự phiên âm quốc tế"
+      ],
+      [
+        "IRT",
+        "Item Response Theory",
+        "Lý thuyết đáp ứng câu hỏi"
+      ],
+      [
+        "JWT",
+        "JSON Web Token",
+        "Chuỗi xác thực định danh chuẩn JSON"
+      ],
+      [
+        "KT",
+        "Knowledge Tracing",
+        "Theo dõi tri thức người học"
+      ],
+      [
+        "LLM",
+        "Large Language Model",
+        "Mô hình ngôn ngữ lớn"
+      ],
+      [
+        "LSTM",
+        "Long Short-Term Memory",
+        "Mạng nơ-ron hồi quy bộ nhớ dài – ngắn hạn"
+      ],
+      [
+        "ML",
+        "Machine Learning",
+        "Học máy"
+      ],
+      [
+        "MLP",
+        "Multi-Layer Perceptron",
+        "Mạng nơ-ron truyền thẳng đa tầng"
+      ],
+      [
+        "MST",
+        "Multi-Stage Testing",
+        "Kiểm tra thích ứng đa giai đoạn theo phần thi"
+      ],
+      [
+        "PCM",
+        "Pulse-Code Modulation",
+        "Điều chế xung mã tín hiệu âm thanh số"
+      ],
+      [
+        "RAG",
+        "Retrieval-Augmented Generation",
+        "Sinh ngôn ngữ tăng cường truy xuất tri thức"
+      ],
+      [
+        "RMSE",
+        "Root Mean Square Error",
+        "Sai số căn phương trung bình"
+      ],
+      [
+        "SDP",
+        "Session Description Protocol",
+        "Giao thức mô tả phiên truyền thông đa phương tiện"
+      ],
+      [
+        "SE",
+        "Standard Error",
+        "Sai số chuẩn hậu nghiệm"
+      ],
+      [
+        "SQLite",
+        "Structured Query Language Lite",
+        "Hệ quản trị cơ sở dữ liệu quan hệ nhúng nhẹ"
+      ],
+      [
+        "TTS",
+        "Text-to-Speech",
+        "Tổng hợp tiếng nói từ văn bản"
+      ],
+      [
+        "VAD",
+        "Voice Activity Detection",
+        "Phát hiện hoạt động giọng nói"
+      ],
+      [
+        "WebRTC",
+        "Web Real-Time Communication",
+        "Truyền thông đa phương tiện thời gian thực"
+      ]
+    ],
+    "mathSymbols": "Các ký hiệu toán học sử dụng xuyên suốt trong đồ án: θ — năng lực tiềm ẩn của người học trên thang logit; θ̂ — giá trị ước lượng kỳ vọng hậu nghiệm của năng lực; a_i — tham số độ phân biệt của câu hỏi thứ i; b_i — tham số độ khó của câu hỏi thứ i; c_i — tham số mức sàn đoán đúng ngẫu nhiên của câu hỏi thứ i; P_i(θ) — xác suất người học có năng lực θ trả lời đúng câu hỏi thứ i; Q_i(θ) = 1 − P_i(θ) — xác suất trả lời sai; I_i(θ) — hàm thông tin Fisher của câu hỏi thứ i tại mức năng lực θ; SE(θ̂) — sai số chuẩn hậu nghiệm của ước lượng năng lực; C_rem — tập các câu hỏi ứng viên hợp lệ chưa xuất hiện trong phiên; q_t — mã câu hỏi tại bước thời gian t; r_t ∈ {0, 1} — kết quả phản hồi sai hoặc đúng tại bước t (với mã khởi đầu r_0 = 2); E_q, E_r — các ma trận nhúng câu hỏi và nhúng phản hồi trong không gian d chiều; h_t — véc-tơ trạng thái ẩn của mạng LSTM tại bước t; p̂_t — xác suất dự đoán người học trả lời đúng câu hỏi mục tiêu q_t; m_t ∈ {0, 1} — mặt nạ phần tử hợp lệ loại trừ vị trí đệm; L_KT — hàm mất mát entropy chéo nhị phân có mặt nạ; D, S, R(t, S) — độ khó nội tại, độ ổn định trí nhớ và xác suất gợi nhớ sau t ngày trong mô hình lặp lại ngắt quãng FSRS; S_{ra}, S_{fs} — điểm phát âm tổng hợp ở chế độ đọc theo văn bản mẫu và chế độ nói tự do."
+  },
+  "introSections": [
+    {
+      "id": "mo-dau",
+      "kind": "front_numbered",
+      "headerRight": "Mở đầu",
+      "title": "MỞ ĐẦU",
+      "blocks": [
+        {
+          "type": "subhead",
+          "number": "1",
+          "title": "Lý do chọn đề tài"
+        },
+        {
+          "type": "p",
+          "text": "Trong bối cảnh chuyển đổi số giáo dục và hội nhập quốc tế, năng lực sử dụng đồng bộ bốn kỹ năng tiếng Anh Nghe, Nói, Đọc, Viết trở thành yêu cầu thiết thực đối với sinh viên và người đi làm trẻ tại Việt Nam. Thiết bị di động cho phép tự học ngoại ngữ linh hoạt theo các phiên ngắn hằng ngày, nhưng phần lớn khóa học phổ thông vẫn áp đặt lộ trình tuyến tính đồng loạt. Cách tổ chức này khiến người đã có nền tảng phải lặp lại nội dung sơ cấp, trong khi người mới học dễ quá tải từ vựng, hổng kiến thức ngữ pháp tiên quyết và thiếu phản hồi chi tiết cho kỹ năng Nói, Viết (Lâm Quang Thiệp, 2012; Nguyễn Công Khanh & Đào Thị Oanh, 2015)."
+        },
+        {
+          "type": "p",
+          "text": "Từ góc độ tâm trắc học và Trí tuệ nhân tạo (AI — Artificial Intelligence), việc kết hợp Lý thuyết đáp ứng câu hỏi (IRT — Item Response Theory) với Kiểm tra thích ứng trên máy tính (CAT — Computerized Adaptive Testing) cho phép chọn câu hỏi tối ưu hóa thông tin đo lường ngay sau từng phản hồi, giúp định vị trình độ chính xác hơn đề kiểm tra tĩnh cùng độ dài (Birnbaum, 1968; Lord, 1980; Wainer và cộng sự, 2000). Song song đó, hướng nghiên cứu Theo dõi tri thức người học (KT — Knowledge Tracing), tiêu biểu là Theo dõi tri thức sâu (DKT — Deep Knowledge Tracing) cùng các biến thể mạng bộ nhớ và tự chú ý, cung cấp nền tảng mô hình hóa tiến trình nhận thức theo chuỗi tương tác (Piech và cộng sự, 2015; Zhang và cộng sự, 2017; Shin và cộng sự, 2021). Tích hợp có chọn lọc các phương pháp này vào kiến trúc di động chịu lỗi mạng và tham chiếu Khung tham chiếu trình độ ngôn ngữ chung châu Âu (CEFR — Common European Framework of Reference for Languages) (Council of Europe, 2020) là hướng đi có ý nghĩa khoa học lẫn thực tiễn, làm cơ sở để nhóm D29 thực hiện đề tài LingoRoad."
+        },
+        {
+          "type": "subhead",
+          "number": "2",
+          "title": "Mục đích nghiên cứu"
+        },
+        {
+          "type": "p",
+          "text": "Về mặt khoa học, đề tài hệ thống hóa cơ sở toán học, cài đặt và đánh giá thực nghiệm mô hình CAT ba tham số kết hợp Ước lượng kỳ vọng hậu nghiệm (EAP — Expected A Posteriori) bằng cầu phương rời rạc (Bock & Mislevy, 1982), đồng thời đối chiếu ba kiến trúc mạng theo dõi tri thức gồm DKT dùng mạng Bộ nhớ dài – ngắn hạn (LSTM — Long Short-Term Memory) (Piech và cộng sự, 2015), Mạng bộ nhớ khóa – giá trị động (DKVMN — Dynamic Key-Value Memory Networks) (Zhang và cộng sự, 2017) và SAINT+ (Shin và cộng sự, 2021) trên bộ dữ liệu EdNet (Choi và cộng sự, 2020), qua đó làm rõ bài toán khởi động lạnh và dịch chuyển miền dữ liệu khi đưa mô hình Học máy (ML — Machine Learning) vào sản phẩm."
+        },
+        {
+          "type": "p",
+          "text": "Về mặt kỹ nghệ hệ thống, đề tài thiết kế và xây dựng hệ sinh thái đa nền tảng LingoRoad gồm ứng dụng di động, tầng máy chủ nghiệp vụ giao dịch, dịch vụ suy luận học máy nội bộ cùng Hệ thống quản trị nội dung (CMS — Content Management System) và trình mô phỏng trực tuyến trên nền web, đảm bảo hỗ trợ học từ vựng khi gián đoạn mạng, cô lập tác vụ chấm Nói – Viết bất đồng bộ và phân định minh bạch giữa thành phần vận hành thực tế với thành phần nghiên cứu ngoại tuyến."
+        },
+        {
+          "type": "subhead",
+          "number": "3",
+          "title": "Tình hình nghiên cứu"
+        },
+        {
+          "type": "p",
+          "text": "Trên thế giới, khảo thí thích ứng dựa trên IRT phát triển theo hai hướng chính: Kiểm tra thích ứng đa giai đoạn theo phần thi (MST — Multi-Stage Testing) trong GRE General Test (ETS, 2025) và Kiểm tra thích ứng mức từng câu hỏi (Item-Level CAT) trong các hệ thống chẩn đoán trực tuyến (Lord, 1980; Wainer và cộng sự, 2000). Ở mảng ứng dụng học ngôn ngữ quy mô lớn, Duolingo đã công bố mô hình Half-Life Regression cho ôn tập từ vựng (Settles & Meeder, 2016) và hệ thống Birdbrain điều chỉnh độ khó phiên học (Duolingo Research, 2020). Trong cộng đồng nghiên cứu mở, các mạng DKT, DKVMN và SAINT+ được kiểm chứng rộng rãi trên tập dữ liệu EdNet (Choi và cộng sự, 2020), bên cạnh Thuật toán lập lịch lặp lại ngắt quãng mã nguồn mở (FSRS — Free Spaced Repetition Scheduler) cho ghi nhớ dài hạn (Ye và cộng sự, 2022)."
+        },
+        {
+          "type": "p",
+          "text": "Tuy nhiên, thực tiễn triển khai trong môi trường học thuật vẫn tồn tại hai khoảng trống rõ rệt: các nền tảng thương mại đóng kín kiến trúc tích hợp và dựa vào dữ liệu hiệu chuẩn của hàng chục triệu người dùng, trong khi nhiều nghiên cứu học thuật chỉ dừng ở kịch bản đánh giá ngoại tuyến mà thiếu tầng giao dịch chịu lỗi mạng di động hoặc quản trị lệch miền dữ liệu giữa tập huấn luyện công khai và học liệu nội bộ. LingoRoad tập trung giải quyết khoảng cách tích hợp đầu-cuối này."
+        },
+        {
+          "type": "subhead",
+          "number": "4",
+          "title": "Đối tượng và phạm vi nghiên cứu"
+        },
+        {
+          "type": "p",
+          "text": "Đối tượng nghiên cứu gồm: (1) cơ sở toán học của IRT 3PL, ước lượng EAP, thông tin Fisher, quy trình Item-Level CAT, các kiến trúc chuỗi DKT, DKVMN, SAINT+, Đồ thị có hướng không chu trình (DAG — Directed Acyclic Graph) cho tiên quyết ngữ pháp, mô hình lặp lại ngắt quãng FSRS cùng phương pháp đánh giá Nói – Viết hỗ trợ bởi Mô hình ngôn ngữ lớn (LLM — Large Language Model); và (2) kiến trúc phần mềm phân tán cho ứng dụng học ngoại ngữ trên thiết bị di động."
+        },
+        {
+          "type": "p",
+          "text": "Về phạm vi triển khai, hệ thống vận hành trên thiết bị Android kết nối máy chủ nghiệp vụ, dịch vụ học máy nội bộ và cổng web quản trị – mô phỏng. Thuật toán CAT 3PL/EAP được triển khai trực tiếp cho bài xếp lớp đầu vào Placement (gồm tổng cộng 10 câu chia đều 5 câu Đọc và 5 câu Nghe) và hai chặng trắc nghiệm của kỳ thi thăng bậc CEFR Level-Up bốn kỹ năng (mỗi chặng Đọc và Nghe gồm 10 câu thích ứng). Nhánh mạng theo dõi tri thức (DKT, DKVMN, SAINT+) được huấn luyện đối chiếu ngoại tuyến trên EdNet để tránh lệch miền dữ liệu, trong khi lộ trình hằng ngày sử dụng bộ chấm điểm đa tín hiệu kết hợp đồ thị ngữ pháp DAG; các ngưỡng quy đổi CEFR đóng vai trò chính sách điều phối kỹ thuật nội bộ, chưa qua chuẩn hóa khảo thí độc lập."
+        },
+        {
+          "type": "subhead",
+          "number": "5",
+          "title": "Phương pháp nghiên cứu"
+        },
+        {
+          "type": "p",
+          "text": "Đề tài phối hợp ba nhóm phương pháp nghiên cứu trong giai đoạn từ ngày 28/09/2026 đến ngày 06/12/2026:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Nghiên cứu tài liệu và phân tích đối chiếu: hệ thống hóa khung CEFR, các công trình nền tảng về IRT 3PL, EAP, CAT, DKT, DKVMN, SAINT+, FSRS và khảo sát trung lập các nền tảng học tiếng Anh tiêu biểu.",
+            "Mô hình hóa toán học và thực nghiệm định lượng: kiểm chứng bất biến toán học của bộ ước lượng năng lực, mô phỏng Monte Carlo 1.000 thí sinh ảo so sánh CAT với đề cố định, huấn luyện đối chiếu ba kiến trúc KT trên EdNet KT1 và mô phỏng tối ưu thứ tự kỹ năng giữa Quy hoạch động và Mạng Q sâu (DQN — Deep Q-Network).",
+            "Kỹ nghệ phần mềm hướng đặc tả và kiểm thử đa tầng: thiết kế giao diện trên Figma, đặc tả máy trạng thái và bất biến toàn vẹn dữ liệu trước khi lập trình, kết hợp kiểm thử đơn vị, kiểm thử tích hợp toàn luồng (E2E — End-to-End) trên đường ống Tích hợp liên tục và chuyển giao liên tục (CI/CD — Continuous Integration / Continuous Delivery) và nghiệm thu trên thiết bị Android."
+          ]
+        },
+        {
+          "type": "subhead",
+          "number": "6",
+          "title": "Kết cấu của đồ án"
+        },
+        {
+          "type": "p",
+          "text": "Ngoài phần Mở đầu, Bảng phân công nhiệm vụ, Kết luận – Kiến nghị, Tài liệu tham khảo và Phụ lục, nội dung chính của đồ án gồm 6 chương:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Chương 1: Tổng quan đề tài — Phân tích thách thức tự học tiếng Anh trên di động, khảo sát các cơ chế thích ứng và nền tảng hiện có, xác lập mục tiêu, phạm vi đóng góp và giới hạn đo lường CEFR.",
+            "Chương 2: Cơ sở lý thuyết và phương pháp cốt lõi — Trình bày ma trận Can-Do CEFR, mô hình IRT 3PL, thông tin Fisher, ước lượng EAP, quy trình CAT, các mạng DKT/DKVMN/SAINT+, đồ thị ngữ pháp DAG, mô hình FSRS cùng phương pháp đánh giá Nói, Hội thoại Truyền thông đa phương tiện thời gian thực (WebRTC — Web Real-Time Communication) và Đánh giá bài viết tự động (AWE — Automated Writing Evaluation).",
+            "Chương 3: Phân tích và đặc tả yêu cầu hệ thống — Xác định các nhóm tác nhân, đặc tả yêu cầu chức năng, yêu cầu phi chức năng và ma trận truy vết mục tiêu hệ thống.",
+            "Chương 4: Thiết kế hệ thống — Trình bày kiến trúc đa tầng, Sơ đồ thực thể – liên kết (ERD — Entity-Relationship Diagram), máy trạng thái phiên làm việc, cơ chế kiểm soát đồng thời – đo thời gian học, điều phối lộ trình và thiết kế giao diện di động.",
+            "Chương 5: Hiện thực hóa và triển khai hệ thống — Trình bày ngăn xếp công nghệ, giải pháp hiện thực khảo thí thích ứng, học ngoại tuyến, chấm Nói – Viết đa phương thức, kiểm định kho học liệu và triển khai cổng quản trị.",
+            "Chương 6: Kiểm thử, thực nghiệm và đánh giá kết quả — Phân tích kết quả kiểm thử tự động đa tầng, thực nghiệm mô phỏng CAT 3PL/EAP, đối chiếu các mô hình theo dõi tri thức trên EdNet và đánh giá mức độ đáp ứng mục tiêu đề tài."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phan-cong",
+      "kind": "front_numbered",
+      "headerRight": "Bảng phân công nhiệm vụ nhóm thực hiện",
+      "title": "BẢNG PHÂN CÔNG NHIỆM VỤ NHÓM THỰC HIỆN",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Đồ án Tốt nghiệp LingoRoad do nhóm D29 (03 sinh viên lớp D22CQPTUD01-N, chuyên ngành Công nghệ Đa phương tiện) thực hiện từ ngày 28/09/2026 đến ngày 06/12/2026 dưới sự hướng dẫn của thầy Nguyễn Văn Sáu. Nhóm quản lý mã nguồn tập trung trên GitHub theo quy trình phân nhánh tính năng, rà soát chéo qua Pull Request và kiểm định tự động trên CI/CD (ghi nhận 264 commit và 57 Pull Request hợp nhất tính đến phiên bản v1.0.8+4012 ngày 05/12/2026), song hành cùng hồ sơ thiết kế Figma và bộ kiểm định học liệu."
+        },
+        {
+          "type": "p",
+          "text": "Vai trò chuyên môn, hạng mục công việc phụ trách và kết quả đầu ra kiểm chứng của từng thành viên được tổng hợp tại bảng dưới đây."
+        },
+        {
+          "type": "table",
+          "unnumbered": true,
+          "caption": "Bảng phân công nhiệm vụ và sản phẩm đầu ra của nhóm D29",
+          "colWidthsPct": [
+            19,
+            21,
+            38,
+            22
+          ],
+          "headers": [
+            "Mã SV và Họ tên",
+            "Vai trò chính",
+            "Nhiệm vụ và hạng mục triển khai thực tế",
+            "Đầu ra kiểm chứng và kết quả thực hiện"
+          ],
+          "rows": [
+            [
+              "N22DCPT035 — Trần Quang Hùng",
+              "Trưởng nhóm; Kiến trúc hệ thống, Máy chủ nghiệp vụ, Di động, WebRTC, CMS và Hạ tầng",
+              "Kiến trúc đa tầng và kiểm thử E2E; luồng Đọc – Nghe, đo thời gian học đơn điệu, kế hoạch ngày đa tín hiệu và bảng Tiến độ; Luyện Nói 4 chế độ, Hội thoại WebRTC, đề Luyện Viết, CMS và CI/CD.",
+              "Tài khoản Git Anroiy123 (140 commit bổ trợ truy vết); bản dựng Android v1.0.8+4012 nghiệm thu trên thiết bị thật và các phân hệ phụ trách."
+            ],
+            [
+              "N22DCPT011 — Vũ Hoàng Quang Dũng",
+              "Kỹ sư Học máy (ML/AI), Dữ liệu lõi, Khảo thí thích ứng, Ngữ pháp DAG và Từ vựng",
+              "Xác thực JWT và Firebase; dịch vụ ML (CAT 3PL/EAP, thực nghiệm DKT/DKVMN/SAINT+ trên EdNet, chấm viết AWE); Placement 10 câu, Level-Up 4 kỹ năng, Cây Ngữ pháp DAG; sổ từ ngoại tuyến, từ điển SQLite, TTS, Gia sư RAG và mô phỏng.",
+              "Tài khoản Git qdung030404 (51 commit bổ trợ truy vết); bộ kết quả thực nghiệm mô phỏng CAT, đối chiếu EdNet KT1 và các phân hệ phụ trách."
+            ],
+            [
+              "N22DCPT076 — Kiều Anh Quân",
+              "Thiết kế giao diện và trải nghiệm (UI/UX Figma), Nhận diện thị giác, Học liệu và Báo cáo",
+              "Khảo sát hành vi tự học, thiết kế giao diện LingoRoad2 trên Figma (5 phân khu, thẻ từ, biểu đồ tiến độ, khảo thí); chuẩn hóa tài nguyên Flutter; biên soạn ngữ liệu (12 chủ đề, 243 từ) và chuẩn hóa báo cáo.",
+              "Hồ sơ thiết kế Figma LingoRoad2, bộ tài nguyên đồ họa đa mật độ điểm ảnh, ngữ liệu song ngữ đã rà soát và quyển báo cáo chuẩn quy cách."
+            ]
+          ],
+          "source": "Tổng hợp từ kho mã nguồn dự án LingoRoad (phiên bản v1.0.8+4012, ngày 05/12/2026), hồ sơ thiết kế Figma LingoRoad2 và biên bản làm việc của nhóm D29."
+        },
+        {
+          "type": "p",
+          "text": "Khối lượng công việc được nhóm phân bổ cân bằng theo chuyên môn và kiểm tra chéo xuyên suốt dự án; số lượng commit Git chỉ mang tính truy vết kỹ thuật bổ trợ, không phản ánh toàn bộ khối lượng nghiên cứu lý thuyết, thiết kế Figma, biên soạn ngữ liệu và hoàn thiện hồ sơ ngoài kho mã nguồn. Tập thể nhóm D29 xác nhận thông tin phân công trên là trung thực và đồng thuận kính trình Hội đồng xem xét."
+        },
+        {
+          "type": "table",
+          "unnumbered": true,
+          "caption": "Xác nhận đồng thuận phân công nhiệm vụ của nhóm D29",
+          "colWidthsPct": [
+            34,
+            33,
+            33
+          ],
+          "headers": [
+            "Trưởng nhóm (N22DCPT035)",
+            "Thành viên (N22DCPT011)",
+            "Thành viên (N22DCPT076)"
+          ],
+          "rows": [
+            [
+              "Trần Quang Hùng (Ký và ghi rõ họ tên)",
+              "Vũ Hoàng Quang Dũng (Ký và ghi rõ họ tên)",
+              "Kiều Anh Quân (Ký và ghi rõ họ tên)"
+            ]
+          ],
+          "source": "Biên bản xác nhận nội bộ nhóm sinh viên D29 — Lớp D22CQPTUD01-N, TP. Hồ Chí Minh ngày 05/12/2026."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "ch1",
+      "kind": "chapter",
+      "chapterNumber": 1,
+      "headerRight": "Chương 1: Tổng quan đề tài",
+      "title": "CHƯƠNG 1: TỔNG QUAN ĐỀ TÀI",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Chương này phân tích bối cảnh thực tiễn của bài toán tự học tiếng Anh trên thiết bị di động và khảo sát các phương pháp thích ứng, nền tảng tiêu biểu hiện nay. Trên cơ sở khoảng trống tích hợp được nhận diện, chương xác lập mục tiêu nghiên cứu, phạm vi kiến trúc và ranh giới đóng góp của đề tài LingoRoad."
+        },
+        {
+          "type": "h2",
+          "number": "1.1",
+          "title": "Bối cảnh thực tiễn và khảo sát hiện trạng"
+        },
+        {
+          "type": "h3",
+          "number": "1.1.1",
+          "title": "Bài toán tự học tiếng Anh trên di động"
+        },
+        {
+          "type": "p",
+          "text": "Tại Việt Nam, yêu cầu phát triển đồng đều bốn kỹ năng tiếng Anh Nghe, Nói, Đọc, Viết theo khung năng lực chuẩn hóa giữ vai trò then chốt đối với chuẩn đầu ra đại học và năng lực làm việc quốc tế (Bộ Giáo dục và Đào tạo, 2014; Bộ Giáo dục và Đào tạo, 2018). Dù điện thoại thông minh tạo điều kiện tự học linh hoạt theo từng quãng ngắn 5–30 phút mỗi ngày, việc thiếu vắng sự điều phối trực tiếp của giảng viên đặt các hệ thống tự học di động trước bốn thách thức thực tiễn mang tính cấu trúc."
+        },
+        {
+          "type": "p",
+          "text": "Thứ nhất là sự phân hóa trình độ đầu vào và độ lệch năng lực giữa các kỹ năng. Do thói quen học thiên về đọc – ngữ pháp ở bậc phổ thông, nhiều người học đạt mức trung cấp ở kỹ năng tiếp nhận văn bản nhưng lại ở mức sơ cấp về nghe hiểu và phản xạ nói. Một giáo trình tuyến tính cố định khiến người học dễ nhàm chán ở phần đã biết hoặc bỏ cuộc khi gặp nội dung vượt quá vùng năng lực. Trong khi đó, đề kiểm tra đầu vào cố định muốn bao phủ dải rộng A1–C2 thường cần 40–60 câu gây mệt mỏi ngay lần đầu sử dụng, còn đề tĩnh rút gọn lại chịu sai số phân loại lớn tại các vùng năng lực biên (Lâm Quang Thiệp, 2012; Nguyễn Công Khanh & Đào Thị Oanh, 2015)."
+        },
+        {
+          "type": "p",
+          "text": "Thứ hai là tình trạng quá tải ôn tập từ vựng và đứt gãy trật tự tiên quyết ngữ pháp. Khi sổ từ cá nhân tích lũy hàng trăm mục từ, cách ôn tập ngẫu nhiên không xét đến lịch sử quên làm các từ khó bị pha loãng giữa nhóm từ đã thuộc vững, gây suy giảm hiệu suất ghi nhớ dài hạn (Settles & Meeder, 2016; Ye và cộng sự, 2022). Đồng thời, ngữ pháp tiếng Anh có tính phân tầng chặt chẽ; việc tiếp cận mệnh đề phức hay câu điều kiện nâng cao khi chưa nắm vững cấu trúc câu cơ bản dễ tạo ra lỗ hổng hệ thống mà danh sách bài học phẳng không kiểm soát được."
+        },
+        {
+          "type": "p",
+          "text": "Thứ ba là tính chập chờn của kết nối mạng di động và bài toán nhất quán tiến trình học. Người dùng thường tra từ, ôn thẻ từ vựng hoặc làm bài đọc trong lúc di chuyển với chất lượng mạng không ổn định. Nếu mọi thao tác đều chờ phản hồi trực tuyến tức thời, trải nghiệm tương tác sẽ bị gián đoạn; mặt khác, cơ chế tự gửi lại khi rớt mạng hoặc việc mở ứng dụng trên nhiều phiên và thay đổi giờ thiết bị rất dễ làm phát sinh bản ghi trùng lặp hoặc sai lệch tổng thời lượng thực học."
+        },
+        {
+          "type": "p",
+          "text": "Thứ tư là độ trễ biến thiên và tính bất định của dịch vụ AI xử lý giọng nói, ngôn ngữ tự nhiên trong hai kỹ năng Nói và Viết. Khác với chấm trắc nghiệm tức thời, quá trình phân tích phát âm, hội thoại hai chiều thời gian thực hoặc nhận xét bài luận phụ thuộc vào mô hình đám mây có thời gian xử lý kéo dài nhiều giây và có thể đứt quãng giữa chừng. Bên cạnh đó, mô hình sinh ngôn ngữ tiềm ẩn nguy cơ đưa ra nhận xét không khớp bài làm thực tế hoặc bị thao túng bởi văn bản chèn lệnh từ người dùng."
+        },
+        {
+          "type": "h3",
+          "number": "1.1.2",
+          "title": "Các phương pháp hiện có và khoảng trống tích hợp"
+        },
+        {
+          "type": "p",
+          "text": "Trong khảo thí hiện đại dựa trên IRT, tính thích ứng được triển khai theo hai cấp độ điều phối khác nhau. Thứ nhất là Kiểm tra thích ứng đa giai đoạn theo phần thi (MST) trong kỳ thi chuẩn hóa GRE General Test của Viện Khảo thí Giáo dục Hoa Kỳ (ETS, 2025): đề thi được đóng gói thành các phần thi cố định, chỉ điều chỉnh độ khó ở phần kế tiếp dựa trên kết quả phần trước và cho phép thí sinh quay lại sửa đáp án trong phạm vi phần hiện hành. Thứ hai là Kiểm tra thích ứng mức từng câu hỏi (Item-Level CAT) (Lord, 1980; Wainer và cộng sự, 2000; van der Linden & Glas, 2000): hệ thống cập nhật năng lực hậu nghiệm và chọn câu hỏi cực đại hóa thông tin Fisher ngay sau mỗi lượt trả lời, đồng thời khóa đáp án đã nộp để bảo toàn tính nhân quả. Với nhu cầu chẩn đoán ngắn gọn trên di động — cụ thể trong LingoRoad là bài xếp lớp Placement gồm tổng cộng 10 câu (5 Đọc + 5 Nghe) ước lượng sơ bộ và kỳ thi thăng bậc Level-Up 4 kỹ năng với hai chặng trắc nghiệm Đọc, Nghe mỗi chặng 10 câu thích ứng — Item-Level CAT khai thác hiệu quả hơn lượng thông tin trên từng câu hỏi."
+        },
+        {
+          "type": "p",
+          "text": "Ở bình diện sản phẩm và học thuật, mỗi công trình hiện có tập trung giải quyết một lát cắt chuyên biệt: Duolingo công bố mô hình Half-Life Regression cho lịch ôn từ (Settles & Meeder, 2016) và hệ thống Birdbrain điều chỉnh độ khó bài tập (Duolingo Research, 2020); ELSA Speak chuyên sâu chấm phát âm mức âm vị (Radford và cộng sự, 2023); Busuu tổ chức khóa học theo CEFR kết hợp cộng đồng sửa bài; các nền tảng như Prep tập trung luyện đề chuẩn hóa; trong khi nhánh nghiên cứu mở phát triển các mạng theo dõi tri thức DKT (Piech và cộng sự, 2015), DKVMN (Zhang và cộng sự, 2017), SAINT+ (Shin và cộng sự, 2021) trên EdNet (Choi và cộng sự, 2020) và thuật toán lặp lại ngắt quãng FSRS (Ye và cộng sự, 2022). Bảng 1.1 đối chiếu trung lập phạm vi công bố của các nền tảng tiêu biểu với thiết kế của LingoRoad."
+        },
+        {
+          "type": "table",
+          "number": "1.1",
+          "caption": "Đối chiếu một số nền tảng học tiếng Anh với LingoRoad",
+          "colWidthsPct": [
+            17,
+            17,
+            15,
+            15,
+            15,
+            21
+          ],
+          "headers": [
+            "Tiêu chí đối chiếu",
+            "Duolingo",
+            "ELSA Speak",
+            "Busuu",
+            "Prep / Luyện thi",
+            "LingoRoad (Đồ án)"
+          ],
+          "rows": [
+            [
+              "Đánh giá đầu vào và kiểm tra thích ứng",
+              "Xếp lớp thích ứng trong khóa học; có bài thi thích ứng độc lập",
+              "Chẩn đoán đầu vào chuyên biệt về phát âm và ngữ điệu",
+              "Kiểm tra xếp lớp ngắn phân bổ vào cấp học CEFR",
+              "Kiểm tra phân loại theo dải điểm mục tiêu IELTS, TOEIC",
+              "Item-Level CAT 3PL/EAP lưới 161 điểm: Placement 10 câu (5 Đọc + 5 Nghe); Level-Up 10 câu/chặng Đọc, Nghe"
+            ],
+            [
+              "Theo dõi tri thức và lập lịch ôn tập",
+              "Half-Life Regression (Settles & Meeder, 2016) và Birdbrain (Duolingo Research, 2020)",
+              "Theo dõi lỗi âm vị cá nhân để gợi ý nhóm âm yếu",
+              "Lộ trình chủ đề A1–C1 kèm ôn tập từ vựng định kỳ",
+              "Lịch học phân chặng cố định theo mục tiêu điểm thi",
+              "Đối chiếu DKT, DKVMN, SAINT+ ngoại tuyến trên EdNet; gợi ý đa tín hiệu kèm DAG 54 cạnh và mô phỏng FSRS"
+            ],
+            [
+              "Phạm vi rèn luyện Nói – Viết CEFR",
+              "Đọc câu, nghe – dịch, hội thoại ngắn; ít trọng tâm viết luận dài",
+              "Chuyên sâu phát âm âm vị và hội thoại AI; không dạy Đọc, Viết",
+              "Đủ 4 kỹ năng A1–C1; Nói, Viết nhận phản hồi cộng đồng",
+              "Phòng luyện Nói, chấm Viết theo tiêu chí kỳ thi chuẩn hóa",
+              "Luyện Nói 4 chế độ, Hội thoại WebRTC; Luyện Viết định tính AWE tiếng Việt (A1–C2) và Gia sư AI RAG"
+            ],
+            [
+              "Quy mô hiệu chuẩn và thẩm định học liệu",
+              "Hiệu chuẩn thống kê từ hàng trăm triệu người học toàn cầu",
+              "Kho dữ liệu giọng nói người học không bản ngữ quy mô lớn",
+              "Giáo trình thương mại biên soạn bởi đội ngũ khảo thí",
+              "Ngân hàng đề luyện thi do đội ngũ chuyên môn biên soạn",
+              "Quy mô đồ án (12 chủ đề, 243 từ khởi tạo; 57 chủ điểm DAG); ngưỡng điểm là chính sách kỹ thuật nội bộ"
+            ],
+            [
+              "Kiến trúc mở và hỗ trợ ngoại tuyến",
+              "Đám mây thương mại đóng; lưu đệm giới hạn một số bài học",
+              "Đám mây thương mại đóng; xử lý chấm phát âm trực tuyến",
+              "Thương mại đóng; cho tải trước bài học theo gói thuê bao",
+              "Nền tảng trực tuyến đóng theo tài khoản khóa học",
+              "Kiến trúc mở kèm CMS và mô phỏng Web; từ điển SQLite ngoại tuyến, đồng bộ lô từ vựng chống trùng"
+            ]
+          ],
+          "source": "Tổng hợp từ tài liệu công bố (Settles & Meeder, 2016; Duolingo Research, 2020; Wainer và cộng sự, 2000; ETS, 2025) và thiết kế của LingoRoad."
+        },
+        {
+          "type": "p",
+          "text": "Đối chiếu tại Bảng 1.1 xác định rõ vị trí của đề tài: các nền tảng thương mại vượt trội về quy mô dữ liệu hiệu chuẩn và nhân lực biên soạn, nhưng đóng kín kiến trúc điều phối lẫn quản trị mô hình. Trong phạm vi đồ án tốt nghiệp đại học, LingoRoad tập trung giải quyết bài toán tích hợp phương pháp và kỹ nghệ đầu-cuối: kết nối minh bạch đánh giá thích ứng CAT 3PL/EAP với cây ngữ pháp DAG, đồng bộ từ vựng ngoại tuyến chịu lỗi mạng, cô lập chấm AI Nói – Viết bất đồng bộ và phân tách trung thực giữa mô hình vận hành thực tế với nhánh nghiên cứu học sâu ngoại tuyến."
+        },
+        {
+          "type": "h2",
+          "number": "1.2",
+          "title": "Mục tiêu nghiên cứu và xây dựng hệ thống"
+        },
+        {
+          "type": "h3",
+          "number": "1.2.1",
+          "title": "Mục tiêu tổng quát"
+        },
+        {
+          "type": "p",
+          "text": "Nghiên cứu cơ sở phương pháp luận, thiết kế kiến trúc phân tán, hiện thực hóa và kiểm chứng thực nghiệm hệ sinh thái học tiếng Anh cá nhân hóa LingoRoad tham chiếu khung CEFR (A1–C2) (Council of Europe, 2020), kết hợp Kiểm tra thích ứng mức câu hỏi CAT 3PL/EAP (Birnbaum, 1968; Wainer và cộng sự, 2000), nghiên cứu đối chiếu các kiến trúc DKT, DKVMN, SAINT+ (Piech và cộng sự, 2015; Zhang và cộng sự, 2017; Shin và cộng sự, 2021), đồ thị tiên quyết ngữ pháp DAG và dịch vụ AI hỗ trợ bốn kỹ năng Nghe, Đọc, Nói, Viết."
+        },
+        {
+          "type": "h3",
+          "number": "1.2.2",
+          "title": "Các mục tiêu cụ thể"
+        },
+        {
+          "type": "p",
+          "text": "Mục tiêu tổng quát được cụ thể hóa thành tám mục tiêu thành phần làm cơ sở truy vết xuyên suốt các chương sau:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "MT01: Thiết kế kiến trúc bốn phân hệ bảo mật, hỗ trợ xác thực Email/mật khẩu cùng Google Firebase và cô lập chế độ khách.",
+            "MT02: Cài đặt CAT 3PL/EAP trên lưới 161 điểm cho Placement 10 câu (5 Đọc + 5 Nghe), Level-Up 10 câu/chặng Đọc, Nghe và mô phỏng kiểm chứng.",
+            "MT03: Huấn luyện đối chiếu DKT, DKVMN, SAINT+ đo chỉ số AUC trên tập EdNet KT1 và quản trị ranh giới lệch miền dữ liệu.",
+            "MT04: Xây dựng bộ gợi ý bài học hằng ngày đa tín hiệu, kiểm định đồ thị ngữ pháp DAG và đo thời gian đơn điệu.",
+            "MT05: Phát triển kho từ khởi tạo 12 chủ đề, 243 từ, sổ từ cá nhân đồng bộ ngoại tuyến chống trùng và từ điển nhúng SQLite.",
+            "MT06: Hiện thực hóa Luyện Nói bốn chế độ, Hội thoại AI WebRTC tách kênh, Luyện Viết định tính AWE chống chèn lệnh và Gia sư AI.",
+            "MT07: Xây dựng cổng Web cung cấp trình mô phỏng trực quan CAT, FSRS cùng hệ thống CMS biên tập học liệu và kiểm toán thay đổi.",
+            "MT08: Thiết lập kiểm thử tự động đa tầng và E2E trên đường ống CI/CD, đóng gói triển khai đám mây và nghiệm thu trên thiết bị Android."
+          ]
+        },
+        {
+          "type": "h2",
+          "number": "1.3",
+          "title": "Phạm vi hệ thống và phân định đóng góp"
+        },
+        {
+          "type": "h3",
+          "number": "1.3.1",
+          "title": "Phạm vi kiến trúc hệ thống và kho học liệu"
+        },
+        {
+          "type": "p",
+          "text": "Hệ thống LingoRoad phiên bản v1.0.8+4012 gồm bốn phân hệ phần mềm kết nối qua hợp đồng API rõ ràng cùng kho học liệu chuẩn hóa sáu bậc CEFR (chi tiết lược đồ và điểm cuối trình bày tại Chương 4 và Phụ lục B):"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Ứng dụng di động cho người học (Flutter trên Android): tổ chức năm phân khu điều hướng chính (Trang chủ, Học, Từ của tôi, Luyện tập, Tiến độ), hỗ trợ chế độ khách cô lập, tra cứu từ điển SQLite ngoại tuyến, lưu hàng đợi ôn tập cục bộ, đàm thoại WebRTC và đo thời gian học đơn điệu.",
+            "Tầng máy chủ nghiệp vụ giao dịch (NestJS và PostgreSQL 16): đóng vai trò nguồn chân lý duy nhất quản lý trạng thái phiên khảo thí, bản chụp đề bài, đồng bộ ngoại tuyến chống trùng, kiểm định đồ thị ngữ pháp DAG và điều phối tác vụ chấm AI bất đồng bộ.",
+            "Dịch vụ suy luận học máy và ngôn ngữ nội bộ (FastAPI trên Python): vận hành trong mạng nội bộ có xác thực riêng, thực thi chọn câu hỏi CAT 3PL/EAP, lưu giữ nhánh nghiên cứu theo dõi tri thức, xử lý chấm phát âm, đánh giá bài nói tự do, chấm viết AWE và phản hồi Gia sư AI.",
+            "Cổng quản trị nội dung và trình mô phỏng trực tuyến (Next.js): tích hợp trình mô phỏng tương tác công khai cho chu trình CAT và lịch ôn FSRS cùng phân hệ CMS nội bộ phục vụ biên tập học liệu, quản lý người học và kiểm toán.",
+            "Kho học liệu số hóa A1–C2 có kiểm định tự động: gồm Ma trận 24 ô Can-Do, ngân hàng câu hỏi Placement và Level-Up, Cây Ngữ pháp hai tầng (10 nhóm cha, 57 chủ điểm lá, 54 cạnh tiên quyết), giáo trình bốn kỹ năng, kho từ vựng khởi tạo 12 chủ đề, 243 từ, từ điển Anh – Việt ngoại tuyến và bộ đề Luyện Nói – Luyện Viết."
+          ]
+        },
+        {
+          "type": "h3",
+          "number": "1.3.2",
+          "title": "Phân định kế thừa, đóng góp và giới hạn CEFR"
+        },
+        {
+          "type": "p",
+          "text": "Để bảo đảm tính minh bạch học thuật, đề tài phân định rạch ròi bốn khía cạnh kế thừa lý thuyết, điều chỉnh kỹ thuật, đóng góp sản phẩm và giới hạn đo lường thực tế:"
+        },
+        {
+          "type": "numbered",
+          "items": [
+            "Nền tảng lý thuyết kế thừa: Đề tài kế thừa trực tiếp mô hình IRT 3PL và thông tin Fisher (Birnbaum, 1968; Lord, 1980; Hambleton và cộng sự, 1991), ước lượng cầu phương EAP trên lưới rời rạc (Bock & Mislevy, 1982), chu trình Item-Level CAT (Wainer và cộng sự, 2000; van der Linden & Glas, 2000), ba kiến trúc chuỗi DKT, DKVMN, SAINT+ (Piech và cộng sự, 2015; Zhang và cộng sự, 2017; Shin và cộng sự, 2021) đánh giá trên EdNet (Choi và cộng sự, 2020), hàm suy giảm trí nhớ FSRS (Ye và cộng sự, 2022) và khung phát biểu năng lực hành động Can-Do của CEFR (Council of Europe, 2001; Council of Europe, 2020).",
+            "Điều chỉnh cài đặt kỹ thuật của nhóm: Khi đưa mô hình lý thuyết vào kiến trúc thực tế, nhóm thực hiện ba điều chỉnh có kiểm chứng: (i) thiết kế biến thể DKT ghép véc-tơ nhúng câu hỏi mục tiêu với trạng thái ẩn LSTM trên chuỗi phản hồi dịch phải một bước nhằm ngăn chặn rò rỉ nhãn tương lai và giảm chi phí bộ nhớ tầng đầu ra trên ngân hàng câu hỏi lớn; (ii) cài đặt tương đương toán học bộ ước lượng CAT 3PL/EAP giữa dịch vụ Python và bộ dự phòng nội tiến trình trên máy chủ nghiệp vụ để duy trì phiên thi khi dịch vụ nội bộ gián đoạn; và (iii) kết hợp đồng hồ đơn điệu phần cứng với phép hợp khoảng thời gian trên cơ sở dữ liệu để loại trừ sai lệch do chỉnh giờ thiết bị hoặc cộng trùng các phiên chồng lấn.",
+            "Đóng góp kỹ thuật sản phẩm: Nhóm thiết kế và hiện thực hóa đồng bộ hệ sinh thái LingoRoad từ lược đồ sáu miền dữ liệu bảo toàn tính nguyên tử giao dịch, cơ chế bản chụp đề bài và khóa cộng điểm khi đã lộ đáp án, đồng bộ từ vựng ngoại tuyến theo lô kèm biên nhận băm chống thực thi trùng, kiểm định trực tuyến tính không chu trình của đồ thị ngữ pháp 54 cạnh, kiến trúc WebRTC tách riêng giọng người học để chấm phát âm từng lượt, đến bộ lọc hậu kiểm trích dẫn và hàng rào hai lớp chống chèn lệnh trong chấm viết AWE.",
+            "Giới hạn về giá trị đo lường CEFR: Các tham số độ khó IRT khởi tạo gắn với sáu bậc A1–C2, quy tắc ánh xạ điểm bài xếp lớp 10 câu, ngưỡng điều chỉnh bậc bài Đọc trong bộ lập kế hoạch ngày, điều kiện đạt và điểm sàn của kỳ thi Level-Up bốn kỹ năng cũng như trọng số tổng hợp điểm phát âm đều là các chính sách điều phối kỹ thuật nội bộ (operational heuristics). Do các bộ ngưỡng này chưa được hiệu chuẩn tâm trắc học trên mẫu thí sinh thực quy mô lớn và chưa qua quy trình chuẩn hóa hay thẩm định độc lập của tổ chức khảo thí CEFR, kết quả phân bậc trong ứng dụng chỉ mang giá trị định hướng lộ trình tự học cá nhân, không thay thế chứng chỉ đánh giá năng lực ngoại ngữ chính thức."
+          ]
+        },
+        {
+          "type": "h2",
+          "number": "1.4",
+          "title": "Phương pháp tiếp cận và quy trình kỹ nghệ"
+        },
+        {
+          "type": "p",
+          "text": "Đề tài áp dụng phương pháp tiếp cận hai nhánh song hành nhằm gắn kết độ chặt chẽ của mô hình toán học với độ tin cậy của hệ thống phân tán. Ở nhánh thuật toán, mỗi mô hình đều đi qua bốn bước: hình thức hóa công thức và miền biến, viết kiểm thử tự động cho các bất biến toán học (như tính đơn điệu tăng của xác suất trả lời đúng theo năng lực trong IRT 3PL, chuẩn hóa tổng xác suất hậu nghiệm bằng 1 trên lưới cầu phương EAP và tính nhân quả không rò rỉ nhãn tương lai của DKT/SAINT+), tiến hành thực nghiệm định lượng trên kịch bản mô phỏng hoặc tập dữ liệu công khai, và đánh giá khách quan rủi ro lệch miền dữ liệu trước khi quyết định tích hợp vận hành hay cô lập ở chế độ nghiên cứu ngoại tuyến."
+        },
+        {
+          "type": "p",
+          "text": "Ở nhánh kỹ nghệ phần mềm, toàn bộ bốn phân hệ được phát triển trong kho mã nguồn hợp nhất để đồng bộ chặt chẽ hợp đồng giao tiếp và lược đồ dữ liệu. Tầng máy chủ nghiệp vụ giữ vai trò trung tâm kiểm soát giao dịch nguyên tử cho các luồng xác định tốc độ cao, đồng thời tách biệt các tác vụ AI giọng nói và ngôn ngữ có độ trễ biến thiên sang máy trạng thái bất đồng bộ chịu lỗi. Mọi thay đổi mã nguồn và học liệu khởi tạo đều phải vượt qua cổng kiểm định cấu trúc tự động trên đường ống CI/CD và nghiệm thu thực tế trên thiết bị Android."
+        },
+        {
+          "type": "h2",
+          "number": "1.5",
+          "title": "Tổng kết chương"
+        },
+        {
+          "type": "p",
+          "text": "Chương 1 đã làm rõ bốn thách thức cấu trúc của bài toán tự học tiếng Anh trên thiết bị di động và đối chiếu các hướng tiếp cận thích ứng hiện có để xác định khoảng trống tích hợp kỹ nghệ đầu-cuối. Trên cơ sở đó, chương đã thiết lập hệ thống mục tiêu nghiên cứu, xác định phạm vi bốn phân hệ và phân định rạch ròi giữa nền tảng lý thuyết kế thừa, đóng góp kỹ thuật của nhóm với giới hạn điều phối nội bộ trên thang CEFR. Những định hướng này làm tiền đề trực tiếp để Chương 2 hình thức hóa cơ sở toán học và các phương pháp cốt lõi của hệ thống."
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "kind": "chapter",
+      "chapterNumber": 2,
+      "headerRight": "Chương 2: Cơ sở lý thuyết và phương pháp cốt lõi",
+      "title": "CHƯƠNG 2: CƠ SỞ LÝ THUYẾT VÀ PHƯƠNG PHÁP CỐT LÕI",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Từ các mục tiêu và phạm vi hệ thống đã xác lập ở Chương 1, chương này hệ thống hóa cơ sở lý thuyết tâm trắc học, học máy chuỗi và điều phối sư phạm làm nền tảng cho LingoRoad. Nội dung chương đi từ khung năng lực CEFR, mô hình kiểm tra thích ứng, các kiến trúc theo dõi tri thức đến đồ thị ngữ pháp, lặp lại ngắt quãng và đánh giá tự động kỹ năng Nói – Viết."
+        },
+        {
+          "type": "h2",
+          "number": "2.1",
+          "title": "Kiến trúc học thích ứng và biểu diễn năng lực"
+        },
+        {
+          "type": "p",
+          "text": "Một hệ thống học tập thích ứng (Adaptive Learning System) được kiến trúc như một chu trình điều khiển phản hồi khép kín giữa bốn mô hình thành phần: (1) Mô hình miền tri thức (Domain Model) biểu diễn không gian kỹ năng, đơn vị kiến thức và các ràng buộc tiên quyết sư phạm; (2) Mô hình người học (Learner Model) ước lượng trạng thái năng lực tiềm ẩn hoặc xác suất nắm vững kiến thức từ chuỗi bằng chứng tương tác quan sát được; (3) Mô hình sư phạm (Pedagogical Model) lựa chọn câu hỏi chẩn đoán, bài học mới hoặc mục từ cần ôn tập tối ưu tiếp theo dựa trên trạng thái người học hiện hành; và (4) Giao diện tương tác đa phương thức thu nhận tín hiệu đầu vào (lựa chọn đáp án, giọng nói, văn bản tự luận) và chuyển tải phản hồi có tính hướng dẫn."
+        },
+        {
+          "type": "p",
+          "text": "Trong miền bài toán thụ đắc ngôn ngữ thứ hai, năng lực của người học mang tính đa chiều và biến đổi trên nhiều thang thời gian khác nhau nên không thể quy giản về một đại lượng tĩnh duy nhất (Lâm Quang Thiệp, 2012; Nguyễn Công Khanh & Đào Thị Oanh, 2015). Vì lý do đó, kiến trúc phương pháp của LingoRoad phối hợp hai chế độ mô hình hóa bổ trợ nhau. Ở thang thời gian ngắn của một phiên kiểm tra chẩn đoán (kéo dài vài phút, nơi năng lực thực của người học được giả định bất biến trong suốt phiên), hệ thống biểu diễn năng lực theo từng kỹ năng bằng biến tiềm ẩn liên tục θ trên thang logit của Lý thuyết đáp ứng câu hỏi để định vị nhanh trình độ (Lord, 1980; Wainer và cộng sự, 2000). Ở thang thời gian dài của quá trình rèn luyện qua nhiều ngày và nhiều tuần, sự tích lũy kiến thức cùng hiện tượng suy giảm trí nhớ được tiếp cận qua ba cơ chế: mô hình theo dõi tri thức chuỗi cho nghiên cứu dữ liệu lớn (Piech và cộng sự, 2015; Shin và cộng sự, 2021), mô hình lặp lại ngắt quãng cho ghi nhớ từ vựng (Ye và cộng sự, 2022) và bộ chấm điểm gợi ý đa tín hiệu xác định gắn với đồ thị tiên quyết ngữ pháp cho điều phối lộ trình hằng ngày."
+        },
+        {
+          "type": "h2",
+          "number": "2.2",
+          "title": "Khung tham chiếu CEFR và ma trận năng lực Can-Do"
+        },
+        {
+          "type": "p",
+          "text": "Khung tham chiếu trình độ ngôn ngữ chung châu Âu CEFR do Hội đồng châu Âu xây dựng và mở rộng (Council of Europe, 2001; Council of Europe, 2020) phân chia năng lực ngoại ngữ thành sáu bậc kế tiếp thuộc ba cấp độ: Sơ cấp (A1, A2), Độc lập (B1, B2) và Thành thạo (C1, C2). Giá trị cốt lõi của CEFR nằm ở phương pháp đặc tả năng lực hướng hành động thông qua hệ thống phát biểu Can-Do — xác định tường minh nhiệm vụ giao tiếp mà người học có thể thực hiện trong ngữ cảnh đời sống, học tập hoặc công việc ở từng bậc và từng kỹ năng thay vì chỉ dựa trên số lượng quy tắc ngữ pháp ghi nhớ máy móc (Council of Europe, 2020)."
+        },
+        {
+          "type": "p",
+          "text": "Để chuyển hóa các mô tả định tính của CEFR thành cấu trúc dữ liệu tính toán được trong toàn hệ thống, LingoRoad thiết kế Ma trận năng lực 24 ô Can-Do từ tích Đề-các giữa bốn kỹ năng cốt lõi (Nghe, Đọc, Nói, Viết) và sáu bậc năng lực (A1 đến C2). Mỗi ô năng lực nhận đầu vào là định nghĩa chuẩn của bậc – kỹ năng tương ứng và xuất ra bốn thành phần liên kết xuyên suốt các phân hệ: (1) nhóm tiểu kỹ năng chẩn đoán đặc trưng (như nghe nhận diện thông tin cụ thể, nghe ý chính, nghe chi tiết và nghe suy luận; đọc quét thông tin, đọc lướt ý chính, nhận diện mục đích tác giả và đoán nghĩa từ trong ngữ cảnh; viết câu cơ bản, thư giao dịch, luận nêu quan điểm và luận nguyên nhân – giải pháp; nói giới thiệu cá nhân, giao tiếp xã hội, trình bày giải pháp và lập luận chủ đề); (2) phát biểu mục tiêu Can-Do song ngữ Anh – Việt hiển thị trực tiếp cho người học; (3) ánh xạ tới các nhóm câu hỏi đánh giá và bài luyện tập tương ứng; và (4) giá trị neo độ khó IRT khởi tạo trên trục logit đặt tăng dần tại −2,0 (A1), −1,0 (A2), 0,0 (B1), +1,0 (B2), +1,8 (C1) và +2,5 (C2)."
+        },
+        {
+          "type": "p",
+          "text": "Trong dự án, ma trận 24 ô đóng vai trò khung xương thống nhất nhãn năng lực giữa ngân hàng câu hỏi, bộ chọn câu thích ứng, cây bài học và tiêu chí chấm Nói – Viết. Tuy nhiên, bộ sáu giá trị neo độ khó logit nêu trên là quy ước kỹ thuật nội bộ nhằm khởi tạo không gian tham số đồng nhất khi chưa tích lũy dữ liệu phản hồi mẫu lớn, chưa phải kết quả hiệu chuẩn thực nghiệm hay xác lập ngưỡng chuẩn độc lập của tổ chức khảo thí (Council of Europe, 2020)."
+        },
+        {
+          "type": "h2",
+          "number": "2.3",
+          "title": "Mô hình IRT 3PL, thông tin Fisher và ước lượng EAP"
+        },
+        {
+          "type": "p",
+          "text": "Phương pháp mô hình hóa tâm trắc học trong LingoRoad giải quyết bài toán suy luận năng lực tiềm ẩn θ ∈ R (trên tập số thực) của người học từ tập câu trả lời đúng/sai trên các câu hỏi có độ khó và khả năng phân loại khác nhau. Khác với Lý thuyết trắc nghiệm cổ điển vốn đánh giá thí sinh bằng tổng điểm thô phụ thuộc chặt vào độ dễ hay khó của đề thi cụ thể (Lâm Quang Thiệp, 2012; Nguyễn Công Khanh & Đào Thị Oanh, 2015), Lý thuyết đáp ứng câu hỏi IRT tách riêng tham số năng lực người học với tham số cấp câu hỏi trên cùng một thang đo bất biến (Lord, 1980; Hambleton và cộng sự, 1991; Baker, 2001). Do các câu hỏi Đọc và Nghe chẩn đoán sử dụng định dạng trắc nghiệm bốn lựa chọn có xác suất đoán đúng ngẫu nhiên khác không ở vùng năng lực thấp, hệ thống sử dụng mô hình logistic ba tham số (IRT 3PL) của Birnbaum (Birnbaum, 1968; Lord, 1980). Với câu hỏi thứ i và người học có năng lực tiềm ẩn θ, xác suất trả lời đúng P_i(θ) được xác định bởi công thức (2.1):"
+        },
+        {
+          "type": "formula",
+          "expression": "P_i(θ) = c_i + (1 − c_i) / (1 + exp(−a_i · (θ − b_i)))",
+          "label": "(2.1)"
+        },
+        {
+          "type": "p",
+          "text": "Trong công thức (2.1), P_i(θ) ∈ (c_i, 1) là xác suất trả lời đúng câu hỏi thứ i; θ ∈ R là năng lực tiềm ẩn của người học trên thang logit chuẩn hóa; b_i ∈ R là tham số độ khó biểu thị điểm trên trục năng lực mà tại đó xác suất trả lời đúng đạt mức trung bình (1 + c_i) / 2 giữa tiệm cận dưới và tiệm cận trên; a_i > 0 là tham số độ phân biệt quyết định độ dốc của đường cong đặc trưng quanh điểm b_i (giá trị a_i càng lớn thì câu hỏi càng nhạy trong việc phân tách người học có năng lực cao hơn và thấp hơn b_i); và c_i ∈ [0, 1) là tham số mức sàn đoán đúng ngẫu nhiên khi θ → −∞ (nhận giá trị mặc định c_i = 0,25 đối với câu hỏi trắc nghiệm bốn phương án)."
+        },
+        {
+          "type": "p",
+          "text": "Để đo lường lượng thông tin mà câu hỏi thứ i đóng góp vào việc thu hẹp sai số ước lượng quanh một mức năng lực θ cho trước, hệ thống sử dụng hàm thông tin câu hỏi Fisher I_i(θ) (Lord, 1980; Hambleton và cộng sự, 1991). Đặt xác suất trả lời sai là Q_i(θ) = 1 − P_i(θ), hàm thông tin Fisher của mô hình IRT 3PL được xác định theo công thức (2.2):"
+        },
+        {
+          "type": "formula",
+          "expression": "I_i(θ) = a_i² · [(P_i(θ) − c_i) / (1 − c_i)]² · [Q_i(θ) / P_i(θ)]",
+          "label": "(2.2)"
+        },
+        {
+          "type": "p",
+          "text": "Biểu thức (2.2) được suy ra trực tiếp từ định nghĩa thông tin Fisher dựa trên bình phương đạo hàm bậc nhất của P_i(θ) theo θ chia cho phương sai nhị thức P_i(θ) · Q_i(θ). Công thức này cho thấy lượng thông tin I_i(θ) ≥ 0 tỷ lệ thuận với bình phương độ phân biệt a_i² và giảm nhanh về 0 khi độ khó câu hỏi b_i lệch xa năng lực θ của người học về cả hai phía quá dễ hoặc quá khó. Đáng chú ý, khi tồn tại xác suất đoán mò c_i > 0, nhiễu ngẫu nhiên ở vùng năng lực thấp làm giảm độ tin cậy của câu trả lời đúng và đẩy điểm đạt cực đại thông tin θ^* = b_i + (1 / a_i) · ln[(1 + √(1 + 8 · c_i)) / 2] dịch nhẹ sang phía dương so với b_i (chẳng hạn với a_i = 1,0, b_i = 0,0 và c_i = 0,25, đỉnh thông tin nằm tại θ^* ≈ +0,32 với I_max ≈ 0,155). Đặc tính hình học của đường cong đặc trưng câu hỏi P_i(θ) và hàm thông tin Fisher I_i(θ) đối với ba mức độ khó tiêu biểu b ∈ {−1, 0, +1} được minh họa trực quan trên Hình 2.1."
+        },
+        {
+          "type": "figure",
+          "number": "2.1",
+          "asset": "fig_2_1_irt_3pl.png",
+          "widthCm": 15.6,
+          "caption": "Đường cong đặc trưng và thông tin Fisher trong IRT 3PL",
+          "source": "Nhóm D29 xây dựng minh họa với a = 1,0, c = 0,25 và b ∈ {−1, 0, +1} theo mô hình IRT 3PL (Birnbaum, 1968; Lord, 1980)."
+        },
+        {
+          "type": "p",
+          "text": "Khi người học hoàn thành m câu trả lời đầu tiên trong phiên, tập lịch sử quan sát được ghi nhận dưới dạng H = {(a_j, b_j, c_j, r_j)} với j = 1, ..., m và biến nhị phân r_j ∈ {0, 1} biểu thị kết quả trả lời sai (r_j = 0) hoặc đúng (r_j = 1). Dưới giả định độc lập cục bộ có điều kiện theo năng lực tiềm ẩn θ (local independence), hàm hợp lý của toàn bộ chuỗi phản hồi được viết dưới dạng tích L(H | θ) = ∏_{j=1}^{m} P_j(θ)^(r_j) · Q_j(θ)^(1 − r_j). Nếu sử dụng phương pháp Ước lượng hợp lý cực đại truyền thống, đạo hàm log-hợp lý không có nghiệm hữu hạn trong các lượt đầu tiên khi chuỗi phản hồi toàn đúng (r_1 = ... = r_{m} = 1, kéo θ̂ → +∞) hoặc toàn sai (r_1 = ... = r_{m} = 0, kéo θ̂ → −∞) (Lord, 1980; Baker, 2001). Để khắc phục triệt để bất ổn định này theo định lý Bayes, hệ thống áp dụng phương pháp Ước lượng kỳ vọng hậu nghiệm EAP bằng cầu phương số của Bock và Mislevy (Bock & Mislevy, 1982) trên lưới rời rạc gồm K = 161 điểm cách đều θ_k ∈ [−4,0; +4,0] với bước lưới Δθ = 0,05 (k = 1, ..., 161) và phân phối tiên nghiệm chuẩn tắc π(θ_k) ∝ exp(−0,5 · θ_k²). Xác suất hậu nghiệm chuẩn hóa tại mỗi nút lưới P(θ_k | H) được tính theo công thức (2.3):"
+        },
+        {
+          "type": "formula",
+          "expression": "P(θ_k | H) = [π(θ_k) · ∏_{j=1}^{m} P_j(θ_k)^(r_j) · Q_j(θ_k)^(1 − r_j)] / Z",
+          "label": "(2.3)"
+        },
+        {
+          "type": "p",
+          "text": "Trong đó Z = ∑_{k=1}^{161} π(θ_k) · ∏_{j=1}^{m} P_j(θ_k)^(r_j) · Q_j(θ_k)^(1 − r_j) là hằng số chuẩn hóa bảo đảm tổng xác suất trên 161 nút lưới bằng 1. Từ phân phối hậu nghiệm rời rạc này, giá trị ước lượng điểm năng lực θ̂ và sai số chuẩn hậu nghiệm SE(θ̂) được xác định trực tiếp bằng kỳ vọng và độ lệch chuẩn hậu nghiệm tại công thức (2.4):"
+        },
+        {
+          "type": "formula",
+          "expression": "θ̂ = ∑_{k=1}^{161} θ_k · P(θ_k | H);   SE(θ̂) = √(∑_{k=1}^{161} (θ_k − θ̂)² · P(θ_k | H))",
+          "label": "(2.4)"
+        },
+        {
+          "type": "p",
+          "text": "Phương pháp cầu phương EAP được lựa chọn cho LingoRoad nhờ ba ưu điểm thiết thực về toán học và kiến trúc hệ thống: thứ nhất, tiên nghiệm chuẩn tắc đóng vai trò chính quy hóa tự nhiên giúp nghiệm θ̂ và SE(θ̂) luôn xác định, hữu hạn ngay từ câu trả lời đầu tiên mà không cần quy tắc gán bước nhảy tùy ý; thứ hai, thuật toán có chi phí tính toán thấp trên lưới rời rạc 161 điểm do mỗi lượt cập nhật chỉ thực hiện 161 phép đánh giá mật độ xác suất một chiều, hoàn toàn phù hợp để thực thi trực tiếp trong chu trình phản hồi đồng bộ mà không đòi hỏi phần cứng tăng tốc chuyên dụng; thứ ba, tính đơn giản và tất định của phép tổng hữu hạn giúp nhóm cài đặt tương đương toán học bộ ước lượng này ở cả dịch vụ học máy Python và bộ dự phòng nội tiến trình trên máy chủ nghiệp vụ. Để phục vụ phân tầng học liệu, giá trị liên tục θ̂ được quy đổi sang sáu bậc CEFR theo bộ ngưỡng phân hoạch nội bộ: θ̂ < −1,5 (A1); [−1,5; −0,5) (A2); [−0,5; 0,5) (B1); [0,5; 1,5) (B2); [1,5; 2,25) (C1) và θ̂ ≥ 2,25 (C2)."
+        },
+        {
+          "type": "h2",
+          "number": "2.4",
+          "title": "Quy trình kiểm tra thích ứng mức câu hỏi (CAT)"
+        },
+        {
+          "type": "p",
+          "text": "Quy trình kiểm tra thích ứng ở mức từng câu hỏi kết hợp trực tiếp mô hình IRT ba tham số với bộ ước lượng hậu nghiệm EAP nhằm tối ưu hóa tốc độ thu hẹp bất định đo lường (Wainer và cộng sự, 2000; van der Linden & Glas, 2000). Về mặt lý thuyết tiệm cận, tổng thông tin kiểm tra tích lũy sau m câu hỏi độc lập cục bộ bằng tổng thông tin Fisher của các câu đã chọn I_{test}(θ) = ∑_{j=1}^{m} I_j(θ) + I_{prior}(θ), liên hệ nghịch đảo với phương sai ước lượng hậu nghiệm SE²(θ̂) ≈ 1 / I_{test}(θ̂). Do đó, ngay sau mỗi câu trả lời, hệ thống cập nhật phân phối hậu nghiệm trên lưới rời rạc 161 điểm để thu được điểm ước lượng hiện thời θ̂; gọi C_rem là tập các câu hỏi ứng viên hợp lệ thuộc kỹ năng đang đánh giá chưa từng xuất hiện trong phiên hiện hành, câu hỏi kế tiếp i* được lựa chọn theo quy tắc tối ưu hóa thông tin Fisher cực đại tại công thức (2.5):"
+        },
+        {
+          "type": "formula",
+          "expression": "i* = argmax_{i ∈ C_rem} I_i(θ̂)",
+          "label": "(2.5)"
+        },
+        {
+          "type": "p",
+          "text": "Toàn bộ chu trình vận hành khép kín gồm năm bước từ khởi tạo điểm năng lực ban đầu, chọn câu hỏi cực đại hóa thông tin Fisher, trình bày đề bài ẩn khóa đáp án đúng và thu nhận kết quả phản hồi r_t, cập nhật ước lượng hậu nghiệm EAP trên lưới 161 điểm đến kiểm tra điều kiện dừng để xuất kết quả CEFR được thể hiện trên Hình 2.2."
+        },
+        {
+          "type": "figure",
+          "number": "2.2",
+          "asset": "fig_2_2_cat_loop.png",
+          "widthCm": 15.6,
+          "caption": "Lưu đồ chu trình kiểm tra thích ứng CAT 3PL/EAP",
+          "source": "Nhóm D29 thiết kế trên lưới EAP 161 điểm theo quy trình CAT chuẩn (Wainer và cộng sự, 2000)."
+        },
+        {
+          "type": "h3",
+          "number": "2.4.1",
+          "title": "Cấu hình bài kiểm tra xếp lớp đầu vào (Placement)"
+        },
+        {
+          "type": "p",
+          "text": "Trước khi triển khai sản phẩm, chu trình CAT 3PL/EAP được kiểm chứng bằng mô phỏng Monte Carlo với 1.000 thí sinh ảo trên ngân hàng 312 câu hỏi (phân tích chi tiết tại Chương 6): ở cùng độ dài 30 câu, CAT đạt độ chính xác phân loại bậc CEFR 67,1% so với 61,8% của đề cố định (+5,3 điểm phần trăm, tương đương ~8,58% tương đối), đạt 99,7% trong phạm vi ±1 bậc (còn 0,3% ngoại lệ lệch từ hai bậc trở lên) với sai số căn phương trung bình (RMSE — Root Mean Square Error) đạt RMSE(θ) = 0,431. Trong trải nghiệm khởi tạo trên thiết bị di động, nhằm tránh gây mệt mỏi dẫn tới bỏ dở phiên đầu tiên, bài kiểm tra xếp lớp Placement được thiết kế gồm tổng cộng 10 câu hỏi trắc nghiệm chia đều cho 5 câu Đọc và 5 câu Nghe (khởi đầu ở mức A2 và duy trì lịch sử ước lượng EAP độc lập giữa hai kỹ năng); kết quả đầu ra được gắn nhãn tường minh là ước lượng sơ bộ khởi tạo lộ trình và giữ hai kỹ năng Nói, Viết ở trạng thái chưa đánh giá."
+        },
+        {
+          "type": "h3",
+          "number": "2.4.2",
+          "title": "Cấu hình kỳ thi thăng bậc bốn kỹ năng (Level-Up)"
+        },
+        {
+          "type": "p",
+          "text": "Khác với bài xếp lớp đầu vào sơ bộ, kỳ thi thăng bậc CEFR Level-Up đóng vai trò chốt đánh giá tổng hợp gồm 4 chặng kỹ năng độc lập (Đọc, Nghe, Nói, Viết) khi học viên mở khóa mốc trình độ tiếp theo từ A1 lên C2. Trong đó, hai chặng trắc nghiệm Đọc và Nghe mỗi chặng gồm 10 câu hỏi thích ứng vận hành theo chu trình CAT 3PL/EAP với điểm năng lực khởi tạo θ_0 neo sát bậc mục tiêu cần thẩm định và tập ứng viên C_rem thu hẹp trong phạm vi ±1 bậc quanh mục tiêu (loại trừ câu đã xuất hiện ở lượt thi trước), kết hợp cùng kết quả chấm tự động của hai chặng Nói và Viết để xét điều kiện đạt tổng hợp và điểm sàn nội bộ thiết kế tại Chương 4."
+        },
+        {
+          "type": "h2",
+          "number": "2.5",
+          "title": "Theo dõi tri thức chuỗi và kiến trúc mạng DKT"
+        },
+        {
+          "type": "p",
+          "text": "Trong quá trình luyện tập kéo dài qua nhiều bài học, trạng thái nắm vững kiến thức của người học không còn cố định mà tiến hóa liên tục sau từng lượt thực hành và chịu tác động của sự quên theo thời gian. Phương pháp Theo dõi tri thức người học (KT) giải quyết bài toán dự báo chuỗi có điều kiện: nhận đầu vào là chuỗi lịch sử tương tác quá khứ của một người học từ bước 1 đến bước t − 1 gồm {(q_1, r_1), (q_2, r_2), ..., (q_{t−1}, r_{t−1})} — trong đó q_k ∈ {1, ..., N_q} là định danh câu hỏi và r_k ∈ {0, 1} là kết quả trả lời sai hoặc đúng — cùng mã câu hỏi mục tiêu q_t sắp thực hiện, quy trình cập nhật biểu diễn trạng thái tri thức tiềm ẩn và xuất ra xác suất dự đoán trả lời đúng p̂_t = P(r_t = 1 | q_1, r_1, ..., q_{t−1}, r_{t−1}, q_t) ∈ (0, 1) (Piech và cộng sự, 2015)."
+        },
+        {
+          "type": "p",
+          "text": "Mô hình DKT kinh điển của Piech và cộng sự (Piech và cộng sự, 2015) thay thế giả định kỹ năng nhị phân độc lập của mạng Bayes truyền thống bằng trạng thái ẩn liên tục h_t ∈ R^{d} của mạng nơ-ron hồi quy LSTM nhằm nắm bắt mối tương quan chéo giữa nhiều khái niệm kiến thức. Tuy nhiên, khi áp dụng trên các ngân hàng có hàng chục nghìn câu hỏi như bộ dữ liệu EdNet (N_q > 12.000), cách mã hóa đầu vào dạng véc-tơ thưa kích thước 2 · N_q và xuất đồng thời toàn bộ N_q xác suất ở tầng đầu ra làm bùng nổ số lượng tham số, đồng thời dễ xảy ra lỗi rò rỉ nhãn tương lai (label leakage) nếu cặp (q_t, r_t) chưa dịch chuyển thời gian được đưa thẳng vào bước tính dự báo cho chính bước t."
+        },
+        {
+          "type": "p",
+          "text": "Để khắc phục hai hạn chế trên trong nhánh nghiên cứu thực nghiệm của đề tài, kiến trúc mạng DKT dùng LSTM có điều kiện được thiết kế với hai điều chỉnh toán học rõ ràng. Thứ nhất, đầu vào rời rạc được ánh xạ qua hai ma trận nhúng dày trong không gian d = 128 chiều gồm ma trận nhúng câu hỏi E_q ∈ R^{(N_q + 1) × d} (dành chỉ số 0 cho phần tử đệm) và ma trận nhúng phản hồi E_r ∈ R^{3 × d} (biểu diễn ba trạng thái: 0 là trả lời sai, 1 là trả lời đúng và mã khởi đầu chuỗi r_0 = 2, ký hiệu START = 2). Chuỗi tương tác đưa vào khối LSTM được dịch chuyển sang phải đúng một bước thời gian sao cho trạng thái ẩn h_t tại bước t chỉ tổng hợp thông tin từ bước t − 1 trở về trước theo công thức (2.6):"
+        },
+        {
+          "type": "formula",
+          "expression": "x_t = E_q(q_{t−1}) + E_r(r_{t−1});   h_t = LSTM(x_t, h_{t−1})",
+          "label": "(2.6)"
+        },
+        {
+          "type": "p",
+          "text": "Trong công thức (2.6), tại bước đầu tiên t = 1 hệ thống đặt q_0 = 0 và r_0 = 2 để véc-tơ đầu vào x_1 không hàm chứa bất kỳ thông tin nhãn nào của câu hỏi đầu tiên; bên trong tế bào LSTM, ba cổng điều khiển khả vi gồm cổng quên, cổng vào và cổng ra điều tiết có chọn lọc tốc độ suy giảm thông tin cũ và tích hợp bằng chứng học tập mới vào trạng thái tế bào dài hạn trước khi xuất trạng thái ẩn h_t ∈ R^{d} tổng hợp lịch sử sau t − 1 câu hỏi. Thứ hai, ở tầng dự báo đầu ra, thay vì chiếu tuyến tính ra không gian N_q chiều gây thưa dữ liệu đạo hàm, mô hình tái sử dụng chính ma trận nhúng E_q để trích xuất véc-tơ nhúng của câu hỏi mục tiêu E_q(q_t) ∈ R^{d}, ghép nối với trạng thái ẩn h_t thành véc-tơ 2d chiều và đưa qua Mạng nơ-ron truyền thẳng đa tầng (MLP — Multi-Layer Perceptron) hai lớp kết hợp hàm kích hoạt ReLU cùng hàm Sigmoid σ(·) theo công thức (2.7):"
+        },
+        {
+          "type": "formula",
+          "expression": "p̂_t = σ(W_2 · ReLU(W_1 · [h_t ∥ E_q(q_t)] + b_1) + b_2)",
+          "label": "(2.7)"
+        },
+        {
+          "type": "p",
+          "text": "Trong đó [h_t ∥ E_q(q_t)] ∈ R^{2d} là phép ghép nối véc-tơ, W_1 ∈ R^{d × 2d}, b_1 ∈ R^{d}, W_2 ∈ R^{1 × d} và b_2 ∈ R là các tham số khả vi của đầu dự báo. Toàn bộ mô hình được huấn luyện trên các cửa sổ chuỗi độ dài cố định L = 100 bằng cách cực tiểu hóa hàm mất mát entropy chéo nhị phân có mặt nạ L_KT tại công thức (2.8):"
+        },
+        {
+          "type": "formula",
+          "expression": "L_KT = − (1 / ∑_{t=1}^{L} m_t) · ∑_{t=1}^{L} m_t · [r_t · log(p̂_t) + (1 − r_t) · log(1 − p̂_t)]",
+          "label": "(2.8)"
+        },
+        {
+          "type": "p",
+          "text": "Với mặt nạ nhị phân m_t ∈ {0, 1} nhận giá trị 1 tại các lượt tương tác thực của người học và bằng 0 tại các vị trí đệm chiều dài, công thức (2.8) bảo đảm các phần tử đệm không đóng góp đạo hàm nhiễu vào quá trình cập nhật trọng số. Sơ đồ luồng truyền dữ liệu, cơ chế chia sẻ trọng số nhúng câu hỏi và dịch chuyển phản hồi chống rò rỉ nhãn của kiến trúc này được trình bày chi tiết trên Hình 2.3."
+        },
+        {
+          "type": "figure",
+          "number": "2.3",
+          "asset": "fig_2_3_dkt_lstm.png",
+          "widthCm": 15.6,
+          "caption": "Kiến trúc mạng theo dõi tri thức sâu DKT có điều kiện",
+          "source": "Nhóm D29 thiết kế dùng khối LSTM dịch phải phản hồi chống rò rỉ nhãn, kế thừa từ DKT gốc (Piech và cộng sự, 2015)."
+        },
+        {
+          "type": "h2",
+          "number": "2.6",
+          "title": "Đối chiếu DKVMN, SAINT+ và giới hạn chuyển giao miền"
+        },
+        {
+          "type": "p",
+          "text": "Nhằm đánh giá khách quan đại diện của ba trường phái kiến trúc mạng nơ-ron tiêu biểu trong bài toán theo dõi tri thức — gồm mạng hồi quy tuần tự, mạng bộ nhớ ngoài và kiến trúc tự chú ý Transformer — nhóm triển khai đối chiếu mô hình DKT có điều kiện ở trên với hai kiến trúc công bố quốc tế là DKVMN (Zhang và cộng sự, 2017) và SAINT+ (Shin và cộng sự, 2021) trên cùng một quy trình tiền xử lý dữ liệu."
+        },
+        {
+          "type": "p",
+          "text": "Ở trường phái mạng bộ nhớ ngoài, DKVMN (Zhang và cộng sự, 2017) khắc phục nút cổ chai nén toàn bộ trạng thái kiến thức vào một véc-tơ ẩn duy nhất bằng cách tách biệt ma trận khóa tĩnh K ∈ R^{32 × d} biểu diễn n_mem = 32 khái niệm tiềm ẩn với ma trận giá trị động M_v ∈ R^{32 × d} lưu mức độ thành thạo từng khái niệm theo thời gian. Tại mỗi bước t, câu hỏi mục tiêu E_q(q_t) truy vấn ma trận khóa K qua hàm chuẩn hóa softmax để xác định trọng số liên quan w_t trên 32 ô nhớ; mô hình thực hiện thao tác đọc tổng hợp trạng thái thành thạo hiện có để tính xác suất dự báo p̂_t trước, rồi mới sử dụng cặp cổng xóa – ghi (erase – add) cập nhật ma trận giá trị M_v từ kết quả trả lời thực tế r_t, qua đó bảo toàn chặt chẽ tính nhân quả theo thời gian."
+        },
+        {
+          "type": "p",
+          "text": "Ở trường phái tự chú ý tích hợp thời gian, SAINT+ (Shin và cộng sự, 2021) sử dụng kiến trúc Transformer mã hóa – giải mã nhân quả (gồm 2 tầng mã hóa, 2 tầng giải mã, 8 đầu chú ý song song, chiều ẩn d = 128) có áp mặt nạ tam giác dưới để chặn truy cập thông tin tương lai. Bộ mã hóa tiếp nhận chuỗi đặc trưng đề bài gồm nhúng câu hỏi E_q(q_t), nhúng phân mục bài thi và nhúng vị trí; trong khi bộ giải mã xử lý chuỗi phản hồi đã dịch phải một bước kết hợp hai biến thời gian liên tục phản ánh tốc độ xử lý nhận thức và độ trễ quên: thời gian làm câu hỏi liền trước (cắt ngưỡng tối đa 300 giây và chuẩn hóa về đoạn [0, 1]) cùng khoảng thời gian nghỉ giữa hai lượt tương tác liên tiếp (nén theo thang logarit tính bằng phút trong chu kỳ 24 giờ)."
+        },
+        {
+          "type": "p",
+          "text": "Cả ba kiến trúc được huấn luyện và đánh giá trên tập con của bộ dữ liệu công khai EdNet KT1 (Choi và cộng sự, 2020) gồm 60.000 người học với 7.504.848 lượt tương tác, phân chia độc lập theo cấp người học theo tỷ lệ 80% huấn luyện, 10% kiểm định và 10% kiểm thử trên cửa sổ chuỗi L = 100 (phân tích chi tiết tại Chương 6). Bảng 2.1 tổng hợp đối chiếu đặc trưng kiến trúc, kết quả đo lường AUC ghi nhận và phạm vi áp dụng của ba mô hình."
+        },
+        {
+          "type": "table",
+          "number": "2.1",
+          "caption": "So sánh kiến trúc và kết quả của DKT, DKVMN, SAINT+",
+          "colWidthsPct": [
+            16,
+            24,
+            21,
+            20,
+            19
+          ],
+          "headers": [
+            "Mô hình",
+            "Biểu diễn trạng thái và đầu vào",
+            "Kết quả trên EdNet KT1",
+            "Ưu điểm và giới hạn chính",
+            "Phạm vi trong LingoRoad"
+          ],
+          "rows": [
+            [
+              "DKT có điều kiện (Piech và cộng sự, 2015)",
+              "Trạng thái ẩn LSTM trên chuỗi dịch phải (r_0 = 2); ghép nhúng E_q(q_t) qua đầu dự báo MLP",
+              "Val AUC = 0,7593; Test AUC = 0,7565",
+              "Gọn nhẹ, suy luận tuần tự ổn định, chống rò rỉ nhãn; chưa xét biến thời gian",
+              "Mô hình cơ sở nghiên cứu đối chiếu ngoại tuyến"
+            ],
+            [
+              "DKVMN (Zhang và cộng sự, 2017)",
+              "Ma trận khóa tĩnh K (32 khái niệm) và giá trị động M_v; đọc trạng thái trước cổng xóa – ghi",
+              "Val AUC = 0,7588; Test AUC = 0,7558",
+              "Tách bạch mức thành thạo theo cụm khái niệm ẩn; cập nhật bộ nhớ tuần tự chậm hơn",
+              "Mô hình đối chiếu mạng bộ nhớ ngoài ngoại tuyến"
+            ],
+            [
+              "SAINT+ (Shin và cộng sự, 2021)",
+              "Transformer mã hóa – giải mã mặt nạ nhân quả; tích hợp thời gian làm bài và khoảng nghỉ",
+              "Lượt 1: Val 0,7619, Test 0,7586; Lượt 2: Val 0,7475, Test 0,7516",
+              "Khai thác đặc trưng thời gian; nhạy siêu tham số, thiếu truy vết đa hạt giống và cắt bỏ",
+              "Giữ ở chế độ nghiên cứu ngoại tuyến chờ dữ liệu nội bộ"
+            ]
+          ],
+          "source": "Tổng hợp từ cơ sở lý thuyết (Piech và cộng sự, 2015; Zhang và cộng sự, 2017; Shin và cộng sự, 2021) và thực nghiệm của Nhóm D29 trên EdNet KT1 (Choi và cộng sự, 2020)."
+        },
+        {
+          "type": "p",
+          "text": "Song song với dự báo chuỗi, nhóm thực hiện thí nghiệm mô phỏng ngoại tuyến về tối ưu thứ tự rèn luyện trên môi trường giả lập 5 kỹ năng nối tiếp có điều kiện tiên quyết (mở khóa kỹ năng kế tiếp khi mức thành thạo đạt từ 0,5 trở lên), lợi suất biên giảm dần và suy giảm trí nhớ sau mỗi bước: trên 100 tập kiểm thử cố định hạt giống trong giới hạn 60 bước, giải thuật Quy hoạch động nội suy trên lưới 11^5 = 161.051 trạng thái đạt mức thành thạo trung bình 0,636 và mạng DQN đạt 0,588, cao hơn chiến lược tham lam tuần tự (0,533) và chọn ngẫu nhiên (0,197)."
+        },
+        {
+          "type": "p",
+          "text": "Xét trên kiến trúc hệ thống thực tế, việc tách bạch nhánh nghiên cứu học sâu ngoại tuyến khỏi luồng gợi ý đang vận hành cho người dùng cuối là quyết định phương pháp luận có chủ đích dựa trên ba căn cứ thực chứng: (1) dịch chuyển miền dữ liệu (domain shift) giữa mã câu hỏi luyện thi TOEIC của EdNet KT1 và ngân hàng học liệu CEFR sáu bậc (A1–C2) của LingoRoad; (2) bài toán khởi động lạnh (cold-start) khi ứng dụng mới chưa tích lũy đủ chuỗi tương tác nội bộ để huấn luyện lại bảng nhúng câu hỏi E_q và hiệu chuẩn hàm chuyển trạng thái cho học tăng cường; và (3) giới hạn truy vết thực nghiệm khi nhật ký trên EdNet mới ghi nhận kết quả đơn lẻ (gồm hai dòng kết quả khác nhau của SAINT+) mà chưa lưu đủ mã lượt chạy, độ lệch chuẩn đa hạt giống và thí nghiệm cắt bỏ đặc trưng thời gian. Do đó, LingoRoad cô lập trọng số từ EdNet ở phạm vi nghiên cứu ngoại tuyến (điều kiện tích hợp và cơ chế quản trị mô hình trình bày tại Mục 4.5.3), đồng thời vận hành bộ chấm điểm đa tín hiệu xác định kết hợp đồ thị ngữ pháp DAG ở mục kế tiếp."
+        },
+        {
+          "type": "h2",
+          "number": "2.7",
+          "title": "Đồ thị ngữ pháp DAG, FSRS và điều phối lộ trình"
+        },
+        {
+          "type": "h3",
+          "number": "2.7.1",
+          "title": "Đồ thị tiên quyết ngữ pháp không chu trình (DAG)"
+        },
+        {
+          "type": "p",
+          "text": "Để mô hình hóa tính kế thừa cấu trúc của ngữ pháp tiếng Anh từ bậc A1 đến C2 mà vẫn giữ tính linh hoạt khi biên tập học liệu trên hệ thống quản trị CMS, miền kiến thức ngữ pháp trong LingoRoad được biểu diễn bằng kiến trúc đồ thị hai tầng tách biệt. Tầng thứ nhất là cây phân cấp chuyên đề gồm 10 nút nhóm cha đóng vai trò gom cụm sư phạm và 57 nút cấu trúc ngữ pháp lá đại diện cho từng đơn vị bài học cụ thể (phân bổ gồm 20 chủ điểm sơ cấp A1–A2, 17 chủ điểm trung cấp B1 và 20 chủ điểm trung – cao cấp B2–C2). Tầng thứ hai là đồ thị có hướng G = (V, E) định nghĩa trên tập đỉnh lá V (|V| = 57) với |E| = 54 cạnh có hướng (u → v), trong đó mỗi cung (u → v) biểu thị ràng buộc người học cần nắm vững cấu trúc tiên quyết u trước khi mở khóa cấu trúc mục tiêu v."
+        },
+        {
+          "type": "p",
+          "text": "Điều kiện toán học bắt buộc để lộ trình ngữ pháp không rơi vào bế tắc khóa vòng tròn là đồ thị G phải thỏa mãn tính chất không có chu trình có hướng (DAG), tức không tồn tại bất kỳ dãy đỉnh hữu hạn u_0 → u_1 → ... → u_k nào với k ≥ 1 sao cho u_0 trùng với u_k trong tập đỉnh lá. Mỗi khi biên tập quan hệ phân cấp hoặc thêm cạnh tiên quyết (u → v) trên CMS, thuật toán kiểm định trước hết loại trừ cạnh tự khuyên (u = v) và xác nhận cả u, v đều là nút cấu trúc lá, sau đó thực hiện Thuật toán duyệt đồ thị theo chiều sâu (DFS — Depth-First Search) có độ phức tạp thời gian tuyến tính O(|V| + |E|) xuất phát từ đỉnh đích v trên danh sách kề hiện hành: nếu đỉnh nguồn u xuất hiện trong tập đỉnh đi tới được từ v, thao tác cập nhật bị hủy bỏ tức thời vì tạo chu trình. Theo định lý sắp xếp tô-pô, tính phi chu trình của G tương đương với sự tồn tại ít nhất một thứ tự tuyến tính hóa hợp lệ để mở khóa tuần tự toàn bộ 57 chủ điểm, đồng thời cho phép miễn trừ nhất quán các nút tiên quyết thuộc bậc thấp hơn trình độ xếp lớp đầu vào của người học."
+        },
+        {
+          "type": "h3",
+          "number": "2.7.2",
+          "title": "Mô hình ghi nhớ lặp lại ngắt quãng FSRS"
+        },
+        {
+          "type": "p",
+          "text": "Trong bài toán củng cố từ vựng dài hạn, tốc độ quên của con người giảm phi tuyến theo thời gian và phụ thuộc vào độ phức tạp của từng mục từ cũng như số lần gợi nhớ thành công trước đó (Settles & Meeder, 2016; Ye và cộng sự, 2022). Thuật toán lặp lại ngắt quãng FSRS phiên bản 4.5 kế thừa khung mô hình ba thành phần trí nhớ gồm Độ khó nội tại của thẻ từ D ∈ [1, 10], Độ ổn định trí nhớ S > 0 (định nghĩa là khoảng thời gian tính bằng ngày để xác suất nhớ giảm từ 100% xuống mức 90%) và Khả năng gợi nhớ R(t, S) ∈ (0, 1] sau t ≥ 0 ngày kể từ lần ôn gần nhất (Ye và cộng sự, 2022). Khác với hàm mũ đơn giản, FSRS phiên bản 4.5 mô tả sự suy giảm trí nhớ bằng hàm lũy thừa tại công thức (2.9):"
+        },
+        {
+          "type": "formula",
+          "expression": "R(t, S) = (1 + F · t / S)^C   (C = −0,5;  F = 19 / 81)",
+          "label": "(2.9)"
+        },
+        {
+          "type": "p",
+          "text": "Với việc chọn cặp hằng số bậc C = −0,5 và hệ số tỷ lệ F = 19 / 81, biểu thức (2.9) thỏa mãn chính xác điều kiện chuẩn hóa biên R(S, S) = (1 + 19 / 81)^(−0,5) = (100 / 81)^(−0,5) = 0,9. Sau mỗi lượt ôn tập với một trong bốn mức tự đánh giá (Quên, Khó, Tốt, Dễ), bộ công thức cập nhật của FSRS điều chỉnh lại độ khó D và nhân mở rộng (hoặc thu hẹp khi quên) độ ổn định S để ấn định ngày ôn kế tiếp đúng vào thời điểm khả năng gợi nhớ chạm ngưỡng mục tiêu 90%."
+        },
+        {
+          "type": "p",
+          "text": "Trong phạm vi vận dụng của dự án, mô hình toán học đầy đủ của FSRS-4.5 theo công thức (2.9) hiện được triển khai trên Trình mô phỏng trực tuyến của cổng Web nhằm minh họa trực quan quỹ đạo biến thiên độ ổn định trí nhớ S và khoảng cách ngày ôn qua nhiều chu kỳ phản hồi. Đối với luồng học hằng ngày trên thiết bị di động, để ưu tiên phản hồi tức thời khi mất kết nối mạng, hệ thống vận hành cơ chế ôn tập từ vựng theo lô ngoại tuyến ưu tiên các từ chưa từng xuất hiện và các từ có thời điểm ôn tập cũ nhất lên trước (giao thức đồng bộ chống ghi trùng được thiết kế tại Chương 4), đồng thời ghi nhận đầy đủ dấu thời gian từng lượt phản hồi làm cơ sở dữ liệu chuyển đổi sang lập lịch FSRS phía máy chủ ở giai đoạn mở rộng."
+        },
+        {
+          "type": "h3",
+          "number": "2.7.3",
+          "title": "Nguyên tắc điều phối lộ trình học đa tín hiệu"
+        },
+        {
+          "type": "p",
+          "text": "Thay cho nhánh mạng học sâu đang cô lập ngoại tuyến, luồng lập kế hoạch học tập hằng ngày trong sản phẩm vận hành bộ chấm điểm đa tín hiệu xác định dựa trên ba nguyên tắc cốt lõi (cấu trúc thiết kế chi tiết trình bày tại Chương 4):"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Điều chỉnh thích ứng bậc Đọc từ bằng chứng sạch: chỉ xét các lượt hoàn thành bài Đọc thuộc bậc hiện hành chưa từng mở xem khóa đáp án trước khi nộp; tự động nâng hoặc hạ một bậc CEFR khi chuỗi bài hợp lệ liên tiếp vượt ngưỡng thành thạo cao hoặc rơi xuống dưới ngưỡng an toàn.",
+            "Ưu tiên bù đắp tiểu kỹ năng yếu: thống kê tần suất sai theo từng nhóm tiểu kỹ năng (đọc quét chi tiết, đọc suy luận) trên cửa sổ lịch sử gần nhất để cộng độ ưu tiên đẩy các bài học rèn luyện trúng điểm yếu lên đầu danh sách.",
+            "Phân bổ hai pha theo ngân sách thời gian ngày: pha đầu duyệt qua các kỹ năng ưu tiên (bảo toàn điều kiện tiên quyết trên đồ thị ngữ pháp DAG) và xen kẽ bài cần ôn lại trong quỹ phút mục tiêu; pha sau xoay vòng bổ sung hoạt động còn dư thời lượng kèm quy tắc bảo đảm luôn trả về tối thiểu một bài học hợp lệ."
+          ]
+        },
+        {
+          "type": "h2",
+          "number": "2.8",
+          "title": "Phương pháp đánh giá kỹ năng Nói và Viết"
+        },
+        {
+          "type": "h3",
+          "number": "2.8.1",
+          "title": "Tổng hợp điểm phát âm và kiểm chứng trích dẫn"
+        },
+        {
+          "type": "p",
+          "text": "Để cung cấp phản hồi phát âm chi tiết tới từng từ và âm vị theo Bảng mẫu tự phiên âm quốc tế (IPA — International Phonetic Alphabet), hệ thống sử dụng bốn đại lượng âm học thuộc đoạn [0, 100]: độ chính xác âm vị A, độ trôi chảy F, ngữ điệu P và mức độ đọc đầy đủ văn bản mẫu C. Ở các chế độ có kịch bản cố định (Đọc thành tiếng, Xoắn lưỡi), điểm phát âm tổng hợp S_{ra} là tổ hợp tuyến tính lồi của bốn chiều; ở các chế độ nói tự do không có văn bản gốc (Nói theo chủ đề, Mô tả tranh, Hội thoại AI), tiêu chí C không áp dụng nên ba thành phần còn lại được tái chuẩn hóa trên tổng trọng số 90 theo công thức (2.10):"
+        },
+        {
+          "type": "formula",
+          "expression": "S_{ra} = 0,40 · A + 0,25 · F + 0,25 · P + 0,10 · C;   S_{fs} = (40 · A + 25 · F + 25 · P) / 90",
+          "label": "(2.10)"
+        },
+        {
+          "type": "p",
+          "text": "Khi phát ngôn ngắn khiến dịch vụ âm học không đủ dữ kiện ước lượng ngữ điệu P, hệ thống giữ nguyên trạng thái kết quả từng phần thay vì gán P = 0 để không kéo giảm sai lệch điểm trung bình. Với chiều nội dung nói tự do, mô hình ngôn ngữ lớn chấm theo khung tiêu chí cấu trúc (Từ vựng, Ngữ pháp, Mức độ bám sát chủ đề; riêng Mô tả tranh đối chiếu thêm ngữ cảnh thị giác chuẩn), đồng thời áp dụng hậu kiểm khớp chuỗi con chính xác để chỉ chấp nhận những gợi ý sửa lỗi có đoạn trích dẫn xuất hiện nguyên văn trong lời nói của học viên."
+        },
+        {
+          "type": "h3",
+          "number": "2.8.2",
+          "title": "Nguyên tắc tách kênh âm thanh trong Hội thoại WebRTC"
+        },
+        {
+          "type": "p",
+          "text": "Trong đàm thoại giọng nói song công thời gian thực qua WebRTC, hệ thống tách biệt mặt phẳng điều khiển tại máy chủ nghiệp vụ (quản lý kịch bản hội thoại và cấp quyền kết nối tạm thời nhằm bảo vệ khóa đám mây) với mặt phẳng truyền thông âm thanh trực tiếp. Để giải quyết bài toán luồng âm thanh hội thoại trộn lẫn tiếng trợ lý AI và tiếng người học, tầng thu âm cục bộ tách riêng các lượt phát ngôn thực của học viên và loại trừ khoảng thời gian trợ lý AI đang phát tiếng. Khi kết thúc phiên, điểm phát âm từng lượt được đánh giá độc lập rồi tổng hợp có trọng số theo thời lượng phát ngôn dựa trên công thức S_{fs} tại (2.10), trong khi lời thoại của AI chỉ dùng làm ngữ cảnh đánh giá mức độ đối đáp."
+        },
+        {
+          "type": "h3",
+          "number": "2.8.3",
+          "title": "Đánh giá viết định tính AWE và chống chèn lệnh"
+        },
+        {
+          "type": "p",
+          "text": "Theo quan điểm đánh giá quá trình phục vụ tự học (Nguyễn Công Khanh & Đào Thị Oanh, 2015; Council of Europe, 2020), phương pháp AWE trong LingoRoad cung cấp phản hồi định tính có cấu trúc bằng tiếng Việt thay vì chỉ hiển thị một con số điểm đơn lẻ. Đầu ra đánh giá gồm bốn thành phần tường minh: mức độ đáp ứng yêu cầu đề bài tại bậc CEFR mục tiêu, bảng kiểm đối chiếu từng cấu trúc ngữ pháp trọng tâm kèm câu trích dẫn thực tế, các hành động ưu tiên cụ thể cho lần viết sau và gợi ý chỉnh sửa chi tiết theo từng câu."
+        },
+        {
+          "type": "p",
+          "text": "Do bài tự luận là đầu vào văn bản mở không tin cậy gửi tới LLM, quy trình chấm tích hợp kiến trúc phòng thủ hai lớp chống tấn công chèn lệnh (Prompt Injection): lớp tiền kiểm quét và từ chối sớm các chỉ thị cố tình ghi đè vai trò hệ thống hoặc ép kết quả đánh giá trước khi gọi mô hình; lớp cô lập ngữ cảnh đóng gói bài làm trong cặp thẻ ranh giới sinh ngẫu nhiên cho từng yêu cầu và ràng buộc đầu ra tuân thủ lược đồ dữ liệu nghiêm ngặt."
+        },
+        {
+          "type": "h2",
+          "number": "2.9",
+          "title": "Tổng kết chương"
+        },
+        {
+          "type": "p",
+          "text": "Chương 2 đã hình thức hóa cơ sở toán học và phạm vi vận dụng của các phương pháp cốt lõi trong LingoRoad, từ Ma trận năng lực Can-Do tham chiếu CEFR, mô hình IRT ba tham số, hàm thông tin Fisher đến ước lượng hậu nghiệm EAP và chu trình kiểm tra thích ứng mức câu hỏi CAT. Đối với tiến trình học tập dài hạn, chương đã phân tích kiến trúc mạng DKT chống rò rỉ nhãn đối chiếu với DKVMN và SAINT+ để làm rõ căn cứ cô lập nhánh học sâu ngoại tuyến, đồng thời xác lập cơ sở đồ thị tiên quyết ngữ pháp DAG, hàm suy giảm trí nhớ FSRS, nguyên tắc gợi ý đa tín hiệu và phương pháp chấm Nói – Hội thoại WebRTC – Viết AWE an toàn. Toàn bộ khung phương pháp này là nền tảng trực tiếp để đặc tả yêu cầu hệ thống tại Chương 3 và thiết kế kiến trúc chi tiết tại Chương 4."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "assets": {
+    "ptit_logo.png": {
+      "path": "docs/thesis/assets/ptit_logo.png",
+      "widthPx": 1232,
+      "heightPx": 1557,
+      "aspectRatio": 0.791265
+    },
+    "screen_4_5_home_progress.png": {
+      "path": "docs/thesis/assets/screen_4_5_home_progress.png",
+      "widthPx": 2144,
+      "heightPx": 2158,
+      "aspectRatio": 0.993513
+    },
+    "screen_4_6_learn_reading.png": {
+      "path": "docs/thesis/assets/screen_4_6_learn_reading.png",
+      "widthPx": 2144,
+      "heightPx": 2158,
+      "aspectRatio": 0.993513
+    },
+    "screen_4_7_listening.png": {
+      "path": "docs/thesis/assets/screen_4_7_listening.png",
+      "widthPx": 2144,
+      "heightPx": 2158,
+      "aspectRatio": 0.993513
+    },
+    "screen_4_8_voice_writing.png": {
+      "path": "docs/thesis/assets/screen_4_8_voice_writing.png",
+      "widthPx": 2144,
+      "heightPx": 2158,
+      "aspectRatio": 0.993513
+    },
+    "screen_4_9_vocabulary.png": {
+      "path": "docs/thesis/assets/screen_4_9_vocabulary.png",
+      "widthPx": 2144,
+      "heightPx": 2158,
+      "aspectRatio": 0.993513
+    },
+    "screen_4_10_placement_adaptive.png": {
+      "path": "docs/thesis/assets/screen_4_10_placement_adaptive.png",
+      "widthPx": 2144,
+      "heightPx": 2158,
+      "aspectRatio": 0.993513
+    },
+    "fig_2_1_irt_3pl.png": {
+      "path": "docs/thesis/assets/fig_2_1_irt_3pl.png",
+      "widthPx": 1831,
+      "heightPx": 1933,
+      "aspectRatio": 0.947232
+    },
+    "fig_2_2_cat_loop.png": {
+      "path": "docs/thesis/assets/fig_2_2_cat_loop.png",
+      "widthPx": 1859,
+      "heightPx": 1859,
+      "aspectRatio": 1.0
+    },
+    "fig_2_3_dkt_lstm.png": {
+      "path": "docs/thesis/assets/fig_2_3_dkt_lstm.png",
+      "widthPx": 1859,
+      "heightPx": 1859,
+      "aspectRatio": 1.0
+    },
+    "fig_4_1_system_architecture.png": {
+      "path": "docs/thesis/assets/fig_4_1_system_architecture.png",
+      "widthPx": 1859,
+      "heightPx": 2100,
+      "aspectRatio": 0.885238
+    },
+    "fig_4_2_prisma_domains.png": {
+      "path": "docs/thesis/assets/fig_4_2_prisma_domains.png",
+      "widthPx": 1859,
+      "heightPx": 2280,
+      "aspectRatio": 0.815351
+    },
+    "fig_4_2b_core_erd.png": {
+      "path": "docs/thesis/assets/fig_4_2b_core_erd.png",
+      "widthPx": 1859,
+      "heightPx": 2433,
+      "aspectRatio": 0.764077
+    },
+    "fig_4_3_session_state_machines.png": {
+      "path": "docs/thesis/assets/fig_4_3_session_state_machines.png",
+      "widthPx": 1859,
+      "heightPx": 2160,
+      "aspectRatio": 0.860648
+    },
+    "fig_4_4_optimistic_lock_sequence.png": {
+      "path": "docs/thesis/assets/fig_4_4_optimistic_lock_sequence.png",
+      "widthPx": 1859,
+      "heightPx": 2039,
+      "aspectRatio": 0.911721
+    }
+  }
+}
