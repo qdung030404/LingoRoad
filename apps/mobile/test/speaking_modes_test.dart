@@ -70,11 +70,16 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.text('Nhập vai tình huống'), findsOneWidget);
       expect(find.text('Luyện đọc'), findsOneWidget);
-      expect(find.text('Nói theo chủ đề'), findsOneWidget);
       final topicButton = find.byKey(const ValueKey('speaking-mode-TOPIC'));
-      await tester.ensureVisible(topicButton);
+      await tester.scrollUntilVisible(
+        topicButton,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
+      expect(find.text('Nói theo chủ đề'), findsOneWidget);
       await tester.tap(topicButton);
       await tester.pumpAndSettle();
       expect(controller.maxSeconds, 60);

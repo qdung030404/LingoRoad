@@ -2,6 +2,7 @@ import { Prisma, PrismaClient, SpeakingMode } from '@prisma/client';
 import {
   conversationPreparations,
   readingByTopic,
+  roleplayScenarios,
 } from '../src/modules/speaking/conversation-preparation';
 
 export const readingTexts = [
@@ -241,6 +242,31 @@ export async function seedSpeakingContent(prisma: PrismaClient) {
       where: { code: item.code },
       update: metadata,
       create: { code: item.code, text: item.text, ...metadata },
+    });
+  }
+  for (const [index, scenario] of roleplayScenarios.entries()) {
+    const metadata = {
+      mode: SpeakingMode.TOPIC,
+      title: scenario.title,
+      difficulty: scenario.difficulty,
+      maxDurationSeconds: 60,
+      hints: scenario.preparation.roleplay.tasks.map((task) => task.titleEn),
+      sampleAsset: null,
+      imageUrl: scenario.preparation.sceneImageUrl,
+      visualContext: null,
+      contentVersion: 2,
+      sortOrder: 100 + index + 1,
+    };
+    const prepJson = scenario.preparation as unknown as Prisma.InputJsonValue;
+    await prisma.speakingPrompt.upsert({
+      where: { code: scenario.code },
+      update: { ...metadata, preparation: prepJson },
+      create: {
+        code: scenario.code,
+        text: scenario.text,
+        ...metadata,
+        preparation: prepJson,
+      },
     });
   }
 }

@@ -141,9 +141,15 @@ function validatePreparation(raw: Record<string, unknown>): Record<string, unkno
         .filter((p) => p.text && p.meaningVi)
     : [];
 
+  const rawRoleplay =
+    raw.roleplay && typeof raw.roleplay === 'object' && !Array.isArray(raw.roleplay)
+      ? (raw.roleplay as Record<string, unknown>)
+      : null;
+
   return {
     ...(goal ? { goal } : {}),
     ...(sceneImageUrl ? { sceneImageUrl } : {}),
+    ...(rawRoleplay ? { roleplay: rawRoleplay } : {}),
     vocabulary,
     phrases,
   };

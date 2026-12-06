@@ -33,7 +33,8 @@ export class SpeakingService {
     const rows = await this.prisma.speakingPrompt.findMany({
       where: {
         published: true, mode, ...(codes ? { code: { in: [...codes] } } :
-          mode === SpeakingMode.READ_ALOUD ? { NOT: { code: { startsWith: 'topic-read-aloud-' } } } : {})
+          mode === SpeakingMode.READ_ALOUD ? { NOT: { code: { startsWith: 'topic-read-aloud-' } } } :
+          mode === SpeakingMode.TOPIC ? { NOT: { code: { startsWith: 'roleplay-' } } } : {})
       }, orderBy: { sortOrder: 'asc' }
     });
     return {
@@ -542,10 +543,18 @@ export function contentRequestFailure(error: unknown) {
 export function validContentResult(content: Record<string, any>, transcript: string, rubric = 'topic-content-v1'): boolean {
   if (['insufficient_data', 'unavailable'].includes(content?.status)) return true;
   const score = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100;
-  return content?.status === 'succeeded' && content.rubricVersion === rubric &&
+  const baseValid = content?.status === 'succeeded' && content.rubricVersion === rubric &&
     [content.vocabulary, content.grammar, content.topic, content.overall].every(score) &&
     Math.abs(content.overall - (content.vocabulary + content.grammar + content.topic) / 3) < 0.000001 &&
     Array.isArray(content.strengths) && content.strengths.length <= 3 && content.strengths.every((item: unknown) => typeof item === 'string') &&
     Array.isArray(content.improvements) && content.improvements.length <= 3 && content.improvements.every((item: any) =>
       item != null && typeof item.quote === 'string' && item.quote.length > 0 && transcript.includes(item.quote) && typeof item.explanationVi === 'string' && typeof item.suggestion === 'string');
+  if (!baseValid) return false;
+  if (rubric === 'roleplay-content-v1') {
+    return Array.isArray(content.taskResults) && content.taskResults.length <= 6 && content.taskResults.every((item: any) =>
+      item != null && typeof item.id === 'string' && item.id.length > 0 && typeof item.completed === 'boolean' &&
+      (item.quote === null || item.quote === undefined || (typeof item.quote === 'string' && transcript.includes(item.quote))) &&
+      typeof item.feedbackVi === 'string');
+  }
+  return true;
 }

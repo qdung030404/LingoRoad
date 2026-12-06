@@ -18,9 +18,13 @@ class VoiceConversationsPage extends StatefulWidget {
     super.key,
     required this.controller,
     this.historyOnly = false,
+    this.kind,
+    this.historyTitle,
   });
   final bool historyOnly;
   final SpeakingController controller;
+  final String? kind;
+  final String? historyTitle;
   @override
   State<VoiceConversationsPage> createState() => _VoiceConversationsPageState();
 }
@@ -61,11 +65,18 @@ class _VoiceConversationsPageState extends State<VoiceConversationsPage> {
   @override
   Widget build(BuildContext context) => widget.historyOnly || viewingHistory
       ? SpeakingHistoryList(
-          title: 'Lịch sử hội thoại',
-          emptyMessage: 'Chưa có phiên hội thoại nào.',
+          title: widget.historyTitle ?? 'Lịch sử hội thoại',
+          emptyMessage: widget.kind == 'ROLEPLAY'
+              ? 'Chưa có phiên nhập vai nào.'
+              : 'Chưa có phiên hội thoại nào.',
           errorMessage: 'Chưa tải được hội thoại.',
           active: () => widget.controller.active,
-          loadPage: (cursor) => repository.conversations(cursor: cursor),
+          loadPage: (cursor) => widget.kind == null
+              ? repository.conversations(cursor: cursor)
+              : repository.conversationsForKind(
+                  cursor: cursor,
+                  kind: widget.kind,
+                ),
           hide: (ids) async {
             await repository.hideConversationHistory(ids);
             unawaited(

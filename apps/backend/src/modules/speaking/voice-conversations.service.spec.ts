@@ -338,4 +338,155 @@ describe('Voice conversations account boundaries and replay', () => {
     await expect(service.transcript('user-b', 'session-a')).rejects.toBeInstanceOf(HttpException);
     expect(prisma.voiceConversationTurn.findMany).toHaveBeenCalledTimes(1);
   });
+
+  it('snapshots roleplay persona, streams live task updates, and merges task assessment', async () => {
+    prisma.speakingPrompt.findFirst.mockResolvedValue({
+      id: 'roleplay-uuid-1',
+      code: 'roleplay-1',
+      title: 'Gặp một người bạn mới',
+      text: 'Meet a new friend at a birthday party.',
+      hints: ['Ask a question'],
+      contentVersion: 2,
+      imageUrl: '/media/learning/v1/images/scene-greetings.jpg',
+      preparation: null,
+    });
+    let createdSnapshot: any;
+    prisma.voiceConversation.create.mockImplementation(async ({ data }: any) => {
+      createdSnapshot = data.topicSnapshot;
+      return { ...row, id: 'rp-session', topicId: 'roleplay-uuid-1', topicSnapshot: data.topicSnapshot };
+    });
+    prisma.voiceConversation.findFirst.mockImplementation(async () => ({
+      ...row,
+      id: 'rp-session',
+      topicId: 'roleplay-uuid-1',
+      topicSnapshot: createdSnapshot,
+      turns: [],
+    }));
+
+    await service.create('user-a', 'roleplay-uuid-1', 'req-rp-1', true);
+    expect(createdSnapshot).toMatchObject({
+      conversationKind: 'ROLEPLAY',
+      instructionsVersion: 'roleplay-persona-v1',
+      voice: 'en-US-AvaMultilingualNeural',
+      completedTaskIds: [],
+    });
+    expect(createdSnapshot.roleplay.tasks).toHaveLength(3);
+
+    // Live WebSocket session pushes roleplay.tasks.updated on USER turn
+    const provider = Object.assign(new EventEmitter(), {
+      readyState: 1,
+      send: jest.fn<void, [string]>(),
+      close: jest.fn(),
+    });
+    const client = Object.assign(new EventEmitter(), {
+      readyState: 1,
+      send: jest.fn(),
+      close: jest.fn(),
+    });
+    const socket = jest.spyOn(require('ws'), 'WebSocket').mockImplementation(() => provider);
+    Object.assign(socket, { OPEN: 1 });
+    ml.checkRoleplayTasks = jest.fn().mockResolvedValue({ completedTaskIds: ['task-1'] });
+    const cfg = {
+      readiness: () => ({ enabled: true }),
+      read: () => ({ endpoint: 'https://fixture.services.ai.azure.com', apiVersion: 'test' }),
+    };
+    service = new VoiceConversationsService(prisma, cfg as any, {} as any, ml);
+    let liveRow: any = {
+      ...row,
+      id: 'rp-session',
+      status: 'ACTIVE',
+      turns: [],
+      topicSnapshot: createdSnapshot,
+    };
+    prisma.voiceConversation.findUniqueOrThrow = jest.fn().mockResolvedValue(liveRow);
+    prisma.voiceConversation.updateMany.mockImplementation(async ({ data }: any) => {
+      liveRow = { ...liveRow, ...data };
+      return { count: 1 };
+    });
+    prisma.voiceConversationTurn.upsert = jest.fn().mockResolvedValue({});
+    service['tickets'].set('rp-ticket', { id: 'rp-session', expires: Date.now() + 5000 });
+
+    try {
+      await service['connect'](client as any, JSON.stringify({ ticket: 'rp-ticket', sdp: 'sdp-offer' }));
+      provider.emit('open');
+      const openPayload = JSON.parse(provider.send.mock.calls[0][0]);
+      expect(openPayload.session.instructions).toContain('Stay strictly in character at all times');
+
+      provider.emit('message', Buffer.from(JSON.stringify({
+        type: 'conversation.item.input_audio_transcription.completed',
+        item_id: 'u-1',
+        transcript: 'How do you know Amy?',
+      })));
+      await new Promise((resolve) => setImmediate(resolve));
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(ml.checkRoleplayTasks).toHaveBeenCalledTimes(1);
+      expect(client.send).toHaveBeenCalledWith(
+        JSON.stringify({ type: 'roleplay.tasks.updated', completedTaskIds: ['task-1'] }),
+      );
+      expect(liveRow.topicSnapshot.completedTaskIds).toEqual(['task-1']);
+    } finally {
+      await service.onModuleDestroy();
+      socket.mockRestore();
+    }
+  });
+
+  it('creates, scopes, and deletes custom AI roleplay scenarios only for the owner', async () => {
+    ml.generateRoleplayScenario = jest.fn().mockResolvedValue({
+      title: 'Phỏng vấn Frontend Dev',
+      text: 'Interview for a Frontend Developer position.',
+      cefrLevel: 'C1',
+      iconKey: 'interview',
+      situationVi: 'Bạn đang phỏng vấn vị trí Frontend Developer.',
+      goalVi: 'Trình bày kinh nghiệm và hỏi về quy trình nhóm',
+      goalEn: 'Share frontend experience and ask about team workflow',
+      learnerRole: 'Frontend Developer candidate',
+      aiPersona: 'Sarah, Engineering Manager',
+      openingInstruction: 'Welcome the candidate and ask about their projects.',
+      tasks: [
+        { id: 'task-1', titleVi: 'Nêu dự án nổi bật', titleEn: 'Share a key project', criteriaEn: 'Describe a project.' },
+        { id: 'task-2', titleVi: 'Giải thích tối ưu hiệu năng', titleEn: 'Explain performance tuning', criteriaEn: 'Explain optimization.' },
+        { id: 'task-3', titleVi: 'Đặt câu hỏi cho nhóm', titleEn: 'Ask about the team', criteriaEn: 'Ask a team question.' },
+      ],
+      vocabulary: [{ word: 'scalability', meaningVi: 'khả năng mở rộng', example: 'Scalability matters.' }],
+      phrases: [{ text: 'I built reusable UI components.', meaningVi: 'Tôi đã xây dựng các component tái sử dụng.' }],
+    });
+    let savedPrompt: any = null;
+    prisma.speakingPrompt = {
+      count: jest.fn().mockResolvedValue(0),
+      findMany: jest.fn().mockResolvedValue(Array.from({ length: 12 }, (_, i) => ({
+        id: `rp-${i + 1}`,
+        code: `roleplay-${i + 1}`,
+        imageUrl: `/media/learning/v1/images/roleplay-friend.png`,
+        published: true,
+      }))),
+      create: jest.fn(async ({ data }: any) => {
+        savedPrompt = { id: 'custom-rp-1', ...data };
+        return savedPrompt;
+      }),
+      findFirst: jest.fn(async () => savedPrompt),
+      delete: jest.fn().mockResolvedValue({}),
+    };
+
+    const created = await service.createCustomRoleplay('user-a', {
+      prompt: 'Phỏng vấn vị trí Frontend Developer',
+      cefrLevel: 'C1',
+      defaultVoice: 'ava',
+    });
+    expect(created.isCustom).toBe(true);
+    expect(created.cefrLevel).toBe('C1');
+    expect(created.iconKey).toBe('interview');
+    expect(savedPrompt.published).toBe(false);
+    expect(savedPrompt.code.startsWith('roleplay-custom-')).toBe(true);
+
+    // Another user cannot access or delete user-a's custom roleplay
+    await expect(service.getRoleplay('user-b', 'custom-rp-1')).rejects.toBeInstanceOf(HttpException);
+    await expect(service.deleteCustomRoleplay('user-b', 'custom-rp-1')).rejects.toBeInstanceOf(HttpException);
+    expect(prisma.speakingPrompt.delete).not.toHaveBeenCalled();
+
+    // Owner can delete their own custom roleplay
+    const deleted = await service.deleteCustomRoleplay('user-a', 'custom-rp-1');
+    expect(deleted).toEqual({ deletedId: 'custom-rp-1' });
+    expect(prisma.speakingPrompt.delete).toHaveBeenCalledWith({ where: { id: 'custom-rp-1' } });
+  });
 });

@@ -16,6 +16,7 @@ import 'conversation_result_page.dart';
 import 'conversation_settings_dialog.dart';
 import 'conversation_timeline.dart';
 import 'conversation_preparation.dart';
+import 'roleplay_pages.dart';
 
 class VoiceConversationPage extends StatefulWidget {
   const VoiceConversationPage({
@@ -64,6 +65,26 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
   ConversationSettings settings = const ConversationSettings();
   bool preparing = true;
   Json? preparedTopic;
+  final completedTaskIds = <String>{};
+
+  Json get _activeTopic => preparedTopic ?? widget.topic;
+
+  bool get _isRoleplay {
+    if (_activeTopic['conversationKind'] == 'ROLEPLAY') return true;
+    final code = _activeTopic['code']?.toString() ?? '';
+    return code.startsWith('roleplay-');
+  }
+
+  Json get _roleplayPreparation => Map<String, dynamic>.from(
+    _activeTopic['preparation'] as Map? ?? const {},
+  );
+
+  Json get _roleplayConfig => Map<String, dynamic>.from(
+    (_activeTopic['roleplay'] ?? _roleplayPreparation['roleplay']) as Map? ??
+        const {},
+  );
+
+  List<Json> get _roleplayTasks => speakingItems(_roleplayConfig['tasks']);
 
   Future<void> captureSpeech(bool started, {String? itemId}) async {
     try {
@@ -155,6 +176,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
     setState(() {
       conversationId = null;
       turns.clear();
+      completedTaskIds.clear();
       hasPersistedUserTurns = false;
       seconds = 0;
       status = 'Sẵn sàng';
@@ -212,6 +234,16 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     preparing = !widget.skipPreparation;
+    if (_isRoleplay) {
+      final defaultVoice =
+          (_activeTopic['defaultVoice'] ?? _roleplayConfig['defaultVoice'])
+              ?.toString();
+      if (defaultVoice == 'ava') {
+        settings = const ConversationSettings(voice: ConversationVoice.ava);
+      } else if (defaultVoice == 'brian') {
+        settings = const ConversationSettings(voice: ConversationVoice.brian);
+      }
+    }
     identityWatch = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!widget.controller.active) {
         identityWatch?.cancel();
@@ -364,6 +396,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
       status = 'Đang kết nối';
       turns.clear();
       drafts.clear();
+      completedTaskIds.clear();
       seconds = 0;
     });
     try {
@@ -516,6 +549,20 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
           if (type == 'conversation.ended') {
             remoteEndReason = event['reason']?.toString();
           }
+          if (type == 'roleplay.tasks.updated') {
+            final updatedIds = (event['completedTaskIds'] as List? ?? const [])
+                .map((item) => item.toString())
+                .where((item) => item.isNotEmpty)
+                .toSet();
+            if (updatedIds.length != completedTaskIds.length ||
+                !completedTaskIds.containsAll(updatedIds)) {
+              setState(() {
+                completedTaskIds
+                  ..clear()
+                  ..addAll(updatedIds);
+              });
+            }
+          }
           if (type == 'rtc.call.sdp.created' && !answer.isCompleted) {
             answer.complete(event['sdp_answer'] as String);
           }
@@ -643,7 +690,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
           ),
         ],
         title: Text(
-          'Hội thoại AI',
+          _isRoleplay ? 'Nhập vai AI' : 'Hội thoại AI',
           style: designText(18, weight: FontWeight.w500),
         ),
         backgroundColor: AppColors.grey25,
@@ -671,9 +718,48 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
               status: recording ? 'Đang ghi âm' : status,
               active: connected && !ending,
             ),
+            RoleplayLiveToolbar(
+              completedCount: _isRoleplay ? completedTaskIds.length : 0,
+              totalCount: _isRoleplay ? _roleplayTasks.length : 0,
+              onOpenTasks: _isRoleplay && _roleplayTasks.isNotEmpty
+                  ? () => showRoleplayTasksSheet(
+                      context,
+                      tasks: _roleplayTasks,
+                      completedIds: completedTaskIds,
+                    )
+                  : null,
+              onOpenSupport: () => showRoleplaySupportSheet(
+                context,
+                controller: widget.controller,
+                title:
+                    _activeTopic['title']?.toString() ??
+                    _activeTopic['text']?.toString() ??
+                    (_isRoleplay ? 'Nhập vai AI' : 'Hội thoại AI'),
+                preparation: _roleplayPreparation,
+                roleplay: _isRoleplay ? _roleplayConfig : const {},
+                questions: _isRoleplay
+                    ? const []
+                    : (_activeTopic['hints'] as List? ?? const []),
+                loadTopicFallback:
+                    _roleplayPreparation.isEmpty && _activeTopic['id'] is String
+                    ? () => (_isRoleplay
+                          ? repository.roleplayScenario(
+                              _activeTopic['id'] as String,
+                            )
+                          : repository.conversationTopic(
+                              _activeTopic['id'] as String,
+                            ))
+                    : null,
+                lookupEnabled: !(connected || connecting),
+              ),
+            ),
             Expanded(
               child: turns.isEmpty
-                  ? ConversationWelcome(voiceName: settings.voice.name)
+                  ? ConversationWelcome(
+                      voiceName: settings.voice.name,
+                      isRoleplay: _isRoleplay,
+                      goalText: _roleplayConfig['goalVi']?.toString(),
+                    )
                   : ConversationTimeline(
                       revision: turns.map((turn) => turn['itemId']).join('|'),
                       children: [
@@ -752,7 +838,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
                     ? 'Hủy kết nối'
                     : connected
                     ? 'Kết thúc'
-                    : 'Bắt đầu hội thoại',
+                    : (_isRoleplay ? 'Bắt đầu nhập vai' : 'Bắt đầu hội thoại'),
               ),
           ],
         ),

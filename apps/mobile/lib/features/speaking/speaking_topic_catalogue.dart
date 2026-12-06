@@ -9,6 +9,7 @@ import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
 import 'conversation_preparation.dart';
+import 'roleplay_pages.dart';
 import 'speaking_controller.dart';
 import 'speaking_modes_page.dart';
 import 'speaking_pages.dart';
@@ -338,6 +339,30 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
           const SizedBox(height: 22),
           learningHeading('Luyện thêm', size: 18),
           const SizedBox(height: 8),
+          _SpeakingRow(
+            title: 'Nhập vai tình huống',
+            primary: true,
+            historyTooltip: 'Lịch sử nhập vai',
+            history: active
+                ? () => previewPush(
+                    context,
+                    VoiceConversationsPage(
+                      controller: controller,
+                      historyOnly: true,
+                      kind: 'ROLEPLAY',
+                      historyTitle: 'Lịch sử nhập vai',
+                    ),
+                  )
+                : null,
+            detail: 'Hóa thân đời thực · Hoàn thành 3 nhiệm vụ',
+            icon: Icons.theater_comedy_outlined,
+            onTap: ready
+                ? () => previewPush(
+                    context,
+                    RoleplayCataloguePage(controller: controller),
+                  )
+                : null,
+          ),
           _SpeakingRow(
             title: 'Miêu tả bức tranh',
             history: active

@@ -211,10 +211,67 @@ class ConversationTurn(BaseModel):
     transcript: str = Field(min_length=0, max_length=12000)
 
 
+class RoleplayTaskSpec(BaseModel):
+    id: str = Field(min_length=1, max_length=100)
+    titleVi: str = Field(default="", max_length=300)
+    titleEn: str = Field(default="", max_length=300)
+    criteriaEn: str = Field(min_length=1, max_length=500)
+
+
+class RoleplayContextSpec(BaseModel):
+    situationVi: str = Field(default="", max_length=1500)
+    aiPersona: str = Field(default="", max_length=1000)
+    learnerRole: str = Field(default="", max_length=500)
+    tasks: list[RoleplayTaskSpec] = Field(default_factory=list, max_length=6)
+
+
 class ConversationAssessmentRequest(BaseModel):
     perTurn: bool = False
     topic: str = Field(min_length=1, max_length=1000)
     turns: list[ConversationTurn] = Field(max_length=256)
+    roleplay: RoleplayContextSpec | None = None
+
+
+class RoleplayTaskCheckRequest(BaseModel):
+    situation: str = Field(min_length=1, max_length=1500)
+    tasks: list[RoleplayTaskSpec] = Field(min_length=1, max_length=6)
+    turns: list[ConversationTurn] = Field(max_length=256)
+
+
+class CustomRoleplayGenerateRequest(BaseModel):
+    prompt: str = Field(min_length=3, max_length=600)
+    learnerRole: str = Field(default="", max_length=200)
+    aiRole: str = Field(default="", max_length=200)
+    cefrLevel: str = Field(default="B1", pattern="^(A1|A2|B1|B2|C1|C2)$")
+
+
+@router.post("/speech/roleplay/generate")
+async def roleplay_generate(req: CustomRoleplayGenerateRequest):
+    from lingoroad_ml.speech.content import generate_custom_roleplay
+    if not req.prompt.strip():
+        raise HTTPException(422, "empty_roleplay_prompt")
+    try:
+        return await asyncio.to_thread(
+            generate_custom_roleplay,
+            req.prompt,
+            learner_role=req.learnerRole,
+            ai_role=req.aiRole,
+            cefr_level=req.cefrLevel,
+        )
+    except RuntimeError:
+        raise HTTPException(503, "roleplay_generator_unavailable") from None
+    except Exception:
+        raise HTTPException(502, "roleplay_generation_failed") from None
+
+
+@router.post("/speech/roleplay/check-tasks")
+async def roleplay_check_tasks(req: RoleplayTaskCheckRequest):
+    from lingoroad_ml.speech.content import check_roleplay_tasks
+    if sum(len(turn.transcript) for turn in req.turns) > 48000:
+        raise HTTPException(413, "conversation_too_large")
+    turns = [turn.model_dump(exclude_none=True) for turn in req.turns if turn.transcript.strip()]
+    tasks = [task.model_dump() for task in req.tasks]
+    return await asyncio.to_thread(check_roleplay_tasks, req.situation, tasks, turns)
 
 
 @router.post("/speech/conversation/content")
@@ -224,7 +281,8 @@ async def conversation_content(req: ConversationAssessmentRequest):
     if sum(len(turn.transcript) for turn in req.turns) > 48000:
         raise HTTPException(413, "conversation_too_large")
     turns = [turn.model_dump(exclude_none=True) for turn in req.turns if turn.transcript.strip()]
-    result = await asyncio.to_thread(evaluate, req.topic, [], transcript, None, conversation=turns)
+    extra = {"roleplay": req.roleplay.model_dump()} if req.roleplay is not None else {}
+    result = await asyncio.to_thread(evaluate, req.topic, [], transcript, None, conversation=turns, **extra)
     return {**result, "assessmentScope": "whole_conversation"}
 
 

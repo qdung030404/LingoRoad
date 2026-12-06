@@ -10,6 +10,7 @@ import struct
 import wave
 from datetime import datetime, timezone
 from hashlib import sha256
+from pathlib import Path
 
 import httpx
 from dotenv import dotenv_values
@@ -74,8 +75,13 @@ def _word_details(entry: dict, scores: dict, duration: float, confidence_parser=
 
 def configuration() -> tuple[str, str]:
     path = os.environ.get("AZURE_SPEECH_ENV_FILE")
+    resolved = path
+    if path and not os.path.isabs(path) and not os.path.exists(path):
+        candidate = Path(__file__).resolve().parents[2] / path
+        if candidate.exists():
+            resolved = str(candidate)
     try:
-        values = dotenv_values(path, encoding="utf-8-sig", interpolate=False) if path else {}
+        values = dotenv_values(resolved, encoding="utf-8-sig", interpolate=False) if resolved else {}
     except (OSError, UnicodeError):
         values = {}
     key = (os.environ.get("AZURE_SPEECH_KEY") or values.get("AZURE_SPEECH_KEY") or "").strip()

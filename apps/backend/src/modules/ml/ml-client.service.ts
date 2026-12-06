@@ -242,10 +242,48 @@ export class MlClientService {
     return response.data;
   }
 
-  async scoreConversationContent(topic: string, turns: { itemId: string; role: string; transcript: string }[]): Promise<Record<string, any>> {
+  async scoreConversationContent(
+    topic: string,
+    turns: { itemId: string; role: string; transcript: string }[],
+    roleplay?: Record<string, unknown>,
+  ): Promise<Record<string, any>> {
     const response = await firstValueFrom(this.httpService.post(
-      `${this.baseUrl}/speech/conversation/content`, { topic, turns, perTurn: true },
+      `${this.baseUrl}/speech/conversation/content`,
+      { topic, turns, perTurn: true, ...(roleplay ? { roleplay } : {}) },
       { headers: this.getHeaders(), timeout: 240000, maxRedirects: 0 }));
+    return response.data;
+  }
+
+  async checkRoleplayTasks(
+    situation: string,
+    tasks: { id: string; titleVi?: string; titleEn?: string; criteriaEn: string }[],
+    turns: { itemId?: string; role: string; transcript: string }[],
+  ): Promise<{ completedTaskIds: string[] }> {
+    const response = await firstValueFrom(this.httpService.post(
+      `${this.baseUrl}/speech/roleplay/check-tasks`,
+      { situation, tasks, turns },
+      { headers: this.getHeaders(), timeout: 10000, maxRedirects: 0 }));
+    const ids = Array.isArray(response.data?.completedTaskIds)
+      ? response.data.completedTaskIds.filter((id: unknown): id is string => typeof id === 'string')
+      : [];
+    return { completedTaskIds: ids };
+  }
+
+  async generateRoleplayScenario(payload: {
+    prompt: string;
+    learnerRole?: string;
+    aiRole?: string;
+    cefrLevel?: string;
+  }): Promise<Record<string, any>> {
+    const response = await firstValueFrom(this.httpService.post(
+      `${this.baseUrl}/speech/roleplay/generate`,
+      {
+        prompt: payload.prompt,
+        learnerRole: payload.learnerRole ?? '',
+        aiRole: payload.aiRole ?? '',
+        cefrLevel: payload.cefrLevel ?? 'B1',
+      },
+      { headers: this.getHeaders({ 'Content-Type': 'application/json' }), timeout: 35000, maxRedirects: 0 }));
     return response.data;
   }
 

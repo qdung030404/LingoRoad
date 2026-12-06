@@ -101,7 +101,23 @@ abstract class SpeakingRepository {
     'enabled': false,
     'items': <Json>[],
   };
+  Future<Json> roleplayScenarios() async => {
+    'enabled': false,
+    'items': <Json>[],
+  };
+  Future<Json> roleplayScenario(String id) => conversationTopic(id);
+  Future<Json> createCustomRoleplay({
+    required String prompt,
+    String? learnerRole,
+    String? aiRole,
+    String cefrLevel = 'B1',
+    String defaultVoice = 'ava',
+  }) => throw UnsupportedError('Custom roleplay unavailable');
+  Future<void> deleteCustomRoleplay(String id) =>
+      throw UnsupportedError('Custom roleplay delete unavailable');
   Future<Json> conversations({String? cursor}) async => {'items': <Json>[]};
+  Future<Json> conversationsForKind({String? cursor, String? kind}) =>
+      conversations(cursor: cursor);
   Future<void> hideConversationHistory(List<String> ids) =>
       throw UnsupportedError('Conversation history unavailable');
   Future<Json> createConversation(
@@ -214,10 +230,52 @@ class ApiSpeakingRepository extends SpeakingRepository {
   Future<Json> conversationTopics() =>
       api.request('GET', '/speaking/conversations/topics');
   @override
+  Future<Json> roleplayScenarios() =>
+      api.request('GET', '/speaking/conversations/roleplays');
+  @override
+  Future<Json> roleplayScenario(String id) =>
+      api.request('GET', '/speaking/conversations/roleplays/$id');
+  @override
+  Future<Json> createCustomRoleplay({
+    required String prompt,
+    String? learnerRole,
+    String? aiRole,
+    String cefrLevel = 'B1',
+    String defaultVoice = 'ava',
+  }) => api.request(
+    'POST',
+    '/speaking/conversations/roleplays/custom',
+    data: {
+      'prompt': prompt,
+      if (learnerRole != null && learnerRole.trim().isNotEmpty)
+        'learnerRole': learnerRole.trim(),
+      if (aiRole != null && aiRole.trim().isNotEmpty) 'aiRole': aiRole.trim(),
+      'cefrLevel': cefrLevel,
+      'defaultVoice': defaultVoice,
+    },
+  );
+  @override
+  Future<void> deleteCustomRoleplay(String id) async {
+    await api.request(
+      'POST',
+      '/speaking/conversations/roleplays/custom/$id/delete',
+    );
+  }
+  @override
   Future<Json> conversations({String? cursor}) => api.request(
     'GET',
     '/speaking/conversations${cursor == null ? '' : '?cursor=$cursor'}',
   );
+  @override
+  Future<Json> conversationsForKind({String? cursor, String? kind}) {
+    final query = Uri(
+      queryParameters: {'cursor': ?cursor, 'kind': ?kind},
+    ).query;
+    return api.request(
+      'GET',
+      '/speaking/conversations${query.isEmpty ? '' : '?$query'}',
+    );
+  }
   @override
   Future<void> hideConversationHistory(List<String> ids) async {
     await api.request(
