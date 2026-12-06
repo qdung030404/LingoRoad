@@ -2,10 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/api/api_client.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/grammar/grammar_catalogue_view.dart';
 import 'package:mobile/features/grammar/grammar_controller.dart';
 import 'package:mobile/features/grammar/grammar_repository.dart';
+import 'package:mobile/features/learning/learning_widgets.dart' show LearningPill;
 import 'test_helpers.dart';
 
 class FakeGrammarRepository implements GrammarRepository {
@@ -910,6 +912,249 @@ void main() {
         findsNothing,
       );
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'replaces Đã xong tag with GrammarGroupProgressRing across not-started, partial, and complete groups',
+    (WidgetTester tester) async {
+      final _ConfigurableGrammarRepository repo =
+          _ConfigurableGrammarRepository(
+            onFetchLevels: () async => const <GrammarLevelSummary>[
+              GrammarLevelSummary(
+                cefrLevel: 'A1',
+                topicCount: 5,
+                lessonCount: 5,
+                completedCount: 3,
+              ),
+            ],
+            onFetchTree: () async => const <GrammarTreeNode>[
+              GrammarTreeNode(
+                id: 'root',
+                code: 'grammar',
+                parentCode: null,
+                cefrLevel: 'A1',
+                isLeaf: false,
+                titleEn: 'Grammar',
+                titleVi: 'Ngữ pháp',
+                summaryVi: '',
+                orderIndex: 0,
+                prerequisiteCodes: <String>[],
+                lessonCount: 5,
+                learnerStatus: null,
+                children: <GrammarTreeNode>[
+                  GrammarTreeNode(
+                    id: 'g-partial',
+                    code: 'grammar.foundations',
+                    parentCode: 'grammar',
+                    cefrLevel: 'A1',
+                    isLeaf: false,
+                    titleEn: 'Foundations',
+                    titleVi: 'Từ loại & Nền tảng Câu',
+                    summaryVi: '',
+                    orderIndex: 1,
+                    prerequisiteCodes: <String>[],
+                    lessonCount: 2,
+                    learnerStatus: null,
+                    children: <GrammarTreeNode>[
+                      GrammarTreeNode(
+                        id: 't1',
+                        code: 'grammar.foundations.pronouns',
+                        parentCode: 'grammar.foundations',
+                        cefrLevel: 'A1',
+                        isLeaf: true,
+                        titleEn: 'Pronouns',
+                        titleVi: 'Đại từ',
+                        summaryVi: '',
+                        orderIndex: 1,
+                        prerequisiteCodes: <String>[],
+                        lessonCount: 1,
+                        learnerStatus: 'COMPLETED',
+                        children: <GrammarTreeNode>[],
+                      ),
+                      GrammarTreeNode(
+                        id: 't2',
+                        code: 'grammar.foundations.nouns',
+                        parentCode: 'grammar.foundations',
+                        cefrLevel: 'A1',
+                        isLeaf: true,
+                        titleEn: 'Nouns',
+                        titleVi: 'Danh từ',
+                        summaryVi: '',
+                        orderIndex: 2,
+                        prerequisiteCodes: <String>[],
+                        lessonCount: 1,
+                        learnerStatus: 'AVAILABLE',
+                        children: <GrammarTreeNode>[],
+                      ),
+                    ],
+                  ),
+                  GrammarTreeNode(
+                    id: 'g-complete',
+                    code: 'grammar.questions',
+                    parentCode: 'grammar',
+                    cefrLevel: 'A1',
+                    isLeaf: false,
+                    titleEn: 'Questions',
+                    titleVi: 'Các Cấu trúc Câu hỏi',
+                    summaryVi: '',
+                    orderIndex: 2,
+                    prerequisiteCodes: <String>[],
+                    lessonCount: 2,
+                    learnerStatus: null,
+                    children: <GrammarTreeNode>[
+                      GrammarTreeNode(
+                        id: 'q1',
+                        code: 'grammar.questions.yes_no',
+                        parentCode: 'grammar.questions',
+                        cefrLevel: 'A1',
+                        isLeaf: true,
+                        titleEn: 'Yes/No',
+                        titleVi: 'Câu hỏi Yes/No',
+                        summaryVi: '',
+                        orderIndex: 1,
+                        prerequisiteCodes: <String>[],
+                        lessonCount: 1,
+                        learnerStatus: 'COMPLETED',
+                        children: <GrammarTreeNode>[],
+                      ),
+                      GrammarTreeNode(
+                        id: 'q2',
+                        code: 'grammar.questions.wh',
+                        parentCode: 'grammar.questions',
+                        cefrLevel: 'A1',
+                        isLeaf: true,
+                        titleEn: 'Wh',
+                        titleVi: 'Câu hỏi Wh',
+                        summaryVi: '',
+                        orderIndex: 2,
+                        prerequisiteCodes: <String>[],
+                        lessonCount: 1,
+                        learnerStatus: 'COMPLETED',
+                        children: <GrammarTreeNode>[],
+                      ),
+                    ],
+                  ),
+                  GrammarTreeNode(
+                    id: 'g-zero',
+                    code: 'grammar.quantifiers',
+                    parentCode: 'grammar',
+                    cefrLevel: 'A1',
+                    isLeaf: false,
+                    titleEn: 'Quantifiers',
+                    titleVi: 'Lượng từ',
+                    summaryVi: '',
+                    orderIndex: 3,
+                    prerequisiteCodes: <String>[],
+                    lessonCount: 1,
+                    learnerStatus: null,
+                    children: <GrammarTreeNode>[
+                      GrammarTreeNode(
+                        id: 'u1',
+                        code: 'grammar.quantifiers.some_any',
+                        parentCode: 'grammar.quantifiers',
+                        cefrLevel: 'A1',
+                        isLeaf: true,
+                        titleEn: 'Some/Any',
+                        titleVi: 'Some và Any',
+                        summaryVi: '',
+                        orderIndex: 1,
+                        prerequisiteCodes: <String>[],
+                        lessonCount: 1,
+                        learnerStatus: 'AVAILABLE',
+                        children: <GrammarTreeNode>[],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          );
+
+      final GrammarController controller = GrammarController(repository: repo);
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: GrammarCatalogueView(controller: controller),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Old text pills "Đã xong ..." are removed across all groups.
+      expect(find.textContaining('Đã xong'), findsNothing);
+
+      final GrammarGroupProgressRing partialRing = tester
+          .widget<GrammarGroupProgressRing>(
+            find.byKey(
+              const ValueKey<String>(
+                'grammar-group-progress-grammar.foundations',
+              ),
+            ),
+          );
+      expect(partialRing.doneCount, 1);
+      expect(partialRing.totalCount, 2);
+      expect(partialRing.isComplete, isFalse);
+      expect(partialRing.progress, closeTo(0.5, 0.001));
+
+      final GrammarGroupProgressRing completeRing = tester
+          .widget<GrammarGroupProgressRing>(
+            find.byKey(
+              const ValueKey<String>(
+                'grammar-group-progress-grammar.questions',
+              ),
+            ),
+          );
+      expect(completeRing.doneCount, 2);
+      expect(completeRing.totalCount, 2);
+      expect(completeRing.isComplete, isTrue);
+      expect(completeRing.progress, 1.0);
+
+      final GrammarGroupProgressRing zeroRing = tester
+          .widget<GrammarGroupProgressRing>(
+            find.byKey(
+              const ValueKey<String>(
+                'grammar-group-progress-grammar.quantifiers',
+              ),
+            ),
+          );
+      expect(zeroRing.doneCount, 0);
+      expect(zeroRing.totalCount, 1);
+      expect(zeroRing.isComplete, isFalse);
+      expect(zeroRing.progress, 0.0);
+
+      // Group tags use LearningPill (white count pill + primary25 CEFR pill) matching Reading/Listening.
+      final Finder foundationsGroup = find.byKey(
+        const ValueKey<String>('grammar-group-grammar.foundations'),
+      );
+      final List<LearningPill> groupPills = tester
+          .widgetList<LearningPill>(
+            find.descendant(
+              of: foundationsGroup,
+              matching: find.byType(LearningPill),
+            ),
+          )
+          .toList();
+      expect(groupPills, hasLength(2));
+      expect(groupPills[0].text, '2 chủ điểm');
+      expect(groupPills[0].small, isTrue);
+      expect(groupPills[0].icon, isNotNull);
+      expect(groupPills[1].text, 'A1');
+      expect(groupPills[1].fill, AppColors.primary25);
+      expect(groupPills[1].color, AppColors.primary700);
+
+      final Text titleText = tester.widget<Text>(
+        find.descendant(
+          of: foundationsGroup,
+          matching: find.text('Từ loại & Nền tảng Câu'),
+        ),
+      );
+      expect(titleText.style?.fontSize, 20);
     },
   );
 }

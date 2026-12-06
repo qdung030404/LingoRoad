@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
@@ -5,9 +6,11 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
+import '../../shared/figma_widgets.dart'
+    show FigmaAsset, designHeading, designText;
 import '../learning/learning_controller.dart';
 import '../learning/learning_pages.dart' show LearningError;
-import '../learning/learning_widgets.dart' show previewPush;
+import '../learning/learning_widgets.dart' show LearningPill, previewPush;
 import 'grammar_catalogue_labels.dart';
 import 'grammar_controller.dart';
 import 'grammar_repository.dart';
@@ -56,41 +59,41 @@ class _GrammarTreeMetrics {
     if (compact) {
       return const _GrammarTreeMetrics(
         compact: true,
-        cardPadX: 11,
-        cardPadY: 12,
-        iconSize: 34,
-        iconRadius: 10,
-        iconSvgSize: 17,
-        iconGap: 10,
-        chevronBoxSize: 24,
-        treeIndent: 36,
-        treeRight: 8,
+        cardPadX: 12,
+        cardPadY: 14,
+        iconSize: 40,
+        iconRadius: 11,
+        iconSvgSize: 19,
+        iconGap: 11,
+        chevronBoxSize: 26,
+        treeIndent: 40,
+        treeRight: 10,
         leafPadX: 8,
         leafGap: 7,
         leafLvlWidth: 24,
         leafLvlHeight: 19,
         leafLvlFontSize: 10,
-        leafTitleSize: 12.6,
+        leafTitleSize: 13.0,
         leafIndSize: 18,
       );
     }
     return const _GrammarTreeMetrics(
       compact: false,
       cardPadX: 16,
-      cardPadY: 15,
-      iconSize: 46,
+      cardPadY: 18,
+      iconSize: 52,
       iconRadius: 12,
-      iconSvgSize: 22,
+      iconSvgSize: 24,
       iconGap: 14,
       chevronBoxSize: 30,
-      treeIndent: 49,
-      treeRight: 12,
+      treeIndent: 52,
+      treeRight: 14,
       leafPadX: 11,
       leafGap: 9,
       leafLvlWidth: 28,
       leafLvlHeight: 21,
       leafLvlFontSize: 10.5,
-      leafTitleSize: 13.4,
+      leafTitleSize: 14.2,
       leafIndSize: 21,
     );
   }
@@ -155,6 +158,7 @@ class _GrammarGroupHeaderEntry extends _GrammarListEntry {
     required this.description,
     required this.cefrSpan,
     required this.doneCount,
+    required this.inProgressCount,
   });
   final GrammarFilteredGroup filteredGroup;
   final int totalInGroup;
@@ -164,6 +168,7 @@ class _GrammarGroupHeaderEntry extends _GrammarListEntry {
   final String description;
   final String cefrSpan;
   final int doneCount;
+  final int inProgressCount;
 
   @override
   String get code => filteredGroup.group.code;
@@ -360,7 +365,7 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
     GrammarController ctrl,
     List<GrammarFilteredGroup> groups,
   ) {
-    const double groupGap = 10.0;
+    const double groupGap = 12.0;
     final List<_GrammarListEntry> entries = <_GrammarListEntry>[];
     final bool animate =
         !MediaQuery.disableAnimationsOf(context) &&
@@ -392,6 +397,9 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
       final int doneCount = fg.topics
           .where((GrammarTreeNode t) => t.learnerStatus == 'COMPLETED')
           .length;
+      final int inProgressCount = fg.topics
+          .where((GrammarTreeNode t) => t.learnerStatus == 'IN_PROGRESS')
+          .length;
       final bool showLeafCefr =
           ctrl.selectedCefr == null && distinctLevels.length > 1;
       final String description = describeGrammarGroup(
@@ -411,6 +419,7 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
           description: description,
           cefrSpan: cefrSpan,
           doneCount: doneCount,
+          inProgressCount: inProgressCount,
         ),
       );
       if (branchesVisible) {
@@ -446,6 +455,7 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
         :final description,
         :final cefrSpan,
         :final doneCount,
+        :final inProgressCount,
       ) =>
         Padding(
           padding: EdgeInsets.only(top: topGap),
@@ -458,6 +468,7 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
             description: description,
             cefrSpan: cefrSpan,
             doneCount: doneCount,
+            inProgressCount: inProgressCount,
             onToggle: () => _toggleGroup(ctrl, filteredGroup.group.code),
           ),
         ),
@@ -1390,6 +1401,7 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
     required this.description,
     required this.cefrSpan,
     required this.doneCount,
+    required this.inProgressCount,
     required this.onToggle,
   });
 
@@ -1401,6 +1413,7 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
   final String description;
   final String cefrSpan;
   final int doneCount;
+  final int inProgressCount;
   final VoidCallback onToggle;
 
   @override
@@ -1411,7 +1424,7 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
         ? const BorderRadius.vertical(top: Radius.circular(18))
         : AppRadius.cardRadius;
     final BorderSide borderSide = BorderSide(
-      color: branchesVisible ? _kExpandedCardBorder : AppColors.grey200,
+      color: branchesVisible ? _kExpandedCardBorder : AppColors.grey100,
     );
     final String countLabel = topics.length < totalInGroup
         ? '${topics.length}/$totalInGroup chủ điểm'
@@ -1419,7 +1432,7 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: AppColors.grey5,
         borderRadius: cardRadius,
         border: Border(
           top: borderSide,
@@ -1427,15 +1440,15 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
           right: borderSide,
           bottom: branchesVisible ? BorderSide.none : borderSide,
         ),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: branchesVisible
-                ? const Color(0x0F1A2029)
-                : const Color(0x091A2029),
-            blurRadius: branchesVisible ? 12 : 8,
-            offset: Offset(0, branchesVisible ? 3 : 2),
-          ),
-        ],
+        boxShadow: branchesVisible
+            ? const <BoxShadow>[
+                BoxShadow(
+                  color: Color(0x0F1A2029),
+                  blurRadius: 12,
+                  offset: Offset(0, 3),
+                ),
+              ]
+            : null,
       ),
       child: Material(
         color: Colors.transparent,
@@ -1483,76 +1496,112 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          group.titleVi,
-                          style: TextStyle(
-                            fontFamily: AppTextStyles.fontFamily,
-                            fontFamilyFallback: AppTextStyles.fontFallback,
-                            fontSize: metrics.compact ? 15.0 : 16.0,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.grey900,
-                            height: 1.28,
-                          ),
-                        ),
-                        if (description.isNotEmpty) ...<Widget>[
-                          const SizedBox(height: 4),
-                          Text(
-                            description,
-                            style: TextStyle(
-                              fontFamily: AppTextStyles.fontFamily,
-                              fontFamilyFallback: AppTextStyles.fontFallback,
-                              fontSize: metrics.compact ? 12.6 : 13.4,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.grey900.withValues(alpha: 0.76),
-                              height: 1.42,
-                            ),
-                          ),
-                        ],
-                        SizedBox(height: metrics.compact ? 9 : 11),
-                        Wrap(
-                          spacing: 6.5,
-                          runSpacing: 6,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            _GroupMetaPill(
-                              label: countLabel,
-                              compact: metrics.compact,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    group.titleVi,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: designHeading(
+                                      metrics.compact ? 17 : 20,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                  if (description.isNotEmpty) ...<Widget>[
+                                    SizedBox(height: metrics.compact ? 6 : 8),
+                                    Text(
+                                      description,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: designText(
+                                        metrics.compact ? 13.5 : 15,
+                                        color: AppColors.grey800,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ),
-                            if (cefrSpan.isNotEmpty)
-                              _GroupMetaPill(
-                                label: cefrSpan,
-                                compact: metrics.compact,
+                            const SizedBox(width: 8),
+                            Container(
+                              width: metrics.chevronBoxSize,
+                              height: metrics.chevronBoxSize,
+                              margin: const EdgeInsets.only(top: 3),
+                              decoration: BoxDecoration(
+                                color: expanded
+                                    ? AppColors.grey50
+                                    : Colors.transparent,
+                                shape: BoxShape.circle,
                               ),
-                            if (doneCount > 0)
-                              _GroupMetaPill(
-                                label: 'Đã xong $doneCount',
-                                highlighted: true,
-                                compact: metrics.compact,
+                              child: AnimatedRotation(
+                                turns: expanded ? 0.5 : 0,
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? Duration.zero
+                                    : _kGroupTransitionDuration,
+                                curve: _kGroupTransitionCurve,
+                                child: Icon(
+                                  Icons.expand_more_rounded,
+                                  size: 20,
+                                  color: expanded
+                                      ? AppColors.grey900
+                                      : AppColors.grey700,
+                                ),
                               ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: metrics.compact ? 12 : 16),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: <Widget>[
+                            Expanded(
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: <Widget>[
+                                  LearningPill(
+                                    countLabel,
+                                    small: true,
+                                    icon: const FigmaAsset(
+                                      'practice/imgVuesaxOutlineNoteText',
+                                      size: 18,
+                                    ),
+                                  ),
+                                  if (cefrSpan.isNotEmpty)
+                                    LearningPill(
+                                      cefrSpan,
+                                      small: true,
+                                      fill: AppColors.primary25,
+                                      color: AppColors.primary700,
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SizedBox(
+                              width: metrics.chevronBoxSize,
+                              child: Center(
+                                child: GrammarGroupProgressRing(
+                                  key: ValueKey<String>(
+                                    'grammar-group-progress-${group.code}',
+                                  ),
+                                  doneCount: doneCount,
+                                  inProgressCount: inProgressCount,
+                                  totalCount: topics.length,
+                                  size: metrics.compact ? 24 : 28,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    width: metrics.chevronBoxSize,
-                    height: metrics.chevronBoxSize,
-                    margin: const EdgeInsets.only(top: 3),
-                    decoration: BoxDecoration(
-                      color: expanded ? AppColors.grey50 : Colors.transparent,
-                      shape: BoxShape.circle,
-                    ),
-                    child: AnimatedRotation(
-                      turns: expanded ? 0.5 : 0,
-                      duration: MediaQuery.disableAnimationsOf(context)
-                          ? Duration.zero
-                          : _kGroupTransitionDuration,
-                      curve: _kGroupTransitionCurve,
-                      child: Icon(
-                        Icons.expand_more_rounded,
-                        size: 20,
-                        color: expanded ? AppColors.grey900 : AppColors.grey700,
-                      ),
                     ),
                   ),
                 ],
@@ -1565,49 +1614,126 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
   }
 }
 
-class _GroupMetaPill extends StatelessWidget {
-  const _GroupMetaPill({
-    required this.label,
-    this.highlighted = false,
-    this.compact = false,
+@visibleForTesting
+class GrammarGroupProgressRing extends StatelessWidget {
+  const GrammarGroupProgressRing({
+    super.key,
+    required this.doneCount,
+    this.inProgressCount = 0,
+    required this.totalCount,
+    this.size = 28,
   });
 
-  final String label;
-  final bool highlighted;
-  final bool compact;
+  final int doneCount;
+  final int inProgressCount;
+  final int totalCount;
+  final double size;
+
+  bool get isComplete => totalCount > 0 && doneCount >= totalCount;
+
+  double get progress {
+    if (totalCount <= 0) return 0.0;
+    if (isComplete) return 1.0;
+    if (doneCount <= 0 && inProgressCount <= 0) return 0.0;
+    final double weighted = (doneCount + inProgressCount * 0.5) / totalCount;
+    return weighted.clamp(0.08, 0.95);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 9.5,
-        vertical: compact ? 4.5 : 5.5,
-      ),
-      decoration: BoxDecoration(
-        color: highlighted ? const Color(0xFFE7F5EC) : const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: highlighted
-              ? const Color(0xFFBAE0C7)
-              : const Color(0xFFDCE3EC),
-        ),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontFamily: AppTextStyles.fontFamily,
-          fontFamilyFallback: AppTextStyles.fontFallback,
-          fontSize: compact ? 11.4 : 12.2,
-          fontWeight: highlighted ? FontWeight.w700 : FontWeight.w600,
-          height: 1.0,
-          color: highlighted
-              ? AppColors.primary700
-              : AppColors.grey900.withValues(alpha: 0.85),
-          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-        ),
+    final String semanticsLabel = isComplete
+        ? 'Đã hoàn thành $doneCount trên $totalCount chủ điểm'
+        : (doneCount > 0 || inProgressCount > 0)
+        ? 'Đã xong $doneCount trên $totalCount chủ điểm'
+        : 'Chưa học, 0 trên $totalCount chủ điểm';
+    final Duration animDuration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 280);
+
+    return Semantics(
+      label: semanticsLabel,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: progress),
+        duration: animDuration,
+        curve: Curves.easeOutCubic,
+        builder: (BuildContext context, double animatedProgress, _) {
+          return SizedBox(
+            width: size,
+            height: size,
+            child: CustomPaint(
+              painter: _GrammarGroupProgressPainter(
+                progress: animatedProgress,
+                isComplete: isComplete && animatedProgress >= 0.999,
+              ),
+            ),
+          );
+        },
       ),
     );
   }
+}
+
+class _GrammarGroupProgressPainter extends CustomPainter {
+  const _GrammarGroupProgressPainter({
+    required this.progress,
+    required this.isComplete,
+  });
+
+  final double progress;
+  final bool isComplete;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double strokeWidth = size.width <= 24 ? 2.2 : 2.4;
+    final Offset center = Offset(size.width / 2, size.height / 2);
+    final double radius = (math.min(size.width, size.height) - strokeWidth) / 2;
+
+    if (isComplete) {
+      final Paint ringPaint = Paint()
+        ..color = AppColors.primary600
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth;
+      canvas.drawCircle(center, radius, ringPaint);
+
+      final Paint checkPaint = Paint()
+        ..color = AppColors.primary600
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = size.width <= 24 ? 2.2 : 2.5
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      final Path checkPath = Path()
+        ..moveTo(size.width * 0.28, size.height * 0.52)
+        ..lineTo(size.width * 0.44, size.height * 0.67)
+        ..lineTo(size.width * 0.72, size.height * 0.35);
+      canvas.drawPath(checkPath, checkPaint);
+      return;
+    }
+
+    final Paint trackPaint = Paint()
+      ..color = AppColors.grey400
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (progress > 0.001) {
+      final Paint arcPaint = Paint()
+        ..color = AppColors.primary600
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round;
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -math.pi / 2,
+        2 * math.pi * progress.clamp(0.0, 1.0),
+        false,
+        arcPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GrammarGroupProgressPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.isComplete != isComplete;
 }
 
 class _GrammarGroupTopicBox extends StatelessWidget {
@@ -1638,7 +1764,7 @@ class _GrammarGroupTopicBox extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: AppColors.grey5,
         borderRadius: bottomRadius,
         border: Border(
           left: borderSide,

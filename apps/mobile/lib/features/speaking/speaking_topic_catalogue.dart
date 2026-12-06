@@ -340,20 +340,9 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
           learningHeading('Luyện thêm', size: 18),
           const SizedBox(height: 8),
           _SpeakingRow(
+            key: const ValueKey('speaking-extra-ROLEPLAY'),
             title: 'Nhập vai tình huống',
             primary: true,
-            historyTooltip: 'Lịch sử nhập vai',
-            history: active
-                ? () => previewPush(
-                    context,
-                    VoiceConversationsPage(
-                      controller: controller,
-                      historyOnly: true,
-                      kind: 'ROLEPLAY',
-                      historyTitle: 'Lịch sử nhập vai',
-                    ),
-                  )
-                : null,
             detail: 'Hóa thân đời thực · Hoàn thành 3 nhiệm vụ',
             icon: Icons.theater_comedy_outlined,
             onTap: ready
@@ -364,47 +353,23 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                 : null,
           ),
           _SpeakingRow(
+            key: const ValueKey('speaking-extra-PICTURE_DESCRIPTION'),
             title: 'Miêu tả bức tranh',
-            history: active
-                ? () => previewPush(
-                    context,
-                    SpeakingHistoryPage(
-                      controller: controller,
-                      mode: 'PICTURE_DESCRIPTION',
-                    ),
-                  )
-                : null,
             detail: 'Quan sát tranh và diễn đạt · Tối đa 60 giây',
             icon: Icons.collections_outlined,
             imageUrl: 'assets/illustrations/picture-campus-cafe.jpg',
             onTap: ready ? () => openExtra('PICTURE_DESCRIPTION') : null,
           ),
           _SpeakingRow(
+            key: const ValueKey('speaking-extra-READ_ALOUD'),
             title: 'Bộ câu đọc mở rộng',
-            history: active
-                ? () => previewPush(
-                    context,
-                    SpeakingHistoryPage(
-                      controller: controller,
-                      mode: 'READ_ALOUD',
-                    ),
-                  )
-                : null,
             detail: 'Luyện thêm câu và đoạn ngắn',
             icon: Icons.menu_book_outlined,
             onTap: ready ? () => openExtra('READ_ALOUD') : null,
           ),
           _SpeakingRow(
+            key: const ValueKey('speaking-extra-TONGUE_TWISTER'),
             title: 'Thử thách phát âm',
-            history: active
-                ? () => previewPush(
-                    context,
-                    SpeakingHistoryPage(
-                      controller: controller,
-                      mode: 'TONGUE_TWISTER',
-                    ),
-                  )
-                : null,
             detail: 'Câu líu lưỡi theo từng màn',
             icon: Icons.emoji_events_outlined,
             onTap: ready ? () => openExtra('TONGUE_TWISTER') : null,
@@ -690,6 +655,7 @@ class _SpeakingTopicGridCard extends StatelessWidget {
 
 class _SpeakingRow extends StatelessWidget {
   const _SpeakingRow({
+    super.key,
     required this.title,
     this.detail,
     required this.icon,
@@ -788,25 +754,27 @@ class _SpeakingRow extends StatelessWidget {
         child: InkWell(onTap: onTap, child: content),
       ),
     );
+    final card = SizedBox(
+      width: double.infinity,
+      child: dark
+          ? target
+          : FigmaCard(padding: EdgeInsets.zero, child: target),
+    );
     return Padding(
       padding: EdgeInsets.only(bottom: marginBottom),
-      child: Row(
-        children: [
-          Expanded(
-            child: dark
-                ? target
-                : FigmaCard(padding: EdgeInsets.zero, child: target),
-          ),
-          if (history != null) ...[
-            const SizedBox(width: 4),
-            IconButton(
-              tooltip: historyTooltip ?? 'Lịch sử · $title',
-              onPressed: history,
-              icon: const Icon(Icons.history),
+      child: history == null
+          ? card
+          : Row(
+              children: [
+                Expanded(child: card),
+                const SizedBox(width: 4),
+                IconButton(
+                  tooltip: historyTooltip ?? 'Lịch sử · $title',
+                  onPressed: history,
+                  icon: const Icon(Icons.history),
+                ),
+              ],
             ),
-          ],
-        ],
-      ),
     );
   }
 }

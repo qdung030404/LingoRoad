@@ -790,25 +790,76 @@ class ProgressActionPillButton extends StatelessWidget {
   }
 }
 
-final RegExp _kProminentMetricPattern = RegExp(
-  r'^([0-9<>/.,+-]+)(\s*(?:phút|p|ngày|%))$',
+final RegExp _kFractionMetricPattern = RegExp(
+  r'^([0-9<>.,+-]+)(/[0-9.,]+)(\s*(?:phút|p|ngày|bài|%))?$',
 );
 
-Widget _buildProminentMetricValue(
+final RegExp _kProminentMetricPattern = RegExp(
+  r'^([0-9<>/.,+-]+)(\s*(?:phút|p|ngày|bài|%))$',
+);
+
+Widget buildProminentMetricValue(
   String raw, {
   required Color color,
   Color? unitColor,
   required double numSize,
+  double? denomSize,
   required double unitSize,
 }) {
-  final Match? match = _kProminentMetricPattern.firstMatch(raw.trim());
+  final String trimmed = raw.trim();
+  final Match? fractionMatch = _kFractionMetricPattern.firstMatch(trimmed);
+  if (fractionMatch != null) {
+    final String numPart = fractionMatch.group(1)!;
+    final String denomPart = fractionMatch.group(2)!;
+    final String? unitPart = fractionMatch.group(3);
+    final Color mutedTone = unitColor ?? color.withValues(alpha: 0.72);
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: numPart,
+            style: designHeading(numSize, color: color, height: 1.02).copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          TextSpan(
+            text: denomPart,
+            style: designHeading(
+              denomSize ?? (numSize * 0.64),
+              color: mutedTone,
+              height: 1.08,
+            ).copyWith(
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          if (unitPart != null && unitPart.isNotEmpty)
+            TextSpan(
+              text: unitPart,
+              style: designHeading(
+                unitSize,
+                color: mutedTone,
+                height: 1.1,
+              ).copyWith(fontWeight: FontWeight.w600),
+            ),
+        ],
+      ),
+      maxLines: 1,
+      softWrap: false,
+    );
+  }
+
+  final Match? match = _kProminentMetricPattern.firstMatch(trimmed);
   if (match == null) {
     return Text(
       raw,
       maxLines: 1,
       softWrap: false,
-      style: designHeading(15.5, color: color, height: 1.15).copyWith(
-        fontWeight: FontWeight.w700,
+      style: designHeading(numSize * 0.88, color: color, height: 1.08).copyWith(
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.4,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
@@ -820,8 +871,9 @@ Widget _buildProminentMetricValue(
       children: [
         TextSpan(
           text: numberPart,
-          style: designHeading(numSize, color: color, height: 1.05).copyWith(
+          style: designHeading(numSize, color: color, height: 1.02).copyWith(
             fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -829,7 +881,7 @@ Widget _buildProminentMetricValue(
           text: unitPart,
           style: designHeading(
             unitSize,
-            color: unitColor ?? color.withValues(alpha: 0.9),
+            color: unitColor ?? color.withValues(alpha: 0.88),
             height: 1.1,
           ).copyWith(fontWeight: FontWeight.w700),
         ),
@@ -937,15 +989,15 @@ class _ProgressReadoutStripState extends State<ProgressReadoutStrip>
         Flexible(
           flex: 0,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 132),
+            constraints: const BoxConstraints(maxWidth: 146),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
-              child: _buildProminentMetricValue(
+              child: buildProminentMetricValue(
                 widget.metric,
                 color: widget.metricColor,
-                numSize: narrow ? 19 : 22,
-                unitSize: narrow ? 12.5 : 13.5,
+                numSize: narrow ? 23 : 26,
+                unitSize: narrow ? 13 : 14,
               ),
             ),
           ),
@@ -1660,9 +1712,16 @@ class _RhythmCompactStatCell extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: ProgressPalette.slate25,
+        color: ProgressPalette.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ProgressPalette.slate100),
+        border: Border.all(color: ProgressPalette.slate200, width: 1.1),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A1A2029),
+            offset: Offset(0, 3),
+            blurRadius: 8,
+          ),
+        ],
       ),
       padding: EdgeInsets.symmetric(horizontal: narrow ? 10 : 12, vertical: 13),
       child: Column(
@@ -1699,16 +1758,17 @@ class _RhythmCompactStatCell extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 7),
+          const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: _buildProminentMetricValue(
+            child: buildProminentMetricValue(
               value,
               color: valueColor,
               unitColor: ProgressPalette.inkSecondary,
-              numSize: narrow ? 22 : 26,
-              unitSize: 14,
+              numSize: narrow ? 25 : 29,
+              denomSize: narrow ? 15.5 : 17.5,
+              unitSize: 13.5,
             ),
           ),
           if (sublabel != null && sublabel!.isNotEmpty) ...[
@@ -2479,33 +2539,43 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
               ],
             ),
           ],
-          const SizedBox(height: 14),
-          const Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              _HeatmapLegendItem(
-                label: 'Chưa có dữ liệu',
-                background: Color(0xFFF8FAFC),
-                borderColor: ProgressPalette.slateDashed,
-                dashed: true,
+          const SizedBox(height: 12),
+          const SizedBox(
+            width: double.infinity,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                key: Key('progressHeatmapLegendRow'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HeatmapLegendItem(
+                    label: 'Chưa có dữ liệu',
+                    background: Color(0xFFF8FAFC),
+                    borderColor: ProgressPalette.slateDashed,
+                    dashed: true,
+                  ),
+                  SizedBox(width: 10),
+                  _HeatmapLegendItem(
+                    label: 'Không học',
+                    background: ProgressPalette.slate50,
+                    borderColor: Color(0xFFDCE3EC),
+                  ),
+                  SizedBox(width: 10),
+                  _HeatmapLegendItem(
+                    label: 'Có học',
+                    background: ProgressPalette.emerald50,
+                    borderColor: ProgressPalette.emerald200,
+                  ),
+                  SizedBox(width: 10),
+                  _HeatmapLegendItem(
+                    label: 'Đạt mục tiêu',
+                    background: ProgressPalette.emerald700,
+                    borderColor: Color(0xFF175B2E),
+                  ),
+                ],
               ),
-              _HeatmapLegendItem(
-                label: 'Không học',
-                background: ProgressPalette.slate50,
-                borderColor: Color(0xFFDCE3EC),
-              ),
-              _HeatmapLegendItem(
-                label: 'Có học',
-                background: ProgressPalette.emerald50,
-                borderColor: ProgressPalette.emerald200,
-              ),
-              _HeatmapLegendItem(
-                label: 'Đạt mục tiêu',
-                background: ProgressPalette.emerald700,
-                borderColor: Color(0xFF175B2E),
-              ),
-            ],
+            ),
           ),
           if (sel != null) ...[
             const SizedBox(height: 14),
@@ -2770,12 +2840,12 @@ class _HeatmapLegendItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget swatch = Container(
-      width: 14,
-      height: 14,
+      width: 12,
+      height: 12,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(3.5),
         border: dashed ? null : Border.all(color: borderColor),
       ),
     );
@@ -2783,8 +2853,8 @@ class _HeatmapLegendItem extends StatelessWidget {
       swatch = CustomPaint(
         foregroundPainter: _DashedRRectPainter(
           color: borderColor,
-          radius: 4,
-          dashWidth: 3,
+          radius: 3.5,
+          dashWidth: 2.5,
           dashGap: 2,
         ),
         child: swatch,
@@ -2794,16 +2864,16 @@ class _HeatmapLegendItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         swatch,
-        const SizedBox(width: 5),
+        const SizedBox(width: 4),
         Text(
           label,
           maxLines: 1,
           softWrap: false,
           style: designText(
-            12,
+            11.5,
             weight: FontWeight.w500,
             color: ProgressPalette.inkSecondary,
-            height: 1.2,
+            height: 1.15,
           ),
         ),
       ],
@@ -4839,7 +4909,7 @@ class _OverallScoreStatTile extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -4849,11 +4919,12 @@ class _OverallScoreStatTile extends StatelessWidget {
               softWrap: false,
               style:
                   designHeading(
-                    narrow ? 20 : 22,
+                    narrow ? 23 : 26,
                     color: valueColor,
-                    height: 1.05,
+                    height: 1.02,
                   ).copyWith(
                     fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
             ),
@@ -4931,7 +5002,7 @@ class _TrendStatBlock extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -4941,11 +5012,12 @@ class _TrendStatBlock extends StatelessWidget {
               softWrap: false,
               style:
                   designHeading(
-                    narrow ? 21 : 23,
+                    narrow ? 24 : 27,
                     color: valueColor,
-                    height: 1.05,
+                    height: 1.02,
                   ).copyWith(
                     fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
             ),
@@ -6075,11 +6147,12 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
                         text: '${seg.count} ',
                         style:
                             designHeading(
-                              16,
+                              18.5,
                               color: seg.textColor,
-                              height: 1.15,
+                              height: 1.1,
                             ).copyWith(
                               fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
                               ],
@@ -6523,11 +6596,21 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
     final bool completedAll = count.total > 0 && count.done >= count.total;
     final pal = progressSkillThemeFor(key, metGoal: completedAll);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
       decoration: BoxDecoration(
-        color: pal.cardTint,
-        borderRadius: AppRadius.cardSm,
-        border: Border.all(color: pal.badgeBorder),
+        color: completedAll ? pal.cardTint : ProgressPalette.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: pal.badgeBorder.withValues(alpha: completedAll ? 1.0 : 0.85),
+          width: 1.2,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A1A2029),
+            offset: Offset(0, 3),
+            blurRadius: 8,
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -6535,16 +6618,15 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
+            child: buildProminentMetricValue(
               '${count.done}/${count.total}',
-              maxLines: 1,
-              style: designHeading(20, color: pal.accent, height: 1.1).copyWith(
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              color: pal.accent,
+              numSize: 25,
+              denomSize: 16,
+              unitSize: 13,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 5),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -6552,9 +6634,9 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
               label,
               maxLines: 1,
               style: designText(
-                12,
+                12.5,
                 weight: FontWeight.w600,
-                color: pal.accent,
+                color: ProgressPalette.inkSecondary,
                 height: 1.2,
               ),
             ),

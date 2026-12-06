@@ -135,14 +135,18 @@ class LearningPill extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[icon!, const SizedBox(width: 8)],
-            Text(
-              text,
-              style: designText(
-                14,
-                weight: FontWeight.w500,
-                color:
-                    color ??
-                    (selected ? AppColors.primary500 : AppColors.grey900),
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: designText(
+                  14,
+                  weight: FontWeight.w500,
+                  color:
+                      color ??
+                      (selected ? AppColors.primary500 : AppColors.grey900),
+                ),
               ),
             ),
           ],

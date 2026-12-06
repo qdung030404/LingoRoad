@@ -3422,15 +3422,6 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
             ),
           ),
         ],
-        SizedBox(height: cardGap),
-        ProgressStaggerEntrance(
-          index: 2,
-          child: ProgressRecentActivitiesCard(
-            activities: recentActivities,
-            maxItems: 3,
-            onOpenAll: onOpenHistoryModal,
-          ),
-        ),
       ],
     );
   }

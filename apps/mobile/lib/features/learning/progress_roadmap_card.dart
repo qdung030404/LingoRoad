@@ -135,9 +135,29 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
   late String _selectedCefr = widget.activeCefr;
   int _cefrDir = 1;
   bool _started = false;
+  final Map<String, GlobalKey> _milestoneNodeKeys = {
+    for (final lvl in _cefrOrder) lvl: GlobalKey(),
+  };
 
   late final AnimationController _trackCtrl;
   late final AnimationController _summaryCtrl;
+
+  GlobalKey _nodeKeyFor(String cefrLevel) =>
+      _milestoneNodeKeys.putIfAbsent(cefrLevel.toUpperCase(), GlobalKey.new);
+
+  void _ensureMilestoneVisible(String cefrLevel, {bool animate = true}) {
+    final ctx = _milestoneNodeKeys[cefrLevel.toUpperCase()]?.currentContext;
+    if (ctx == null) return;
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+    Scrollable.ensureVisible(
+      ctx,
+      alignment: 0.5,
+      duration: (!animate || reduceMotion)
+          ? Duration.zero
+          : const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   @override
   void initState() {
@@ -164,6 +184,11 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
       } else {
         _trackCtrl.forward(from: 0.0);
       }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _cefrOrder.indexOf(_selectedCefr.toUpperCase()) >= 3) {
+          _ensureMilestoneVisible(_selectedCefr, animate: false);
+        }
+      });
     } else if (reduceMotion) {
       _trackCtrl.value = 1.0;
       _summaryCtrl.value = 1.0;
@@ -175,6 +200,11 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.activeCefr != widget.activeCefr) {
       _selectedCefr = widget.activeCefr;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _cefrOrder.indexOf(_selectedCefr.toUpperCase()) >= 3) {
+          _ensureMilestoneVisible(_selectedCefr, animate: false);
+        }
+      });
     } else if (widget.milestones.isNotEmpty &&
         !widget.milestones.any((m) => m.cefrLevel == _selectedCefr)) {
       _selectedCefr = widget.activeCefr;
@@ -211,6 +241,9 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
     } else {
       _summaryCtrl.forward(from: 0.0);
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _ensureMilestoneVisible(nextCefr);
+    });
   }
 
   String _resolvedTargetCefr() {
@@ -231,8 +264,9 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
   @override
   Widget build(BuildContext context) {
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
-    final double ringSize = narrow ? 38.0 : 42.0;
+    final double ringSize = narrow ? 56.0 : 60.0;
     final double ringCenterY = 6.0 + ringSize / 2;
+    final double minSlotWidth = narrow ? 76.0 : 82.0;
     final String target = _resolvedTargetCefr();
     final List<CefrMilestoneEntry> list = widget.milestones;
 
@@ -308,48 +342,80 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
               ),
             )
           else if (selected != null) ...[
-            const SizedBox(height: 18),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: RepaintBoundary(
-                        child: CustomPaint(
-                          key: const Key('progressRoadmapChartCanvas'),
-                          painter: _CefrHorizontalTrackPainter(
-                            count: list.length,
-                            currentIdx: currentIdx,
-                            ringCenterY: ringCenterY,
-                            trackAnimation: _trackCtrl,
-                            repaint: _trackCtrl,
+            const SizedBox(height: 16),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                const double edgePad = 6.0;
+                final double innerAvailable = math.max(
+                  0.0,
+                  constraints.maxWidth - edgePad * 2,
+                );
+                final double minTotalWidth = list.length * minSlotWidth;
+                final double trackWidth = math.max(
+                  innerAvailable,
+                  minTotalWidth,
+                );
+                final double slotWidth = list.isEmpty
+                    ? minSlotWidth
+                    : trackWidth / list.length;
+
+                return SingleChildScrollView(
+                  key: const Key('progressRoadmapTrackScroll'),
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: edgePad,
+                    vertical: 6,
+                  ),
+                  child: SizedBox(
+                    width: trackWidth,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                key: const Key('progressRoadmapChartCanvas'),
+                                painter: _CefrHorizontalTrackPainter(
+                                  count: list.length,
+                                  currentIdx: currentIdx,
+                                  ringCenterY: ringCenterY,
+                                  trackAnimation: _trackCtrl,
+                                  repaint: _trackCtrl,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var i = 0; i < list.length; i++)
+                              SizedBox(
+                                key: _nodeKeyFor(list[i].cefrLevel),
+                                width: slotWidth,
+                                child: _buildMilestoneNode(
+                                  milestone: list[i],
+                                  isActive:
+                                      list[i].cefrLevel == widget.activeCefr ||
+                                      list[i].status == 'IN_PROGRESS',
+                                  isLocked:
+                                      hasIncompleteActive && i > currentIdx,
+                                  isTarget: list[i].cefrLevel == target,
+                                  isSelected:
+                                      list[i].cefrLevel == selected!.cefrLevel,
+                                  narrow: narrow,
+                                  ringSize: ringSize,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (var i = 0; i < list.length; i++)
-                        Expanded(
-                          child: _buildMilestoneNode(
-                            milestone: list[i],
-                            isActive: list[i].cefrLevel == widget.activeCefr ||
-                                list[i].status == 'IN_PROGRESS',
-                            isLocked: hasIncompleteActive && i > currentIdx,
-                            isTarget: list[i].cefrLevel == target,
-                            isSelected: list[i].cefrLevel == selected.cefrLevel,
-                            narrow: narrow,
-                            ringSize: ringSize,
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+                );
+              },
             ),
             const Divider(
               height: 30,
@@ -524,7 +590,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
         : ProgressPalette.inkTertiary;
 
     final double ringStrokeWidth =
-        (isSelected || isActive || effectiveCompleted) ? 3.2 : 2.4;
+        (isSelected || isActive || effectiveCompleted) ? 5.4 : 4.5;
     final Duration nodeAnimDur = reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 180);
@@ -545,8 +611,8 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
           key: ValueKey('progressSelectedCapsule_${milestone.cefrLevel}'),
           duration: nodeAnimDur,
           curve: Curves.easeOutCubic,
-          constraints: const BoxConstraints(minHeight: 74),
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 1),
+          constraints: const BoxConstraints(minHeight: 96),
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -561,7 +627,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                       ? [
                           BoxShadow(
                             color: haloColor,
-                            spreadRadius: 4.0,
+                            spreadRadius: 5.0,
                           ),
                         ]
                       : null,
@@ -588,7 +654,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                       maxLines: 1,
                       softWrap: false,
                       style: designHeading(
-                        narrow ? 12 : 13,
+                        narrow ? 15 : 16,
                         color: cefrColor,
                         height: 1.0,
                       ).copyWith(
@@ -601,20 +667,20 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                         top: -2,
                         right: -2,
                         child: Container(
-                          width: 16,
-                          height: 16,
+                          width: 20,
+                          height: 20,
                           decoration: BoxDecoration(
                             color: ProgressPalette.emerald700,
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: ProgressPalette.white,
-                              width: 1.5,
+                              width: 2.0,
                             ),
                           ),
                           alignment: Alignment.center,
                           child: const Icon(
                             Icons.check_rounded,
-                            size: 10,
+                            size: 12,
                             color: ProgressPalette.white,
                           ),
                         ),
@@ -624,20 +690,20 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                         top: -3,
                         right: -3,
                         child: Container(
-                          width: 17,
-                          height: 17,
+                          width: 21,
+                          height: 21,
                           decoration: BoxDecoration(
                             color: ProgressPalette.amberAccent,
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: ProgressPalette.white,
-                              width: 1.5,
+                              width: 2.0,
                             ),
                           ),
                           alignment: Alignment.center,
                           child: const Icon(
                             Icons.flag_rounded,
-                            size: 10,
+                            size: 12,
                             color: ProgressPalette.white,
                           ),
                         ),
@@ -647,8 +713,8 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                         bottom: -2,
                         right: -2,
                         child: Container(
-                          width: 15,
-                          height: 15,
+                          width: 19,
+                          height: 19,
                           decoration: BoxDecoration(
                             color: isTarget
                                 ? ProgressPalette.amberBg
@@ -656,7 +722,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: ProgressPalette.white,
-                              width: 1.5,
+                              width: 2.0,
                             ),
                           ),
                           alignment: Alignment.center,
@@ -665,7 +731,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                             key: ValueKey(
                               'progressMilestoneLock_${milestone.cefrLevel}',
                             ),
-                            size: 9,
+                            size: 11,
                             color: isTarget
                                 ? ProgressPalette.amberInk
                                 : ProgressPalette.inkTertiary,
@@ -675,10 +741,10 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                   ],
                 ),
               ),
-              const SizedBox(height: 7),
+              const SizedBox(height: 8),
               if (!isLocked) ...[
                 SizedBox(
-                  height: 15,
+                  height: 17,
                   child: Center(
                     child: effectiveCompleted
                         ? FittedBox(
@@ -688,8 +754,8 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                               maxLines: 1,
                               softWrap: false,
                               style: designText(
-                                12,
-                                weight: FontWeight.w600,
+                                12.5,
+                                weight: FontWeight.w700,
                                 color: ProgressPalette.emerald700,
                                 height: 1.1,
                               ),
@@ -700,7 +766,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                             maxLines: 1,
                             softWrap: false,
                             style: designText(
-                              12,
+                              13,
                               weight: FontWeight.w700,
                               color: pctColor,
                               height: 1.1,
@@ -715,7 +781,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                 if (roleLabel != null) ...[
                   const SizedBox(height: 2),
                   SizedBox(
-                    height: 15,
+                    height: 16,
                     child: Center(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -724,7 +790,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                           maxLines: 1,
                           softWrap: false,
                           style: designText(
-                            11.5,
+                            12,
                             weight: FontWeight.w600,
                             color: roleColor,
                             height: 1.15,
@@ -736,7 +802,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                 ],
               ] else if (roleLabel != null) ...[
                 SizedBox(
-                  height: 15,
+                  height: 16,
                   child: Center(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -745,7 +811,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                         maxLines: 1,
                         softWrap: false,
                         style: designText(
-                          11.5,
+                          12,
                           weight: FontWeight.w600,
                           color: roleColor,
                           height: 1.15,
@@ -796,12 +862,6 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
     final double ratio = (!isLocked && sel.totalLessons > 0)
         ? (displayedDone / sel.totalLessons).clamp(0.0, 1.0)
         : 0.0;
-    final ProgressSuggestedLesson? suggested = isLocked
-        ? null
-        : (widget.suggestedByCefr[sel.cefrLevel] ??
-              widget.suggestedByCefr[sel.cefrLevel.toUpperCase()]);
-    final bool canContinue =
-        widget.onContinueMilestone != null && !completed && !isLocked;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -944,168 +1004,17 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
           ),
         ],
         const SizedBox(height: 16),
-        if (canContinue) ...[
-          if (suggested != null)
-            _buildUnifiedNextStepCard(sel, suggested)
-          else
-            SizedBox(
-              width: double.infinity,
-              child: ProgressActionPillButton(
-                key: const Key('progressContinueMilestone'),
-                label: 'Tiếp tục ${sel.cefrLevel} →',
-                onPressed: () => widget.onContinueMilestone!(sel, null),
-              ),
-            ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: ProgressActionPillButton(
-              key: const Key('progressOpenMilestoneDetail'),
-              label: 'Xem chi tiết mốc ${sel.cefrLevel} →',
-              petrolSecondary: true,
-              onPressed: () =>
-                  (widget.onOpenMilestoneDetail ?? widget.onSelectMilestone)(
-                    sel,
-                  ),
-            ),
+        SizedBox(
+          width: double.infinity,
+          child: ProgressActionPillButton(
+            key: const Key('progressOpenMilestoneDetail'),
+            label: 'Xem chi tiết mốc ${sel.cefrLevel} →',
+            petrolSecondary: true,
+            onPressed: () =>
+                (widget.onOpenMilestoneDetail ?? widget.onSelectMilestone)(sel),
           ),
-        ] else ...[
-          if (suggested != null) ...[
-            _buildSuggestedStrip(sel, suggested),
-            const SizedBox(height: 12),
-          ],
-          SizedBox(
-            width: double.infinity,
-            child: ProgressActionPillButton(
-              key: const Key('progressOpenMilestoneDetail'),
-              label: 'Xem chi tiết mốc ${sel.cefrLevel} →',
-              petrolSecondary: true,
-              onPressed: () =>
-                  (widget.onOpenMilestoneDetail ?? widget.onSelectMilestone)(
-                    sel,
-                  ),
-            ),
-          ),
-        ],
+        ),
       ],
-    );
-  }
-
-  Widget _buildUnifiedNextStepCard(
-    CefrMilestoneEntry sel,
-    ProgressSuggestedLesson suggested,
-  ) {
-    return Container(
-      key: const Key('progressRoadmapSuggestion'),
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF4FAF6),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ProgressPalette.emerald100),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => widget.onContinueMilestone!(sel, suggested),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Tiếp theo: ${suggested.title}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: designText(
-                    14,
-                    weight: FontWeight.w700,
-                    color: ProgressPalette.ink,
-                    height: 1.35,
-                  ),
-                ),
-                if (suggested.subtitle.trim().isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    suggested.subtitle,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: designText(
-                      12.5,
-                      weight: FontWeight.w500,
-                      color: ProgressPalette.inkSecondary,
-                      height: 1.25,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ProgressActionPillButton(
-              key: const Key('progressContinueMilestone'),
-              label: 'Tiếp tục ${sel.cefrLevel} →',
-              onPressed: () => widget.onContinueMilestone!(sel, suggested),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSuggestedStrip(
-    CefrMilestoneEntry sel,
-    ProgressSuggestedLesson suggested,
-  ) {
-    final Widget strip = Container(
-      key: const Key('progressRoadmapSuggestion'),
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF4FAF6),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ProgressPalette.emerald100),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Tiếp theo: ${suggested.title}',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: designText(
-              14,
-              weight: FontWeight.w700,
-              color: ProgressPalette.ink,
-              height: 1.35,
-            ),
-          ),
-          if (suggested.subtitle.trim().isNotEmpty) ...[
-            const SizedBox(height: 3),
-            Text(
-              suggested.subtitle,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: designText(
-                12.5,
-                weight: FontWeight.w500,
-                color: ProgressPalette.inkSecondary,
-                height: 1.25,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-    if (widget.onContinueMilestone == null) return strip;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => widget.onContinueMilestone!(sel, suggested),
-      child: strip,
     );
   }
 
@@ -1124,13 +1033,24 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
         : 0.0;
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: narrow ? 8 : 11,
-        vertical: 11,
+        horizontal: narrow ? 9 : 12,
+        vertical: 12,
       ),
       decoration: BoxDecoration(
-        color: ProgressPalette.slate25,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ProgressPalette.slate100),
+        color: isLocked ? ProgressPalette.slate25 : ProgressPalette.white,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(
+          color: isLocked ? ProgressPalette.slate100 : pal.badgeBorder,
+        ),
+        boxShadow: isLocked
+            ? null
+            : const [
+                BoxShadow(
+                  color: Color(0x0A1A2029),
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1150,28 +1070,23 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
               ),
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
+            child: buildProminentMetricValue(
               '$done/$total bài',
-              maxLines: 1,
-              softWrap: false,
-              style: designHeading(
-                14,
-                color: isLocked ? ProgressPalette.inkTertiary : pal.accent,
-                height: 1.15,
-              ).copyWith(
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              color: isLocked ? ProgressPalette.inkTertiary : pal.accent,
+              unitColor: ProgressPalette.inkSecondary,
+              numSize: narrow ? 22 : 25,
+              denomSize: narrow ? 14.5 : 16.5,
+              unitSize: 12.5,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 9),
           ProgressAnimatedBar(
             value: ratio,
-            minHeight: 5,
+            minHeight: 6,
             backgroundColor: isLocked ? ProgressPalette.slate100 : pal.trackBg,
             color: isLocked ? ProgressPalette.slate200 : pal.stripe,
           ),
@@ -1236,10 +1151,10 @@ class _CefrHorizontalTrackPainter extends CustomPainter {
         y,
         Paint()
           ..color = const Color(0xFFCBD5E1)
-          ..strokeWidth = 1.8
+          ..strokeWidth = 2.6
           ..strokeCap = StrokeCap.round,
-        dash: 3.5,
-        gap: 3.5,
+        dash: 5.0,
+        gap: 4.5,
       );
     }
 
@@ -1251,7 +1166,7 @@ class _CefrHorizontalTrackPainter extends CustomPainter {
         Offset(animatedEnd, y),
         Paint()
           ..color = ProgressPalette.emerald700
-          ..strokeWidth = 2.4
+          ..strokeWidth = 3.6
           ..strokeCap = StrokeCap.round,
       );
     }
