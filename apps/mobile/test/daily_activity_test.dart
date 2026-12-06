@@ -271,7 +271,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Lộ trình trong ngày'), findsOneWidget);
+      expect(find.text('Lộ trình hôm nay'), findsOneWidget);
       expect(find.text('Điều chỉnh'), findsOneWidget);
       expect(find.byKey(const Key('dailyHomeMinutesStrip')), findsNothing);
       expect(find.text('Subject pronouns & to be'), findsOneWidget);
@@ -433,8 +433,13 @@ void main() {
       expect(find.text('Ordering Breakfast at Sunny Bakery'), findsOneWidget);
       expect(find.text('Checking Tomorrow Timetable'), findsOneWidget);
       expect(find.text('Forgotten Jacket at a Hotel'), findsOneWidget);
-      expect(find.textContaining('Luyện viết A2 · Thư / Email'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const ValueKey('daily-plan-wrt-1')));
+      expect(
+        find.textContaining('Luyện viết A2 · Thư / Email'),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('daily-plan-wrt-1')),
+      );
       await tester.tap(find.byKey(const ValueKey('daily-plan-wrt-1')));
       await tester.pumpAndSettle();
       expect(openedWritingId, 'wrt-1');
@@ -464,9 +469,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          home: Scaffold(
-            body: DailyStudyMinutesStrip(daily: daily),
-          ),
+          home: Scaffold(body: DailyStudyMinutesStrip(daily: daily)),
         ),
       );
       expect(find.byKey(const Key('dailyHomeMinutesStrip')), findsOneWidget);
@@ -490,9 +493,7 @@ void main() {
               size: Size(320, 640),
               textScaler: TextScaler.linear(1.6),
             ),
-            child: Scaffold(
-              body: DailyStudyMinutesStrip(daily: daily),
-            ),
+            child: Scaffold(body: DailyStudyMinutesStrip(daily: daily)),
           ),
         ),
       );
@@ -509,9 +510,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          home: Scaffold(
-            body: DailyStudyMinutesStrip(daily: daily),
-          ),
+          home: Scaffold(body: DailyStudyMinutesStrip(daily: daily)),
         ),
       );
       expect(find.byKey(const Key('dailyGoalMet')), findsOneWidget);

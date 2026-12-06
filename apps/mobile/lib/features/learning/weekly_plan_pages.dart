@@ -14,23 +14,23 @@ Widget learningSegments(
   ValueChanged<int> onChange, {
   List<String>? icons,
 }) {
-  final bool slideSelection = icons == null && labels.length == 2;
+  final bool slideSelection = labels.length >= 2;
+  final BorderRadius pillRadius =
+      icons == null ? AppRadius.buttonRadius : AppRadius.tagRadius;
   final Row buttons = Row(
     children: [
       for (var i = 0; i < labels.length; i++)
         Expanded(
           child: InkWell(
             onTap: () => onChange(i),
-            borderRadius: AppRadius.buttonRadius,
+            borderRadius: pillRadius,
             child: Container(
               padding: EdgeInsets.symmetric(vertical: icons == null ? 11.5 : 8),
               decoration: slideSelection
                   ? null
                   : BoxDecoration(
                       color: selected == i ? Colors.white : Colors.transparent,
-                      borderRadius: icons == null
-                          ? AppRadius.buttonRadius
-                          : AppRadius.tagRadius,
+                      borderRadius: pillRadius,
                       boxShadow: selected == i ? AppShadows.level1 : null,
                     ),
               child: Column(
@@ -68,20 +68,23 @@ Widget learningSegments(
               Positioned.fill(
                 child: Builder(
                   builder: (context) => AnimatedAlign(
-                    alignment: selected == 0
-                        ? AlignmentDirectional.centerStart
-                        : AlignmentDirectional.centerEnd,
+                    alignment: Alignment(
+                      labels.length == 1
+                          ? 0
+                          : -1 + 2 * selected / (labels.length - 1),
+                      0,
+                    ),
                     duration: MediaQuery.disableAnimationsOf(context)
                         ? Duration.zero
-                        : const Duration(milliseconds: 260),
-                    curve: Curves.easeInOutCubic,
+                        : const Duration(milliseconds: 280),
+                    curve: Curves.easeOutCubic,
                     child: FractionallySizedBox(
-                      widthFactor: 0.5,
+                      widthFactor: 1 / labels.length,
                       heightFactor: 1,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: AppRadius.buttonRadius,
+                          borderRadius: pillRadius,
                           boxShadow: AppShadows.level1,
                         ),
                       ),

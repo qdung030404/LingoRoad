@@ -53,6 +53,7 @@ import 'preview_profile_sheet.dart';
 import 'preview_sample_sections.dart';
 import 'progress_dashboard.dart';
 import 'srs_review_page.dart';
+import 'sub_tab_swipe.dart';
 import 'weekly_plan_pages.dart';
 import 'word_collection_pages.dart';
 import 'word_library.dart';
@@ -264,6 +265,8 @@ class _LearningPreviewState extends State<LearningPreview>
               _isSessionAccountCurrent() && learning?.accountId == _accountId,
         );
   final tabs = PageController();
+  final SubTabSwipeController roadSwipe = SubTabSwipeController();
+  final SubTabSwipeController practiceSwipe = SubTabSwipeController();
   int? _jumpingToTab;
   void switchTab(int index) {
     if (!tabs.hasClients) return;
@@ -454,6 +457,8 @@ class _LearningPreviewState extends State<LearningPreview>
     levelUpController?.dispose();
     if (widget.notificationController == null) notifications.dispose();
     library.dispose();
+    roadSwipe.dispose();
+    practiceSwipe.dispose();
     tabs.dispose();
     selectedTab.dispose();
     showPreviousLevels.dispose();

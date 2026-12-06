@@ -122,7 +122,10 @@ class _FakeSpeakingRepo extends SpeakingRepository {
   };
 
   @override
-  Future<Json> history({String? cursor}) async => {'items': [], 'nextCursor': null};
+  Future<Json> history({String? cursor}) async => {
+    'items': [],
+    'nextCursor': null,
+  };
 }
 
 class _FakeSpeakingRecorder implements SpeakingRecorder {
@@ -377,7 +380,7 @@ void main() {
           matching: find.byType(Image),
         ),
       );
-      expect((avatarImg.image as ResizeImage).width, 88);
+      expect((avatarImg.image as ResizeImage).width, 96);
     },
   );
 
@@ -508,7 +511,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(body: RecordingWaveform(amplitudes: amplitudes.stream)),
+          home: Scaffold(
+            body: RecordingWaveform(amplitudes: amplitudes.stream),
+          ),
         ),
       );
 

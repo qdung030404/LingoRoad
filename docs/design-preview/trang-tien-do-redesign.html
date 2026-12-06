@@ -1,0 +1,3771 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Trang Tiến độ · Thiết kế lại · LingoRoad Preview Studio</title>
+  <style>
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("../../apps/mobile/assets/fonts/Inter-Variable.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: #E2EBE6;
+      color: #1A2029;
+      font-family: "Inter", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 2px solid #1E713B;
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .ico {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      flex: none;
+      vertical-align: middle;
+    }
+    .ico svg {
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ico.xs { width: 14px; height: 14px; }
+    .ico.sm { width: 16px; height: 16px; }
+    .ico.md { width: 18px; height: 18px; }
+    .ico.lg { width: 22px; height: 22px; }
+
+    /* ========== REVIEWER STUDIO BAR (OUTSIDE PHONE) ========== */
+    .reviewer-bar {
+      width: min(1100px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #C8D6CE;
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(20, 42, 28, 0.06);
+      font-size: 12.5px;
+    }
+    .rv-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+    .rv-brand-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .rv-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: #1A2029;
+      white-space: nowrap;
+    }
+    .rv-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #59B070;
+      box-shadow: 0 0 0 3px #E7F6ED;
+    }
+    .rv-sample-tag {
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: #E7F6ED;
+      border: 1px solid #A3DCB3;
+      color: #1E713B;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .rv-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .rv-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      background: #EDF1F6;
+      border: 1px solid #E1E7EF;
+      border-radius: 11px;
+      max-width: 100%;
+    }
+    .rv-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #5B6574;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+    }
+    .rv-btn:hover { color: #1A2029; }
+    .rv-btn:active { transform: scale(0.97); }
+    .rv-btn[aria-pressed="true"] {
+      background: #FFFFFF;
+      color: #1E713B;
+      box-shadow: 0 1px 4px rgba(26, 32, 41, 0.09);
+    }
+    .rv-ux-toggle {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 11px;
+      border: 1px solid #A3DCB3;
+      background: #E7F6ED;
+      color: #1E713B;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+    .rv-ux-toggle:hover { background: #DCF1E0; }
+    .rv-ux-toggle[aria-pressed="false"] {
+      background: #FFFFFF;
+      border-color: #DBE2EB;
+      color: #5B6574;
+    }
+    .rv-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #EDF1F6;
+      font-size: 12px;
+      color: #5B6574;
+    }
+    .rv-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #1A2029;
+    }
+
+    /* ========== STUDIO WORKSPACE STAGE ========== */
+    .studio-stage {
+      width: min(1100px, 100%);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 20px;
+    }
+    @media (max-width: 960px) {
+      .studio-stage { flex-direction: column; align-items: center; }
+    }
+
+    /* ========== PHONE SIMULATOR FRAME (LOCKED TO LINGOROAD EMERALD + SLATE LIGHT UI DNA) ========== */
+    .phone-sim {
+      --bg: #F4F7FB;
+      --surface: #FFFFFF;
+      --input-bg: #EDF1F6;
+      --ink: #1A2029;
+      --ink-secondary: #5B6574;
+      --ink-tertiary: #657482;
+      --border-light: #E4E9F0;
+      --border: #DBE2EB;
+      --border-strong: #CCD6E0;
+
+      --primary-25: #E7F6ED;
+      --primary-50: #DCF1E0;
+      --primary-100: #CCF4DC;
+      --primary-200: #A3DCB3;
+      --primary-500: #59B070;
+      --primary-600: #418A54;
+      --primary-650: #2E7D4A;
+      --primary-700: #1E713B;
+      --primary-800: #20623F;
+      --primary-900: #1F4524;
+
+      --warning-0: #FFF7EA;
+      --warning-border: #F5DEC0;
+      --warning-ring: #E28F01;
+      --warning-ink: #9A5500;
+
+      --error-bg: #FDF2F3;
+      --error-border: #FCD0D2;
+      --error-ink-aa: #B22B23;
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-display: "Be Vietnam Pro", "Inter", system-ui, -apple-system, sans-serif;
+      --font-body: "Inter", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+
+      width: min(414px, 100%);
+      height: min(868px, calc(100dvh - 138px));
+      min-height: 620px;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      border: 1px solid #C2CFC8;
+      border-radius: 34px;
+      box-shadow: 0 24px 60px rgba(20, 44, 28, 0.18);
+      transition: width 0.28s var(--ease-spring);
+    }
+
+    body.viewport-320 .phone-sim { width: 320px; }
+
+    /* ========== PHONE SCREEN & MORPHING TOP CHROME ========== */
+    .screen {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .top-chrome {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 15;
+      background: rgba(255, 255, 255, 0);
+      border-bottom: 1px solid rgba(228, 233, 240, 0);
+      transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .screen.is-scrolled .top-chrome {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom-color: rgba(228, 233, 240, 0.95);
+      box-shadow: 0 4px 16px rgba(19, 44, 28, 0.06);
+    }
+
+    .statusbar {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 22px 0 20px;
+      color: rgba(255, 255, 255, 0.96);
+      font: 600 12.5px/1 system-ui, sans-serif;
+      transition: color 0.22s ease;
+    }
+    .screen.is-scrolled .statusbar { color: #394452; }
+    .status-icons { display: inline-flex; align-items: center; gap: 5px; }
+    .status-icons svg { width: 15px; height: 13px; fill: currentColor; }
+
+    .nav-bar {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px 0 16px;
+      gap: 8px;
+    }
+    .nav-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      flex: 1;
+    }
+    .nav-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .nav-heading {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      text-shadow: 0 1px 8px rgba(10, 30, 18, 0.24);
+      transition: color 0.22s ease, font-size 0.22s ease;
+      white-space: nowrap;
+    }
+    .screen.is-scrolled .nav-heading {
+      color: #1A2029;
+      font-size: 15px;
+      text-shadow: none;
+    }
+    .nav-scrolled-goal {
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--primary-25);
+      border: 1px solid #A3DCB3;
+      color: var(--primary-700);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translate3d(0, 4px, 0);
+      transition: opacity 0.22s ease, transform 0.24s var(--ease-spring);
+      white-space: nowrap;
+    }
+    .screen.is-scrolled .nav-scrolled-goal {
+      opacity: 1;
+      max-height: 24px;
+      transform: translate3d(0, 0, 0);
+    }
+    .nav-scrolled-stage {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink-secondary);
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translate3d(0, 4px, 0);
+      transition: opacity 0.22s ease, transform 0.24s var(--ease-spring);
+      white-space: nowrap;
+    }
+    .screen.is-scrolled .nav-scrolled-stage {
+      opacity: 1;
+      max-height: 20px;
+      margin-top: 2px;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+    .nav-circle-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.14s var(--ease-spring);
+    }
+    .nav-circle-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .nav-circle-btn:active { transform: scale(0.92); }
+    .screen.is-scrolled .nav-circle-btn {
+      background: #E7F6ED;
+      border-color: #A3DCB3;
+      color: #1E713B;
+      backdrop-filter: none;
+    }
+
+    .nav-avatar-btn {
+      width: 40px;
+      height: 40px;
+      padding: 2px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 255, 255, 0.92);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(13, 38, 22, 0.18);
+      transition: transform 0.14s var(--ease-spring);
+    }
+    .nav-avatar-btn:active { transform: scale(0.93); }
+    .nav-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #DCF1E0;
+      color: #1E713B;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    /* ========== SCROLLABLE BODY + EMERALD BACKDROP ========== */
+    .screen-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      position: relative;
+      scrollbar-width: none;
+    }
+    .screen-scroll::-webkit-scrollbar { display: none; }
+
+    .emerald-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 390px;
+      pointer-events: none;
+      z-index: 0;
+      transform: translate3d(0, var(--parallax-y, 0px), 0);
+      will-change: transform;
+      background:
+        radial-gradient(circle at 84% 12%, rgba(166, 240, 192, 0.26), rgba(166, 240, 192, 0) 56%),
+        linear-gradient(
+          180deg,
+          #1B3F26 0%,
+          #255B37 22%,
+          #357D4C 40%,
+          #54A56C 56%,
+          #8EC99F 71%,
+          #C8E6D2 84%,
+          #E7F3ED 93%,
+          #F4F7FB 100%
+        );
+    }
+
+    .hero-section {
+      position: relative;
+      z-index: 2;
+      padding: 88px 16px 12px;
+    }
+
+    .hero-glass-card {
+      padding: 15px;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.11));
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 28px rgba(13, 38, 22, 0.20);
+      color: #FFFFFF;
+    }
+    .hero-stage-top {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hero-stage-copy {
+      min-width: 0;
+      flex: 1;
+    }
+    .hero-badges-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-placement-pill {
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.96);
+      white-space: nowrap;
+    }
+    .hero-goal-pill {
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      color: #1E713B;
+      white-space: nowrap;
+    }
+    .hero-stage-title {
+      margin-top: 7px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .hero-pct-ring {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 11px;
+      border-radius: 13px;
+      background: rgba(16, 46, 28, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      min-width: 58px;
+    }
+    .hero-pct-num {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .hero-bar-track {
+      margin-top: 11px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+    }
+    .hero-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #CCF4DC, #FFFFFF);
+      transition: width 0.52s var(--ease-spring);
+    }
+
+    /* 3 Compact 2-Line Glass KPI Pills (NO 3rd subline, NO ellipsis!) */
+    .hero-kpi-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .hero-kpi-pill {
+      padding: 9px 8px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(16, 46, 28, 0.30);
+      color: #FFFFFF;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      transition: background 0.18s ease, transform 0.14s var(--ease-spring);
+    }
+    .hero-kpi-pill:hover { background: rgba(16, 46, 28, 0.42); }
+    .hero-kpi-pill:active { transform: scale(0.97); }
+    .kpi-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.90);
+      white-space: nowrap;
+    }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* ========== CONTENT STACK ========== */
+    .content-stack {
+      position: relative;
+      z-index: 3;
+      padding: 2px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      overflow-x: clip;
+    }
+
+    /* ========== SLIDING 3-TAB SEGMENTED CONTROL ========== */
+    .segments-wrap {
+      position: sticky;
+      top: 86px;
+      z-index: 10;
+      padding: 2px 0;
+    }
+    .segments {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 4px;
+      background: rgba(232, 238, 244, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      border-radius: 99px;
+      box-shadow: 0 6px 18px rgba(19, 44, 28, 0.08);
+      backdrop-filter: blur(10px);
+    }
+    .seg-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      border-radius: 99px;
+      background: #FFFFFF;
+      border: 1px solid #E4EBE6;
+      box-shadow: 0 2px 8px rgba(24, 48, 32, 0.10);
+      transform: translate3d(calc(var(--idx, 0) * 100%), 0, 0);
+      transition: transform 0.28s var(--ease-spring);
+      pointer-events: none;
+    }
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 40px;
+      padding: 6px 6px;
+      border: 0;
+      border-radius: 99px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 0;
+      white-space: nowrap;
+      transition: color 0.2s ease, transform 0.12s ease;
+    }
+    .seg-btn:active { transform: scale(0.97); }
+    .seg-btn[aria-selected="true"] { color: var(--primary-700); font-weight: 700; }
+
+    .bento-mode-banner {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #CFE9D8;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary-700);
+      box-shadow: 0 3px 10px rgba(19, 44, 28, 0.05);
+      white-space: nowrap;
+    }
+    .bento-switch-link {
+      border: 0;
+      background: var(--primary-25);
+      color: var(--primary-700);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .cards-flow { display: flex; flex-direction: column; gap: 13px; }
+    .cards-flow.enter-right { animation: paneInRight 0.26s var(--ease-spring) both; }
+    .cards-flow.enter-left { animation: paneInLeft 0.26s var(--ease-spring) both; }
+    .cards-flow.enter-fade { animation: fadeUpSm 0.26s var(--ease-spring) both; }
+
+    /* ========== SURFACE CARDS (STRICT SINGLE-ROW HEADERS!) ========== */
+    .surface-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 3px 12px rgba(19, 44, 28, 0.05);
+      transition: box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .surface-card.is-spotlight {
+      border-color: #59B070;
+      box-shadow: 0 0 0 3px rgba(89, 176, 112, 0.24), 0 8px 20px rgba(19, 44, 28, 0.08);
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      flex: none;
+    }
+    .pill.is-emerald { background: #E7F6ED; border: 1px solid #A3DCB3; color: #1E713B; }
+    .pill.is-warn { background: #FFF7EA; border: 1px solid #F5DEC0; color: #9A5500; }
+    .pill.is-neutral { background: #EDF1F6; border: 1px solid #DBE2EB; color: #5B6574; }
+    .pill.is-error { background: #FDF2F3; border: 1px solid #FCD0D2; color: #B22B23; }
+
+    /* Mini Sliding Tabs (OWN ROW BELOW .card-head!) */
+    .mini-tabs {
+      position: relative;
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--input-bg);
+      width: 100%;
+    }
+    .mini-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 2);
+      border-radius: 8px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 5px rgba(26, 32, 41, 0.09);
+      transform: translate3d(calc(var(--idx, 0) * 100%), 0, 0);
+      transition: transform 0.25s var(--ease-spring);
+      pointer-events: none;
+    }
+    .mini-tab {
+      position: relative;
+      z-index: 1;
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: color 0.18s ease;
+    }
+    .mini-tab[aria-selected="true"] { color: var(--primary-700); font-weight: 700; }
+
+    /* Dynamic Readout Strip (ALWAYS BELOW CHARTS/GRID, SINGLE-ROW NO-WRAP!) */
+    .readout-strip {
+      margin-top: 11px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: #F4F7FB;
+      border: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .readout-main-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .readout-left { min-width: 0; flex: 1; }
+    .readout-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .readout-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .readout-right {
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+    }
+    .readout-metric {
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* ========== CHART 1: STUDY RHYTHM BAR SVG ========== */
+    .rhythm-legend-row {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .rhythm-goal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: #E7F6ED;
+      border: 1px solid #A3DCB3;
+      color: #1E713B;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .rhythm-goal-dash { width: 12px; height: 0; border-top: 2px dashed #418A54; }
+    .rhythm-legend-swatches { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .rhythm-swatch-item { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-secondary); }
+    .rhythm-swatch-dot { width: 9px; height: 9px; border-radius: 3px; }
+    .chart-svg-wrap { margin-top: 8px; width: 100%; }
+    .chart-svg-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .bar-group { cursor: pointer; outline: none; }
+    .bar-rect-anim { transition: opacity 0.2s ease, transform 0.42s var(--ease-spring); }
+    .bar-group.is-entering .bar-rect-anim { animation: barGrow 0.44s var(--ease-spring) both; animation-delay: var(--delay, 0ms); }
+
+    /* ========== CHART 2: 28-DAY CONSISTENCY HEATMAP ========== */
+    .heatmap-weekdays {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .heatmap-grid {
+      margin-top: 5px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .hm-spacer { aspect-ratio: 1; width: 100%; pointer-events: none; }
+    .hm-cell {
+      position: relative;
+      aspect-ratio: 1;
+      width: 100%;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid #DCE3EC;
+      background: #EDF1F6;
+      color: #5B6574;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      transition: transform 0.16s var(--ease-spring), box-shadow 0.16s ease;
+    }
+    .hm-cell.is-wave { animation: cellPop 0.26s var(--ease-spring) both; animation-delay: var(--delay, 0ms); }
+    .hm-cell.st-untracked { background: #FAFBFD; border: 1px dashed #CBD5E1; color: #657482; }
+    .hm-cell.st-none { background: #EDF1F6; border-color: #DCE3EC; color: #5B6574; }
+    .hm-cell.st-studied { background: #DCF1E0; border-color: #A3DCB3; color: #1E713B; }
+    .hm-cell.st-goal { background: #1E713B; border-color: #175B2E; color: #FFFFFF; }
+    .hm-cell.is-today { box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #1E713B; }
+    .hm-cell.is-selected { transform: scale(1.07); z-index: 2; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #1A2029; }
+
+    .hm-legend-grid {
+      margin-top: 11px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+    }
+    .hm-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .hm-swatch { width: 16px; height: 16px; border-radius: 4px; flex: none; display: grid; place-items: center; font-size: 12px; line-height: 1; font-weight: 700; }
+
+    .hm-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #E4E9F0;
+    }
+    .hm-nav-btn {
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid #DBE2EB;
+      background: #FFFFFF;
+      color: #1A2029;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .hm-nav-btn:hover:not(:disabled) { background: #E7F6ED; border-color: #A3DCB3; color: #1E713B; }
+    .hm-nav-btn:active:not(:disabled) { transform: scale(0.97); }
+
+    /* ========== CHART 3: 6-SKILL RADAR & HONEST SKILL LIST ========== */
+    .radar-meta-row { margin-top: 8px; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--ink-secondary); }
+    .radar-legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-secondary); white-space: nowrap; }
+    .radar-swatch-solid { width: 12px; height: 4px; border-radius: 99px; background: #1E713B; }
+    .radar-swatch-dash { width: 14px; height: 0; border-top: 2px dashed #657482; }
+    .radar-vertex { cursor: pointer; outline: none; }
+    .radar-poly-anim { transform-origin: 164px 136px; animation: radarBloom 0.48s var(--ease-spring) both; }
+
+    .skill-unlock-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #F4F7FB;
+      border: 1px solid #E4E9F0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #5B6574;
+      white-space: nowrap;
+    }
+    .skill-list-view { margin-top: 9px; display: flex; flex-direction: column; gap: 7px; }
+    .skill-list-row {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid #E4E9F0;
+      background: #FFFFFF;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .skill-list-row.is-selected { border-color: #1E713B; background: #F5FBF7; }
+    .skill-list-top { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .skill-list-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .skill-list-name { font-family: var(--font-display); font-size: 13.5px; font-weight: 700; color: #1A2029; white-space: nowrap; }
+    .skill-list-count { font-size: 12px; color: #657482; white-space: nowrap; }
+    .skill-list-score { font-family: var(--font-display); font-size: 13.5px; font-weight: 700; color: #1E713B; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Compact 1-row Action Strip for a1-new (!allSixReady) */
+    .skill-action-bar {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: #F4F7FB;
+      border: 1px solid #E4E9F0;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .skill-action-label {
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1A2029;
+      white-space: nowrap;
+    }
+
+    /* Compact Detail Card for Radar mode (allSixReady, NO summary prose!) */
+    .skill-detail-card {
+      margin-top: 10px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1px solid #A3DCB3;
+      background: #F5FBF7;
+      transition: background 0.22s ease, border-color 0.22s ease;
+    }
+    .skill-detail-top { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .skill-detail-id { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+    .skill-icon-box { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+    .skill-name-main { font-family: var(--font-display); font-size: 14.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .skill-score-big { font-family: var(--font-display); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
+    .skill-bar-track { margin-top: 9px; height: 7px; border-radius: 99px; background: #DCF1E0; overflow: hidden; }
+    .skill-bar-fill { height: 100%; border-radius: 99px; transition: width 0.36s var(--ease-spring); }
+    .skill-detail-foot {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .skill-attempts { font-size: 12px; font-weight: 600; color: var(--ink-tertiary); white-space: nowrap; }
+    .cta-pill-btn {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 0;
+      background: #1A2029;
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex: none;
+      transition: transform 0.14s var(--ease-spring), opacity 0.18s ease;
+    }
+    .cta-pill-btn:active { transform: scale(0.96); }
+    .cta-pill-btn.is-emerald { background: #1E713B; }
+
+    /* ========== CHART 4: PER-SKILL SCORE TREND ========== */
+    .spark-period-strip {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .spark-avg-num {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .skill-chip-strip {
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .skill-chip-strip::-webkit-scrollbar { display: none; }
+    .skill-filter-chip {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid #DBE2EB;
+      background: #FFFFFF;
+      color: #5B6574;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex: none;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .skill-filter-chip[aria-pressed="true"] { background: #1E713B; border-color: #1E713B; color: #FFFFFF; font-weight: 700; }
+    .spark-path-draw { transition: stroke-dashoffset 0.56s var(--ease-spring); }
+    .spark-dot-group { cursor: pointer; outline: none; }
+    .trend-locked-box {
+      margin-top: 11px;
+      padding: 11px;
+      border-radius: 12px;
+      background: #F4F7FB;
+      border: 1px dashed #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .trend-locked-head { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .trend-step-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .trend-step-seg { height: 6px; border-radius: 99px; background: #DCE3EC; }
+    .trend-step-seg.is-done { background: #1E713B; }
+    .trend-single-item {
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid #E4E9F0;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ========== CHART 5A: VOCAB SRS 3-SEGMENT DONUT ========== */
+    .donut-layout { margin-top: 12px; display: flex; align-items: center; gap: 14px; }
+    .donut-svg-box { width: 148px; flex: none; }
+    .donut-svg-box svg { width: 100%; height: auto; display: block; }
+    .donut-wedge { cursor: pointer; transition: opacity 0.2s ease, transform 0.22s var(--ease-spring); transform-origin: 90px 90px; }
+    .donut-legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+    .donut-row-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+    .donut-row-btn:active { transform: scale(0.98); }
+    .donut-row-btn.is-active { border-color: #1E713B; background: #F5FBF7; box-shadow: 0 2px 8px rgba(30, 113, 59, 0.08); }
+    .donut-row-left { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+    .donut-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .donut-row-name { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .donut-row-val { font-family: var(--font-display); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .donut-footer {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid #EDF1F6;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .donut-foot-note { font-size: 12.5px; color: var(--ink-secondary); white-space: nowrap; }
+
+    /* ========== CHART 5B: HORIZONTAL CEFR TRACK ========== */
+    .cefr-track-box {
+      margin-top: 11px;
+      padding: 13px 10px 9px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ECF8F0, #F7FCF9 55%, #FBFCFE);
+      border: 1px solid #DCF1E0;
+      position: relative;
+    }
+    .cefr-track-svg { position: absolute; top: 13px; left: 10px; right: 10px; width: calc(100% - 20px); height: 36px; pointer-events: none; }
+    .cefr-nodes-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+    .cefr-node-btn { min-height: 56px; padding: 2px 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .cefr-circle { width: 30px; height: 30px; border-radius: 50%; background: #FFFFFF; border: 2px solid #CCD6E0; display: grid; place-items: center; position: relative; transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, border-color 0.22s ease; }
+    .cefr-node-btn.st-completed .cefr-circle { background: #1E713B; border-color: #1E713B; color: #FFFFFF; }
+    .cefr-node-btn.st-progress .cefr-circle { background: #1E713B; border-color: #CCF4DC; border-width: 3px; color: #FFFFFF; box-shadow: 0 0 0 4px rgba(89, 176, 112, 0.24); }
+    .cefr-node-btn.st-target .cefr-circle { background: #FFFFFF; border-color: #1E713B; border-width: 2.5px; }
+    .cefr-node-btn.st-target .cefr-circle::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #59B070; }
+    .cefr-node-btn.is-selected .cefr-circle { transform: scale(1.14); box-shadow: 0 0 0 3px rgba(30, 113, 59, 0.24); }
+    .cefr-code { font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--ink-secondary); font-variant-numeric: tabular-nums; transition: color 0.18s ease; }
+    .cefr-node-btn.is-selected .cefr-code, .cefr-node-btn.st-progress .cefr-code { color: #1E713B; }
+
+    .cefr-detail-box { margin-top: 11px; padding: 13px; border-radius: 14px; background: #FFFFFF; border: 1px solid var(--border-light); }
+    .cefr-detail-head { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .cefr-detail-title { font-family: var(--font-display); font-size: 14.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .cefr-bars-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .cefr-skill-row { padding: 9px 10px; border-radius: 11px; border: 1px solid transparent; }
+    .cefr-skill-top { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .cefr-skill-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .cefr-skill-mini-ico { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; flex: none; }
+    .cefr-skill-count { font-family: var(--font-display); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cefr-bar-track { height: 7px; border-radius: 99px; overflow: hidden; }
+    .cefr-bar-fill { height: 100%; border-radius: 99px; transition: width 0.36s var(--ease-spring); }
+    .cefr-detail-foot { margin-top: 11px; display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 8px; }
+    .secondary-pill-btn {
+      min-height: 38px;
+      padding: 6px 13px;
+      border-radius: 99px;
+      border: 1px solid #A3DCB3;
+      background: #E7F6ED;
+      color: #1E713B;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex: none;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    .secondary-pill-btn:hover { background: #DCF1E0; }
+    .secondary-pill-btn:active { transform: scale(0.97); }
+
+    .cumul-grid { margin-top: 11px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .cumul-tile { padding: 10px 9px; border-radius: 12px; border: 1px solid transparent; }
+    .cumul-val { font-family: var(--font-display); font-size: 16.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cumul-lbl { margin-top: 2px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+    /* ========== RECENT ACTIVITIES (CRISP 2-LINE, ZERO ELLIPSIS!) ========== */
+    .text-link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--primary-700);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      flex: none;
+    }
+    .activity-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .activity-item {
+      width: 100%;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      background: #FBFCFE;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .activity-item:hover { background: #F4F7FB; border-color: #CCD6E0; }
+    .activity-item:active { transform: scale(0.985); }
+    .act-ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+    .act-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .act-title { display: block; font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.3; white-space: nowrap; }
+    .act-meta { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-secondary); line-height: 1.25; white-space: nowrap; }
+    .act-score-badge {
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    /* ========== 5-TAB BOTTOM NAVIGATION BAR ========== */
+    .bottom-nav {
+      flex: none;
+      height: 68px;
+      padding: 6px 8px 10px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-light);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+      z-index: 12;
+    }
+    .bnav-btn { height: 100%; padding: 3px 2px; border: 0; border-radius: 12px; background: transparent; color: var(--ink-tertiary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; transition: color 0.18s ease, background 0.18s ease, transform 0.12s ease; }
+    .bnav-btn:active { transform: scale(0.94); }
+    .bnav-btn.is-active { color: #1E713B; background: #E7F6ED; }
+    .bnav-label { font-size: 12px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+    .bnav-btn.is-active .bnav-label { font-weight: 700; }
+
+    /* ========== MODAL BOTTOM SHEETS (DIRECT SIBLING OF #phoneScreen) ========== */
+    .sheet-backdrop { position: absolute; inset: 0; z-index: 30; background: rgba(16, 24, 20, 0); display: flex; flex-direction: column; justify-content: flex-end; transition: background 0.24s ease; }
+    .sheet-backdrop.is-open { background: rgba(16, 24, 20, 0.50); }
+    .sheet-panel {
+      width: 100%;
+      max-height: 84%;
+      background: #F4F7FB;
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -12px 34px rgba(16, 24, 20, 0.24);
+      transform: translate3d(0, 100%, 0);
+      transition: transform 0.3s var(--ease-spring);
+    }
+    .sheet-backdrop.is-open .sheet-panel { transform: translate3d(0, 0, 0); }
+    .sheet-head { padding: 10px 14px 12px; background: #FFFFFF; border-bottom: 1px solid var(--border-light); flex: none; }
+    .sheet-handle { width: 36px; height: 4px; border-radius: 99px; background: #CBD6DF; margin: 0 auto 10px; }
+    .sheet-head-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .sheet-head-copy { flex: 1; min-width: 0; }
+    .sheet-head-copy h2 { font-family: var(--font-display); font-size: 17px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .sheet-head-copy p { margin-top: 2px; font-size: 12px; color: var(--ink-secondary); white-space: nowrap; }
+    .sheet-close { min-width: 44px; min-height: 44px; width: 44px; height: 44px; border: 0; border-radius: 12px; background: #EDF1F6; color: #1A2029; display: grid; place-items: center; flex: none; }
+    .sheet-close:hover { background: #E4E9F0; }
+    .sheet-filter-row { margin-top: 10px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .sheet-filter-row::-webkit-scrollbar { display: none; }
+    .filter-chip { min-height: 36px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--border); background: #FFFFFF; color: var(--ink-secondary); font-size: 12px; font-weight: 600; white-space: nowrap; flex: none; }
+    .filter-chip[aria-pressed="true"] { background: #1E713B; border-color: #1E713B; color: #FFFFFF; font-weight: 700; }
+    .sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 9px; }
+    .lesson-sheet-card {
+      padding: 10px 10px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 80px;
+      z-index: 40;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #1B3F26;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 24px rgba(16, 24, 20, 0.28);
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.26s var(--ease-spring);
+    }
+    .toast.is-show { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+
+    /* ========== UX PROPOSAL PANEL ========== */
+    .ux-panel {
+      width: min(440px, 100%);
+      max-height: min(868px, calc(100dvh - 138px));
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #C8D6CE;
+      border-radius: 22px;
+      box-shadow: 0 16px 40px rgba(20, 44, 28, 0.10);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (max-width: 960px) { .ux-panel { max-height: none; } }
+    .ux-panel-head { padding: 14px 16px; border-bottom: 1px solid #E4E9F0; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .ux-panel-head h2 { font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 16px; font-weight: 700; color: #1A2029; }
+    .ux-panel-head p { margin-top: 2px; font-size: 12px; color: #5B6574; }
+    .ux-panel-body { flex: 1; overflow-y: auto; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .ux-role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .ux-role-box { padding: 8px 9px; border-radius: 11px; background: #F4F7FB; border: 1px solid #E4E9F0; font-size: 12px; }
+    .ux-role-box.is-focus { background: #E7F6ED; border-color: #A3DCB3; }
+    .ux-role-box strong { display: block; font-size: 12px; color: #1A2029; }
+    .ux-role-box.is-focus strong { color: #1E713B; }
+    .ux-role-box span { display: block; margin-top: 2px; font-size: 12px; color: #5B6574; line-height: 1.35; }
+
+    .ux-compare-box { padding: 11px 12px; border-radius: 13px; background: #F5FBF7; border: 1px solid #CFE9D8; font-size: 12.5px; color: #1A2029; }
+    .ux-compare-actions { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .ux-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ux-tab-btn { min-height: 32px; padding: 4px 10px; border-radius: 99px; border: 1px solid #DBE2EB; background: #FFFFFF; color: #5B6574; font-size: 12px; font-weight: 700; }
+    .ux-tab-btn[aria-selected="true"] { background: #1A2029; border-color: #1A2029; color: #FFFFFF; }
+
+    .ux-item-list { display: flex; flex-direction: column; gap: 9px; }
+    .ux-card { padding: 11px 12px; border-radius: 13px; border: 1px solid #E4E9F0; background: #FFFFFF; }
+    .ux-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ux-badge { padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+    .ux-badge.must { background: #E7F6ED; color: #1E713B; border: 1px solid #A3DCB3; }
+    .ux-badge.should { background: #EDF1F6; color: #1A2029; border: 1px solid #CBD5E1; }
+    .ux-badge.drop { background: #FFF7EA; color: #9A5500; border: 1px solid #F5DEC0; }
+    .ux-card h3 { margin-top: 6px; font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 13.5px; font-weight: 700; color: #1A2029; }
+    .ux-card p { margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: #5B6574; }
+    .ux-jump-btn {
+      margin-top: 8px;
+      border: 1px solid #A3DCB3;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #E7F6ED;
+      color: #1E713B;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    .ux-jump-btn:hover { background: #DCF1E0; }
+    .ux-jump-btn:active { transform: scale(0.97); }
+
+    /* ========== 320px NARROW VIEWPORT POLISH (ZERO WRAP, ZERO TRUNCATION!) ========== */
+    body.viewport-320 .nav-bar { padding: 0 10px 0 12px; }
+    body.viewport-320 .hero-section { padding: 84px 12px 10px; }
+    body.viewport-320 .hero-glass-card { padding: 12px; }
+    body.viewport-320 .hero-stage-title { font-size: 15px; }
+    body.viewport-320 .hero-pct-ring { min-width: 50px; padding: 5px 8px; }
+    body.viewport-320 .hero-pct-num { font-size: 18px; }
+    body.viewport-320 .hero-kpi-grid { gap: 6px; }
+    body.viewport-320 .hero-kpi-pill { padding: 8px 5px; }
+    body.viewport-320 .kpi-label { letter-spacing: -0.02em; }
+    body.viewport-320 .kpi-label .ico { display: none; }
+    body.viewport-320 .kpi-value { font-size: 15px; }
+    body.viewport-320 .content-stack { padding: 2px 12px 22px; }
+    body.viewport-320 .surface-card { padding: 12px; }
+    body.viewport-320 .card-title { font-size: 14.5px; }
+    body.viewport-320 .spark-period-strip { gap: 3px; letter-spacing: -0.032em; }
+    body.viewport-320 .spark-avg-num { font-size: 14.5px; }
+    body.viewport-320 .seg-btn { font-size: 12px; padding: 6px 3px; }
+    body.viewport-320 .donut-layout { flex-direction: column; align-items: stretch; }
+    body.viewport-320 .donut-svg-box { width: 140px; margin: 0 auto; }
+    body.viewport-320 .cefr-code { font-size: 12px; }
+    body.viewport-320 .cefr-circle { width: 26px; height: 26px; }
+    body.viewport-320 .heatmap-grid,
+    body.viewport-320 .heatmap-weekdays { gap: 4px; }
+    body.viewport-320 .bnav-label { letter-spacing: -0.04em; }
+    body.viewport-320 .act-title { font-size: 12.5px; letter-spacing: -0.015em; }
+    body.viewport-320 .act-meta { letter-spacing: -0.015em; }
+
+    @keyframes fadeUpSm { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes paneInRight { from { opacity: 0; transform: translate3d(16px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes paneInLeft { from { opacity: 0; transform: translate3d(-16px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes barGrow { from { transform: scaleY(0.05); } to { transform: scaleY(1); } }
+    @keyframes cellPop { from { opacity: 0; transform: scale(0.84); } to { opacity: 1; transform: scale(1); } }
+    @keyframes radarBloom { from { opacity: 0.2; transform: scale(0.55); } to { opacity: 1; transform: scale(1); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== REVIEWER STUDIO CONTROL BAR ========== -->
+  <header class="reviewer-bar" id="reviewerBar" aria-label="Bảng điều khiển xem thử thiết kế">
+    <div class="rv-top-row">
+      <div class="rv-brand-wrap">
+        <span class="rv-brand">
+          <span class="rv-dot" aria-hidden="true"></span>
+          LingoRoad · Thiết kế lại Trang Tiến độ
+        </span>
+        <span class="rv-sample-tag">Dữ liệu mẫu minh họa</span>
+      </div>
+
+      <div class="rv-controls">
+        <div class="rv-group" role="group" aria-label="Chọn phương án bố cục">
+          <button type="button" class="rv-btn" data-layout="tabs" aria-pressed="true">Phương án A · Chia 3 Tab</button>
+          <button type="button" class="rv-btn" data-layout="bento" aria-pressed="false">Phương án B · Cuộn Dọc Bento</button>
+        </div>
+
+        <div class="rv-group" role="group" aria-label="Chọn hồ sơ dữ liệu mẫu">
+          <button type="button" class="rv-btn" data-profile="b1-rising" aria-pressed="true">B1 · Đang đà tăng</button>
+          <button type="button" class="rv-btn" data-profile="a1-new" aria-pressed="false">A1 · Mới bắt đầu</button>
+          <button type="button" class="rv-btn" data-profile="b2-pro" aria-pressed="false">B2 · Luyện toàn diện</button>
+        </div>
+
+        <div class="rv-group" role="group" aria-label="Chọn chiều rộng khung điện thoại">
+          <button type="button" class="rv-btn" data-vp="414" aria-pressed="true">414px</button>
+          <button type="button" class="rv-btn" data-vp="320" aria-pressed="false">320px</button>
+        </div>
+
+        <button type="button" class="rv-ux-toggle" id="uxToggleBtn" aria-pressed="true">
+          <span class="ico sm" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+          </span>
+          Đề xuất UX
+        </button>
+      </div>
+    </div>
+
+    <div class="rv-meta-line">
+      <span class="rv-meta-pill" id="rvStatusText">Phương án A · Chia 3 Tab (Khuyên dùng) · B1 Đang đà tăng · Khung 414px</span>
+      <span>Tối giản nội dung · 0 tiêu đề rớt dòng · 0 chữ cắt dấu ba chấm · Lịch thực 2026</span>
+    </div>
+  </header>
+
+  <!-- ========== MAIN STUDIO STAGE ========== -->
+  <main class="studio-stage">
+    <section class="phone-sim" aria-label="Mô phỏng màn hình Tiến độ LingoRoad">
+      <div class="screen" id="phoneScreen">
+
+        <div class="top-chrome">
+          <div class="statusbar" aria-hidden="true">
+            <span>9:41</span>
+            <span class="status-icons">
+              <svg viewBox="0 0 18 12"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="6" y="5" width="3" height="7" rx="1"/><rect x="11" y="3" width="3" height="9" rx="1"/><rect x="16" y="1" width="2" height="11" rx="1" opacity="0.4"/></svg>
+              <svg viewBox="0 0 16 12"><path d="M8 9.6a1.4 1.4 0 1 0 0 2.4 1.4 1.4 0 0 0 0-2.4zm-3.6-2a5.5 5.5 0 0 1 7.2 0l1.2-1.2a7.2 7.2 0 0 0-9.6 0l1.2 1.2zm-2.5-2.5a9.1 9.1 0 0 1 12.2 0L15.4 3.8a11 11 0 0 0-14.8 0l1.3 1.3z"/></svg>
+              <svg viewBox="0 0 24 12"><rect x="1" y="1.5" width="19" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3.5" width="14" height="5" rx="1.2"/><rect x="21" y="4" width="2" height="4" rx="1"/></svg>
+            </span>
+          </div>
+          <div class="nav-bar">
+            <div class="nav-left">
+              <div class="nav-title-row">
+                <h1 class="nav-heading">Tiến độ</h1>
+                <span class="nav-scrolled-goal" id="navScrolledGoal">Mục tiêu B2</span>
+              </div>
+              <span class="nav-scrolled-stage" id="navScrolledStage">Giáo trình B1 · 11/18 bài</span>
+            </div>
+            <div class="nav-actions">
+              <button type="button" class="nav-circle-btn" id="openHistoryBtn" title="Lịch sử học tập" aria-label="Mở lịch sử học tập" aria-haspopup="dialog" aria-expanded="false">
+                <span class="ico md" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+              </button>
+              <button type="button" class="nav-avatar-btn" id="avatarProfileBtn" title="Tài khoản &amp; Hồ sơ" aria-label="Mở hồ sơ người học">
+                <span class="nav-avatar-inner" id="navAvatarInitial">M</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="screen-scroll" id="screenScroll">
+          <div class="emerald-backdrop" id="emeraldBackdrop" aria-hidden="true"></div>
+          <section class="hero-section" id="heroSection" aria-label="Tổng quan giáo trình hiện tại"></section>
+
+          <div class="content-stack">
+            <div class="segments-wrap" id="segmentsWrap">
+              <div class="segments" role="tablist" aria-label="Nhóm phân tích tiến độ" style="--idx:0" id="mainSegments">
+                <div class="seg-thumb" aria-hidden="true"></div>
+                <button type="button" class="seg-btn" role="tab" data-tab="0" aria-selected="true">Nhịp độ</button>
+                <button type="button" class="seg-btn" role="tab" data-tab="1" aria-selected="false">Kỹ năng</button>
+                <button type="button" class="seg-btn" role="tab" data-tab="2" aria-selected="false">Lộ trình CEFR</button>
+              </div>
+            </div>
+
+            <div class="bento-mode-banner" id="bentoBanner" hidden>
+              <span>PA B · 1 trang cuộn</span>
+              <button type="button" class="bento-switch-link" id="quickSwitchToTabs">Bản 3 Tab</button>
+            </div>
+
+            <div class="cards-flow" id="cardsFlow"></div>
+          </div>
+        </div>
+
+        <nav class="bottom-nav" aria-label="Điều hướng chính 5 tab">
+          <button type="button" class="bnav-btn" data-bnav="home">
+            <span class="ico md" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span>
+            <span class="bnav-label">Trang chủ</span>
+          </button>
+          <button type="button" class="bnav-btn" data-bnav="learn">
+            <span class="ico md" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+            <span class="bnav-label">Học</span>
+          </button>
+          <button type="button" class="bnav-btn" data-bnav="vocab">
+            <span class="ico md" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></span>
+            <span class="bnav-label">Từ vựng</span>
+          </button>
+          <button type="button" class="bnav-btn" data-bnav="practice">
+            <span class="ico md" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+            <span class="bnav-label">Luyện tập</span>
+          </button>
+          <button type="button" class="bnav-btn is-active" data-bnav="progress" aria-current="page">
+            <span class="ico md" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/></svg></span>
+            <span class="bnav-label">Tiến độ</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Modal Bottom Sheet (DIRECT SIBLING of #phoneScreen for TalkBack inert A11y) -->
+      <div class="sheet-backdrop" id="sheetBackdrop" hidden>
+        <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-describedby="sheetSubtitle">
+          <div class="sheet-head">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="sheet-head-row">
+              <div class="sheet-head-copy">
+                <h2 id="sheetTitle">Lịch sử học tập</h2>
+                <p id="sheetSubtitle">6 hoạt động gần đây</p>
+              </div>
+              <button type="button" class="sheet-close" id="sheetCloseBtn" aria-label="Đóng bảng chi tiết">
+                <span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></span>
+              </button>
+            </div>
+            <div class="sheet-filter-row" id="sheetFilters" role="group" aria-label="Lọc lịch sử theo kỹ năng" hidden></div>
+            <p class="sr-only" id="sheetLiveStatus" aria-live="polite"></p>
+          </div>
+          <div class="sheet-body" id="sheetBody"></div>
+        </div>
+      </div>
+
+      <div class="toast" id="phoneToast" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- UX PROPOSAL PANEL -->
+    <aside class="ux-panel" id="uxPanel" aria-label="Bảng đề xuất UX cho Trang Tiến độ">
+      <div class="ux-panel-head">
+        <div>
+          <h2>Đề xuất UX · Tối giản v3</h2>
+          <p>Đủ số liệu, bỏ lời thừa, 0 rớt dòng &amp; 0 cắt chữ ở 320px</p>
+        </div>
+        <button type="button" class="sheet-close" id="uxCloseBtn" aria-label="Ẩn bảng đề xuất UX">
+          <span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></span>
+        </button>
+      </div>
+      <div class="ux-panel-body">
+        <div class="ux-role-grid" aria-label="Phân định vai trò 3 tab">
+          <div class="ux-role-box">
+            <strong>Trang chủ</strong>
+            <span>Check-in &amp; kế hoạch hôm nay</span>
+          </div>
+          <div class="ux-role-box is-focus">
+            <strong>Tiến độ (Mới)</strong>
+            <span>Nhịp độ, 6 kỹ năng &amp; lộ trình</span>
+          </div>
+          <div class="ux-role-box">
+            <strong>Hồ sơ</strong>
+            <span>Đầu vào, mục tiêu &amp; cài đặt</span>
+          </div>
+        </div>
+
+        <div class="ux-compare-box">
+          <strong>Phương án A (3 Tab) gọn và sắc nét nhất</strong>
+          <p style="margin-top:4px;color:#5B6574;font-size:12px;line-height:1.45;">
+            Giảm ~62% độ dài cuộn, mỗi biểu đồ có đủ không gian thở và giữ nguyên 1 hàng tiêu đề sắc nét trên cả 414px &amp; 320px.
+          </p>
+          <div class="ux-compare-actions">
+            <button type="button" class="bento-switch-link" data-quick-layout="tabs">Thử PA A (3 Tab)</button>
+            <button type="button" class="bento-switch-link" data-quick-layout="bento">So sánh PA B (Cuộn dọc)</button>
+          </div>
+        </div>
+
+        <div class="ux-tabs" role="tablist" aria-label="Lọc nhóm đề xuất UX" id="uxFilterTabs">
+          <button type="button" class="ux-tab-btn" role="tab" data-uxcat="all" aria-selected="true">Tất cả (17)</button>
+          <button type="button" class="ux-tab-btn" role="tab" data-uxcat="must" aria-selected="false">Cần có (5)</button>
+          <button type="button" class="ux-tab-btn" role="tab" data-uxcat="should" aria-selected="false">Nên có (4)</button>
+          <button type="button" class="ux-tab-btn" role="tab" data-uxcat="drop" aria-selected="false">Bỏ bớt (8)</button>
+        </div>
+
+        <div class="ux-item-list" id="uxItemList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ========== EMBEDDED SAMPLE PROFILES JSON (EXACT 2026 CALENDAR + COMPACT <=18-CHAR TITLES) ========== -->
+  <script id="sampleProfilesJson" type="application/json">
+  {
+    "profiles": [
+      {
+        "id": "b1-rising",
+        "label": "B1 · Đang đà tăng",
+        "user": {
+          "displayName": "Minh Anh",
+          "avatarInitial": "M",
+          "placementCefr": "A2",
+          "currentCefr": "B1",
+          "targetCefr": "B2",
+          "dailyGoalMinutes": 15
+        },
+        "hero": {
+          "activeMilestoneCompleted": 11,
+          "activeMilestoneTotal": 18,
+          "activeMilestonePercent": 61,
+          "streakDays": 12,
+          "bestStreakDays": 14,
+          "last7TotalMinutes": 138,
+          "last7GoalMinutes": 105,
+          "last7GoalMetDays": 5,
+          "avgStudyMinutes": 20,
+          "cumulativeAverageScore": 82,
+          "last7AverageScore": 85,
+          "prev7AverageScore": 79,
+          "scoreDeltaPoints": 6
+        },
+        "studyRhythm": {
+          "days7": [
+            { "key": "2026-11-27", "label": "T6", "fullDate": "27/11", "minutes": 18, "goalMinutes": 15, "goalMet": true, "lessons": 2, "measured": true, "isToday": false },
+            { "key": "2026-11-28", "label": "T7", "fullDate": "28/11", "minutes": 22, "goalMinutes": 15, "goalMet": true, "lessons": 2, "measured": true, "isToday": false },
+            { "key": "2026-11-29", "label": "CN", "fullDate": "29/11", "minutes": 12, "goalMinutes": 15, "goalMet": false, "lessons": 1, "measured": true, "isToday": false },
+            { "key": "2026-11-30", "label": "T2", "fullDate": "30/11", "minutes": 25, "goalMinutes": 15, "goalMet": true, "lessons": 3, "measured": true, "isToday": false },
+            { "key": "2026-12-01", "label": "T3", "fullDate": "01/12", "minutes": 11, "goalMinutes": 15, "goalMet": false, "lessons": 1, "measured": true, "isToday": false },
+            { "key": "2026-12-02", "label": "T4", "fullDate": "02/12", "minutes": 32, "goalMinutes": 15, "goalMet": true, "lessons": 3, "measured": true, "isToday": false },
+            { "key": "2026-12-03", "label": "T5", "fullDate": "03/12", "minutes": 18, "goalMinutes": 15, "goalMet": true, "lessons": 2, "measured": true, "isToday": true }
+          ],
+          "weeks4": [
+            { "key": "W1", "label": "06–12/11", "rangeLabel": "06/11–12/11", "minutes": 72, "goalMinutes": 105, "activeDays": 4, "lessons": 6, "avgPerDay": 10 },
+            { "key": "W2", "label": "13–19/11", "rangeLabel": "13/11–19/11", "minutes": 94, "goalMinutes": 105, "activeDays": 5, "lessons": 9, "avgPerDay": 13 },
+            { "key": "W3", "label": "20–26/11", "rangeLabel": "20/11–26/11", "minutes": 118, "goalMinutes": 105, "activeDays": 6, "lessons": 11, "avgPerDay": 17 },
+            { "key": "W4", "label": "7 ngày qua", "rangeLabel": "27/11–03/12", "minutes": 138, "goalMinutes": 105, "activeDays": 7, "lessons": 14, "avgPerDay": 20 }
+          ]
+        },
+        "heatmap28": {
+          "leadingSpacers": 4,
+          "trailingSpacers": 3,
+          "activeDays28": 22,
+          "goalMetDays28": 19,
+          "currentStreak": 12,
+          "bestStreak": 14,
+          "cells": [
+            { "date": "06/11", "dayNum": 6, "day": "T6", "minutes": 18, "lessons": 2, "goalMet": true },
+            { "date": "07/11", "dayNum": 7, "day": "T7", "minutes": 0, "lessons": 0, "goalMet": false },
+            { "date": "08/11", "dayNum": 8, "day": "CN", "minutes": 22, "lessons": 2, "goalMet": true },
+            { "date": "09/11", "dayNum": 9, "day": "T2", "minutes": 0, "lessons": 0, "goalMet": false },
+            { "date": "10/11", "dayNum": 10, "day": "T3", "minutes": 12, "lessons": 1, "goalMet": false },
+            { "date": "11/11", "dayNum": 11, "day": "T4", "minutes": 20, "lessons": 1, "goalMet": true },
+            { "date": "12/11", "dayNum": 12, "day": "T5", "minutes": 0, "lessons": 0, "goalMet": false },
+            { "date": "13/11", "dayNum": 13, "day": "T6", "minutes": 15, "lessons": 1, "goalMet": true },
+            { "date": "14/11", "dayNum": 14, "day": "T7", "minutes": 20, "lessons": 2, "goalMet": true },
+            { "date": "15/11", "dayNum": 15, "day": "CN", "minutes": 0, "lessons": 0, "goalMet": false },
+            { "date": "16/11", "dayNum": 16, "day": "T2", "minutes": 18, "lessons": 2, "goalMet": true },
+            { "date": "17/11", "dayNum": 17, "day": "T3", "minutes": 25, "lessons": 2, "goalMet": true },
+            { "date": "18/11", "dayNum": 18, "day": "T4", "minutes": 16, "lessons": 2, "goalMet": true },
+            { "date": "19/11", "dayNum": 19, "day": "T5", "minutes": 0, "lessons": 0, "goalMet": false },
+            { "date": "20/11", "dayNum": 20, "day": "T6", "minutes": 16, "lessons": 1, "goalMet": true },
+            { "date": "21/11", "dayNum": 21, "day": "T7", "minutes": 0, "lessons": 0, "goalMet": false },
+            { "date": "22/11", "dayNum": 22, "day": "CN", "minutes": 18, "lessons": 2, "goalMet": true },
+            { "date": "23/11", "dayNum": 23, "day": "T2", "minutes": 20, "lessons": 2, "goalMet": true },
+            { "date": "24/11", "dayNum": 24, "day": "T3", "minutes": 24, "lessons": 2, "goalMet": true },
+            { "date": "25/11", "dayNum": 25, "day": "T4", "minutes": 22, "lessons": 2, "goalMet": true },
+            { "date": "26/11", "dayNum": 26, "day": "T5", "minutes": 18, "lessons": 2, "goalMet": true },
+            { "date": "27/11", "dayNum": 27, "day": "T6", "minutes": 18, "lessons": 2, "goalMet": true },
+            { "date": "28/11", "dayNum": 28, "day": "T7", "minutes": 22, "lessons": 2, "goalMet": true },
+            { "date": "29/11", "dayNum": 29, "day": "CN", "minutes": 12, "lessons": 1, "goalMet": false },
+            { "date": "30/11", "dayNum": 30, "day": "T2", "minutes": 25, "lessons": 3, "goalMet": true },
+            { "date": "01/12", "dayNum": 1, "day": "T3", "minutes": 11, "lessons": 1, "goalMet": false },
+            { "date": "02/12", "dayNum": 2, "day": "T4", "minutes": 32, "lessons": 3, "goalMet": true },
+            { "date": "03/12", "dayNum": 3, "day": "T5", "minutes": 18, "lessons": 2, "goalMet": true, "isToday": true }
+          ]
+        },
+        "skillsRadar": {
+          "targetTierLabel": "Chuẩn B2",
+          "axes": [
+            { "key": "reading", "label": "Đọc", "score": 88, "targetScore": 80, "cefr": "B2", "attemptsCount": 9, "adaptive": { "active": true, "label": "B2 ↑" }, "ctaLabel": "Luyện Đọc B2" },
+            { "key": "listening", "label": "Nghe", "score": 66, "targetScore": 80, "cefr": "A2+", "attemptsCount": 4, "adaptive": null, "ctaLabel": "Luyện Nghe B1" },
+            { "key": "grammar", "label": "Ngữ pháp", "score": 79, "targetScore": 80, "cefr": "B1", "attemptsCount": 7, "adaptive": null, "ctaLabel": "Ôn Ngữ pháp" },
+            { "key": "vocabulary", "label": "Từ vựng", "score": 84, "targetScore": 80, "cefr": "B1", "attemptsCount": 11, "adaptive": null, "ctaLabel": "Ôn 18 từ" },
+            { "key": "writing", "label": "Viết AI", "score": 76, "targetScore": 80, "cefr": "B1", "attemptsCount": 4, "adaptive": null, "ctaLabel": "Luyện Viết AI" },
+            { "key": "speaking", "label": "Nói AI", "score": 72, "targetScore": 80, "cefr": "A2+", "attemptsCount": 5, "adaptive": null, "ctaLabel": "Luyện Nói AI" }
+          ]
+        },
+        "scoreTrend": {
+          "cumulativeAvg": 82,
+          "last7Avg": 85,
+          "prev7Avg": 79,
+          "deltaPoints": 6,
+          "bySkill": {
+            "reading": [
+              { "id": "b1-r1", "dateShort": "14/11", "day": "T7", "title": "Văn phòng xanh", "score": 76, "rawDisplay": "15/20 câu" },
+              { "id": "b1-r2", "dateShort": "20/11", "day": "T6", "title": "Xe đạp đô thị", "score": 80, "rawDisplay": "16/20 câu" },
+              { "id": "b1-r3", "dateShort": "26/11", "day": "T5", "title": "Cai nghiện số", "score": 82, "rawDisplay": "16/20 câu" },
+              { "id": "b1-r4", "dateShort": "01/12", "day": "T3", "title": "Du lịch bền vững", "score": 85, "rawDisplay": "17/20 câu" },
+              { "id": "b1-r5", "dateShort": "03/12", "day": "T5", "title": "Làm việc từ xa", "score": 88, "rawDisplay": "9/10 câu" }
+            ],
+            "grammar": [
+              { "id": "b1-g1", "dateShort": "16/11", "day": "T2", "title": "Mệnh đề quan hệ", "score": 72, "rawDisplay": "7/10 câu" },
+              { "id": "b1-g2", "dateShort": "22/11", "day": "CN", "title": "Câu bị động cơ bản", "score": 76, "rawDisplay": "8/10 câu" },
+              { "id": "b1-g3", "dateShort": "28/11", "day": "T7", "title": "Điều kiện loại 2", "score": 78, "rawDisplay": "8/10 câu" },
+              { "id": "b1-g4", "dateShort": "02/12", "day": "T4", "title": "Thì HT hoàn thành", "score": 84, "rawDisplay": "10/12 câu" }
+            ],
+            "listening": [
+              { "id": "b1-l1", "dateShort": "15/11", "day": "CN", "title": "Thông báo sân bay", "score": 62, "rawDisplay": "6/10 câu" },
+              { "id": "b1-l2", "dateShort": "21/11", "day": "T7", "title": "Đặt lịch bác sĩ", "score": 65, "rawDisplay": "13/20 câu" },
+              { "id": "b1-l3", "dateShort": "27/11", "day": "T6", "title": "Giao thông đô thị", "score": 74, "rawDisplay": "7/10 câu" },
+              { "id": "b1-l4", "dateShort": "02/12", "day": "T4", "title": "Họp nhóm sáng", "score": 72, "rawDisplay": "7/10 câu" }
+            ],
+            "writing": [
+              { "id": "b1-w1", "dateShort": "13/11", "day": "T6", "title": "Kỳ nghỉ cuối tuần", "score": 70, "rawDisplay": "7.0/10 AI" },
+              { "id": "b1-w2", "dateShort": "19/11", "day": "T5", "title": "Review quán ăn", "score": 74, "rawDisplay": "7.4/10 AI" },
+              { "id": "b1-w3", "dateShort": "25/11", "day": "T4", "title": "Gợi ý du lịch", "score": 78, "rawDisplay": "7.8/10 AI" },
+              { "id": "b1-w4", "dateShort": "30/11", "day": "T2", "title": "Email nghỉ phép", "score": 82, "rawDisplay": "8.2/10 AI" }
+            ],
+            "speaking": [
+              { "id": "b1-s1", "dateShort": "12/11", "day": "T5", "title": "Đặt phòng nghỉ", "score": 68, "rawDisplay": "6.8/10 AI" },
+              { "id": "b1-s2", "dateShort": "18/11", "day": "T4", "title": "Hỏi đường đi", "score": 70, "rawDisplay": "7.0/10 AI" },
+              { "id": "b1-s3", "dateShort": "24/11", "day": "T3", "title": "Giới thiệu dự án", "score": 73, "rawDisplay": "7.3/10 AI" },
+              { "id": "b1-s4", "dateShort": "29/11", "day": "CN", "title": "Hội thoại cà phê", "score": 76, "rawDisplay": "7.6/10 AI" }
+            ]
+          }
+        },
+        "vocabSrs": {
+          "totalWords": 142,
+          "mastered": 86,
+          "learning": 38,
+          "due": 18,
+          "reviewedLast7": 54,
+          "masteryPercent": 61,
+          "ctaText": "Ôn 18 từ"
+        },
+        "cefrMilestones": [
+          { "level": "A1", "status": "COMPLETED", "completed": 12, "total": 12, "breakdown": { "grammar": { "done": 5, "total": 5 }, "listening": { "done": 3, "total": 3 }, "reading": { "done": 4, "total": 4 } }, "sampleLessons": [{ "id": "a1-g1", "kind": "grammar", "title": "Đại từ & To Be", "minutes": 8, "status": "COMPLETED" }, { "id": "a1-r1", "kind": "reading", "title": "Hội thoại chào hỏi", "minutes": 7, "status": "COMPLETED" }] },
+          { "level": "A2", "status": "COMPLETED", "completed": 14, "total": 14, "breakdown": { "grammar": { "done": 6, "total": 6 }, "listening": { "done": 4, "total": 4 }, "reading": { "done": 4, "total": 4 } }, "sampleLessons": [{ "id": "a2-g1", "kind": "grammar", "title": "Thì quá khứ đơn", "minutes": 10, "status": "COMPLETED" }, { "id": "a2-l1", "kind": "listening", "title": "Kế hoạch cuối tuần", "minutes": 8, "status": "COMPLETED" }] },
+          { "level": "B1", "status": "IN_PROGRESS", "completed": 11, "total": 18, "breakdown": { "grammar": { "done": 5, "total": 7 }, "listening": { "done": 2, "total": 5 }, "reading": { "done": 4, "total": 6 } }, "sampleLessons": [{ "id": "b1-g1", "kind": "grammar", "title": "Điều kiện loại 2", "minutes": 10, "status": "COMPLETED" }, { "id": "b1-l2", "kind": "listening", "title": "Họp nhóm sáng", "minutes": 8, "status": "AVAILABLE" }, { "id": "b1-r3", "kind": "reading", "title": "Du lịch bền vững", "minutes": 9, "status": "COMPLETED" }] },
+          { "level": "B2", "status": "UPCOMING", "completed": 2, "total": 14, "breakdown": { "grammar": { "done": 0, "total": 5 }, "listening": { "done": 0, "total": 4 }, "reading": { "done": 2, "total": 5 } }, "sampleLessons": [{ "id": "b2-r1", "kind": "reading", "title": "Làm việc từ xa", "minutes": 10, "status": "COMPLETED" }, { "id": "b2-g1", "kind": "grammar", "title": "Bị động nâng cao", "minutes": 12, "status": "AVAILABLE" }] },
+          { "level": "C1", "status": "UPCOMING", "completed": 0, "total": 8, "breakdown": { "grammar": { "done": 0, "total": 3 }, "listening": { "done": 0, "total": 2 }, "reading": { "done": 0, "total": 3 } }, "sampleLessons": [{ "id": "c1-g1", "kind": "grammar", "title": "Cấu trúc Đảo ngữ", "minutes": 12, "status": "LOCKED" }] },
+          { "level": "C2", "status": "UPCOMING", "completed": 0, "total": 5, "breakdown": { "grammar": { "done": 0, "total": 2 }, "listening": { "done": 0, "total": 1 }, "reading": { "done": 0, "total": 2 } }, "sampleLessons": [{ "id": "c2-r1", "kind": "reading", "title": "Phân tích lập luận", "minutes": 15, "status": "LOCKED" }] }
+        ],
+        "recentActivities": [
+          { "id": "act1", "skillKey": "reading", "skillLabel": "Đọc", "title": "Làm việc từ xa", "dateShort": "03/12", "scoreText": "88%", "cefr": "B2" },
+          { "id": "act2", "skillKey": "vocabulary", "skillLabel": "Từ vựng", "title": "Bộ từ Công việc", "dateShort": "03/12", "scoreText": "14/15", "cefr": "B1" },
+          { "id": "act3", "skillKey": "grammar", "skillLabel": "Ngữ pháp", "title": "Thì HT hoàn thành", "dateShort": "02/12", "scoreText": "84%", "cefr": "B1" },
+          { "id": "act4", "skillKey": "writing", "skillLabel": "Viết AI", "title": "Email nghỉ phép", "dateShort": "30/11", "scoreText": "8.2", "cefr": "B1" },
+          { "id": "act5", "skillKey": "speaking", "skillLabel": "Nói AI", "title": "Hội thoại cà phê", "dateShort": "29/11", "scoreText": "76%", "cefr": "B1" },
+          { "id": "act6", "skillKey": "listening", "skillLabel": "Nghe", "title": "Giao thông đô thị", "dateShort": "27/11", "scoreText": "74%", "cefr": "B1" }
+        ]
+      },
+      {
+        "id": "a1-new",
+        "label": "A1 · Mới bắt đầu",
+        "user": {
+          "displayName": "Huy Hoàng",
+          "avatarInitial": "H",
+          "placementCefr": "A1",
+          "currentCefr": "A1",
+          "targetCefr": "B1",
+          "dailyGoalMinutes": 10
+        },
+        "hero": {
+          "activeMilestoneCompleted": 3,
+          "activeMilestoneTotal": 12,
+          "activeMilestonePercent": 25,
+          "streakDays": 3,
+          "bestStreakDays": 3,
+          "last7TotalMinutes": 34,
+          "last7GoalMinutes": 70,
+          "last7GoalMetDays": 2,
+          "avgStudyMinutes": 11,
+          "cumulativeAverageScore": 74,
+          "last7AverageScore": 74,
+          "prev7AverageScore": null,
+          "scoreDeltaPoints": null
+        },
+        "studyRhythm": {
+          "days7": [
+            { "key": "2026-11-27", "label": "T6", "fullDate": "27/11", "minutes": 0, "goalMinutes": 10, "goalMet": false, "lessons": 0, "measured": false, "isToday": false },
+            { "key": "2026-11-28", "label": "T7", "fullDate": "28/11", "minutes": 0, "goalMinutes": 10, "goalMet": false, "lessons": 0, "measured": false, "isToday": false },
+            { "key": "2026-11-29", "label": "CN", "fullDate": "29/11", "minutes": 0, "goalMinutes": 10, "goalMet": false, "lessons": 0, "measured": false, "isToday": false },
+            { "key": "2026-11-30", "label": "T2", "fullDate": "30/11", "minutes": 0, "goalMinutes": 10, "goalMet": false, "lessons": 0, "measured": false, "isToday": false },
+            { "key": "2026-12-01", "label": "T3", "fullDate": "01/12", "minutes": 12, "goalMinutes": 10, "goalMet": true, "lessons": 1, "measured": true, "isToday": false },
+            { "key": "2026-12-02", "label": "T4", "fullDate": "02/12", "minutes": 8, "goalMinutes": 10, "goalMet": false, "lessons": 1, "measured": true, "isToday": false },
+            { "key": "2026-12-03", "label": "T5", "fullDate": "03/12", "minutes": 14, "goalMinutes": 10, "goalMet": true, "lessons": 1, "measured": true, "isToday": true }
+          ],
+          "weeks4": [
+            { "key": "W1", "label": "06–12/11", "rangeLabel": "06/11–12/11", "minutes": 0, "goalMinutes": 70, "activeDays": 0, "lessons": 0, "avgPerDay": 0 },
+            { "key": "W2", "label": "13–19/11", "rangeLabel": "13/11–19/11", "minutes": 0, "goalMinutes": 70, "activeDays": 0, "lessons": 0, "avgPerDay": 0 },
+            { "key": "W3", "label": "20–26/11", "rangeLabel": "20/11–26/11", "minutes": 0, "goalMinutes": 70, "activeDays": 0, "lessons": 0, "avgPerDay": 0 },
+            { "key": "W4", "label": "7 ngày qua", "rangeLabel": "27/11–03/12", "minutes": 34, "goalMinutes": 70, "activeDays": 3, "lessons": 3, "avgPerDay": 11 }
+          ]
+        },
+        "heatmap28": {
+          "leadingSpacers": 4,
+          "trailingSpacers": 3,
+          "activeDays28": 3,
+          "goalMetDays28": 2,
+          "currentStreak": 3,
+          "bestStreak": 3,
+          "cells": [
+            { "date": "06/11", "dayNum": 6, "day": "T6", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "07/11", "dayNum": 7, "day": "T7", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "08/11", "dayNum": 8, "day": "CN", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "09/11", "dayNum": 9, "day": "T2", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "10/11", "dayNum": 10, "day": "T3", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "11/11", "dayNum": 11, "day": "T4", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "12/11", "dayNum": 12, "day": "T5", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "13/11", "dayNum": 13, "day": "T6", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "14/11", "dayNum": 14, "day": "T7", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "15/11", "dayNum": 15, "day": "CN", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "16/11", "dayNum": 16, "day": "T2", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "17/11", "dayNum": 17, "day": "T3", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "18/11", "dayNum": 18, "day": "T4", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "19/11", "dayNum": 19, "day": "T5", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "20/11", "dayNum": 20, "day": "T6", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "21/11", "dayNum": 21, "day": "T7", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "22/11", "dayNum": 22, "day": "CN", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "23/11", "dayNum": 23, "day": "T2", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "24/11", "dayNum": 24, "day": "T3", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "25/11", "dayNum": 25, "day": "T4", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "26/11", "dayNum": 26, "day": "T5", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "27/11", "dayNum": 27, "day": "T6", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "28/11", "dayNum": 28, "day": "T7", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "29/11", "dayNum": 29, "day": "CN", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "30/11", "dayNum": 30, "day": "T2", "minutes": 0, "lessons": 0, "goalMet": false, "beforeJoin": true },
+            { "date": "01/12", "dayNum": 1, "day": "T3", "minutes": 12, "lessons": 1, "goalMet": true },
+            { "date": "02/12", "dayNum": 2, "day": "T4", "minutes": 8, "lessons": 1, "goalMet": false },
+            { "date": "03/12", "dayNum": 3, "day": "T5", "minutes": 14, "lessons": 1, "goalMet": true, "isToday": true }
+          ]
+        },
+        "skillsRadar": {
+          "targetTierLabel": "Chuẩn A2",
+          "axes": [
+            { "key": "reading", "label": "Đọc", "score": 80, "targetScore": 75, "cefr": "A1", "attemptsCount": 1, "adaptive": null, "ctaLabel": "Luyện Đọc A1" },
+            { "key": "listening", "label": "Nghe", "score": 68, "targetScore": 75, "cefr": "A1", "attemptsCount": 1, "adaptive": null, "ctaLabel": "Luyện Nghe A1" },
+            { "key": "grammar", "label": "Ngữ pháp", "score": 72, "targetScore": 75, "cefr": "A1", "attemptsCount": 1, "adaptive": null, "ctaLabel": "Học Ngữ pháp" },
+            { "key": "vocabulary", "label": "Từ vựng", "score": 65, "targetScore": 75, "cefr": "A1", "attemptsCount": 2, "adaptive": null, "ctaLabel": "Ôn 5 từ" },
+            { "key": "writing", "label": "Viết AI", "score": null, "targetScore": 75, "cefr": "Chưa luyện", "attemptsCount": 0, "adaptive": null, "ctaLabel": "Thử Viết AI" },
+            { "key": "speaking", "label": "Nói AI", "score": null, "targetScore": 75, "cefr": "Chưa luyện", "attemptsCount": 0, "adaptive": null, "ctaLabel": "Thử Nói AI" }
+          ]
+        },
+        "scoreTrend": {
+          "cumulativeAvg": 74,
+          "last7Avg": 74,
+          "prev7Avg": null,
+          "deltaPoints": null,
+          "bySkill": {
+            "reading": [
+              { "id": "a1-r1", "dateShort": "03/12", "day": "T5", "title": "Hội thoại chào hỏi", "score": 80, "rawDisplay": "8/10 câu" }
+            ],
+            "grammar": [
+              { "id": "a1-g1", "dateShort": "02/12", "day": "T4", "title": "Đại từ & To Be", "score": 72, "rawDisplay": "7/10 câu" }
+            ],
+            "listening": [
+              { "id": "a1-l1", "dateShort": "01/12", "day": "T3", "title": "Chào hỏi cơ bản", "score": 68, "rawDisplay": "7/10 câu" }
+            ],
+            "writing": [],
+            "speaking": []
+          }
+        },
+        "vocabSrs": {
+          "totalWords": 18,
+          "mastered": 6,
+          "learning": 7,
+          "due": 5,
+          "reviewedLast7": 13,
+          "masteryPercent": 33,
+          "ctaText": "Ôn 5 từ"
+        },
+        "cefrMilestones": [
+          { "level": "A1", "status": "IN_PROGRESS", "completed": 3, "total": 12, "breakdown": { "grammar": { "done": 1, "total": 5 }, "listening": { "done": 1, "total": 3 }, "reading": { "done": 1, "total": 4 } }, "sampleLessons": [{ "id": "a1-g1", "kind": "grammar", "title": "Đại từ & To Be", "minutes": 8, "status": "COMPLETED" }, { "id": "a1-r1", "kind": "reading", "title": "Hội thoại chào hỏi", "minutes": 7, "status": "COMPLETED" }, { "id": "a1-g2", "kind": "grammar", "title": "Thì hiện tại đơn", "minutes": 10, "status": "AVAILABLE" }] },
+          { "level": "A2", "status": "UPCOMING", "completed": 0, "total": 14, "breakdown": { "grammar": { "done": 0, "total": 6 }, "listening": { "done": 0, "total": 4 }, "reading": { "done": 0, "total": 4 } }, "sampleLessons": [{ "id": "a2-g1", "kind": "grammar", "title": "Thì quá khứ đơn", "minutes": 10, "status": "LOCKED" }] },
+          { "level": "B1", "status": "UPCOMING", "completed": 0, "total": 18, "breakdown": { "grammar": { "done": 0, "total": 7 }, "listening": { "done": 0, "total": 5 }, "reading": { "done": 0, "total": 6 } }, "sampleLessons": [{ "id": "b1-g1", "kind": "grammar", "title": "Điều kiện loại 2", "minutes": 10, "status": "LOCKED" }] },
+          { "level": "B2", "status": "UPCOMING", "completed": 0, "total": 14, "breakdown": { "grammar": { "done": 0, "total": 5 }, "listening": { "done": 0, "total": 4 }, "reading": { "done": 0, "total": 5 } }, "sampleLessons": [{ "id": "b2-r1", "kind": "reading", "title": "Làm việc từ xa", "minutes": 11, "status": "LOCKED" }] },
+          { "level": "C1", "status": "UPCOMING", "completed": 0, "total": 8, "breakdown": { "grammar": { "done": 0, "total": 3 }, "listening": { "done": 0, "total": 2 }, "reading": { "done": 0, "total": 3 } }, "sampleLessons": [{ "id": "c1-g1", "kind": "grammar", "title": "Cấu trúc Đảo ngữ", "minutes": 12, "status": "LOCKED" }] },
+          { "level": "C2", "status": "UPCOMING", "completed": 0, "total": 5, "breakdown": { "grammar": { "done": 0, "total": 2 }, "listening": { "done": 0, "total": 1 }, "reading": { "done": 0, "total": 2 } }, "sampleLessons": [{ "id": "c2-r1", "kind": "reading", "title": "Phân tích lập luận", "minutes": 15, "status": "LOCKED" }] }
+        ],
+        "recentActivities": [
+          { "id": "a1-act1", "skillKey": "reading", "skillLabel": "Đọc", "title": "Hội thoại chào hỏi", "dateShort": "03/12", "scoreText": "80%", "cefr": "A1" },
+          { "id": "a1-act2", "skillKey": "grammar", "skillLabel": "Ngữ pháp", "title": "Đại từ & To Be", "dateShort": "02/12", "scoreText": "72%", "cefr": "A1" },
+          { "id": "a1-act3", "skillKey": "listening", "skillLabel": "Nghe", "title": "Chào hỏi cơ bản", "dateShort": "01/12", "scoreText": "68%", "cefr": "A1" }
+        ]
+      },
+      {
+        "id": "b2-pro",
+        "label": "B2 · Luyện toàn diện",
+        "user": {
+          "displayName": "Khánh Linh",
+          "avatarInitial": "K",
+          "placementCefr": "B1",
+          "currentCefr": "B2",
+          "targetCefr": "C1",
+          "dailyGoalMinutes": 20
+        },
+        "hero": {
+          "activeMilestoneCompleted": 12,
+          "activeMilestoneTotal": 14,
+          "activeMilestonePercent": 86,
+          "streakDays": 26,
+          "bestStreakDays": 26,
+          "last7TotalMinutes": 185,
+          "last7GoalMinutes": 140,
+          "last7GoalMetDays": 7,
+          "avgStudyMinutes": 26,
+          "cumulativeAverageScore": 91,
+          "last7AverageScore": 93,
+          "prev7AverageScore": 89,
+          "scoreDeltaPoints": 4
+        },
+        "studyRhythm": {
+          "days7": [
+            { "key": "2026-11-27", "label": "T6", "fullDate": "27/11", "minutes": 24, "goalMinutes": 20, "goalMet": true, "lessons": 2, "measured": true, "isToday": false },
+            { "key": "2026-11-28", "label": "T7", "fullDate": "28/11", "minutes": 28, "goalMinutes": 20, "goalMet": true, "lessons": 3, "measured": true, "isToday": false },
+            { "key": "2026-11-29", "label": "CN", "fullDate": "29/11", "minutes": 22, "goalMinutes": 20, "goalMet": true, "lessons": 2, "measured": true, "isToday": false },
+            { "key": "2026-11-30", "label": "T2", "fullDate": "30/11", "minutes": 32, "goalMinutes": 20, "goalMet": true, "lessons": 3, "measured": true, "isToday": false },
+            { "key": "2026-12-01", "label": "T3", "fullDate": "01/12", "minutes": 25, "goalMinutes": 20, "goalMet": true, "lessons": 2, "measured": true, "isToday": false },
+            { "key": "2026-12-02", "label": "T4", "fullDate": "02/12", "minutes": 30, "goalMinutes": 20, "goalMet": true, "lessons": 3, "measured": true, "isToday": false },
+            { "key": "2026-12-03", "label": "T5", "fullDate": "03/12", "minutes": 24, "goalMinutes": 20, "goalMet": true, "lessons": 2, "measured": true, "isToday": true }
+          ],
+          "weeks4": [
+            { "key": "W1", "label": "06–12/11", "rangeLabel": "06/11–12/11", "minutes": 142, "goalMinutes": 140, "activeDays": 6, "lessons": 11, "avgPerDay": 20 },
+            { "key": "W2", "label": "13–19/11", "rangeLabel": "13/11–19/11", "minutes": 160, "goalMinutes": 140, "activeDays": 7, "lessons": 13, "avgPerDay": 23 },
+            { "key": "W3", "label": "20–26/11", "rangeLabel": "20/11–26/11", "minutes": 174, "goalMinutes": 140, "activeDays": 7, "lessons": 15, "avgPerDay": 25 },
+            { "key": "W4", "label": "7 ngày qua", "rangeLabel": "27/11–03/12", "minutes": 185, "goalMinutes": 140, "activeDays": 7, "lessons": 17, "avgPerDay": 26 }
+          ]
+        },
+        "heatmap28": {
+          "leadingSpacers": 4,
+          "trailingSpacers": 3,
+          "activeDays28": 27,
+          "goalMetDays28": 26,
+          "currentStreak": 26,
+          "bestStreak": 26,
+          "cells": [
+            { "date": "06/11", "dayNum": 6, "day": "T6", "minutes": 22, "lessons": 2, "goalMet": true },
+            { "date": "07/11", "dayNum": 7, "day": "T7", "minutes": 0, "lessons": 0, "goalMet": false },
+            { "date": "08/11", "dayNum": 8, "day": "CN", "minutes": 20, "lessons": 2, "goalMet": true },
+            { "date": "09/11", "dayNum": 9, "day": "T2", "minutes": 26, "lessons": 2, "goalMet": true },
+            { "date": "10/11", "dayNum": 10, "day": "T3", "minutes": 24, "lessons": 1, "goalMet": true },
+            { "date": "11/11", "dayNum": 11, "day": "T4", "minutes": 28, "lessons": 2, "goalMet": true },
+            { "date": "12/11", "dayNum": 12, "day": "T5", "minutes": 22, "lessons": 2, "goalMet": true },
+            { "date": "13/11", "dayNum": 13, "day": "T6", "minutes": 20, "lessons": 2, "goalMet": true },
+            { "date": "14/11", "dayNum": 14, "day": "T7", "minutes": 25, "lessons": 2, "goalMet": true },
+            { "date": "15/11", "dayNum": 15, "day": "CN", "minutes": 22, "lessons": 2, "goalMet": true },
+            { "date": "16/11", "dayNum": 16, "day": "T2", "minutes": 18, "lessons": 1, "goalMet": false },
+            { "date": "17/11", "dayNum": 17, "day": "T3", "minutes": 24, "lessons": 2, "goalMet": true },
+            { "date": "18/11", "dayNum": 18, "day": "T4", "minutes": 31, "lessons": 2, "goalMet": true },
+            { "date": "19/11", "dayNum": 19, "day": "T5", "minutes": 20, "lessons": 2, "goalMet": true },
+            { "date": "20/11", "dayNum": 20, "day": "T6", "minutes": 24, "lessons": 2, "goalMet": true },
+            { "date": "21/11", "dayNum": 21, "day": "T7", "minutes": 28, "lessons": 2, "goalMet": true },
+            { "date": "22/11", "dayNum": 22, "day": "CN", "minutes": 22, "lessons": 2, "goalMet": true },
+            { "date": "23/11", "dayNum": 23, "day": "T2", "minutes": 26, "lessons": 2, "goalMet": true },
+            { "date": "24/11", "dayNum": 24, "day": "T3", "minutes": 20, "lessons": 2, "goalMet": true },
+            { "date": "25/11", "dayNum": 25, "day": "T4", "minutes": 30, "lessons": 3, "goalMet": true },
+            { "date": "26/11", "dayNum": 26, "day": "T5", "minutes": 24, "lessons": 2, "goalMet": true },
+            { "date": "27/11", "dayNum": 27, "day": "T6", "minutes": 24, "lessons": 2, "goalMet": true },
+            { "date": "28/11", "dayNum": 28, "day": "T7", "minutes": 28, "lessons": 3, "goalMet": true },
+            { "date": "29/11", "dayNum": 29, "day": "CN", "minutes": 22, "lessons": 2, "goalMet": true },
+            { "date": "30/11", "dayNum": 30, "day": "T2", "minutes": 32, "lessons": 3, "goalMet": true },
+            { "date": "01/12", "dayNum": 1, "day": "T3", "minutes": 25, "lessons": 2, "goalMet": true },
+            { "date": "02/12", "dayNum": 2, "day": "T4", "minutes": 30, "lessons": 3, "goalMet": true },
+            { "date": "03/12", "dayNum": 3, "day": "T5", "minutes": 24, "lessons": 2, "goalMet": true, "isToday": true }
+          ]
+        },
+        "skillsRadar": {
+          "targetTierLabel": "Chuẩn C1",
+          "axes": [
+            { "key": "reading", "label": "Đọc", "score": 95, "targetScore": 90, "cefr": "C1", "attemptsCount": 18, "adaptive": { "active": true, "label": "C1 ↑" }, "ctaLabel": "Luyện Đọc C1" },
+            { "key": "listening", "label": "Nghe", "score": 84, "targetScore": 90, "cefr": "B2", "attemptsCount": 11, "adaptive": null, "ctaLabel": "Luyện Nghe B2" },
+            { "key": "grammar", "label": "Ngữ pháp", "score": 89, "targetScore": 90, "cefr": "B2", "attemptsCount": 16, "adaptive": null, "ctaLabel": "Học Ngữ pháp" },
+            { "key": "vocabulary", "label": "Từ vựng", "score": 94, "targetScore": 90, "cefr": "C1", "attemptsCount": 24, "adaptive": null, "ctaLabel": "Ôn 12 từ" },
+            { "key": "writing", "label": "Viết AI", "score": 92, "targetScore": 90, "cefr": "B2+", "attemptsCount": 12, "adaptive": null, "ctaLabel": "Luyện Viết C1" },
+            { "key": "speaking", "label": "Nói AI", "score": 90, "targetScore": 90, "cefr": "B2+", "attemptsCount": 14, "adaptive": null, "ctaLabel": "Luyện Nói C1" }
+          ]
+        },
+        "scoreTrend": {
+          "cumulativeAvg": 91,
+          "last7Avg": 93,
+          "prev7Avg": 89,
+          "deltaPoints": 4,
+          "bySkill": {
+            "reading": [
+              { "id": "b2-r1", "dateShort": "14/11", "day": "T7", "title": "Kinh tế tuần hoàn", "score": 88, "rawDisplay": "18/20 câu" },
+              { "id": "b2-r2", "dateShort": "20/11", "day": "T6", "title": "Khoa học giấc ngủ", "score": 91, "rawDisplay": "18/20 câu" },
+              { "id": "b2-r3", "dateShort": "25/11", "day": "T4", "title": "Năng lượng sạch", "score": 92, "rawDisplay": "18/20 câu" },
+              { "id": "b2-r4", "dateShort": "29/11", "day": "CN", "title": "Báo cáo đô thị", "score": 89, "rawDisplay": "18/20 câu" },
+              { "id": "b2-r5", "dateShort": "03/12", "day": "T5", "title": "Kinh tế hành vi", "score": 96, "rawDisplay": "19/20 câu" }
+            ],
+            "grammar": [
+              { "id": "b2-g1", "dateShort": "15/11", "day": "CN", "title": "Câu chẻ nhấn mạnh", "score": 85, "rawDisplay": "17/20 câu" },
+              { "id": "b2-g2", "dateShort": "21/11", "day": "T7", "title": "Mệnh đề phân từ", "score": 87, "rawDisplay": "14/16 câu" },
+              { "id": "b2-g3", "dateShort": "27/11", "day": "T6", "title": "Điều kiện hỗn hợp", "score": 88, "rawDisplay": "15/17 câu" },
+              { "id": "b2-g4", "dateShort": "01/12", "day": "T3", "title": "Cấu trúc Đảo ngữ", "score": 91, "rawDisplay": "11/12 câu" }
+            ],
+            "listening": [
+              { "id": "b2-l1", "dateShort": "13/11", "day": "T6", "title": "Tương lai việc làm", "score": 80, "rawDisplay": "16/20 câu" },
+              { "id": "b2-l2", "dateShort": "19/11", "day": "T5", "title": "Hội thảo khoa học", "score": 83, "rawDisplay": "17/20 câu" },
+              { "id": "b2-l3", "dateShort": "26/11", "day": "T5", "title": "Ghi chú bài giảng", "score": 86, "rawDisplay": "17/20 câu" },
+              { "id": "b2-l4", "dateShort": "02/12", "day": "T4", "title": "Tin thương mại", "score": 87, "rawDisplay": "17/20 câu" }
+            ],
+            "writing": [
+              { "id": "b2-w1", "dateShort": "12/11", "day": "T5", "title": "Luận giải pháp", "score": 88, "rawDisplay": "8.8/10 AI" },
+              { "id": "b2-w2", "dateShort": "18/11", "day": "T4", "title": "Tóm tắt báo cáo", "score": 90, "rawDisplay": "9.0/10 AI" },
+              { "id": "b2-w3", "dateShort": "24/11", "day": "T3", "title": "Quyền riêng tư số", "score": 91, "rawDisplay": "9.1/10 AI" },
+              { "id": "b2-w4", "dateShort": "30/11", "day": "T2", "title": "Đô thị xanh", "score": 92, "rawDisplay": "9.2/10 AI" }
+            ],
+            "speaking": [
+              { "id": "b2-s1", "dateShort": "16/11", "day": "T2", "title": "Phỏng vấn việc làm", "score": 86, "rawDisplay": "8.6/10 AI" },
+              { "id": "b2-s2", "dateShort": "22/11", "day": "CN", "title": "Trình bày ý tưởng", "score": 88, "rawDisplay": "8.8/10 AI" },
+              { "id": "b2-s3", "dateShort": "28/11", "day": "T7", "title": "Tranh luận về AI", "score": 90, "rawDisplay": "9.0/10 AI" },
+              { "id": "b2-s4", "dateShort": "02/12", "day": "T4", "title": "Mô tả chợ phố", "score": 94, "rawDisplay": "9.4/10 AI" }
+            ]
+          }
+        },
+        "vocabSrs": {
+          "totalWords": 420,
+          "mastered": 348,
+          "learning": 60,
+          "due": 12,
+          "reviewedLast7": 96,
+          "masteryPercent": 83,
+          "ctaText": "Ôn 12 từ"
+        },
+        "cefrMilestones": [
+          { "level": "A1", "status": "COMPLETED", "completed": 12, "total": 12, "breakdown": { "grammar": { "done": 5, "total": 5 }, "listening": { "done": 3, "total": 3 }, "reading": { "done": 4, "total": 4 } }, "sampleLessons": [{ "id": "b2-a1-1", "kind": "grammar", "title": "Đại từ & To Be", "minutes": 8, "status": "COMPLETED" }] },
+          { "level": "A2", "status": "COMPLETED", "completed": 14, "total": 14, "breakdown": { "grammar": { "done": 6, "total": 6 }, "listening": { "done": 4, "total": 4 }, "reading": { "done": 4, "total": 4 } }, "sampleLessons": [{ "id": "b2-a2-1", "kind": "listening", "title": "Kế hoạch cuối tuần", "minutes": 9, "status": "COMPLETED" }] },
+          { "level": "B1", "status": "COMPLETED", "completed": 18, "total": 18, "breakdown": { "grammar": { "done": 7, "total": 7 }, "listening": { "done": 5, "total": 5 }, "reading": { "done": 6, "total": 6 } }, "sampleLessons": [{ "id": "b2-b1-1", "kind": "reading", "title": "Giao tiếp công sở", "minutes": 10, "status": "COMPLETED" }] },
+          { "level": "B2", "status": "IN_PROGRESS", "completed": 12, "total": 14, "breakdown": { "grammar": { "done": 5, "total": 5 }, "listening": { "done": 2, "total": 4 }, "reading": { "done": 5, "total": 5 } }, "sampleLessons": [{ "id": "b2-l3", "kind": "listening", "title": "Thảo luận khí hậu", "minutes": 10, "status": "AVAILABLE" }, { "id": "b2-l4", "kind": "listening", "title": "Hỏi đáp Startup", "minutes": 10, "status": "AVAILABLE" }, { "id": "b2-r5", "kind": "reading", "title": "Báo cáo đô thị", "minutes": 11, "status": "COMPLETED" }] },
+          { "level": "C1", "status": "UPCOMING", "completed": 3, "total": 8, "breakdown": { "grammar": { "done": 1, "total": 3 }, "listening": { "done": 0, "total": 2 }, "reading": { "done": 2, "total": 3 } }, "sampleLessons": [{ "id": "c1-r1", "kind": "reading", "title": "Kinh tế hành vi", "minutes": 12, "status": "COMPLETED" }, { "id": "c1-g1", "kind": "grammar", "title": "Cấu trúc Đảo ngữ", "minutes": 12, "status": "COMPLETED" }] },
+          { "level": "C2", "status": "UPCOMING", "completed": 0, "total": 5, "breakdown": { "grammar": { "done": 0, "total": 2 }, "listening": { "done": 0, "total": 1 }, "reading": { "done": 0, "total": 2 } }, "sampleLessons": [{ "id": "c2-r1", "kind": "reading", "title": "Phân tích lập luận", "minutes": 15, "status": "LOCKED" }] }
+        ],
+        "recentActivities": [
+          { "id": "b2-act1", "skillKey": "reading", "skillLabel": "Đọc", "title": "Kinh tế hành vi", "dateShort": "03/12", "scoreText": "96%", "cefr": "C1" },
+          { "id": "b2-act2", "skillKey": "speaking", "skillLabel": "Nói AI", "title": "Mô tả chợ phố", "dateShort": "02/12", "scoreText": "94%", "cefr": "B2+" },
+          { "id": "b2-act3", "skillKey": "grammar", "skillLabel": "Ngữ pháp", "title": "Cấu trúc Đảo ngữ", "dateShort": "01/12", "scoreText": "91%", "cefr": "C1" },
+          { "id": "b2-act4", "skillKey": "writing", "skillLabel": "Viết AI", "title": "Đô thị xanh", "dateShort": "30/11", "scoreText": "9.2", "cefr": "B2+" },
+          { "id": "b2-act5", "skillKey": "vocabulary", "skillLabel": "Từ vựng", "title": "Bộ từ Học thuật C1", "dateShort": "30/11", "scoreText": "20/20", "cefr": "C1" },
+          { "id": "b2-act6", "skillKey": "listening", "skillLabel": "Nghe", "title": "Ghi chú bài giảng", "dateShort": "26/11", "scoreText": "86%", "cefr": "B2" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var DATA = JSON.parse(document.getElementById("sampleProfilesJson").textContent);
+
+    var SKILL_PALETTE = {
+      reading: {
+        label: "Đọc", fullName: "Đọc hiểu",
+        accent: "#1E713B", stripe: "#1E713B", iconBg: "#E7F6ED",
+        badgeBg: "#E7F6ED", badgeBorder: "#A3DCB3", cardTint: "#F5FBF7", trackBg: "#DCF1E0",
+        icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'
+      },
+      listening: {
+        label: "Nghe", fullName: "Nghe hiểu",
+        accent: "#2E7D4A", stripe: "#418A54", iconBg: "#ECF5EF",
+        badgeBg: "#F2F8F4", badgeBorder: "#C2DFCB", cardTint: "#F7FAF8", trackBg: "#DFECE4",
+        icon: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>'
+      },
+      grammar: {
+        label: "Ngữ pháp", fullName: "Ngữ pháp",
+        accent: "#1A2029", stripe: "#5B6574", iconBg: "#EDF1F6",
+        badgeBg: "#F4F7FB", badgeBorder: "#DCE3EC", cardTint: "#F8FAFC", trackBg: "#E4E9F0",
+        icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>'
+      },
+      vocabulary: {
+        label: "Từ vựng", fullName: "Từ vựng",
+        accent: "#20623F", stripe: "#59B070", iconBg: "#E7F6ED",
+        badgeBg: "#F2FAF5", badgeBorder: "#C5E5D0", cardTint: "#F6FBF8", trackBg: "#DCF1E0",
+        icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/>'
+      },
+      speaking: {
+        label: "Nói AI", fullName: "Nói AI",
+        accent: "#1E713B", stripe: "#2E7D4A", iconBg: "#DCF1E0",
+        badgeBg: "#E7F6ED", badgeBorder: "#A3DCB3", cardTint: "#F4FBF6", trackBg: "#D4EEDD",
+        icon: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>'
+      },
+      writing: {
+        label: "Viết AI", fullName: "Viết AI",
+        accent: "#394452", stripe: "#475569", iconBg: "#EDF1F6",
+        badgeBg: "#F4F7FB", badgeBorder: "#CBD5E1", cardTint: "#F8FAFC", trackBg: "#E4E9F0",
+        icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>'
+      }
+    };
+
+    var TREND_SKILLS = [
+      { key: "reading", label: "Đọc" },
+      { key: "grammar", label: "Ngữ pháp" },
+      { key: "listening", label: "Nghe" },
+      { key: "writing", label: "Viết AI" },
+      { key: "speaking", label: "Nói AI" }
+    ];
+
+    var CEFR_NAMES = {
+      A1: "Khởi đầu",
+      A2: "Sơ cấp",
+      B1: "Trung cấp",
+      B2: "Trung cao",
+      C1: "Cao cấp",
+      C2: "Thành thạo"
+    };
+
+    var UX_PROPOSALS = [
+      { cat: "must", title: "Hero tối giản tách Giáo trình & Mục tiêu", desc: "Bỏ câu động viên và dòng KPI phụ; giữ đúng Giáo trình B1 · 11/18 bài + 61% gọn và badge Mục tiêu B2 đứng 1 hàng không rớt ở 320px.", targetTab: 0, cardId: "heroSection" },
+      { cat: "must", title: "Biểu đồ Thời gian học 1 hàng tiêu đề sắc nét", desc: "Đưa thanh 7 ngày qua / 4 chu kỳ xuống hàng riêng dưới tiêu đề; readout chi tiết nằm dưới cột, không còn pill ép chật ở 320px.", targetTab: 0, cardId: "cardRhythm" },
+      { cat: "must", title: "Lộ trình CEFR A1 → C2 gọn 1 hàng", desc: "Dải 6 bậc ngang + tên mốc ngắn (B2 · Trung cao) + 1 pill bài học + 3 thanh Emerald/Slate và nút Xem bài mở Bottom Sheet.", targetTab: 2, cardId: "cardCefr" },
+      { cat: "must", title: "Donut Từ vựng SRS 3 lát tách viền trắng 2px", desc: "Đã thuộc (Emerald đậm), Đang ôn (Emerald), Cần ôn (Vàng ấm ngữ nghĩa) + chân thẻ 1 hàng '7 ngày qua: 54 từ | Ôn 18 từ →'.", targetTab: 1, cardId: "cardDonut" },
+      { cat: "must", title: "Bảng Lịch sử & CEFR chuẩn TalkBack A11y", desc: "Đặt inert + aria-hidden lên #phoneScreen khi mở, bẫy focus Tab/Shift+Tab, nút đóng 44×44px và #sheetLiveStatus dạng sr-only.", targetTab: 0, cardId: "cardRecent" },
+
+      { cat: "should", title: "6 kỹ năng tối giản & điều kiện mở Radar trung thực", desc: "Bỏ hộp gợi ý và đoạn nhận xét dài; A1 hiển thị danh sách 6 kỹ năng + nhãn Chưa luyện + thanh tác vụ 1 dòng thay vì vẽ đa giác 12%.", targetTab: 1, cardId: "cardRadar" },
+      { cat: "should", title: "Chuyên cần 28 ngày chuẩn lịch 2026 (03/12 = T5)", desc: "4 spacer đầu + 28 ngày có số + 3 spacer cuối, nút ‹ Ngày trước / Ngày sau › 40px và 4 nhãn Chưa ghi nhận / Không học / Có học / Đạt mục tiêu.", targetTab: 0, cardId: "cardHeatmap" },
+      { cat: "should", title: "Xu hướng điểm lọc từng kỹ năng & đơn vị 'điểm %'", desc: "Chỉ nối đường khi >= 3 bài cùng kỹ năng, dải số kỳ gọn 1 hàng (TB 7 ngày qua · Trước · Tích lũy) và đơn vị +6 điểm %.", targetTab: 1, cardId: "cardSparkline" },
+      { cat: "should", title: "Đồng bộ Emerald + Slate & tên bài <= 18 ký tự", desc: "0 màu cầu vồng, 0 cắt dấu ba chấm (...) trên thẻ Hoạt động gần đây 2 dòng (Tên bài + Kỹ năng · CEFR · Ngày) ở cả 320px & 414px.", targetTab: 0, cardId: "cardRecent" },
+
+      { cat: "drop", title: "Bỏ toàn bộ câu động viên & chú thích hướng dẫn chạm", desc: "Xóa .hero-note, .card-sub, .priority-tip-box, .skill-summary, .cefr-status-note và .trend-locked-msg để người dùng đọc số liệu tức thì." },
+      { cat: "drop", title: "Bỏ xếp dọc 4–6 thẻ CEFR rỗng 0/18 bài", desc: "Tiết kiệm ~700–900px chiều dài đầu trang; 6 bậc CEFR luôn truy cập nhanh trên dải ngang." },
+      { cat: "drop", title: "Bỏ biểu đồ 5 cột không nhãn _MiniStudyBars", desc: "Gộp gọn vào biểu đồ Thời gian học có đường mục tiêu và mốc lịch thực 2026." },
+      { cat: "drop", title: "Xóa câu lỗi thời 'Nói/Viết: chưa đánh giá'", desc: "App đã có Luyện Nói AI và Luyện Viết AI; hiển thị trung thực 'Chưa luyện' khi 0 bài." },
+      { cat: "drop", title: "Bỏ nút 'Kế hoạch hôm nay' & khối 'Kết quả đầu vào'", desc: "Tránh trùng lặp với Tab Trang chủ và Tab Hồ sơ." },
+      { cat: "drop", title: "Bỏ thẻ rời 'Mức luyện tập đề xuất'", desc: "Gộp thành pill gọn 'Đọc B2 ↑' ngay trên tiêu đề thẻ 6 kỹ năng." },
+      { cat: "drop", title: "Bỏ bảng 6 màu cầu vồng & đường dự báo điểm giả", desc: "Thống nhất bảng màu Emerald + Slate; chỉ giữ Vàng ấm cho trạng thái cần chú ý." },
+      { cat: "drop", title: "Bỏ dòng thứ 3 trên KPI Hero & Activity Card", desc: "Mỗi KPI chỉ 2 dòng sắc nét, mỗi hoạt động chỉ 2 dòng không bao giờ bị cắt chữ." }
+    ];
+
+    var state = {
+      layout: "tabs",
+      profileId: "b1-rising",
+      viewport: "414",
+      activeTab: 0,
+      prevTab: 0,
+      uxOpen: true,
+      uxCat: "all",
+      rhythmMode: "7d",
+      rhythmSelected: 6,
+      heatmapSelected: 27,
+      radarSelected: 0,
+      sparkSkill: "reading",
+      sparkSelected: 4,
+      donutSelected: null,
+      cefrSelected: "B1",
+      sheetType: null,
+      historyFilter: "all",
+      animateCharts: true
+    };
+
+    var toastTimer = null;
+    var lastSheetTrigger = null;
+
+    function reducedMotion() {
+      return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+
+    function getProfile() {
+      for (var i = 0; i < DATA.profiles.length; i++) {
+        if (DATA.profiles[i].id === state.profileId) return DATA.profiles[i];
+      }
+      return DATA.profiles[0];
+    }
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById("phoneToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.classList.remove("is-show");
+      }, 2500);
+    }
+
+    function resetSelectionsForProfile(profile) {
+      state.rhythmMode = "7d";
+      state.rhythmSelected = profile.studyRhythm.days7.length - 1;
+      state.heatmapSelected = profile.heatmap28.cells.length - 1;
+      state.radarSelected = 0;
+      state.sparkSkill = "reading";
+      var pts = profile.scoreTrend.bySkill[state.sparkSkill] || [];
+      state.sparkSelected = Math.max(0, pts.length - 1);
+      state.donutSelected = null;
+      state.cefrSelected = profile.user.currentCefr;
+    }
+
+    /* ========== RENDER HERO (MINIMALIST, 0 PROSE, 1-LINE TITLE) ========== */
+    function renderHero(profile) {
+      var h = profile.hero;
+      var u = profile.user;
+      var curriculumTitle = "Giáo trình " + u.currentCefr + " · " + h.activeMilestoneCompleted + "/" + h.activeMilestoneTotal + " bài";
+      var goalText = "Mục tiêu " + u.targetCefr;
+
+      document.getElementById("navAvatarInitial").textContent = u.avatarInitial;
+      document.getElementById("navScrolledStage").textContent = curriculumTitle;
+      document.getElementById("navScrolledGoal").textContent = goalText;
+
+      document.getElementById("heroSection").innerHTML =
+        '<div class="hero-glass-card">' +
+          '<div class="hero-stage-top">' +
+            '<div class="hero-stage-copy">' +
+              '<div class="hero-badges-row">' +
+                '<span class="hero-placement-pill">Đầu vào ' + esc(u.placementCefr) + '</span>' +
+                '<span class="hero-goal-pill">' + esc(goalText) + '</span>' +
+              '</div>' +
+              '<div class="hero-stage-title">' + esc(curriculumTitle) + '</div>' +
+            '</div>' +
+            '<div class="hero-pct-ring" aria-label="' + h.activeMilestonePercent + '% hoàn thành giáo trình ' + esc(u.currentCefr) + '">' +
+              '<span class="hero-pct-num">' + h.activeMilestonePercent + '%</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hero-bar-track" role="progressbar" aria-valuenow="' + h.activeMilestonePercent + '" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ hoàn thành giáo trình ' + esc(u.currentCefr) + '">' +
+            '<div class="hero-bar-fill" style="width:' + h.activeMilestonePercent + '%"></div>' +
+          '</div>' +
+          '<div class="hero-kpi-grid">' +
+            '<button type="button" class="hero-kpi-pill" data-jump="cardHeatmap" data-jumptab="0" aria-label="Chuỗi ngày học ' + h.streakDays + ' ngày">' +
+              '<span class="kpi-label"><span class="ico xs" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3-2-5.5-4-8.5z"/><path d="M8.5 14.5A3.5 3.5 0 0 0 12 22a6 6 0 0 0 6-6"/></svg></span>Chuỗi ngày</span>' +
+              '<span class="kpi-value">' + h.streakDays + ' ngày</span>' +
+            '</button>' +
+            '<button type="button" class="hero-kpi-pill" data-jump="cardRhythm" data-jumptab="0" aria-label="Thời lượng 7 ngày qua ' + h.last7TotalMinutes + ' phút">' +
+              '<span class="kpi-label"><span class="ico xs" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>7 ngày qua</span>' +
+              '<span class="kpi-value">' + h.last7TotalMinutes + 'p</span>' +
+            '</button>' +
+            '<button type="button" class="hero-kpi-pill" data-jump="cardSparkline" data-jumptab="1" aria-label="Điểm TB tích lũy ' + h.cumulativeAverageScore + ' phần trăm">' +
+              '<span class="kpi-label"><span class="ico xs" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>TB tích lũy</span>' +
+              '<span class="kpi-value">' + h.cumulativeAverageScore + '%</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    /* ========== CHART 1: STUDY RHYTHM BAR + GOAL LINE ========== */
+    function buildRhythmCardHtml(profile) {
+      var is7d = state.rhythmMode === "7d";
+      var items = is7d ? profile.studyRhythm.days7 : profile.studyRhythm.weeks4;
+      var idx = Math.min(Math.max(0, state.rhythmSelected), items.length - 1);
+      var sel = items[idx];
+      var goal = sel.goalMinutes;
+
+      var maxData = 0;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].minutes > maxData) maxData = items[i].minutes;
+      }
+      var rawMax = Math.max(goal * 1.4, maxData * 1.15, is7d ? 20 : 80);
+      var maxVal = Math.ceil(rawMax / 5) * 5;
+
+      var yBase = 152, plotH = 124, padX = 8;
+      var innerW = 336 - padX * 2;
+      var slotW = innerW / items.length;
+      var barW = is7d ? 24 : 40;
+      var yGoal = yBase - (goal / maxVal) * plotH;
+      var goalLabel = "Mục tiêu " + goal + "p" + (is7d ? "/ngày" : "/7N");
+
+      var metricColor = "#5B6574";
+      var statusLabel = "Không học";
+      if (is7d && sel.measured === false) {
+        statusLabel = "Chưa ghi nhận";
+        metricColor = "#5B6574";
+      } else if (sel.minutes >= goal) {
+        statusLabel = "Đạt mục tiêu";
+        metricColor = "#1E713B";
+      } else if (sel.minutes > 0) {
+        statusLabel = "Thiếu " + (goal - sel.minutes) + "p";
+        metricColor = "#9A5500";
+      } else if (!is7d) {
+        statusLabel = "Chưa ghi nhận";
+      }
+
+      var detailTitle = is7d
+        ? (sel.label + ", " + sel.fullDate + (sel.isToday ? " · Hôm nay" : ""))
+        : (sel.label === "7 ngày qua" ? "7 ngày qua" : ("Chu kỳ " + sel.label));
+      var detailSub = is7d
+        ? (sel.lessons + " bài · " + statusLabel)
+        : (sel.activeDays + "/7 ngày · " + sel.lessons + " bài");
+      var metricStr = (is7d && sel.measured === false) ? "—" : (sel.minutes + " phút");
+
+      var barsSvg = "";
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j];
+        var cx = padX + slotW * (j + 0.5);
+        var x = cx - barW / 2;
+        var isSel = j === idx;
+        var isToday = is7d ? Boolean(it.isToday) : (j === items.length - 1);
+        var isUnmeasured = is7d && it.measured === false;
+        var h = it.minutes > 0 ? Math.max(10, (it.minutes / maxVal) * plotH) : 6;
+        var y = yBase - h;
+        var rx = it.minutes > 0 ? 6 : 3;
+        var fill = it.minutes === 0 ? "#E4E9F0" : (it.minutes >= goal ? "url(#barGradGoal)" : "#CCF4DC");
+        var stroke = it.minutes === 0 ? "none" : (it.minutes >= goal ? "none" : "#A3DCB3");
+        var strokeW = stroke === "none" ? 0 : 1.2;
+        if (isToday && it.minutes > 0) {
+          stroke = "#1E713B";
+          strokeW = 2;
+        }
+        var dPath = "M" + x.toFixed(1) + "," + yBase +
+          " L" + x.toFixed(1) + "," + (y + rx).toFixed(1) +
+          " Q" + x.toFixed(1) + "," + y.toFixed(1) + " " + (x + rx).toFixed(1) + "," + y.toFixed(1) +
+          " L" + (x + barW - rx).toFixed(1) + "," + y.toFixed(1) +
+          " Q" + (x + barW).toFixed(1) + "," + y.toFixed(1) + " " + (x + barW).toFixed(1) + "," + (y + rx).toFixed(1) +
+          " L" + (x + barW).toFixed(1) + "," + yBase + " Z";
+
+        var op = isSel ? 1 : 0.72;
+        var enterCls = (state.animateCharts && !reducedMotion()) ? " is-entering" : "";
+        var valY = Math.max(16, y - 6);
+        var valLabel = isUnmeasured ? "—" : (it.minutes + "p");
+
+        barsSvg +=
+          '<g class="bar-group' + enterCls + '" data-rhythm-idx="' + j + '" role="button" tabindex="0" aria-label="' + esc(it.label + " " + valLabel) + '" style="--delay:' + (j * 35) + 'ms">' +
+            '<rect x="' + (cx - slotW / 2).toFixed(1) + '" y="0" width="' + slotW.toFixed(1) + '" height="184" fill="transparent"/>' +
+            (isToday && it.minutes > 0 ? '<rect x="' + (x - 3).toFixed(1) + '" y="' + (y - 3).toFixed(1) + '" width="' + (barW + 6).toFixed(1) + '" height="' + (h + 3).toFixed(1) + '" rx="8" fill="#E7F6ED" opacity="' + (isSel ? 0.9 : 0.55) + '"/>' : '') +
+            '<path class="bar-rect-anim" d="' + dPath + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + strokeW + '" opacity="' + op + '" style="transform-origin:' + cx.toFixed(1) + 'px ' + yBase + 'px"/>' +
+            (isSel ? '<text x="' + cx.toFixed(1) + '" y="' + valY.toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#1A2029">' + esc(valLabel) + '</text>' : '') +
+            '<text x="' + cx.toFixed(1) + '" y="172" text-anchor="middle" font-size="12" font-weight="' + (isSel || isToday ? "700" : "500") + '" fill="' + (isSel || isToday ? "#1E713B" : "#657482") + '">' + esc(it.label) + '</text>' +
+            (isToday ? '<circle cx="' + cx.toFixed(1) + '" cy="181" r="2.6" fill="#1E713B"/>' : '') +
+          '</g>';
+      }
+
+      return '' +
+        '<article class="surface-card" id="cardRhythm">' +
+          '<div class="card-head">' +
+            '<h2 class="card-title">Thời gian học</h2>' +
+            '<span class="pill is-emerald">TB ' + profile.hero.avgStudyMinutes + 'p/ngày</span>' +
+          '</div>' +
+          '<div class="mini-tabs" role="tablist" aria-label="Chế độ xem thời gian" style="--idx:' + (is7d ? 0 : 1) + '">' +
+            '<div class="mini-thumb" aria-hidden="true"></div>' +
+            '<button type="button" class="mini-tab" role="tab" data-rmode="7d" aria-selected="' + is7d + '">7 ngày qua</button>' +
+            '<button type="button" class="mini-tab" role="tab" data-rmode="4w" aria-selected="' + (!is7d) + '">4 chu kỳ</button>' +
+          '</div>' +
+          '<div class="rhythm-legend-row">' +
+            '<span class="rhythm-goal-pill"><span class="rhythm-goal-dash" aria-hidden="true"></span>' + esc(goalLabel) + '</span>' +
+            '<span class="rhythm-legend-swatches">' +
+              '<span class="rhythm-swatch-item"><span class="rhythm-swatch-dot" style="background:#1E713B"></span>Đạt</span>' +
+              '<span class="rhythm-swatch-item"><span class="rhythm-swatch-dot" style="background:#CCF4DC;border:1px solid #A3DCB3"></span>Có học</span>' +
+            '</span>' +
+          '</div>' +
+          '<div class="chart-svg-wrap">' +
+            '<svg viewBox="0 0 336 186" role="img" aria-label="Biểu đồ cột thời gian học tập">' +
+              '<defs>' +
+                '<linearGradient id="barGradGoal" x1="0" y1="0" x2="0" y2="1">' +
+                  '<stop offset="0%" stop-color="#1E713B"/>' +
+                  '<stop offset="100%" stop-color="#59B070"/>' +
+                '</linearGradient>' +
+              '</defs>' +
+              '<line x1="8" y1="' + yBase + '" x2="328" y2="' + yBase + '" stroke="#E4E9F0" stroke-width="1"/>' +
+              '<line x1="8" y1="' + yGoal.toFixed(1) + '" x2="328" y2="' + yGoal.toFixed(1) + '" stroke="#418A54" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+              barsSvg +
+            '</svg>' +
+          '</div>' +
+          '<div class="readout-strip" aria-live="polite">' +
+            '<div class="readout-main-row">' +
+              '<div class="readout-left">' +
+                '<div class="readout-title">' + esc(detailTitle) + '</div>' +
+                '<div class="readout-sub">' + esc(detailSub) + '</div>' +
+              '</div>' +
+              '<div class="readout-right">' +
+                '<span class="readout-metric" style="color:' + metricColor + '">' + esc(metricStr) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+    }
+
+    /* ========== CHART 2: 28-DAY CONSISTENCY HEATMAP ========== */
+    function buildHeatmapCardHtml(profile) {
+      var hm = profile.heatmap28;
+      var cells = hm.cells;
+      var idx = Math.min(Math.max(0, state.heatmapSelected), cells.length - 1);
+      var sel = cells[idx];
+
+      var selStatus = "Không học";
+      var metricColor = "#5B6574";
+      if (sel.beforeJoin) {
+        selStatus = "Chưa ghi nhận";
+        metricColor = "#5B6574";
+      } else if (sel.goalMet) {
+        selStatus = "Đạt mục tiêu";
+        metricColor = "#1E713B";
+      } else if (sel.minutes > 0) {
+        selStatus = "Có học";
+        metricColor = "#9A5500";
+      }
+
+      var cellsHtml = "";
+      var lead = hm.leadingSpacers || 0;
+      var trail = hm.trailingSpacers || 0;
+
+      for (var s0 = 0; s0 < lead; s0++) {
+        cellsHtml += '<div class="hm-spacer" aria-hidden="true"></div>';
+      }
+
+      for (var i = 0; i < cells.length; i++) {
+        var c = cells[i];
+        var gridSlot = lead + i;
+        var row = Math.floor(gridSlot / 7);
+        var col = gridSlot % 7;
+        var stCls = "st-none";
+        var stateLabel = "Không học";
+        if (c.beforeJoin) {
+          stCls = "st-untracked";
+          stateLabel = "Chưa ghi nhận";
+        } else if (c.goalMet) {
+          stCls = "st-goal";
+          stateLabel = "Đạt mục tiêu";
+        } else if (c.minutes > 0) {
+          stCls = "st-studied";
+          stateLabel = "Có học";
+        }
+
+        var cls = "hm-cell " + stCls;
+        if (c.isToday) cls += " is-today";
+        if (i === idx) cls += " is-selected";
+        if (state.animateCharts && !reducedMotion()) cls += " is-wave";
+
+        var cellText = c.beforeJoin ? "—" : String(c.dayNum);
+        var ariaLbl = c.day + " " + c.date + ": " + stateLabel + (c.beforeJoin ? "" : (", " + c.minutes + " phút"));
+        cellsHtml += '<button type="button" class="' + cls + '" data-hm-idx="' + i + '" aria-pressed="' + (i === idx) + '" aria-label="' + esc(ariaLbl) + '" style="--delay:' + ((row + col) * 16) + 'ms">' + esc(cellText) + '</button>';
+      }
+
+      for (var s1 = 0; s1 < trail; s1++) {
+        cellsHtml += '<div class="hm-spacer" aria-hidden="true"></div>';
+      }
+
+      return '' +
+        '<article class="surface-card" id="cardHeatmap">' +
+          '<div class="card-head">' +
+            '<h2 class="card-title">Chuyên cần 28 ngày</h2>' +
+            '<span class="pill is-emerald">' + hm.activeDays28 + '/28 ngày</span>' +
+          '</div>' +
+          '<div class="heatmap-weekdays" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>' +
+          '<div class="heatmap-grid" role="group" aria-label="Lưới chuyên cần 28 ngày theo lịch thực 2026">' + cellsHtml + '</div>' +
+          '<div class="hm-legend-grid" aria-label="Chú giải 4 trạng thái chuyên cần">' +
+            '<span class="hm-legend-item"><span class="hm-swatch" style="background:#FAFBFD;border:1px dashed #CBD5E1;color:#657482">—</span>Chưa ghi nhận</span>' +
+            '<span class="hm-legend-item"><span class="hm-swatch" style="background:#EDF1F6;border:1px solid #DCE3EC"></span>Không học</span>' +
+            '<span class="hm-legend-item"><span class="hm-swatch" style="background:#DCF1E0;border:1px solid #A3DCB3"></span>Có học</span>' +
+            '<span class="hm-legend-item"><span class="hm-swatch" style="background:#1E713B"></span>Đạt mục tiêu</span>' +
+          '</div>' +
+          '<div class="readout-strip" aria-live="polite">' +
+            '<div class="readout-main-row">' +
+              '<div class="readout-left">' +
+                '<div class="readout-title">' + esc(sel.day + ", " + sel.date + (sel.isToday ? " · Hôm nay" : "")) + '</div>' +
+                '<div class="readout-sub">' + esc(sel.beforeJoin ? "0 bài · Chưa ghi nhận" : (sel.lessons + " bài · " + selStatus)) + '</div>' +
+              '</div>' +
+              '<div class="readout-right">' +
+                '<span class="readout-metric" style="color:' + metricColor + '">' + (sel.beforeJoin ? "—" : (sel.minutes + " phút")) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="hm-nav-row">' +
+              '<button type="button" class="hm-nav-btn" data-hm-step="-1" aria-label="Xem ngày trước đó"' + (idx <= 0 ? ' disabled' : '') + '>‹ Ngày trước</button>' +
+              '<button type="button" class="hm-nav-btn" data-hm-step="1" aria-label="Xem ngày tiếp theo"' + (idx >= cells.length - 1 ? ' disabled' : '') + '>Ngày sau ›</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+    }
+
+    /* ========== CHART 3: 6-SKILL RADAR OR HONEST LIST (0 PROSE, 0 PRIORITY BOX) ========== */
+    function buildRadarCardHtml(profile) {
+      var r = profile.skillsRadar;
+      var axes = r.axes;
+      var selIdx = Math.min(Math.max(0, state.radarSelected), axes.length - 1);
+      var selAxis = axes[selIdx];
+      var selPal = SKILL_PALETTE[selAxis.key] || SKILL_PALETTE.reading;
+
+      var practicedCount = 0;
+      for (var pIdx = 0; pIdx < axes.length; pIdx++) {
+        if (axes[pIdx].attemptsCount > 0 && axes[pIdx].score !== null) practicedCount++;
+      }
+      var allSixReady = practicedCount === axes.length;
+
+      var readingAxis = axes[0];
+      var headerPill = (readingAxis.adaptive && readingAxis.adaptive.active)
+        ? '<span class="pill is-emerald">' + esc("Đọc " + readingAxis.adaptive.label) + '</span>'
+        : '<span class="pill is-neutral">' + practicedCount + '/6 kỹ năng</span>';
+
+      var bodyBlockHtml = "";
+      if (allSixReady) {
+        var cx = 164, cy = 136, R = 76;
+        var anglesDeg = [-90, -30, 30, 90, 150, -150];
+        var labelCoords = [
+          { x: 164, y: 22, sy: 38, anchor: "middle" },
+          { x: 242, y: 92, sy: 108, anchor: "start" },
+          { x: 242, y: 174, sy: 190, anchor: "start" },
+          { x: 164, y: 240, sy: 257, anchor: "middle" },
+          { x: 86, y: 174, sy: 190, anchor: "end" },
+          { x: 86, y: 92, sy: 108, anchor: "end" }
+        ];
+
+        function pt(angleDeg, radius) {
+          var rad = (angleDeg * Math.PI) / 180;
+          return { x: cx + radius * Math.cos(rad), y: cy + radius * Math.sin(rad) };
+        }
+        function hexPoints(ratio) {
+          var arr = [];
+          for (var hIdx = 0; hIdx < 6; hIdx++) {
+            var p = pt(anglesDeg[hIdx], R * ratio);
+            arr.push(p.x.toFixed(1) + "," + p.y.toFixed(1));
+          }
+          return arr.join(" ");
+        }
+
+        var targetPts = [];
+        var scorePts = [];
+        var spokesSvg = "";
+        var nodesSvg = "";
+
+        for (var i = 0; i < axes.length; i++) {
+          var ax = axes[i];
+          var outer = pt(anglesDeg[i], R);
+          spokesSvg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + outer.x.toFixed(1) + '" y2="' + outer.y.toFixed(1) + '" stroke="#E4E9F0" stroke-width="1"/>';
+
+          var tRatio = Math.max(0.15, Math.min(1, ax.targetScore / 100));
+          var tp = pt(anglesDeg[i], R * tRatio);
+          targetPts.push(tp.x.toFixed(1) + "," + tp.y.toFixed(1));
+
+          var sRatio = Math.max(0.15, Math.min(1, ax.score / 100));
+          var sp = pt(anglesDeg[i], R * sRatio);
+          scorePts.push(sp.x.toFixed(1) + "," + sp.y.toFixed(1));
+
+          var isSel = i === selIdx;
+          var lc = labelCoords[i];
+          var scoreSub = ax.score + "%";
+
+          nodesSvg +=
+            '<g class="radar-vertex" data-radar-idx="' + i + '" role="button" tabindex="0" aria-label="' + esc(ax.label + ": " + scoreSub) + '">' +
+              '<circle cx="' + sp.x.toFixed(1) + '" cy="' + sp.y.toFixed(1) + '" r="20" fill="transparent"/>' +
+              (isSel ? '<circle cx="' + sp.x.toFixed(1) + '" cy="' + sp.y.toFixed(1) + '" r="12" fill="#59B070" opacity="0.26"/>' : '') +
+              '<circle cx="' + sp.x.toFixed(1) + '" cy="' + sp.y.toFixed(1) + '" r="' + (isSel ? 7 : 5.5) + '" fill="' + (isSel ? "#1E713B" : "#FFFFFF") + '" stroke="' + (isSel ? "#FFFFFF" : "#1E713B") + '" stroke-width="2.5"/>' +
+              '<text x="' + lc.x + '" y="' + lc.y + '" text-anchor="' + lc.anchor + '" font-size="13" font-weight="700" fill="' + (isSel ? "#1E713B" : "#1A2029") + '">' + esc(ax.label) + '</text>' +
+              '<text x="' + lc.x + '" y="' + lc.sy + '" text-anchor="' + lc.anchor + '" font-size="12" font-weight="600" fill="' + (isSel ? "#1E713B" : "#5B6574") + '">' + esc(scoreSub) + '</text>' +
+            '</g>';
+        }
+
+        var selBadgeHtml = (selAxis.adaptive && selAxis.adaptive.active)
+          ? '<span class="pill is-emerald">' + esc(selAxis.adaptive.label) + '</span>'
+          : '<span class="pill" style="background:' + selPal.badgeBg + ';border:1px solid ' + selPal.badgeBorder + ';color:' + selPal.accent + '">Mức ' + esc(selAxis.cefr) + '</span>';
+
+        var polyCls = (state.animateCharts && !reducedMotion()) ? " radar-poly-anim" : "";
+        bodyBlockHtml =
+          '<div class="radar-meta-row">' +
+            '<span class="radar-legend-item"><span class="radar-swatch-solid"></span>Hiện tại</span>' +
+            '<span class="radar-legend-item"><span class="radar-swatch-dash"></span>' + esc(r.targetTierLabel) + '</span>' +
+          '</div>' +
+          '<div class="chart-svg-wrap">' +
+            '<svg viewBox="0 0 328 272" role="img" aria-label="Biểu đồ radar 6 kỹ năng tiếng Anh">' +
+              '<defs>' +
+                '<linearGradient id="radarFill" x1="0" y1="0" x2="0" y2="1">' +
+                  '<stop offset="0%" stop-color="#59B070" stop-opacity="0.30"/>' +
+                  '<stop offset="100%" stop-color="#1E713B" stop-opacity="0.14"/>' +
+                '</linearGradient>' +
+              '</defs>' +
+              '<polygon points="' + hexPoints(1) + '" fill="#F4F7FB" stroke="#DBE2EB" stroke-width="1.1"/>' +
+              '<polygon points="' + hexPoints(0.66) + '" fill="#FFFFFF" stroke="#DBE2EB" stroke-width="1"/>' +
+              '<polygon points="' + hexPoints(0.33) + '" fill="#FAFCFE" stroke="#E4E9F0" stroke-width="1"/>' +
+              spokesSvg +
+              '<polygon points="' + targetPts.join(" ") + '" fill="none" stroke="#657482" stroke-width="1.35" stroke-dasharray="4 3"/>' +
+              '<polygon class="' + polyCls + '" points="' + scorePts.join(" ") + '" fill="url(#radarFill)" stroke="#1E713B" stroke-width="2.2" stroke-linejoin="round"/>' +
+              nodesSvg +
+            '</svg>' +
+          '</div>' +
+          '<div class="skill-detail-card" style="background:' + selPal.cardTint + ';border-color:' + selPal.badgeBorder + '" aria-live="polite">' +
+            '<div class="skill-detail-top">' +
+              '<div class="skill-detail-id">' +
+                '<span class="skill-icon-box" style="background:' + selPal.iconBg + ';color:' + selPal.accent + '">' +
+                  '<span class="ico md" aria-hidden="true"><svg viewBox="0 0 24 24">' + selPal.icon + '</svg></span>' +
+                '</span>' +
+                '<div>' +
+                  '<div class="skill-name-main">' + esc(selPal.fullName) + '</div>' +
+                  '<div style="margin-top:3px">' + selBadgeHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="skill-score-big" style="color:' + selPal.accent + '">' + selAxis.score + '/100</div>' +
+            '</div>' +
+            '<div class="skill-bar-track" style="background:' + selPal.trackBg + '">' +
+              '<div class="skill-bar-fill" style="width:' + selAxis.score + '%;background:' + selPal.stripe + '"></div>' +
+            '</div>' +
+            '<div class="skill-detail-foot">' +
+              '<span class="skill-attempts">' + selAxis.attemptsCount + ' bài đã làm</span>' +
+              '<button type="button" class="cta-pill-btn is-emerald" data-toast="' + esc("Mở " + selAxis.ctaLabel + " (minh họa)") + '">' + esc(selAxis.ctaLabel) + ' →</button>' +
+            '</div>' +
+          '</div>';
+      } else {
+        /* a1-new: Honest 6-Skill List + 1-line compact action strip (ZERO prose!) */
+        var listRows = "";
+        for (var k = 0; k < axes.length; k++) {
+          var itemAx = axes[k];
+          var itemPal = SKILL_PALETTE[itemAx.key] || SKILL_PALETTE.reading;
+          var hasData = itemAx.attemptsCount > 0 && itemAx.score !== null;
+          var isRowSel = k === selIdx;
+          listRows +=
+            '<button type="button" class="skill-list-row' + (isRowSel ? " is-selected" : "") + '" data-radar-idx="' + k + '" aria-pressed="' + isRowSel + '">' +
+              '<div class="skill-list-top">' +
+                '<span class="skill-list-left">' +
+                  '<span class="cefr-skill-mini-ico" style="background:' + (hasData ? itemPal.iconBg : "#EDF1F6") + ';color:' + (hasData ? itemPal.accent : "#5B6574") + '">' +
+                    '<span class="ico xs" aria-hidden="true"><svg viewBox="0 0 24 24">' + itemPal.icon + '</svg></span>' +
+                  '</span>' +
+                  '<span class="skill-list-name">' + esc(itemAx.label) + '</span>' +
+                  (hasData ? '<span class="skill-list-count">· ' + itemAx.attemptsCount + ' bài</span>' : '') +
+                '</span>' +
+                (hasData
+                  ? '<span class="skill-list-score">' + itemAx.score + '/100</span>'
+                  : '<span class="pill is-neutral">Chưa luyện</span>') +
+              '</div>' +
+              (hasData
+                ? '<div class="cefr-bar-track" style="background:' + itemPal.trackBg + '"><div class="cefr-bar-fill" style="width:' + itemAx.score + '%;background:' + itemPal.stripe + '"></div></div>'
+                : '') +
+            '</button>';
+        }
+        var selHasData = selAxis.attemptsCount > 0 && selAxis.score !== null;
+        var actionLeft = selHasData ? (selAxis.label + " · Mức " + selAxis.cefr) : (selAxis.label + " · Chưa luyện");
+        bodyBlockHtml =
+          '<div class="skill-unlock-note">Mở biểu đồ Radar khi đủ 6 kỹ năng</div>' +
+          '<div class="skill-list-view" role="group" aria-label="Danh sách 6 kỹ năng">' + listRows + '</div>' +
+          '<div class="skill-action-bar" aria-live="polite">' +
+            '<span class="skill-action-label">' + esc(actionLeft) + '</span>' +
+            '<button type="button" class="cta-pill-btn is-emerald" data-toast="' + esc("Mở " + selAxis.ctaLabel + " (minh họa)") + '">' + esc(selAxis.ctaLabel) + ' →</button>' +
+          '</div>';
+      }
+
+      return '' +
+        '<article class="surface-card" id="cardRadar">' +
+          '<div class="card-head">' +
+            '<h2 class="card-title">6 kỹ năng</h2>' +
+            headerPill +
+          '</div>' +
+          bodyBlockHtml +
+        '</article>';
+    }
+
+    /* ========== CHART 4: PER-SKILL SCORE TREND (1-ROW HEADER + COMPACT PERIOD STRIP) ========== */
+    function buildSparklineCardHtml(profile) {
+      var st = profile.scoreTrend;
+      var skillKey = state.sparkSkill;
+      var skillPal = SKILL_PALETTE[skillKey] || SKILL_PALETTE.reading;
+      var pts = (st.bySkill && st.bySkill[skillKey]) ? st.bySkill[skillKey] : [];
+
+      var chipsHtml = "";
+      for (var cIdx = 0; cIdx < TREND_SKILLS.length; cIdx++) {
+        var sk = TREND_SKILLS[cIdx];
+        var isAct = sk.key === skillKey;
+        chipsHtml += '<button type="button" class="skill-filter-chip" data-spark-skill="' + sk.key + '" aria-pressed="' + isAct + '">' + esc(sk.label) + '</button>';
+      }
+
+      var deltaPill = st.deltaPoints !== null
+        ? '<span class="pill ' + (st.deltaPoints >= 0 ? "is-emerald" : "is-error") + '">' + (st.deltaPoints >= 0 ? "+" : "") + st.deltaPoints + ' điểm %</span>'
+        : '<span class="pill is-neutral">7 ngày đầu</span>';
+
+      var periodStripHtml = st.prev7Avg !== null
+        ? ('<span class="spark-avg-num">' + st.last7Avg + '%</span><span>TB 7 ngày qua · Trước: ' + st.prev7Avg + '% · Tích lũy: ' + st.cumulativeAvg + '%</span>')
+        : ('<span class="spark-avg-num">' + st.last7Avg + '%</span><span>TB 7 ngày qua · Tích lũy: ' + st.cumulativeAvg + '%</span>');
+
+      var bodyHtml = "";
+      if (pts.length >= 3) {
+        var selIdx = Math.min(Math.max(0, state.sparkSelected), pts.length - 1);
+        var sel = pts[selIdx];
+
+        var padTop = 20, padRight = 18, padBottom = 30, padLeft = 36;
+        var plotW = 336 - padLeft - padRight;
+        var plotH = 164 - padTop - padBottom;
+        var yBase = padTop + plotH;
+        var stepX = pts.length > 1 ? plotW / (pts.length - 1) : 0;
+
+        var coords = [];
+        for (var i = 0; i < pts.length; i++) {
+          var x = padLeft + i * stepX;
+          var y = padTop + ((100 - pts[i].score) / 100) * plotH;
+          coords.push({ x: x, y: y, item: pts[i] });
+        }
+
+        var lineD = "M" + coords[0].x.toFixed(1) + "," + coords[0].y.toFixed(1);
+        for (var k = 0; k < coords.length - 1; k++) {
+          var p0 = coords[k];
+          var p1 = coords[k + 1];
+          var handle = 0.4 * (p1.x - p0.x);
+          lineD += " C" + (p0.x + handle).toFixed(1) + "," + p0.y.toFixed(1) +
+            " " + (p1.x - handle).toFixed(1) + "," + p1.y.toFixed(1) +
+            " " + p1.x.toFixed(1) + "," + p1.y.toFixed(1);
+        }
+        var areaD = lineD + " L" + coords[coords.length - 1].x.toFixed(1) + "," + yBase + " L" + coords[0].x.toFixed(1) + "," + yBase + " Z";
+
+        var dotsSvg = "";
+        for (var d = 0; d < coords.length; d++) {
+          var c = coords[d];
+          var isSel = d === selIdx;
+          dotsSvg +=
+            '<g class="spark-dot-group" data-spark-idx="' + d + '" role="button" tabindex="0" aria-label="' + esc(c.item.title + " " + c.item.score + "%") + '">' +
+              (isSel ? '<line x1="' + c.x.toFixed(1) + '" y1="' + padTop + '" x2="' + c.x.toFixed(1) + '" y2="' + yBase + '" stroke="#A3DCB3" stroke-width="1.3" stroke-dasharray="3 3"/>' : '') +
+              '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="18" fill="transparent"/>' +
+              (isSel ? '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="10.5" fill="rgba(89,176,112,0.24)"/>' : '') +
+              '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + (isSel ? 5.5 : 4.5) + '" fill="' + (isSel ? "#1E713B" : "#FFFFFF") + '" stroke="' + (isSel ? "#FFFFFF" : "#1E713B") + '" stroke-width="2.2"/>' +
+              '<text x="' + c.x.toFixed(1) + '" y="154" text-anchor="middle" font-size="12" font-weight="' + (isSel ? "700" : "500") + '" fill="' + (isSel ? "#1E713B" : "#657482") + '">' + esc(c.item.dateShort) + '</text>' +
+            '</g>';
+        }
+
+        bodyHtml =
+          '<div class="chart-svg-wrap">' +
+            '<svg viewBox="0 0 336 164" role="img" aria-label="Biểu đồ xu hướng điểm kỹ năng ' + esc(skillPal.label) + '">' +
+              '<defs>' +
+                '<linearGradient id="sparkArea" x1="0" y1="0" x2="0" y2="1">' +
+                  '<stop offset="0%" stop-color="#59B070" stop-opacity="0.24"/>' +
+                  '<stop offset="70%" stop-color="#59B070" stop-opacity="0.06"/>' +
+                  '<stop offset="100%" stop-color="#59B070" stop-opacity="0"/>' +
+                '</linearGradient>' +
+                '<linearGradient id="sparkStroke" x1="0" y1="0" x2="1" y2="0">' +
+                  '<stop offset="0%" stop-color="#59B070"/>' +
+                  '<stop offset="100%" stop-color="#1E713B"/>' +
+                '</linearGradient>' +
+              '</defs>' +
+              '<line x1="36" y1="20" x2="318" y2="20" stroke="#E4E9F0" stroke-width="1"/>' +
+              '<line x1="36" y1="77" x2="318" y2="77" stroke="#E4E9F0" stroke-width="1" stroke-dasharray="3 3"/>' +
+              '<line x1="36" y1="134" x2="318" y2="134" stroke="#E4E9F0" stroke-width="1"/>' +
+              '<text x="30" y="24" text-anchor="end" font-size="12" fill="#657482">100</text>' +
+              '<text x="30" y="81" text-anchor="end" font-size="12" fill="#657482">50</text>' +
+              '<text x="30" y="138" text-anchor="end" font-size="12" fill="#657482">0</text>' +
+              '<path d="' + areaD + '" fill="url(#sparkArea)"/>' +
+              '<path id="sparkMainPath" class="spark-path-draw" d="' + lineD + '" fill="none" stroke="url(#sparkStroke)" stroke-width="2.8" stroke-linecap="round"/>' +
+              dotsSvg +
+            '</svg>' +
+          '</div>' +
+          '<div class="readout-strip" aria-live="polite">' +
+            '<div class="readout-main-row">' +
+              '<div class="readout-left">' +
+                '<div class="readout-title">' + esc(sel.title) + '</div>' +
+                '<div class="readout-sub">' + esc(skillPal.label + " · " + sel.day + " " + sel.dateShort + " · " + sel.rawDisplay) + '</div>' +
+              '</div>' +
+              '<div class="readout-right">' +
+                '<span class="readout-metric" style="color:#1E713B">' + sel.score + '%</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      } else {
+        /* Honest <3 items state (ZERO trend-locked-msg prose!) */
+        var stepsHtml = "";
+        for (var s = 0; s < 3; s++) {
+          stepsHtml += '<span class="trend-step-seg' + (s < pts.length ? " is-done" : "") + '"></span>';
+        }
+        var existingHtml = "";
+        for (var eIdx = 0; eIdx < pts.length; eIdx++) {
+          var ep = pts[eIdx];
+          existingHtml +=
+            '<div class="trend-single-item">' +
+              '<div class="readout-left">' +
+                '<div class="readout-title">' + esc(ep.title) + '</div>' +
+                '<div class="readout-sub">' + esc(skillPal.label + " · " + ep.day + " " + ep.dateShort + " · " + ep.rawDisplay) + '</div>' +
+              '</div>' +
+              '<span class="readout-metric" style="color:#1E713B">' + ep.score + '%</span>' +
+            '</div>';
+        }
+
+        bodyHtml =
+          '<div class="trend-locked-box" aria-live="polite">' +
+            '<div class="trend-locked-head">' +
+              '<span class="pill is-neutral">' + pts.length + '/3 bài ' + esc(skillPal.label) + '</span>' +
+              '<span style="font-size:12px;font-weight:600;color:#5B6574;white-space:nowrap">Cần đủ 3 bài</span>' +
+            '</div>' +
+            '<div class="trend-step-bars" aria-hidden="true">' + stepsHtml + '</div>' +
+            existingHtml +
+          '</div>';
+      }
+
+      return '' +
+        '<article class="surface-card" id="cardSparkline">' +
+          '<div class="card-head">' +
+            '<h2 class="card-title">Xu hướng điểm</h2>' +
+            deltaPill +
+          '</div>' +
+          '<div class="spark-period-strip">' + periodStripHtml + '</div>' +
+          '<div class="skill-chip-strip" role="group" aria-label="Chọn 1 kỹ năng xem xu hướng điểm">' + chipsHtml + '</div>' +
+          bodyHtml +
+        '</article>';
+    }
+
+    /* ========== CHART 5A: VOCAB SRS 3-SEGMENT DONUT ========== */
+    function annularArcPath(cx, cy, rOut, rIn, startDeg, endDeg) {
+      var sweep = Math.min(359.8, Math.max(0.5, endDeg - startDeg));
+      var a0 = (startDeg * Math.PI) / 180;
+      var a1 = ((startDeg + sweep) * Math.PI) / 180;
+      var large = sweep > 180 ? 1 : 0;
+      var x0 = cx + rOut * Math.cos(a0);
+      var y0 = cy + rOut * Math.sin(a0);
+      var x1 = cx + rOut * Math.cos(a1);
+      var y1 = cy + rOut * Math.sin(a1);
+      var x2 = cx + rIn * Math.cos(a1);
+      var y2 = cy + rIn * Math.sin(a1);
+      var x3 = cx + rIn * Math.cos(a0);
+      var y3 = cy + rIn * Math.sin(a0);
+      return "M" + x0.toFixed(2) + "," + y0.toFixed(2) +
+        " A" + rOut + "," + rOut + " 0 " + large + " 1 " + x1.toFixed(2) + "," + y1.toFixed(2) +
+        " L" + x2.toFixed(2) + "," + y2.toFixed(2) +
+        " A" + rIn + "," + rIn + " 0 " + large + " 0 " + x3.toFixed(2) + "," + y3.toFixed(2) + " Z";
+    }
+
+    function buildDonutCardHtml(profile) {
+      var v = profile.vocabSrs;
+      var total = Math.max(0, v.totalWords);
+
+      var segs = [
+        { key: "mastered", label: "Đã thuộc", count: v.mastered, fill: "#1E713B", textColor: "#1E713B" },
+        { key: "learning", label: "Đang ôn", count: v.learning, fill: "#59B070", textColor: "#2E7D4A" },
+        { key: "due", label: "Cần ôn", count: v.due, fill: "#E28F01", textColor: "#9A5500" }
+      ];
+
+      var wedgesSvg = "";
+      var curDeg = -90;
+      for (var i = 0; i < segs.length; i++) {
+        var s = segs[i];
+        if (total <= 0 || s.count <= 0) continue;
+        var span = (s.count / total) * 360;
+        var isSel = state.donutSelected === s.key;
+        var rOut = isSel ? 79 : 75;
+        var rIn = 56;
+        var op = state.donutSelected && !isSel ? 0.35 : 1;
+        var d = annularArcPath(90, 90, rOut, rIn, curDeg, curDeg + span);
+        wedgesSvg +=
+          '<path class="donut-wedge" data-donut-seg="' + s.key + '" role="button" tabindex="0" aria-label="' + esc(s.label + ": " + s.count + " từ") + '" ' +
+            'd="' + d + '" fill="' + s.fill + '" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" opacity="' + op + '"/>';
+        curDeg += span;
+      }
+
+      var centerNum = total;
+      var centerLbl = "Tổng số từ";
+      var centerColor = "#1A2029";
+      if (state.donutSelected) {
+        for (var m = 0; m < segs.length; m++) {
+          if (segs[m].key === state.donutSelected) {
+            var pct = total > 0 ? Math.round((segs[m].count / total) * 100) : 0;
+            centerNum = segs[m].count;
+            centerLbl = segs[m].label + " · " + pct + "%";
+            centerColor = segs[m].textColor;
+          }
+        }
+      }
+
+      var legendHtml = "";
+      for (var j = 0; j < segs.length; j++) {
+        var lg = segs[j];
+        var pctLg = total > 0 ? Math.round((lg.count / total) * 100) : 0;
+        var isAct = state.donutSelected === lg.key;
+        legendHtml +=
+          '<button type="button" class="donut-row-btn' + (isAct ? " is-active" : "") + '" data-donut-seg="' + lg.key + '" aria-pressed="' + isAct + '">' +
+            '<span class="donut-row-left">' +
+              '<span class="donut-dot" style="background:' + lg.fill + '"></span>' +
+              '<span class="donut-row-name">' + esc(lg.label) + '</span>' +
+            '</span>' +
+            '<span class="donut-row-val" style="color:' + lg.textColor + '">' + lg.count + ' <span style="font-weight:500;color:#657482">(' + pctLg + '%)</span></span>' +
+          '</button>';
+      }
+
+      return '' +
+        '<article class="surface-card" id="cardDonut">' +
+          '<div class="card-head">' +
+            '<h2 class="card-title">Từ vựng SRS</h2>' +
+            '<span class="pill is-emerald">' + v.masteryPercent + '% thuộc</span>' +
+          '</div>' +
+          '<div class="donut-layout">' +
+            '<div class="donut-svg-box">' +
+              '<svg viewBox="0 0 180 180" role="img" aria-label="Vòng thành thạo từ vựng 3 trạng thái">' +
+                '<circle cx="90" cy="90" r="65.5" fill="none" stroke="#EDF1F6" stroke-width="19"/>' +
+                wedgesSvg +
+                '<text x="90" y="88" text-anchor="middle" font-size="28" font-weight="800" fill="' + centerColor + '">' + centerNum + '</text>' +
+                '<text x="90" y="109" text-anchor="middle" font-size="12" font-weight="600" fill="#5B6574">' + esc(centerLbl) + '</text>' +
+              '</svg>' +
+            '</div>' +
+            '<div class="donut-legend">' + legendHtml + '</div>' +
+          '</div>' +
+          '<div class="donut-footer">' +
+            '<span class="donut-foot-note">7 ngày qua: <strong>' + v.reviewedLast7 + ' từ</strong></span>' +
+            '<button type="button" class="cta-pill-btn is-emerald" data-toast="' + esc("Bắt đầu " + v.ctaText + " (minh họa)") + '">' + esc(v.ctaText) + ' →</button>' +
+          '</div>' +
+        '</article>';
+    }
+
+    /* ========== CHART 5B: HORIZONTAL CEFR TRACK (1-ROW DETAIL HEAD, NO STATUS NOTE) ========== */
+    function buildCefrCardHtml(profile) {
+      var list = profile.cefrMilestones;
+      var target = profile.user.targetCefr;
+      var currentIdx = 0;
+      var targetIdx = 0;
+      var selObj = list[0];
+
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].status === "IN_PROGRESS") currentIdx = i;
+        if (list[i].level === target) targetIdx = i;
+        if (list[i].level === state.cefrSelected) selObj = list[i];
+      }
+
+      function xOf(idx) { return 25 + idx * 50; }
+      var xCur = xOf(currentIdx);
+      var xTgt = xOf(Math.max(currentIdx, targetIdx));
+
+      var nodesHtml = "";
+      for (var n = 0; n < list.length; n++) {
+        var m = list[n];
+        var cls = "cefr-node-btn";
+        var innerIcon = "";
+        if (m.status === "COMPLETED") {
+          cls += " st-completed";
+          innerIcon = '<span class="ico xs" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>';
+        } else if (m.status === "IN_PROGRESS") {
+          cls += " st-progress";
+          var mpct = m.total > 0 ? Math.round((m.completed / m.total) * 100) : 0;
+          var rMini = 12;
+          var cMini = 2 * Math.PI * rMini;
+          var dashMini = ((mpct / 100) * cMini).toFixed(1);
+          innerIcon = '<svg width="30" height="30" viewBox="0 0 30 30" style="position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px)" aria-hidden="true">' +
+            '<circle cx="15" cy="15" r="' + rMini + '" fill="none" stroke="#CCF4DC" stroke-width="2.5"/>' +
+            '<circle cx="15" cy="15" r="' + rMini + '" fill="none" stroke="#1E713B" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="' + dashMini + ' ' + cMini.toFixed(1) + '" transform="rotate(-90 15 15)"/>' +
+          '</svg><span style="width:8px;height:8px;border-radius:50%;background:#FFFFFF;display:block;position:relative;z-index:1"></span>';
+        } else if (m.level === target) {
+          cls += " st-target";
+        }
+        if (m.level === selObj.level) cls += " is-selected";
+        nodesHtml +=
+          '<button type="button" class="' + cls + '" data-cefr="' + m.level + '" aria-pressed="' + (m.level === selObj.level) + '" aria-label="Xem mốc ' + m.level + '">' +
+            '<span class="cefr-circle">' + innerIcon + '</span>' +
+            '<span class="cefr-code">' + m.level + '</span>' +
+          '</button>';
+      }
+
+      var pillTone = (selObj.status === "COMPLETED" || selObj.status === "IN_PROGRESS" || selObj.level === target) ? "is-emerald" : "is-neutral";
+      var b = selObj.breakdown;
+      var skillBars = [
+        { key: "grammar", name: "Ngữ pháp", done: b.grammar.done, total: b.grammar.total },
+        { key: "listening", name: "Nghe hiểu", done: b.listening.done, total: b.listening.total },
+        { key: "reading", name: "Đọc hiểu", done: b.reading.done, total: b.reading.total }
+      ];
+      var barsHtml = "";
+      for (var s = 0; s < skillBars.length; s++) {
+        var sb = skillBars[s];
+        var pal = SKILL_PALETTE[sb.key];
+        var pct = sb.total > 0 ? Math.round((sb.done / sb.total) * 100) : 0;
+        barsHtml +=
+          '<div class="cefr-skill-row" style="background:' + pal.cardTint + ';border-color:' + pal.badgeBorder + '">' +
+            '<div class="cefr-skill-top">' +
+              '<span class="cefr-skill-label" style="color:' + pal.accent + '">' +
+                '<span class="cefr-skill-mini-ico" style="background:' + pal.iconBg + ';color:' + pal.accent + '">' +
+                  '<span class="ico xs" aria-hidden="true"><svg viewBox="0 0 24 24">' + pal.icon + '</svg></span>' +
+                '</span>' +
+                esc(sb.name) +
+              '</span>' +
+              '<span class="cefr-skill-count" style="color:' + pal.accent + '">' + sb.done + '/' + sb.total + ' bài</span>' +
+            '</div>' +
+            '<div class="cefr-bar-track" style="background:' + pal.trackBg + '">' +
+              '<div class="cefr-bar-fill" style="width:' + pct + '%;background:' + pal.stripe + '"></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      return '' +
+        '<article class="surface-card" id="cardCefr">' +
+          '<div class="card-head">' +
+            '<h2 class="card-title">Lộ trình CEFR</h2>' +
+            '<span class="pill is-emerald">Mục tiêu ' + esc(target) + '</span>' +
+          '</div>' +
+          '<div class="cefr-track-box">' +
+            '<svg class="cefr-track-svg" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true">' +
+              '<defs>' +
+                '<linearGradient id="cefrTrackGrad" x1="0" y1="0" x2="1" y2="0">' +
+                  '<stop offset="0%" stop-color="#1E713B"/>' +
+                  '<stop offset="100%" stop-color="#59B070"/>' +
+                '</linearGradient>' +
+              '</defs>' +
+              '<line x1="25" y1="17" x2="275" y2="17" stroke="#DBE2EB" stroke-width="4" stroke-linecap="round"/>' +
+              '<line x1="' + xTgt + '" y1="17" x2="275" y2="17" stroke="#CBD6E0" stroke-width="3" stroke-dasharray="5 5"/>' +
+              '<line x1="25" y1="17" x2="' + xTgt + '" y2="17" stroke="#CCF4DC" stroke-width="9" stroke-linecap="round"/>' +
+              '<line x1="25" y1="17" x2="' + Math.max(25, xCur) + '" y2="17" stroke="url(#cefrTrackGrad)" stroke-width="4" stroke-linecap="round"/>' +
+            '</svg>' +
+            '<div class="cefr-nodes-grid" role="group" aria-label="Chọn bậc CEFR từ A1 đến C2">' + nodesHtml + '</div>' +
+          '</div>' +
+          '<div class="cefr-detail-box" aria-live="polite">' +
+            '<div class="cefr-detail-head">' +
+              '<div class="cefr-detail-title">' + esc(selObj.level + " · " + (CEFR_NAMES[selObj.level] || "")) + '</div>' +
+              '<span class="pill ' + pillTone + '">' + selObj.completed + '/' + selObj.total + ' bài</span>' +
+            '</div>' +
+            '<div class="cefr-bars-list">' + barsHtml + '</div>' +
+            '<div class="cefr-detail-foot">' +
+              '<button type="button" class="secondary-pill-btn" data-open-cefr="' + esc(selObj.level) + '" aria-haspopup="dialog" aria-expanded="false">Xem bài ' + esc(selObj.level) + ' →</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+    }
+
+    function buildCurriculumSummaryCardHtml(profile) {
+      var totals = { grammar: { d: 0, t: 0 }, listening: { d: 0, t: 0 }, reading: { d: 0, t: 0 } };
+      for (var i = 0; i < profile.cefrMilestones.length; i++) {
+        var b = profile.cefrMilestones[i].breakdown;
+        totals.grammar.d += b.grammar.done; totals.grammar.t += b.grammar.total;
+        totals.listening.d += b.listening.done; totals.listening.t += b.listening.total;
+        totals.reading.d += b.reading.done; totals.reading.t += b.reading.total;
+      }
+      var allDone = totals.grammar.d + totals.listening.d + totals.reading.d;
+      var allTotal = totals.grammar.t + totals.listening.t + totals.reading.t;
+
+      var tiles = [
+        { key: "grammar", name: "Ngữ pháp", d: totals.grammar.d, t: totals.grammar.t },
+        { key: "listening", name: "Nghe hiểu", d: totals.listening.d, t: totals.listening.t },
+        { key: "reading", name: "Đọc hiểu", d: totals.reading.d, t: totals.reading.t }
+      ];
+      var tilesHtml = "";
+      for (var j = 0; j < tiles.length; j++) {
+        var pal = SKILL_PALETTE[tiles[j].key];
+        tilesHtml +=
+          '<div class="cumul-tile" style="background:' + pal.cardTint + ';border-color:' + pal.badgeBorder + '">' +
+            '<div class="cumul-val" style="color:' + pal.accent + '">' + tiles[j].d + '/' + tiles[j].t + '</div>' +
+            '<div class="cumul-lbl" style="color:' + pal.accent + '">' + esc(tiles[j].name) + '</div>' +
+          '</div>';
+      }
+
+      return '' +
+        '<article class="surface-card" id="cardCumul">' +
+          '<div class="card-head">' +
+            '<h2 class="card-title">Giáo trình A1–C2</h2>' +
+            '<span class="pill is-emerald">' + allDone + '/' + allTotal + ' bài</span>' +
+          '</div>' +
+          '<div class="cumul-grid">' + tilesHtml + '</div>' +
+        '</article>';
+    }
+
+    function buildRecentCardHtml(profile, maxItems) {
+      var list = profile.recentActivities.slice(0, maxItems || 4);
+      var rowsHtml = "";
+      for (var i = 0; i < list.length; i++) {
+        var a = list[i];
+        var pal = SKILL_PALETTE[a.skillKey] || SKILL_PALETTE.reading;
+        rowsHtml +=
+          '<button type="button" class="activity-item" data-toast="' + esc(a.skillLabel + ": " + a.title + " (" + a.scoreText + ")") + '">' +
+            '<span class="act-ico" style="background:' + pal.iconBg + ';color:' + pal.accent + '">' +
+              '<span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24">' + pal.icon + '</svg></span>' +
+            '</span>' +
+            '<span class="act-copy">' +
+              '<span class="act-title">' + esc(a.title) + '</span>' +
+              '<span class="act-meta">' + esc(a.skillLabel + " · " + a.cefr + " · " + a.dateShort) + '</span>' +
+            '</span>' +
+            '<span class="act-score-badge" style="background:' + pal.badgeBg + ';border:1px solid ' + pal.badgeBorder + ';color:' + pal.accent + '">' + esc(a.scoreText) + '</span>' +
+          '</button>';
+      }
+
+      return '' +
+        '<article class="surface-card" id="cardRecent">' +
+          '<div class="card-head">' +
+            '<h2 class="card-title">Hoạt động gần đây</h2>' +
+            '<button type="button" class="text-link-btn" data-open-history="true" aria-haspopup="dialog" aria-expanded="false">Tất cả →</button>' +
+          '</div>' +
+          '<div class="activity-list">' + rowsHtml + '</div>' +
+        '</article>';
+    }
+
+    /* ========== RENDER MAIN BODY ========== */
+    function renderBody(animDir) {
+      var profile = getProfile();
+      renderHero(profile);
+
+      var segWrap = document.getElementById("segmentsWrap");
+      var bentoBanner = document.getElementById("bentoBanner");
+      var flow = document.getElementById("cardsFlow");
+
+      if (state.layout === "tabs") {
+        segWrap.hidden = false;
+        bentoBanner.hidden = true;
+        var segEl = document.getElementById("mainSegments");
+        segEl.style.setProperty("--idx", String(state.activeTab));
+        var segBtns = segEl.querySelectorAll(".seg-btn");
+        for (var i = 0; i < segBtns.length; i++) {
+          segBtns[i].setAttribute("aria-selected", String(i === state.activeTab));
+        }
+
+        if (state.activeTab === 0) {
+          flow.innerHTML =
+            buildRhythmCardHtml(profile) +
+            buildHeatmapCardHtml(profile) +
+            buildRecentCardHtml(profile, 4);
+        } else if (state.activeTab === 1) {
+          flow.innerHTML =
+            buildRadarCardHtml(profile) +
+            buildSparklineCardHtml(profile) +
+            buildDonutCardHtml(profile);
+        } else {
+          flow.innerHTML =
+            buildCefrCardHtml(profile) +
+            buildCurriculumSummaryCardHtml(profile) +
+            buildRecentCardHtml(profile, 3);
+        }
+      } else {
+        segWrap.hidden = true;
+        bentoBanner.hidden = false;
+        flow.innerHTML =
+          buildRhythmCardHtml(profile) +
+          buildHeatmapCardHtml(profile) +
+          buildRadarCardHtml(profile) +
+          buildSparklineCardHtml(profile) +
+          buildDonutCardHtml(profile) +
+          buildCefrCardHtml(profile) +
+          buildRecentCardHtml(profile, 6);
+      }
+
+      flow.classList.remove("enter-right", "enter-left", "enter-fade");
+      if (!reducedMotion() && animDir) {
+        void flow.offsetWidth;
+        flow.classList.add(animDir === "right" ? "enter-right" : (animDir === "left" ? "enter-left" : "enter-fade"));
+      }
+
+      var sparkPath = document.getElementById("sparkMainPath");
+      if (sparkPath && sparkPath.getTotalLength) {
+        var len = sparkPath.getTotalLength();
+        if (state.animateCharts && !reducedMotion()) {
+          sparkPath.style.transition = "none";
+          sparkPath.style.strokeDasharray = len + " " + len;
+          sparkPath.style.strokeDashoffset = String(len);
+          sparkPath.getBoundingClientRect();
+          sparkPath.style.transition = "";
+          sparkPath.style.strokeDashoffset = "0";
+        } else {
+          sparkPath.style.strokeDasharray = "none";
+          sparkPath.style.strokeDashoffset = "0";
+        }
+      }
+
+      state.animateCharts = false;
+      updateStudioStatus();
+    }
+
+    /* ========== TALKBACK & FOCUS-TRAPPED MODAL BOTTOM SHEETS ========== */
+    function getSheetFocusable() {
+      var panel = document.getElementById("sheetPanel");
+      if (!panel) return [];
+      var all = panel.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      var res = [];
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].offsetParent !== null) res.push(all[i]);
+      }
+      return res;
+    }
+
+    function setBackgroundInert(isInert) {
+      var bgIds = ["phoneScreen", "reviewerBar", "uxPanel"];
+      for (var i = 0; i < bgIds.length; i++) {
+        var el = document.getElementById(bgIds[i]);
+        if (!el) continue;
+        if (isInert) {
+          el.inert = true;
+          el.setAttribute("inert", "");
+          el.setAttribute("aria-hidden", "true");
+        } else {
+          el.inert = false;
+          el.removeAttribute("inert");
+          el.removeAttribute("aria-hidden");
+        }
+      }
+    }
+
+    function openHistorySheet(triggerEl) {
+      state.sheetType = "history";
+      state.historyFilter = "all";
+      renderSheet();
+      openSheetBackdrop(triggerEl);
+    }
+
+    function openCefrSheet(level, triggerEl) {
+      state.sheetType = "cefr";
+      state.cefrSelected = level;
+      renderSheet();
+      openSheetBackdrop(triggerEl);
+    }
+
+    function openSheetBackdrop(triggerEl) {
+      lastSheetTrigger = triggerEl || document.activeElement;
+      if (lastSheetTrigger && lastSheetTrigger.setAttribute) {
+        lastSheetTrigger.setAttribute("aria-expanded", "true");
+      }
+      var bd = document.getElementById("sheetBackdrop");
+      bd.hidden = false;
+      setBackgroundInert(true);
+      requestAnimationFrame(function () {
+        bd.classList.add("is-open");
+      });
+      var closeBtn = document.getElementById("sheetCloseBtn");
+      if (closeBtn && closeBtn.focus) closeBtn.focus();
+    }
+
+    function closeSheetBackdrop() {
+      var bd = document.getElementById("sheetBackdrop");
+      bd.classList.remove("is-open");
+      setBackgroundInert(false);
+      var restoreEl = lastSheetTrigger;
+      lastSheetTrigger = null;
+      if (restoreEl && restoreEl.setAttribute) {
+        restoreEl.setAttribute("aria-expanded", "false");
+      }
+      if (restoreEl && restoreEl.isConnected && restoreEl.focus) {
+        restoreEl.focus();
+      } else {
+        var fallbackBtn = document.getElementById("openHistoryBtn");
+        if (fallbackBtn && fallbackBtn.focus) fallbackBtn.focus();
+      }
+      setTimeout(function () {
+        bd.hidden = true;
+        state.sheetType = null;
+      }, reducedMotion() ? 10 : 240);
+    }
+
+    function renderSheet() {
+      var profile = getProfile();
+      var titleEl = document.getElementById("sheetTitle");
+      var subEl = document.getElementById("sheetSubtitle");
+      var filtersEl = document.getElementById("sheetFilters");
+      var liveEl = document.getElementById("sheetLiveStatus");
+      var bodyEl = document.getElementById("sheetBody");
+
+      if (state.sheetType === "history") {
+        titleEl.textContent = "Lịch sử học tập";
+        subEl.textContent = profile.recentActivities.length + " hoạt động gần đây";
+        filtersEl.hidden = false;
+
+        var keys = [
+          { k: "all", lbl: "Tất cả" },
+          { k: "reading", lbl: "Đọc" },
+          { k: "listening", lbl: "Nghe" },
+          { k: "grammar", lbl: "Ngữ pháp" },
+          { k: "vocabulary", lbl: "Từ vựng" },
+          { k: "speaking", lbl: "Nói AI" },
+          { k: "writing", lbl: "Viết AI" }
+        ];
+        var activeFilterLabel = "Tất cả";
+        var chipsHtml = "";
+        for (var i = 0; i < keys.length; i++) {
+          var isOn = state.historyFilter === keys[i].k;
+          if (isOn) activeFilterLabel = keys[i].lbl;
+          chipsHtml += '<button type="button" class="filter-chip" data-hfilter="' + keys[i].k + '" aria-pressed="' + isOn + '">' + esc(keys[i].lbl) + '</button>';
+        }
+        filtersEl.innerHTML = chipsHtml;
+
+        var filtered = [];
+        for (var j = 0; j < profile.recentActivities.length; j++) {
+          if (state.historyFilter === "all" || profile.recentActivities[j].skillKey === state.historyFilter) {
+            filtered.push(profile.recentActivities[j]);
+          }
+        }
+        liveEl.textContent = "Hiển thị " + filtered.length + " hoạt động · Bộ lọc: " + activeFilterLabel;
+
+        if (filtered.length === 0) {
+          bodyEl.innerHTML = '<div class="surface-card" style="text-align:center;color:#5B6574;font-size:13px">Chưa có bài ' + esc(activeFilterLabel) + '</div>';
+        } else {
+          var cardsHtml = "";
+          for (var c = 0; c < filtered.length; c++) {
+            var a = filtered[c];
+            var pal = SKILL_PALETTE[a.skillKey] || SKILL_PALETTE.reading;
+            cardsHtml +=
+              '<div class="activity-item" style="background:#FFFFFF">' +
+                '<span class="act-ico" style="background:' + pal.iconBg + ';color:' + pal.accent + '">' +
+                  '<span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24">' + pal.icon + '</svg></span>' +
+                '</span>' +
+                '<span class="act-copy">' +
+                  '<span class="act-title">' + esc(a.title) + '</span>' +
+                  '<span class="act-meta">' + esc(a.skillLabel + " · " + a.cefr + " · " + a.dateShort) + '</span>' +
+                '</span>' +
+                '<span class="act-score-badge" style="background:' + pal.badgeBg + ';border:1px solid ' + pal.badgeBorder + ';color:' + pal.accent + '">' + esc(a.scoreText) + '</span>' +
+              '</div>';
+          }
+          bodyEl.innerHTML = cardsHtml;
+        }
+      } else if (state.sheetType === "cefr") {
+        var milestone = profile.cefrMilestones[0];
+        for (var m = 0; m < profile.cefrMilestones.length; m++) {
+          if (profile.cefrMilestones[m].level === state.cefrSelected) milestone = profile.cefrMilestones[m];
+        }
+        titleEl.textContent = "Mốc " + milestone.level + " · " + (CEFR_NAMES[milestone.level] || "");
+        subEl.textContent = "Hoàn thành " + milestone.completed + "/" + milestone.total + " bài";
+        filtersEl.hidden = true;
+        liveEl.textContent = "";
+
+        var lessons = milestone.sampleLessons || [];
+        var gPal = SKILL_PALETTE.grammar;
+        var lPal = SKILL_PALETTE.listening;
+        var rPal = SKILL_PALETTE.reading;
+        var listHtml =
+          '<div class="cumul-grid" style="margin-top:0">' +
+            '<div class="cumul-tile" style="background:' + gPal.cardTint + ';border-color:' + gPal.badgeBorder + '"><div class="cumul-val" style="color:' + gPal.accent + '">' + milestone.breakdown.grammar.done + '/' + milestone.breakdown.grammar.total + '</div><div class="cumul-lbl" style="color:' + gPal.accent + '">Ngữ pháp</div></div>' +
+            '<div class="cumul-tile" style="background:' + lPal.cardTint + ';border-color:' + lPal.badgeBorder + '"><div class="cumul-val" style="color:' + lPal.accent + '">' + milestone.breakdown.listening.done + '/' + milestone.breakdown.listening.total + '</div><div class="cumul-lbl" style="color:' + lPal.accent + '">Nghe hiểu</div></div>' +
+            '<div class="cumul-tile" style="background:' + rPal.cardTint + ';border-color:' + rPal.badgeBorder + '"><div class="cumul-val" style="color:' + rPal.accent + '">' + milestone.breakdown.reading.done + '/' + milestone.breakdown.reading.total + '</div><div class="cumul-lbl" style="color:' + rPal.accent + '">Đọc hiểu</div></div>' +
+          '</div>';
+
+        for (var l = 0; l < lessons.length; l++) {
+          var les = lessons[l];
+          var palL = SKILL_PALETTE[les.kind] || SKILL_PALETTE.reading;
+          var stPill = les.status === "COMPLETED"
+            ? '<span class="pill is-emerald">Đã xong</span>'
+            : (les.status === "AVAILABLE" ? '<span class="pill is-emerald">Sẵn sàng</span>' : '<span class="pill is-neutral">Khóa</span>');
+          listHtml +=
+            '<div class="lesson-sheet-card">' +
+              '<span class="act-ico" style="background:' + palL.iconBg + ';color:' + palL.accent + '">' +
+                '<span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24">' + palL.icon + '</svg></span>' +
+              '</span>' +
+              '<div class="act-copy">' +
+                '<div class="act-title">' + esc(les.title) + '</div>' +
+                '<div class="act-meta">' + esc(palL.label + " · " + les.minutes + " phút") + '</div>' +
+              '</div>' +
+              stPill +
+            '</div>';
+        }
+        bodyEl.innerHTML = listHtml;
+      }
+    }
+
+    function renderUxPanel() {
+      var listEl = document.getElementById("uxItemList");
+      var badgeMap = {
+        must: { cls: "must", txt: "Cần có · Core" },
+        should: { cls: "should", txt: "Nên có · High-impact" },
+        drop: { cls: "drop", txt: "Bỏ bớt / Gộp gọn" }
+      };
+      var html = "";
+      for (var i = 0; i < UX_PROPOSALS.length; i++) {
+        var item = UX_PROPOSALS[i];
+        if (state.uxCat !== "all" && item.cat !== state.uxCat) continue;
+        var b = badgeMap[item.cat];
+        html +=
+          '<div class="ux-card">' +
+            '<div class="ux-card-top"><span class="ux-badge ' + b.cls + '">' + b.txt + '</span></div>' +
+            '<h3>' + esc(item.title) + '</h3>' +
+            '<p>' + esc(item.desc) + '</p>' +
+            (item.cardId ? '<button type="button" class="ux-jump-btn" data-jump="' + item.cardId + '" data-jumptab="' + item.targetTab + '">Xem trên điện thoại →</button>' : '') +
+          '</div>';
+      }
+      listEl.innerHTML = html;
+
+      var tabBtns = document.querySelectorAll("#uxFilterTabs .ux-tab-btn");
+      for (var t = 0; t < tabBtns.length; t++) {
+        tabBtns[t].setAttribute("aria-selected", String(tabBtns[t].getAttribute("data-uxcat") === state.uxCat));
+      }
+    }
+
+    function jumpToCard(cardId, targetTab) {
+      if (state.layout === "tabs" && typeof targetTab === "number" && !isNaN(targetTab) && state.activeTab !== targetTab) {
+        var dir = targetTab > state.activeTab ? "right" : "left";
+        state.prevTab = state.activeTab;
+        state.activeTab = targetTab;
+        state.animateCharts = true;
+        renderBody(dir);
+      }
+      setTimeout(function () {
+        var el = document.getElementById(cardId);
+        if (!el) return;
+        el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+        if (el.classList.contains("surface-card")) {
+          el.classList.add("is-spotlight");
+          setTimeout(function () { el.classList.remove("is-spotlight"); }, 1400);
+        }
+      }, 60);
+    }
+
+    function updateStudioStatus() {
+      var profile = getProfile();
+      var layoutName = state.layout === "tabs" ? "Phương án A · Chia 3 Tab (Khuyên dùng)" : "Phương án B · Cuộn Dọc Bento";
+      document.getElementById("rvStatusText").textContent = layoutName + " · " + profile.label + " · Khung " + state.viewport + "px";
+
+      var layoutBtns = document.querySelectorAll("[data-layout]");
+      for (var i = 0; i < layoutBtns.length; i++) {
+        layoutBtns[i].setAttribute("aria-pressed", String(layoutBtns[i].getAttribute("data-layout") === state.layout));
+      }
+      var profBtns = document.querySelectorAll("[data-profile]");
+      for (var j = 0; j < profBtns.length; j++) {
+        profBtns[j].setAttribute("aria-pressed", String(profBtns[j].getAttribute("data-profile") === state.profileId));
+      }
+      var vpBtns = document.querySelectorAll("[data-vp]");
+      for (var v = 0; v < vpBtns.length; v++) {
+        vpBtns[v].setAttribute("aria-pressed", String(vpBtns[v].getAttribute("data-vp") === state.viewport));
+      }
+      document.body.classList.toggle("viewport-320", state.viewport === "320");
+      document.getElementById("uxPanel").hidden = !state.uxOpen;
+      document.getElementById("uxToggleBtn").setAttribute("aria-pressed", String(state.uxOpen));
+    }
+
+    var screenScroll = document.getElementById("screenScroll");
+    var phoneScreen = document.getElementById("phoneScreen");
+    var emeraldBackdrop = document.getElementById("emeraldBackdrop");
+
+    screenScroll.addEventListener("scroll", function () {
+      var y = screenScroll.scrollTop;
+      phoneScreen.classList.toggle("is-scrolled", y > 100);
+      if (!reducedMotion()) {
+        emeraldBackdrop.style.setProperty("--parallax-y", Math.max(-220, -y * 0.45).toFixed(1) + "px");
+      }
+    }, { passive: true });
+
+    document.addEventListener("click", function (e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+
+      var layoutBtn = target.closest("[data-layout], [data-quick-layout]");
+      if (layoutBtn) {
+        var nextLayout = layoutBtn.getAttribute("data-layout") || layoutBtn.getAttribute("data-quick-layout");
+        if (nextLayout !== state.layout) {
+          state.layout = nextLayout;
+          state.animateCharts = true;
+          screenScroll.scrollTop = 0;
+          renderBody("fade");
+        }
+        return;
+      }
+
+      var profBtn = target.closest("[data-profile]");
+      if (profBtn) {
+        var nextProf = profBtn.getAttribute("data-profile");
+        if (nextProf !== state.profileId) {
+          state.profileId = nextProf;
+          resetSelectionsForProfile(getProfile());
+          state.animateCharts = true;
+          renderBody("fade");
+        }
+        return;
+      }
+
+      var vpBtn = target.closest("[data-vp]");
+      if (vpBtn) {
+        state.viewport = vpBtn.getAttribute("data-vp");
+        updateStudioStatus();
+        return;
+      }
+
+      if (target.closest("#uxToggleBtn")) {
+        state.uxOpen = !state.uxOpen;
+        updateStudioStatus();
+        return;
+      }
+      if (target.closest("#uxCloseBtn")) {
+        state.uxOpen = false;
+        updateStudioStatus();
+        return;
+      }
+      if (target.closest("#quickSwitchToTabs")) {
+        state.layout = "tabs";
+        state.animateCharts = true;
+        renderBody("fade");
+        return;
+      }
+
+      var uxTab = target.closest("[data-uxcat]");
+      if (uxTab) {
+        state.uxCat = uxTab.getAttribute("data-uxcat");
+        renderUxPanel();
+        return;
+      }
+
+      var segBtn = target.closest(".seg-btn[data-tab]");
+      if (segBtn) {
+        var nextTab = parseInt(segBtn.getAttribute("data-tab"), 10);
+        if (nextTab !== state.activeTab) {
+          var dir = nextTab > state.activeTab ? "right" : "left";
+          state.prevTab = state.activeTab;
+          state.activeTab = nextTab;
+          state.animateCharts = true;
+          renderBody(dir);
+        }
+        return;
+      }
+
+      var rModeBtn = target.closest("[data-rmode]");
+      if (rModeBtn) {
+        var nm = rModeBtn.getAttribute("data-rmode");
+        if (nm !== state.rhythmMode) {
+          state.rhythmMode = nm;
+          var p = getProfile();
+          state.rhythmSelected = (nm === "7d" ? p.studyRhythm.days7.length : p.studyRhythm.weeks4.length) - 1;
+          state.animateCharts = true;
+          renderBody(null);
+        }
+        return;
+      }
+
+      var barG = target.closest("[data-rhythm-idx]");
+      if (barG) {
+        state.rhythmSelected = parseInt(barG.getAttribute("data-rhythm-idx"), 10);
+        renderBody(null);
+        return;
+      }
+
+      var hmBtn = target.closest("[data-hm-idx]");
+      if (hmBtn) {
+        state.heatmapSelected = parseInt(hmBtn.getAttribute("data-hm-idx"), 10);
+        renderBody(null);
+        return;
+      }
+
+      var hmStepBtn = target.closest("[data-hm-step]");
+      if (hmStepBtn && !hmStepBtn.disabled) {
+        var delta = parseInt(hmStepBtn.getAttribute("data-hm-step"), 10);
+        var maxIdx = getProfile().heatmap28.cells.length - 1;
+        state.heatmapSelected = Math.min(maxIdx, Math.max(0, state.heatmapSelected + delta));
+        renderBody(null);
+        return;
+      }
+
+      var radG = target.closest("[data-radar-idx]");
+      if (radG) {
+        state.radarSelected = parseInt(radG.getAttribute("data-radar-idx"), 10);
+        renderBody(null);
+        return;
+      }
+
+      var spSkillBtn = target.closest("[data-spark-skill]");
+      if (spSkillBtn) {
+        var nextSk = spSkillBtn.getAttribute("data-spark-skill");
+        if (nextSk !== state.sparkSkill) {
+          state.sparkSkill = nextSk;
+          var ptsList = (getProfile().scoreTrend.bySkill && getProfile().scoreTrend.bySkill[nextSk]) ? getProfile().scoreTrend.bySkill[nextSk] : [];
+          state.sparkSelected = Math.max(0, ptsList.length - 1);
+          state.animateCharts = true;
+          renderBody(null);
+        }
+        return;
+      }
+
+      var spG = target.closest("[data-spark-idx]");
+      if (spG) {
+        state.sparkSelected = parseInt(spG.getAttribute("data-spark-idx"), 10);
+        renderBody(null);
+        return;
+      }
+
+      var dnEl = target.closest("[data-donut-seg]");
+      if (dnEl) {
+        var segKey = dnEl.getAttribute("data-donut-seg");
+        state.donutSelected = (state.donutSelected === segKey) ? null : segKey;
+        renderBody(null);
+        return;
+      }
+
+      var cefrBtn = target.closest("[data-cefr]");
+      if (cefrBtn) {
+        state.cefrSelected = cefrBtn.getAttribute("data-cefr");
+        renderBody(null);
+        return;
+      }
+
+      var histTrigger = target.closest("#openHistoryBtn") || target.closest("[data-open-history]");
+      if (histTrigger) {
+        openHistorySheet(histTrigger);
+        return;
+      }
+
+      var openCefrBtn = target.closest("[data-open-cefr]");
+      if (openCefrBtn) {
+        openCefrSheet(openCefrBtn.getAttribute("data-open-cefr"), openCefrBtn);
+        return;
+      }
+
+      var hfBtn = target.closest("[data-hfilter]");
+      if (hfBtn) {
+        state.historyFilter = hfBtn.getAttribute("data-hfilter");
+        renderSheet();
+        var activeChip = document.querySelector('#sheetFilters [data-hfilter="' + state.historyFilter + '"]');
+        if (activeChip && activeChip.focus) activeChip.focus();
+        return;
+      }
+
+      if (target.closest("#sheetCloseBtn") || target.id === "sheetBackdrop") {
+        closeSheetBackdrop();
+        return;
+      }
+
+      if (target.closest("#avatarProfileBtn")) {
+        showToast("Mở Tab Hồ sơ · Kết quả đầu vào & Mục tiêu");
+        return;
+      }
+
+      var jumpBtn = target.closest("[data-jump]");
+      if (jumpBtn) {
+        var cid = jumpBtn.getAttribute("data-jump");
+        var tabAttr = jumpBtn.getAttribute("data-jumptab");
+        jumpToCard(cid, tabAttr !== null ? parseInt(tabAttr, 10) : null);
+        return;
+      }
+
+      var bnavBtn = target.closest("[data-bnav]");
+      if (bnavBtn) {
+        var bn = bnavBtn.getAttribute("data-bnav");
+        if (bn === "home") showToast("Tab Trang chủ · Check-in & Kế hoạch hôm nay");
+        else if (bn === "learn") showToast("Tab Học · Bài học theo lộ trình");
+        else if (bn === "vocab") showToast("Tab Từ vựng · Bộ từ & ôn SRS");
+        else if (bn === "practice") showToast("Tab Luyện tập · Nói AI, Viết AI & Mini-test");
+        else showToast("Tab Tiến độ · Tổng quan học tập");
+        return;
+      }
+
+      var toastBtn = target.closest("[data-toast]");
+      if (toastBtn) {
+        showToast(toastBtn.getAttribute("data-toast"));
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      var bd = document.getElementById("sheetBackdrop");
+      if (!bd.hidden) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeSheetBackdrop();
+          return;
+        }
+        if (e.key === "Tab") {
+          var focusables = getSheetFocusable();
+          if (focusables.length === 0) {
+            e.preventDefault();
+            return;
+          }
+          var first = focusables[0];
+          var last = focusables[focusables.length - 1];
+          var panel = document.getElementById("sheetPanel");
+          var inside = panel && panel.contains(document.activeElement);
+          if (e.shiftKey) {
+            if (!inside || document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (!inside || document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+          return;
+        }
+      }
+
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var active = document.activeElement;
+      if (!active) return;
+      if (active.hasAttribute("data-rhythm-idx") || active.hasAttribute("data-radar-idx") || active.hasAttribute("data-spark-idx") || active.hasAttribute("data-donut-seg")) {
+        e.preventDefault();
+        active.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      }
+    });
+
+    resetSelectionsForProfile(getProfile());
+    renderUxPanel();
+    renderBody(null);
+  })();
+  </script>
+</body>
+</html>

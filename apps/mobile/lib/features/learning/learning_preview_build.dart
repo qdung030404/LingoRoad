@@ -17,14 +17,10 @@ extension _LearningPreviewBuild on _LearningPreviewState {
       learning,
       showPreviousLevels,
     ]),
-    2 => Listenable.merge([
-      if (vocabularyController == null) library,
-    ]),
-    3 => Listenable.merge([
-      if (widget.account == null) model,
-      learning,
-    ]),
+    2 => Listenable.merge([if (vocabularyController == null) library]),
+    3 => Listenable.merge([if (widget.account == null) model, learning]),
     _ => Listenable.merge([
+      selectedTab,
       if (widget.account == null) model,
       widget.account,
       learning,
@@ -50,6 +46,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
               NotificationListener<ScrollNotification>(
                 onNotification: (notification) {
                   _onPreviewScroll(notification);
+                  _syncSubTabOnIncomingSwipe(notification);
                   return false;
                 },
                 child: PageView.builder(
@@ -114,10 +111,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
               ),
               if (aiTutor != null)
                 AnimatedBuilder(
-                  animation: Listenable.merge([
-                    aiTutor!,
-                    _isTutorScrollDimmed,
-                  ]),
+                  animation: Listenable.merge([aiTutor!, _isTutorScrollDimmed]),
                   builder: (context, _) => AiTutorFloatingBubble(
                     controller: aiTutor!,
                     isScrolling: _isTutorScrollDimmed.value,
@@ -219,10 +213,8 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                 context,
                 controller: speaking!,
                 topicId: topicId,
-                practicePage: () => SpeakingPreviewPage(
-                  model: model,
-                  speaking: speaking,
-                ),
+                practicePage: () =>
+                    SpeakingPreviewPage(model: model, speaking: speaking),
               );
               if (mounted && (learning?.active ?? false)) {
                 await learning!.refresh();
@@ -247,10 +239,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
               if (opened == false && mounted) {
                 _updateState(() => skill = PracticeSkill.writing);
                 switchTab(3);
-                previewMessage(
-                  context,
-                  _missingWritingSuggestionMessage,
-                );
+                previewMessage(context, _missingWritingSuggestionMessage);
                 return;
               }
               if (mounted && (learning?.active ?? false)) {
@@ -272,11 +261,11 @@ extension _LearningPreviewBuild on _LearningPreviewState {
       );
     }
     if (page == 4) {
-      final targetCefr =
-          widget.account?.profile['targetCefr'] as String?;
+      final targetCefr = widget.account?.profile['targetCefr'] as String?;
       return RepaintBoundary(
         child: ProgressDashboard(
           model: model,
+          isPageActive: selectedTab.value == 4,
           displayName: accountName,
           avatarUrl: accountAvatarUrl,
           level: widget.account == null
@@ -291,6 +280,10 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           writingService: writing,
           onOpenLevelUp: levelUpController != null ? openLevelUpHub : null,
           levelUpOverview: levelUpController?.overview,
+          onSwipeBeyondStart: () {
+            _applyPracticeIndex(PracticeSkill.speaking.index);
+            switchTab(3);
+          },
           showPreviousLevels: showPreviousLevels.value,
           onTogglePreviousLevels: () =>
               showPreviousLevels.value = !showPreviousLevels.value,
@@ -331,14 +324,20 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                     title: lesson.title,
                   );
                 } else {
-                  await openLearningLesson(context, learning!, lessonId: lesson.id);
+                  await openLearningLesson(
+                    context,
+                    learning!,
+                    lessonId: lesson.id,
+                  );
                 }
                 await refreshAfter();
                 return;
               }
               final planItems = learningItems(daily?.plan?['items']);
               for (final item in planItems) {
-                final status = (item['status'] as String?)?.trim().toUpperCase();
+                final status = (item['status'] as String?)
+                    ?.trim()
+                    .toUpperCase();
                 final state = (item['state'] as String?)?.trim().toUpperCase();
                 if (item['completed'] == true ||
                     status == 'COMPLETED' ||
@@ -347,7 +346,9 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                     state == 'COMPLETED_TODAY') {
                   continue;
                 }
-                final kind = (item['kind'] as String? ?? '').trim().toUpperCase();
+                final kind = (item['kind'] as String? ?? '')
+                    .trim()
+                    .toUpperCase();
                 final itemId =
                     (item['lessonId'] as String?)?.trim() ??
                     (item['id'] as String?)?.trim() ??
@@ -359,7 +360,8 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                     _DeferredWritingTaskPage(
                       model: model,
                       itemId: itemId,
-                      fallbackExternalId: (item['externalId'] as String?)?.trim(),
+                      fallbackExternalId: (item['externalId'] as String?)
+                          ?.trim(),
                       fallbackTitle: rawTitle,
                       fallbackCefr: (item['cefrLevel'] as String?)?.trim(),
                       evaluationService: writing,
@@ -370,24 +372,21 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                   if (opened == false && mounted) {
                     _updateState(() => skill = PracticeSkill.writing);
                     switchTab(3);
-                    previewMessage(
-                      context,
-                      _missingWritingSuggestionMessage,
-                    );
+                    previewMessage(context, _missingWritingSuggestionMessage);
                     return;
                   }
                   await refreshAfter();
                   return;
                 }
-                if (kind == 'SPEAKING' && speaking != null && itemId.isNotEmpty) {
+                if (kind == 'SPEAKING' &&
+                    speaking != null &&
+                    itemId.isNotEmpty) {
                   await openSpeakingTopicFromPlan(
                     context,
                     controller: speaking!,
                     topicId: itemId,
-                    practicePage: () => SpeakingPreviewPage(
-                      model: model,
-                      speaking: speaking,
-                    ),
+                    practicePage: () =>
+                        SpeakingPreviewPage(model: model, speaking: speaking),
                   );
                   await refreshAfter();
                   return;
@@ -397,7 +396,11 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                         kind == 'LISTENING' ||
                         kind == 'GRAMMAR' ||
                         kind == 'VOCABULARY')) {
-                  await openLearningLesson(context, learning!, lessonId: itemId);
+                  await openLearningLesson(
+                    context,
+                    learning!,
+                    lessonId: itemId,
+                  );
                   await refreshAfter();
                   return;
                 }
@@ -413,10 +416,9 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           },
           onContinueMilestone: (cefrLevel, suggested) async {
             final String normalizedCefr = cefrLevel.trim().toUpperCase();
-            final String placementCefr =
-                widget.account == null
-                    ? 'A1'
-                    : (widget.account!.placementCefr ?? 'A1');
+            final String placementCefr = widget.account == null
+                ? 'A1'
+                : (widget.account!.placementCefr ?? 'A1');
 
             Future<void> refreshAfter() async {
               if (!mounted) return;
@@ -429,15 +431,18 @@ extension _LearningPreviewBuild on _LearningPreviewState {
               }
               if (grammarController != null) {
                 unawaited(
-                  grammarController!.load(force: true).catchError((Object _) {}),
+                  grammarController!
+                      .load(force: true)
+                      .catchError((Object _) {}),
                 );
               }
             }
 
             void openMilestone({String? initialSkill, String? initialNotice}) {
               if (!mounted) return;
-              final rawMilestones =
-                  learningItems(daily?.progress?['milestones']);
+              final rawMilestones = learningItems(
+                daily?.progress?['milestones'],
+              );
               String? firstIncompleteCefr;
               final int startRank = GrammarController.cefrRank(placementCefr);
               for (final m in rawMilestones) {
@@ -466,8 +471,9 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                   initialSkill: initialSkill,
                   initialNotice: initialNotice,
                   isMilestoneLocked: milestoneLocked,
-                  unlockRequirementCefr:
-                      milestoneLocked ? firstIncompleteCefr : null,
+                  unlockRequirementCefr: milestoneLocked
+                      ? firstIncompleteCefr
+                      : null,
                 );
                 return;
               }
@@ -488,8 +494,9 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                 initialSkill: initialSkill,
                 initialNotice: initialNotice,
                 isMilestoneLocked: milestoneLocked,
-                unlockRequirementCefr:
-                    milestoneLocked ? firstIncompleteCefr : null,
+                unlockRequirementCefr: milestoneLocked
+                    ? firstIncompleteCefr
+                    : null,
               );
             }
 
@@ -534,10 +541,8 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                     context,
                     controller: speaking!,
                     topicId: lessonId,
-                    practicePage: () => SpeakingPreviewPage(
-                      model: model,
-                      speaking: speaking,
-                    ),
+                    practicePage: () =>
+                        SpeakingPreviewPage(model: model, speaking: speaking),
                   );
                 } else {
                   await previewPush<void>(
@@ -584,7 +589,11 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                         skillKey == 'LISTENING' ||
                         skillKey == 'GRAMMAR' ||
                         skillKey == 'VOCABULARY')) {
-                  await openLearningLesson(context, learning!, lessonId: lessonId);
+                  await openLearningLesson(
+                    context,
+                    learning!,
+                    lessonId: lessonId,
+                  );
                   await refreshAfter();
                   return;
                 }
@@ -653,9 +662,13 @@ extension _LearningPreviewBuild on _LearningPreviewState {
             openMilestone(initialSkill: suggested?.skillKey);
           },
           onOpenHistory: learning != null
-              ? () => previewPush(context, LearningHistoryPage(controller: learning!))
+              ? () => previewPush(
+                  context,
+                  LearningHistoryPage(controller: learning!),
+                )
               : null,
-          onOpenWeeklyPlan: () => previewPush(context, WeeklyPlanPage(model: model)),
+          onOpenWeeklyPlan: () =>
+              previewPush(context, WeeklyPlanPage(model: model)),
           onReviewVocabulary: openReview,
           onOpenVocabularyDeck: openWordDeck,
           speakingPracticePageBuilder: () =>
@@ -703,27 +716,9 @@ extension _LearningPreviewBuild on _LearningPreviewState {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Text(
-                ['Hello, Anna!', 'Học', 'Luyện tập', 'Tiến độ'][oldPage],
-                style: designHeading(36, height: 1),
-              ),
-            ),
-            PreviewLevelBadge(
-              label: widget.account == null
-                  ? 'A1'
-                  : widget.account!.placementCefr ?? '—',
-              onTap: () => previewMessage(
-                context,
-                widget.account == null
-                    ? 'A1 là mức minh họa của bản xem trước.'
-                    : 'Mức tạm tính từ bài kiểm tra Đọc/Nghe; chưa đánh giá Nói/Viết.',
-              ),
-            ),
-          ],
+        Text(
+          ['Hello, Anna!', 'Học', 'Luyện tập', 'Tiến độ'][oldPage],
+          style: designHeading(36, height: 1),
         ),
         const SizedBox(height: 24),
         if (restoreError != null)
@@ -733,27 +728,72 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           ),
       ],
     );
-    return RepaintBoundary(
-      child: FigmaPage(
-        titleStyle: designHeading(18),
-        child: CustomScrollView(
-          key: PageStorageKey('preview-content-$oldPage'),
-          primary: false,
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
-              sliver: SliverMainAxisGroup(
-                slivers: [
-                  SliverToBoxAdapter(child: header),
-                  if (oldPage == 1) ...roadSlivers(),
-                  if (oldPage == 2) ...practiceSlivers(),
-                ],
+    return SubTabSwipeHost(
+      controller: oldPage == 1 ? roadSwipe : practiceSwipe,
+      index: oldPage == 1 ? (vocabulary ? 1 : 0) : skill.index,
+      count: oldPage == 1 ? 2 : PracticeSkill.values.length,
+      onIndexChanged: oldPage == 1 ? _applyRoadIndex : _applyPracticeIndex,
+      pageController: tabs,
+      page: page,
+      onCommitPage: switchTab,
+      child: RepaintBoundary(
+        child: FigmaPage(
+          titleStyle: designHeading(18),
+          child: CustomScrollView(
+            key: PageStorageKey('preview-content-$oldPage'),
+            primary: false,
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    SliverToBoxAdapter(child: header),
+                    if (oldPage == 1) ...roadSlivers(),
+                    if (oldPage == 2) ...practiceSlivers(),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  void _applyRoadIndex(int i) {
+    final bool next = i == 1;
+    if (next != vocabulary) _updateState(() => vocabulary = next);
+  }
+
+  void _applyPracticeIndex(int i) {
+    if (i != skill.index) {
+      _updateState(() {
+        skill = PracticeSkill.values[i];
+        _preferredPracticeLevel = null;
+      });
+    }
+  }
+
+  void _syncSubTabOnIncomingSwipe(ScrollNotification n) {
+    if (n is! ScrollUpdateNotification ||
+        n.depth != 0 ||
+        n.dragDetails == null) {
+      return;
+    }
+    final ScrollMetrics m = n.metrics;
+    if (m is! PageMetrics || m.axis != Axis.horizontal) return;
+    final double? page = m.page;
+    if (page == null) return;
+    final int from = selectedTab.value;
+    if (from == 4 && page > 3 && page < 4) {
+      _applyPracticeIndex(PracticeSkill.speaking.index);
+    } else if (from == 2 && page > 2 && page < 3) {
+      _applyPracticeIndex(PracticeSkill.listening.index);
+    } else if (from == 0 && page > 0 && page < 1) {
+      _applyRoadIndex(0);
+    } else if (from == 2 && page > 1 && page < 2) {
+      _applyRoadIndex(1);
+    }
   }
 
   List<Widget> roadSlivers() => [
@@ -763,15 +803,20 @@ extension _LearningPreviewBuild on _LearningPreviewState {
         child: learningSegments(['Ngữ pháp', 'Từ vựng'], vocabulary ? 1 : 0, (
           i,
         ) {
-          final bool next = i == 1;
-          if (next != vocabulary) _updateState(() => vocabulary = next);
+          if (roadSwipe.isAttached) {
+            roadSwipe.animateTo(i);
+          } else {
+            _applyRoadIndex(i);
+          }
         }),
       ),
     ),
-    _LearningRoadTransition(
-      vocabulary: vocabulary,
-      reduceMotion: MediaQuery.disableAnimationsOf(context),
-      buildSection: _roadContents,
+    SubTabSliverShift(
+      controller: roadSwipe,
+      sliver: KeyedSubtree(
+        key: ValueKey<bool>(vocabulary),
+        child: _roadContents(vocabulary),
+      ),
     ),
   ];
 
@@ -837,10 +882,13 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           learningSegments(
             PracticeSkill.values.map((s) => s.label).toList(),
             skill.index,
-            (i) => _updateState(() {
-              skill = PracticeSkill.values[i];
-              _preferredPracticeLevel = null;
-            }),
+            (i) {
+              if (practiceSwipe.isAttached) {
+                practiceSwipe.animateTo(i);
+              } else {
+                _applyPracticeIndex(i);
+              }
+            },
             icons: [
               'imgVuesaxLinearHeadphone',
               'imgVuesaxLinearBook',
@@ -852,6 +900,10 @@ extension _LearningPreviewBuild on _LearningPreviewState {
         ],
       ),
     );
+    Widget wrapBody(Widget sliver) => SubTabSliverShift(
+      controller: practiceSwipe,
+      sliver: KeyedSubtree(key: ValueKey<PracticeSkill>(skill), child: sliver),
+    );
     if (speaking == null && skill == PracticeSkill.speaking) {
       final sampleWidgets = buildSamplePracticeSections(
         context: context,
@@ -860,18 +912,20 @@ extension _LearningPreviewBuild on _LearningPreviewState {
       );
       return [
         headerControl,
-        SliverToBoxAdapter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (widget.onSignIn != null)
-                TextButton(
-                  key: const Key('speakingSignIn'),
-                  onPressed: widget.onSignIn,
-                  child: const Text('Đăng nhập để chấm giọng thật'),
-                ),
-              ...sampleWidgets,
-            ],
+        wrapBody(
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.onSignIn != null)
+                  TextButton(
+                    key: const Key('speakingSignIn'),
+                    onPressed: widget.onSignIn,
+                    child: const Text('Đăng nhập để chấm giọng thật'),
+                  ),
+                ...sampleWidgets,
+              ],
+            ),
           ),
         ),
       ];
@@ -879,11 +933,13 @@ extension _LearningPreviewBuild on _LearningPreviewState {
     if (speaking != null && skill == PracticeSkill.speaking) {
       return [
         headerControl,
-        SliverToBoxAdapter(
-          child: SpeakingTopicCatalogue(
-            controller: speaking!,
-            practicePage: () =>
-                SpeakingPreviewPage(model: model, speaking: speaking),
+        wrapBody(
+          SliverToBoxAdapter(
+            child: SpeakingTopicCatalogue(
+              controller: speaking!,
+              practicePage: () =>
+                  SpeakingPreviewPage(model: model, speaking: speaking),
+            ),
           ),
         ),
       ];
@@ -892,19 +948,23 @@ extension _LearningPreviewBuild on _LearningPreviewState {
         (skill == PracticeSkill.reading || skill == PracticeSkill.listening)) {
       return [
         headerControl,
-        practiceCatalogue(
-          skill == PracticeSkill.reading ? 'READING' : 'LISTENING',
-          asSliver: true,
+        wrapBody(
+          practiceCatalogue(
+            skill == PracticeSkill.reading ? 'READING' : 'LISTENING',
+            asSliver: true,
+          ),
         ),
       ];
     }
     if (skill == PracticeSkill.writing) {
       return [
         headerControl,
-        SliverToBoxAdapter(
-          child: WritingPracticeSection(
-            model: model,
-            evaluationService: writing,
+        wrapBody(
+          SliverToBoxAdapter(
+            child: WritingPracticeSection(
+              model: model,
+              evaluationService: writing,
+            ),
           ),
         ),
       ];
@@ -916,83 +976,13 @@ extension _LearningPreviewBuild on _LearningPreviewState {
     );
     return [
       headerControl,
-      SliverList.builder(
-        itemCount: sampleWidgets.length,
-        itemBuilder: (context, index) => sampleWidgets[index],
-      ),
-    ];
-  }
-}
-
-class _LearningRoadTransition extends StatefulWidget {
-  const _LearningRoadTransition({
-    required this.vocabulary,
-    required this.reduceMotion,
-    required this.buildSection,
-  });
-
-  final bool vocabulary;
-  final bool reduceMotion;
-  final Widget Function(bool vocabulary) buildSection;
-
-  @override
-  State<_LearningRoadTransition> createState() =>
-      _LearningRoadTransitionState();
-}
-
-class _LearningRoadTransitionState extends State<_LearningRoadTransition>
-    with SingleTickerProviderStateMixin<_LearningRoadTransition> {
-  late bool _showVocabulary = widget.vocabulary;
-  late final AnimationController _fade = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 170),
-    reverseDuration: const Duration(milliseconds: 90),
-    value: 1,
-  )..addStatusListener(_onFadeStatus);
-  late final Animation<double> _opacity = _fade.drive(
-    CurveTween(curve: Curves.easeInOutCubic),
-  );
-
-  @override
-  void didUpdateWidget(covariant _LearningRoadTransition oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.reduceMotion) {
-      _showVocabulary = widget.vocabulary;
-      _fade.value = 1;
-    } else if (widget.vocabulary != oldWidget.vocabulary) {
-      if (_showVocabulary == widget.vocabulary) {
-        _fade.forward();
-      } else {
-        _fade.reverse();
-      }
-    }
-  }
-
-  void _onFadeStatus(AnimationStatus status) {
-    if (status == AnimationStatus.dismissed) {
-      setState(() => _showVocabulary = widget.vocabulary);
-      _fade.forward();
-    }
-  }
-
-  @override
-  void dispose() {
-    _fade.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverFadeTransition(
-      opacity: _opacity,
-      sliver: SliverIgnorePointer(
-        ignoring: _showVocabulary != widget.vocabulary,
-        sliver: KeyedSubtree(
-          key: ValueKey<bool>(_showVocabulary),
-          child: widget.buildSection(_showVocabulary),
+      wrapBody(
+        SliverList.builder(
+          itemCount: sampleWidgets.length,
+          itemBuilder: (context, index) => sampleWidgets[index],
         ),
       ),
-    );
+    ];
   }
 }
 
@@ -1070,7 +1060,9 @@ class _DeferredWritingTaskPageState extends State<_DeferredWritingTaskPage> {
   Future<void> _resolve() async {
     List<WritingPracticeItem> remoteItems =
         widget.cachedItems ?? const <WritingPracticeItem>[];
-    final restoreFuture = widget.model.ensureRestored().catchError((Object _) {});
+    final restoreFuture = widget.model.ensureRestored().catchError(
+      (Object _) {},
+    );
     var fetchedRemote = false;
     if (widget.cachedItems == null && widget.evaluationService != null) {
       fetchedRemote = true;
@@ -1089,9 +1081,7 @@ class _DeferredWritingTaskPageState extends State<_DeferredWritingTaskPage> {
     WritingPracticeItem? matched = _findMatch(merged);
 
     // If cached items didn't contain a newly-added server prompt, refresh once.
-    if (matched == null &&
-        !fetchedRemote &&
-        widget.evaluationService != null) {
+    if (matched == null && !fetchedRemote && widget.evaluationService != null) {
       try {
         final fetched = await widget.evaluationService!.fetchWritingItems();
         if (fetched.isNotEmpty) {

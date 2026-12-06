@@ -285,7 +285,7 @@ class _WritingHeroScaffoldState extends State<WritingHeroScaffold> {
                     top: 0,
                     left: 0,
                     right: 0,
-                    child: _WritingOverlayTopBar(
+                    child: PracticeOverlayTopBar(
                       scrolled: _isScrolled,
                       topBarTitle: widget.topBarTitle,
                       scrolledTitle: widget.scrolledTitle,
@@ -479,15 +479,18 @@ class _HeroGlassPill extends StatelessWidget {
   }
 }
 
-class _WritingOverlayTopBar extends StatelessWidget {
-  const _WritingOverlayTopBar({
+class PracticeOverlayTopBar extends StatelessWidget {
+  const PracticeOverlayTopBar({
+    super.key,
     required this.scrolled,
     required this.topBarTitle,
     required this.scrolledTitle,
-    required this.onBack,
-    required this.onOpenHistory,
-    required this.historyCount,
-    required this.disableAnimations,
+    this.onBack,
+    this.onOpenHistory,
+    this.historyCount = 0,
+    this.disableAnimations = false,
+    this.historyButtonKey = const Key('writingTopicHistoryButton'),
+    this.historyTooltip = 'Bài đã viết chủ đề này',
   });
 
   final bool scrolled;
@@ -497,6 +500,8 @@ class _WritingOverlayTopBar extends StatelessWidget {
   final VoidCallback? onOpenHistory;
   final int historyCount;
   final bool disableAnimations;
+  final Key historyButtonKey;
+  final String historyTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -618,8 +623,8 @@ class _WritingOverlayTopBar extends StatelessWidget {
                     width: 48,
                     height: 48,
                     child: IconButton(
-                      key: const Key('writingTopicHistoryButton'),
-                      tooltip: 'Bài đã viết chủ đề này',
+                      key: historyButtonKey,
+                      tooltip: historyTooltip,
                       padding: EdgeInsets.zero,
                       onPressed: onOpenHistory,
                       icon: SizedBox(
@@ -848,11 +853,7 @@ class WritingSlidingSegmentedControl extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (showIcon) ...[
-                    Icon(
-                      tab.icon,
-                      size: isNarrow ? 14 : 16,
-                      color: labelColor,
-                    ),
+                    Icon(tab.icon, size: isNarrow ? 14 : 16, color: labelColor),
                     SizedBox(width: isNarrow ? 4 : 6),
                   ],
                   Flexible(
@@ -936,7 +937,10 @@ class _BumpBadgeState extends State<_BumpBadge>
   );
   late final Animation<double> _scale = TweenSequence<double>([
     TweenSequenceItem(
-      tween: Tween(begin: 1.0, end: 1.2).chain(CurveTween(curve: Curves.easeOut)),
+      tween: Tween(
+        begin: 1.0,
+        end: 1.2,
+      ).chain(CurveTween(curve: Curves.easeOut)),
       weight: 45,
     ),
     TweenSequenceItem(
@@ -1044,10 +1048,7 @@ class _WritingDirectionalTabSwitcherState
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final keyedChild = widget.child.key != null
         ? widget.child
-        : KeyedSubtree(
-            key: ValueKey<int>(widget.index),
-            child: widget.child,
-          );
+        : KeyedSubtree(key: ValueKey<int>(widget.index), child: widget.child);
     final activeKey = keyedChild.key;
 
     return AnimatedSwitcher(
@@ -1290,10 +1291,7 @@ class WritingGrammarFormulaCard extends StatelessWidget {
 enum WritingHistorySheetActionType { viewEvaluation, loadIntoEditor }
 
 class WritingHistorySheetAction {
-  const WritingHistorySheetAction({
-    required this.type,
-    required this.record,
-  });
+  const WritingHistorySheetAction({required this.type, required this.record});
 
   final WritingHistorySheetActionType type;
   final WritingSubmissionRecord record;
@@ -1314,10 +1312,8 @@ Future<WritingHistorySheetAction?> showWritingTopicHistorySheet({
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (sheetContext) => _WritingTopicHistorySheetContent(
-      item: item,
-      submissions: submissions,
-    ),
+    builder: (sheetContext) =>
+        _WritingTopicHistorySheetContent(item: item, submissions: submissions),
   );
 }
 

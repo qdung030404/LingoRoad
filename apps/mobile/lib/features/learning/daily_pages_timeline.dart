@@ -21,11 +21,9 @@ class DailyStudyMinutesStrip extends StatelessWidget {
       key: const Key('dailyHomeMinutesStrip'),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: goalMet ? const Color(0xFFECF9F0) : const Color(0xFFF6FAF8),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: goalMet ? const Color(0xFF9ADFB0) : const Color(0xFFE1EFE6),
-        ),
+        color: AppColors.grey25,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.grey100),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,13 +72,14 @@ class DailyStudyMinutesStrip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
-                  style: designText(
-                    15,
-                    weight: FontWeight.w800,
-                    color: const Color(0xFF1E713B),
-                  ).copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                  style:
+                      designText(
+                        15,
+                        weight: FontWeight.w800,
+                        color: const Color(0xFF1E713B),
+                      ).copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                 ),
               ),
             ],
@@ -100,7 +99,6 @@ class DailyStudyMinutesStrip extends StatelessWidget {
     );
   }
 }
-
 
 enum _TimelineStepState { completed, active, upcoming }
 
@@ -150,16 +148,17 @@ class _DailySkeletonStackRow extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 3),
                           child: Text(
                             '+$hiddenCount',
-                            style: designText(
-                              12.5,
-                              weight: FontWeight.w800,
-                              color: const Color(0xFF64748B),
-                              height: 1.1,
-                            ).copyWith(
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                            style:
+                                designText(
+                                  12.5,
+                                  weight: FontWeight.w800,
+                                  color: const Color(0xFF64748B),
+                                  height: 1.1,
+                                ).copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                           ),
                         ),
                       ),
@@ -244,8 +243,9 @@ class _DailySkeletonStackRow extends StatelessWidget {
                                           height: 8.5,
                                           decoration: BoxDecoration(
                                             color: const Color(0xFFE6ECF3),
-                                            borderRadius:
-                                                BorderRadius.circular(5),
+                                            borderRadius: BorderRadius.circular(
+                                              5,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -256,8 +256,9 @@ class _DailySkeletonStackRow extends StatelessWidget {
                                           height: 8.5,
                                           decoration: BoxDecoration(
                                             color: const Color(0xFFEEF3F8),
-                                            borderRadius:
-                                                BorderRadius.circular(5),
+                                            borderRadius: BorderRadius.circular(
+                                              5,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -282,16 +283,17 @@ class _DailySkeletonStackRow extends StatelessWidget {
                                 children: [
                                   Text(
                                     'Xem thêm $hiddenCount',
-                                    style: designText(
-                                      13,
-                                      weight: FontWeight.w700,
-                                      color: const Color(0xFF1E713B),
-                                      height: 1.15,
-                                    ).copyWith(
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
+                                    style:
+                                        designText(
+                                          13,
+                                          weight: FontWeight.w700,
+                                          color: const Color(0xFF1E713B),
+                                          height: 1.15,
+                                        ).copyWith(
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
                                   ),
                                   const SizedBox(width: 2),
                                   const Icon(
@@ -495,7 +497,6 @@ class DailyPlanPage extends StatelessWidget {
     ),
   );
 }
-
 
 class DailyProgressCard extends StatelessWidget {
   const DailyProgressCard({super.key, required this.daily});

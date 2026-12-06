@@ -117,10 +117,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
     final dueWords = onReviewVocabulary == null ? 0 : _dueVocabularyCount();
     final showSrsStep = plan != null && dueWords > 0;
     final srsMinutes = ((dueWords / 5).round()).clamp(1, 15);
-    final allSteps = <({
-      _TimelineStepState state,
-      Widget card,
-    })>[
+    final allSteps = <({_TimelineStepState state, Widget card})>[
       if (plan != null) ...[
         for (var i = 0; i < items.length; i++)
           (
@@ -164,9 +161,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
         children: [
           Row(
             children: [
-              Expanded(
-                child: learningHeading('Lộ trình trong ngày', size: 24),
-              ),
+              Expanded(child: learningHeading('Lộ trình hôm nay', size: 24)),
               const SizedBox(width: 8),
               InkWell(
                 key: const Key('dailyPreferences'),
@@ -218,13 +213,14 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                   Text(
                     '${seconds ~/ 60} phút ${seconds % 60} giây / $goal phút hoạt động đã ghi nhận',
                     key: const Key('dailyActiveMinutes'),
-                    style: designText(
-                      13.5,
-                      weight: FontWeight.w600,
-                      color: AppColors.grey900,
-                    ).copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                    style:
+                        designText(
+                          13.5,
+                          weight: FontWeight.w600,
+                          color: AppColors.grey900,
+                        ).copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                   ),
                   const SizedBox(height: 8),
                   ClipRRect(
@@ -272,9 +268,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                   12.5,
                   weight: FontWeight.w600,
                   color: AppColors.grey700,
-                ).copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+                ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
               ),
               const SizedBox(height: 12),
             ],
@@ -287,7 +281,9 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
               child: Column(
-                key: showActivitySummary ? null : const Key('dailyTaskProgress'),
+                key: showActivitySummary
+                    ? null
+                    : const Key('dailyTaskProgress'),
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < visibleSteps.length; i++)
@@ -343,7 +339,10 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                       ),
                     ),
                   if ((plan['totalCount'] as num? ?? 0) == 0 && !showSrsStep)
-                    learningBody('Chưa có bài phù hợp được xuất bản.', size: 14),
+                    learningBody(
+                      'Chưa có bài phù hợp được xuất bản.',
+                      size: 14,
+                    ),
                   if (showActivitySummary &&
                       (plan['estimatedMinutes'] as num? ?? 0) < goal) ...[
                     const SizedBox(height: 10),
@@ -438,15 +437,16 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
               children: [
                 Text(
                   title,
-                  style: designText(
-                    16.5,
-                    weight: FontWeight.w700,
-                    color: const Color(0xFF5B6574),
-                    height: 1.3,
-                  ).copyWith(
-                    decoration: TextDecoration.lineThrough,
-                    decorationColor: const Color(0xFF5B6574),
-                  ),
+                  style:
+                      designText(
+                        16.5,
+                        weight: FontWeight.w700,
+                        color: const Color(0xFF5B6574),
+                        height: 1.3,
+                      ).copyWith(
+                        decoration: TextDecoration.lineThrough,
+                        decorationColor: const Color(0xFF5B6574),
+                      ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -526,10 +526,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  title,
-                  style: designHeading(19.5, height: 1.3),
-                ),
+                Text(title, style: designHeading(19.5, height: 1.3)),
                 if (hasFocusReason) ...[
                   const SizedBox(height: 6),
                   Text(
@@ -615,10 +612,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: designHeading(16.5, height: 1.3),
-              ),
+              Text(title, style: designHeading(16.5, height: 1.3)),
               const SizedBox(height: 4),
               Text(
                 subtitle,
@@ -776,4 +770,3 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
     );
   }
 }
-

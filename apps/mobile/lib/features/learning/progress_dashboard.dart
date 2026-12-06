@@ -37,6 +37,7 @@ class ProgressDashboard extends StatefulWidget {
   const ProgressDashboard({
     super.key,
     required this.model,
+    this.isPageActive = true,
     this.onLevelTap,
     this.onProfile,
     this.displayName = 'Anna',
@@ -63,9 +64,11 @@ class ProgressDashboard extends StatefulWidget {
     this.onContinueMilestone,
     this.onOpenLevelUp,
     this.levelUpOverview,
+    this.onSwipeBeyondStart,
   });
 
   final PreviewModel model;
+  final bool isPageActive;
   final VoidCallback? onLevelTap;
   final VoidCallback? onProfile;
   final String displayName;
@@ -88,12 +91,13 @@ class ProgressDashboard extends StatefulWidget {
   final Widget Function()? speakingPracticePageBuilder;
   final void Function(String skillKey)? onOpenSkillPractice;
   final void Function(String skillKey, String? cefrLevel)?
-      onOpenSkillPracticeWithLevel;
+  onOpenSkillPracticeWithLevel;
   final VoidCallback? onContinueToday;
   final void Function(String cefrLevel, ProgressSuggestedLesson? suggested)?
-      onContinueMilestone;
+  onContinueMilestone;
   final VoidCallback? onOpenLevelUp;
   final LevelUpOverview? levelUpOverview;
+  final VoidCallback? onSwipeBeyondStart;
 
   @override
   State<ProgressDashboard> createState() => _ProgressDashboardState();
@@ -110,14 +114,16 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     'T7',
     'CN',
   ];
-  static final SystemUiOverlayStyle _lightStatusOverlay =
-      SystemUiOverlayStyle.light.copyWith(
+  static final SystemUiOverlayStyle _lightStatusOverlay = SystemUiOverlayStyle
+      .light
+      .copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: AppColors.grey25,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
-  static final SystemUiOverlayStyle _darkStatusOverlay =
-      SystemUiOverlayStyle.dark.copyWith(
+  static final SystemUiOverlayStyle _darkStatusOverlay = SystemUiOverlayStyle
+      .dark
+      .copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: AppColors.grey25,
         systemNavigationBarIconBrightness: Brightness.dark,
@@ -127,6 +133,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   final ValueNotifier<bool> _darkStatusBar = ValueNotifier<bool>(false);
   int _activeTab = 0;
   int _tabDirection = 1;
+  double? _bodyDragStartX;
+  double _bodyDragDx = 0;
 
   List<Json> _clientLearningHistory = const [];
   List<Json> _clientSpeakingHistory = const [];
@@ -135,6 +143,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   bool _hydratingFallback = false;
   bool _writingItemsFetched = false;
   int _hydrationEpoch = 0;
+  int _entranceEpoch = 0;
   String? _hydratedSignature;
 
   @override
@@ -150,6 +159,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   @override
   void didUpdateWidget(covariant ProgressDashboard oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isPageActive && widget.isPageActive) {
+      _entranceEpoch++;
+    }
     if (oldWidget.model != widget.model ||
         oldWidget.daily != widget.daily ||
         oldWidget.learning != widget.learning ||
@@ -261,15 +273,15 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       final learningFuture = _fetchLearningHistoryPages();
       final speakingHistoryFuture = widget.speakingController != null
           ? widget.speakingController!.repository
-              .history()
-              .then((res) => learningItems(res['items']))
-              .catchError((Object _) => const <Json>[])
+                .history()
+                .then((res) => learningItems(res['items']))
+                .catchError((Object _) => const <Json>[])
           : Future<List<Json>>.value(const <Json>[]);
       final speakingConversationsFuture = widget.speakingController != null
           ? widget.speakingController!.repository
-              .conversations()
-              .then((res) => learningItems(res['items']))
-              .catchError((Object _) => const <Json>[])
+                .conversations()
+                .then((res) => learningItems(res['items']))
+                .catchError((Object _) => const <Json>[])
           : Future<List<Json>>.value(const <Json>[]);
 
       final results = await Future.wait<List<Json>>([
@@ -350,7 +362,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
         widget.vocabularyController != null &&
         widget.vocabularyController!.summary == null &&
         !widget.vocabularyController!.loading) {
-      unawaited(widget.vocabularyController!.refresh().catchError((Object _) {}));
+      unawaited(
+        widget.vocabularyController!.refresh().catchError((Object _) {}),
+      );
     }
     if (nextTab == 2 && !_isSample) {
       if (widget.grammarController != null &&
@@ -401,7 +415,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
 
   String _shortDate(DateTime dt) => '${_pad2(dt.day)}/${_pad2(dt.month)}';
 
-  String _weekdayOf(DateTime dt) => _weekdayLabels[(dt.weekday - 1).clamp(0, 6)];
+  String _weekdayOf(DateTime dt) =>
+      _weekdayLabels[(dt.weekday - 1).clamp(0, 6)];
 
   String _resolveTargetCefr(String activeCefr, Json? progress) {
     final explicit = widget.targetCefr?.trim().toUpperCase();
@@ -424,8 +439,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   };
 
   Widget _initialAvatarCircle(String initial) => Container(
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
     decoration: const BoxDecoration(
       color: ProgressPalette.emerald50,
       shape: BoxShape.circle,
@@ -433,8 +448,10 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     alignment: Alignment.center,
     child: Text(
       initial,
-      style: designHeading(17, color: ProgressPalette.emerald700)
-          .copyWith(fontWeight: FontWeight.w700),
+      style: designHeading(
+        19,
+        color: ProgressPalette.emerald700,
+      ).copyWith(fontWeight: FontWeight.w700),
     ),
   );
 
@@ -443,11 +460,15 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     final name = widget.displayName.trim();
     final initial = name.isNotEmpty ? name[0].toUpperCase() : 'L';
     final avatarCacheWidth =
-        (44 * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0).clamp(1.0, 3.0))
+        (48 *
+                (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0).clamp(
+                  1.0,
+                  3.0,
+                ))
             .round();
     return Container(
-      width: 44,
-      height: 44,
+      width: 52,
+      height: 52,
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.92),
@@ -464,8 +485,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
         child: trimmed.isNotEmpty
             ? Image.network(
                 trimmed,
-                width: 44,
-                height: 44,
+                width: 48,
+                height: 48,
                 cacheWidth: avatarCacheWidth,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => _initialAvatarCircle(initial),
@@ -488,8 +509,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     for (int i = 0; i < buckets.length; i++) {
       final (level, rawCompleted, total) = buckets[i];
       if (i < startRank) {
-        final String status =
-            total > 0 && rawCompleted >= total ? 'COMPLETED' : 'UPCOMING';
+        final String status = total > 0 && rawCompleted >= total
+            ? 'COMPLETED'
+            : 'UPCOMING';
         out.add(
           CefrMilestoneEntry(
             cefrLevel: level,
@@ -590,15 +612,18 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     final String fallbackLevel = _cefrOrder[startRank.clamp(0, 5)];
     for (final unit in units) {
       final String? rawLevel = unit['cefrLevel'] as String?;
-      final String level =
-          _cefrOrder.contains(rawLevel) ? rawLevel! : fallbackLevel;
+      final String level = _cefrOrder.contains(rawLevel)
+          ? rawLevel!
+          : fallbackLevel;
       totals[level] =
           totals[level]! + ((unit['totalLessons'] as num?)?.toInt() ?? 0);
-      completed[level] = completed[level]! +
+      completed[level] =
+          completed[level]! +
           ((unit['completedLessonCount'] as num?)?.toInt() ?? 0);
     }
     return _withComputedStatuses([
-      for (final level in _cefrOrder) (level, completed[level]!, totals[level]!),
+      for (final level in _cefrOrder)
+        (level, completed[level]!, totals[level]!),
     ], startRank);
   }
 
@@ -609,7 +634,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     for (final m in milestones) {
       final int rank = GrammarController.cefrRank(m.cefrLevel);
       if (rank < startRank) continue;
-      final bool completed = m.status == 'COMPLETED' ||
+      final bool completed =
+          m.status == 'COMPLETED' ||
           (m.totalLessons > 0 && m.completedLessonCount >= m.totalLessons);
       if (m.status == 'IN_PROGRESS' || (m.totalLessons > 0 && !completed)) {
         return rank;
@@ -623,8 +649,10 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     List<CefrMilestoneEntry> milestones,
     int startRank,
   ) {
-    final int? firstIncomplete =
-        _firstIncompleteMilestoneRank(milestones, startRank);
+    final int? firstIncomplete = _firstIncompleteMilestoneRank(
+      milestones,
+      startRank,
+    );
     if (firstIncomplete == null) return false;
     final int rank = GrammarController.cefrRank(cefr);
     return rank > firstIncomplete;
@@ -642,8 +670,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
         return m;
       }
     }
-    final List<CefrMilestoneEntry> populatedFromStart =
-        fromStart.where((m) => m.totalLessons > 0).toList();
+    final List<CefrMilestoneEntry> populatedFromStart = fromStart
+        .where((m) => m.totalLessons > 0)
+        .toList();
     if (populatedFromStart.isNotEmpty) {
       return populatedFromStart.last;
     }
@@ -654,32 +683,39 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     final today = progress?['today'] as Map?;
     final prefs = widget.daily?.preferences;
     return ((today?['dailyGoalMinutes'] ??
-                today?['goalMinutes'] ??
-                prefs?['dailyGoalMinutes'] ??
-                prefs?['dailyTargetMinutes']) as num?)
+                    today?['goalMinutes'] ??
+                    prefs?['dailyGoalMinutes'] ??
+                    prefs?['dailyTargetMinutes'])
+                as num?)
             ?.toInt() ??
         15;
   }
 
   Map<String, int> _resolveKnownActivitiesByDate(
     Json? ext,
-    List<({
-      String id,
-      String kind,
-      String title,
-      String? cefrLevel,
-      int? correctCount,
-      int? totalQuestions,
-      int? score100,
-      DateTime? submittedAt,
-    })> learningEntries,
-    List<({
-      String id,
-      String title,
-      String? cefrLevel,
-      int? score100,
-      DateTime? submittedAt,
-    })> speakingEntries,
+    List<
+      ({
+        String id,
+        String kind,
+        String title,
+        String? cefrLevel,
+        int? correctCount,
+        int? totalQuestions,
+        int? score100,
+        DateTime? submittedAt,
+      })
+    >
+    learningEntries,
+    List<
+      ({
+        String id,
+        String title,
+        String? cefrLevel,
+        int? score100,
+        DateTime? submittedAt,
+      })
+    >
+    speakingEntries,
     ReconciledWritingProgress reconciledWriting,
   ) {
     if (_isSample) return const <String, int>{};
@@ -705,7 +741,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     for (final row in learningItems(ext?['recentActivities'])) {
       final rawDate = row['date'] as String? ?? '';
       final rawSubmitted = row['submittedAt'] as String?;
-      final dt = _parseVietnamDateTime(rawSubmitted ?? rawDate) ??
+      final dt =
+          _parseVietnamDateTime(rawSubmitted ?? rawDate) ??
           DateTime.tryParse(rawDate);
       final key = (row['skillKey'] as String? ?? 'READING').toUpperCase();
       final title = (row['title'] as String?)?.trim().isNotEmpty == true
@@ -738,7 +775,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     int activeDays28,
     int trackedDays28,
     String? firstTrackedDateShort,
-  }) _resolveDays28(
+  })
+  _resolveDays28(
     Json? progress,
     Json? ext,
     Map<String, int> knownActivitiesByDate,
@@ -752,14 +790,17 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       int activeDays28,
       int trackedDays28,
       String? firstTrackedDateShort,
-    }) summarize(List<ProgressDayEntry> cells, DateTime firstDate) {
+    })
+    summarize(List<ProgressDayEntry> cells, DateTime firstDate) {
       final lead = firstDate.weekday - 1;
       final rem = (lead + cells.length) % 7;
       final trail = rem == 0 ? 0 : 7 - rem;
-      final activeCount =
-          cells.where((c) => c.hasActivity || c.minutes > 0).length;
-      final trackedCount =
-          cells.where((c) => c.measured || c.hasActivity || c.minutes > 0).length;
+      final activeCount = cells
+          .where((c) => c.hasActivity || c.minutes > 0)
+          .length;
+      final trackedCount = cells
+          .where((c) => c.measured || c.hasActivity || c.minutes > 0)
+          .length;
       String? firstTrackedDateShort;
       for (final c in cells) {
         if (c.measured || c.hasActivity || c.minutes > 0) {
@@ -781,16 +822,64 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       final today = vietnamNow();
       final DateTime anchor = DateTime(today.year, today.month, today.day);
       const sampleMins = [
-        18, 0, 22, 0, 12, 20, 0,
-        15, 20, 0, 18, 25, 16, 0,
-        16, 0, 18, 20, 24, 22, 18,
-        18, 22, 12, 25, 11, 32, 18,
+        18,
+        0,
+        22,
+        0,
+        12,
+        20,
+        0,
+        15,
+        20,
+        0,
+        18,
+        25,
+        16,
+        0,
+        16,
+        0,
+        18,
+        20,
+        24,
+        22,
+        18,
+        18,
+        22,
+        12,
+        25,
+        11,
+        32,
+        18,
       ];
       const sampleLessons = [
-        2, 0, 2, 0, 1, 1, 0,
-        1, 2, 0, 2, 2, 2, 0,
-        1, 0, 2, 2, 2, 2, 2,
-        2, 2, 1, 3, 1, 3, 2,
+        2,
+        0,
+        2,
+        0,
+        1,
+        1,
+        0,
+        1,
+        2,
+        0,
+        2,
+        2,
+        2,
+        0,
+        1,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        3,
+        1,
+        3,
+        2,
       ];
       final cells = <ProgressDayEntry>[];
       for (var i = 0; i < 28; i++) {
@@ -823,19 +912,20 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       for (var i = 0; i < rawExtDays.length; i++) {
         final d = rawExtDays[i];
         final rawDate = d['date'] as String? ?? '';
-        final dt = DateTime.tryParse(rawDate) ??
+        final dt =
+            DateTime.tryParse(rawDate) ??
             vietnamNow().subtract(Duration(days: rawExtDays.length - 1 - i));
         firstDate ??= dt;
         final key = _isoDate(dt);
         final secs = (d['activeSeconds'] as num?)?.toInt() ?? 0;
         final mins = secs > 0 ? math.max(1, (secs / 60).round()) : 0;
-        final goal =
-            (d['dailyGoalMinutes'] as num?)?.toInt() ?? fallbackGoal;
+        final goal = (d['dailyGoalMinutes'] as num?)?.toInt() ?? fallbackGoal;
         final lessons = (d['completedLessonCount'] as num?)?.toInt() ?? 0;
         final int extraCount = knownActivitiesByDate[key] ?? 0;
         final int effectiveLessons = math.max(lessons, extraCount);
         final measured = d['timeMeasured'] != false;
-        final goalMet = d['goalMet'] == true || (measured && mins >= goal && mins > 0);
+        final goalMet =
+            d['goalMet'] == true || (measured && mins >= goal && mins > 0);
         final hasActivity =
             d['hasActivity'] == true ||
             mins > 0 ||
@@ -863,8 +953,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
 
     // Fallback: build 28 days anchored at progress['today']['date'] or vietnamNow()
     final rawTodayDate = (progress?['today'] as Map?)?['date'] as String?;
-    final parsedAnchor =
-        rawTodayDate != null ? DateTime.tryParse(rawTodayDate) : null;
+    final parsedAnchor = rawTodayDate != null
+        ? DateTime.tryParse(rawTodayDate)
+        : null;
     final vn = vietnamNow();
     final anchor = parsedAnchor ?? DateTime(vn.year, vn.month, vn.day);
     final rawLegacyDays = learningItems(progress?['days']);
@@ -893,8 +984,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       final mins = explicitMins != null && explicitMins > 0
           ? explicitMins
           : (secs > 0 ? math.max(1, (secs / 60).round()) : (explicitMins ?? 0));
-      final goal = (row?['dailyGoalMinutes'] as num? ??
-                  row?['goalMinutes'] as num?)
+      final goal =
+          (row?['dailyGoalMinutes'] as num? ?? row?['goalMinutes'] as num?)
               ?.toInt() ??
           fallbackGoal;
       final lessons = (row?['completedLessonCount'] as num?)?.toInt() ?? 0;
@@ -903,7 +994,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       final bool measured = row != null
           ? row['timeMeasured'] != false
           : (earliestMeasured != null && key.compareTo(earliestMeasured) >= 0);
-      final bool goalMet = row?['goalMet'] == true ||
+      final bool goalMet =
+          row?['goalMet'] == true ||
           row?['metGoal'] == true ||
           (measured && mins >= goal && mins > 0);
       final bool hasActivity =
@@ -962,7 +1054,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
               goalMinutes: (w['goalMinutes'] as num?)?.toInt() ?? 105,
               activeDays: (w['activeDays'] as num?)?.toInt() ?? 0,
               lessons: (w['completedLessonCount'] as num?)?.toInt() ?? 0,
-              avgPerDay: (w['avgMinutesPerDay'] as num?)?.toInt() ?? (mins ~/ 7),
+              avgPerDay:
+                  (w['avgMinutesPerDay'] as num?)?.toInt() ?? (mins ~/ 7),
             );
           }(),
       ];
@@ -1055,12 +1148,14 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     final int total = math.max(rawTotal, rawRemembered);
     final int mastered = rawRemembered.clamp(0, total);
     final int reviewed = (totals?['reviewedWords'] as num?)?.toInt() ?? 0;
-    final int rawLearning = (totals?['learningWords'] as num?)?.toInt() ??
+    final int rawLearning =
+        (totals?['learningWords'] as num?)?.toInt() ??
         math.max(0, reviewed - mastered);
     final int learning = rawLearning.clamp(0, math.max(0, total - mastered));
-    final int due = ((totals?['dueWords'] as num?)?.toInt() ??
-            (total - mastered - learning))
-        .clamp(0, math.max(0, total - mastered - learning));
+    final int due =
+        ((totals?['dueWords'] as num?)?.toInt() ??
+                (total - mastered - learning))
+            .clamp(0, math.max(0, total - mastered - learning));
     return ProgressVocabSrs(
       totalWords: total,
       mastered: mastered,
@@ -1130,17 +1225,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
         _parseScore100(assessment['contentScore']);
   }
 
-  List<({
-    String id,
-    String kind,
-    String title,
-    String? cefrLevel,
-    int? correctCount,
-    int? totalQuestions,
-    int? score100,
-    DateTime? submittedAt,
-  })> _extractLearningHistoryEntries() {
-    final entries = <({
+  List<
+    ({
       String id,
       String kind,
       String title,
@@ -1149,7 +1235,22 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       int? totalQuestions,
       int? score100,
       DateTime? submittedAt,
-    })>[];
+    })
+  >
+  _extractLearningHistoryEntries() {
+    final entries =
+        <
+          ({
+            String id,
+            String kind,
+            String title,
+            String? cefrLevel,
+            int? correctCount,
+            int? totalQuestions,
+            int? score100,
+            DateTime? submittedAt,
+          })
+        >[];
     for (final row in _clientLearningHistory) {
       final status = (row['status'] as String?)?.toUpperCase();
       if (status != null && status.isNotEmpty && status != 'COMPLETED') {
@@ -1162,7 +1263,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       final cefr = (lesson?['cefrLevel'] as String?)?.trim().toUpperCase();
       final result = row['result'] as Map?;
       final correct = (result?['correctCount'] as num?)?.toInt();
-      final total = (result?['totalQuestions'] as num?)?.toInt() ??
+      final total =
+          (result?['totalQuestions'] as num?)?.toInt() ??
           (lesson?['questionCount'] as num?)?.toInt();
       int? score100;
       if (correct != null && total != null && total > 0) {
@@ -1188,20 +1290,26 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     return entries;
   }
 
-  List<({
-    String id,
-    String title,
-    String? cefrLevel,
-    int? score100,
-    DateTime? submittedAt,
-  })> _extractSpeakingEntries() {
-    final entries = <({
+  List<
+    ({
       String id,
       String title,
       String? cefrLevel,
       int? score100,
       DateTime? submittedAt,
-    })>[];
+    })
+  >
+  _extractSpeakingEntries() {
+    final entries =
+        <
+          ({
+            String id,
+            String title,
+            String? cefrLevel,
+            int? score100,
+            DateTime? submittedAt,
+          })
+        >[];
     for (final row in _clientSpeakingHistory) {
       final status = (row['status'] as String?)?.toUpperCase();
       if (status != null && status.isNotEmpty && status != 'SUCCEEDED') {
@@ -1263,16 +1371,19 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   ({int? last7Avg, int? prev7Avg, int? cumulativeAvg, int? deltaPercent})
   _resolveScoreSummary(
     Json? progress,
-    List<({
-      String id,
-      String kind,
-      String title,
-      String? cefrLevel,
-      int? correctCount,
-      int? totalQuestions,
-      int? score100,
-      DateTime? submittedAt,
-    })> learningEntries,
+    List<
+      ({
+        String id,
+        String kind,
+        String title,
+        String? cefrLevel,
+        int? correctCount,
+        int? totalQuestions,
+        int? score100,
+        DateTime? submittedAt,
+      })
+    >
+    learningEntries,
   ) {
     if (_isSample) {
       return (last7Avg: 85, prev7Avg: 79, cumulativeAvg: 82, deltaPercent: 6);
@@ -1299,8 +1410,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
 
     if (!hasServerWeeklyKey) {
       final rawTodayDate = (progress?['today'] as Map?)?['date'] as String?;
-      final parsedAnchor =
-          rawTodayDate != null ? DateTime.tryParse(rawTodayDate) : null;
+      final parsedAnchor = rawTodayDate != null
+          ? DateTime.tryParse(rawTodayDate)
+          : null;
       final vn = vietnamNow();
       final anchor = parsedAnchor ?? DateTime(vn.year, vn.month, vn.day);
       final currentStart = anchor.subtract(const Duration(days: 6));
@@ -1347,8 +1459,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       }
     }
 
-    final int? effectiveDelta =
-        (last7 != null && prev7 != null) ? (last7 - prev7) : null;
+    final int? effectiveDelta = (last7 != null && prev7 != null)
+        ? (last7 - prev7)
+        : null;
     return (
       last7Avg: last7,
       prev7Avg: prev7,
@@ -1365,23 +1478,29 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     required String? recommendedReadingCefr,
     required String? readingAdaptiveLabel,
     required ProgressVocabSrs vocab,
-    required List<({
-      String id,
-      String kind,
-      String title,
-      String? cefrLevel,
-      int? correctCount,
-      int? totalQuestions,
-      int? score100,
-      DateTime? submittedAt,
-    })> learningEntries,
-    required List<({
-      String id,
-      String title,
-      String? cefrLevel,
-      int? score100,
-      DateTime? submittedAt,
-    })> speakingEntries,
+    required List<
+      ({
+        String id,
+        String kind,
+        String title,
+        String? cefrLevel,
+        int? correctCount,
+        int? totalQuestions,
+        int? score100,
+        DateTime? submittedAt,
+      })
+    >
+    learningEntries,
+    required List<
+      ({
+        String id,
+        String title,
+        String? cefrLevel,
+        int? score100,
+        DateTime? submittedAt,
+      })
+    >
+    speakingEntries,
     required ReconciledWritingProgress reconciledWriting,
   }) {
     final int targetScore = _targetScoreFor(targetCefr);
@@ -1526,8 +1645,10 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
           }
 
           if (key == 'GRAMMAR' && widget.grammarController != null) {
-            final completedGrammar = widget.grammarController!.levels
-                .fold<int>(0, (sum, lvl) => sum + (lvl.completedCount ?? 0));
+            final completedGrammar = widget.grammarController!.levels.fold<int>(
+              0,
+              (sum, lvl) => sum + (lvl.completedCount ?? 0),
+            );
             if (completedGrammar > attempts && score != null) {
               attempts = completedGrammar;
             }
@@ -1605,23 +1726,29 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
 
   Map<String, List<ProgressTrendPoint>> _resolveTrendBySkill(
     Json? ext,
-    List<({
-      String id,
-      String kind,
-      String title,
-      String? cefrLevel,
-      int? correctCount,
-      int? totalQuestions,
-      int? score100,
-      DateTime? submittedAt,
-    })> learningEntries,
-    List<({
-      String id,
-      String title,
-      String? cefrLevel,
-      int? score100,
-      DateTime? submittedAt,
-    })> speakingEntries,
+    List<
+      ({
+        String id,
+        String kind,
+        String title,
+        String? cefrLevel,
+        int? correctCount,
+        int? totalQuestions,
+        int? score100,
+        DateTime? submittedAt,
+      })
+    >
+    learningEntries,
+    List<
+      ({
+        String id,
+        String title,
+        String? cefrLevel,
+        int? score100,
+        DateTime? submittedAt,
+      })
+    >
+    speakingEntries,
     ReconciledWritingProgress reconciledWriting,
   ) {
     if (_isSample) {
@@ -1843,7 +1970,12 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     }
 
     // Fallback trends for Reading / Grammar / Listening / Vocabulary from /learning/history
-    for (final kind in const ['READING', 'GRAMMAR', 'LISTENING', 'VOCABULARY']) {
+    for (final kind in const [
+      'READING',
+      'GRAMMAR',
+      'LISTENING',
+      'VOCABULARY',
+    ]) {
       if ((result[kind] ?? const []).isNotEmpty) continue;
       final matched = learningEntries
           .where((e) => e.kind == kind && e.score100 != null)
@@ -1861,9 +1993,12 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
               rawDisplay: (m.correctCount != null && m.totalQuestions != null)
                   ? '${m.correctCount}/${m.totalQuestions} câu'
                   : '',
-              dateShort: m.submittedAt != null ? _shortDate(m.submittedAt!) : '',
-              weekdayLabel:
-                  m.submittedAt != null ? _weekdayOf(m.submittedAt!) : '',
+              dateShort: m.submittedAt != null
+                  ? _shortDate(m.submittedAt!)
+                  : '',
+              weekdayLabel: m.submittedAt != null
+                  ? _weekdayOf(m.submittedAt!)
+                  : '',
               cefrLevel: m.cefrLevel,
             ),
         ];
@@ -1899,7 +2034,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
         }
         if (score100 == null) continue;
         final rawDate = row['date'] as String? ?? '';
-        final dt = _parseVietnamDateTime(row['submittedAt'] ?? rawDate) ??
+        final dt =
+            _parseVietnamDateTime(row['submittedAt'] ?? rawDate) ??
             DateTime.tryParse(rawDate);
         parsedVocab.add(
           ProgressTrendPoint(
@@ -1937,9 +2073,12 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
               title: s.title,
               score: s.score100!,
               rawDisplay: '${s.score100}% AI',
-              dateShort: s.submittedAt != null ? _shortDate(s.submittedAt!) : '',
-              weekdayLabel:
-                  s.submittedAt != null ? _weekdayOf(s.submittedAt!) : '',
+              dateShort: s.submittedAt != null
+                  ? _shortDate(s.submittedAt!)
+                  : '',
+              weekdayLabel: s.submittedAt != null
+                  ? _weekdayOf(s.submittedAt!)
+                  : '',
               cefrLevel: s.cefrLevel,
             ),
         ];
@@ -1949,7 +2088,10 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     // Reconciled local Writing trend using `overallScore` & real topic titles
     if ((result['WRITING'] ?? const []).isEmpty &&
         reconciledWriting.attempts.isNotEmpty) {
-      final chronological = reconciledWriting.attempts.take(6).toList().reversed;
+      final chronological = reconciledWriting.attempts
+          .take(6)
+          .toList()
+          .reversed;
       result['WRITING'] = [
         for (final a in chronological)
           () {
@@ -2038,23 +2180,29 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   List<ProgressActivityItem> _resolveRecentActivities(
     Json? progress,
     Json? ext,
-    List<({
-      String id,
-      String kind,
-      String title,
-      String? cefrLevel,
-      int? correctCount,
-      int? totalQuestions,
-      int? score100,
-      DateTime? submittedAt,
-    })> learningEntries,
-    List<({
-      String id,
-      String title,
-      String? cefrLevel,
-      int? score100,
-      DateTime? submittedAt,
-    })> speakingEntries,
+    List<
+      ({
+        String id,
+        String kind,
+        String title,
+        String? cefrLevel,
+        int? correctCount,
+        int? totalQuestions,
+        int? score100,
+        DateTime? submittedAt,
+      })
+    >
+    learningEntries,
+    List<
+      ({
+        String id,
+        String title,
+        String? cefrLevel,
+        int? score100,
+        DateTime? submittedAt,
+      })
+    >
+    speakingEntries,
     ReconciledWritingProgress reconciledWriting,
   ) {
     if (_isSample) {
@@ -2156,7 +2304,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
 
     // Client fallback: /learning/history completed lessons (Reading/Listening/Grammar/Vocab)
     for (final e in learningEntries) {
-      final scoreText = (e.correctCount != null &&
+      final scoreText =
+          (e.correctCount != null &&
               e.totalQuestions != null &&
               e.totalQuestions! > 0)
           ? '${e.correctCount}/${e.totalQuestions}'
@@ -2489,9 +2638,11 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       };
       final out = <String, ProgressSuggestedLesson>{};
       for (final m in milestones) {
-        final bool completed = m.status == 'COMPLETED' ||
+        final bool completed =
+            m.status == 'COMPLETED' ||
             (m.totalLessons > 0 && m.completedLessonCount >= m.totalLessons);
-        if (completed || _isMilestoneLocked(m.cefrLevel, milestones, startRank)) {
+        if (completed ||
+            _isMilestoneLocked(m.cefrLevel, milestones, startRank)) {
           continue;
         }
         final level = m.cefrLevel.trim().toUpperCase();
@@ -2512,14 +2663,16 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
         )
         .toList(growable: false);
     final continueLesson = widget.learning?.continueLesson;
-    final bool hasContinueLesson = continueLesson != null &&
+    final bool hasContinueLesson =
+        continueLesson != null &&
         continueLesson.state != 'COMPLETED' &&
         continueLesson.title.trim().isNotEmpty;
     final lessons = widget.learning?.lessons ?? const [];
 
     final out = <String, ProgressSuggestedLesson>{};
     for (final m in milestones) {
-      final bool completed = m.status == 'COMPLETED' ||
+      final bool completed =
+          m.status == 'COMPLETED' ||
           (m.totalLessons > 0 && m.completedLessonCount >= m.totalLessons);
       if (completed || _isMilestoneLocked(m.cefrLevel, milestones, startRank)) {
         continue;
@@ -2547,7 +2700,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       // 2) Continue lesson matching level (or unlevelled for activeCefr)
       if (picked == null && hasContinueLesson) {
         final clCefr = continueLesson.cefrLevel?.trim().toUpperCase();
-        if (clCefr == level || (isActive && (clCefr == null || clCefr.isEmpty))) {
+        if (clCefr == level ||
+            (isActive && (clCefr == null || clCefr.isEmpty))) {
           picked = _suggestedFromLesson(continueLesson, level);
         }
       }
@@ -2591,9 +2745,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
               l.state != 'COMPLETED' &&
               l.title.trim().isNotEmpty;
         });
-        final preferred = matching
-                .where((l) => l.state == 'IN_PROGRESS')
-                .firstOrNull ??
+        final preferred =
+            matching.where((l) => l.state == 'IN_PROGRESS').firstOrNull ??
             matching.firstOrNull;
         if (preferred != null) {
           picked = _suggestedFromLesson(preferred, level);
@@ -2627,38 +2780,49 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     final int startRank = math.max(0, GrammarController.cefrRank(startCefr));
     final List<Json> rawMilestones = learningItems(progress?['milestones']);
     final List<Json> rawUnits = learningItems(progress?['units']);
-    final bool roadmapLoading = !_isSample &&
+    final bool roadmapLoading =
+        !_isSample &&
         rawMilestones.isEmpty &&
         (progress == null || rawUnits.isEmpty) &&
         widget.daily?.loading == true;
 
-    final List<CefrMilestoneEntry> allMilestones =
-        _resolveMilestones(progress, startRank);
-    final CefrMilestoneEntry activeMilestone =
-        _resolveActiveMilestone(allMilestones, startRank);
-    final String targetCefr =
-        _resolveTargetCefr(activeMilestone.cefrLevel, progress);
+    final List<CefrMilestoneEntry> allMilestones = _resolveMilestones(
+      progress,
+      startRank,
+    );
+    final CefrMilestoneEntry activeMilestone = _resolveActiveMilestone(
+      allMilestones,
+      startRank,
+    );
+    final String targetCefr = _resolveTargetCefr(
+      activeMilestone.cefrLevel,
+      progress,
+    );
 
     final learningEntries = _isSample
-        ? const <({
-            String id,
-            String kind,
-            String title,
-            String? cefrLevel,
-            int? correctCount,
-            int? totalQuestions,
-            int? score100,
-            DateTime? submittedAt,
-          })>[]
+        ? const <
+            ({
+              String id,
+              String kind,
+              String title,
+              String? cefrLevel,
+              int? correctCount,
+              int? totalQuestions,
+              int? score100,
+              DateTime? submittedAt,
+            })
+          >[]
         : _extractLearningHistoryEntries();
     final speakingEntries = _isSample
-        ? const <({
-            String id,
-            String title,
-            String? cefrLevel,
-            int? score100,
-            DateTime? submittedAt,
-          })>[]
+        ? const <
+            ({
+              String id,
+              String title,
+              String? cefrLevel,
+              int? score100,
+              DateTime? submittedAt,
+            })
+          >[]
         : _extractSpeakingEntries();
     final reconciledWriting = _isSample
         ? const ReconciledWritingProgress(
@@ -2690,8 +2854,10 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     final int todayGoalMinutes = days7.isNotEmpty
         ? days7.last.goalMinutes
         : _defaultGoalMinutes(progress);
-    final List<ProgressCycleEntry> weeks4 =
-        _resolveWeeks4(daysData.days28, ext);
+    final List<ProgressCycleEntry> weeks4 = _resolveWeeks4(
+      daysData.days28,
+      ext,
+    );
     final int avgMinutesPerDay = _resolveAvgMinutes(progress, days7, weeks4);
 
     final Map<String, ProgressSuggestedLesson> suggestedByCefr =
@@ -2705,34 +2871,33 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
 
     final recommendedReading = !_isSample
         ? (progress?['recommendedLevels']?['reading'] as Map?)
-            ?.cast<String, dynamic>()
+              ?.cast<String, dynamic>()
         : null;
     final String? rawRecommendedReadingCefr =
         (recommendedReading?['cefrLevel'] as String?)?.trim().toUpperCase();
     final String? recommendedReadingCefr =
         rawRecommendedReadingCefr != null &&
-                _cefrOrder.contains(rawRecommendedReadingCefr)
-            ? rawRecommendedReadingCefr
-            : null;
-    final String? recommendedReadingLabel =
-        _recommendedReadingLabel(recommendedReading);
+            _cefrOrder.contains(rawRecommendedReadingCefr)
+        ? rawRecommendedReadingCefr
+        : null;
+    final String? recommendedReadingLabel = _recommendedReadingLabel(
+      recommendedReading,
+    );
     final int streakDays = _isSample
         ? 12
         : ((ext?['streak'] as Map?)?['currentDays'] as num? ??
-                (progress?['streak'] as Map?)?['currentDays'] as num? ??
-                (progress?['totals'] as Map?)?['streakDays'] as num? ??
-                0)
-            .toInt();
-    final bool hasAnyStudyActivity = _isSample ||
+                  (progress?['streak'] as Map?)?['currentDays'] as num? ??
+                  (progress?['totals'] as Map?)?['streakDays'] as num? ??
+                  0)
+              .toInt();
+    final bool hasAnyStudyActivity =
+        _isSample ||
         daysData.days28.any((d) => d.minutes > 0 || d.hasActivity) ||
         (((progress?['totals'] as Map?)?['activeSeconds'] as num?) ?? 0) > 0 ||
         (((progress?['today'] as Map?)?['activeSeconds'] as num?) ?? 0) > 0;
     final Map<String, int> ungradedCountsBySkill = _isSample
         ? const {}
-        : {
-            'SPEAKING':
-                speakingEntries.where((e) => e.score100 == null).length,
-          };
+        : {'SPEAKING': speakingEntries.where((e) => e.score100 == null).length};
 
     final vocab = _resolveVocabSrs();
     final skills = _resolveSkills(
@@ -2801,10 +2966,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     }
 
     final double hPad = narrow ? 12 : 16;
-    final double topPad = math.max(
-      MediaQuery.paddingOf(context).top + 14,
-      26.0,
-    );
+    final double topPad =
+        math.max(MediaQuery.paddingOf(context).top, 60.0) + 14.0;
 
     return ValueListenableBuilder<bool>(
       valueListenable: _darkStatusBar,
@@ -2841,13 +3004,34 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
               ],
               GestureDetector(
                 behavior: HitTestBehavior.translucent,
+                onHorizontalDragStart: (d) {
+                  _bodyDragStartX = d.globalPosition.dx;
+                  _bodyDragDx = 0;
+                },
+                onHorizontalDragUpdate: (d) {
+                  if (_bodyDragStartX != null) {
+                    _bodyDragDx = d.globalPosition.dx - _bodyDragStartX!;
+                  }
+                },
                 onHorizontalDragEnd: (details) {
                   final double velocity = details.primaryVelocity ?? 0;
-                  if (velocity.abs() < 380) return;
-                  if (velocity < 0 && _activeTab < 2) {
+                  final double width = MediaQuery.sizeOf(context).width;
+                  final bool toNext =
+                      velocity < -380 ||
+                      (velocity.abs() < 380 && _bodyDragDx < -width * 0.22);
+                  final bool toPrev =
+                      velocity > 380 ||
+                      (velocity.abs() < 380 && _bodyDragDx > width * 0.22);
+                  _bodyDragStartX = null;
+                  _bodyDragDx = 0;
+                  if (toNext && _activeTab < 2) {
                     _selectTab(_activeTab + 1);
-                  } else if (velocity > 0 && _activeTab > 0) {
-                    _selectTab(_activeTab - 1);
+                  } else if (toPrev) {
+                    if (_activeTab > 0) {
+                      _selectTab(_activeTab - 1);
+                    } else {
+                      widget.onSwipeBeyondStart?.call();
+                    }
                   }
                 },
                 child: _ProgressTabBodySwitcher(
@@ -2856,41 +3040,44 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
                   reduceMotion: reduceMotion,
                   child: KeyedSubtree(
                     key: ValueKey<int>(_activeTab),
-                    child: _buildActiveTabBody(
-                      narrow: narrow,
-                      startCefr: startCefr,
-                      startRank: startRank,
-                      targetCefr: targetCefr,
-                      activeMilestone: activeMilestone,
-                      allMilestones: allMilestones,
-                      roadmapLoading: roadmapLoading,
-                      days7: days7,
-                      trackedDays7: trackedDays7,
-                      todayMinutes: todayMinutes,
-                      todayGoalMinutes: todayGoalMinutes,
-                      weeks4: weeks4,
-                      avgMinutesPerDay: avgMinutesPerDay,
-                      hasAnyStudyActivity: hasAnyStudyActivity,
-                      streakDays: streakDays,
-                      daysData: daysData,
-                      skills: skills,
-                      recommendedReadingLabel: recommendedReadingLabel,
-                      trendBySkill: trendBySkill,
-                      ungradedCountsBySkill: ungradedCountsBySkill,
-                      last7Avg: scoreSummary.last7Avg,
-                      prev7Avg: scoreSummary.prev7Avg,
-                      cumulativeAvg: scoreSummary.cumulativeAvg,
-                      deltaPercent: scoreSummary.deltaPercent,
-                      vocab: vocab,
-                      skillCountsByLevel: skillCountsByLevel,
-                      suggestedByCefr: suggestedByCefr,
-                      allCurriculumDone: allCurriculumDone,
-                      allCurriculumTotal: allCurriculumTotal,
-                      totalGrammar: totalGrammar,
-                      totalListening: totalListening,
-                      totalReading: totalReading,
-                      recentActivities: recentActivities,
-                      onOpenHistoryModal: openHistoryModal,
+                    child: KeyedSubtree(
+                      key: ValueKey<int>(_entranceEpoch),
+                      child: _buildActiveTabBody(
+                        narrow: narrow,
+                        startCefr: startCefr,
+                        startRank: startRank,
+                        targetCefr: targetCefr,
+                        activeMilestone: activeMilestone,
+                        allMilestones: allMilestones,
+                        roadmapLoading: roadmapLoading,
+                        days7: days7,
+                        trackedDays7: trackedDays7,
+                        todayMinutes: todayMinutes,
+                        todayGoalMinutes: todayGoalMinutes,
+                        weeks4: weeks4,
+                        avgMinutesPerDay: avgMinutesPerDay,
+                        hasAnyStudyActivity: hasAnyStudyActivity,
+                        streakDays: streakDays,
+                        daysData: daysData,
+                        skills: skills,
+                        recommendedReadingLabel: recommendedReadingLabel,
+                        trendBySkill: trendBySkill,
+                        ungradedCountsBySkill: ungradedCountsBySkill,
+                        last7Avg: scoreSummary.last7Avg,
+                        prev7Avg: scoreSummary.prev7Avg,
+                        cumulativeAvg: scoreSummary.cumulativeAvg,
+                        deltaPercent: scoreSummary.deltaPercent,
+                        vocab: vocab,
+                        skillCountsByLevel: skillCountsByLevel,
+                        suggestedByCefr: suggestedByCefr,
+                        allCurriculumDone: allCurriculumDone,
+                        allCurriculumTotal: allCurriculumTotal,
+                        totalGrammar: totalGrammar,
+                        totalListening: totalListening,
+                        totalReading: totalReading,
+                        recentActivities: recentActivities,
+                        onOpenHistoryModal: openHistoryModal,
+                      ),
                     ),
                   ),
                 ),
@@ -2935,9 +3122,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
             'Tiến độ',
             maxLines: 1,
             style: designHeading(
-              narrow ? 24 : 28,
+              narrow ? 30 : 36,
               color: Colors.white,
-              height: 1.1,
+              height: 1.08,
             ).copyWith(fontWeight: FontWeight.w700),
           ),
         ),
@@ -2958,11 +3145,11 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
                   customBorder: const CircleBorder(),
                   onTap: onOpenHistory,
                   child: const SizedBox(
-                    width: 40,
-                    height: 40,
+                    width: 44,
+                    height: 44,
                     child: Icon(
                       Icons.history_rounded,
-                      size: 20,
+                      size: 22,
                       color: Colors.white,
                     ),
                   ),
@@ -3014,7 +3201,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
       int activeDays28,
       int trackedDays28,
       String? firstTrackedDateShort,
-    }) daysData,
+    })
+    daysData,
     required List<ProgressSkillStat> skills,
     required String? recommendedReadingLabel,
     required Map<String, List<ProgressTrendPoint>> trendBySkill,
@@ -3126,7 +3314,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
             index: 3,
             child: ProgressVocabSrsCard(
               data: vocab,
-              onReviewVocabulary: widget.onReviewVocabulary ??
+              onReviewVocabulary:
+                  widget.onReviewVocabulary ??
                   () => _openMilestoneDetail(
                     cefr: activeMilestone.cefrLevel,
                     startCefr: startCefr,
@@ -3165,7 +3354,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
                 cefr: m.cefrLevel,
                 startCefr: startCefr,
                 isMilestoneLocked: locked,
-                unlockRequirementCefr: locked ? activeMilestone.cefrLevel : null,
+                unlockRequirementCefr: locked
+                    ? activeMilestone.cefrLevel
+                    : null,
               );
             },
             onOpenMilestoneDetail: (m) {
@@ -3178,7 +3369,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
                 cefr: m.cefrLevel,
                 startCefr: startCefr,
                 isMilestoneLocked: locked,
-                unlockRequirementCefr: locked ? activeMilestone.cefrLevel : null,
+                unlockRequirementCefr: locked
+                    ? activeMilestone.cefrLevel
+                    : null,
               );
             },
             onContinueMilestone: (m, suggested) {
@@ -3221,8 +3414,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
                   cefr: m.cefrLevel,
                   startCefr: startCefr,
                   isMilestoneLocked: locked,
-                  unlockRequirementCefr:
-                      locked ? activeMilestone.cefrLevel : null,
+                  unlockRequirementCefr: locked
+                      ? activeMilestone.cefrLevel
+                      : null,
                 );
               },
             ),
@@ -3271,10 +3465,7 @@ class _ProgressTabBodySwitcher extends StatelessWidget {
           reverseDuration: const Duration(milliseconds: 180),
           layoutBuilder: (currentChild, previousChildren) => Stack(
             alignment: Alignment.topCenter,
-            children: <Widget>[
-              ...previousChildren,
-              ?currentChild,
-            ],
+            children: <Widget>[...previousChildren, ?currentChild],
           ),
           transitionBuilder: (tabChild, animation) {
             if (reduceMotion) return tabChild;
@@ -3284,12 +3475,13 @@ class _ProgressTabBodySwitcher extends StatelessWidget {
                 parent: animation,
                 curve: const Interval(0.06, 1.0, curve: Curves.easeOutCubic),
               );
-              final slide = Tween<Offset>(
-                begin: Offset(0.04 * direction, 0),
-                end: Offset.zero,
-              ).animate(
-                CurvedAnimation(parent: animation, curve: _springCurve),
-              );
+              final slide =
+                  Tween<Offset>(
+                    begin: Offset(0.04 * direction, 0),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(parent: animation, curve: _springCurve),
+                  );
               final scale = Tween<double>(begin: 0.988, end: 1.0).animate(
                 CurvedAnimation(parent: animation, curve: _springCurve),
               );
@@ -3305,12 +3497,16 @@ class _ProgressTabBodySwitcher extends StatelessWidget {
               parent: animation,
               curve: Curves.easeOutCubic,
             );
-            final slideOut = Tween<Offset>(
-              begin: Offset(-0.03 * direction, 0),
-              end: Offset.zero,
-            ).animate(
-              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-            );
+            final slideOut =
+                Tween<Offset>(
+                  begin: Offset(-0.03 * direction, 0),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                  ),
+                );
             return ExcludeSemantics(
               child: IgnorePointer(
                 child: FadeTransition(
@@ -3434,28 +3630,29 @@ class _ProgressThreeTabBar extends StatelessWidget {
                                   child: AnimatedDefaultTextStyle(
                                     duration: textDuration,
                                     curve: Curves.easeOutCubic,
-                                    style: designHeading(
-                                      narrow ? 13 : 14,
-                                      color: i == activeTab
-                                          ? ProgressPalette.emerald700
-                                          : Colors.white.withValues(
-                                              alpha: 0.95,
-                                            ),
-                                      height: 1.2,
-                                    ).copyWith(
-                                      fontWeight: i == activeTab
-                                          ? FontWeight.w700
-                                          : FontWeight.w600,
-                                      shadows: i == activeTab
-                                          ? const []
-                                          : const [
-                                              Shadow(
-                                                color: Color(0x38082012),
-                                                blurRadius: 4,
-                                                offset: Offset(0, 1),
-                                              ),
-                                            ],
-                                    ),
+                                    style:
+                                        designHeading(
+                                          narrow ? 13 : 14,
+                                          color: i == activeTab
+                                              ? ProgressPalette.emerald700
+                                              : Colors.white.withValues(
+                                                  alpha: 0.95,
+                                                ),
+                                          height: 1.2,
+                                        ).copyWith(
+                                          fontWeight: i == activeTab
+                                              ? FontWeight.w700
+                                              : FontWeight.w600,
+                                          shadows: i == activeTab
+                                              ? const []
+                                              : const [
+                                                  Shadow(
+                                                    color: Color(0x38082012),
+                                                    blurRadius: 4,
+                                                    offset: Offset(0, 1),
+                                                  ),
+                                                ],
+                                        ),
                                     child: Text(
                                       tabs[i].$2,
                                       maxLines: 1,

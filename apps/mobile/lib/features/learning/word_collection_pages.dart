@@ -135,14 +135,17 @@ class WordStatistic extends StatelessWidget {
             FigmaAsset('home-v2/$icon', size: 18),
             const SizedBox(width: 5),
             Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: designText(
-                  12,
-                  weight: FontWeight.w500,
-                  color: AppColors.grey700,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: designText(
+                    12,
+                    weight: FontWeight.w500,
+                    color: AppColors.grey700,
+                  ),
                 ),
               ),
             ),
@@ -264,15 +267,16 @@ class WordDeckCard extends StatelessWidget {
                           const SizedBox(width: 10),
                           Text(
                             '$remembered/$total từ',
-                            style: designText(
-                              13,
-                              weight: FontWeight.w500,
-                              color: const Color(0xFF657482),
-                            ).copyWith(
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                            style:
+                                designText(
+                                  13,
+                                  weight: FontWeight.w500,
+                                  color: const Color(0xFF657482),
+                                ).copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                           ),
                         ],
                       ),
@@ -501,10 +505,7 @@ class _WordCard extends StatelessWidget {
             ),
           );
         } else {
-          previewMessage(
-            context,
-            'Từ này chưa có audio trong bản mẫu.',
-          );
+          previewMessage(context, 'Từ này chưa có audio trong bản mẫu.');
         }
       },
     );

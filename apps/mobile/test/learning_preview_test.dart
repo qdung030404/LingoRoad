@@ -17,6 +17,7 @@ import 'package:mobile/features/learning/srs_review_page.dart';
 import 'package:mobile/features/auth/session_controller.dart';
 import 'package:mobile/core/api/api_client.dart';
 import 'package:mobile/main.dart';
+import 'package:mobile/shared/practice_level_filter.dart';
 import 'test_helpers.dart';
 import 'support/ui_fonts.dart';
 
@@ -89,10 +90,7 @@ Future<void> show(
           child: child!,
         ),
         initialRoute: '/capture',
-        routes: {
-          '/': (_) => const SizedBox.shrink(),
-          '/capture': (_) => page,
-        },
+        routes: {'/': (_) => const SizedBox.shrink(), '/capture': (_) => page},
       ),
     ),
   );
@@ -128,8 +126,7 @@ Future<void> capture(WidgetTester tester, String name) async {
   if (!const bool.fromEnvironment('CAPTURE_UI')) return;
   await tester.runAsync(() async {
     final boundary =
-        boundaryKey.currentContext!.findRenderObject()
-            as RenderRepaintBoundary;
+        boundaryKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 1);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     final file = File('../../.demo/learning-preview/widgets/$name.png');
@@ -285,7 +282,7 @@ void main() {
       final homeBeforeSwipe = tester.widget<ListView>(
         find.byKey(const PageStorageKey('preview-content-0')),
       );
-      final title = find.text('Hello, Anna!');
+      final title = find.byKey(const Key('homeGreeting'));
       final x = tester.getTopLeft(title).dx;
       final drag = await tester.startGesture(tester.getCenter(title));
       await drag.moveBy(const Offset(-20, 0));
@@ -389,29 +386,42 @@ void main() {
     await tap(tester, find.byKey(const Key('previewTab3')));
     await tap(tester, find.text('Viết').first);
 
-    expect(find.byKey(const ValueKey('writing-level-dropdown')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('writing-level-dropdown')),
+      findsOneWidget,
+    );
     expect(api.requestedPaths, contains('/api/v1/assessment/writing/items'));
   });
 
-  testWidgets('practice history opens with the active listening or reading filter', (
-    tester,
-  ) async {
-    final api = FakeApi(signedIn: true, completed: true);
-    await tester.pumpWidget(MyApp(session: SessionController(api)));
-    await tester.pumpAndSettle();
-    await tap(tester, find.byKey(const Key('previewTab3')));
-    final history = find.byKey(const ValueKey('practice-history'));
-    expect(tester.widget<IconButton>(history).tooltip, 'Lịch sử làm bài');
-    expect(find.text('Lịch sử làm bài'), findsNothing);
-    await tap(tester, history);
-    expect(find.text('Lịch sử luyện nghe'), findsOneWidget);
-    expect(api.requestedPaths, contains('/learning/history?limit=20&kind=LISTENING'));
-    await tap(tester, find.byTooltip('Quay lại'));
-    await tap(tester, find.text('Đọc').first);
-    await tap(tester, history);
-    expect(find.text('Lịch sử luyện đọc'), findsOneWidget);
-    expect(api.requestedPaths, contains('/learning/history?limit=20&kind=READING'));
-  });
+  testWidgets(
+    'practice history opens with the active listening or reading filter',
+    (tester) async {
+      final api = FakeApi(signedIn: true, completed: true);
+      await tester.pumpWidget(MyApp(session: SessionController(api)));
+      await tester.pumpAndSettle();
+      await tap(tester, find.byKey(const Key('previewTab3')));
+      final history = find.byKey(const ValueKey('practice-history'));
+      expect(
+        tester.widget<PracticeFilterIconButton>(history).tooltip,
+        'Lịch sử làm bài',
+      );
+      expect(find.text('Lịch sử làm bài'), findsNothing);
+      await tap(tester, history);
+      expect(find.text('Lịch sử luyện nghe'), findsOneWidget);
+      expect(
+        api.requestedPaths,
+        contains('/learning/history?limit=20&kind=LISTENING'),
+      );
+      await tap(tester, find.byTooltip('Quay lại'));
+      await tap(tester, find.text('Đọc').first);
+      await tap(tester, history);
+      expect(find.text('Lịch sử luyện đọc'), findsOneWidget);
+      expect(
+        api.requestedPaths,
+        contains('/learning/history?limit=20&kind=READING'),
+      );
+    },
+  );
 
   testWidgets('guest avatar logout returns to welcome without signing in', (
     tester,
@@ -434,39 +444,30 @@ void main() {
     await tap(tester, find.byKey(const Key('previewTab1')));
     await capture(tester, 'grammar-road');
 
-    final Finder roadFade = find.byType(SliverFadeTransition);
+    final Finder roadOpacity = find
+        .descendant(
+          of: find.byKey(const PageStorageKey('preview-content-1')),
+          matching: find.byType(SliverOpacity),
+        )
+        .first;
     await tester.tap(find.text('Từ vựng'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 45));
     expect(
-      tester.widget<SliverFadeTransition>(roadFade).opacity.value,
+      tester.widget<SliverOpacity>(roadOpacity).opacity,
       inExclusiveRange(0.0, 1.0),
     );
-    expect(find.text("Subject pronouns and 'to be'"), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SliverOpacity>(roadOpacity).opacity, 1);
+    expect(find.text('Greetings and introductions'), findsOneWidget);
 
     await tester.tap(find.text('Ngữ pháp'));
     await tester.pumpAndSettle();
-    expect(tester.widget<SliverFadeTransition>(roadFade).opacity.value, 1);
     expect(find.text("Subject pronouns and 'to be'"), findsOneWidget);
 
     await tester.tap(find.text('Từ vựng'));
-    await tester.pump();
-    final Finder vocabularyLesson = find.text('Greetings and introductions');
-    for (
-      int frame = 0;
-      frame < 10 && vocabularyLesson.evaluate().isEmpty;
-      frame++
-    ) {
-      await tester.pump(const Duration(milliseconds: 16));
-    }
-    expect(vocabularyLesson, findsOneWidget);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
-    expect(
-      tester.widget<SliverFadeTransition>(roadFade).opacity.value,
-      inExclusiveRange(0.0, 1.0),
-    );
     await tester.pumpAndSettle();
+    expect(find.text('Greetings and introductions'), findsOneWidget);
     await capture(tester, 'vocabulary-road');
     await tap(tester, find.byKey(const Key('previewTab3')));
     await capture(tester, 'practice');
@@ -485,7 +486,10 @@ void main() {
       );
       await tap(tester, tab.first);
       if (skill == PracticeSkill.writing) {
-        expect(find.byKey(const ValueKey('writing-level-dropdown')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('writing-level-dropdown')),
+          findsOneWidget,
+        );
         await capture(tester, skill.source);
         continue;
       }
@@ -521,7 +525,10 @@ void main() {
     );
     await tap(
       tester,
-      find.descendant(of: find.byType(WordDeckCard), matching: find.text('Gia đình')),
+      find.descendant(
+        of: find.byType(WordDeckCard),
+        matching: find.text('Gia đình'),
+      ),
     );
     await capture(tester, 'word-list');
     expect(find.text('mother'), findsOneWidget);
@@ -560,6 +567,65 @@ void main() {
     library.dispose();
     restored.dispose();
   });
+
+  testWidgets(
+    'practice and road sub-tabs swipe through the flattened page sequence',
+    (tester) async {
+      await show(tester, LearningPreview(model: PreviewModel()));
+      final pager = tester.widget<PageView>(
+        find.byKey(const Key('learningPages')),
+      );
+
+      Future<void> swipe(String headerLabel, double dx) async {
+        final double y = tester.getCenter(find.text(headerLabel).first).dy;
+        final double x =
+            tester.getSize(find.byKey(const Key('learningPages'))).width / 2;
+        await tester.dragFrom(Offset(x, y), Offset(dx, 0));
+        await tester.pumpAndSettle();
+      }
+
+      // Tab 3 (Luyện tập): Nghe -> Đọc -> Viết -> Nói -> Tiến độ (tab 4)
+      await tap(tester, find.byKey(const Key('previewTab3')));
+      expect(pager.controller!.page, closeTo(3, .01));
+      for (var i = 0; i < 3; i++) {
+        await swipe('Nghe', -300);
+        expect(pager.controller!.page, closeTo(3, .01));
+      }
+      await swipe('Nghe', -300);
+      expect(pager.controller!.page, closeTo(4, .01));
+
+      // Back to Tab 3 (still on Nói): Nói -> Viết -> Đọc -> Nghe -> Từ của tôi (tab 2)
+      await tap(tester, find.byKey(const Key('previewTab3')));
+      expect(pager.controller!.page, closeTo(3, .01));
+      for (var i = 0; i < 3; i++) {
+        await swipe('Nghe', 300);
+        expect(pager.controller!.page, closeTo(3, .01));
+      }
+      await swipe('Nghe', 300);
+      expect(pager.controller!.page, closeTo(2, .01));
+
+      // Tab 1 (Học): Ngữ pháp -> Từ vựng -> Từ của tôi (tab 2)
+      await tap(tester, find.byKey(const Key('previewTab1')));
+      expect(pager.controller!.page, closeTo(1, .01));
+      await swipe('Ngữ pháp', -300);
+      expect(pager.controller!.page, closeTo(1, .01));
+      await swipe('Ngữ pháp', -300);
+      expect(pager.controller!.page, closeTo(2, .01));
+
+      // Tab 4 (Tiến độ, Chuyên cần): vuốt phải trên thân tab -> về Luyện tập (tab 3, Nói)
+      await tap(tester, find.byKey(const Key('previewTab4')));
+      expect(pager.controller!.page, closeTo(4, .01));
+      final Finder rhythm = find.byKey(const Key('progressRhythmCard'));
+      await tester.ensureVisible(rhythm);
+      await tester.pumpAndSettle();
+      final Offset start = tester.getTopLeft(rhythm) + const Offset(40, 20);
+      await tester.dragFrom(start, const Offset(300, 0));
+      await tester.pumpAndSettle();
+      expect(pager.controller!.page, closeTo(3, .01));
+
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   _registerLearningPreviewExtraTests();
 }

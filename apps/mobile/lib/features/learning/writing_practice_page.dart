@@ -8,7 +8,9 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
+import '../../shared/practice_level_filter.dart';
 import 'learning_widgets.dart';
+import 'practice_item_card.dart';
 import 'preview_model.dart';
 import 'writing_evaluation_result_page.dart';
 import 'writing_evaluation_service.dart';
@@ -392,7 +394,8 @@ ReconciledWritingProgress reconcileWritingProgress({
   for (final rawKey in extraKeys) {
     final key = rawKey.trim();
     if (key.isEmpty || claimedKeys.contains(key)) continue;
-    final subs = model.itemSubmissions[key] ?? const <WritingSubmissionRecord>[];
+    final subs =
+        model.itemSubmissions[key] ?? const <WritingSubmissionRecord>[];
     final eval = subs.firstOrNull?.evaluation ?? model.getEvaluation(key);
     final rawScore = model.getScore(key);
     final draft = model.getDraft(key);
@@ -651,72 +654,6 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
     await _openTask(created, realIndex);
   }
 
-  Widget _levelDropdown(List<String> levels, String? effectiveLevel) {
-    final foreground = effectiveLevel == null
-        ? AppColors.grey900
-        : Colors.white;
-    return PopupMenuButton<String>(
-      key: const ValueKey('writing-level-dropdown'),
-      tooltip: 'Chọn cấp độ',
-      position: PopupMenuPosition.under,
-      offset: const Offset(0, 6),
-      color: AppColors.grey0,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardSm),
-      borderRadius: AppRadius.tagRadius,
-      initialValue: effectiveLevel ?? '',
-      onSelected: (value) =>
-          setState(() => selectedLevel = value.isEmpty ? null : value),
-      itemBuilder: (context) => [
-        for (final option in <String?>[null, ...levels])
-          CheckedPopupMenuItem<String>(
-            value: option ?? '',
-            checked: option == effectiveLevel,
-            child: Text(option ?? 'Tất cả cấp độ'),
-          ),
-      ],
-      child: Ink(
-        decoration: BoxDecoration(
-          color: effectiveLevel == null
-              ? AppColors.grey0
-              : AppColors.primary700,
-          borderRadius: AppRadius.tagRadius,
-          border: Border.all(
-            color: effectiveLevel == null
-                ? AppColors.grey200
-                : AppColors.primary700,
-          ),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 8,
-              children: [
-                Icon(Icons.tune_rounded, size: 18, color: foreground),
-                Flexible(
-                  child: Text(
-                    effectiveLevel == null
-                        ? 'Tất cả cấp độ'
-                        : 'Cấp độ $effectiveLevel',
-                    overflow: TextOverflow.ellipsis,
-                    style: designText(
-                      14,
-                      weight: FontWeight.w600,
-                      color: foreground,
-                    ),
-                  ),
-                ),
-                Icon(Icons.expand_more_rounded, size: 18, color: foreground),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildFilterChips() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -765,90 +702,40 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: AppColors.grey5,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.cardRadius,
-          side: const BorderSide(color: AppColors.grey100),
-        ),
-        child: InkWell(
-          key: ValueKey('writing-item-${item.id}'),
-          borderRadius: AppRadius.cardRadius,
-          onTap: () => _openTask(item, realIndex),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                learningHeading(item.displayTitle, size: 20),
-                const SizedBox(height: 8),
-                Text(
-                  item.prompt,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: designText(15, color: AppColors.grey800, height: 1.4),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          LearningPill(
-                            '${item.minWords}–${item.maxWords} từ',
-                            small: true,
-                            icon: const FigmaAsset(
-                              'practice/imgVuesaxOutlineNoteText',
-                              size: 18,
-                            ),
-                          ),
-                          LearningPill(
-                            item.cefrLevel,
-                            small: true,
-                            fill: AppColors.primary25,
-                            color: AppColors.primary700,
-                          ),
-                          LearningPill(
-                            item.taskPillLabel,
-                            small: true,
-                            color: AppColors.grey800,
-                          ),
-                          if (complete)
-                            LearningPill(
-                              '${progress.effectiveScore.toStringAsFixed(1)}/10 điểm',
-                              small: true,
-                              color: AppColors.grey800,
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (complete)
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.primary600,
-                            width: 2.4,
-                          ),
-                        ),
-                        child: CustomPaint(painter: _WritingBoldCheckPainter()),
-                      )
-                    else
-                      FigmaAsset(
-                        'practice/imgFrame${inProgress ? 75 : 76}',
-                        size: 28,
-                      ),
-                  ],
-                ),
-              ],
+      child: PracticeItemCard(
+        inkKey: ValueKey('writing-item-${item.id}'),
+        title: item.displayTitle,
+        description: item.prompt,
+        imageUrl: item.coverImageAsset,
+        fallbackIcon: Icons.edit_note_rounded,
+        status: complete
+            ? PracticeItemStatus.complete
+            : inProgress
+            ? PracticeItemStatus.inProgress
+            : PracticeItemStatus.notStarted,
+        onTap: () => _openTask(item, realIndex),
+        pills: [
+          LearningPill(
+            '${item.minWords}–${item.maxWords} từ',
+            small: true,
+            icon: const FigmaAsset(
+              'practice/imgVuesaxOutlineNoteText',
+              size: 18,
             ),
           ),
-        ),
+          LearningPill(
+            item.cefrLevel,
+            small: true,
+            fill: AppColors.primary25,
+            color: AppColors.primary700,
+          ),
+          if (complete)
+            LearningPill(
+              '${progress.effectiveScore.toStringAsFixed(1)}/10 điểm',
+              small: true,
+              color: AppColors.grey800,
+            ),
+        ],
       ),
     );
   }
@@ -896,35 +783,45 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
         final effectiveLevel = levels.contains(selectedLevel)
             ? selectedLevel
             : null;
+        final categoryMatchedItems = selectedQuestionType == 'ALL'
+            ? items
+            : items
+                  .where(
+                    (item) => item.resolvedCategory == selectedQuestionType,
+                  )
+                  .toList();
+        final levelCounts = <String, int>{};
+        for (final item in categoryMatchedItems) {
+          final lvl = item.cefrLevel.trim().toUpperCase();
+          if (lvl.isNotEmpty) {
+            levelCounts[lvl] = (levelCounts[lvl] ?? 0) + 1;
+          }
+        }
         final visibleItems = _filteredItems(effectiveLevel);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: 8,
               children: [
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: _levelDropdown(levels, effectiveLevel),
+                Flexible(
+                  child: PracticeLevelDropdown(
+                    triggerKey: const ValueKey('writing-level-dropdown'),
+                    levels: levels,
+                    selected: effectiveLevel,
+                    counts: levelCounts,
+                    totalCount: categoryMatchedItems.length,
+                    onSelected: (value) =>
+                        setState(() => selectedLevel = value),
                   ),
                 ),
-                const SizedBox(width: 8),
-                IconButton.filledTonal(
+                PracticeFilterIconButton(
                   key: const ValueKey('writing-history'),
+                  icon: Icons.history_rounded,
                   tooltip: 'Lịch sử làm bài',
                   onPressed: _openHistory,
-                  icon: const Icon(Icons.history_rounded, size: 24),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.primary25,
-                    foregroundColor: AppColors.primary800,
-                    minimumSize: const Size.square(48),
-                    padding: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppRadius.tagRadius,
-                      side: const BorderSide(color: AppColors.primary100),
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -957,26 +854,6 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
       },
     );
   }
-}
-
-class _WritingBoldCheckPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppColors.primary600
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final path = Path()
-      ..moveTo(size.width * 0.28, size.height * 0.52)
-      ..lineTo(size.width * 0.44, size.height * 0.67)
-      ..lineTo(size.width * 0.72, size.height * 0.35);
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _WritingExtraRow extends StatelessWidget {
@@ -1500,7 +1377,9 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
       );
       final latestSubmission = submissions.isNotEmpty
           ? submissions.first
-          : widget.model.getSubmissions(progress.storageKey, realIndex).firstOrNull;
+          : widget.model
+                .getSubmissions(progress.storageKey, realIndex)
+                .firstOrNull;
       final shouldRewrite = await previewPush<bool>(
         context,
         WritingEvaluationResultPage(
@@ -1578,7 +1457,11 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
         );
         final entries =
             <
-              (WritingPracticeItem item, int index, _WritingItemProgress progress)
+              (
+                WritingPracticeItem item,
+                int index,
+                _WritingItemProgress progress,
+              )
             >[
               for (final summary in reconciled.topics)
                 (
