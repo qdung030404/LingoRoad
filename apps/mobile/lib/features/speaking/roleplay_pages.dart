@@ -699,7 +699,13 @@ class _CustomRoleplayPromoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.grey0, Color(0xFFF3FBF6)],
+        ),
         borderRadius: AppRadius.cardRadius,
+        border: Border.all(color: AppColors.primary200, width: 1.2),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary900.withValues(alpha: 0.06),
@@ -709,100 +715,139 @@ class _CustomRoleplayPromoCard extends StatelessWidget {
         ],
       ),
       child: Material(
-        color: AppColors.grey0,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.cardRadius,
-          side: const BorderSide(color: AppColors.primary200, width: 1.2),
-        ),
+        color: Colors.transparent,
+        borderRadius: AppRadius.cardRadius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: const ValueKey('roleplay-create-custom-card'),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Image.asset(
-                  'assets/illustrations/roleplay-custom.png',
-                  width: 60,
-                  height: 60,
-                  fit: BoxFit.contain,
-                  cacheWidth: 200,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Image.asset(
+                      'assets/illustrations/roleplay-custom.png',
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.contain,
+                      cacheWidth: 220,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
+                              horizontal: 9,
+                              vertical: 3,
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.primary25,
                               borderRadius: AppRadius.pill,
-                            ),
-                            child: Text(
-                              'AI TỰ ĐỘNG THIẾT KẾ',
-                              style: designText(
-                                10.5,
-                                weight: FontWeight.w700,
-                                color: AppColors.primary700,
+                              border: Border.all(
+                                color: AppColors.primary200.withValues(
+                                  alpha: 0.85,
+                                ),
                               ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.auto_awesome_rounded,
+                                  size: 12,
+                                  color: AppColors.primary700,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'AI TỰ ĐỘNG THIẾT KẾ',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: designText(
+                                      10.5,
+                                      weight: FontWeight.w700,
+                                      color: AppColors.primary700,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Tự tạo tình huống riêng',
+                            style: designHeading(17, height: 1.25).copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Nhập bối cảnh bất kỳ để AI tạo vai diễn, 3 nhiệm vụ & học liệu.',
+                            style: designText(
+                              13,
+                              color: AppColors.grey700,
+                              height: 1.38,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Tự tạo tình huống riêng',
-                        style: designHeading(16, height: 1.25).copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        'Nhập bối cảnh bất kỳ để AI tạo vai diễn, 3 nhiệm vụ & học liệu',
-                        style: designText(
-                          12.5,
-                          color: AppColors.grey700,
-                          height: 1.35,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 9,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.grey900,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.add_rounded,
-                        size: 16,
-                        color: Colors.white,
+                const SizedBox(height: 14),
+                SizedBox(
+                  height: 46,
+                  width: double.infinity,
+                  child: FilledButton(
+                    key: const ValueKey('roleplay-create-custom-cta'),
+                    onPressed: onTap,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.grey900,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.buttonRadius,
                       ),
-                      const SizedBox(width: 3),
-                      Text(
-                        'Tạo',
-                        style: designText(
-                          13,
-                          weight: FontWeight.w700,
-                          color: Colors.white,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome_rounded,
+                          size: 17,
+                          color: AppColors.primary300,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Tạo tình huống mới',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: designText(
+                              14.5,
+                              weight: FontWeight.w600,
+                              color: Colors.white,
+                              height: 1.2,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 17,
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],

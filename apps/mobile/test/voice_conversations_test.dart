@@ -548,9 +548,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('roleplay-filter-ALL')));
       await tester.pumpAndSettle();
 
-      // Create custom AI scenario and verify briefing opens directly
+      // Create custom AI scenario via full-width pill CTA and verify briefing opens directly
+      expect(find.text('Tạo tình huống mới'), findsOneWidget);
       await tester.tap(
-        find.byKey(const ValueKey('roleplay-create-custom-card')),
+        find.byKey(const ValueKey('roleplay-create-custom-cta')),
       );
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -574,6 +575,10 @@ void main() {
       expect(find.text('TỰ TẠO · C1'), findsOneWidget);
 
       // Open scenario briefing (unified ConversationPreparation layout + sticky bottom sheet CTA)
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('roleplay-card-roleplay-1')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('roleplay-card-roleplay-1')));
       await tester.pumpAndSettle();
       expect(find.text('Tình huống'), findsOneWidget);

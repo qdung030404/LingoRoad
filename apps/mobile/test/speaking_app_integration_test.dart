@@ -258,11 +258,37 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    // Extra practice ("Luyện thêm") cards have no right-side history icons and span full width.
+    expect(find.byTooltip('Lịch sử nhập vai'), findsNothing);
+    expect(find.byTooltip('Lịch sử · Miêu tả bức tranh'), findsNothing);
+    expect(find.byTooltip('Lịch sử · Bộ câu đọc mở rộng'), findsNothing);
+    expect(find.byTooltip('Lịch sử · Thử thách phát âm'), findsNothing);
+    final roleplayExtraRect = tester.getRect(
+      find.byKey(const ValueKey('speaking-extra-ROLEPLAY')),
+    );
+    final twisterExtraFinder = find.byKey(
+      const ValueKey('speaking-extra-TONGUE_TWISTER'),
+    );
+    await Scrollable.ensureVisible(
+      tester.element(twisterExtraFinder),
+      alignment: 0.35,
+    );
+    await tester.pumpAndSettle();
+    final twisterExtraRect = tester.getRect(twisterExtraFinder);
+    expect(twisterExtraRect.left, closeTo(roleplayExtraRect.left, 0.5));
+    expect(twisterExtraRect.right, closeTo(roleplayExtraRect.right, 0.5));
+
+    // Tapping "Thử thách phát âm" opens its mode page with header history button.
+    await tester.tap(twisterExtraFinder);
+    await tester.pumpAndSettle();
     await checkHistory(
-      'Lịch sử · Thử thách phát âm',
+      'Lịch sử luyện nói',
       'Lịch sử thử thách phát âm',
       '/speaking/history?mode=TONGUE_TWISTER',
     );
+    await tester.tap(find.byTooltip('Quay lại'));
+    await tester.pumpAndSettle();
+
     await tester.ensureVisible(find.text('My family'));
     await tester.tap(find.text('My family'));
     await tester.pumpAndSettle();
@@ -323,10 +349,11 @@ void main() {
 
       final pictureRow = find.text('Miêu tả bức tranh');
       await tester.ensureVisible(pictureRow);
-      expect(find.byTooltip('Lịch sử · Miêu tả bức tranh'), findsOneWidget);
+      expect(find.byTooltip('Lịch sử · Miêu tả bức tranh'), findsNothing);
       await tester.tap(pictureRow);
       await tester.pumpAndSettle();
 
+      expect(find.byTooltip('Lịch sử luyện nói'), findsOneWidget);
       expect(find.text('At a busy campus café'), findsOneWidget);
       await tester.tap(find.text('Bắt đầu luyện'));
       await tester.pumpAndSettle();
