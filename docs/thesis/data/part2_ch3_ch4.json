@@ -1,0 +1,773 @@
+{
+  "sections": [
+    {
+      "id": "ch3",
+      "kind": "chapter",
+      "chapterNumber": 3,
+      "headerRight": "Chương 3: Phân tích và đặc tả yêu cầu hệ thống",
+      "title": "CHƯƠNG 3: PHÂN TÍCH VÀ ĐẶC TẢ YÊU CẦU HỆ THỐNG",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tiếp nối bài toán thực tiễn ở Chương 1 và cơ sở lý thuyết đo lường – cá nhân hóa ở Chương 2, chương này xác lập đặc tả yêu cầu cho hệ sinh thái LingoRoad, bao gồm bối cảnh sử dụng và các nhóm tác nhân, các yêu cầu chức năng cốt lõi, các ràng buộc phi chức năng gắn với bất biến vận hành cùng ma trận truy vết tổng thể. Toàn bộ đặc tả tập trung làm rõ bài toán nghiệp vụ cần giải quyết, tách bạch với các quyết định thiết kế kiến trúc và dữ liệu sẽ trình bày ở Chương 4."
+        },
+        {
+          "type": "h2",
+          "number": "3.1",
+          "title": "Bối cảnh sử dụng và các tác nhân hệ thống"
+        },
+        {
+          "type": "h3",
+          "number": "3.1.1",
+          "title": "Bối cảnh nghiệp vụ tự học trên di động"
+        },
+        {
+          "type": "p",
+          "text": "Hoạt động tự học trên LingoRoad diễn ra chủ yếu qua các phiên tương tác ngắn từ 5 đến 30 phút trên điện thoại thông minh, nơi người học thường xuyên chuyển đổi thiết bị hoặc gặp kết nối mạng không dây gián đoạn, trong khi đội ngũ biên tập viên quản trị học liệu trên trình duyệt máy tính và các dịch vụ chấm điểm trí tuệ nhân tạo vận hành trên hạ tầng đám mây có độ trễ biến thiên. Bối cảnh đa môi trường đó đòi hỏi ranh giới nghiệp vụ rõ ràng giữa luồng tự học cá nhân hóa và luồng kiểm soát nội dung tập trung."
+        },
+        {
+          "type": "p",
+          "text": "Chu trình sử dụng cốt lõi của hệ thống được tổ chức khép kín qua năm giai đoạn liên thông: (1) Định vị trình độ khởi điểm bằng bài khảo thí đầu vào thích ứng Placement gồm tổng cộng 10 câu (5 câu Đọc và 5 câu Nghe) kết hợp thiết lập mục tiêu cá nhân; (2) Gợi ý kế hoạch học hằng ngày theo quỹ thời gian đăng ký và lộ trình tiên quyết ngữ pháp; (3) Rèn luyện bốn kỹ năng Đọc, Nghe, Nói, Viết tích hợp sổ từ vựng ngoại tuyến (khởi tạo 12 chủ đề với 243 từ cùng từ điển nhúng 118.037 mục từ), tra từ ngữ cảnh và Gia sư AI; (4) Theo dõi tiến độ 28 ngày, tự điều chỉnh bậc Đọc và dự thi thăng bậc CEFR bốn kỹ năng; (5) Biên tập học liệu và kiểm toán vận hành trên cổng quản trị CMS."
+        },
+        {
+          "type": "h3",
+          "number": "3.1.2",
+          "title": "Các nhóm tác nhân và ranh giới tương tác"
+        },
+        {
+          "type": "p",
+          "text": "Để phân định quyền truy cập và phạm vi lưu trữ dữ liệu trên toàn hệ sinh thái, hệ thống xác lập năm nhóm tác nhân tại Bảng 3.1."
+        },
+        {
+          "type": "table",
+          "number": "3.1",
+          "caption": "Các nhóm tác nhân và phạm vi tương tác hệ thống",
+          "colWidthsPct": [22, 18, 60],
+          "headers": [
+            "Nhóm tác nhân",
+            "Kênh tương tác",
+            "Vai trò nghiệp vụ và phạm vi dữ liệu"
+          ],
+          "rows": [
+            [
+              "Học viên đã xác thực",
+              "Ứng dụng di động",
+              "Sở hữu hồ sơ bền vững; tham gia khảo thí đầu vào, học bốn kỹ năng, đồng bộ từ vựng và thi thăng bậc."
+            ],
+            [
+              "Người dùng khách xem thử",
+              "Ứng dụng di động",
+              "Trải nghiệm học liệu mẫu cục bộ trên thiết bị; không ghi dữ liệu lên máy chủ và cô lập khỏi tài khoản xác thực."
+            ],
+            [
+              "Khách truy cập cổng mô phỏng",
+              "Cổng thông tin Web",
+              "Tìm hiểu phương pháp luận và tương tác trực tiếp với trình mô phỏng CAT, FSRS trên trình duyệt không cần đăng ký."
+            ],
+            [
+              "Quản trị viên nội dung và vận hành",
+              "Cổng quản trị CMS Web",
+              "Biên tập giáo trình, đồ thị ngữ pháp, ngân hàng đề, tệp đa phương tiện; giám sát phiên học viên và nhật ký kiểm toán."
+            ],
+            [
+              "Dịch vụ AI và đám mây ngoài",
+              "Giao thức nội bộ, đám mây",
+              "Thực hiện suy luận học máy nội bộ, xác thực danh tính, chấm phát âm, đàm thoại giọng nói và lưu trữ tệp riêng tư."
+            ]
+          ],
+          "source": "Nguồn: Nhóm D29 phân tích và tổng hợp từ đặc tả miền nghiệp vụ của hệ thống LingoRoad."
+        },
+        {
+          "type": "p",
+          "text": "Ranh giới phân quyền giữa năm nhóm tác nhân được kiểm soát chặt theo nguyên tắc đặc quyền tối thiểu: trạng thái xem thử chỉ tồn tại trên thiết bị, cổng CMS yêu cầu vai trò quản trị đang hoạt động kèm lưu vết kiểm toán, và các dịch vụ học máy nội bộ hay đám mây ngoài chỉ giao tiếp qua tầng điều phối máy chủ."
+        },
+        {
+          "type": "h2",
+          "number": "3.2",
+          "title": "Đặc tả các yêu cầu chức năng cốt lõi"
+        },
+        {
+          "type": "p",
+          "text": "Các yêu cầu chức năng của LingoRoad được quy hoạch thành bảy nhóm năng lực nghiệp vụ cốt lõi (FR01–FR07), xác định rõ những chức năng hệ thống cần cung cấp xuyên suốt hành trình của người học và quản trị viên tại Bảng 3.2."
+        },
+        {
+          "type": "table",
+          "number": "3.2",
+          "caption": "Đặc tả các nhóm yêu cầu chức năng của hệ thống LingoRoad",
+          "colWidthsPct": [10, 26, 64],
+          "headers": [
+            "Mã YC",
+            "Nhóm năng lực cốt lõi",
+            "Chức năng nghiệp vụ cần cung cấp"
+          ],
+          "rows": [
+            [
+              "FR01",
+              "Định danh tài khoản, hồ sơ mục tiêu và chế độ khách",
+              "Xác thực tài khoản, thu hồi phiên đa thiết bị; thiết lập mục tiêu CEFR, thời lượng học ngày, nhắc học và chế độ xem thử."
+            ],
+            [
+              "FR02",
+              "Khảo thí đầu vào thích ứng Placement 10 câu",
+              "Tổ chức bài Placement thích ứng 10 câu (5 Đọc, 5 Nghe), ước lượng sơ bộ bậc CEFR Đọc, Nghe và quản lý quyền thi lại."
+            ],
+            [
+              "FR03",
+              "Giáo trình phân tầng, kế hoạch ngày thích ứng và ngữ pháp",
+              "Cung cấp giáo trình A1–C2 hai pha, gợi ý kế hoạch học ngày thích ứng, tự điều chỉnh bậc Đọc và lộ trình tiên quyết ngữ pháp."
+            ],
+            [
+              "FR04",
+              "Luyện Nói, Hội thoại thời gian thực, chấm Viết và Gia sư AI",
+              "Hỗ trợ bốn chế độ luyện Nói, đàm thoại giọng nói trực tiếp, chấm Viết tự động AWE sáu thể loại và Gia sư AI đa phiên."
+            ],
+            [
+              "FR05",
+              "Sổ từ vựng cá nhân, tra từ ngữ cảnh và ôn tập",
+              "Quản lý bộ thẻ cá nhân, 12 chủ đề khởi tạo (243 từ) và từ điển ngoại tuyến; hỗ trợ tra từ ngữ cảnh và ôn thẻ."
+            ],
+            [
+              "FR06",
+              "Thi thăng bậc CEFR bốn kỹ năng và thống kê tiến độ",
+              "Tổ chức thi thăng bậc bốn kỹ năng (hai chặng trắc nghiệm Đọc, Nghe mỗi chặng 10 câu thích ứng) và báo cáo thống kê tiến độ."
+            ],
+            [
+              "FR07",
+              "Quản trị học liệu CMS, kiểm toán và mô phỏng trực tuyến",
+              "Cung cấp cổng CMS biên soạn học liệu, nhập xuất hàng loạt, tra cứu học viên, lưu nhật ký kiểm toán và trình mô phỏng thuật toán."
+            ]
+          ],
+          "source": "Nguồn: Tổng hợp từ đặc tả yêu cầu chức năng của hệ thống LingoRoad phiên bản v1.0.8+4012."
+        },
+        {
+          "type": "p",
+          "text": "Về ngữ nghĩa đo lường trong các nhóm yêu cầu FR02, FR03, FR04 và FR06, hệ thống tham chiếu khung sáu bậc năng lực hành động CEFR (Council of Europe, 2020) để phân tầng kho học liệu A1–C2 và công bố minh bạch phạm vi đánh giá: kết quả sau 10 câu Placement chỉ phản ánh ước lượng sơ bộ cho hai kỹ năng tiếp nhận (Đọc, Nghe) trong khi hai kỹ năng sản sinh (Nói, Viết) được giữ trạng thái chưa đánh giá cho tới khi người học nộp bài thực tế. Đồng thời, các ngưỡng tự điều chỉnh bậc Đọc và điểm cắt kỳ thi thăng bậc đóng vai trò quy tắc điều phối kỹ thuật nội bộ phục vụ cá nhân hóa tự học, chưa phải thang điểm khảo thí chuẩn hóa độc lập."
+        },
+        {
+          "type": "h2",
+          "number": "3.3",
+          "title": "Yêu cầu phi chức năng và bất biến vận hành"
+        },
+        {
+          "type": "p",
+          "text": "Để bảo vệ tính toàn vẹn của hồ sơ năng lực trước hiện tượng mạng di động phát lại gói tin, thao tác đồng thời đa thiết bị và độ trễ bất định của dịch vụ đám mây, hệ thống xác lập bảy yêu cầu phi chức năng và bất biến vận hành (NFR01–NFR07) tại Bảng 3.3."
+        },
+        {
+          "type": "table",
+          "number": "3.3",
+          "caption": "Đặc tả yêu cầu phi chức năng và bất biến vận hành",
+          "colWidthsPct": [12, 28, 60],
+          "headers": [
+            "Mã YC",
+            "Thuộc tính chất lượng",
+            "Ràng buộc vận hành cần bảo đảm"
+          ],
+          "rows": [
+            [
+              "NFR01",
+              "Nhất quán phiên và giao dịch đồng thời",
+              "Bảo đảm cập nhật nguyên tử trạng thái phiên, chặn mở trùng bài thi hay cuộc gọi song song và chống xung đột đa thiết bị."
+            ],
+            [
+              "NFR02",
+              "Chống lộ đáp án trước khi nộp",
+              "Không truyền phương án đúng, lời giải thích hoặc lời thoại ẩn xuống thiết bị trước thời điểm khóa nộp câu trả lời hợp lệ."
+            ],
+            [
+              "NFR03",
+              "Chống xét bậc ảo khi đã xem đáp án",
+              "Cho phép làm lại bài đã mở xem đáp án để ôn tập nhưng không tính kết quả làm lại vào bằng chứng nâng bậc."
+            ],
+            [
+              "NFR04",
+              "Tính lũy đẳng khi phát lại gói đồng bộ",
+              "Thực thi thay đổi trạng thái đúng một lần và trả biên nhận nhất quán khi thiết bị phát lại gói đồng bộ do rớt mạng."
+            ],
+            [
+              "NFR05",
+              "Cô lập lỗi và hạ cấp an toàn AI",
+              "Khi dịch vụ AI ngoài quá tải hoặc quá hạn, hệ thống duy trì mạch học tập và không ghi nhận điểm 0 sai lệch."
+            ],
+            [
+              "NFR06",
+              "Đo thời gian thực học không trùng lặp",
+              "Ghi nhận đúng thời gian tương tác thực theo múi giờ UTC+7, không sai lệch khi đổi giờ thiết bị hoặc mở học đa thiết bị."
+            ],
+            [
+              "NFR07",
+              "Bảo mật khóa hạ tầng và vòng đời mô hình",
+              "Giữ kín khóa đám mây phía máy chủ, kiểm định tệp tải lên và tách bạch mô hình vận hành với mô hình nghiên cứu."
+            ]
+          ],
+          "source": "Nguồn: Xác lập từ các yêu cầu chất lượng kiến trúc và bất biến vận hành của hệ thống LingoRoad."
+        },
+        {
+          "type": "p",
+          "text": "Bảy nhóm ràng buộc NFR01–NFR07 tác động bổ trợ lẫn nhau trong suốt vòng đời phiên học: tính nguyên tử giao dịch (NFR01) và lũy đẳng đồng bộ (NFR04) giữ ổn định dữ liệu khi mạng chập chờn, còn chống lộ đáp án (NFR02), chống xét bậc ảo (NFR03), hạ cấp an toàn AI (NFR05) và đo thời gian thực học (NFR06) bảo đảm các tín hiệu đầu vào của bộ cá nhân hóa phản ánh trung thực năng lực người học."
+        },
+        {
+          "type": "h2",
+          "number": "3.4",
+          "title": "Ma trận truy vết yêu cầu và kiến trúc"
+        },
+        {
+          "type": "p",
+          "text": "Bảng 3.4 thiết lập ma trận truy vết liên kết tám mục tiêu đề tài ở Chương 1 (MT01–MT08) với các yêu cầu chức năng, phi chức năng, phân hệ kiến trúc và các mục thiết kế – đánh giá tương ứng ở Chương 4 và Chương 6; danh mục chi tiết điểm cuối API và bảng vật lý được tổng hợp tại Phụ lục B."
+        },
+        {
+          "type": "table",
+          "number": "3.4",
+          "caption": "Ma trận truy vết mục tiêu, yêu cầu và phân hệ kiến trúc",
+          "colWidthsPct": [12, 22, 42, 24],
+          "headers": [
+            "Mục tiêu",
+            "Yêu cầu liên quan",
+            "Phân hệ kiến trúc đảm nhiệm",
+            "Mục thiết kế & đánh giá"
+          ],
+          "rows": [
+            [
+              "MT01",
+              "FR01; NFR01, NFR07",
+              "Phân hệ xác thực trung tâm; miền định danh, hồ sơ và phiên người dùng.",
+              "Mục 4.1, 4.2; Mục 6.2, 6.3"
+            ],
+            [
+              "MT02",
+              "FR02, FR06; NFR01, NFR02, NFR05",
+              "Phân hệ khảo thí thích ứng CAT; miền phiên khảo thí và ngân hàng câu hỏi.",
+              "Mục 4.2, 4.3; Mục 6.2, 6.4"
+            ],
+            [
+              "MT03",
+              "NFR05, NFR07",
+              "Dịch vụ suy luận học máy nội bộ và bộ kiểm định vòng đời mô hình.",
+              "Mục 4.1, 4.5; Mục 6.2, 6.5"
+            ],
+            [
+              "MT04",
+              "FR03, FR06; NFR03, NFR06",
+              "Phân hệ kế hoạch học thích ứng; miền giáo trình, ngữ pháp và tiến trình.",
+              "Mục 4.2, 4.4, 4.5; Mục 6.2, 6.3"
+            ],
+            [
+              "MT05",
+              "FR05; NFR01, NFR04, NFR07",
+              "Phân hệ sổ từ vựng ngoại tuyến; miền bộ thẻ, chủ đề và biên nhận lệnh.",
+              "Mục 4.2, 4.4; Mục 6.2, 6.3"
+            ],
+            [
+              "MT06",
+              "FR04; NFR01, NFR04, NFR05, NFR07",
+              "Phân hệ đánh giá Nói, Viết và Gia sư AI; miền bài nộp và hội thoại.",
+              "Mục 4.1, 4.3; Mục 6.2, 6.3"
+            ],
+            [
+              "MT07",
+              "FR07; NFR01, NFR07",
+              "Cổng quản trị CMS và bộ mô phỏng Web; miền học liệu và kiểm toán.",
+              "Mục 4.1, 4.2, 4.5; Mục 6.2, 6.3"
+            ],
+            [
+              "MT08",
+              "FR01–FR07; NFR01–NFR07",
+              "Kiến trúc đa dịch vụ, đường ống tích hợp liên tục và ứng dụng di động.",
+              "Mục 4.1, 4.6; Mục 6.1, 6.3"
+            ]
+          ],
+          "source": "Ghi chú: Chi tiết các nhóm điểm cuối API và bảng cơ sở dữ liệu của từng phân hệ được tra cứu tại Phụ lục B."
+        },
+        {
+          "type": "h2",
+          "number": "3.5",
+          "title": "Tổng kết chương"
+        },
+        {
+          "type": "p",
+          "text": "Chương 3 đã xác lập khung đặc tả yêu cầu cho hệ thống LingoRoad từ bối cảnh tự học đa môi trường và phân quyền tác nhân đến hệ thống yêu cầu chức năng, các bất biến vận hành cốt lõi và ma trận truy vết liên kết với mục tiêu đề tài. Việc phân định rõ phạm vi đo lường tham chiếu CEFR cùng các ràng buộc toàn vẹn nghiệp vụ tạo cơ sở trực tiếp để thiết kế kiến trúc đa tầng, lược đồ cơ sở dữ liệu, máy trạng thái và các cơ chế đồng bộ trong Chương 4."
+        }
+      ]
+    },
+    {
+      "id": "ch4",
+      "kind": "chapter",
+      "chapterNumber": 4,
+      "headerRight": "Chương 4: Thiết kế hệ thống",
+      "title": "CHƯƠNG 4: THIẾT KẾ KIẾN TRÚC, DỮ LIỆU VÀ CƠ CHẾ VẬN HÀNH HỆ THỐNG",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Để hiện thực hóa bộ yêu cầu chức năng và các bất biến vận hành đã xác lập ở Chương 3, chương này trình bày thiết kế chi tiết của hệ thống LingoRoad từ tổng thể đến thành phần. Nội dung thiết kế đi sâu vào kiến trúc phần mềm đa tầng và giao thức liên dịch vụ, quy hoạch cơ sở dữ liệu quan hệ cùng sơ đồ thực thể – liên kết (ERD), máy trạng thái phiên làm việc và tác vụ bất đồng bộ, cơ chế kiểm soát đồng thời kết hợp đo thời gian thực học, thuật toán điều phối lộ trình thích ứng kèm kiểm soát vòng đời mô hình, và tổ chức giao diện trên thiết bị di động."
+        },
+        {
+          "type": "h2",
+          "number": "4.1",
+          "title": "Kiến trúc đa tầng và giao tiếp liên phân hệ"
+        },
+        {
+          "type": "h3",
+          "number": "4.1.1",
+          "title": "Phân tách bốn thành phần trong kiến trúc đa tầng"
+        },
+        {
+          "type": "p",
+          "text": "Hệ thống tích hợp đồng thời tương tác thời gian thực trên di động, biên tập học liệu đa phương tiện, xử lý giao dịch dữ liệu chặt chẽ và suy luận học máy không thể đặt toàn bộ tải vào một khối đồng nhất mà không gây tranh chấp tài nguyên hoặc lộ khóa hạ tầng. Vì vậy, kiến trúc LingoRoad phân tách thành bốn thành phần chuyên biệt xoay quanh tầng lưu trữ quan hệ và các dịch vụ đám mây ngoài như trên Hình 4.1."
+        },
+        {
+          "type": "figure",
+          "number": "4.1",
+          "asset": "fig_4_1_system_architecture.png",
+          "widthCm": 15.6,
+          "caption": "Kiến trúc tổng thể đa tầng của hệ sinh thái LingoRoad",
+          "source": "Nguồn: Nhóm D29 thiết kế và tổng hợp từ kiến trúc triển khai thực tế của hệ thống LingoRoad."
+        },
+        {
+          "type": "p",
+          "text": "Quyết định phân tách bốn thành phần phần mềm trên Hình 4.1 xuất phát từ đặc trưng tải công việc và yêu cầu bảo mật của từng phân khu:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Ứng dụng di động ưu tiên ngoại tuyến (Flutter): Đảm nhận trải nghiệm học tập hằng ngày, tích hợp bộ đệm hiển thị nhanh trang chủ, nhật ký cục bộ bền vững cho phiên ôn tập từ vựng và hàng đợi đo thời gian học đơn điệu, từ điển nhúng SQLite chỉ đọc (118.037 mục từ), cùng luồng tách biệt để cắt và đóng gói âm thanh không làm nghẽn luồng dựng hình giao diện.",
+            "Cổng quản trị nội dung CMS và trình mô phỏng trực tuyến (Next.js): Tách rời nghiệp vụ quản trị màn hình rộng (biên soạn giáo trình kèm khung xem trước, quản trị đồ thị ngữ pháp, nhập xuất học liệu nguyên tử, giám sát vận hành và tra cứu kiểm toán) khỏi gói cài đặt di động, đồng thời cung cấp bộ mô phỏng thuật toán CAT và FSRS-4.5 công khai trên trình duyệt.",
+            "Tầng nghiệp vụ giao dịch trung tâm (NestJS nguyên khối phân mô-đun gồm 16 phân hệ miền): Đóng vai trò cổng kiểm soát duy nhất cho xác thực danh tính, phân quyền, điều phối giao dịch nguyên tử – nhất quán – cô lập – bền vững (ACID) trên PostgreSQL 16, chấm điểm kế hoạch ngày thích ứng, truyền phát tệp đa phương tiện riêng tư theo đoạn (HTTP Byte-Range) và cấp vé kết nối ngắn hạn cho hội thoại giọng nói mà không để lộ khóa đám mây xuống thiết bị khách.",
+            "Dịch vụ suy luận học máy và xử lý giọng nói nội bộ (FastAPI và PyTorch): Cô lập tính toán xác suất trên lưới rời rạc, suy luận mạng nơ-ron, tiền xử lý tín hiệu âm thanh và tổng hợp lời nhắc cho mô hình ngôn ngữ lớn (LLM) sang tiến trình Python độc lập trong mạng nội bộ, bảo vệ bằng đối chiếu hằng thời gian khóa xác thực nội bộ trên mọi yêu cầu gọi từ tầng nghiệp vụ."
+          ]
+        },
+        {
+          "type": "h3",
+          "number": "4.1.2",
+          "title": "Cơ chế giao tiếp đồng bộ và bất đồng bộ"
+        },
+        {
+          "type": "p",
+          "text": "Giao thức truyền thông giữa các thành phần trong Hình 4.1 được lựa chọn theo đặc tính độ trễ và yêu cầu toàn vẹn trạng thái. Mô hình yêu cầu – phản hồi đồng bộ áp dụng cho khảo thí thích ứng, khóa kiểm tra từng câu và đồng bộ lô từ vựng. Trong bài Placement và chặng trắc nghiệm của kỳ thi thăng bậc, phép cập nhật năng lực bằng kỳ vọng hậu nghiệm EAP và chọn câu hỏi có thông tin Fisher cực đại có chi phí tính toán thấp trên lưới rời rạc 161 điểm nên trả về câu kế tiếp ngay trong chu trình phản hồi trực tiếp. Để ngăn sự cố mạng nội bộ làm đứt quãng bài thi, tầng nghiệp vụ tích hợp sẵn bộ tính toán dự phòng cùng công thức trên lưới 161 điểm và tự chuyển mạch khi lời gọi sang dịch vụ học máy vượt ngưỡng chờ 3 giây, đồng thời hoàn tất bước chọn câu trước khi mở giao dịch ghi cơ sở dữ liệu nhằm tránh giữ khóa dòng kéo dài."
+        },
+        {
+          "type": "p",
+          "text": "Ngược lại, các tác vụ chấm Nói và Viết phụ thuộc dịch vụ nhận dạng phát âm mức âm vị và mô hình ngôn ngữ lớn bên ngoài kéo dài từ vài giây đến hàng chục giây nên vận hành bất đồng bộ qua máy trạng thái bền vững. Thiết bị khách tạo bản ghi bài nộp gắn mã yêu cầu duy nhất trước khi gửi dữ liệu; luồng âm thanh chỉ kiểm tra và chuyển tiếp trên bộ nhớ khả biến mà không ghi tệp thô xuống đĩa máy chủ, sau đó kết quả chấm cập nhật nguyên tử vào bản ghi phiên để ứng dụng khôi phục an toàn khi rớt mạng. Riêng hội thoại giọng nói song công thời gian thực qua WebRTC được ủy quyền bằng vé kết nối ngẫu nhiên dùng một lần có hiệu lực 30 giây và tự hủy ngay sau bước bắt tay nâng cấp kênh tín hiệu, duy trì luồng âm thanh hai chiều trong giới hạn 180 giây/phiên mà vẫn giữ kín khóa đám mây."
+        },
+        {
+          "type": "h2",
+          "number": "4.2",
+          "title": "Thiết kế cơ sở dữ liệu quan hệ"
+        },
+        {
+          "type": "h3",
+          "number": "4.2.1",
+          "title": "Sáu miền dữ liệu và bất biến toàn vẹn"
+        },
+        {
+          "type": "p",
+          "text": "Trạng thái nghiệp vụ bền vững của hệ thống được quản lý trên PostgreSQL 16 thông qua 35 bảng dữ liệu kiểm soát bằng chuỗi 35 bản di trú tuần tự. Để hạn chế phụ thuộc chéo, 35 bảng được quy hoạch xoay quanh thực thể định danh trung tâm (users) nối khóa ngoại tới sáu miền dữ liệu chuyên biệt trên Hình 4.2: các bảng tiến trình cá nhân áp dụng xóa lan truyền khi thu hồi tài khoản, còn các bảng học liệu gốc và ngân hàng câu hỏi áp dụng chặn xóa nếu đã phát sinh lịch sử tham chiếu. Bảng 4.1 tổng hợp cấu trúc sáu miền dữ liệu và các bất biến toàn vẹn cốt lõi."
+        },
+        {
+          "type": "figure",
+          "number": "4.2",
+          "asset": "fig_4_2_prisma_domains.png",
+          "widthCm": 15.6,
+          "caption": "Sơ đồ tổ chức sáu miền dữ liệu trên PostgreSQL 16",
+          "source": "Nguồn: Nhóm D29 thiết kế từ lược đồ cơ sở dữ liệu quan hệ của hệ thống LingoRoad."
+        },
+        {
+          "type": "table",
+          "number": "4.1",
+          "caption": "Tổng quan sáu miền dữ liệu và các bất biến toàn vẹn",
+          "colWidthsPct": [22, 8, 32, 38],
+          "headers": [
+            "Miền dữ liệu",
+            "Số bảng",
+            "Các bảng tiêu biểu (PostgreSQL)",
+            "Vai trò thiết kế và bất biến toàn vẹn cốt lõi"
+          ],
+          "rows": [
+            [
+              "Hạt nhân định danh trung tâm",
+              "1",
+              "users",
+              "Định danh gốc khóa chính UUID; cưỡng chế duy nhất email, quản lý vai trò, trạng thái tài khoản và bộ đếm thu hồi token_version."
+            ],
+            [
+              "Miền 1: Hồ sơ, Phiên & Kiểm toán",
+              "4",
+              "user_profiles, refresh_sessions, user_notifications, audit_logs",
+              "Lưu hồ sơ mục tiêu học tập, phiên làm mới băm SHA-256, thông báo chống trùng (user_id, dedupe_key) và nhật ký kiểm toán quản trị."
+            ],
+            [
+              "Miền 2: Khảo thí CAT & Thăng bậc CEFR",
+              "6",
+              "placement_sessions, assessment_item_groups, assessment_items, assessment_responses, level_up_sessions, level_up_stages",
+              "Lưu câu hỏi IRT ba tham số, chặn lặp câu theo phiên qua khóa duy nhất kép và giới hạn một phiên mở qua active_user_id."
+            ],
+            [
+              "Miền 3: Giáo trình & Đồ thị Ngữ pháp",
+              "4",
+              "learning_units, learning_lessons, grammar_topics, grammar_prerequisites",
+              "Quản lý chương học và bài học bốn kỹ năng gắn content_version, cây chuyên đề ngữ pháp và bảng cạnh tiên quyết không chu trình."
+            ],
+            [
+              "Miền 4: Tiến trình, Lộ trình & Thời gian",
+              "8",
+              "learning_attempts, learning_attempt_answers, learning_day_plans, learning_skill_levels, learning_skill_level_events, learning_answer_exposures, learning_activity_sessions, learning_activity_segments",
+              "Đóng băng bản chụp đề bài, khóa câu đã nộp, ghi lộ đáp án (user_id, lesson_id), kế hoạch ngày và đoạn hoạt động seq."
+            ],
+            [
+              "Miền 5: Từ vựng & Chủ đề khởi tạo",
+              "7",
+              "vocabulary_decks, vocabulary_words, vocabulary_review_attempts, vocabulary_review_items, vocabulary_command_receipts, vocabulary_topics, topic_words",
+              "Quản lý bộ thẻ cá nhân, phiên ôn, biên nhận lũy đẳng (user_id, command_id) băm SHA-256 và 12 chủ đề khởi tạo (243 từ)."
+            ],
+            [
+              "Miền 6: Luyện Nói & Hội thoại thời gian thực",
+              "5",
+              "speaking_prompts, speaking_submissions, speaking_game_progress, voice_conversations, voice_conversation_turns",
+              "Lưu đề nói bốn chế độ, bài nộp chống trùng (user_id, client_request_id), tiến độ xoắn lưỡi và phiên hội thoại giới hạn qua active_user_id."
+            ]
+          ],
+          "source": "Nguồn: Tổng hợp từ lược đồ cơ sở dữ liệu PostgreSQL 16 (35 bảng, 35 bản di trú) của hệ thống LingoRoad."
+        },
+        {
+          "type": "h3",
+          "number": "4.2.2",
+          "title": "Sơ đồ thực thể – liên kết hạt nhân"
+        },
+        {
+          "type": "p",
+          "text": "Nhằm làm rõ khóa chính (PK), khóa ngoại (FK), ràng buộc duy nhất (UK), kiểu dữ liệu cột và bản số quan hệ trực tiếp chi phối các bất biến vận hành, Hình 4.3 trình bày sơ đồ thực thể – liên kết (ERD) của 12 thực thể hạt nhân trong cơ sở dữ liệu."
+        },
+        {
+          "type": "figure",
+          "number": "4.3",
+          "asset": "fig_4_2b_core_erd.png",
+          "widthCm": 15.6,
+          "caption": "Sơ đồ thực thể – liên kết các bảng dữ liệu hạt nhân",
+          "source": "Nguồn: Nhóm D29 trích xuất trực tiếp từ lược đồ cơ sở dữ liệu quan hệ PostgreSQL 16 của hệ thống LingoRoad."
+        },
+        {
+          "type": "p",
+          "text": "Đối chiếu trực tiếp trên Hình 4.3, thực thể gốc users (khóa chính PK id : UUID, khóa duy nhất UK email : VARCHAR(255), cùng các thuộc tính định kiểu chặt role : UserRole, status : UserStatus và token_version : INT) đóng vai trò đầu mối xuất phát cho trục khóa ngoại user_id trên toàn lược đồ. Đáng chú ý, mối quan hệ từ users sang user_profiles mang bản số 1 : 0..1 (bắt buộc một ở đầu users và không-hoặc-một ở đầu user_profiles thông qua cột user_id : UUID đồng thời giữ vai trò FK và UK). Quyết định mô hình hóa bản số tùy chọn 0..1 phản ánh chính xác vòng đời nghiệp vụ thực tế: một tài khoản vừa hoàn tất bước xác thực danh tính ban đầu có thể chưa khởi tạo bản ghi hồ sơ học tập cho đến khi người dùng hoàn thành bước thiết lập mục tiêu cá nhân (target_cefr : CefrLevel, daily_goal_minutes : INT) hoặc hoàn tất bài khảo thí đầu vào để cập nhật current_cefr : CefrLevel?."
+        },
+        {
+          "type": "p",
+          "text": "Ở nhánh khảo thí và đánh giá năng lực (cột trái Hình 4.3), mỗi người học liên kết 1 : 0..N tới bảng placement_sessions. Bảng này phân tách tường minh kiểu dữ liệu của từng thuộc tính điều khiển: cột trạng thái phiên status thuộc kiểu liệt kê SessionStatus (gồm ba giá trị IN_PROGRESS, COMPLETED, ABANDONED), tách biệt hoàn toàn với cột số nguyên version : INT phục vụ khóa lạc quan, cột quy mô phiên cố định total_items : INT (= 10, tương ứng đúng 5 câu Đọc và 5 câu Nghe), khóa ngoại câu hiện hành current_item_id : UUID? và bậc ước lượng sơ bộ estimated_cefr : CefrLevel?. Thực thể kết hợp assessment_responses phân rã quan hệ nhiều – nhiều giữa placement_sessions (qua FK session_id) và ngân hàng câu hỏi assessment_items (lưu mã tiểu kỹ năng skill_code : VARCHAR(100), bậc cefr_level : CefrLevel, loại câu type : ItemType và ba tham số thực irt_a, irt_b, irt_c : FLOAT; nối qua FK item_id), đồng thời cưỡng chế cặp khóa duy nhất kép UK (session_id, item_id) và UK (session_id, item_index) nhằm ngăn chặn ngay ở mức cơ sở dữ liệu tình trạng chọn lặp câu hỏi hoặc ghi đè hai phản hồi vào cùng một vị trí câu trong phiên. Tương tự, kỳ thi thăng bậc bốn kỹ năng được mô hình hóa bằng cặp bảng cha – con level_up_sessions (mang cột UK active_user_id : UUID?, cặp bậc chuyển tiếp from_cefr, to_cefr : CefrLevel, trạng thái status : LevelUpSessionStatus và điểm tổng hợp overall_score : FLOAT?) liên kết 1 : 0..N sang bảng level_up_stages (ràng buộc UK (session_id, skill) bảo đảm mỗi phiên có tối đa bốn bản ghi chặng ứng với bốn giá trị skill : AssessmentSkill, kèm status : LevelUpStageStatus, score : FLOAT? và passed : BOOLEAN?)."
+        },
+        {
+          "type": "p",
+          "text": "Ở nhánh học liệu, luyện tập và đồng bộ ngoại tuyến (cột phải Hình 4.3), bảng bài học learning_lessons định danh duy nhất theo mã nghiệp vụ UK code : VARCHAR(100), liên kết tùy chọn tới chương học qua FK unit_id : UUID? và phân tách rạch ròi cột phân loại kỹ năng bài học kind thuộc kiểu liệt kê LearningKind (GRAMMAR, VOCABULARY, READING, LISTENING) với cột nội dung cấu trúc đa phương tiện content : JSONB cùng số phiên bản nội dung content_version : INT. Mỗi lượt làm bài trong learning_attempts kết nối đồng thời về users (FK user_id) và learning_lessons (FK lesson_id), quản lý vòng đời bằng kiểu liệt kê LearningAttemptStatus, cột khóa lạc quan version : INT và cột bản chụp đề bài bất biến lesson_snapshot : JSONB. Bên cạnh đó, bảng speaking_submissions gắn kết người học với đề nói (FK user_id, FK prompt_id, trạng thái status : SpeakingStatus, kết quả chấm chi tiết result : JSONB?), còn bảng biên nhận đồng bộ vocabulary_command_receipts và bảng thẻ từ vocabulary_words (liên kết gián tiếp về users qua bảng bộ thẻ vocabulary_decks) bảo toàn tính nhất quán cho kho từ vựng cá nhân."
+        },
+        {
+          "type": "p",
+          "text": "Từ lược đồ ERD trên, bốn quyết định thiết kế dữ liệu cốt lõi được xác lập nhằm giải quyết triệt để các xung đột vận hành thực tế:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Lưu bản chụp bất biến đề bài để cô lập tác động biên tập từ CMS: Nếu lượt làm bài chỉ tham chiếu động tới cột content của learning_lessons, mọi thao tác sửa câu hỏi hoặc đổi thứ tự phương án của quản trị viên trên CMS sẽ làm hỏng ngay các phiên người học đang làm dở và làm sai lệch lịch sử chấm điểm cũ. Việc đóng băng nguyên vẹn bản chụp đề bài (lesson_snapshot, content_snapshot trong learning_attempts; tương tự là bản chụp bộ thẻ trong phiên ôn từ và bản chụp đề nói trong bài nộp nói) kèm kiểm tra khớp content_version khi cập nhật thẻ từ giúp mọi phiên đang mở luôn hoàn tất nhất quán trên đúng đề bài lúc khởi tạo.",
+            "Tách bảng ghi nhận lộ đáp án để bảo vệ tính khách quan khi xét bậc tự động: Bảng learning_answer_exposures mang khóa duy nhất (user_id, lesson_id) ghi lại định danh lượt làm bài đầu tiên ngay khi người học mở kiểm tra đáp án câu đầu tiên của bài học đó. Mọi lượt làm lại cùng bài học về sau đều bị gắn cờ không đủ điều kiện xét bậc (eligible_for_level_eval = false), cho phép học viên tự do ôn tập củng cố mà không thể lợi dụng đáp án đã biết để kích hoạt nâng bậc kỹ năng giả tạo.",
+            "Cưỡng chế tính lũy đẳng mức cơ sở dữ liệu bằng khóa duy nhất kép cho lệnh đồng bộ và bài nộp: Cặp ràng buộc duy nhất UK (user_id, command_id) trên vocabulary_command_receipts và UK (user_id, client_request_id) trên speaking_submissions, voice_conversations chuyển trách nhiệm chống nhân bản từ bộ nhớ tạm của ứng dụng xuống tầng khóa chỉ mục ACID của PostgreSQL, bảo đảm an toàn ngay cả khi nhiều tiến trình máy chủ cùng tiếp nhận gói tin phát lại.",
+            "Ẩn lịch sử mềm tách rời thống kê nền và gộp truy vấn bằng biểu thức bảng chung (CTE): Thay vì xóa vật lý bản ghi khi người học dọn gọn danh sách lịch sử làm bài hay hộp thư thông báo, hệ thống chỉ đánh dấu mốc ẩn mềm (history_hidden_at, hidden_at) nên không làm hụt tổng số bài đã hoàn thành hay đứt chuỗi ngày học liên tiếp; đồng thời các chỉ mục phức hợp kết hợp truy vấn SQL CTE nhiều mệnh đề gom toàn bộ chỉ số chuyên cần, xu hướng sáu kỹ năng và mốc CEFR về một lượt truy vấn duy nhất."
+          ]
+        },
+        {
+          "type": "h2",
+          "number": "4.3",
+          "title": "Thiết kế máy trạng thái phiên và tác vụ AI"
+        },
+        {
+          "type": "p",
+          "text": "Nhằm ngăn chặn phiên thi treo vô thời hạn hoặc lỗi dịch vụ đám mây làm sai lệch điểm số, mọi quy trình đa bước trong hệ thống đều vận hành theo máy trạng thái hữu hạn kiểm tra điều kiện chuyển tiếp ngay trong giao dịch cơ sở dữ liệu (Hình 4.4 và Bảng 4.2)."
+        },
+        {
+          "type": "figure",
+          "number": "4.4",
+          "asset": "fig_4_3_session_state_machines.png",
+          "widthCm": 15.6,
+          "caption": "Máy trạng thái phiên khảo thí, thăng bậc và chấm điểm AI",
+          "source": "Nguồn: Nhóm D29 thiết kế từ quy tắc vận hành phiên khảo thí và hàng đợi chấm điểm bất đồng bộ của LingoRoad."
+        },
+        {
+          "type": "h3",
+          "number": "4.3.1",
+          "title": "Chu trình trạng thái khảo thí và thi thăng bậc"
+        },
+        {
+          "type": "p",
+          "text": "Tại nhánh (a) của Hình 4.4, phiên khảo thí đầu vào (placement_sessions) khởi tạo ở trạng thái IN_PROGRESS với chỉ số câu bằng 0 trên tổng số 10 câu (5 câu Đọc kế tiếp bởi 5 câu Nghe). Sau mỗi đáp án hợp lệ, hệ thống cập nhật ước lượng hậu nghiệm EAP theo mô hình IRT ba tham số (Birnbaum, 1968; Bock & Mislevy, 1982), chọn câu tiếp theo cực đại hóa thông tin Fisher trong miền kỹ năng tương ứng và tăng đồng thời chỉ số câu cùng cột version. Hoàn tất câu thứ 10, phiên chuyển sang COMPLETED và phát sự kiện tạo mới kế hoạch ngày; trạng thái ABANDONED chỉ kích hoạt khi hủy phiên có kiểm soát để cấp quyền thi lại."
+        },
+        {
+          "type": "p",
+          "text": "Tại nhánh (b) của Hình 4.4, kỳ thi thăng bậc bốn kỹ năng (level_up_sessions) điều phối hai tầng phiên – chặng trong cửa sổ hiệu lực 7 ngày. Mỗi tài khoản chỉ mở tối đa một phiên hoạt động nhờ cột khóa duy nhất active_user_id (được giải phóng về rỗng ngay khi phiên sang PASSED, FAILED, EXPIRED hoặc ABANDONED). Hai chặng trắc nghiệm Đọc và Nghe mỗi chặng gồm 10 câu thích ứng CAT khởi tạo năng lực theo bậc hiện tại trong thời gian 600 giây (cộng 3 giây ân hạn đường truyền); chặng Nói kết hợp đồng đều 50% phát âm và 50% nội dung; chặng Viết quy đổi từ mức đánh giá định tính và tỷ lệ đạt tiêu chí ngữ pháp của bộ chấm AWE. Khi hoàn tất bốn chặng, điều kiện đạt kỳ thi xác định theo Công thức (4.1):"
+        },
+        {
+          "type": "formula",
+          "expression": "Passed ⇔ (1 / 4) · ∑_{k ∈ {R, L, S, W}} S_k ≥ 70   ∧   ∀k ∈ {R, L, S, W}: S_k ≥ Floor_k",
+          "label": "(4.1)"
+        },
+        {
+          "type": "p",
+          "text": "Trong Công thức (4.1), S_k là điểm thang 100 (làm tròn một chữ số thập phân) của từng kỹ năng Đọc (R), Nghe (L), Nói (S), Viết (W); Floor_k là điểm sàn chống học lệch (60 cho Đọc, Nghe và 55 cho Nói, Viết, bên cạnh ngưỡng đạt từng chặng đơn lẻ là 70 cho Đọc, Nghe, Viết và 65 cho Nói). Nếu chưa thỏa mãn (4.1) nhưng chặng dưới chuẩn còn lượt thi lại (tối đa 2 lượt/chặng), phiên chuyển sang AWAITING_RETRY và quay về IN_PROGRESS khi học viên thi lại đúng chặng yếu đó. Khi hết lượt mà vẫn trượt hoặc hủy phiên đã làm bài, phiên chuyển sang FAILED/ABANDONED kèm thời gian chờ 7 ngày (miễn trừ một lần nếu lượt trượt trước thuộc diện vượt bậc nhanh và sau đó người học hoàn tất đủ 80% học liệu bậc hiện tại). Toàn bộ ngưỡng cắt điểm trong (4.1) là quy tắc điều phối nội bộ dựa trên khung CEFR (Council of Europe, 2020), chưa qua hiệu chuẩn khảo thí độc lập."
+        },
+        {
+          "type": "h3",
+          "number": "4.3.2",
+          "title": "Chấm điểm AI bất đồng bộ và tự phục hồi"
+        },
+        {
+          "type": "p",
+          "text": "Tại nhánh (c) của Hình 4.4, bài nộp Nói và tác vụ chấm hội thoại thời gian thực tuân theo máy trạng thái năm bước: CREATED -> PROCESSING -> SUCCEEDED, FAILED hoặc UNKNOWN. Thiết kế này phân tách rõ lỗi dữ liệu đầu vào của người học với sự cố hạ tầng AI bên ngoài: trạng thái FAILED chỉ ghi nhận khi tệp âm thanh rỗng, im lặng hoặc không chứa tiếng nói hợp lệ; ngược lại, mọi lỗi đứt kết nối, quá hạn nhà cung cấp đám mây (quá 120 giây cho đọc mẫu/xoắn lưỡi, 180 giây cho nói tự do/mô tả tranh, 15 phút cho chấm hội thoại) hay phản hồi sai định dạng đều chuyển về trạng thái trung tính UNKNOWN."
+        },
+        {
+          "type": "p",
+          "text": "Nhánh UNKNOWN vừa ngăn chặn ghi điểm 0 oan vào biểu đồ xu hướng kỹ năng khi đám mây gặp sự cố, vừa giữ lại kết quả thành phần đã hoàn tất (như điểm phát âm trong bài nói tự do) để cho phép kích hoạt chấm bù riêng phần nội dung bằng LLM. Đồng thời, khi dịch vụ khởi động lại hoặc truy vấn gặp phiên quá hạn, cơ chế tự đối soát sẽ thu hồi khóa active_user_id bị kẹt và dọn các bản nháp hội thoại chưa xác nhận lưu sau 24 giờ."
+        },
+        {
+          "type": "table",
+          "number": "4.2",
+          "caption": "Đặc tả máy trạng thái phiên làm việc và cơ chế phục hồi",
+          "colWidthsPct": [21, 25, 27, 27],
+          "headers": [
+            "Nhóm phiên / tác vụ",
+            "Tập trạng thái hợp lệ",
+            "Điều kiện chuyển tiếp và giới hạn thời gian",
+            "Bất biến bảo vệ và cơ chế tự phục hồi"
+          ],
+          "rows": [
+            [
+              "Phiên khảo thí đầu vào (placement_sessions)",
+              "IN_PROGRESS, COMPLETED, ABANDONED",
+              "Khởi tạo 10 câu (5 Đọc, 5 Nghe); cập nhật EAP sau mỗi câu trả lời và chuyển COMPLETED khi hoàn tất câu thứ 10.",
+              "Khóa lạc quan version; chọn câu trước giao dịch ghi; xử lý lũy đẳng đáp án lặp và dự phòng CAT sau 3 giây."
+            ],
+            [
+              "Phiên thi thăng bậc bốn kỹ năng (level_up_sessions, level_up_stages)",
+              "Phiên: IN_PROGRESS, AWAITING_RETRY, PASSED, FAILED, EXPIRED, ABANDONED; Chặng: PENDING, IN_PROGRESS, PASSED, FAILED",
+              "Hiệu lực 7 ngày; chặng Đọc, Nghe mỗi chặng 10 câu trong 600 giây; tối đa 2 lượt thi lại/chặng, xét đạt theo (4.1).",
+              "Khóa duy nhất active_user_id chặn mở trùng phiên; tự chuyển EXPIRED khi quá hạn 7 ngày và áp thời gian chờ 7 ngày khi trượt."
+            ],
+            [
+              "Lượt học giáo trình và phiên ôn từ (learning_attempts, vocabulary_review_attempts)",
+              "Lượt học: IN_PROGRESS (học / kiểm tra), COMPLETED; Ôn từ: IN_PROGRESS, COMPLETED, ABANDONED",
+              "Chuyển COMPLETED khi khóa kiểm tra đủ mọi câu hỏi; phiên ôn từ đóng khi hết hàng đợi thẻ, câu điền sai nhận mức khó.",
+              "Khóa lạc quan đa thiết bị; khóa bất biến câu đã kiểm tra và chặn phiên ôn cũ ghi đè thẻ đã tăng content_version."
+            ],
+            [
+              "Bài nộp Nói và Hội thoại thời gian thực (speaking_submissions, voice_conversations)",
+              "Chấm AI: CREATED, PROCESSING, SUCCEEDED, FAILED, UNKNOWN; Gọi: CREATED, CONNECTING, ACTIVE, ENDED, INTERRUPTED",
+              "Chờ chấm nói tối đa 120–180 giây; vé hội thoại 30 giây, gọi tối đa 180 giây, chấm gọi 15 phút, lưu nháp 24 giờ.",
+              "Nhánh UNKNOWN ngăn ghi điểm 0 khi lỗi mạng/AI; giữ điểm phát âm để chấm bù nội dung và tự thu hồi cuộc gọi treo."
+            ]
+          ],
+          "source": "Nguồn: Tổng hợp từ thiết kế máy trạng thái và quy tắc khôi phục sự cố của hệ thống LingoRoad."
+        },
+        {
+          "type": "h2",
+          "number": "4.4",
+          "title": "Khóa lạc quan, chống gửi trùng và đo thời gian học"
+        },
+        {
+          "type": "p",
+          "text": "Khi người học thao tác dưới mạng di động chập chờn hoặc đăng nhập song song trên hai thiết bị, hệ thống giải quyết đồng thời bài toán đồng bộ lũy đẳng không khóa chết và bài toán đo thời gian thực học không cộng trùng thông qua giao thức hai pha trên Hình 4.5."
+        },
+        {
+          "type": "figure",
+          "number": "4.5",
+          "asset": "fig_4_4_optimistic_lock_sequence.png",
+          "widthCm": 15.6,
+          "caption": "Trình tự kiểm soát khóa lạc quan và đo thời gian thực học",
+          "source": "Nguồn: Nhóm D29 thiết kế từ giao thức đồng bộ giao dịch và đo thời gian hoạt động của hệ thống LingoRoad."
+        },
+        {
+          "type": "h3",
+          "number": "4.4.1",
+          "title": "Khóa dòng, khóa lạc quan và biên nhận chống trùng"
+        },
+        {
+          "type": "p",
+          "text": "Để triệt tiêu hiện tượng khóa chết chéo (deadlock) trên PostgreSQL khi nhiều yêu cầu đồng thời cùng cập nhật tiến trình học, kế hoạch ngày và sổ từ vựng của một tài khoản, tầng nghiệp vụ áp dụng kỷ luật thứ tự khóa dòng thống nhất: mọi giao dịch ghi quan trọng đều bắt đầu bằng thao tác khóa dòng bản ghi gốc trong bảng users của tài khoản đó trước khi truy cập hoặc sửa đổi bất kỳ bảng con nào. Trên nền giao dịch đã tuần tự hóa theo từng người dùng, Pha 1 trên Hình 4.5 kết hợp cơ chế kiểm tra phiên bản kỳ vọng (khóa lạc quan) với bảng biên nhận lệnh bất biến vocabulary_command_receipts nhằm phân nhánh xử lý chính xác cả ba tình huống mạng thực tế:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Nhánh gửi lại hợp lệ do rớt mạng (Trùng mã lệnh hợp lệ): Trong phiên ôn tập từ vựng tốc độ cao, ứng dụng di động ghi nhận thao tác lật hoặc điền thẻ tức thì vào nhật ký cục bộ trên thiết bị và tự động đóng gói đồng bộ nền theo từng lô 15 thẻ (hoặc lô chốt phiên cuối) kèm mã định danh lệnh UUID duy nhất và phiên bản kỳ vọng. Khi tiếp nhận yêu cầu, máy chủ chuẩn hóa cấu trúc dữ liệu đầu vào theo thứ tự khóa thuộc tính xác định để tính mã băm SHA-256 (canonical_payload_hash) rồi tra cứu cặp khóa duy nhất (user_id, command_id). Nếu biên nhận đã tồn tại và mã băm tải trọng trùng khớp, máy chủ nhận diện đây là gói tin phát lại hợp lệ sau sự cố đứt mạng ở chiều trả về nên trả ngay kết quả đã lưu trong biên nhận (mã trạng thái 200 OK) mà không thực thi lặp thao tác cập nhật.",
+            "Nhánh xung đột đồng thời hoặc sai lệch tải trọng (Sai phiên bản / lệch dữ liệu): Nếu mã định danh command_id đã tồn tại nhưng mã băm tải trọng khác biệt, hoặc nếu câu lệnh cập nhật có điều kiện kiểm tra cột version hiện hành không khớp với phiên bản kỳ vọng do thiết bị thứ hai vừa thay đổi trạng thái trước đó, máy chủ lập tức hủy bỏ giao dịch và trả về mã trạng thái 409 Conflict để thiết bị khách chủ động đồng bộ lại trạng thái mới nhất thay vì ghi đè làm mất dữ liệu.",
+            "Nhánh yêu cầu mới hợp lệ: Khi phiên bản khớp và chưa có biên nhận trước đó, giao dịch thực hiện cập nhật dữ liệu có kiểm soát cho các thẻ từ trong phiên ôn (chỉ cập nhật trạng thái học tập cho những thẻ chưa bị thay đổi content_version), tăng cột version thêm 1 đơn vị và ghi bền vững bản ghi biên nhận mới trước khi xác nhận giao dịch thành công."
+          ]
+        },
+        {
+          "type": "h3",
+          "number": "4.4.2",
+          "title": "Đo thời gian học đơn điệu và hợp khoảng tstzrange"
+        },
+        {
+          "type": "p",
+          "text": "Phép đo thời gian học dựa trên hiệu số đồng hồ hệ thống giữa lúc mở bài và lúc nộp bài thường mắc ba sai số nghiêm trọng: bị cộng dồn ảo khi người học treo màn hình không tương tác, bị nhảy lùi hoặc vọt tiến khi người dùng chỉnh tay đồng hồ điện thoại, và bị nhân đôi thời lượng khi mở học trên hai thiết bị cùng lúc. Pha 2 trên Hình 4.5 khắc phục toàn diện các sai số này bằng cơ chế thu thập đơn điệu phía thiết bị kết hợp phép toán tập hợp khoảng thời gian trên PostgreSQL 16."
+        },
+        {
+          "type": "p",
+          "text": "Ở phía thiết bị di động, bộ đo hoạt động đọc trực tiếp bộ đếm thời gian đơn điệu của nhân hệ điều hành tính từ lúc khởi động phần cứng (độc lập với đồng hồ lịch do người dùng cài đặt) và tự động ngắt ghi nhận khi ứng dụng chuyển xuống nền hoặc ngừng tương tác. Dòng thời gian tương tác được cắt thành các đoạn hoạt động ngắn tối đa 15 giây, gắn số thứ tự tăng dần seq kèm cặp độ lệch thời gian bắt đầu – kết thúc so với mốc neo phiên (anchor_at) trong hàng đợi bền vững cục bộ theo từng tài khoản; mỗi đoạn chỉ được xóa khỏi thiết bị sau khi máy chủ xác nhận đã lưu thành công đúng số thứ tự seq đó."
+        },
+        {
+          "type": "p",
+          "text": "Ở phía máy chủ cơ sở dữ liệu, mỗi đoạn hợp lệ trong bảng learning_activity_segments được quy đổi thành khoảng thời gian nửa mở có múi giờ kiểu tstzrange. Khi tổng hợp số giây thực học cho trang chủ hoặc biểu đồ chuyên cần 28 ngày, hàm tổng hợp đa khoảng range_agg trên kiểu tstzmultirange của PostgreSQL 16 hợp nhất toàn bộ các khoảng chồng lấn của cùng học viên, sau đó lấy phép giao với từng cửa sổ ngày lịch tính theo múi giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7). Tổng số giây thực học T(W) trong cửa sổ thời gian W được xác định theo Công thức (4.2):"
+        },
+        {
+          "type": "formula",
+          "expression": "T(W) = ⌊ ∑_{I ∈ (⋃_j [s_j, e_j) ∩ W)} (upper(I) − lower(I)) ⌋",
+          "label": "(4.2)"
+        },
+        {
+          "type": "p",
+          "text": "Trong Công thức (4.2), [s_j, e_j) biểu diễn khoảng hoạt động thứ j của người học sau khi ánh xạ từ mốc neo phiên và cặp độ lệch đơn điệu; phép hợp tập hợp tạo ra họ các khoảng đôi một rời nhau I không còn phần giao chồng lấn nào; còn phép giao với cửa sổ W bảo đảm cắt chính xác phần thời gian vắt qua ranh giới nửa đêm theo giờ Việt Nam. Nhờ vậy, dù người học sử dụng đồng thời hai thiết bị trong cùng khung giờ hay mạng di động gửi trùng nhiều lần cùng một đoạn hoạt động, tổng thời gian thực học được ghi nhận vẫn giữ nguyên giá trị thực tế."
+        },
+        {
+          "type": "h2",
+          "number": "4.5",
+          "title": "Gợi ý lộ trình thích ứng và quản trị mô hình"
+        },
+        {
+          "type": "h3",
+          "number": "4.5.1",
+          "title": "Gợi ý đa tín hiệu và tự điều chỉnh bậc Đọc"
+        },
+        {
+          "type": "p",
+          "text": "Kế hoạch học hằng ngày được sinh tự động theo múi giờ Việt Nam bằng bộ chấm điểm ưu tiên bài học đa tín hiệu tất định trên sáu nhóm kỹ năng (Ngữ pháp, Từ vựng, Đọc, Nghe, Nói, Viết) qua sáu bước tuần tự: (1) Giữ cố định các hạng mục đã hoàn thành trong ngày để giao diện không xáo trộn sau mỗi bài; (2) Xác định dải bậc CEFR hợp lệ từ kết quả Placement (đặt trần khởi điểm A2 nếu chưa thi đầu vào) và bậc Đọc thích ứng hiện hành; (3) Cộng điểm ưu tiên cho kỹ năng ưa thích của người học, đan xen loại hình bài tập, đồng thời đẩy kỹ năng có tỷ lệ đúng thấp ở bài Placement và bài Đọc chứa tiểu kỹ năng yếu lên đầu hàng đợi; (4) Bảo đảm có tối thiểu một bài mới chưa hoàn thành trước khi chèn tối đa một bài ôn củng cố có điểm gần nhất dưới 80%; (5) Phân bổ thời lượng còn lại cho bài mới kế tiếp cùng đề Nói, Viết khớp bậc CEFR; và (6) Khi hết bài mới trong bậc hiện tại, xoay vòng ưu tiên bài đã học cách đây lâu nhất và luôn chọn tối thiểu một bài kể cả khi quỹ thời gian ngày thấp hơn độ dài bài ngắn nhất."
+        },
+        {
+          "type": "p",
+          "text": "Song song đó, cơ chế tự điều chỉnh bậc Đọc kích hoạt sau mỗi lượt nộp bài Đọc dựa trên bằng chứng từ đúng hai bài Đọc phân biệt thuộc bậc hiện hành, hoàn thành sau lần đổi bậc gần nhất và chưa từng lộ đáp án. Khi cả hai bài đạt từ 80% trở lên và bậc kế tiếp có bài xuất bản, hệ thống nâng một bậc Đọc và lưu sự kiện chuyển bậc; ngược lại, khi cả hai bài dưới 50%, hệ thống chỉ hạ bậc nếu bậc thấp hơn còn tối thiểu hai bài xuất bản chưa lộ đáp án đối với học viên đó nhằm tránh ngõ cụt không đủ bài sạch để tăng bậc trở lại. Ngưỡng 80% và 50% là quy tắc điều phối nội bộ tham chiếu khung CEFR (Council of Europe, 2020)."
+        },
+        {
+          "type": "h3",
+          "number": "4.5.2",
+          "title": "Mở khóa mốc CEFR và đồ thị tiên quyết ngữ pháp"
+        },
+        {
+          "type": "p",
+          "text": "Trên lộ trình dài hạn A1–C2, các mốc bậc CEFR mở khóa tuần tự từ bậc khởi điểm: bài hoàn thành chỉ tính cho mốc kế tiếp sau khi mốc liền trước đã mở, và khi tỷ lệ hoàn thành học liệu bậc hiện tại đạt ngưỡng nội bộ 80%, hệ thống tự động gửi lời mời dự thi thăng bậc bốn kỹ năng."
+        },
+        {
+          "type": "p",
+          "text": "Với miền Ngữ pháp, thiết kế tách hai quan hệ đồ thị trên grammar_topics và grammar_prerequisites: (i) cây phân cấp Cha – Con gồm 10 nhóm chuyên đề định hướng mục lục CEFR, và (ii) đồ thị có hướng không chu trình (DAG) gồm 54 cạnh tiên quyết nối giữa 57 chủ điểm ngữ pháp lá. Mọi giao dịch cập nhật nút hoặc cạnh ngữ pháp trên CMS đều cưỡng chế hai chốt kiểm định: duyệt chuỗi tổ tiên chặn vòng lặp phân cấp (bắt buộc nút cha không phải nút lá), và chạy thuật toán duyệt theo chiều sâu (DFS) từ đỉnh đích để bác bỏ mọi cạnh tiên quyết tạo chu trình khép kín hoặc tự khuyên."
+        },
+        {
+          "type": "h3",
+          "number": "4.5.3",
+          "title": "Kiểm soát vòng đời và cơ chế nạp mô hình"
+        },
+        {
+          "type": "p",
+          "text": "Để bảo đảm tính minh bạch kiến trúc khi tích hợp học máy, hệ thống phân định rõ quy định quản trị ngoại tuyến trên đường ống CI/CD với cơ chế thực thi lúc chạy. Ở tầng đặc tả ngoại tuyến, tệp manifest.json định nghĩa trạng thái vòng đời của ba thành phần: (1) mô hình khảo thí thích ứng IRT ba tham số kết hợp EAP (Birnbaum, 1968; Bock & Mislevy, 1982) ở trạng thái vận hành chính thức (production-baseline); (2) nhóm mô hình theo dõi kiến thức KT kế thừa DKT (Piech và cộng sự, 2015), DKVMN và kiến trúc tự chú ý SAINT+ (Shin và cộng sự, 2021) huấn luyện trên EdNet (Choi và cộng sự, 2020) mang trạng thái chặn triển khai đối chiếu (shadow-blocked) do lệch miền dữ liệu giữa câu hỏi TOEIC của EdNet và học liệu CEFR nội bộ; và (3) mô hình nhận dạng giọng nói nguồn mở ở trạng thái chỉ đánh giá ngoại tuyến (evaluation-only). Kịch bản kiểm định CI tự động đối chiếu mã băm SHA-256 của mã nguồn thuật toán và báo cáo thực nghiệm khai báo trong manifest.json, đồng thời xác nhận cờ chặn shadow-blocked trước khi đóng gói."
+        },
+        {
+          "type": "p",
+          "text": "Tuy nhiên, đối chiếu trực tiếp cơ chế nạp mô hình lúc chạy tại tệp kt_routes.py (dòng 17, hàm _load()) cho thấy khoảng cách giữa kiểm định ngoại tuyến và cưỡng chế thời gian chạy: hàm _load() hiện chỉ kiểm tra sự tồn tại vật lý của tệp trọng số trên đĩa theo biến môi trường đường dẫn để nạp vào bộ nhớ khi nhận yêu cầu dự báo, mà chưa tính toán đối chiếu mã băm SHA-256 của tệp trọng số hay đọc kiểm tra cờ shadow-blocked từ manifest.json ngay trong tiến trình dịch vụ. Trong phiên bản v1.0.8 hiện hành, rủi ro mô hình lệch miền tác động vào lộ trình học được cô lập qua hai hàng rào liên dịch vụ: thứ nhất, tầng nghiệp vụ trung tâm chỉ dùng bộ chấm điểm gợi ý đa tín hiệu tất định (Mục 4.5.1) và không phát sinh lời gọi nào tới điểm cuối dự báo KT; thứ hai, dịch vụ học máy nằm trong mạng nội bộ có khóa xác thực hằng thời gian trên mọi yêu cầu HTTP. Dù vậy, để khép kín phòng thủ chiều sâu ở cấp tiến trình, cần bổ sung bước kiểm tra mã băm SHA-256 tệp trọng số và xác thực trạng thái phê duyệt từ manifest.json ngay trong hàm _load() tại kt_routes.py (dòng 17) trước khi thử nghiệm chạy song song trong tương lai."
+        },
+        {
+          "type": "h2",
+          "number": "4.6",
+          "title": "Thiết kế giao diện và trải nghiệm di động"
+        },
+        {
+          "type": "h3",
+          "number": "4.6.1",
+          "title": "Nguyên tắc thị giác và cô lập ngữ cảnh"
+        },
+        {
+          "type": "p",
+          "text": "Giao diện di động được chuẩn hóa trên Figma theo ba nguyên tắc cốt lõi: (1) Giảm tải thị giác bằng bảng màu xanh lá trên nền sáng tương phản cao và thanh điều hướng cố định năm phân khu ở cạnh dưới (Trang chủ, Học, Từ của tôi, Luyện tập, Tiến độ); (2) Phản hồi tức thì nhờ hiển thị ngay bản chụp đệm cục bộ tại Trang chủ và tách thao tác lật thẻ, cắt âm thanh khỏi luồng dựng hình; (3) Cô lập ngữ cảnh tài khoản ở tầng trạng thái màn hình để hủy phản hồi mạng đến trễ khi chuyển đổi giữa khách xem thử và tài khoản xác thực."
+        },
+        {
+          "type": "h3",
+          "number": "4.6.2",
+          "title": "Bố cục và luồng thao tác các màn hình chính"
+        },
+        {
+          "type": "p",
+          "text": "Phân cấp thông tin và luồng thao tác người học trên ứng dụng được thể hiện qua sáu cặp màn hình thực tế từ Hình 4.6 đến Hình 4.11."
+        },
+        {
+          "type": "p",
+          "text": "Hình 4.6 trình bày Trang chủ và phân khu Tiến độ. Trang chủ ưu tiên vùng nhìn đầu tiên cho bậc CEFR, vòng mục tiêu phút học ngày và dải chuyên cần 7 ngày, theo sau là lối tắt phiên dở dang, danh sách bài học ngày và biểu ngữ thi thăng bậc. Màn hình Tiến độ chia thành ba thẻ: Chuyên cần (biểu đồ 28 ngày), Kỹ năng (xu hướng sáu chiều) và Lộ trình (chuỗi mốc A1–C2)."
+        },
+        {
+          "type": "figure",
+          "number": "4.6",
+          "asset": "screen_4_5_home_progress.png",
+          "widthCm": 13.5,
+          "caption": "Giao diện Trang chủ kế hoạch ngày và phân khu Tiến độ",
+          "source": "Nguồn: Ảnh chụp màn hình ứng dụng di động LingoRoad vận hành thực tế do nhóm D29 thực hiện."
+        },
+        {
+          "type": "p",
+          "text": "Hình 4.7 thể hiện không gian Học giáo trình và bài Đọc hiểu. Người học chuyển nhanh giữa chương học, cây chuyên đề Ngữ pháp có nhãn tiên quyết và kho bài tập gắn bậc CEFR cùng thời lượng. Ngay trên đoạn văn đọc, thao tác chạm từ hoặc quét cụm từ mở ngăn kéo tra nghĩa ngữ cảnh, nghe phát âm và lưu thẻ tại chỗ mà không rời vị trí đọc."
+        },
+        {
+          "type": "figure",
+          "number": "4.7",
+          "asset": "screen_4_6_learn_reading.png",
+          "widthCm": 13.5,
+          "caption": "Giao diện học giáo trình và luyện Đọc tích hợp tra từ",
+          "source": "Nguồn: Ảnh chụp màn hình ứng dụng di động LingoRoad vận hành thực tế do nhóm D29 thực hiện."
+        },
+        {
+          "type": "p",
+          "text": "Hình 4.8 minh họa danh mục Luyện tập Nghe và pha chuẩn bị trước khi nghe: học viên điểm qua từ khóa trọng tâm và bối cảnh tình huống trước khi vào trình phát âm thanh có thanh tua đoạn và vùng đối chiếu lời thoại sau bài tập."
+        },
+        {
+          "type": "figure",
+          "number": "4.8",
+          "asset": "screen_4_7_listening.png",
+          "widthCm": 13.5,
+          "caption": "Giao diện danh mục luyện Nghe và màn hình chuẩn bị từ khóa",
+          "source": "Nguồn: Ảnh chụp màn hình ứng dụng di động LingoRoad vận hành thực tế do nhóm D29 thực hiện."
+        },
+        {
+          "type": "p",
+          "text": "Hình 4.9 đặt cạnh nhau màn hình kết quả Hội thoại AI (tổng điểm 81/100 với hai vòng cung tách điểm Phát âm và Nội dung, kèm nghe lại từng lượt thoại, dịch nghĩa và gợi ý diễn đạt) và Ngân hàng đề Luyện Viết AWE phân theo sáu thể loại A1–C2."
+        },
+        {
+          "type": "figure",
+          "number": "4.9",
+          "asset": "screen_4_8_voice_writing.png",
+          "widthCm": 13.5,
+          "caption": "Giao diện kết quả Hội thoại AI và ngân hàng đề luyện Viết",
+          "source": "Nguồn: Ảnh chụp màn hình ứng dụng di động LingoRoad vận hành thực tế do nhóm D29 thực hiện."
+        },
+        {
+          "type": "p",
+          "text": "Hình 4.10 trình bày phân khu Từ của tôi tách khu vực bộ thẻ cá nhân (số thẻ cần ôn, số từ đã thuộc) với 12 chủ đề khởi tạo gồm 243 từ, cùng màn hình chi tiết thẻ từ tích hợp từ gốc, phiên âm IPA, từ loại, nghĩa tiếng Việt, câu ví dụ song ngữ, phát âm TTS và ảnh minh họa."
+        },
+        {
+          "type": "figure",
+          "number": "4.10",
+          "asset": "screen_4_9_vocabulary.png",
+          "widthCm": 13.5,
+          "caption": "Giao diện phân khu Từ của tôi và chi tiết thẻ từ vựng",
+          "source": "Nguồn: Ảnh chụp màn hình ứng dụng di động LingoRoad vận hành thực tế do nhóm D29 thực hiện."
+        },
+        {
+          "type": "p",
+          "text": "Hình 4.11 thể hiện màn hình tổng kết sau 10 câu Placement (5 Đọc và 5 Nghe) và mức bài Đọc đề xuất: bố cục hiển thị rõ bậc CEFR ước lượng sơ bộ cho Đọc, Nghe và tách riêng nhãn chưa đánh giá cho Nói, Viết; bổ trợ toàn cục bởi bong bóng Gia sư AI neo mép màn hình."
+        },
+        {
+          "type": "figure",
+          "number": "4.11",
+          "asset": "screen_4_10_placement_adaptive.png",
+          "widthCm": 13.5,
+          "caption": "Giao diện kết quả khảo thí đầu vào và bậc Đọc đề xuất",
+          "source": "Nguồn: Ảnh chụp màn hình ứng dụng di động LingoRoad vận hành thực tế do nhóm D29 thực hiện."
+        },
+        {
+          "type": "h2",
+          "number": "4.7",
+          "title": "Tổng kết chương"
+        },
+        {
+          "type": "p",
+          "text": "Chương 4 đã trình bày đồng bộ các quyết định thiết kế của hệ thống LingoRoad, kết nối kiến trúc bốn thành phần phần mềm và lược đồ cơ sở dữ liệu quan hệ sáu miền với hệ thống máy trạng thái phiên học, cơ chế đồng bộ lũy đẳng và phép hợp khoảng thời gian thực học không trùng lặp. Cùng với bộ điều phối lộ trình đa tín hiệu, đồ thị tiên quyết ngữ pháp, quy tắc kiểm soát vòng đời mô hình và thiết kế giao diện di động cô lập ngữ cảnh, bản thiết kế này tạo khuôn khổ kỹ thuật chặt chẽ cho quá trình cài đặt và tích hợp hệ thống trình bày ở Chương 5."
+        }
+      ]
+    }
+  ]
+}

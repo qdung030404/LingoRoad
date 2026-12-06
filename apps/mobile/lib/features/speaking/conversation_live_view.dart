@@ -77,6 +77,12 @@ class ConversationCallHeader extends StatelessWidget {
                   imageUrl: topicImageUrl,
                   width: 44,
                   height: 44,
+                  fit: topicImageUrl!.toLowerCase().endsWith('.png')
+                      ? BoxFit.contain
+                      : BoxFit.cover,
+                  backgroundColor: topicImageUrl!.toLowerCase().endsWith('.png')
+                      ? AppColors.grey50
+                      : AppColors.primary25,
                   borderRadius: AppRadius.tagRadius,
                   semanticLabel: topic,
                 )
@@ -147,9 +153,16 @@ class ConversationCallHeader extends StatelessWidget {
 }
 
 class ConversationWelcome extends StatelessWidget {
-  const ConversationWelcome({super.key, this.voiceName = 'standard'});
+  const ConversationWelcome({
+    super.key,
+    this.voiceName = 'standard',
+    this.isRoleplay = false,
+    this.goalText,
+  });
 
   final String voiceName;
+  final bool isRoleplay;
+  final String? goalText;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -169,18 +182,22 @@ class ConversationWelcome extends StatelessWidget {
               width: 68,
               height: 68,
               borderRadius: BorderRadius.circular(34),
-              semanticLabel: 'Nhân vật gia sư AI',
+              semanticLabel: isRoleplay ? 'Nhân vật nhập vai AI' : 'Nhân vật gia sư AI',
             ),
           ),
           const SizedBox(height: 16),
           Text(
-            'Cùng bắt đầu câu chuyện',
+            isRoleplay ? 'Sẵn sàng hóa thân' : 'Cùng bắt đầu câu chuyện',
             textAlign: TextAlign.center,
             style: designText(24, weight: FontWeight.w500, height: 1.25),
           ),
           const SizedBox(height: 8),
           Text(
-            'Trả lời từng câu hỏi bằng tiếng Anh. Chạm nút dịch dưới lời AI khi bạn cần hỗ trợ.',
+            isRoleplay
+                ? (goalText != null && goalText!.trim().isNotEmpty
+                      ? '${goalText!.trim()}. Nhân vật AI sẽ mở lời trước ngay khi kết nối.'
+                      : 'Nhân vật AI sẽ mở lời trước theo đúng tình huống. Hãy hoàn thành đủ 3 nhiệm vụ nhé!')
+                : 'Trả lời từng câu hỏi bằng tiếng Anh. Chạm nút dịch dưới lời AI khi bạn cần hỗ trợ.',
             textAlign: TextAlign.center,
             style: _bodyStyle(16, AppColors.grey700),
           ),
@@ -188,6 +205,136 @@ class ConversationWelcome extends StatelessWidget {
       ),
     ),
   );
+}
+
+class RoleplayLiveToolbar extends StatelessWidget {
+  const RoleplayLiveToolbar({
+    super.key,
+    this.completedCount = 0,
+    this.totalCount = 0,
+    this.onOpenTasks,
+    required this.onOpenSupport,
+  });
+
+  final int completedCount;
+  final int totalCount;
+  final VoidCallback? onOpenTasks;
+  final VoidCallback onOpenSupport;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasTasks = totalCount > 0 && onOpenTasks != null;
+    final allDone = hasTasks && completedCount >= totalCount;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: hasTasks
+          ? Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('roleplay-live-tasks-button'),
+                    onPressed: onOpenTasks,
+                    icon: Icon(
+                      Icons.task_alt_rounded,
+                      size: 18,
+                      color: allDone ? AppColors.primary700 : AppColors.grey800,
+                    ),
+                    label: Text('Nhiệm vụ $completedCount/$totalCount'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      backgroundColor: allDone
+                          ? AppColors.primary25
+                          : AppColors.grey0,
+                      foregroundColor: allDone
+                          ? AppColors.primary700
+                          : AppColors.grey900,
+                      side: BorderSide(
+                        color: allDone
+                            ? AppColors.primary200
+                            : AppColors.grey200,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      textStyle: designText(14, weight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  key: const ValueKey('roleplay-live-support-button'),
+                  onPressed: onOpenSupport,
+                  icon: const Icon(
+                    Icons.headset_mic_outlined,
+                    size: 18,
+                    color: AppColors.primary700,
+                  ),
+                  label: const Text('Hỗ trợ'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    backgroundColor: AppColors.grey0,
+                    foregroundColor: AppColors.grey900,
+                    side: const BorderSide(color: AppColors.grey200),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: designText(14, weight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            )
+          : OutlinedButton(
+              key: const ValueKey('roleplay-live-support-button'),
+              onPressed: onOpenSupport,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(44),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                backgroundColor: AppColors.grey0,
+                foregroundColor: AppColors.grey900,
+                side: const BorderSide(color: AppColors.grey200),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.headset_mic_outlined,
+                    size: 18,
+                    color: AppColors.primary700,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Hỗ trợ',
+                    style: designText(
+                      14,
+                      weight: FontWeight.w600,
+                      color: AppColors.grey900,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Từ vựng, mẫu câu & gợi ý',
+                      textAlign: TextAlign.right,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: designText(12.5, color: AppColors.grey700),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.keyboard_arrow_up_rounded,
+                    size: 18,
+                    color: AppColors.grey700,
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
 }
 
 class ConversationCallActions extends StatelessWidget {

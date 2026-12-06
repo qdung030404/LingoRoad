@@ -716,7 +716,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Bài học của bạn'), findsNothing);
-      expect(find.text('Lộ trình trong ngày'), findsOneWidget);
+      expect(find.text('Lộ trình hôm nay'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const Key('homeWeeklyCard')),
@@ -726,12 +726,21 @@ void main() {
       );
       expect(find.text('48'), findsOneWidget);
       expect(find.text('7'), findsOneWidget);
-      // Missing 'totals' safely renders '—'
-      expect(find.text('—'), findsWidgets);
+      expect(find.text('Tổng 7 ngày'), findsOneWidget);
+      // 7-day rolling activeSeconds sum: 300 + 600 + 1200 = 2100s -> 35 phút
+      expect(find.text('35 phút'), findsOneWidget);
+      // 7-day weekday tick row is removed from Home
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('homeWeeklyCard')),
+          matching: find.byType(PreviewCheck),
+        ),
+        findsNothing,
+      );
 
-      // Populate 'totals' and verify minutes render
+      // Missing 'days' safely renders '—'
       daily.progress = {
-        ...daily.progress!,
+        'today': {'date': '2026-11-12', 'activeSeconds': 1200, 'goalMet': true},
         'totals': {'activeSeconds': 1800},
       };
       await show(
@@ -751,11 +760,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('30 phút'), findsOneWidget);
-      // All 7 weekday labels T2..CN appear from the rolling window
-      for (final label in ['T6', 'T7', 'CN', 'T2', 'T3', 'T4', 'T5']) {
-        expect(find.text(label), findsOneWidget);
-      }
+      expect(find.text('—'), findsWidgets);
 
       learning.dispose();
       daily.dispose();

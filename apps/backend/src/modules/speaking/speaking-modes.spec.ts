@@ -22,6 +22,9 @@ describe('Speaking mode catalogue', () => {
     expect(prisma.speakingPrompt.findMany.mock.calls[0][0].where.mode).toBe(SpeakingMode.READ_ALOUD);
     await service.prompts(SpeakingMode.TOPIC);
     expect(prisma.speakingPrompt.findMany.mock.calls[1][0].where.mode).toBe(SpeakingMode.TOPIC);
+    expect(prisma.speakingPrompt.findMany.mock.calls[1][0].where.NOT).toEqual({
+      code: { startsWith: 'roleplay-' },
+    });
   });
   it('snapshots the recording limits and content metadata', async () => {
     await service.create('owner', { promptId: 'prompt', clientRequestId: 'request' });
@@ -35,21 +38,23 @@ describe('Speaking mode catalogue', () => {
     await expect(service.create('owner', { promptId: 'prompt', clientRequestId: 'request' })).rejects.toMatchObject({ status: 503 });
     expect(prisma.speakingSubmission.create).not.toHaveBeenCalled();
   });
-  it('seeds the reading, topic, picture and game prompts idempotently', async () => {
+  it('seeds the reading, topic, roleplay, picture and game prompts idempotently', async () => {
     const upsert = jest.fn().mockResolvedValue({});
     await seedSpeakingContent({ speakingPrompt: { upsert } } as any);
     const rows = upsert.mock.calls.map(call => call[0]);
     expect(rows.filter(row => row.where.code.startsWith('read-aloud-'))).toHaveLength(9);
     expect(rows.filter(row => row.where.code.startsWith('topic-read-aloud-'))).toHaveLength(3);
-    expect(rows.filter(row => row.create.mode === 'TOPIC')).toHaveLength(12);
+    expect(rows.filter(row => row.where.code.startsWith('topic-') && !row.where.code.startsWith('topic-read-aloud-'))).toHaveLength(12);
+    expect(rows.filter(row => row.where.code.startsWith('roleplay-'))).toHaveLength(12);
+    expect(rows.filter(row => row.create.mode === 'TOPIC')).toHaveLength(24);
     expect(rows.filter(row => row.create.mode === 'PICTURE_DESCRIPTION')).toHaveLength(8);
     expect(rows.filter(row => row.create.mode === 'TONGUE_TWISTER')).toHaveLength(12);
-    expect(new Set(rows.map(row => row.where.code)).size).toBe(44);
+    expect(new Set(rows.map(row => row.where.code)).size).toBe(56);
     expect(rows.filter(row => row.create.mode === 'TOPIC' || row.create.mode === 'PICTURE_DESCRIPTION').every(row => row.create.maxDurationSeconds === 60)).toBe(true);
     expect(rows.filter(row => row.create.mode === 'TOPIC' || row.create.mode === 'PICTURE_DESCRIPTION').every(row => typeof row.create.imageUrl === 'string' && row.create.imageUrl.startsWith('/media/learning/v1/images/'))).toBe(true);
     expect(rows.filter(row => row.create.mode === 'PICTURE_DESCRIPTION').every(row => typeof row.create.visualContext === 'string' && row.create.visualContext.length > 20)).toBe(true);
     await seedSpeakingContent({ speakingPrompt: { upsert } } as any);
-    expect(upsert).toHaveBeenCalledTimes(88);
+    expect(upsert).toHaveBeenCalledTimes(112);
   });
 
   it('supports PICTURE_DESCRIPTION prompt snapshots with imageUrl and 60s limit', async () => {

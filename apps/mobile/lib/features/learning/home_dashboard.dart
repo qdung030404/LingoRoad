@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
-import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../level_up/level_up_milestone_banner.dart';
@@ -16,6 +15,13 @@ import 'preview_model.dart';
 import 'vocabulary_summary.dart';
 import 'word_collection_pages.dart' show WordStatistic, WordDeckCard;
 import 'word_library.dart';
+
+String homeGreeting(DateTime now) {
+  final hour = now.hour;
+  if (hour >= 5 && hour < 12) return 'Chào buổi sáng';
+  if (hour >= 12 && hour < 18) return 'Chào buổi chiều';
+  return 'Chào buổi tối';
+}
 
 class HomeDashboard extends StatefulWidget {
   const HomeDashboard({
@@ -63,14 +69,16 @@ class HomeDashboard extends StatefulWidget {
 }
 
 class _HomeDashboardState extends State<HomeDashboard> {
-  static final SystemUiOverlayStyle _lightStatusOverlay =
-      SystemUiOverlayStyle.light.copyWith(
+  static final SystemUiOverlayStyle _lightStatusOverlay = SystemUiOverlayStyle
+      .light
+      .copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: AppColors.grey25,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
-  static final SystemUiOverlayStyle _darkStatusOverlay =
-      SystemUiOverlayStyle.dark.copyWith(
+  static final SystemUiOverlayStyle _darkStatusOverlay = SystemUiOverlayStyle
+      .dark
+      .copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: AppColors.grey25,
         systemNavigationBarIconBrightness: Brightness.dark,
@@ -108,77 +116,62 @@ class _HomeDashboardState extends State<HomeDashboard> {
     super.dispose();
   }
 
-  List<(String, bool, bool)> _weeklyDays() {
-    const labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-    if (widget.learning == null) {
-      return [
-        for (var i = 0; i < 7; i++) (labels[i], i >= 2 && i <= 4, i == 5),
-      ];
-    }
-    final rawDays = learningItems(widget.learning!.daily?.progress?['days']);
-    final todayDate = widget.learning!.daily?.today['date'] as String?;
-    if (rawDays.length == 7) {
-      return [
-        for (var i = 0; i < 7; i++)
-          (
-            rawDays[i]['date'] is String &&
-                    DateTime.tryParse(rawDays[i]['date'] as String) != null
-                ? labels[DateTime.parse(rawDays[i]['date'] as String).weekday -
-                      1]
-                : labels[i],
-            ((rawDays[i]['activeSeconds'] as num? ?? 0) > 0) ||
-                ((rawDays[i]['completedLessonCount'] as num? ?? 0) > 0) ||
-                rawDays[i]['goalMet'] == true,
-            rawDays[i]['date'] == todayDate,
-          ),
-      ];
-    }
-    final todayWeekday = vietnamNow().weekday;
-    return [
-      for (var i = 0; i < 7; i++) (labels[i], false, i + 1 == todayWeekday),
-    ];
+  String _weeklyActiveMinutesLabel() {
+    final days = learningItems(widget.learning?.daily?.progress?['days']);
+    if (days.isEmpty) return '—';
+    final seconds = days.fold<num>(
+      0,
+      (sum, day) => sum + ((day['activeSeconds'] as num?) ?? 0),
+    );
+    return '${seconds ~/ 60} phút';
   }
 
   Widget _initialAvatarCircle(String initial) => Container(
-    width: 44,
-    height: 44,
+    width: 63,
+    height: 63,
     decoration: const BoxDecoration(
       color: AppColors.primary50,
       shape: BoxShape.circle,
     ),
     alignment: Alignment.center,
-    child: Text(
-      initial,
-      style: designHeading(18, color: AppColors.primary700),
-    ),
+    child: Text(initial, style: designHeading(24, color: AppColors.primary700)),
   );
 
   Widget _buildHeaderAvatar() {
     final trimmed = widget.avatarUrl?.trim() ?? '';
     if (widget.learning == null && trimmed.isEmpty) {
-      return const ClipOval(
-        child: FigmaAsset('home-v2/imgEllipse5', size: 48),
-      );
+      return const ClipOval(child: FigmaAsset('home-v2/imgEllipse5', size: 68));
     }
     final name = widget.displayName.trim();
     final initial = name.isNotEmpty ? name[0].toUpperCase() : 'L';
     final avatarCacheWidth =
-        (44 * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0).clamp(1.0, 3.0))
+        (63 *
+                (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0).clamp(
+                  1.0,
+                  3.0,
+                ))
             .round();
     return Container(
-      width: 48,
-      height: 48,
-      padding: const EdgeInsets.all(2),
+      width: 68,
+      height: 68,
+      padding: const EdgeInsets.all(2.5),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.9),
+        color: Colors.white.withValues(alpha: 0.94),
         shape: BoxShape.circle,
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33081E11),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
       child: ClipOval(
         child: trimmed.isNotEmpty
             ? Image.network(
                 trimmed,
-                width: 44,
-                height: 44,
+                width: 63,
+                height: 63,
                 cacheWidth: avatarCacheWidth,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => _initialAvatarCircle(initial),
@@ -190,7 +183,6 @@ class _HomeDashboardState extends State<HomeDashboard> {
 
   @override
   Widget build(BuildContext context) {
-    final days = _weeklyDays();
     return ValueListenableBuilder<bool>(
       valueListenable: _darkStatusBar,
       builder: (context, dark, child) => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -210,7 +202,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
             padding: EdgeInsets.fromLTRB(
               8,
               (MediaQuery.paddingOf(context).top).clamp(60, double.infinity) +
-                  16,
+                  12,
               8,
               120,
             ),
@@ -218,7 +210,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Semantics(
                       button: true,
@@ -226,10 +218,64 @@ class _HomeDashboardState extends State<HomeDashboard> {
                       child: InkWell(
                         key: const Key('previewAvatar'),
                         onTap: onProfile,
-                        borderRadius: AppRadius.dialogRadius,
+                        customBorder: const CircleBorder(),
                         child: _buildHeaderAvatar(),
                       ),
                     ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        key: const Key('homeGreeting'),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${homeGreeting(vietnamNow())},',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: designText(
+                              18,
+                              weight: FontWeight.w600,
+                              color: Colors.white.withValues(alpha: 0.94),
+                              height: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  widget.displayName,
+                                  key: const Key('homeGreetingName'),
+                                  maxLines: 1,
+                                  style: designHeading(
+                                    34,
+                                    color: Colors.white,
+                                    height: 1.12,
+                                  ).copyWith(fontWeight: FontWeight.w800),
+                                ),
+                                const SizedBox(width: 8),
+                                ExcludeSemantics(
+                                  child: Image.asset(
+                                    'assets/illustrations/roleplay-friend.png',
+                                    key: const Key('homeGreetingWaveIcon'),
+                                    width: 38,
+                                    height: 38,
+                                    fit: BoxFit.contain,
+                                    cacheWidth: 160,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
                     Semantics(
                       button: true,
                       label: widget.unreadNotificationCount > 0
@@ -305,29 +351,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Hello, ${widget.displayName}!',
-                        style: designHeading(
-                          36,
-                          color: Colors.white,
-                          height: 1,
-                        ),
-                      ),
-                    ),
-                    LevelCupBadge(
-                      label: widget.level ?? 'Chưa đánh giá',
-                      onTap: onProfile,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
@@ -342,63 +366,18 @@ class _HomeDashboardState extends State<HomeDashboard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          learningHeading(
-                            widget.learning == null
-                                ? 'Tuần này của bạn'
-                                : 'Tiến độ học tập',
-                            size: 24,
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            children: [
-                              for (var i = 0; i < days.length; i++) ...[
-                                if (i > 0) const SizedBox(width: 6),
-                                Expanded(
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: AppColors.grey100,
-                                      ),
-                                      borderRadius: AppRadius.cardSm,
-                                    ),
-                                    child: Column(
-                                      children: [
-                                        Text(
-                                          days[i].$1,
-                                          style: designText(
-                                            12,
-                                            color: AppColors.grey800,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        PreviewCheck(
-                                          checked: days[i].$2,
-                                          size: 24,
-                                          focused: days[i].$3,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
                           if (widget.learning?.daily != null) ...[
-                            const SizedBox(height: 14),
                             DailyStudyMinutesStrip(
                               daily: widget.learning!.daily!,
                             ),
-                          ] else if (widget.learning != null) ...[
                             const SizedBox(height: 12),
+                          ] else if (widget.learning != null) ...[
                             learningBody(
                               'Kết quả bài học theo tài khoản; thời gian hoạt động được ghi nhận riêng.',
                               size: 12,
                             ),
+                            const SizedBox(height: 12),
                           ],
-                          const SizedBox(height: 16),
                           Row(
                             children: [
                               Expanded(
@@ -425,16 +404,10 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                 child: WordStatistic(
                                   widget.learning == null
                                       ? 'Thời gian'
-                                      : 'Đã ghi nhận',
+                                      : 'Tổng 7 ngày',
                                   widget.learning == null
                                       ? '2h 15p'
-                                      : (widget
-                                                    .learning!
-                                                    .daily
-                                                    ?.progress?['totals']
-                                                is! Map
-                                            ? '—'
-                                            : '${(((widget.learning!.daily!.progress!['totals'] as Map)['activeSeconds'] as num?) ?? 0) ~/ 60} phút'),
+                                      : _weeklyActiveMinutesLabel(),
                                   'imgVuesaxBulkTimer',
                                 ),
                               ),
@@ -445,15 +418,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                     ),
                     const SizedBox(height: 24),
                     if (widget.learning != null) ...[
-                      if (widget.levelUpBanner != null &&
-                          widget.onOpenLevelUp != null) ...[
-                        LevelUpHomeCard(
-                          banner: widget.levelUpBanner!,
-                          onOpenHub: widget.onOpenLevelUp!,
-                        ),
-                        AppSpacing.gapLg,
-                      ],
-                      if (widget.learning!.daily != null) ...[
+                      if (widget.learning!.daily != null)
                         DailyPlanCard(
                           learning: widget.learning!,
                           showActivitySummary: false,
@@ -462,52 +427,67 @@ class _HomeDashboardState extends State<HomeDashboard> {
                           onOpenSpeakingTopic: widget.onOpenSpeakingTopic,
                           onOpenWritingItem: widget.onOpenWritingItem,
                         ),
-                        const SizedBox(height: 24),
-                      ],
-                      DashboardCard(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            learningHeading('Tiếp tục học', size: 24),
-                            const SizedBox(height: 16),
-                            if (widget.learning!.loading &&
-                                widget.learning!.lessons.isEmpty)
-                              const Center(child: CircularProgressIndicator()),
-                            if (widget.learning!.error != null)
-                              LearningError(
-                                widget.learning!.error!,
-                                retry: widget.learning!.refresh,
-                              ),
-                            learningHeading(
-                              widget.learning!.continueLesson?.title ??
-                                  (widget.learning!.daily?.plan != null &&
-                                          widget
-                                                  .learning!
-                                                  .daily!
-                                                  .plan!['totalCount'] !=
-                                              0
-                                      ? 'Đã hoàn thành kế hoạch hôm nay'
-                                      : widget.learning!.loading
-                                      ? 'Đang tải bài tiếp theo'
-                                      : 'Chưa có bài học tiếp theo'),
-                            ),
-                            const SizedBox(height: 8),
-                            learningBody(
-                              widget.learning!.continueLesson?.description ??
-                                  'Bạn có thể chọn thêm bài học để luyện tập.',
-                            ),
-                            const SizedBox(height: 16),
-                            CustomAppButton(
-                              key: const Key('learningContinue'),
-                              text: widget.learning!.continueLesson == null
-                                  ? 'Xem bài học'
-                                  : 'Tiếp tục học',
-                              onPressed: onLesson,
-                            ),
-                          ],
+                      if (widget.levelUpBanner != null &&
+                          widget.onOpenLevelUp != null) ...[
+                        if (widget.learning!.daily != null)
+                          const SizedBox(height: 24),
+                        LevelUpHomeCard(
+                          banner: widget.levelUpBanner!,
+                          onOpenHub: widget.onOpenLevelUp!,
                         ),
-                      ),
+                      ],
+                      // Chỉ dự phòng khi không có lộ trình ngày (daily == null)
+                      if (widget.learning!.daily == null) ...[
+                        if (widget.levelUpBanner != null &&
+                            widget.onOpenLevelUp != null)
+                          const SizedBox(height: 24),
+                        DashboardCard(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              learningHeading('Tiếp tục học', size: 24),
+                              const SizedBox(height: 16),
+                              if (widget.learning!.loading &&
+                                  widget.learning!.lessons.isEmpty)
+                                const Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              if (widget.learning!.error != null)
+                                LearningError(
+                                  widget.learning!.error!,
+                                  retry: widget.learning!.refresh,
+                                ),
+                              learningHeading(
+                                widget.learning!.continueLesson?.title ??
+                                    (widget.learning!.daily?.plan != null &&
+                                            widget
+                                                    .learning!
+                                                    .daily!
+                                                    .plan!['totalCount'] !=
+                                                0
+                                        ? 'Đã hoàn thành kế hoạch hôm nay'
+                                        : widget.learning!.loading
+                                        ? 'Đang tải bài tiếp theo'
+                                        : 'Chưa có bài học tiếp theo'),
+                              ),
+                              const SizedBox(height: 8),
+                              learningBody(
+                                widget.learning!.continueLesson?.description ??
+                                    'Bạn có thể chọn thêm bài học để luyện tập.',
+                              ),
+                              const SizedBox(height: 16),
+                              CustomAppButton(
+                                key: const Key('learningContinue'),
+                                text: widget.learning!.continueLesson == null
+                                    ? 'Xem bài học'
+                                    : 'Tiếp tục học',
+                                onPressed: onLesson,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ] else ...[
                       DashboardCard(
                         child: Column(

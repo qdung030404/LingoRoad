@@ -347,6 +347,32 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
     final content = assessment?['content'] is Map
         ? Map<String, dynamic>.from(assessment!['content'] as Map)
         : <String, dynamic>{};
+    final snapshot = row['topicSnapshot'] is Map
+        ? Map<String, dynamic>.from(row['topicSnapshot'] as Map)
+        : const <String, dynamic>{};
+    var taskResults = speakingItems(content['taskResults']);
+    if (taskResults.isEmpty &&
+        snapshot['conversationKind'] == 'ROLEPLAY' &&
+        snapshot['roleplay'] is Map) {
+      final rpTasks = speakingItems((snapshot['roleplay'] as Map)['tasks']);
+      final liveDone = <String>{
+        for (final id in (snapshot['completedTaskIds'] as List? ?? const []))
+          id.toString(),
+      };
+      taskResults = [
+        for (final t in rpTasks)
+          {
+            'id': t['id'],
+            'titleVi': t['titleVi'],
+            'titleEn': t['titleEn'],
+            'completed': liveDone.contains(t['id']?.toString()),
+            'quote': null,
+            'feedbackVi': liveDone.contains(t['id']?.toString())
+                ? 'Đã hoàn thành trong phiên trò chuyện.'
+                : 'Chưa hoàn thành nhiệm vụ này.',
+          },
+      ];
+    }
     final recordedTurns = segments.map((segment) => segment['itemId']).toSet();
     final canRetryPronunciation =
         retryRecording != null &&
@@ -410,6 +436,28 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
             content: content,
             pronunciation: pronunciation,
           ),
+          if (taskResults.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            FigmaCard(
+              key: const ValueKey('roleplay-task-results-card'),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Nhiệm vụ tình huống (${taskResults.where((t) => t['completed'] == true).length}/${taskResults.length})',
+                    style: designHeading(18),
+                  ),
+                  const SizedBox(height: 14),
+                  for (var i = 0; i < taskResults.length; i++) ...[
+                    if (i > 0)
+                      const Divider(height: 20, color: AppColors.grey100),
+                    _RoleplayTaskResultRow(item: taskResults[i]),
+                  ],
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           ConversationScoreDetails(
             pronunciation: pronunciation,
@@ -747,6 +795,94 @@ class ConversationAnswerAssessment extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _RoleplayTaskResultRow extends StatelessWidget {
+  const _RoleplayTaskResultRow({required this.item});
+
+  final Json item;
+
+  @override
+  Widget build(BuildContext context) {
+    final completed = item['completed'] == true;
+    final titleVi = item['titleVi']?.toString() ?? '';
+    final titleEn = item['titleEn']?.toString() ?? '';
+    final quote = item['quote']?.toString().trim() ?? '';
+    final feedbackVi = item['feedbackVi']?.toString().trim() ?? '';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          completed
+              ? Icons.check_circle_rounded
+              : Icons.radio_button_unchecked_rounded,
+          size: 22,
+          color: completed ? AppColors.primary600 : AppColors.grey500,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (titleVi.isNotEmpty)
+                Text(
+                  titleVi,
+                  style: designText(
+                    15,
+                    weight: FontWeight.w600,
+                    color: AppColors.grey900,
+                    height: 1.35,
+                  ),
+                ),
+              if (titleEn.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  titleEn,
+                  style: designText(
+                    13,
+                    color: AppColors.grey700,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+              if (quote.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary25,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '“$quote”',
+                    style: designText(
+                      13.5,
+                      weight: FontWeight.w500,
+                      color: AppColors.primary700,
+                    ),
+                  ),
+                ),
+              ],
+              if (feedbackVi.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  feedbackVi,
+                  style: designText(
+                    13.5,
+                    color: AppColors.grey800,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }

@@ -80,6 +80,8 @@ export async function processConversationAssessment(params: {
   previous: StoredConversationAssessment;
   assessmentStartedAt: Date;
   pronunciationRetry?: boolean;
+  roleplay?: Record<string, unknown>;
+  liveCompletedTaskIds?: readonly string[];
 }) {
   const {
     prisma,
@@ -95,6 +97,8 @@ export async function processConversationAssessment(params: {
     previous,
     assessmentStartedAt,
     pronunciationRetry = false,
+    roleplay,
+    liveCompletedTaskIds = [],
   } = params;
 
   const started = Date.now();
@@ -154,14 +158,14 @@ export async function processConversationAssessment(params: {
     }),
   );
 
+  const expectedRubric = roleplay ? 'roleplay-content-v1' : 'conversation-content-v1';
+  const filteredTurns = turns.filter((turn) => turn.transcript.trim());
   const contentPromise = reuseContent
     ? Promise.resolve(previous.content ?? { status: 'unavailable' })
-    : ml
-        .scoreConversationContent(
-          topic,
-          turns.filter((turn) => turn.transcript.trim()),
-        )
-        .catch(contentRequestFailure);
+    : (roleplay
+        ? ml.scoreConversationContent(topic, filteredTurns, roleplay)
+        : ml.scoreConversationContent(topic, filteredTurns)
+      ).catch(contentRequestFailure);
 
   const [replies, contentResult, legacySpeech] = await Promise.all([
     scoreReplies(),
@@ -178,9 +182,35 @@ export async function processConversationAssessment(params: {
   const content: Record<string, unknown> =
     reuseContent && previous.content
       ? previous.content
-      : validContentResult(contentResult, transcript, 'conversation-content-v1')
+      : validContentResult(contentResult, transcript, expectedRubric)
         ? (contentResult as Record<string, unknown>)
         : { status: 'unavailable', errorCode: 'content_invalid_response' };
+
+  if (roleplay && Array.isArray(roleplay.tasks)) {
+    const liveSet = new Set(liveCompletedTaskIds);
+    const existingResults = Array.isArray(content.taskResults)
+      ? (content.taskResults as Record<string, any>[])
+      : [];
+    const byId = new Map(existingResults.map((item) => [String(item.id), item]));
+    content.taskResults = (roleplay.tasks as Record<string, any>[]).map((task) => {
+      const tid = String(task.id ?? '');
+      const item = byId.get(tid);
+      const completed = Boolean(item?.completed) || liveSet.has(tid);
+      return {
+        id: tid,
+        titleVi: String(task.titleVi ?? item?.titleVi ?? ''),
+        titleEn: String(task.titleEn ?? item?.titleEn ?? ''),
+        completed,
+        quote: typeof item?.quote === 'string' && transcript.includes(item.quote) ? item.quote : null,
+        feedbackVi:
+          typeof item?.feedbackVi === 'string' && item.feedbackVi.trim()
+            ? item.feedbackVi.trim()
+            : completed
+              ? 'Bạn đã hoàn thành nhiệm vụ này trong cuộc trò chuyện.'
+              : 'Nhiệm vụ này chưa được thực hiện trong phiên trò chuyện.',
+      };
+    });
+  }
 
   const results = answers.map((answer) => {
     const candidate = Array.isArray(content.turns)
@@ -194,7 +224,7 @@ export async function processConversationAssessment(params: {
     const turnContent =
       saved ??
       (candidate &&
-      validContentResult(candidate, answer.answer, 'conversation-content-v1')
+      validContentResult(candidate, answer.answer, expectedRubric)
         ? candidate
         : { status: 'unavailable', errorCode: 'content_assessment_failed' });
     return {

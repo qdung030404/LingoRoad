@@ -10,6 +10,7 @@ import 'package:mobile/features/learning/writing_evaluation_result_page.dart';
 import 'package:mobile/features/learning/writing_evaluation_service.dart';
 import 'package:mobile/features/learning/writing_practice_page.dart';
 import 'package:mobile/shared/learning_media_image.dart';
+import 'package:mobile/shared/practice_level_filter.dart';
 import 'test_helpers.dart';
 
 class _RecordingWritingApi extends FakeApi {
@@ -99,22 +100,25 @@ void main() {
     expect(item.expectedPoints, ['Describe the jacket']);
   });
 
-  test('splitWritingGrammarPoint separates title and trailing formula safely', () {
-    expect(
-      splitWritingGrammarPoint(
-        'Động từ to be ở hiện tại đơn (I am, My name is)',
-      ),
-      ('Động từ to be ở hiện tại đơn', 'I am, My name is'),
-    );
-    expect(
-      splitWritingGrammarPoint('Mệnh đề thời gian với while / when'),
-      ('Mệnh đề thời gian với while / when', null),
-    );
-    expect(
-      splitWritingGrammarPoint('Cấu trúc (A) hoặc (B)'),
-      ('Cấu trúc (A) hoặc (B)', null),
-    );
-  });
+  test(
+    'splitWritingGrammarPoint separates title and trailing formula safely',
+    () {
+      expect(
+        splitWritingGrammarPoint(
+          'Động từ to be ở hiện tại đơn (I am, My name is)',
+        ),
+        ('Động từ to be ở hiện tại đơn', 'I am, My name is'),
+      );
+      expect(splitWritingGrammarPoint('Mệnh đề thời gian với while / when'), (
+        'Mệnh đề thời gian với while / when',
+        null,
+      ));
+      expect(splitWritingGrammarPoint('Cấu trúc (A) hoặc (B)'), (
+        'Cấu trúc (A) hoặc (B)',
+        null,
+      ));
+    },
+  );
 
   group('WritingEvaluationResult & WritingSubmissionRecord', () {
     test('parses full valid qualitative JSON correctly', () {
@@ -247,10 +251,7 @@ void main() {
           'submittedAt': '',
         });
         expect(fromEmpty.attemptNumber, 1);
-        expect(
-          fromEmpty.submittedAt,
-          DateTime.fromMillisecondsSinceEpoch(0),
-        );
+        expect(fromEmpty.submittedAt, DateTime.fromMillisecondsSinceEpoch(0));
         expect(
           formatWritingSubmissionTime(DateTime.fromMillisecondsSinceEpoch(0)),
           'Lần nộp trước',
@@ -263,23 +264,26 @@ void main() {
       expect(wordCount("Hello! ... don't 25 Hồ-Chí-Minh"), 4);
     });
 
-    test('editing an empty legacy submission keeps its essay unavailable', () async {
-      final model = PreviewModel(accountId: 'old-writer');
-      const key = 'cefr-write-a1-001';
-      final result = _sampleEvaluation(
-        status: LevelEvaluationStatus.exceedsExpectations,
-      );
-      await model.saveEvaluation(key, result);
-      await model.saveItemDraft(key, 'This is a new draft.', 0);
-      await model.clearEvaluation(key);
+    test(
+      'editing an empty legacy submission keeps its essay unavailable',
+      () async {
+        final model = PreviewModel(accountId: 'old-writer');
+        const key = 'cefr-write-a1-001';
+        final result = _sampleEvaluation(
+          status: LevelEvaluationStatus.exceedsExpectations,
+        );
+        await model.saveEvaluation(key, result);
+        await model.saveItemDraft(key, 'This is a new draft.', 0);
+        await model.clearEvaluation(key);
 
-      final restored = PreviewModel(accountId: 'old-writer');
-      await restored.ensureRestored();
-      final oldAttempt = restored.getSubmissions(key, 0).single;
-      expect(oldAttempt.essay, isEmpty);
-      expect(oldAttempt.evaluation.overallScore, 9);
-      expect(restored.getDraft(key, 0), 'This is a new draft.');
-    });
+        final restored = PreviewModel(accountId: 'old-writer');
+        await restored.ensureRestored();
+        final oldAttempt = restored.getSubmissions(key, 0).single;
+        expect(oldAttempt.essay, isEmpty);
+        expect(oldAttempt.evaluation.overallScore, 9);
+        expect(restored.getDraft(key, 0), 'This is a new draft.');
+      },
+    );
 
     test(
       'PreviewModel.addSubmission / getSubmissions persists multi-attempts, survives clearEvaluation, and stays backward-compatible with saveEvaluation',
@@ -460,9 +464,13 @@ void main() {
           expect(
             kBundledIllustrations.contains(fileName),
             isTrue,
-            reason: 'Cover asset $fileName for ${item.id} not in kBundledIllustrations',
+            reason:
+                'Cover asset $fileName for ${item.id} not in kBundledIllustrations',
           );
-          expect(resolveBundledIllustrationAsset(item.coverImageAsset), isNotNull);
+          expect(
+            resolveBundledIllustrationAsset(item.coverImageAsset),
+            isNotNull,
+          );
 
           // Only cefr-write-a1-001 supports quick sample fill
           expect(
@@ -525,7 +533,10 @@ void main() {
           isCustomPrompt: true,
         );
         expect(customPrompt.supportsQuickSampleFill, isFalse);
-        expect(resolveBundledIllustrationAsset(customPrompt.coverImageAsset), isNotNull);
+        expect(
+          resolveBundledIllustrationAsset(customPrompt.coverImageAsset),
+          isNotNull,
+        );
 
         // Explicit coverImageUrl takes precedence
         final explicitCover = WritingPracticeItem.fromJson({
@@ -584,7 +595,10 @@ void main() {
         expect(byExternalId.id, '11111111-2222-4333-8444-555555555555');
         expect(byExternalId.externalId, 'cefr-write-a2-001');
         expect(byExternalId.displayTitle, 'Email hỏi tìm áo khoác bỏ quên');
-        expect(byExternalId.resolvedCategory, WritingPracticeItem.categoryLetterEmail);
+        expect(
+          byExternalId.resolvedCategory,
+          WritingPracticeItem.categoryLetterEmail,
+        );
         expect(byExternalId.expectedPoints, isNotEmpty);
         expect(byExternalId.targetGrammars, isNotEmpty);
         expect(byExternalId.sampleText, isNotNull);
@@ -600,7 +614,10 @@ void main() {
             'wordCount': {'min': 220, 'max': 260},
           },
         });
-        expect(byPromptPrefix.displayTitle, 'Làm việc từ xa hay tại văn phòng?');
+        expect(
+          byPromptPrefix.displayTitle,
+          'Làm việc từ xa hay tại văn phòng?',
+        );
         expect(byPromptPrefix.externalId, 'cefr-write-b2-001');
         expect(byPromptPrefix.targetGrammars, isNotEmpty);
         expect(byPromptPrefix.minWords, 220);
@@ -614,7 +631,10 @@ void main() {
           'prompt':
               'Public libraries remain vital hubs for community learning in the digital era. Write an essay (180-220 words) giving your view.',
         });
-        expect(unknownItem.displayTitle, isNot('Bài luận (Opinion Essay) · B2'));
+        expect(
+          unknownItem.displayTitle,
+          isNot('Bài luận (Opinion Essay) · B2'),
+        );
         expect(unknownItem.displayTitle.length, lessThanOrEqualTo(48));
         expect(unknownItem.displayTitle, startsWith('Public libraries remain'));
 
@@ -683,7 +703,10 @@ void main() {
         final service = WritingEvaluationService(client: api);
 
         await service.fetchWritingItems();
-        expect(api.requestedPaths, contains('/api/v1/assessment/writing/items'));
+        expect(
+          api.requestedPaths,
+          contains('/api/v1/assessment/writing/items'),
+        );
 
         await service.evaluateWriting(
           taskType: 'TASK_2',
@@ -751,12 +774,18 @@ void main() {
           find.byKey(const ValueKey('writing-level-dropdown')),
           findsOneWidget,
         );
-        expect(find.text('Tất cả cấp độ'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('writing-level-dropdown')),
+            matching: find.text('Tất cả'),
+          ),
+          findsOneWidget,
+        );
 
         final historyBtn = find.byKey(const ValueKey('writing-history'));
         expect(historyBtn, findsOneWidget);
         expect(
-          tester.widget<IconButton>(historyBtn).tooltip,
+          tester.widget<PracticeFilterIconButton>(historyBtn).tooltip,
           'Lịch sử làm bài',
         );
 
@@ -769,14 +798,19 @@ void main() {
           WritingPracticeItem.categoryReportProposal,
           WritingPracticeItem.categoryEssay,
         ]) {
-          expect(find.byKey(ValueKey('writing-filter-$chipId')), findsOneWidget);
+          expect(
+            find.byKey(ValueKey('writing-filter-$chipId')),
+            findsOneWidget,
+          );
         }
 
         // First card is A1 curated prompt; remote UUID A2 item is also merged with Vietnamese title
         expect(find.text('Giới thiệu bản thân với câu lạc bộ'), findsOneWidget);
         expect(find.text('Email hỏi tìm áo khoác bỏ quên'), findsOneWidget);
         expect(
-          find.byKey(const ValueKey('writing-item-11111111-2222-4333-8444-555555555555')),
+          find.byKey(
+            const ValueKey('writing-item-11111111-2222-4333-8444-555555555555'),
+          ),
           findsOneWidget,
         );
 
@@ -836,12 +870,12 @@ void main() {
         await tester.pumpAndSettle();
         for (final level in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) {
           expect(
-            find.widgetWithText(CheckedPopupMenuItem<String>, level),
+            find.byKey(ValueKey<String>('practice-level-option-$level')),
             findsOneWidget,
           );
         }
         await tester.tap(
-          find.widgetWithText(CheckedPopupMenuItem<String>, 'A1'),
+          find.byKey(const ValueKey<String>('practice-level-option-A1')),
         );
         await tester.pumpAndSettle();
 
@@ -850,14 +884,17 @@ void main() {
 
         await tester.tap(find.byKey(const ValueKey('writing-reset-filters')));
         await tester.pumpAndSettle();
-        expect(find.text('Tất cả cấp độ'), findsOneWidget);
+        expect(
+          find.descendant(of: dropdown, matching: find.text('Tất cả')),
+          findsOneWidget,
+        );
 
         await tester.ensureVisible(dropdown);
         await tester.pumpAndSettle();
         await tester.tap(dropdown);
         await tester.pumpAndSettle();
         await tester.tap(
-          find.widgetWithText(CheckedPopupMenuItem<String>, 'C1'),
+          find.byKey(const ValueKey<String>('practice-level-option-C1')),
         );
         await tester.pumpAndSettle();
         expect(find.text('Cấp độ C1'), findsOneWidget);
@@ -872,7 +909,7 @@ void main() {
         await tester.tap(dropdown);
         await tester.pumpAndSettle();
         await tester.tap(
-          find.widgetWithText(CheckedPopupMenuItem<String>, 'C2'),
+          find.byKey(const ValueKey<String>('practice-level-option-C2')),
         );
         await tester.pumpAndSettle();
         expect(find.text('Cấp độ C2'), findsOneWidget);
@@ -1172,7 +1209,10 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(
-            find.byKey(const Key('fillSampleWritingButton'), skipOffstage: false),
+            find.byKey(
+              const Key('fillSampleWritingButton'),
+              skipOffstage: false,
+            ),
             findsNothing,
             reason: 'fillSampleWritingButton must not render for ${other.id}',
           );
@@ -1250,10 +1290,7 @@ void main() {
           find.byKey(const Key('writingTopicHistoryButton')),
           findsOneWidget,
         );
-        expect(
-          find.byKey(const Key('writingTopicHistoryBadge')),
-          findsNothing,
-        );
+        expect(find.byKey(const Key('writingTopicHistoryBadge')), findsNothing);
 
         // Open empty topic history bottom sheet
         await tester.tap(find.byKey(const Key('writingTopicHistoryButton')));
@@ -1311,12 +1348,15 @@ void main() {
         await tester.tap(find.byKey(const Key('writingTopicHistoryButton')));
         await tester.pumpAndSettle();
         expect(find.text('Bài đã viết · Chủ đề này'), findsOneWidget);
+        expect(find.text('${item.displayTitle} · 2 lần viết'), findsOneWidget);
         expect(
-          find.text('${item.displayTitle} · 2 lần viết'),
+          find.byKey(ValueKey('topicHistoryCard_${sub2.id}')),
           findsOneWidget,
         );
-        expect(find.byKey(ValueKey('topicHistoryCard_${sub2.id}')), findsOneWidget);
-        expect(find.byKey(ValueKey('topicHistoryCard_${sub1.id}')), findsOneWidget);
+        expect(
+          find.byKey(ValueKey('topicHistoryCard_${sub1.id}')),
+          findsOneWidget,
+        );
         expect(find.text('Mới nhất'), findsOneWidget);
 
         await tester.ensureVisible(
@@ -1748,7 +1788,10 @@ void main() {
         expect(find.text('7.5'), findsOneWidget);
         expect(find.text('/ 10'), findsOneWidget);
         expect(find.textContaining('/ 5.0'), findsNothing);
-        expect(find.text('Bài viết đạt chuẩn A2. Bài viết tốt.'), findsOneWidget);
+        expect(
+          find.text('Bài viết đạt chuẩn A2. Bài viết tốt.'),
+          findsOneWidget,
+        );
 
         // Tab 0 (Sửa câu) is selected by default: sentence feedback + improvement steps card
         await tester.scrollUntilVisible(
@@ -1787,7 +1830,10 @@ void main() {
         // Tab 2 (Bài mẫu): switch between Bài đã nộp and Bài mẫu chuẩn A2
         await tester.tap(find.byKey(const Key('resultEssaySampleAccordion')));
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('resultSubmittedEssayTab')), findsOneWidget);
+        expect(
+          find.byKey(const Key('resultSubmittedEssayTab')),
+          findsOneWidget,
+        );
         expect(find.byKey(const Key('resultSampleEssayTab')), findsOneWidget);
         expect(find.textContaining('Yesterday I realize'), findsOneWidget);
 

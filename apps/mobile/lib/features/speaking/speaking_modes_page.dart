@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
+import 'roleplay_pages.dart';
 import 'speaking_controller.dart';
 import 'speaking_pages.dart';
 import 'voice_conversations_page.dart';
@@ -189,6 +190,60 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                         : () => previewPush(
                             context,
                             VoiceConversationsPage(controller: c),
+                          ),
+                    child: const Text('Khám phá'),
+                  ),
+                ],
+              ),
+            ),
+          if (choosing)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: LearningCard(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary25,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.theater_comedy_outlined,
+                          size: 24,
+                          color: AppColors.primary700,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            learningHeading('Nhập vai tình huống', size: 20),
+                            const SizedBox(height: 8),
+                            learningBody(
+                              'Hóa thân vào ngữ cảnh đời thực và chinh phục 3 nhiệm vụ giao tiếp.',
+                              size: 14,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  FilledButton(
+                    key: const ValueKey('speaking-mode-ROLEPLAY'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.grey900,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: c.busy || c.processing || !c.active
+                        ? null
+                        : () => previewPush(
+                            context,
+                            RoleplayCataloguePage(controller: c),
                           ),
                     child: const Text('Khám phá'),
                   ),

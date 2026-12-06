@@ -1,0 +1,3676 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Luyện tập · Viết · LingoRoad</title>
+  <style>
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("../../apps/mobile/assets/fonts/Inter-Variable.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --phone-w: 414px;
+    }
+
+    :root,
+    body,
+    .phone {
+      --bg: #F4F7FB;
+      --surface: #FFFFFF;
+      --card-bg: #FBFCFE;
+      --input-bg: #EDF1F6;
+      --ink: #1A2029;
+      --ink-secondary: #5B6574;
+      --ink-tertiary: #657482;
+      --ink-muted: #7B8799;
+      --border-light: #E4E9F0;
+      --border: #DBE2EB;
+      --border-strong: #CCD6E0;
+
+      --primary-25: #E7F6ED;
+      --primary-50: #DCF1E0;
+      --primary-100: #CCF4DC;
+      --primary-200: #9DE8B8;
+      --primary-500: #59B070;
+      --primary-600: #418A54;
+      --primary-700: #1E713B;
+      --primary-800: #20623F;
+
+      --success-bg: #EDFAF0;
+      --success-border: #04B129;
+      --success-ink: #09721A;
+
+      --warning-0: #FFF7EA;
+      --warning-border: #FFCC01;
+      --warning-amber: #E28A00;
+      --warning-300: #C16A01;
+      --warning-chip-ink: #CA8A04;
+
+      --error-bg: #FDF2F3;
+      --error-border: #FCD0D2;
+      --error-ink: #EF3D37;
+      --error-ink-dark: #B22B23;
+
+      --r-card: 16px;
+      --r-seg: 12px;
+      --r-ctrl: 8px;
+      --r-pill: 99px;
+      --r-badge: 6px;
+
+      --shadow-1: 0 2px 8px rgba(26, 32, 41, 0.04);
+      --shadow-2: 0 6px 16px rgba(26, 32, 41, 0.08);
+      --shadow-3: 0 10px 24px rgba(26, 32, 41, 0.14);
+
+      --font-display: "Be Vietnam Pro", "Inter", system-ui, -apple-system, sans-serif;
+      --font-body: "Inter", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      color: var(--ink);
+      background: #E6ECEA;
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 12px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.viewport-320,
+    body.viewport-320 .phone {
+      --phone-w: 320px;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 2px solid var(--primary-600);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .ico {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      flex: none;
+      vertical-align: middle;
+    }
+    .ico svg {
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ico.xs { width: 16px; height: 16px; }
+    .ico.sm { width: 18px; height: 18px; }
+    .ico.lg { width: 24px; height: 24px; }
+
+    /* ========== REVIEWER TOOLBAR (OUTSIDE PHONE) ========== */
+    .reviewer-bar {
+      width: min(860px, 100%);
+      max-width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #CFD9D5;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(26, 32, 41, 0.06);
+      font-size: 12px;
+    }
+    .reviewer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .reviewer-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary-500);
+    }
+    .reviewer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      max-width: 100%;
+    }
+    .rv-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      max-width: 100%;
+      background: var(--input-bg);
+      border-radius: 10px;
+    }
+    .rv-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .rv-btn:hover { color: var(--ink); }
+    .rv-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-1);
+    }
+    .rv-btn.rv-compare[aria-pressed="true"] {
+      background: var(--warning-0);
+      color: var(--warning-300);
+      box-shadow: inset 0 0 0 1px var(--warning-border);
+    }
+
+    /* ========== PHONE FRAME ========== */
+    .phone {
+      width: min(var(--phone-w), 100%);
+      height: min(888px, calc(100dvh - 84px));
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      isolation: isolate;
+      position: relative;
+      background: var(--bg);
+      border: 1px solid #C7D2CA;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 20px 54px rgba(30, 56, 37, 0.15);
+      transition: width 0.2s ease;
+    }
+
+    .statusbar {
+      height: 30px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px 0 18px;
+      color: #50585E;
+      font: 600 13px/1 system-ui, sans-serif;
+      background: var(--bg);
+    }
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .status-icons svg {
+      width: 15px;
+      height: 13px;
+      fill: currentColor;
+      display: block;
+    }
+
+    .screen {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg);
+    }
+
+    /* ========== SHARED FLUTTER WIDGETS ========== */
+    /* CustomAppButton (app_button.dart) */
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: var(--r-pill);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-sm-text { font-size: 14px; }
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover { background: #2A3340; border-color: #2A3340; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #F8FAFC; border-color: var(--border-strong); }
+    .btn-disabled,
+    .btn:disabled {
+      background: var(--border);
+      color: var(--ink-muted);
+      border-color: var(--border);
+      cursor: not-allowed;
+    }
+    .btn-disabled:hover {
+      background: var(--border);
+      border-color: var(--border);
+    }
+
+    /* FigmaCard (figma_widgets.dart) */
+    .figma-card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-card);
+      padding: 16px;
+    }
+    .figma-card.p-20 { padding: 20px; }
+    .figma-card.p-0 { padding: 0; }
+
+    /* LearningCard (learning_widgets.dart: horizontal 16, vertical 24) */
+    .learning-card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-card);
+      padding: 24px 16px;
+    }
+
+    /* FigmaPage Header & Bottom (figma_widgets.dart: NO white AppBar, NO border-bottom, NO white footer box) */
+    .figma-header {
+      flex: none;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 4px;
+      background: var(--bg);
+    }
+    .figma-header-slot {
+      width: 56px;
+      height: 48px;
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+    }
+    .figma-icon-btn {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink);
+      display: inline-grid;
+      place-items: center;
+    }
+    .figma-icon-btn:hover { background: var(--input-bg); }
+    .figma-icon-btn.is-muted { color: var(--ink-secondary); }
+    .figma-header-title {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* FigmaPage Bottom area — sits directly on #F4F7FB */
+    .figma-bottom {
+      flex: none;
+      padding: 16px 12px 24px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .figma-bottom-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    /* Divider */
+    .f-divider {
+      height: 1px;
+      background: var(--border-light);
+      border: 0;
+      margin: 16px 0;
+    }
+
+    /* ========== SCREEN 1: UNIFIED SCROLL TAB LUYỆN TẬP ========== */
+    .practice-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 16px 108px;
+      background: var(--bg);
+      scrollbar-width: none;
+    }
+    .practice-scroll::-webkit-scrollbar { display: none; }
+    .practice-scroll.is-legacy { padding-bottom: 24px; }
+
+    /* Top Heading Row (learning_preview_build.dart lines 285-307) */
+    .tab-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tab-title {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    /* PreviewLevelBadge (learning_widgets.dart lines 155-181) */
+    .preview-level-badge {
+      width: 40px;
+      height: 40px;
+      flex: none;
+      padding: 0 10px;
+      border-radius: var(--r-badge);
+      background: var(--primary-25);
+      border: 1px solid var(--primary-200);
+      color: var(--primary-500);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      display: inline-grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    /* 4-Segment Bar learningSegments (weekly_plan_pages.dart lines 11-97) */
+    .seg-bar {
+      margin-top: 24px;
+      padding: 4px;
+      background: var(--input-bg);
+      border-radius: var(--r-seg);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2px;
+    }
+    .seg-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 4px;
+      border: 0;
+      border-radius: var(--r-ctrl);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.2;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-1);
+    }
+    /* Keep segment icons dark/neutral on ALL tabs including active (exact Flutter FigmaAsset) */
+    .seg-btn .ico { color: var(--ink-secondary); }
+    .seg-btn[aria-selected="true"] .ico { color: var(--ink); }
+
+    .skill-body {
+      margin-top: 24px;
+    }
+
+    /* Toolbar Row (_levelDropdown auto-width + 48x48 History IconButton.filledTonal) */
+    .cat-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+    .dropdown-anchor {
+      position: relative;
+      display: inline-flex;
+      max-width: calc(100% - 56px);
+    }
+    .level-dropdown-btn {
+      min-height: 48px;
+      padding: 8px 12px;
+      border-radius: var(--r-ctrl);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      max-width: 100%;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .level-dropdown-btn span.dd-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .level-dropdown-btn.is-filtered {
+      background: var(--primary-700);
+      border-color: var(--primary-700);
+      color: #FFFFFF;
+    }
+    .level-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 184px;
+      z-index: 20;
+      padding: 6px 0;
+      border-radius: var(--r-seg);
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-3);
+    }
+    .level-menu-item {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+    .level-menu-item:hover { background: var(--bg); }
+    .level-menu-check {
+      width: 18px;
+      height: 18px;
+      display: inline-grid;
+      place-items: center;
+      color: var(--primary-700);
+    }
+
+    /* 48x48 History button — NO badge dot on corner! */
+    .btn-history {
+      width: 48px;
+      height: 48px;
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      border-radius: var(--r-ctrl);
+      background: var(--primary-25);
+      border: 1px solid var(--primary-100);
+      color: var(--primary-800);
+    }
+    .btn-history:hover {
+      background: var(--primary-50);
+      border-color: var(--primary-200);
+    }
+
+    /* Row 2 ChoiceChip Strip (practice_widgets.dart StadiumBorder) */
+    .choice-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px -16px 0;
+      padding: 2px 8px 2px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .choice-strip::after {
+      content: "";
+      flex: 0 0 8px;
+    }
+    .choice-strip::-webkit-scrollbar { display: none; }
+    .choice-chip {
+      flex: none;
+      min-height: 36px;
+      padding: 7px 11px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .choice-chip:hover { color: var(--ink); border-color: var(--border-strong); }
+    .choice-chip[aria-pressed="true"] {
+      background: var(--primary-25);
+      border-color: var(--primary-500);
+      color: var(--primary-700);
+    }
+
+    /* _practiceLessonCard (learning_catalogue.dart lines 361-476) */
+    .lesson-list {
+      margin-top: 12px;
+      display: grid;
+      gap: 12px;
+    }
+    .lesson-card {
+      width: 100%;
+      text-align: left;
+      display: block;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-card);
+      padding: 20px 16px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .lesson-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+    .lesson-card-title {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .lesson-card-desc {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .lesson-card-foot {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lesson-pills {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* LearningPill(..., small: true) (learning_widgets.dart lines 101-153) */
+    .l-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: var(--r-ctrl);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .l-pill.is-draft {
+      background: var(--warning-0);
+      border-color: var(--warning-0);
+      color: var(--warning-amber);
+    }
+    .l-pill.is-cefr {
+      background: var(--primary-25);
+      border-color: var(--primary-25);
+      color: var(--primary-700);
+    }
+    .l-pill.is-muted {
+      color: var(--ink-secondary);
+    }
+
+    /* Bottom-right 28x28 status circle (learning_catalogue.dart lines 451-469) */
+    .status-orb {
+      width: 28px;
+      height: 28px;
+      flex: none;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+    }
+    .status-orb.is-complete {
+      border: 2.4px solid var(--primary-600);
+      background: transparent;
+      color: var(--primary-600);
+    }
+    .status-orb.is-draft {
+      background: var(--warning-0);
+      color: var(--warning-amber);
+    }
+    .status-orb.is-new {
+      background: var(--primary-25);
+      color: var(--primary-600);
+    }
+
+    /* Section "Luyện thêm" + _SpeakingRow (speaking_topic_catalogue.dart lines 338-386 & 666-787) */
+    .extra-section {
+      margin-top: 22px;
+    }
+    .extra-heading {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .extra-row {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-card);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .extra-row:last-child { margin-bottom: 0; }
+    .extra-row:hover { border-color: var(--border-strong); }
+    .extra-icon-box {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border-radius: 12px;
+      background: var(--primary-25);
+      color: var(--primary-700);
+      display: inline-grid;
+      place-items: center;
+    }
+    .extra-row-copy {
+      flex: 1;
+      min-width: 0;
+    }
+    .extra-row-title {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .extra-row-detail {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink-secondary);
+    }
+    .extra-row-chev {
+      color: var(--ink-secondary);
+      flex: none;
+    }
+
+    /* Tab Nói 2-column Topic Grid (speaking_topic_catalogue.dart) */
+    .speaking-heading {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .speaking-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .speaking-topic-card {
+      text-align: left;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-card);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .speaking-topic-card:hover { border-color: var(--border-strong); background: var(--surface); }
+    .speaking-topic-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.28;
+      color: var(--ink);
+    }
+    .speaking-topic-desc {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+    }
+
+    .empty-state {
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-card);
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .empty-state h3 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .empty-state p {
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+    .empty-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    /* ========== LEGACY COMPARISON VIEW ("HIỆN TẠI") ========== */
+    .compare-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: var(--warning-0);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-300);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .compare-banner button {
+      flex: none;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--warning-300);
+      background: var(--surface);
+      color: var(--warning-300);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .legacy-intro {
+      background: #FFFFFF;
+      border: 1px solid #E4E9F0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .legacy-intro h2 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .legacy-intro p {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+    .legacy-chips-clipped {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin: 0 0 12px;
+      padding: 0;
+      border-right: 1px dashed rgba(239, 61, 55, 0.4);
+    }
+    .legacy-chips-clipped::-webkit-scrollbar { display: none; }
+    .legacy-chip {
+      flex: none;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid #DBE2EB;
+      background: #E4E9F0;
+      color: #5B6574;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .legacy-chip.is-active {
+      background: #DCF1E0;
+      border-color: #59B070;
+      color: #1E713B;
+      font-weight: 600;
+    }
+    .legacy-card {
+      background: #FFFFFF;
+      border: 1px solid #E4E9F0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .legacy-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .legacy-type {
+      font-size: 11px;
+      font-weight: 600;
+      color: #5B6574;
+      background: #EDF1F6;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .legacy-zero-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #657482;
+      background: #EDF1F6;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .legacy-prompt-dump {
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .legacy-meta-line {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+    .legacy-green-btn {
+      width: 100%;
+      height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: #59B070;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* ========== FLOATING 5-ICON BOTTOM NAVIGATION ========== */
+    .nav-zone {
+      position: absolute;
+      z-index: 3;
+      inset: auto 0 0;
+      padding: 12px 24px 16px;
+      background: linear-gradient(0deg, var(--bg) 42%, rgba(244, 247, 251, 0.92) 72%, rgba(244, 247, 251, 0));
+      pointer-events: none;
+    }
+    .app-nav {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 8px;
+      background: var(--surface);
+      border-radius: 44px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.18);
+    }
+    .nav-item {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      display: inline-grid;
+      place-items: center;
+      color: var(--ink);
+      opacity: 0.48;
+      padding: 0;
+    }
+    .nav-item:hover { opacity: 0.78; }
+    .nav-item svg { width: 32px; height: 32px; display: block; }
+    .nav-item[aria-current="page"] { color: var(--primary-500); opacity: 1; }
+
+    /* ========== SCREEN 2: LUYỆN VIẾT (PassageCard + KeyVocabularySection) ========== */
+    .editor-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 8px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+    .editor-scroll::-webkit-scrollbar { display: none; }
+    .editor-scroll > * { flex: none; }
+
+    .passage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .passage-meta {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+    .passage-toggle {
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      color: var(--primary-600);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .passage-toggle .ico { transition: transform 0.16s ease; }
+    .passage-toggle[aria-expanded="false"] .ico { transform: rotate(180deg); }
+
+    .passage-title {
+      margin-top: 6px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .passage-body {
+      margin-top: 8px;
+    }
+    /* Clean natural English text — NO dashed/dotted underlines (matches ContextualLookupText) */
+    .passage-en {
+      font-size: 16px;
+      line-height: 1.58;
+      color: var(--ink);
+    }
+    .word-tap {
+      display: inline;
+      padding: 0 1px;
+      margin: 0;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      line-height: inherit;
+      cursor: pointer;
+    }
+    .word-tap:hover { background: var(--primary-25); }
+    .word-tap.is-highlighted { background: var(--primary-200); }
+
+    /* Expected Points — clean thin checklist rows after Divider */
+    .ep-section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .ep-rows {
+      display: grid;
+      gap: 6px;
+    }
+    .ep-row {
+      width: 100%;
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      text-align: left;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+    }
+    .ep-row[aria-pressed="true"] { color: var(--ink); }
+    .ep-check {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      flex: none;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: inline-grid;
+      place-items: center;
+      color: transparent;
+      background: var(--surface);
+    }
+    .ep-row[aria-pressed="true"] .ep-check {
+      border-color: var(--primary-600);
+      background: var(--primary-25);
+      color: var(--primary-700);
+    }
+
+    /* KeyVocabularySection-style ExpansionTile for Target Grammars */
+    .grammar-tile summary {
+      list-style: none;
+      cursor: pointer;
+      min-height: 52px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .grammar-tile summary::-webkit-details-marker { display: none; }
+    .grammar-tile[open] summary .tile-chev { transform: rotate(180deg); }
+    .tile-chev { color: var(--ink-secondary); transition: transform 0.16s ease; }
+    .grammar-tile-body {
+      padding: 0 16px 14px;
+      border-top: 1px solid var(--border-light);
+      display: grid;
+      gap: 8px;
+    }
+    .grammar-tile-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding-top: 10px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+    .grammar-tile-row .ico { color: var(--primary-700); margin-top: 2px; }
+
+    /* Composer block — lean header right above textarea, NO bulky progress card */
+    .composer-block {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .composer-block > * { flex: none; }
+    .composer-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .composer-label {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .composer-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .composer-meta .is-good { color: var(--primary-700); font-weight: 500; }
+    .composer-meta .is-warn { color: var(--warning-300); font-weight: 500; }
+    .text-action-btn {
+      padding: 2px 0;
+      border: 0;
+      background: transparent;
+      color: var(--primary-600);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .text-action-btn:hover { text-decoration: underline; }
+
+    /* CRITICAL openspec/ui-dna.md TEXTAREA: #EDF1F6, radius 8px, padding 16px, border 1.5px INVARIANT */
+    .writing-textarea {
+      width: 100%;
+      min-height: 185px;
+      flex: 1 0 auto;
+      resize: vertical;
+      background: #EDF1F6;
+      color: #1A2029;
+      border: 1.5px solid #DBE2EB;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      vertical-align: top;
+      text-align: left;
+      box-sizing: border-box;
+      outline: none;
+      box-shadow: none;
+      transition: border-color 0.15s ease;
+    }
+    .writing-textarea::placeholder { color: #7B8799; opacity: 1; }
+    .writing-textarea:focus,
+    .writing-textarea:focus-visible {
+      border-color: #59B070;
+      outline: none;
+    }
+    .writing-textarea.is-error { border-color: #EF3D37; }
+    .writing-textarea.is-expanded { min-height: 310px; }
+
+    .editor-hint-line {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .editor-hint-line.is-error {
+      color: var(--error-ink-dark);
+      font-weight: 500;
+    }
+
+    /* AI Evaluating Overlay */
+    .eval-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: rgba(244, 247, 251, 0.94);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .eval-spinner {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 4px solid var(--primary-100);
+      border-top-color: var(--primary-500);
+      animation: spin 0.85s linear infinite;
+      margin-bottom: 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .eval-overlay h2 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .eval-overlay p {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      max-width: 280px;
+    }
+
+    /* ========== SCREEN 3: KẾT QUẢ BÀI HỌC (LearningAttemptResult + Speaking Assessment) ========== */
+    .result-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: none;
+    }
+    .result-scroll::-webkit-scrollbar { display: none; }
+    .result-scroll > * { flex: none; }
+
+    .result-page-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .result-page-sub {
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+    }
+
+    /* AssessmentCircleHeading (assessment_circle_heading.dart: text left, 104x104 circle right) */
+    .circle-heading-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .circle-heading-copy {
+      flex: 1;
+      min-width: 0;
+    }
+    .circle-heading-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .circle-heading-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+    .score-circle {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      flex: none;
+      display: grid;
+      place-items: center;
+    }
+    .score-circle svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .score-circle-track {
+      fill: none;
+      stroke: var(--input-bg);
+      stroke-width: 7;
+    }
+    .score-circle-arc {
+      fill: none;
+      stroke: var(--primary-500);
+      stroke-width: 7;
+      stroke-linecap: round;
+    }
+    .score-circle-arc.is-exceeded { stroke: var(--success-border); }
+    .score-circle-arc.is-needs-work { stroke: var(--warning-amber); }
+    .score-circle-text {
+      position: relative;
+      text-align: center;
+      line-height: 1;
+    }
+    .score-circle-text strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--primary-600);
+    }
+    .score-circle-text strong.is-exceeded { color: var(--success-ink); }
+    .score-circle-text strong.is-needs-work { color: var(--warning-300); }
+    .score-circle-text span {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* _resultQuestionChip (learning_attempt_result.dart lines 346-375) */
+    .result-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rq-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--r-ctrl);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .rq-chip.is-ok {
+      background: var(--primary-25);
+      border: 1px solid var(--primary-200);
+      color: #0A5D21;
+    }
+    .rq-chip.is-warn {
+      background: var(--warning-0);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-chip-ink);
+    }
+    .result-short-summary {
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    /* SpeakingContentAssessment 4 Criteria Bars (speaking_assessment_sections.dart lines 88-113) */
+    .criteria-heading {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .criteria-list {
+      display: grid;
+      gap: 16px;
+    }
+    .criteria-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .criteria-bar {
+      margin-top: 8px;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--input-bg);
+      overflow: hidden;
+    }
+    .criteria-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--primary-500);
+    }
+    .criteria-fill.is-warn { background: var(--warning-amber); }
+
+    /* SpeakingContentFeedback _FeedbackSection (speaking_content_feedback.dart lines 132-203) */
+    .fb-section {
+      flex: none;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .fb-section.is-strengths {
+      background: var(--primary-25);
+    }
+    .fb-section.is-improvements {
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+    }
+    .fb-section summary {
+      list-style: none;
+      cursor: pointer;
+      min-height: 56px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .fb-section summary::-webkit-details-marker { display: none; }
+    .fb-section-icon {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+    }
+    .fb-section.is-strengths .fb-section-icon { color: var(--primary-700); }
+    .fb-section.is-improvements .fb-section-icon { color: var(--warning-300); }
+    .fb-section-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .fb-count-pill {
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .fb-section.is-strengths .fb-count-pill { color: var(--primary-700); }
+    .fb-section.is-improvements .fb-count-pill { color: var(--warning-300); }
+    .fb-chev { color: var(--ink-secondary); transition: transform 0.16s ease; }
+    .fb-section[open] summary .fb-chev { transform: rotate(180deg); }
+    .fb-body {
+      padding: 0 12px 16px;
+    }
+    .strength-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .strength-row:first-child { margin-top: 0; }
+    .strength-row .ico { color: var(--primary-700); margin-top: 3px; }
+    .strength-quote {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--primary-800);
+    }
+
+    /* Improvement item exact format (speaking_content_feedback.dart lines 74-123) */
+    .imp-item { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--border-light); }
+    .imp-item:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+    .imp-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .imp-sub {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .imp-orig {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .imp-explain {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+    .imp-suggest-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--primary-25);
+    }
+    .imp-suggest-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary-700);
+    }
+    .imp-suggest-text {
+      margin-top: 4px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    /* Block 5: Sample Accordion (FigmaCard) */
+    .sample-accordion {
+      flex: none;
+      border-radius: var(--r-card);
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+    }
+    .sample-accordion summary {
+      list-style: none;
+      cursor: pointer;
+      min-height: 56px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .sample-accordion summary::-webkit-details-marker { display: none; }
+    .sample-accordion[open] summary .tile-chev { transform: rotate(180deg); }
+    .sample-acc-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border-light);
+      display: grid;
+      gap: 12px;
+    }
+    .sample-acc-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .sample-block-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+    .sample-block-text {
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    /* ========== SCREEN 4: LỊCH SỬ LUYỆN VIẾT (LearningHistoryPage) ========== */
+    .history-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: none;
+    }
+    .history-scroll::-webkit-scrollbar { display: none; }
+    .history-scroll > * { flex: none; }
+
+    .history-card {
+      width: 100%;
+      min-height: 80px;
+      padding: 15px;
+      border-radius: var(--r-card);
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+    .history-card:hover { border-color: var(--border-strong); background: var(--surface); }
+    .history-card-body { flex: 1; min-width: 0; }
+    .history-card-title {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .history-card-meta {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .history-footnote {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      text-align: center;
+    }
+
+    /* ========== TOAST ========== */
+    .toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 84px;
+      z-index: 15;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-3);
+      text-align: center;
+    }
+
+    /* ========== DIALOG BOTTOM SHEETS ========== */
+    dialog {
+      top: auto;
+      bottom: 0;
+      width: min(var(--phone-w), 100%);
+      max-width: none;
+      max-height: 84dvh;
+      margin: 0 auto;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-3);
+    }
+    dialog::backdrop { background: rgba(26, 32, 41, 0.45); }
+    @media (min-width: 481px) {
+      dialog {
+        bottom: max(20px, calc((100dvh - 888px) / 2));
+        border-radius: 24px;
+      }
+    }
+    .sheet {
+      padding: 16px 16px max(20px, env(safe-area-inset-bottom));
+      position: relative;
+    }
+    .sheet-handle {
+      display: block;
+      width: 36px;
+      height: 4px;
+      margin: -4px auto 12px;
+      border-radius: 99px;
+      background: var(--border-strong);
+    }
+    .sheet-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--input-bg);
+      color: var(--ink-secondary);
+      display: inline-grid;
+      place-items: center;
+    }
+    .sheet-close:hover { background: var(--border); color: var(--ink); }
+    .sheet-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.25;
+      padding-right: 48px;
+      color: var(--ink);
+    }
+    .sheet-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    /* Custom Prompt Form inside Dialog */
+    .form-field { margin-top: 14px; }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .choice-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .choice-row.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .choice-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: var(--r-ctrl);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .choice-btn[aria-pressed="true"] {
+      background: var(--primary-25);
+      border-color: var(--primary-500);
+      color: var(--primary-700);
+    }
+    .single-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: var(--r-pill);
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+      color: var(--ink);
+      font-size: 14.5px;
+      outline: none;
+    }
+    .single-input:focus { border-color: var(--primary-500); }
+    .sheet-textarea {
+      min-height: 112px;
+      flex: none;
+    }
+    .sheet-footer { margin-top: 16px; }
+
+    /* Word Lookup Bottom Sheet (reading_word_lookup_sheet.dart style) */
+    .lookup-word-head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-right: 48px;
+    }
+    .lookup-word-en {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .lookup-word-ipa {
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+    .lookup-meaning-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+    }
+    .lookup-meaning-vi {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .lookup-context {
+      margin-top: 8px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+    .lookup-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+    }
+
+    /* ========== RESPONSIVE: NARROW VIEWPORT 320px & MOBILE ========== */
+    @media (max-width: 480px) {
+      body {
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        padding: 0;
+        background: var(--bg);
+      }
+      .reviewer-bar {
+        flex: none;
+        width: 100%;
+        margin: 0;
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        border-top: 0;
+        padding: 6px 8px;
+        gap: 6px;
+      }
+      .rv-btn {
+        min-height: 28px;
+        padding: 3px 8px;
+        font-size: 11px;
+      }
+      .phone {
+        width: 100%;
+        flex: 1;
+        height: auto;
+        min-height: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    @media (max-width: 355px) {
+      .reviewer-bar { padding: 5px 6px; gap: 4px; }
+      .reviewer-brand { font-size: 11px; }
+      .rv-group { padding: 2px; gap: 2px; }
+      .rv-btn { min-height: 26px; padding: 2px 6px; font-size: 10.5px; }
+      .practice-scroll { padding: 14px 12px 108px; }
+      .practice-scroll.is-legacy { padding-bottom: 24px; }
+      .choice-strip { margin: 12px -12px 0; padding: 2px 4px 2px 12px; }
+      .tab-title { font-size: 30px; }
+      .seg-btn { font-size: 12.5px; gap: 6px; padding: 7px 2px; }
+      .lesson-card { padding: 16px 14px; }
+      .lesson-card-title { font-size: 18px; }
+      .l-pill { padding: 7px 10px; font-size: 13px; }
+      .nav-zone { padding: 10px 14px 14px; }
+      .editor-scroll, .result-scroll, .history-scroll { padding-inline: 12px; }
+      .result-page-title { font-size: 24px; }
+      .circle-heading-title { font-size: 19px; }
+      .score-circle { width: 88px; height: 88px; }
+      .score-circle-text strong { font-size: 25px; }
+      .figma-bottom { padding: 12px 12px 18px; }
+      .figma-bottom .btn { font-size: 13.5px; padding: 0 10px; }
+      .speaking-grid { gap: 10px; }
+    }
+
+    body.viewport-320 .practice-scroll { padding: 14px 12px 108px; }
+    body.viewport-320 .practice-scroll.is-legacy { padding-bottom: 24px; }
+    body.viewport-320 .choice-strip { margin: 12px -12px 0; padding: 2px 4px 2px 12px; }
+    body.viewport-320 .tab-title { font-size: 30px; }
+    body.viewport-320 .seg-btn { font-size: 12.5px; gap: 6px; padding: 7px 2px; }
+    body.viewport-320 .lesson-card { padding: 16px 14px; }
+    body.viewport-320 .lesson-card-title { font-size: 18px; }
+    body.viewport-320 .l-pill { padding: 7px 10px; font-size: 13px; }
+    body.viewport-320 .nav-zone { padding: 10px 14px 14px; }
+    body.viewport-320 .editor-scroll,
+    body.viewport-320 .result-scroll,
+    body.viewport-320 .history-scroll { padding-inline: 12px; }
+    body.viewport-320 .result-page-title { font-size: 24px; }
+    body.viewport-320 .circle-heading-title { font-size: 19px; }
+    body.viewport-320 .score-circle { width: 88px; height: 88px; }
+    body.viewport-320 .score-circle-text strong { font-size: 25px; }
+    body.viewport-320 .figma-bottom { padding: 12px 12px 18px; }
+    body.viewport-320 .figma-bottom .btn { font-size: 13.5px; padding: 0 10px; }
+    body.viewport-320 .speaking-grid { gap: 10px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Reviewer Toolbar (outside .phone frame) -->
+  <nav class="reviewer-bar" aria-label="Thanh công cụ kiểm duyệt thiết kế">
+    <div class="reviewer-brand">
+      <span class="reviewer-dot" aria-hidden="true"></span>
+      <span>LingoRoad · Luyện tập Viết v2</span>
+    </div>
+    <div class="reviewer-controls">
+      <div class="rv-group" role="group" aria-label="Chuyển màn hình">
+        <button type="button" class="rv-btn" data-rv-screen="list" aria-pressed="true">Màn 1 · Danh sách</button>
+        <button type="button" class="rv-btn" data-rv-screen="editor" aria-pressed="false">Màn 2 · Soạn thảo</button>
+        <button type="button" class="rv-btn" data-rv-screen="result" aria-pressed="false">Màn 3 · Kết quả</button>
+      </div>
+      <div class="rv-group" role="group" aria-label="So sánh giao diện Màn 1">
+        <button type="button" class="rv-btn" data-rv-mode="new" aria-pressed="true">Thiết kế mới</button>
+        <button type="button" class="rv-btn rv-compare" data-rv-mode="legacy" aria-pressed="false">Hiện tại (cũ)</button>
+      </div>
+      <div class="rv-group" role="group" aria-label="Kích thước khung xem">
+        <button type="button" class="rv-btn" data-rv-viewport="414" aria-pressed="true">414px</button>
+        <button type="button" class="rv-btn" data-rv-viewport="320" aria-pressed="false">320px</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile App Preview Frame -->
+  <main class="phone" id="phone" aria-label="Bản xem thử giao diện Luyện tập Viết v2 của LingoRoad">
+    <div class="statusbar" aria-hidden="true">
+      <span>10:06</span>
+      <span class="status-icons">
+        <svg viewBox="0 0 16 14"><path d="M1 4a10 10 0 0 1 14 0L8 13Z"/></svg>
+        <svg viewBox="0 0 14 14"><path d="M1 13 13 1v12Z"/></svg>
+        <svg viewBox="0 0 10 14"><path d="M3 0h4v2h2v11H1V2h2Z"/><path d="m5 3-2 5h2l-1 4 3-6H5Z" fill="#F4F7FB"/></svg>
+      </span>
+    </div>
+
+    <!-- ==================== MÀN 1: TAB LUYỆN TẬP (1 VÙNG CUỘN THỐNG NHẤT) ==================== -->
+    <section class="screen" id="screen-list" aria-label="Tab Luyện tập">
+      <div class="practice-scroll" id="practice-scroll">
+        <div class="tab-top-row">
+          <h1 class="tab-title">Luyện tập</h1>
+          <button type="button" class="preview-level-badge" id="btn-level-badge" aria-label="Trình độ A1">A1</button>
+        </div>
+
+        <div class="seg-bar" role="tablist" aria-label="Kỹ năng luyện tập">
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-skill="listening">
+            <span data-icon="headphones"></span><span>Nghe</span>
+          </button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-skill="reading">
+            <span data-icon="book"></span><span>Đọc</span>
+          </button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="true" data-skill="writing">
+            <span data-icon="noteText"></span><span>Viết</span>
+          </button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-skill="speaking">
+            <span data-icon="mic"></span><span>Nói</span>
+          </button>
+        </div>
+
+        <div class="skill-body" id="skill-body"></div>
+      </div>
+
+      <!-- Floating 5-Icon Bottom Nav (100% inline Vuesax SVG) -->
+      <div class="nav-zone">
+        <nav class="app-nav" aria-label="Thanh điều hướng chính">
+          <button type="button" class="nav-item" data-nav="Trang chủ" aria-label="Trang chủ" title="Trang chủ">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path opacity="0.4" d="M27.7733 10.68L19.04 3.69333C17.3333 2.33333 14.6667 2.32 12.9733 3.68L4.24 10.68C2.98667 11.68 2.22667 13.68 2.49333 15.2533L4.17333 25.3067C4.56 27.56 6.65333 29.3333 8.93333 29.3333H23.0667C25.32 29.3333 27.4533 27.52 27.84 25.2933L29.52 15.24C29.76 13.68 29 11.68 27.7733 10.68Z" fill="currentColor"/>
+              <path d="M16 25C15.4533 25 15 24.5467 15 24V20C15 19.4533 15.4533 19 16 19C16.5467 19 17 19.4533 17 20V24C17 24.5467 16.5467 25 16 25Z" fill="currentColor"/>
+            </svg>
+          </button>
+          <button type="button" class="nav-item" data-nav="Học" aria-label="Học" title="Học">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M29.3333 6.46667V22.32C29.3333 23.6133 28.28 24.8 26.9867 24.96L26.5733 25.0133C24.3867 25.3067 21.3067 26.2133 18.8267 27.2533C17.96 27.6133 17 26.96 17 26.0133V7.46667C17 6.97333 17.28 6.52 17.72 6.28C20.16 4.96 23.8533 3.78667 26.36 3.57333H26.44C28.04 3.57333 29.3333 4.86667 29.3333 6.46667Z" fill="currentColor"/>
+              <path d="M14.28 6.28C11.84 4.96 8.14667 3.78667 5.64 3.57333H5.54667C3.94667 3.57333 2.65333 4.86667 2.65333 6.46667V22.32C2.65333 23.6133 3.70667 24.8 5 24.96L5.41333 25.0133C7.6 25.3067 10.68 26.2133 13.16 27.2533C14.0267 27.6133 14.9867 26.96 14.9867 26.0133V7.46667C14.9867 6.96 14.72 6.52 14.28 6.28ZM6.66667 10.32H9.66667C10.2133 10.32 10.6667 10.7733 10.6667 11.32C10.6667 11.88 10.2133 12.32 9.66667 12.32H6.66667C6.12 12.32 5.66667 11.88 5.66667 11.32C5.66667 10.7733 6.12 10.32 6.66667 10.32ZM10.6667 16.32H6.66667C6.12 16.32 5.66667 15.88 5.66667 15.32C5.66667 14.7733 6.12 14.32 6.66667 14.32H10.6667C11.2133 14.32 11.6667 14.7733 11.6667 15.32C11.6667 15.88 11.2133 16.32 10.6667 16.32Z" fill="currentColor"/>
+            </svg>
+          </button>
+          <button type="button" class="nav-item" data-nav="Từ của tôi" aria-label="Từ của tôi" title="Từ của tôi">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M17.1867 7.84H6.81333C4.53333 7.84 2.66667 9.70667 2.66667 11.9867V27.1333C2.66667 29.0667 4.05333 29.8933 5.74667 28.9467L10.9867 26.0267C11.5467 25.72 12.4533 25.72 13 26.0267L18.24 28.9467C19.9467 29.88 21.3333 29.0667 21.3333 27.1333V11.9867C21.3333 9.70667 19.4667 7.84 17.1867 7.84Z" fill="currentColor"/>
+              <path d="M29.3333 6.81333V21.96C29.3333 23.8933 27.9467 24.7067 26.2533 23.7733L23.68 22.3333C23.4667 22.2133 23.3333 21.9867 23.3333 21.7467V11.9867C23.3333 8.6 20.5733 5.84 17.1867 5.84H11.76C11.2667 5.84 10.92 5.32 11.1467 4.89333C11.84 3.57333 13.2267 2.66667 14.8133 2.66667H25.1867C27.4667 2.66667 29.3333 4.53333 29.3333 6.81333Z" fill="currentColor"/>
+            </svg>
+          </button>
+          <button type="button" class="nav-item" data-nav="Luyện tập" aria-label="Luyện tập" title="Luyện tập" aria-current="page">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M21.5867 2.66667H10.4133C5.56 2.66667 2.66667 5.56 2.66667 10.4133V21.5733C2.66667 26.44 5.56 29.3333 10.4133 29.3333H21.5733C26.4267 29.3333 29.32 26.44 29.32 21.5867V10.4133C29.3333 5.56 26.44 2.66667 21.5867 2.66667ZM14.6 23.3467C14.2133 23.7333 13.48 24.1067 12.9467 24.1867L9.66667 24.6533C9.54667 24.6667 9.42667 24.68 9.30667 24.68C8.76 24.68 8.25333 24.4933 7.89333 24.1333C7.45333 23.6933 7.26667 23.0533 7.37333 22.3467L7.84 19.0667C7.92 18.52 8.28 17.8 8.68 17.4133L14.6267 11.4667C14.7333 11.7467 14.84 12.0267 14.9867 12.3467C15.12 12.6267 15.2667 12.92 15.4267 13.1867C15.56 13.4133 15.7067 13.6267 15.8267 13.7867C15.9733 14.0133 16.1467 14.2267 16.2533 14.3467C16.32 14.44 16.3733 14.5067 16.4 14.5333C16.7333 14.9333 17.12 15.3067 17.4533 15.5867C17.5467 15.68 17.6 15.7333 17.6267 15.7467C17.8267 15.9067 18.0267 16.0667 18.2 16.1867C18.4133 16.3467 18.6267 16.4933 18.8533 16.6133C19.12 16.7733 19.4133 16.92 19.7067 17.0667C20.0133 17.2 20.2933 17.32 20.5733 17.4133L14.6 23.3467ZM23.16 14.7867L21.9333 16.0267C21.8533 16.1067 21.7467 16.1467 21.64 16.1467C21.6 16.1467 21.5467 16.1467 21.52 16.1333C18.8133 15.36 16.6533 13.2 15.88 10.4933C15.84 10.3467 15.88 10.1867 15.9867 10.0933L17.2267 8.85333C19.2533 6.82667 21.1867 6.86667 23.1733 8.85333C24.1867 9.86667 24.68 10.84 24.68 11.8533C24.6667 12.8133 24.1733 13.7733 23.16 14.7867Z" fill="currentColor"/>
+            </svg>
+          </button>
+          <button type="button" class="nav-item" data-nav="Tiến độ" aria-label="Tiến độ" title="Tiến độ">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M28 30.3333H4C3.45333 30.3333 3 29.88 3 29.3333C3 28.7867 3.45333 28.3333 4 28.3333H28C28.5467 28.3333 29 28.7867 29 29.3333C29 29.88 28.5467 30.3333 28 30.3333Z" fill="currentColor"/>
+              <path d="M7.46667 11.1733H5.33333C4.6 11.1733 4 11.7733 4 12.5067V24C4 24.7333 4.6 25.3333 5.33333 25.3333H7.46667C8.2 25.3333 8.8 24.7333 8.8 24V12.5067C8.8 11.76 8.2 11.1733 7.46667 11.1733Z" fill="currentColor"/>
+              <path d="M17.0667 6.92H14.9333C14.2 6.92 13.6 7.52 13.6 8.25333V24C13.6 24.7333 14.2 25.3333 14.9333 25.3333H17.0667C17.8 25.3333 18.4 24.7333 18.4 24V8.25333C18.4 7.52 17.8 6.92 17.0667 6.92Z" fill="currentColor"/>
+              <path d="M26.6667 2.66667H24.5333C23.8 2.66667 23.2 3.26667 23.2 4V24C23.2 24.7333 23.8 25.3333 24.5333 25.3333H26.6667C27.4 25.3333 28 24.7333 28 24V4C28 3.26667 27.4 2.66667 26.6667 2.66667Z" fill="currentColor"/>
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ==================== MÀN 2: LUYỆN VIẾT (FigmaPage) ==================== -->
+    <section class="screen" id="screen-editor" aria-label="Luyện viết" hidden>
+      <header class="figma-header">
+        <div class="figma-header-slot">
+          <button type="button" class="figma-icon-btn" id="btn-editor-back" aria-label="Quay lại">
+            <span data-icon="arrowLeft" data-large></span>
+          </button>
+        </div>
+        <h2 class="figma-header-title">Luyện viết</h2>
+        <div class="figma-header-slot">
+          <button type="button" class="figma-icon-btn is-muted" id="btn-editor-flag" aria-label="Báo lỗi đề bài" title="Báo lỗi đề bài">
+            <span data-icon="flag"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="editor-scroll" id="editor-scroll">
+        <!-- Thẻ Đề bài (FigmaCard đồng bộ PassageCard) -->
+        <article class="figma-card" aria-labelledby="editor-prompt-title">
+          <div class="passage-head">
+            <span class="passage-meta" id="editor-passage-meta">Thư tín / Email · 35–70 từ · A2</span>
+            <button type="button" class="passage-toggle" id="btn-toggle-prompt" aria-expanded="true" aria-controls="prompt-collapsible">
+              <span id="toggle-prompt-label">Thu gọn đề</span>
+              <span data-icon="up" data-xs></span>
+            </button>
+          </div>
+          <h3 class="passage-title" id="editor-prompt-title"></h3>
+
+          <div class="passage-body" id="prompt-collapsible">
+            <p class="passage-en" id="editor-prompt-en" lang="en"></p>
+            <div id="expected-wrap">
+              <hr class="f-divider" style="margin: 12px 0;">
+              <div class="ep-section-label">
+                <span>Ý cần đạt</span>
+                <span id="expected-progress">0/3 ý</span>
+              </div>
+              <div class="ep-rows" id="expected-rows"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ExpansionTile Thử thách ngữ pháp mục tiêu (đồng bộ KeyVocabularySection, mặc định đóng 52px) -->
+        <details class="figma-card p-0 grammar-tile" id="grammar-tile">
+          <summary>
+            <span id="grammar-tile-title">Thử thách ngữ pháp mục tiêu (3)</span>
+            <span class="ico sm tile-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+          </summary>
+          <div class="grammar-tile-body" id="grammar-tile-body"></div>
+        </details>
+
+        <!-- Khối soạn thảo tinh gọn -->
+        <div class="composer-block">
+          <div class="composer-bar">
+            <label for="writing-textarea" class="composer-label">Bài làm của bạn</label>
+            <div class="composer-meta">
+              <span id="live-word-meta" aria-live="polite">0 / 35–70 từ</span>
+              <span aria-hidden="true">·</span>
+              <span id="draft-status-text">Sẵn sàng viết</span>
+              <button type="button" class="text-action-btn" id="btn-fill-sample">Điền mẫu thử</button>
+            </div>
+          </div>
+
+          <textarea
+            id="writing-textarea"
+            class="writing-textarea"
+            lang="en"
+            spellcheck="true"
+            placeholder="Nhập bài viết tiếng Anh của bạn tại đây (tối thiểu 20 từ để AI đánh giá)..."
+          ></textarea>
+
+          <p class="editor-hint-line" id="editor-hint-line" role="status" aria-live="polite">
+            Chạm vào bất kỳ từ tiếng Anh nào trong đề bài để tra nghĩa nhanh.
+          </p>
+        </div>
+      </div>
+
+      <!-- Đáy FigmaPage: trực tiếp trên #F4F7FB -->
+      <div class="figma-bottom">
+        <button type="button" class="btn btn-primary" id="btn-submit-eval">Gửi bài để AI đánh giá</button>
+      </div>
+
+      <div class="eval-overlay" id="eval-overlay" role="status" aria-live="polite" hidden>
+        <div class="eval-spinner" aria-hidden="true"></div>
+        <h2>AI đang đánh giá bài viết...</h2>
+        <p id="eval-loading-step">Đang phân tích 4 tiêu chí Rubric CEFR và gợi ý sửa từng câu.</p>
+      </div>
+    </section>
+
+    <!-- ==================== MÀN 3: KẾT QUẢ BÀI HỌC (FigmaPage) ==================== -->
+    <section class="screen" id="screen-result" aria-label="Kết quả bài học" hidden>
+      <header class="figma-header">
+        <div class="figma-header-slot">
+          <button type="button" class="figma-icon-btn" id="btn-result-back" aria-label="Quay lại">
+            <span data-icon="arrowLeft" data-large></span>
+          </button>
+        </div>
+        <h2 class="figma-header-title">Kết quả bài học</h2>
+        <div class="figma-header-slot" aria-hidden="true"></div>
+      </header>
+
+      <div class="result-scroll" id="result-scroll"></div>
+
+      <!-- Đáy FigmaPage (giống hệt LearningAttemptResultView dòng 157-215) -->
+      <div class="figma-bottom">
+        <button type="button" class="btn btn-primary" id="btn-rewrite">Viết lại bài này</button>
+        <div class="figma-bottom-row">
+          <button type="button" class="btn btn-secondary btn-sm-text" id="btn-next-prompt">Đề tiếp theo</button>
+          <button type="button" class="btn btn-secondary btn-sm-text" id="btn-back-list">Về danh sách</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÀN 4: LỊCH SỬ LUYỆN VIẾT (LearningHistoryPage / FigmaPage) ==================== -->
+    <section class="screen" id="screen-history" aria-label="Lịch sử luyện viết" hidden>
+      <header class="figma-header">
+        <div class="figma-header-slot">
+          <button type="button" class="figma-icon-btn" id="btn-history-back" aria-label="Quay lại">
+            <span data-icon="arrowLeft" data-large></span>
+          </button>
+        </div>
+        <h2 class="figma-header-title">Lịch sử luyện viết</h2>
+        <div class="figma-header-slot" aria-hidden="true"></div>
+      </header>
+
+      <div class="history-scroll" id="history-scroll"></div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <!-- ==================== DIALOG: TỰ TẠO ĐỀ VIẾT RIÊNG ==================== -->
+  <dialog id="dialog-custom" aria-labelledby="dialog-custom-title">
+    <div class="sheet">
+      <span class="sheet-handle" aria-hidden="true"></span>
+      <form method="dialog">
+        <button type="submit" class="sheet-close" aria-label="Đóng">
+          <span data-icon="close"></span>
+        </button>
+      </form>
+      <h2 class="sheet-title" id="dialog-custom-title">Tự tạo đề viết riêng</h2>
+      <p class="sheet-sub">Nhập chủ đề bất kỳ để luyện tập và nhận đánh giá 4 tiêu chí CEFR từ AI.</p>
+
+      <div class="form-field">
+        <span class="form-label">Loại bài viết</span>
+        <div class="choice-row" role="group" aria-label="Chọn loại bài">
+          <button type="button" class="choice-btn" data-custom-type="TASK_1" aria-pressed="true">Thư tín / Email</button>
+          <button type="button" class="choice-btn" data-custom-type="TASK_2" aria-pressed="false">Bài luận (Essay)</button>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <span class="form-label">Cấp độ mục tiêu (CEFR)</span>
+        <div class="choice-row is-4" role="group" aria-label="Chọn cấp độ CEFR">
+          <button type="button" class="choice-btn" data-custom-cefr="A1" aria-pressed="true">A1</button>
+          <button type="button" class="choice-btn" data-custom-cefr="A2" aria-pressed="false">A2</button>
+          <button type="button" class="choice-btn" data-custom-cefr="B1" aria-pressed="false">B1</button>
+          <button type="button" class="choice-btn" data-custom-cefr="B2" aria-pressed="false">B2</button>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="custom-title-input">Tên chủ đề ngắn (tùy chọn)</label>
+        <input id="custom-title-input" class="single-input" type="text" placeholder="Ví dụ: Email kể về cuối tuần của bạn">
+      </div>
+
+      <div class="form-field">
+        <div class="composer-bar" style="margin-bottom:6px">
+          <label class="form-label" for="custom-prompt-text" style="margin-bottom:0">Nội dung đề bài tiếng Anh</label>
+          <button type="button" class="text-action-btn" id="btn-custom-idea">Điền gợi ý mẫu A1</button>
+        </div>
+        <textarea
+          id="custom-prompt-text"
+          class="writing-textarea sheet-textarea"
+          lang="en"
+          placeholder="Nhập yêu cầu đề bài tiếng Anh (tối thiểu 15 ký tự)..."
+        ></textarea>
+        <p class="editor-hint-line is-error" id="custom-validation" style="margin-top:6px" hidden>
+          Vui lòng nhập nội dung đề bài ít nhất 15 ký tự.
+        </p>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-primary" id="btn-create-custom">Bắt đầu viết đề này</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== DIALOG: TRA NGHĨA TỪ VỰNG (reading_word_lookup_sheet) ==================== -->
+  <dialog id="dialog-lookup" aria-labelledby="lookup-word-en">
+    <div class="sheet">
+      <span class="sheet-handle" aria-hidden="true"></span>
+      <form method="dialog">
+        <button type="submit" class="sheet-close" aria-label="Đóng tra từ">
+          <span data-icon="close"></span>
+        </button>
+      </form>
+      <div class="lookup-word-head">
+        <h2 class="lookup-word-en" id="lookup-word-en" lang="en"></h2>
+        <span class="lookup-word-ipa" id="lookup-word-ipa"></span>
+      </div>
+      <div class="lookup-meaning-box">
+        <p class="lookup-meaning-vi" id="lookup-meaning-vi"></p>
+        <p class="lookup-context" id="lookup-context" lang="en"></p>
+      </div>
+      <p class="lookup-note">Dữ liệu tra từ nhanh minh họa đồng bộ với Reading Word Lookup Sheet.</p>
+    </div>
+  </dialog>
+
+  <!-- ==================== REAL WRITING + SIBLING TAB DATA ==================== -->
+  <script type="application/json" id="preview-data">
+  {
+    "writingItems": [
+      {
+        "id": "cefr-write-a2-001",
+        "cefrLevel": "A2",
+        "taskType": "TASK_1",
+        "taskPill": "Email",
+        "taskFullLabel": "Thư tín / Email",
+        "minWords": 35,
+        "maxWords": 70,
+        "shortTitle": "Email hỏi tìm áo khoác bỏ quên",
+        "prompt": "You recently stayed at a hotel in Hanoi and left your jacket in the room. Write an email to the receptionist: say who you are, describe your jacket, and ask how to get it back.",
+        "expectedPoints": ["Identity", "Jacket description", "Retrieval method"],
+        "expectedPointsVi": {
+          "Identity": "Giới thiệu bản thân & số phòng đã ở",
+          "Jacket description": "Mô tả đặc điểm chiếc áo khoác",
+          "Retrieval method": "Hỏi cách nhận lại đồ thất lạc"
+        },
+        "targetGrammars": [
+          "Thì quá khứ đơn (Past Simple: stayed, forgot)",
+          "Câu hỏi đề nghị lịch sự (Can you / Could you)",
+          "Liên từ nối cơ bản (and, but, because)"
+        ],
+        "sampleText": "Dear Hotel Receptionist, My name is Nam and I stayed in room 302 last weekend. Unfortunately, I forgot my dark blue jacket in the closet. Could you please check with housekeeping and inform me how I can arrange to get it back? Thank you very much for your assistance.",
+        "status": "graded",
+        "updatedAt": "Hôm nay · 09:42",
+        "draft": "Dear Receptionist, My name is Nam and I stayed in room 302 last weekend. Yesterday I realize that I forgot my dark blue jacket inside the closet. It has two white pockets. Can you check with housekeeping and tell me how can I get it back? Thank you very much for helping me.",
+        "sampleDraft": "Dear Receptionist, My name is Nam and I stayed in room 302 last weekend. Yesterday I realize that I forgot my dark blue jacket inside the closet. It has two white pockets. Can you check with housekeeping and tell me how can I get it back? Thank you very much for helping me.",
+        "evaluation": {
+          "scaledScore10": 7.5,
+          "estimatedCefr": "B1",
+          "levelEvaluation": {
+            "status": "met",
+            "labelVi": "Đạt chuẩn kỳ vọng",
+            "summaryVi": "Bài viết hoàn thành đầy đủ 3 yêu cầu của đề A2, trình bày mạch lạc danh tính, đặc điểm áo khoác và cách liên hệ nhận lại theo giọng văn lịch sự."
+          },
+          "scores": {
+            "content": 4.0,
+            "communicativeAchievement": 4.0,
+            "organisation": 3.5,
+            "language": 3.5
+          },
+          "strengths": [
+            {
+              "text": "Áp dụng chính xác thì Quá khứ đơn cho mốc thời gian cuối tuần trước (Target Grammar đạt).",
+              "quote": "My name is Nam and I stayed in room 302 last weekend."
+            },
+            {
+              "text": "Đảm bảo đủ 3 ý chính đề bài yêu cầu và giữ đúng độ dài chuẩn 53 từ (mục tiêu 35–70 từ).",
+              "quote": ""
+            },
+            {
+              "text": "Mở đầu và kết thư lịch sự, đúng văn phong giao tiếp với lễ tân khách sạn.",
+              "quote": "Thank you very much for helping me."
+            }
+          ],
+          "grammarMetCount": 2,
+          "grammarTotal": 3,
+          "improvements": [
+            {
+              "quote": "Yesterday I realize that I forgot my dark blue jacket inside the closet.",
+              "explanationVi": "Cần chia động từ 'realize' ở thì Quá khứ đơn vì có trạng từ 'Yesterday'; dùng 'left' khi nhắc tới địa điểm cụ thể sẽ tự nhiên hơn 'forgot'.",
+              "suggestion": "Yesterday I realized that I had left my dark blue jacket inside the closet."
+            },
+            {
+              "quote": "Can you check with housekeeping and tell me how can I get it back?",
+              "explanationVi": "Trong câu hỏi gián tiếp sau 'tell me', giữ trật tự chủ ngữ trước động từ ('how I can'). Dùng 'Could you please' tăng sắc thái lịch sự cho email.",
+              "suggestion": "Could you please check with housekeeping and tell me how I can get it back?"
+            },
+            {
+              "quote": "Thử thách ngữ pháp chưa áp dụng: Liên từ nối (but, because)",
+              "explanationVi": "Bài viết hiện mới chủ yếu dùng 'and'. Thử nối thêm lý do hoặc đối lập bằng 'because' hoặc 'but' để câu văn liên kết chặt chẽ hơn.",
+              "suggestion": "I left my dark blue jacket in the closet because I was in a hurry to catch my flight."
+            }
+          ]
+        }
+      },
+      {
+        "id": "cefr-write-a2-002",
+        "cefrLevel": "A2",
+        "taskType": "TASK_1",
+        "taskPill": "Email",
+        "taskFullLabel": "Thư tín / Email",
+        "minWords": 40,
+        "maxWords": 75,
+        "shortTitle": "Email xin nghỉ lớp tiếng Anh",
+        "prompt": "You cannot go to an English class tomorrow evening. Write an email (50-70 words) to your English teacher, Mr. David: explain why you cannot attend, ask what homework to prepare, and state when you will hand in the assignment.",
+        "expectedPoints": ["Reason for absence", "Ask for homework", "Submission promise"],
+        "expectedPointsVi": {
+          "Reason for absence": "Giải thích lý do không thể đến lớp",
+          "Ask for homework": "Hỏi bài tập về nhà cần chuẩn bị",
+          "Submission promise": "Hẹn thời điểm nộp bài tập"
+        },
+        "targetGrammars": [
+          "Thì tương lai đơn & khuyết thiếu (will, cannot)",
+          "Câu hỏi lịch sự trang trọng (Could you please...?)",
+          "Liên từ chỉ nguyên nhân kết quả (because, so)"
+        ],
+        "sampleText": "Dear Mr. David, I am writing to let you know that I cannot attend our English class tomorrow evening because I have a high fever. Could you please let me know what homework I should prepare for the next session? I promise to submit my assignment this Friday. Thank you very much, Minh.",
+        "status": "draft",
+        "updatedAt": "Hôm nay · 08:15",
+        "draft": "Dear Mr. David, I am writing to tell you that I cannot come to our English class tomorrow evening because I have a bad cold and fever. Could you please tell me what homework I need to prepare for the next lesson?",
+        "sampleDraft": "Dear Mr. David, I am writing to tell you that I cannot attend our English class tomorrow evening because I have a high fever. Could you please tell me what homework should I prepare for the next lesson? I will hand in my assignment on Friday morning. Thank you very much, Minh.",
+        "evaluation": null
+      },
+      {
+        "id": "cefr-write-b1-001",
+        "cefrLevel": "B1",
+        "taskType": "TASK_1",
+        "taskPill": "Email",
+        "taskFullLabel": "Thư tín / Email",
+        "minWords": 70,
+        "maxWords": 130,
+        "shortTitle": "Email gợi ý du lịch quê hương cho bạn",
+        "prompt": "An English-speaking friend named Alex is planning to visit your hometown next month and has asked for your advice. Write an email (80-120 words) to Alex: suggest the best time to visit, recommend at least two interesting places to see, and advise on what local food to try.",
+        "expectedPoints": ["Best time to visit", "Two local attractions", "Recommended food"],
+        "expectedPointsVi": {
+          "Best time to visit": "Gợi ý thời điểm du lịch đẹp nhất",
+          "Two local attractions": "Đề xuất ít nhất 2 địa điểm tham quan",
+          "Recommended food": "Gợi ý món ăn địa phương nên thử"
+        },
+        "targetGrammars": [
+          "Mẫu câu gợi ý & khuyên nhủ (You should, Why don't you, I recommend)",
+          "Câu điều kiện loại 1 (If you visit..., you will see...)",
+          "Trạng từ chỉ thứ tự và bổ sung (First, Besides, In addition)"
+        ],
+        "sampleText": "Hi Alex, I am so thrilled to hear that you are visiting Hanoi next month! Autumn is definitely the best time to come because the weather is pleasantly cool and sunny. When you are here, you should definitely visit the Old Quarter and walk around Hoan Kiem Lake. Make sure you do not miss trying Pho and Bun Cha at traditional street stalls. Let me know your travel dates so we can meet up! Warm regards, Nam.",
+        "status": "new",
+        "updatedAt": null,
+        "draft": "",
+        "sampleDraft": "Hi Alex, I am very happy to hear that you will visit Hanoi next month! First, I think early autumn is the best time to visit because the weather is cool and nice. If you come here, you should visit the Old Quarter and Hoan Kiem Lake. Besides, I recommend to try Pho and Bun Cha at local street shops because they are really delicious. Let me know when you arrive so we can hang out together! Best, Nam.",
+        "evaluation": null
+      },
+      {
+        "id": "cefr-write-b1-002",
+        "cefrLevel": "B1",
+        "taskType": "TASK_1",
+        "taskPill": "Email",
+        "taskFullLabel": "Thư tín / Email",
+        "minWords": 90,
+        "maxWords": 150,
+        "shortTitle": "Email phàn nàn dịch vụ nhà hàng",
+        "prompt": "You recently had a birthday dinner with your friends at a local restaurant, but you were very dissatisfied with the service and the food. Write a formal email (100-140 words) to the restaurant manager: state when and why you were there, explain what went wrong, and state what action you expect.",
+        "expectedPoints": ["Event and date", "Food and service issues", "Requested action"],
+        "expectedPointsVi": {
+          "Event and date": "Nêu thời gian và dịp tổ chức bữa tối",
+          "Food and service issues": "Trình bày sự cố đồ ăn và phục vụ",
+          "Requested action": "Đề xuất hướng xử lý mong muốn"
+        },
+        "targetGrammars": [
+          "Thì quá khứ tiếp diễn kết hợp quá khứ đơn (While we were having dinner, ... happened)",
+          "Cấu trúc yêu cầu lịch sự trang trọng (I would appreciate it if you could...)",
+          "Thì hiện tại hoàn thành diễn tả trải nghiệm (We have never experienced...)"
+        ],
+        "sampleText": "Dear Restaurant Manager, I am writing to express my disappointment regarding our dinner at your restaurant on November 5th for my birthday celebration. Although we booked a table in advance, we had to wait for forty minutes to be seated. Furthermore, the main courses were served completely cold and the waitstaff appeared very inattentive. As this was a special occasion, our evening was completely spoiled. I request an official explanation and an appropriate refund for our meal. I look forward to your prompt response. Yours sincerely, Minh Nguyen.",
+        "status": "new",
+        "updatedAt": null,
+        "draft": "",
+        "sampleDraft": "Dear Restaurant Manager, I am writing to complain about the dinner we had at your restaurant on November 5th for my birthday party. Although we booked a table earlier, we waited forty minutes to get seats. While we were eating, the main dishes arrived cold and the staff was very slow to help us. We have never experienced such poor service before. I would appreciate it if you can give us an explanation and a partial refund for our meal. I look forward to hear from you soon. Yours sincerely, Minh.",
+        "evaluation": null
+      },
+      {
+        "id": "cefr-write-b2-001",
+        "cefrLevel": "B2",
+        "taskType": "TASK_2",
+        "taskPill": "Essay",
+        "taskFullLabel": "Bài luận (Essay)",
+        "minWords": 140,
+        "maxWords": 220,
+        "shortTitle": "Làm việc từ xa hay tại văn phòng?",
+        "prompt": "Some people argue that working from home brings more benefits, while others believe working in an office fosters better collaboration. Discuss both views and give your opinion.",
+        "expectedPoints": ["Benefits of WFH", "Benefits of Office", "Personal stance"],
+        "expectedPointsVi": {
+          "Benefits of WFH": "Phân tích lợi ích làm việc từ xa",
+          "Benefits of Office": "Phân tích lợi ích làm việc tại văn phòng",
+          "Personal stance": "Nêu quan điểm cá nhân rõ ràng"
+        },
+        "targetGrammars": [
+          "Mệnh đề nhượng bộ & tương phản (While, Whereas, On the other hand)",
+          "Thể bị động khách quan (It is argued that... / can be observed)",
+          "Mệnh đề quan hệ xác định và không xác định (which, who)"
+        ],
+        "sampleText": "Nowadays, the debate between working remotely and working in an office has gained widespread attention. On the one hand, remote work offers flexibility and saves commuting time. On the other hand, office environments promote direct communication and team bonding. In my opinion, a hybrid model combining both approaches provides the optimal balance for modern workers.",
+        "status": "new",
+        "updatedAt": null,
+        "draft": "",
+        "sampleDraft": "In recent years, there has been an ongoing debate about whether remote work is better than working in a traditional office. On the one hand, it is argued that working from home brings clear advantages for employees who live far from city centers. They save hours of commuting every week and can manage their schedule with greater flexibility, which improves overall work-life balance. On the other hand, working in an office fosters faster face-to-face collaboration and stronger team spirit. Complex problems can often be solved more efficiently during quick in-person discussions rather than long email chains. However, remote workers sometimes feel isolated from company culture. In my opinion, while both models have clear strengths, a hybrid arrangement that combines two or three office days with remote flexibility offers the most practical solution for modern teams.",
+        "evaluation": null
+      },
+      {
+        "id": "cefr-write-b2-002",
+        "cefrLevel": "B2",
+        "taskType": "TASK_2",
+        "taskPill": "Essay",
+        "taskFullLabel": "Bài luận (Essay)",
+        "minWords": 160,
+        "maxWords": 240,
+        "shortTitle": "Học phí đại học: Miễn phí hay tự đóng?",
+        "prompt": "Some people believe that university education should be completely free for all students, while others think that students should pay tuition fees for higher education. Discuss both views and give your own opinion (180-220 words).",
+        "expectedPoints": ["Arguments for free tuition", "Arguments for paying fees", "Balanced personal view"],
+        "expectedPointsVi": {
+          "Arguments for free tuition": "Lập luận ủng hộ miễn học phí",
+          "Arguments for paying fees": "Lập luận ủng hộ thu học phí",
+          "Balanced personal view": "Quan điểm cân bằng của bản thân"
+        },
+        "targetGrammars": [
+          "Cấu trúc nhượng bộ học thuật (Although, Despite the fact that)",
+          "Thể bị động trong văn phong học thuật (Higher education should be subsidized)",
+          "Câu điều kiện kết hợp (Mixed conditionals: If tuition were free...)"
+        ],
+        "sampleText": "The issue of whether higher education should be tuition-free has sparked intense public debate. Proponents of free tertiary education assert that removing financial barriers guarantees equal opportunities for talented individuals regardless of their socio-economic background, thereby cultivating a highly skilled workforce. Conversely, opponents argue that funding universal higher education places an enormous burden on national taxpayers and might degrade teaching quality. In my opinion, while completely free education is financially challenging, governments should implement income-contingent loans and merit-based scholarships to ensure affordability without sacrificing educational excellence.",
+        "status": "new",
+        "updatedAt": null,
+        "draft": "",
+        "sampleDraft": "Whether university education should be free of charge or funded by student tuition remains a widely debated issue. Supporters of free tuition believe that higher education should be subsidized by the government so that talented students from low-income families can access equal opportunities. Removing financial pressure helps build a more educated society and reduces long-term inequality. Conversely, opponents argue that universal free universities create a heavy burden on national budgets and taxpayers. Despite the fact that free access sounds attractive, insufficient funding could reduce teaching resources and research facilities. Moreover, students who pay part of their tuition often show higher commitment to their studies. In my opinion, although making university completely free for everyone is difficult to sustain, governments should provide generous scholarships and low-interest loans so that no capable learner is denied education because of financial barriers.",
+        "evaluation": null
+      },
+      {
+        "id": "cefr-write-b2-003",
+        "cefrLevel": "B2",
+        "taskType": "TASK_2",
+        "taskPill": "Essay",
+        "taskFullLabel": "Bài luận (Essay)",
+        "minWords": 160,
+        "maxWords": 240,
+        "shortTitle": "Ảnh hưởng của smartphone tới giao tiếp",
+        "prompt": "The widespread use of smartphones and social media has negatively affected personal relationships and face-to-face communication. To what extent do you agree or disagree? Write an essay (180-220 words) supporting your position with relevant reasons and examples.",
+        "expectedPoints": ["Clear thesis/stance", "Impact on direct communication", "Constructive conclusion"],
+        "expectedPointsVi": {
+          "Clear thesis/stance": "Luận điểm đồng ý hoặc phản đối rõ ràng",
+          "Impact on direct communication": "Tác động tới giao tiếp trực tiếp",
+          "Constructive conclusion": "Kết luận mang tính xây dựng"
+        },
+        "targetGrammars": [
+          "Thì hiện tại hoàn thành & tiếp diễn (have transformed, have been decreasing)",
+          "Mệnh đề quan hệ xác định và không xác định (which, who)",
+          "Trạng từ liên kết luận điểm (First and foremost, Furthermore, Consequently)"
+        ],
+        "sampleText": "In recent years, the ubiquity of smartphones and social networking platforms has drastically reshaped the way humans interact. I firmly agree with the notion that these digital devices have largely deteriorated authentic interpersonal relationships and face-to-face communication. In daily gatherings, it has become commonplace to see individuals fixated on mobile screens rather than engaging in meaningful verbal exchanges with their companions. Moreover, online interactions tend to be superficial, lacking emotional depth and non-verbal cues essential for genuine empathy. While modern technology undeniably offers unprecedented connectivity across long distances, excessive dependency on virtual interaction inevitably weakens real-life bonds.",
+        "status": "new",
+        "updatedAt": null,
+        "draft": "",
+        "sampleDraft": "Over the past decade, smartphones and social media have transformed how people communicate every day. I largely agree that excessive use of these technologies has negatively impacted personal relationships and face-to-face conversations. First and foremost, many people who gather with family or friends spend more time checking notifications than listening attentively to the people beside them. Consequently, real conversations become shorter and less meaningful. Furthermore, online messages often lack facial expressions and tone of voice, which are vital for building genuine empathy and avoiding misunderstandings. Admittedly, digital platforms help us stay connected with relatives living abroad; however, this benefit should not replace real-life presence. In conclusion, while smartphones offer undeniable convenience, individuals need to set clear screen-free boundaries during meals and social meetings in order to protect authentic human connections.",
+        "evaluation": null
+      }
+    ],
+    "listeningSamples": [
+      {
+        "title": "Đặt bàn tại nhà hàng",
+        "desc": "Nghe đoạn hội thoại ngắn khi đặt bàn tối thứ Sáu và chọn thông tin chính xác về số người, giờ hẹn.",
+        "minutes": 5,
+        "level": "A1",
+        "state": "COMPLETED",
+        "resultText": "5/5 câu đúng"
+      },
+      {
+        "title": "Hỏi đường tới ga tàu điện",
+        "desc": "Luyện nghe chỉ dẫn phương hướng, tên tuyến tàu và thời gian di chuyển tại trung tâm thành phố.",
+        "minutes": 6,
+        "level": "A2",
+        "state": "IN_PROGRESS",
+        "resultText": null
+      },
+      {
+        "title": "Lên kế hoạch dã ngoại cuối tuần",
+        "desc": "Theo dõi cuộc thảo luận của nhóm bạn về dự báo thời tiết và vật dụng cần chuẩn bị.",
+        "minutes": 8,
+        "level": "B1",
+        "state": "NEW",
+        "resultText": null
+      }
+    ],
+    "readingSamples": [
+      {
+        "title": "A Morning in Hanoi Old Quarter",
+        "desc": "Đọc đoạn mô tả nhịp sống buổi sáng phố cổ, xác định ý chính và dẫn chứng cho từng câu hỏi.",
+        "minutes": 6,
+        "level": "A2",
+        "state": "COMPLETED",
+        "resultText": "4/5 câu đúng"
+      },
+      {
+        "title": "Healthy Study Habits for Busy Learners",
+        "desc": "Khám phá 3 thói quen giúp duy trì sự tập trung khi tự học tiếng Anh mỗi ngày.",
+        "minutes": 7,
+        "level": "B1",
+        "state": "IN_PROGRESS",
+        "resultText": null
+      },
+      {
+        "title": "Urban Green Spaces and Well-being",
+        "desc": "Bài đọc ngắn về vai trò của công viên đô thị đối với sức khỏe tinh thần cư dân.",
+        "minutes": 9,
+        "level": "B2",
+        "state": "NEW",
+        "resultText": null
+      }
+    ],
+    "speakingTopics": [
+      { "title": "Giới thiệu bản thân", "desc": "Chào hỏi, nghề nghiệp và sở thích hằng ngày" },
+      { "title": "Quán cà phê", "desc": "Gọi đồ uống và trao đổi với nhân viên phục vụ" },
+      { "title": "Hỏi đường du lịch", "desc": "Hỏi chỉ dẫn địa điểm và phương tiện công cộng" },
+      { "title": "Phỏng vấn ngắn", "desc": "Trình bày điểm mạnh và kinh nghiệm học tập" }
+    ],
+    "dictionary": {
+      "recently": ["/ˈriː.sənt.li/", "gần đây, mới đây"],
+      "stayed": ["/steɪd/", "đã lưu trú, ở lại (quá khứ của stay)"],
+      "hotel": ["/həʊˈtel/", "khách sạn"],
+      "jacket": ["/ˈdʒæk.ɪt/", "áo khoác ngắn"],
+      "receptionist": ["/rɪˈsep.ʃən.ɪst/", "nhân viên lễ tân"],
+      "describe": ["/dɪˈskraɪb/", "mô tả, miêu tả"],
+      "attend": ["/əˈtend/", "tham dự, có mặt (tại lớp/sự kiện)"],
+      "explain": ["/ɪkˈspleɪn/", "giải thích"],
+      "homework": ["/ˈhəʊm.wɜːk/", "bài tập về nhà"],
+      "prepare": ["/prɪˈpeə/", "chuẩn bị"],
+      "assignment": ["/əˈsaɪn.mənt/", "bài tập được giao"],
+      "hometown": ["/ˈhəʊm.taʊn/", "quê hương"],
+      "advice": ["/ədˈvaɪs/", "lời khuyên (danh từ không đếm được)"],
+      "suggest": ["/səˈdʒest/", "gợi ý, đề xuất"],
+      "recommend": ["/ˌrek.əˈmend/", "khuyên dùng, giới thiệu"],
+      "interesting": ["/ˈɪn.trə.stɪŋ/", "thú vị, hấp dẫn"],
+      "local": ["/ˈləʊ.kəl/", "địa phương, bản địa"],
+      "dissatisfied": ["/dɪsˈsæt.ɪs.faɪd/", "không hài lòng, bất mãn"],
+      "service": ["/ˈsɜː.vɪs/", "dịch vụ, phong cách phục vụ"],
+      "formal": ["/ˈfɔː.məl/", "trang trọng, lịch sự"],
+      "manager": ["/ˈmæn.ɪ.dʒər/", "người quản lý"],
+      "expect": ["/ɪkˈspekt/", "mong đợi, kỳ vọng"],
+      "argue": ["/ˈɑːɡ.juː/", "lập luận, tranh luận"],
+      "benefits": ["/ˈben.ɪ.fɪts/", "lợi ích, ưu điểm"],
+      "fosters": ["/ˈfɒs.təz/", "thúc đẩy, nuôi dưỡng"],
+      "collaboration": ["/kəˌlæb.əˈreɪ.ʃən/", "sự cộng tác, phối hợp nhóm"],
+      "opinion": ["/əˈpɪn.jən/", "ý kiến, quan điểm cá nhân"],
+      "university": ["/ˌjuː.nɪˈvɜː.sə.ti/", "trường đại học"],
+      "education": ["/ˌedʒ.ʊˈkeɪ.ʃən/", "giáo dục, việc học"],
+      "completely": ["/kəmˈpliːt.li/", "hoàn toàn"],
+      "tuition": ["/tjuːˈɪʃ.ən/", "học phí"],
+      "widespread": ["/ˌwaɪdˈspred/", "phổ biến rộng rãi"],
+      "smartphones": ["/ˈsmɑːt.fəʊnz/", "điện thoại thông minh"],
+      "negatively": ["/ˈneɡ.ə.tɪv.li/", "một cách tiêu cực"],
+      "relationships": ["/rɪˈleɪ.ʃən.ʃɪps/", "các mối quan hệ"],
+      "communication": ["/kəˌmjuː.nɪˈkeɪ.ʃən/", "sự giao tiếp"],
+      "extent": ["/ɪkˈstent/", "mức độ, phạm vi"],
+      "supporting": ["/səˈpɔː.tɪŋ/", "củng cố, chứng minh cho"],
+      "position": ["/pəˈzɪʃ.ən/", "lập trường, quan điểm"],
+      "relevant": ["/ˈrel.ə.vənt/", "liên quan, xác đáng"]
+    }
+  }
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ICONS = {
+        headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/>',
+        book: '<path d="M12 7a8 8 0 0 0-9-3v15a8 8 0 0 1 9 2 8 8 0 0 1 9-2V4a8 8 0 0 0-9 3Zm0 0v14"/>',
+        noteText: '<path d="M8 2v3M16 2v3M21 8.5V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5Z"/><path d="M8 11h8M8 16h4"/>',
+        mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-4 0h8"/>',
+        tune: '<path d="M4 6h10m4 0h2M4 12h4m4 0h8M4 18h12m4 0h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+        down: '<path d="m6 9 6 6 6-6"/>',
+        up: '<path d="m18 15-6-6-6 6"/>',
+        chevron: '<path d="m9 6 6 6-6 6"/>',
+        history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+        timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/>',
+        fileText: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+        check: '<path d="m5 12 4.5 4.5L19 7"/>',
+        checkBold: '<path stroke-width="2.6" d="m6 12.5 4 4L18.5 8"/>',
+        playArrow: '<path d="m9 7 8 5-8 5V7Z" fill="currentColor" stroke="none"/>',
+        pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+        editPlus: '<path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/>',
+        arrowLeft: '<path d="M19 12H5m6-6-6 6 6 6"/>',
+        flag: '<path d="M5 4v17M5 5h11l-2 4 2 4H5"/>',
+        close: '<path d="m6 6 12 12M18 6 6 18"/>',
+        tickCircle: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.3 2.3 4.8-5.1"/>',
+        infoCircle: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>',
+        bulb: '<path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.3 1.4 1.5 2.4h4.6c.2-1 .8-1.8 1.5-2.4A6 6 0 0 0 12 3Z"/>',
+        photo: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5-6 6-2-2-5 5"/>',
+        trophy: '<path d="M8 21h8m-4-4v4M6 4h12v5a6 6 0 0 1-12 0V4Zm0 2H3a2 2 0 0 0 2 4h1m12-4h3a2 2 0 0 1-2 4h-1"/>',
+        chat: '<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20l1.2-4.6A8.5 8.5 0 1 1 21 11.5Z"/>'
+      };
+
+      const glyph = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+      const iconHtml = (name, size) => '<span class="ico' + (size ? ' ' + size : '') + '" aria-hidden="true">' + glyph(name) + '</span>';
+
+      document.querySelectorAll('[data-icon]').forEach((el) => {
+        el.classList.add('ico');
+        if (el.hasAttribute('data-xs')) el.classList.add('xs');
+        if (el.hasAttribute('data-small')) el.classList.add('sm');
+        if (el.hasAttribute('data-large')) el.classList.add('lg');
+        el.innerHTML = glyph(el.dataset.icon);
+      });
+
+      const $ = (id) => document.getElementById(id);
+      const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+      const countWords = (text) => {
+        const trimmed = String(text || '').trim();
+        return trimmed ? trimmed.split(/\s+/).length : 0;
+      };
+
+      const seed = JSON.parse($('preview-data').textContent);
+      const state = {
+        writingItems: seed.writingItems,
+        listeningSamples: seed.listeningSamples,
+        readingSamples: seed.readingSamples,
+        speakingTopics: seed.speakingTopics,
+        dictionary: seed.dictionary,
+        screen: 'list',      // 'list' | 'editor' | 'result' | 'history'
+        skill: 'writing',    // 'listening' | 'reading' | 'writing' | 'speaking'
+        listMode: 'new',     // 'new' | 'legacy'
+        viewport: '414',     // '414' | '320'
+        cefrBySkill: { listening: null, reading: null, writing: null },
+        dropdownOpen: false,
+        chipFilter: 'ALL',
+        activeItemId: 'cefr-write-a2-001',
+        promptExpanded: true,
+        checkedPoints: {
+          'cefr-write-a2-001': new Set(['Identity', 'Jacket description', 'Retrieval method']),
+          'cefr-write-a2-002': new Set(['Reason for absence', 'Ask for homework'])
+        },
+        customType: 'TASK_1',
+        customCefr: 'A1'
+      };
+
+      let toastTimer = null;
+      let saveDebounce = null;
+
+      function showToast(msg) {
+        const toast = $('toast');
+        toast.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 2600);
+      }
+
+      function getActiveItem() {
+        return state.writingItems.find((it) => it.id === state.activeItemId) || state.writingItems[0];
+      }
+
+      /* ========== NAVIGATION & REVIEWER BAR ========== */
+      function setScreen(name) {
+        state.screen = name;
+        state.dropdownOpen = false;
+        $('screen-list').hidden = name !== 'list';
+        $('screen-editor').hidden = name !== 'editor';
+        $('screen-result').hidden = name !== 'result';
+        $('screen-history').hidden = name !== 'history';
+
+        document.querySelectorAll('[data-rv-screen]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.rvScreen === name));
+        });
+
+        if (name === 'list') renderListScreen();
+        else if (name === 'editor') renderEditorScreen();
+        else if (name === 'result') { ensureEvaluationForActive(); renderResultScreen(); }
+        else if (name === 'history') renderHistoryScreen();
+      }
+
+      function setListMode(mode) {
+        state.listMode = mode;
+        state.dropdownOpen = false;
+        document.querySelectorAll('[data-rv-mode]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.rvMode === mode));
+        });
+        if (mode === 'legacy') state.skill = 'writing';
+        if (state.screen !== 'list') setScreen('list');
+        else renderListScreen();
+      }
+
+      function setViewport(vp) {
+        state.viewport = vp;
+        document.body.classList.toggle('viewport-320', vp === '320');
+        document.querySelectorAll('[data-rv-viewport]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.rvViewport === vp));
+        });
+      }
+
+      /* ========== SCREEN 1: TAB LUYỆN TẬP (ALL 4 SKILLS SYNCHRONIZED) ========== */
+      function renderToolbarHtml(skill, levels) {
+        const selected = state.cefrBySkill[skill];
+        const filteredClass = selected ? ' is-filtered' : '';
+        const label = selected ? 'Cấp độ ' + selected : 'Tất cả cấp độ';
+        const options = [null].concat(levels);
+        const menuHtml = state.dropdownOpen
+          ? '<div class="level-menu" role="menu" aria-label="Chọn cấp độ CEFR">' +
+              options.map((opt) => {
+                const isChecked = opt === selected;
+                return (
+                  '<button type="button" class="level-menu-item" role="menuitemradio" aria-checked="' + isChecked + '" data-select-level="' + (opt || '') + '">' +
+                    '<span class="level-menu-check">' + (isChecked ? iconHtml('check', 'sm') : '') + '</span>' +
+                    '<span>' + (opt ? 'Cấp độ ' + opt : 'Tất cả cấp độ') + '</span>' +
+                  '</button>'
+                );
+              }).join('') +
+            '</div>'
+          : '';
+        const histLabel = skill === 'writing' ? 'Lịch sử luyện viết' : (skill === 'listening' ? 'Lịch sử luyện nghe' : 'Lịch sử luyện đọc');
+        return (
+          '<div class="cat-toolbar">' +
+            '<div class="dropdown-anchor">' +
+              '<button type="button" class="level-dropdown-btn' + filteredClass + '" id="btn-level-dropdown" aria-haspopup="menu" aria-expanded="' + state.dropdownOpen + '">' +
+                iconHtml('tune', 'sm') +
+                '<span class="dd-label">' + escapeHtml(label) + '</span>' +
+                iconHtml('down', 'sm') +
+              '</button>' +
+              menuHtml +
+            '</div>' +
+            '<button type="button" class="btn-history" data-open-history="' + skill + '" aria-label="' + histLabel + '" title="' + histLabel + '">' +
+              iconHtml('history', 'lg') +
+            '</button>' +
+          '</div>'
+        );
+      }
+
+      function renderStatusOrb(kind) {
+        if (kind === 'complete') {
+          return '<span class="status-orb is-complete" aria-hidden="true">' + iconHtml('checkBold', 'xs') + '</span>';
+        }
+        if (kind === 'draft') {
+          return '<span class="status-orb is-draft" aria-hidden="true">' + iconHtml('pen', 'xs') + '</span>';
+        }
+        return '<span class="status-orb is-new" aria-hidden="true">' + iconHtml('playArrow', 'xs') + '</span>';
+      }
+
+      function renderWritingTabHtml() {
+        if (state.listMode === 'legacy') {
+          const legacyItems = state.writingItems.filter((it) => !it.isCustomPrompt);
+          return (
+            '<div class="compare-banner">' +
+              '<span>Bản hiện tại (trước nâng cấp)</span>' +
+              '<button type="button" data-rv-mode="new">Xem thiết kế mới</button>' +
+            '</div>' +
+            '<div class="legacy-intro">' +
+              '<h2>Ngân hàng Đề Luyện Viết (CEFR)</h2>' +
+              '<p>Chọn một đề bài bên dưới để thực hành kỹ năng viết theo khung tham chiếu châu Âu CEFR và nhận đánh giá chi tiết 4 tiêu chí rubric từ AI.</p>' +
+            '</div>' +
+            '<div class="legacy-chips-clipped" aria-label="Bộ lọc cũ bị cắt mép">' +
+              '<span class="legacy-chip is-active">Tất cả</span>' +
+              '<span class="legacy-chip">Thư tín / Email</span>' +
+              '<span class="legacy-chip">Bài luận (Essay)</span>' +
+              '<span class="legacy-chip">Nghị luận ý kiến</span>' +
+              '<span class="legacy-chip">Thảo luận 2 quan điểm</span>' +
+            '</div>' +
+            legacyItems.map((item) => {
+              const scoreLabel = (item.status === 'graded' && item.evaluation)
+                ? Number(item.evaluation.scaledScore10).toFixed(1)
+                : '0.0';
+              return (
+                '<article class="legacy-card">' +
+                  '<div class="legacy-card-head">' +
+                    '<span class="legacy-type">' + escapeHtml(item.taskFullLabel) + '</span>' +
+                    '<span class="legacy-zero-badge">' + scoreLabel + '</span>' +
+                  '</div>' +
+                  '<p class="legacy-prompt-dump" lang="en">' + escapeHtml(item.prompt) + '</p>' +
+                  '<div class="legacy-meta-line">Độ dài: ' + item.minWords + ' - ' + item.maxWords + ' từ</div>' +
+                  '<button type="button" class="legacy-green-btn" data-open-prompt="' + escapeHtml(item.id) + '">Bắt đầu viết</button>' +
+                '</article>'
+              );
+            }).join('')
+          );
+        }
+
+        const levels = ['A1', 'A2', 'B1', 'B2'];
+        const activeLevel = state.cefrBySkill.writing;
+        const chips = [
+          { id: 'ALL', label: 'Tất cả' },
+          { id: 'TASK_1', label: 'Email' },
+          { id: 'TASK_2', label: 'Bài luận' },
+          { id: 'ACTIVE', label: 'Đang viết / Đã chấm' }
+        ];
+
+        const filtered = state.writingItems.filter((item) => {
+          const matchLevel = !activeLevel || item.cefrLevel === activeLevel;
+          let matchChip = true;
+          if (state.chipFilter === 'TASK_1') matchChip = item.taskType === 'TASK_1';
+          else if (state.chipFilter === 'TASK_2') matchChip = item.taskType === 'TASK_2';
+          else if (state.chipFilter === 'ACTIVE') matchChip = item.status === 'draft' || item.status === 'graded';
+          return matchLevel && matchChip;
+        });
+
+        const cardsHtml = filtered.length
+          ? filtered.map((item) => {
+              const isComplete = item.status === 'graded' && Boolean(item.evaluation);
+              const isDraft = item.status === 'draft';
+              const statusPill = !isComplete
+                ? (isDraft
+                    ? '<span class="l-pill is-draft">Đang viết</span>'
+                    : '<span class="l-pill">Chưa làm</span>')
+                : '';
+              const scorePill = isComplete
+                ? '<span class="l-pill is-muted">' + Number(item.evaluation.scaledScore10).toFixed(1) + '/10 điểm</span>'
+                : '';
+              const orbKind = isComplete ? 'complete' : (isDraft ? 'draft' : 'new');
+
+              return (
+                '<button type="button" class="lesson-card" data-open-prompt="' + escapeHtml(item.id) + '">' +
+                  '<span class="lesson-card-title">' + escapeHtml(item.shortTitle) + '</span>' +
+                  '<p class="lesson-card-desc" lang="en">' + escapeHtml(item.prompt) + '</p>' +
+                  '<div class="lesson-card-foot">' +
+                    '<div class="lesson-pills">' +
+                      statusPill +
+                      '<span class="l-pill">' + iconHtml('fileText', 'sm') + item.minWords + '–' + item.maxWords + ' từ</span>' +
+                      '<span class="l-pill is-cefr">' + escapeHtml(item.cefrLevel) + '</span>' +
+                      '<span class="l-pill is-muted">' + escapeHtml(item.taskPill) + '</span>' +
+                      scorePill +
+                    '</div>' +
+                    renderStatusOrb(orbKind) +
+                  '</div>' +
+                '</button>'
+              );
+            }).join('')
+          : '<div class="empty-state">' +
+              '<h3>Chưa có đề viết có sẵn' + (activeLevel ? ' ở cấp độ ' + escapeHtml(activeLevel) : '') + '</h3>' +
+              '<p>Bạn có thể tự tạo đề viết riêng cho trình độ này hoặc xem toàn bộ ngân hàng đề.</p>' +
+              '<div class="empty-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm-text" data-action="open-custom-level">Tự tạo đề ' + escapeHtml(activeLevel || 'riêng') + '</button>' +
+                '<button type="button" class="btn btn-secondary btn-sm-text" data-action="reset-filters">Xem tất cả cấp độ</button>' +
+              '</div>' +
+            '</div>';
+
+        return (
+          renderToolbarHtml('writing', levels) +
+          '<div class="choice-strip" role="group" aria-label="Lọc theo loại bài viết">' +
+            chips.map((c) => (
+              '<button type="button" class="choice-chip" data-chip="' + c.id + '" aria-pressed="' + (state.chipFilter === c.id) + '">' + c.label + '</button>'
+            )).join('') +
+          '</div>' +
+          '<div class="lesson-list">' + cardsHtml + '</div>' +
+          '<section class="extra-section" aria-labelledby="writing-extra-title">' +
+            '<h2 class="extra-heading" id="writing-extra-title">Luyện thêm</h2>' +
+            '<button type="button" class="extra-row" id="btn-open-custom">' +
+              '<span class="extra-icon-box" aria-hidden="true">' + iconHtml('editPlus') + '</span>' +
+              '<span class="extra-row-copy">' +
+                '<span class="extra-row-title">Tự tạo đề viết riêng</span>' +
+                '<span class="extra-row-detail">Nhập chủ đề bất kỳ và nhận chấm điểm AI</span>' +
+              '</span>' +
+              '<span class="extra-row-chev">' + iconHtml('chevron') + '</span>' +
+            '</button>' +
+          '</section>'
+        );
+      }
+
+      function renderPracticeSiblingHtml(skill) {
+        const source = skill === 'listening' ? state.listeningSamples : state.readingSamples;
+        const levels = [...new Set(source.map((s) => s.level))];
+        const activeLevel = state.cefrBySkill[skill];
+        const visible = activeLevel ? source.filter((s) => s.level === activeLevel) : source;
+
+        const cardsHtml = visible.map((lesson) => {
+          const isComplete = lesson.state === 'COMPLETED';
+          const isDraft = lesson.state === 'IN_PROGRESS';
+          const statusPill = !isComplete
+            ? (isDraft
+                ? '<span class="l-pill is-draft">Đang học</span>'
+                : '<span class="l-pill">Chưa học</span>')
+            : '';
+          const scorePill = lesson.resultText
+            ? '<span class="l-pill is-muted">' + escapeHtml(lesson.resultText) + '</span>'
+            : '';
+          const orbKind = isComplete ? 'complete' : (isDraft ? 'draft' : 'new');
+
+          return (
+            '<button type="button" class="lesson-card" data-sibling-lesson="' + escapeHtml(lesson.title) + '">' +
+              '<span class="lesson-card-title">' + escapeHtml(lesson.title) + '</span>' +
+              '<p class="lesson-card-desc">' + escapeHtml(lesson.desc) + '</p>' +
+              '<div class="lesson-card-foot">' +
+                '<div class="lesson-pills">' +
+                  statusPill +
+                  '<span class="l-pill">' + iconHtml('timer', 'sm') + lesson.minutes + ' phút</span>' +
+                  '<span class="l-pill is-cefr">' + escapeHtml(lesson.level) + '</span>' +
+                  scorePill +
+                '</div>' +
+                renderStatusOrb(orbKind) +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        return (
+          renderToolbarHtml(skill, levels) +
+          '<div class="lesson-list">' + cardsHtml + '</div>'
+        );
+      }
+
+      function renderSpeakingTabHtml() {
+        const gridHtml = state.speakingTopics.map((t) => (
+          '<button type="button" class="speaking-topic-card" data-sibling-lesson="' + escapeHtml(t.title) + '">' +
+            '<span class="extra-icon-box" aria-hidden="true">' + iconHtml('chat') + '</span>' +
+            '<span class="speaking-topic-title">' + escapeHtml(t.title) + '</span>' +
+            '<span class="speaking-topic-desc">' + escapeHtml(t.desc) + '</span>' +
+          '</button>'
+        )).join('');
+
+        return (
+          '<h2 class="speaking-heading">Chủ đề luyện nói</h2>' +
+          '<div class="speaking-grid">' + gridHtml + '</div>' +
+          '<section class="extra-section" aria-labelledby="speaking-extra-title">' +
+            '<h2 class="extra-heading" id="speaking-extra-title">Luyện thêm</h2>' +
+            '<button type="button" class="extra-row" data-sibling-lesson="Miêu tả bức tranh">' +
+              '<span class="extra-icon-box" aria-hidden="true">' + iconHtml('photo') + '</span>' +
+              '<span class="extra-row-copy">' +
+                '<span class="extra-row-title">Miêu tả bức tranh</span>' +
+                '<span class="extra-row-detail">Quan sát tranh và diễn đạt · Tối đa 60 giây</span>' +
+              '</span>' +
+              '<span class="extra-row-chev">' + iconHtml('chevron') + '</span>' +
+            '</button>' +
+            '<button type="button" class="extra-row" data-sibling-lesson="Bộ câu đọc mở rộng">' +
+              '<span class="extra-icon-box" aria-hidden="true">' + iconHtml('book') + '</span>' +
+              '<span class="extra-row-copy">' +
+                '<span class="extra-row-title">Bộ câu đọc mở rộng</span>' +
+                '<span class="extra-row-detail">Luyện thêm câu và đoạn ngắn</span>' +
+              '</span>' +
+              '<span class="extra-row-chev">' + iconHtml('chevron') + '</span>' +
+            '</button>' +
+            '<button type="button" class="extra-row" data-sibling-lesson="Thử thách phát âm">' +
+              '<span class="extra-icon-box" aria-hidden="true">' + iconHtml('trophy') + '</span>' +
+              '<span class="extra-row-copy">' +
+                '<span class="extra-row-title">Thử thách phát âm</span>' +
+                '<span class="extra-row-detail">Câu líu lưỡi theo từng màn</span>' +
+              '</span>' +
+              '<span class="extra-row-chev">' + iconHtml('chevron') + '</span>' +
+            '</button>' +
+          '</section>'
+        );
+      }
+
+      function renderListScreen() {
+        document.querySelectorAll('.seg-btn[data-skill]').forEach((btn) => {
+          btn.setAttribute('aria-selected', String(btn.dataset.skill === state.skill));
+        });
+
+        const scrollEl = $('practice-scroll');
+        scrollEl.classList.toggle('is-legacy', state.skill === 'writing' && state.listMode === 'legacy');
+
+        if (state.skill === 'writing') $('skill-body').innerHTML = renderWritingTabHtml();
+        else if (state.skill === 'listening' || state.skill === 'reading') $('skill-body').innerHTML = renderPracticeSiblingHtml(state.skill);
+        else $('skill-body').innerHTML = renderSpeakingTabHtml();
+      }
+
+      /* ========== SCREEN 2: LUYỆN VIẾT (PassageCard + KeyVocabularySection) ========== */
+      function buildCleanLookupPromptHtml(promptText) {
+        const tokens = promptText.split(/([A-Za-z]+)/);
+        return tokens.map((tok) => {
+          if (/^[A-Za-z]+$/.test(tok)) {
+            return '<button type="button" class="word-tap" data-lookup-word="' + escapeHtml(tok) + '">' + escapeHtml(tok) + '</button>';
+          }
+          return escapeHtml(tok);
+        }).join('');
+      }
+
+      function renderExpectedRows(item) {
+        const wrap = $('expected-wrap');
+        if (!item.expectedPoints || !item.expectedPoints.length) {
+          wrap.hidden = true;
+          return;
+        }
+        wrap.hidden = false;
+        if (!state.checkedPoints[item.id]) state.checkedPoints[item.id] = new Set();
+        const set = state.checkedPoints[item.id];
+        $('expected-progress').textContent = set.size + '/' + item.expectedPoints.length + ' ý';
+
+        $('expected-rows').innerHTML = item.expectedPoints.map((pt) => {
+          const on = set.has(pt);
+          const vi = (item.expectedPointsVi && item.expectedPointsVi[pt]) ? ' — ' + item.expectedPointsVi[pt] : '';
+          return (
+            '<button type="button" class="ep-row" data-ep="' + escapeHtml(pt) + '" aria-pressed="' + on + '">' +
+              '<span class="ep-check" aria-hidden="true">' + (on ? iconHtml('check', 'xs') : '') + '</span>' +
+              '<span><strong lang="en">' + escapeHtml(pt) + '</strong>' + escapeHtml(vi) + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function updateWordStatus() {
+        const item = getActiveItem();
+        const text = $('writing-textarea').value;
+        const wc = countWords(text);
+        const metaEl = $('live-word-meta');
+        const submitBtn = $('btn-submit-eval');
+        const hintEl = $('editor-hint-line');
+
+        let cls = '';
+        if (wc >= item.minWords && wc <= item.maxWords) cls = 'is-good';
+        else if (wc > item.maxWords || (wc > 0 && wc < 20)) cls = 'is-warn';
+
+        metaEl.className = cls;
+        metaEl.textContent = wc + ' / ' + item.minWords + '–' + item.maxWords + ' từ';
+
+        if (wc < 20) {
+          submitBtn.setAttribute('aria-disabled', 'true');
+          submitBtn.classList.add('btn-disabled');
+        } else {
+          submitBtn.setAttribute('aria-disabled', 'false');
+          submitBtn.classList.remove('btn-disabled');
+          $('writing-textarea').classList.remove('is-error');
+          hintEl.classList.remove('is-error');
+          hintEl.textContent = 'Chạm vào bất kỳ từ tiếng Anh nào trong đề bài để tra nghĩa nhanh.';
+        }
+      }
+
+      function renderEditorScreen() {
+        const item = getActiveItem();
+        $('editor-passage-meta').textContent = item.taskFullLabel + ' · ' + item.minWords + '–' + item.maxWords + ' từ · ' + item.cefrLevel;
+        $('editor-prompt-title').textContent = item.shortTitle;
+        $('editor-prompt-en').innerHTML = buildCleanLookupPromptHtml(item.prompt);
+
+        $('prompt-collapsible').hidden = !state.promptExpanded;
+        $('btn-toggle-prompt').setAttribute('aria-expanded', String(state.promptExpanded));
+        $('toggle-prompt-label').textContent = state.promptExpanded ? 'Thu gọn đề' : 'Xem đề';
+        $('writing-textarea').classList.toggle('is-expanded', !state.promptExpanded);
+
+        renderExpectedRows(item);
+
+        const grammars = (item.targetGrammars && item.targetGrammars.length) ? item.targetGrammars : [
+          'Chia thì động từ nhất quán theo ngữ cảnh (' + item.cefrLevel + ')',
+          'Sử dụng từ nối mạch lạc (because, although, however)',
+          'Giữ văn phong phù hợp với loại bài'
+        ];
+        $('grammar-tile').open = false;
+        $('grammar-tile-title').textContent = 'Thử thách ngữ pháp mục tiêu (' + grammars.length + ')';
+        $('grammar-tile-body').innerHTML = grammars.map((g) => (
+          '<div class="grammar-tile-row">' + iconHtml('check', 'xs') + '<span>' + escapeHtml(g) + '</span></div>'
+        )).join('');
+
+        const ta = $('writing-textarea');
+        ta.value = item.draft || '';
+        ta.classList.remove('is-error');
+        $('draft-status-text').textContent = item.draft ? 'Đã lưu nháp' : 'Chưa lưu nháp';
+        $('editor-hint-line').classList.remove('is-error');
+        $('editor-hint-line').textContent = 'Chạm vào bất kỳ từ tiếng Anh nào trong đề bài để tra nghĩa nhanh.';
+        updateWordStatus();
+        $('editor-scroll').scrollTop = 0;
+      }
+
+      function openPromptInEditor(itemId) {
+        state.activeItemId = itemId;
+        state.promptExpanded = true;
+        setScreen('editor');
+      }
+
+      /* ========== AI EVALUATION GENERATOR ========== */
+      function buildEvaluationForItem(item, draftText) {
+        if (item.id === 'cefr-write-a2-001' && item.evaluation && draftText.trim() === item.sampleDraft.trim()) {
+          return item.evaluation;
+        }
+        const wc = countWords(draftText);
+        const inRange = wc >= item.minWords && wc <= item.maxWords;
+        const checkedCount = state.checkedPoints[item.id] ? state.checkedPoints[item.id].size : 0;
+
+        let content = inRange ? 4.0 : (wc >= item.minWords * 0.75 ? 3.5 : 3.0);
+        let comm = inRange ? 4.0 : 3.5;
+        let org = wc >= item.minWords ? 3.5 : 3.0;
+        let lang = 3.5;
+
+        if (inRange && checkedCount >= 3 && wc >= item.minWords + 10) {
+          content = 4.5; comm = 4.5; org = 4.0; lang = 4.0;
+        } else if (wc < 30 && wc < item.minWords) {
+          content = 2.5; comm = 3.0; org = 2.5; lang = 2.5;
+        }
+
+        const scaledScore10 = Math.round(((content + comm + org + lang) / 4) * 2 * 10) / 10;
+        let status = 'met';
+        let labelVi = 'Đạt chuẩn kỳ vọng';
+        let summaryVi = 'Bài viết hoàn thành tốt các yêu cầu trọng tâm của đề ' + item.cefrLevel + ' với độ dài ' + wc + ' từ và văn phong rõ ràng.';
+        if (scaledScore10 >= 8.2) {
+          status = 'exceeded';
+          labelVi = 'Vượt kỳ vọng';
+          summaryVi = 'Bài viết triển khai mạch lạc ở mức vượt chuẩn ' + item.cefrLevel + ', bố cục chặt chẽ và diễn đạt tự nhiên.';
+        } else if (scaledScore10 < 6.2) {
+          status = 'needs-work';
+          labelVi = 'Cần cải thiện thêm';
+          summaryVi = 'Bài viết đã bám chủ đề nhưng còn ngắn (' + wc + ' từ so với mục tiêu ' + item.minWords + '–' + item.maxWords + ' từ); nên mở rộng thêm các ý chính.';
+        }
+
+        const cefrUpMap = { A1: 'A2', A2: 'B1', B1: 'B2', B2: 'C1' };
+        const cefrDownMap = { A1: 'A1', A2: 'A1', B1: 'A2', B2: 'B1' };
+        const estimatedCefr = status === 'exceeded'
+          ? (cefrUpMap[item.cefrLevel] || item.cefrLevel)
+          : (status === 'needs-work' ? (cefrDownMap[item.cefrLevel] || item.cefrLevel) : item.cefrLevel);
+
+        const sentences = draftText.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+        const s1 = sentences[0] || draftText.slice(0, 90);
+        const s2 = sentences[1] || s1;
+        const g0 = (item.targetGrammars && item.targetGrammars[0]) || 'Chia thì phù hợp ngữ cảnh';
+        const g2 = (item.targetGrammars && item.targetGrammars[2]) || 'Từ nối liên kết ý mạch lạc';
+
+        return {
+          scaledScore10: scaledScore10,
+          estimatedCefr: estimatedCefr,
+          levelEvaluation: { status: status, labelVi: labelVi, summaryVi: summaryVi },
+          scores: { content: content, communicativeAchievement: comm, organisation: org, language: lang },
+          grammarMetCount: status === 'exceeded' ? 3 : (status === 'needs-work' ? 1 : 2),
+          grammarTotal: 3,
+          strengths: [
+            { text: 'Áp dụng tốt cấu trúc mục tiêu: ' + g0 + '.', quote: s1 },
+            { text: 'Hoàn thành nội dung đúng mục đích giao tiếp của đề "' + item.shortTitle + '".', quote: '' }
+          ],
+          improvements: [
+            {
+              quote: s2,
+              explanationVi: 'Kiểm tra lại sự thống nhất thì động từ và cụm diễn đạt lịch sự/học thuật để tăng điểm tiêu chí Ngôn ngữ.',
+              suggestion: item.id === 'cefr-write-a2-002'
+                ? 'Could you please let me know what homework I should prepare for the next session?'
+                : 'Consider refining the phrasing with clearer linking words and precise verb forms.'
+            },
+            {
+              quote: 'Thử thách ngữ pháp nên bổ sung: ' + g2,
+              explanationVi: 'Kết hợp thêm cấu trúc mục tiêu này giúp nâng điểm tiêu chí Bố cục & Liên kết (Organisation).',
+              suggestion: (item.sampleText || '').split(/(?<=[.!?])\s+/)[1] || 'Adding a clear connector such as "because" or "however" strengthens logical flow.'
+            }
+          ]
+        };
+      }
+
+      function ensureEvaluationForActive() {
+        const item = getActiveItem();
+        if (!item.evaluation) {
+          const text = item.draft && countWords(item.draft) >= 20 ? item.draft : (item.sampleDraft || item.sampleText);
+          item.draft = text;
+          item.evaluation = buildEvaluationForItem(item, text);
+          item.status = 'graded';
+          item.updatedAt = 'Vừa chấm xong';
+        }
+      }
+
+      /* ========== SCREEN 3: KẾT QUẢ BÀI HỌC ========== */
+      function renderResultScreen() {
+        const item = getActiveItem();
+        const ev = item.evaluation;
+        const score = Number(ev.scaledScore10);
+        const wc = countWords(item.draft || item.sampleDraft);
+        const radius = 45;
+        const circ = 2 * Math.PI * radius;
+        const offset = circ * (1 - Math.min(1, Math.max(0, score / 10)));
+
+        const lvlStatus = ev.levelEvaluation.status;
+        const toneClass = lvlStatus === 'exceeded' ? 'is-exceeded' : (lvlStatus === 'needs-work' ? 'is-needs-work' : '');
+        const wcOk = wc >= item.minWords && wc <= item.maxWords;
+        const gMet = ev.grammarMetCount != null ? ev.grammarMetCount : 2;
+        const gTotal = ev.grammarTotal || 3;
+
+        const criteria = [
+          { key: 'content', label: 'Nội dung' },
+          { key: 'communicativeAchievement', label: 'Hiệu quả giao tiếp' },
+          { key: 'organisation', label: 'Bố cục & Liên kết' },
+          { key: 'language', label: 'Ngôn ngữ' }
+        ];
+
+        const criteriaHtml = criteria.map((c) => {
+          const val = Number(ev.scores[c.key] || 3.5);
+          const pct = Math.round((val / 5) * 100);
+          return (
+            '<div>' +
+              '<div class="criteria-row-head">' +
+                '<span>' + c.label + '</span>' +
+                '<span>' + val.toFixed(1) + ' / 5.0</span>' +
+              '</div>' +
+              '<div class="criteria-bar" role="progressbar" aria-valuenow="' + val.toFixed(1) + '" aria-valuemin="0" aria-valuemax="5" aria-label="' + c.label + '">' +
+                '<div class="criteria-fill' + (val < 3.5 ? ' is-warn' : '') + '" style="width:' + pct + '%"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        const strengthsHtml = ev.strengths.map((st) => (
+          '<div class="strength-row">' +
+            iconHtml('check', 'xs') +
+            '<div><span>' + escapeHtml(st.text) + '</span>' +
+              (st.quote ? '<span class="strength-quote" lang="en">“' + escapeHtml(st.quote) + '”</span>' : '') +
+            '</div>' +
+          '</div>'
+        )).join('');
+
+        const improvementsHtml = ev.improvements.map((imp, idx) => (
+          '<div class="imp-item">' +
+            '<div class="imp-num">Gợi ý ' + String(idx + 1).padStart(2, '0') + '</div>' +
+            '<div class="imp-sub">Bạn đã viết</div>' +
+            '<div class="imp-orig" lang="en">' + escapeHtml(imp.quote) + '</div>' +
+            '<p class="imp-explain">' + escapeHtml(imp.explanationVi) + '</p>' +
+            '<div class="imp-suggest-box">' +
+              '<div class="imp-suggest-label">Gợi ý diễn đạt</div>' +
+              '<div class="imp-suggest-text" lang="en">' + escapeHtml(imp.suggestion) + '</div>' +
+            '</div>' +
+          '</div>'
+        )).join('');
+
+        const sampleText = item.sampleText || 'Đề viết tự tạo không có bài mẫu cố định; bạn có thể đối chiếu trực tiếp với các gợi ý diễn đạt ở trên.';
+
+        $('result-scroll').innerHTML =
+          /* Đầu trang giống hệt LearningAttemptResultView */
+          '<div>' +
+            '<h1 class="result-page-title">' + escapeHtml(item.shortTitle) + '</h1>' +
+            '<p class="result-page-sub">Kết quả lượt luyện viết đã được lưu. Bạn có thể xem chi tiết điểm thành phần và gợi ý sửa từng câu bên dưới.</p>' +
+          '</div>' +
+
+          /* Thẻ 1: FigmaCard p-20 — AssessmentCircleHeading + _resultQuestionChip */
+          '<section class="figma-card p-20" aria-label="Tổng quan điểm số">' +
+            '<div class="circle-heading-row">' +
+              '<div class="circle-heading-copy">' +
+                '<h3 class="circle-heading-title">' + escapeHtml(ev.levelEvaluation.labelVi) + '</h3>' +
+                '<p class="circle-heading-sub">Điểm tổng bài viết theo chuẩn CEFR</p>' +
+              '</div>' +
+              '<div class="score-circle" aria-label="Điểm tổng ' + score.toFixed(1) + ' trên 10">' +
+                '<svg viewBox="0 0 104 104" aria-hidden="true">' +
+                  '<circle class="score-circle-track" cx="52" cy="52" r="' + radius + '"/>' +
+                  '<circle class="score-circle-arc ' + toneClass + '" cx="52" cy="52" r="' + radius + '" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '"/>' +
+                '</svg>' +
+                '<div class="score-circle-text"><strong class="' + toneClass + '">' + score.toFixed(1) + '</strong><span>/ 10</span></div>' +
+              '</div>' +
+            '</div>' +
+            '<hr class="f-divider">' +
+            '<div class="result-chips">' +
+              '<span class="rq-chip is-ok">' + iconHtml('tickCircle', 'xs') + 'Ước lượng ' + escapeHtml(ev.estimatedCefr) + '</span>' +
+              '<span class="rq-chip ' + (wcOk ? 'is-ok' : 'is-warn') + '">' + iconHtml(wcOk ? 'tickCircle' : 'infoCircle', 'xs') + wc + ' từ</span>' +
+              '<span class="rq-chip ' + (gMet >= gTotal ? 'is-ok' : 'is-warn') + '">' + iconHtml(gMet >= gTotal ? 'tickCircle' : 'infoCircle', 'xs') + gMet + '/' + gTotal + ' ngữ pháp</span>' +
+            '</div>' +
+            '<p class="result-short-summary">' + escapeHtml(ev.levelEvaluation.summaryVi) + '</p>' +
+          '</section>' +
+
+          /* Thẻ 2: LearningCard 4 tiêu chí Rubric CEFR (giống SpeakingContentAssessment) */
+          '<section class="learning-card" aria-label="Chi tiết 4 tiêu chí">' +
+            '<h3 class="criteria-heading">Chi tiết 4 tiêu chí</h3>' +
+            '<div class="criteria-list">' + criteriaHtml + '</div>' +
+          '</section>' +
+
+          /* Khối 3: Điểm làm tốt & Ngữ pháp đạt (SpeakingContentFeedback) */
+          '<details class="fb-section is-strengths">' +
+            '<summary>' +
+              '<span class="fb-section-icon">' + iconHtml('tickCircle') + '</span>' +
+              '<span class="fb-section-title">Điểm làm tốt &amp; Ngữ pháp đạt</span>' +
+              '<span class="fb-count-pill">' + ev.strengths.length + '</span>' +
+              '<span class="ico sm fb-chev" aria-hidden="true">' + glyph('down') + '</span>' +
+            '</summary>' +
+            '<div class="fb-body">' + strengthsHtml + '</div>' +
+          '</details>' +
+
+          /* Khối 4: Gợi ý cải thiện (SpeakingContentFeedback) */
+          '<details class="fb-section is-improvements" open>' +
+            '<summary>' +
+              '<span class="fb-section-icon">' + iconHtml('bulb') + '</span>' +
+              '<span class="fb-section-title">Gợi ý cải thiện</span>' +
+              '<span class="fb-count-pill">' + ev.improvements.length + '</span>' +
+              '<span class="ico sm fb-chev" aria-hidden="true">' + glyph('down') + '</span>' +
+            '</summary>' +
+            '<div class="fb-body">' + improvementsHtml + '</div>' +
+          '</details>' +
+
+          /* Khối 5: Bài viết của bạn & Bài mẫu tham khảo (mặc định thu gọn, ghi rõ dữ liệu mẫu) */
+          '<details class="sample-accordion">' +
+            '<summary>' +
+              '<span>Bài viết của bạn &amp; Bài mẫu tham khảo</span>' +
+              '<span class="ico sm tile-chev" aria-hidden="true">' + glyph('down') + '</span>' +
+            '</summary>' +
+            '<div class="sample-acc-body">' +
+              '<p class="sample-acc-note">Dữ liệu mẫu minh họa theo chuẩn CEFR (' + escapeHtml(item.cefrLevel) + ').</p>' +
+              '<div>' +
+                '<div class="sample-block-label">Bài viết của bạn (' + wc + ' từ)</div>' +
+                '<div class="sample-block-text" lang="en">' + escapeHtml(item.draft || item.sampleDraft) + '</div>' +
+              '</div>' +
+              '<div>' +
+                '<div class="sample-block-label">Bài mẫu tham khảo</div>' +
+                '<div class="sample-block-text" lang="en">' + escapeHtml(sampleText) + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</details>';
+
+        $('result-scroll').scrollTop = 0;
+      }
+
+      /* ========== SCREEN 4: LỊCH SỬ LUYỆN VIẾT (LearningHistoryPage) ========== */
+      function renderHistoryScreen() {
+        const rows = state.writingItems.filter((it) => it.status === 'graded' || it.status === 'draft');
+        if (!rows.length) {
+          $('history-scroll').innerHTML =
+            '<div class="empty-state"><h3>Chưa có lượt luyện viết nào</h3><p>Các bài bạn lưu nháp hoặc gửi AI đánh giá sẽ hiển thị tại đây.</p></div>';
+          return;
+        }
+        $('history-scroll').innerHTML =
+          rows.map((it) => {
+            const isGraded = it.status === 'graded' && Boolean(it.evaluation);
+            const meta = isGraded
+              ? Number(it.evaluation.scaledScore10).toFixed(1) + '/10 điểm · ' + it.evaluation.levelEvaluation.labelVi + ' · ' + (it.updatedAt || 'Gần đây')
+              : 'Đang viết · ' + countWords(it.draft) + ' từ · Tiếp tục · ' + (it.updatedAt || 'Gần đây');
+            return (
+              '<button type="button" class="history-card" data-history-id="' + escapeHtml(it.id) + '" data-history-target="' + (isGraded ? 'result' : 'editor') + '">' +
+                '<span class="history-card-body">' +
+                  '<span class="history-card-title">' + escapeHtml(it.shortTitle) + '</span>' +
+                  '<span class="history-card-meta">' + escapeHtml(meta) + '</span>' +
+                '</span>' +
+                '<span class="ico lg" style="color:var(--ink-secondary)">' + glyph('chevron') + '</span>' +
+              '</button>'
+            );
+          }).join('') +
+          '<p class="history-footnote">Dữ liệu mẫu minh họa · Đồng bộ bố cục LearningHistoryPage.</p>';
+        $('history-scroll').scrollTop = 0;
+      }
+
+      /* ========== DIALOGS ========== */
+      function openCustomDialog(presetLevel) {
+        if (presetLevel && ['A1', 'A2', 'B1', 'B2'].includes(presetLevel)) state.customCefr = presetLevel;
+        syncCustomDialogControls();
+        $('custom-validation').hidden = true;
+        $('custom-prompt-text').classList.remove('is-error');
+        $('dialog-custom').showModal();
+      }
+
+      function syncCustomDialogControls() {
+        document.querySelectorAll('[data-custom-type]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.customType === state.customType));
+        });
+        document.querySelectorAll('[data-custom-cefr]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.customCefr === state.customCefr));
+        });
+      }
+
+      function openWordLookup(wordBtn) {
+        document.querySelectorAll('.word-tap.is-highlighted').forEach((el) => el.classList.remove('is-highlighted'));
+        wordBtn.classList.add('is-highlighted');
+        const raw = wordBtn.dataset.lookupWord;
+        const key = raw.toLowerCase();
+        const entry = state.dictionary[key];
+        const item = getActiveItem();
+        $('lookup-word-en').textContent = raw;
+        $('lookup-word-ipa').textContent = entry ? entry[0] : '/tra từ nhanh/';
+        $('lookup-meaning-vi').textContent = entry ? entry[1] : 'Từ vựng tiếng Anh xuất hiện trong đề bài (bản xem thử chỉ nạp sẵn 40 từ khóa minh họa).';
+        $('lookup-context').textContent = 'Ngữ cảnh: “' + item.prompt + '”';
+        $('dialog-lookup').showModal();
+      }
+
+      /* ========== EVENT DELEGATION ========== */
+      document.addEventListener('click', (event) => {
+        const btn = event.target.closest('button');
+
+        // Close CEFR popup menu if clicked outside dropdown anchor
+        if (state.dropdownOpen && !event.target.closest('.dropdown-anchor')) {
+          state.dropdownOpen = false;
+          renderListScreen();
+        }
+
+        if (!btn) return;
+
+        if (btn.dataset.rvScreen) { setScreen(btn.dataset.rvScreen); return; }
+        if (btn.dataset.rvMode) { setListMode(btn.dataset.rvMode); return; }
+        if (btn.dataset.rvViewport) { setViewport(btn.dataset.rvViewport); return; }
+
+        if (btn.dataset.skill) {
+          state.skill = btn.dataset.skill;
+          state.dropdownOpen = false;
+          if (state.skill !== 'writing' && state.listMode === 'legacy') {
+            state.listMode = 'new';
+            document.querySelectorAll('[data-rv-mode]').forEach((b) => {
+              b.setAttribute('aria-pressed', String(b.dataset.rvMode === 'new'));
+            });
+          }
+          renderListScreen();
+          return;
+        }
+
+        if (btn.id === 'btn-level-dropdown') {
+          state.dropdownOpen = !state.dropdownOpen;
+          renderListScreen();
+          return;
+        }
+
+        if (btn.hasAttribute('data-select-level')) {
+          const val = btn.dataset.selectLevel;
+          state.cefrBySkill[state.skill] = val || null;
+          state.dropdownOpen = false;
+          renderListScreen();
+          return;
+        }
+
+        if (btn.dataset.openHistory) {
+          if (btn.dataset.openHistory === 'writing') {
+            setScreen('history');
+          } else {
+            showToast('Lịch sử ' + (btn.dataset.openHistory === 'listening' ? 'luyện nghe' : 'luyện đọc') + ' dùng chung màn hình FigmaPage như Lịch sử luyện viết.');
+          }
+          return;
+        }
+
+        if (btn.dataset.chip) {
+          state.chipFilter = btn.dataset.chip;
+          renderListScreen();
+          return;
+        }
+
+        if (btn.dataset.openPrompt) {
+          openPromptInEditor(btn.dataset.openPrompt);
+          return;
+        }
+
+        if (btn.id === 'btn-open-custom') {
+          openCustomDialog(state.cefrBySkill.writing || 'A1');
+          return;
+        }
+
+        if (btn.dataset.action === 'open-custom-level') {
+          openCustomDialog(state.cefrBySkill.writing || 'A1');
+          return;
+        }
+
+        if (btn.dataset.action === 'reset-filters') {
+          state.cefrBySkill.writing = null;
+          state.chipFilter = 'ALL';
+          renderListScreen();
+          return;
+        }
+
+        if (btn.dataset.siblingLesson) {
+          showToast('Bài mẫu đối chiếu: "' + btn.dataset.siblingLesson + '" · Dùng chung hệ widget với tab Viết.');
+          return;
+        }
+
+        if (btn.dataset.nav) {
+          if (btn.dataset.nav !== 'Luyện tập') {
+            showToast('Tab "' + btn.dataset.nav + '" · Bản xem thử tập trung vào mục Luyện tập.');
+          }
+          return;
+        }
+
+        if (btn.dataset.lookupWord) {
+          openWordLookup(btn);
+          return;
+        }
+
+        if (btn.dataset.ep) {
+          const item = getActiveItem();
+          if (!state.checkedPoints[item.id]) state.checkedPoints[item.id] = new Set();
+          const set = state.checkedPoints[item.id];
+          if (set.has(btn.dataset.ep)) set.delete(btn.dataset.ep);
+          else set.add(btn.dataset.ep);
+          renderExpectedRows(item);
+          return;
+        }
+
+        if (btn.dataset.customType) {
+          state.customType = btn.dataset.customType;
+          syncCustomDialogControls();
+          return;
+        }
+
+        if (btn.dataset.customCefr) {
+          state.customCefr = btn.dataset.customCefr;
+          syncCustomDialogControls();
+          return;
+        }
+
+        if (btn.dataset.historyId) {
+          state.activeItemId = btn.dataset.historyId;
+          setScreen(btn.dataset.historyTarget === 'result' ? 'result' : 'editor');
+          return;
+        }
+      });
+
+      $('btn-level-badge').addEventListener('click', () => {
+        showToast('A1 là mức minh họa của bản xem trước.');
+      });
+
+      // Screen 2 controls
+      $('btn-editor-back').addEventListener('click', () => setScreen('list'));
+      $('btn-editor-flag').addEventListener('click', () => showToast('Đã ghi nhận phản hồi chất lượng đề bài (minh họa).'));
+
+      $('btn-toggle-prompt').addEventListener('click', () => {
+        state.promptExpanded = !state.promptExpanded;
+        $('prompt-collapsible').hidden = !state.promptExpanded;
+        $('btn-toggle-prompt').setAttribute('aria-expanded', String(state.promptExpanded));
+        $('toggle-prompt-label').textContent = state.promptExpanded ? 'Thu gọn đề' : 'Xem đề';
+        $('writing-textarea').classList.toggle('is-expanded', !state.promptExpanded);
+      });
+
+      $('writing-textarea').addEventListener('input', () => {
+        const item = getActiveItem();
+        const val = $('writing-textarea').value;
+        item.draft = val;
+        if (val.trim() && item.status === 'new') {
+          item.status = 'draft';
+          item.updatedAt = 'Vừa lưu nháp';
+        }
+        updateWordStatus();
+        $('draft-status-text').textContent = 'Đang lưu...';
+        clearTimeout(saveDebounce);
+        saveDebounce = setTimeout(() => {
+          $('draft-status-text').textContent = val.trim() ? 'Đã lưu nháp' : 'Chưa lưu nháp';
+        }, 400);
+      });
+
+      $('btn-fill-sample').addEventListener('click', () => {
+        const item = getActiveItem();
+        const sample = item.sampleDraft || item.sampleText ||
+          'Hi friend, I want to tell you about my last weekend in Hanoi. On Saturday morning, I went to Hoan Kiem Lake with my sister and took many photos. In the afternoon, we visited a small bookstore because we both enjoy reading.';
+        $('writing-textarea').value = sample;
+        item.draft = sample;
+        if (item.status === 'new') {
+          item.status = 'draft';
+          item.updatedAt = 'Vừa lưu nháp';
+        }
+        $('draft-status-text').textContent = 'Đã lưu nháp';
+        updateWordStatus();
+        showToast('Đã điền bài nháp mẫu minh họa · Nhấn "Gửi bài để AI đánh giá" để xem Kết quả.');
+      });
+
+      $('btn-submit-eval').addEventListener('click', () => {
+        const item = getActiveItem();
+        const text = $('writing-textarea').value;
+        const wc = countWords(text);
+        if (wc < 20) {
+          $('writing-textarea').classList.add('is-error');
+          const hint = $('editor-hint-line');
+          hint.classList.add('is-error');
+          hint.textContent = 'Cần tối thiểu 20 từ để AI đánh giá (hiện có ' + wc + ' từ). Bạn có thể bấm "Điền mẫu thử".';
+          $('writing-textarea').focus();
+          return;
+        }
+        const overlay = $('eval-overlay');
+        const step = $('eval-loading-step');
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        overlay.hidden = false;
+        step.textContent = 'Đang phân tích Nội dung, Hiệu quả giao tiếp, Bố cục & Ngôn ngữ...';
+        setTimeout(() => {
+          step.textContent = 'Đang tổng hợp điểm thành phần và gợi ý diễn đạt từng câu...';
+        }, reduced ? 60 : 400);
+        setTimeout(() => {
+          item.draft = text;
+          item.evaluation = buildEvaluationForItem(item, text);
+          item.status = 'graded';
+          item.updatedAt = 'Vừa chấm xong';
+          overlay.hidden = true;
+          setScreen('result');
+        }, reduced ? 120 : 850);
+      });
+
+      // Screen 3 controls (exact LearningAttemptResultView flow)
+      $('btn-result-back').addEventListener('click', () => setScreen('list'));
+      $('btn-rewrite').addEventListener('click', () => {
+        setScreen('editor');
+        $('writing-textarea').focus();
+      });
+      $('btn-next-prompt').addEventListener('click', () => {
+        const idx = state.writingItems.findIndex((it) => it.id === state.activeItemId);
+        const next = state.writingItems[(idx + 1) % state.writingItems.length];
+        openPromptInEditor(next.id);
+      });
+      $('btn-back-list').addEventListener('click', () => setScreen('list'));
+
+      // Screen 4 History back
+      $('btn-history-back').addEventListener('click', () => setScreen('list'));
+
+      // Custom prompt dialog
+      $('btn-custom-idea').addEventListener('click', () => {
+        $('custom-title-input').value = 'Email kể về cuối tuần của bạn';
+        $('custom-prompt-text').value =
+          'Write a short email (35-60 words) to your pen pal about your last weekend: say where you went, who you were with, and what you enjoyed most.';
+        $('custom-validation').hidden = true;
+        $('custom-prompt-text').classList.remove('is-error');
+      });
+
+      $('custom-prompt-text').addEventListener('input', () => {
+        if ($('custom-prompt-text').value.trim().length >= 15) {
+          $('custom-validation').hidden = true;
+          $('custom-prompt-text').classList.remove('is-error');
+        }
+      });
+
+      $('btn-create-custom').addEventListener('click', () => {
+        const promptText = $('custom-prompt-text').value.trim();
+        if (promptText.length < 15) {
+          $('custom-prompt-text').classList.add('is-error');
+          $('custom-validation').hidden = false;
+          $('custom-prompt-text').focus();
+          return;
+        }
+        const isEssay = state.customType === 'TASK_2';
+        const ranges = {
+          A1: isEssay ? [60, 100] : [30, 60],
+          A2: isEssay ? [80, 130] : [40, 75],
+          B1: isEssay ? [120, 180] : [70, 130],
+          B2: isEssay ? [150, 230] : [90, 150]
+        };
+        const r = ranges[state.customCefr] || [40, 80];
+        const newItem = {
+          id: 'custom-' + Date.now(),
+          cefrLevel: state.customCefr,
+          taskType: state.customType,
+          taskPill: isEssay ? 'Essay' : 'Email',
+          taskFullLabel: isEssay ? 'Bài luận (Essay)' : 'Thư tín / Email',
+          minWords: r[0],
+          maxWords: r[1],
+          shortTitle: $('custom-title-input').value.trim() || 'Đề viết tự tạo (' + state.customCefr + ')',
+          prompt: promptText,
+          isCustomPrompt: true,
+          expectedPoints: ['Clear opening', 'Main details', 'Natural closing'],
+          expectedPointsVi: {
+            'Clear opening': 'Mở đầu rõ mục đích',
+            'Main details': 'Triển khai đầy đủ ý chính',
+            'Natural closing': 'Kết bài tự nhiên'
+          },
+          targetGrammars: [
+            'Chia thì động từ chính xác theo ngữ cảnh (' + state.customCefr + ')',
+            'Liên từ kết nối ý mạch lạc (because, so, however)',
+            'Giữ văn phong chuẩn ' + (isEssay ? 'bài luận' : 'thư tín / email')
+          ],
+          sampleText: '',
+          status: 'draft',
+          updatedAt: 'Vừa tạo',
+          draft: '',
+          sampleDraft: 'Hi friend, I want to tell you about my last weekend in Hanoi. On Saturday morning, I went to Hoan Kiem Lake with my younger sister and we took many photos. In the afternoon, we visited a small bookstore because we both love reading. I felt very happy and relaxed after a busy week!',
+          evaluation: null
+        };
+        state.writingItems.unshift(newItem);
+        $('custom-title-input').value = '';
+        $('custom-prompt-text').value = '';
+        $('dialog-custom').close();
+        openPromptInEditor(newItem.id);
+        showToast('Đã tạo đề viết riêng · Bạn có thể bắt đầu viết ngay.');
+      });
+
+      // Clear highlight when lookup sheet closes & allow backdrop dismiss
+      $('dialog-lookup').addEventListener('close', () => {
+        document.querySelectorAll('.word-tap.is-highlighted').forEach((el) => el.classList.remove('is-highlighted'));
+      });
+      ['dialog-custom', 'dialog-lookup'].forEach((id) => {
+        const dlg = $(id);
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+      });
+
+      renderListScreen();
+    })();
+  </script>
+</body>
+</html>

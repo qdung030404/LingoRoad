@@ -275,10 +275,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      // Home content is visible BEFORE POST /learning/plan/today resolves!
+      // Home content (lộ trình + thời gian) is visible BEFORE POST /learning/plan/today resolves!
       expect(api.requestedPaths, contains('GET /learning/home'));
       expect(api.requestedPaths, contains('POST /learning/plan/today'));
-      expect(find.text('Present Simple Quick Start'), findsWidgets);
+      expect(find.text('Lộ trình hôm nay'), findsOneWidget);
       expect(find.textContaining('5 / 15 phút'), findsOneWidget);
       expect(
         stages.map(((String, Map<String, Object?>) e) => e.$1).toList(),

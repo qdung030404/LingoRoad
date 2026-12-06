@@ -1,71 +1,193 @@
 part of 'conversation_preparation.dart';
 
-class _SpeakingHeroTopBar extends StatelessWidget {
-  const _SpeakingHeroTopBar({
-    required this.title,
-    required this.canPop,
-    required this.onBack,
+class ConversationStudyMaterials extends StatelessWidget {
+  const ConversationStudyMaterials({
+    super.key,
+    required this.controller,
+    required this.preparation,
+    this.questions = const [],
+    this.collapsible = true,
+    this.tipsTitle = 'Mẹo luyện tập',
+    this.situationVi,
+    this.goalVi,
+    this.goalEn,
   });
 
-  final String title;
-  final bool canPop;
-  final VoidCallback onBack;
+  final SpeakingController controller;
+  final Json preparation;
+  final List<dynamic> questions;
+  final bool collapsible;
+  final String tipsTitle;
+  final String? situationVi;
+  final String? goalVi;
+  final String? goalEn;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 52),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 48,
-            height: 48,
-            child: canPop
-                ? IconButton(
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                    padding: EdgeInsets.zero,
-                    onPressed: onBack,
-                    icon: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: const Color(0x30FFFFFF),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0x45FFFFFF)),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.chevron_left_rounded,
-                        color: Colors.white,
-                        size: 24,
+  Widget build(BuildContext context) {
+    final vocabulary = speakingItems(preparation['vocabulary']);
+    final phrases = speakingItems(preparation['phrases']);
+    final help = speakingItems(preparation['helpPhrases']);
+    final tips = preparation['tips'] as List? ?? const [];
+    final hasSituation =
+        (situationVi != null && situationVi!.trim().isNotEmpty) ||
+        (goalVi != null && goalVi!.trim().isNotEmpty);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (hasSituation) ...[
+          _PreparationSection(
+            collapsible: collapsible,
+            title: 'Tình huống & Mục tiêu',
+            icon: 'speaking-prep/questions',
+            children: [
+              if (situationVi != null && situationVi!.trim().isNotEmpty)
+                learningBody(situationVi!.trim(), size: 14.5),
+              if (goalVi != null && goalVi!.trim().isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      goalVi!.trim(),
+                      style: designText(
+                        15,
+                        weight: FontWeight.w600,
+                        color: AppColors.grey900,
+                        height: 1.4,
                       ),
                     ),
-                  )
-                : null,
+                    if (goalEn != null && goalEn!.trim().isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        goalEn!.trim(),
+                        style: designText(
+                          13.5,
+                          color: AppColors.grey700,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+            ],
           ),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                title,
-                maxLines: 1,
-                textAlign: TextAlign.center,
-                style: designText(
-                  17.5,
-                  weight: FontWeight.w700,
-                  color: Colors.white,
-                ).copyWith(letterSpacing: -0.3),
-              ),
-            ),
-          ),
-          const SizedBox(width: 48, height: 48),
+          const SizedBox(height: 12),
         ],
-      ),
-    ),
-  );
+        if (vocabulary.isNotEmpty)
+          LessonVocabularySection(
+            title: 'Từ vựng gợi ý',
+            source: 'speaking',
+            collapsible: collapsible,
+            controller: controller.vocabulary,
+            items: [
+              for (final item in vocabulary)
+                {
+                  ...item,
+                  'meaning':
+                      (item['meaningVi'] ?? item['meaning'] ?? '').toString(),
+                },
+            ],
+          )
+        else
+          _PreparationSection(
+            title: 'Từ vựng gợi ý',
+            icon: 'home-v2/imgVuesaxBulkBook',
+            collapsible: collapsible,
+            children: [
+              learningBody(
+                'Chưa có từ vựng gợi ý cho chủ đề này.',
+                size: 14,
+              ),
+            ],
+          ),
+        const SizedBox(height: 12),
+        _PreparationSection(
+          collapsible: collapsible,
+          title: 'Mẫu câu thông dụng',
+          icon: 'speaking-prep/phrases',
+          children: [
+            if (phrases.isEmpty)
+              learningBody(
+                'Chưa có mẫu câu gợi ý cho chủ đề này.',
+                size: 14,
+              ),
+            if (phrases.isNotEmpty)
+              _PreparationList(
+                listKey: const ValueKey('commonSentencesList'),
+                caption: '${phrases.length} câu mẫu',
+                itemCount: phrases.length,
+                itemBuilder: (_, index) => _SentenceCard(phrases[index]),
+              ),
+          ],
+        ),
+        if (questions.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _PreparationSection(
+            collapsible: collapsible,
+            title: 'Câu hỏi có thể gặp',
+            icon: 'speaking-prep/questions',
+            children: [
+              for (var i = 0; i < questions.length; i++)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${i + 1}.',
+                      style: designText(
+                        15,
+                        color: AppColors.primary700,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ContextualLookupText.plain(
+                        questions[i].toString(),
+                        style: designText(15),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
+        if (help.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _PreparationSection(
+            collapsible: collapsible,
+            title: 'Khi cần hỗ trợ',
+            icon: 'speaking-prep/support',
+            children: [for (final item in help) _Phrase(item)],
+          ),
+        ],
+        if (tips.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _PreparationSection(
+            collapsible: collapsible,
+            title: tipsTitle,
+            icon: 'speaking-prep/tips',
+            children: [
+              for (final tip in tips)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: AppColors.primary700,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: learningBody(tip.toString(), size: 14),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 class _PreparationSection extends StatelessWidget {
@@ -100,7 +222,10 @@ class _PreparationSection extends StatelessWidget {
                 expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final item in children)
-                    Padding(padding: const EdgeInsets.only(top: 12), child: item),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: item,
+                    ),
                 ],
               ),
             ),

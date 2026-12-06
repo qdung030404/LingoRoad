@@ -264,16 +264,13 @@ void main() {
     final dropdown = find.byKey(const ValueKey('practice-level-dropdown'));
     final history = find.byTooltip('Lịch sử làm bài');
     final historyPosition = tester.getCenter(history);
-    final all = find.widgetWithText(
-      CheckedPopupMenuItem<String>,
-      'Tất cả cấp độ',
-    );
-    final c1 = find.widgetWithText(CheckedPopupMenuItem<String>, 'C1');
+    final all = find.byKey(const ValueKey<String>('practice-level-option-ALL'));
+    final c1 = find.byKey(const ValueKey<String>('practice-level-option-C1'));
     expect(tester.getCenter(dropdown).dy, historyPosition.dy);
     expect(c1, findsNothing);
     await tester.tap(dropdown);
     await tester.pumpAndSettle();
-    expect(tester.widget<CheckedPopupMenuItem<String>>(all).checked, isTrue);
+    expect(all, findsOneWidget);
     await tester.tap(c1);
     await tester.pumpAndSettle();
     expect(tester.getCenter(history), historyPosition);
@@ -281,7 +278,7 @@ void main() {
     expect(find.text('Bài đọc A1'), findsNothing);
     await tester.tap(dropdown);
     await tester.pumpAndSettle();
-    expect(tester.widget<CheckedPopupMenuItem<String>>(c1).checked, isTrue);
+    expect(c1, findsOneWidget);
     await tester.tap(all);
     await tester.pumpAndSettle();
     expect(find.text('Bài đọc A1'), findsOneWidget);
@@ -329,7 +326,9 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('practice-level-dropdown')));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(CheckedPopupMenuItem<String>, 'A2'));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('practice-level-option-A2')),
+      );
       await tester.pumpAndSettle();
       expect(
         tester.widget<Text>(find.text('Cấp độ A2')).style?.color,

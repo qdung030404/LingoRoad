@@ -1302,10 +1302,7 @@ void main() {
           findsOneWidget,
         );
       }
-      expect(
-        find.text('Đọc hiểu Công nghệ xanh'),
-        findsAtLeastNWidgets(1),
-      );
+      expect(find.text('Đọc hiểu Công nghệ xanh'), findsAtLeastNWidgets(1));
       expect(find.text('Email xin nghỉ phép'), findsOneWidget);
 
       await tester.ensureVisible(
@@ -1336,16 +1333,13 @@ void main() {
         findsNothing,
       );
       expect(
-        find.descendant(
-          of: rhythmCard,
-          matching: find.byType(VerticalDivider),
-        ),
+        find.descendant(of: rhythmCard, matching: find.byType(VerticalDivider)),
         findsNothing,
       );
       expect(
         find.descendant(
           of: rhythmCard,
-          matching: find.text('Mục tiêu: 15 phút/ngày'),
+          matching: find.text('Mục tiêu 15p/ngày'),
         ),
         findsOneWidget,
       );
@@ -1372,7 +1366,7 @@ void main() {
       expect(
         find.descendant(
           of: rhythmCard,
-          matching: find.text('Mục tiêu: 105 phút/7 ngày'),
+          matching: find.text('Mục tiêu 105p/7 ngày'),
         ),
         findsOneWidget,
       );
@@ -1393,7 +1387,7 @@ void main() {
       expect(
         find.descendant(
           of: rhythmCard,
-          matching: find.text('Mục tiêu: 15 phút/ngày'),
+          matching: find.text('Mục tiêu 15p/ngày'),
         ),
         findsOneWidget,
       );
@@ -1408,7 +1402,10 @@ void main() {
 
       final heatmapCard = find.byKey(const Key('progressHeatmapCard'));
       expect(
-        find.descendant(of: heatmapCard, matching: find.text('Chưa có dữ liệu')),
+        find.descendant(
+          of: heatmapCard,
+          matching: find.text('Chưa có dữ liệu'),
+        ),
         findsOneWidget,
       );
       expect(
@@ -1484,11 +1481,13 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('heatmapCell_0')));
       await tester.pumpAndSettle();
       final heatmapCell0 = find.byKey(const ValueKey('heatmapCell_0'));
-      expect(tester.getSize(heatmapCell0).height, greaterThanOrEqualTo(38));
+      final cell0Size = tester.getSize(heatmapCell0);
+      expect((cell0Size.width - cell0Size.height).abs(), lessThan(0.5));
+      expect(cell0Size.height, greaterThanOrEqualTo(36));
       final cellPadding = tester.widget<Padding>(
         find.descendant(of: heatmapCell0, matching: find.byType(Padding)).first,
       );
-      expect(cellPadding.padding, const EdgeInsets.all(4.7));
+      expect(cellPadding.padding, const EdgeInsets.all(1.6));
       for (final container in tester.widgetList<AnimatedContainer>(
         find.descendant(
           of: heatmapCell0,
@@ -1563,10 +1562,7 @@ void main() {
 
       // Clear Reading recommendation label & honest 5-skill list + separated Vocab SRS (NO fake Radar when < 5 scored skills)
       expect(find.text('Đọc B1 ↑'), findsNothing);
-      expect(
-        find.byKey(const Key('progressRecommendedLevel')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('progressRecommendedLevel')), findsOneWidget);
       expect(find.text('Đọc · Gợi ý luyện B1 ↑'), findsOneWidget);
       expect(
         find.text('Mở biểu đồ Radar khi đủ 5 kỹ năng có điểm'),
@@ -1622,10 +1618,7 @@ void main() {
         findsNothing,
       );
       expect(
-        find.descendant(
-          of: trendCard,
-          matching: find.text('TB 3 bài Đọc'),
-        ),
+        find.descendant(of: trendCard, matching: find.text('TB 3 bài Đọc')),
         findsOneWidget,
       );
       expect(
@@ -1633,10 +1626,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(
-          of: trendCard,
-          matching: find.textContaining('Trước:'),
-        ),
+        find.descendant(of: trendCard, matching: find.textContaining('Trước:')),
         findsNothing,
       );
 
@@ -1665,7 +1655,9 @@ void main() {
       expect(find.text('74%'), findsOneWidget);
 
       // Switch to GRAMMAR (2 points < 3) -> honest locked state, no fake chart
-      await tester.tap(find.byKey(const ValueKey('progressTrendSkill_GRAMMAR')));
+      await tester.tap(
+        find.byKey(const ValueKey('progressTrendSkill_GRAMMAR')),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Cần đủ 3 bài'), findsOneWidget);
       expect(find.text('2/3 bài Ngữ pháp'), findsOneWidget);
@@ -1752,10 +1744,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Đọc B1 ↑'), findsNothing);
-      expect(
-        find.byKey(const Key('progressRecommendedLevel')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('progressRecommendedLevel')), findsOneWidget);
       expect(find.text('Gợi ý luyện B1 ↑'), findsOneWidget);
       expect(find.text('Hiện tại'), findsOneWidget);
       expect(find.text('Mục tiêu 80%'), findsOneWidget);
@@ -2057,53 +2046,55 @@ void main() {
   testWidgets(
     'completed B1+B2 with empty C1/C2 shows last populated milestone B2 instead of 0/0',
     (tester) async {
-      final daily = DailyLearningController(
-        repository: _StubDailyRepository(),
-        accountId: 'user-b2-done',
-        isCurrent: () => true,
-      )..progress = {
-        'placementCefr': 'B1',
-        'totals': {'completedLessonCount': 4, 'totalLessons': 4},
-        'milestones': [
-          {
-            'cefrLevel': 'A1',
-            'totalLessons': 2,
-            'completedLessonCount': 0,
-            'status': 'UPCOMING',
-          },
-          {
-            'cefrLevel': 'A2',
-            'totalLessons': 2,
-            'completedLessonCount': 0,
-            'status': 'UPCOMING',
-          },
-          {
-            'cefrLevel': 'B1',
-            'totalLessons': 2,
-            'completedLessonCount': 2,
-            'status': 'COMPLETED',
-          },
-          {
-            'cefrLevel': 'B2',
-            'totalLessons': 2,
-            'completedLessonCount': 2,
-            'status': 'COMPLETED',
-          },
-          {
-            'cefrLevel': 'C1',
-            'totalLessons': 0,
-            'completedLessonCount': 0,
-            'status': 'UPCOMING',
-          },
-          {
-            'cefrLevel': 'C2',
-            'totalLessons': 0,
-            'completedLessonCount': 0,
-            'status': 'UPCOMING',
-          },
-        ],
-        'days': const [],
-      };
+      final daily =
+          DailyLearningController(
+              repository: _StubDailyRepository(),
+              accountId: 'user-b2-done',
+              isCurrent: () => true,
+            )
+            ..progress = {
+              'placementCefr': 'B1',
+              'totals': {'completedLessonCount': 4, 'totalLessons': 4},
+              'milestones': [
+                {
+                  'cefrLevel': 'A1',
+                  'totalLessons': 2,
+                  'completedLessonCount': 0,
+                  'status': 'UPCOMING',
+                },
+                {
+                  'cefrLevel': 'A2',
+                  'totalLessons': 2,
+                  'completedLessonCount': 0,
+                  'status': 'UPCOMING',
+                },
+                {
+                  'cefrLevel': 'B1',
+                  'totalLessons': 2,
+                  'completedLessonCount': 2,
+                  'status': 'COMPLETED',
+                },
+                {
+                  'cefrLevel': 'B2',
+                  'totalLessons': 2,
+                  'completedLessonCount': 2,
+                  'status': 'COMPLETED',
+                },
+                {
+                  'cefrLevel': 'C1',
+                  'totalLessons': 0,
+                  'completedLessonCount': 0,
+                  'status': 'UPCOMING',
+                },
+                {
+                  'cefrLevel': 'C2',
+                  'totalLessons': 0,
+                  'completedLessonCount': 0,
+                  'status': 'UPCOMING',
+                },
+              ],
+              'days': const [],
+            };
       final learning = LearningController(
         repository: _StubLearningRepository(),
         accountId: 'user-b2-done',
@@ -2136,48 +2127,50 @@ void main() {
   testWidgets(
     'fallback when progressExtended is empty populates history sheet & Grammar skill (3/3 on 02/12) instead of empty / Chưa luyện',
     (tester) async {
-      final daily = DailyLearningController(
-        repository: _StubDailyRepository(),
-        accountId: 'user-fallback-history',
-        isCurrent: () => true,
-      )..progress = {
-        'placementCefr': 'A1',
-        'targetCefr': 'B2',
-        'today': {
-          'date': '2026-12-03',
-          'goalMinutes': 15,
-          'activeMinutes': 3,
-          'activeSeconds': 180,
-          'metGoal': false,
-          'timeMeasured': true,
-        },
-        'days': [
-          {
-            'date': '2026-12-02',
-            'activeSeconds': 180,
-            'completedLessonCount': 1,
-            'timeMeasured': true,
-          },
-        ],
-        'milestones': [
-          {
-            'cefrLevel': 'A1',
-            'totalLessons': 18,
-            'completedLessonCount': 4,
-            'status': 'IN_PROGRESS',
-          },
-        ],
-        'latestResults': [
-          {
-            'kind': 'GRAMMAR',
-            'correctCount': 3,
-            'totalQuestions': 3,
-            'scoreRatio': 1.0,
-            'submittedAt': '2026-12-02T05:00:00.000Z',
-            'lessonTitle': 'Đại từ & Động từ To Be',
-          },
-        ],
-      };
+      final daily =
+          DailyLearningController(
+              repository: _StubDailyRepository(),
+              accountId: 'user-fallback-history',
+              isCurrent: () => true,
+            )
+            ..progress = {
+              'placementCefr': 'A1',
+              'targetCefr': 'B2',
+              'today': {
+                'date': '2026-12-03',
+                'goalMinutes': 15,
+                'activeMinutes': 3,
+                'activeSeconds': 180,
+                'metGoal': false,
+                'timeMeasured': true,
+              },
+              'days': [
+                {
+                  'date': '2026-12-02',
+                  'activeSeconds': 180,
+                  'completedLessonCount': 1,
+                  'timeMeasured': true,
+                },
+              ],
+              'milestones': [
+                {
+                  'cefrLevel': 'A1',
+                  'totalLessons': 18,
+                  'completedLessonCount': 4,
+                  'status': 'IN_PROGRESS',
+                },
+              ],
+              'latestResults': [
+                {
+                  'kind': 'GRAMMAR',
+                  'correctCount': 3,
+                  'totalQuestions': 3,
+                  'scoreRatio': 1.0,
+                  'submittedAt': '2026-12-02T05:00:00.000Z',
+                  'lessonTitle': 'Đại từ & Động từ To Be',
+                },
+              ],
+            };
 
       final learning = LearningController(
         repository: _StubLearningRepository(
@@ -2278,28 +2271,30 @@ void main() {
   testWidgets(
     'overall score card strictly reconciles currentWeekAverage, previousWeekAverage, cumulativeAvg and deltaPercent while keeping per-skill trend isolated',
     (tester) async {
-      final daily = DailyLearningController(
-        repository: _StubDailyRepository(),
-        accountId: 'user-score-sync',
-        isCurrent: () => true,
-      )..progress = {
-        'placementCefr': 'A1',
-        'scoreStats': {
-          'averageScore': 37,
-          'currentWeekAverage': 40,
-          'previousWeekAverage': 0,
-          'deltaPercent': 40,
-        },
-        'days': const [],
-        'milestones': [
-          {
-            'cefrLevel': 'A1',
-            'totalLessons': 18,
-            'completedLessonCount': 4,
-            'status': 'IN_PROGRESS',
-          },
-        ],
-      };
+      final daily =
+          DailyLearningController(
+              repository: _StubDailyRepository(),
+              accountId: 'user-score-sync',
+              isCurrent: () => true,
+            )
+            ..progress = {
+              'placementCefr': 'A1',
+              'scoreStats': {
+                'averageScore': 37,
+                'currentWeekAverage': 40,
+                'previousWeekAverage': 0,
+                'deltaPercent': 40,
+              },
+              'days': const [],
+              'milestones': [
+                {
+                  'cefrLevel': 'A1',
+                  'totalLessons': 18,
+                  'completedLessonCount': 4,
+                  'status': 'IN_PROGRESS',
+                },
+              ],
+            };
       final learning = LearningController(
         repository: _StubLearningRepository(),
         accountId: 'user-score-sync',
@@ -2359,10 +2354,7 @@ void main() {
         findsNothing,
       );
       expect(
-        find.descendant(
-          of: trendCard,
-          matching: find.textContaining('Trước:'),
-        ),
+        find.descendant(of: trendCard, matching: find.textContaining('Trước:')),
         findsNothing,
       );
       expect(
@@ -2479,22 +2471,24 @@ void main() {
         await model.saveEvaluation('cefr-write-a1-001', secondEval);
       });
 
-      final daily = DailyLearningController(
-        repository: _StubDailyRepository(),
-        accountId: 'user-writing-sync',
-        isCurrent: () => true,
-      )..progress = {
-        'placementCefr': 'A1',
-        'days': const [],
-        'milestones': [
-          {
-            'cefrLevel': 'A1',
-            'totalLessons': 18,
-            'completedLessonCount': 1,
-            'status': 'IN_PROGRESS',
-          },
-        ],
-      };
+      final daily =
+          DailyLearningController(
+              repository: _StubDailyRepository(),
+              accountId: 'user-writing-sync',
+              isCurrent: () => true,
+            )
+            ..progress = {
+              'placementCefr': 'A1',
+              'days': const [],
+              'milestones': [
+                {
+                  'cefrLevel': 'A1',
+                  'totalLessons': 18,
+                  'completedLessonCount': 1,
+                  'status': 'IN_PROGRESS',
+                },
+              ],
+            };
       final learning = LearningController(
         repository: _StubLearningRepository(),
         accountId: 'user-writing-sync',
@@ -2631,7 +2625,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('progressTabCefr')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('progressRoadmapChartCanvas')), findsOneWidget);
+      expect(
+        find.byKey(const Key('progressRoadmapChartCanvas')),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const Key('progressMilestone_B2')));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -2723,28 +2720,30 @@ void main() {
   testWidgets(
     'ungraded Speaking sessions show Đã luyện · Chưa có điểm and keep Speaking trend isolated from global score',
     (tester) async {
-      final daily = DailyLearningController(
-        repository: _StubDailyRepository(),
-        accountId: 'user-speaking-ungraded',
-        isCurrent: () => true,
-      )..progress = {
-        'placementCefr': 'A1',
-        'scoreStats': {
-          'averageScore': 60,
-          'currentWeekAverage': 60,
-          'previousWeekAverage': 20,
-          'deltaPercent': 40,
-        },
-        'days': const [],
-        'milestones': [
-          {
-            'cefrLevel': 'A1',
-            'totalLessons': 18,
-            'completedLessonCount': 2,
-            'status': 'IN_PROGRESS',
-          },
-        ],
-      };
+      final daily =
+          DailyLearningController(
+              repository: _StubDailyRepository(),
+              accountId: 'user-speaking-ungraded',
+              isCurrent: () => true,
+            )
+            ..progress = {
+              'placementCefr': 'A1',
+              'scoreStats': {
+                'averageScore': 60,
+                'currentWeekAverage': 60,
+                'previousWeekAverage': 20,
+                'deltaPercent': 40,
+              },
+              'days': const [],
+              'milestones': [
+                {
+                  'cefrLevel': 'A1',
+                  'totalLessons': 18,
+                  'completedLessonCount': 2,
+                  'status': 'IN_PROGRESS',
+                },
+              ],
+            };
       final learning = LearningController(
         repository: _StubLearningRepository(),
         accountId: 'user-speaking-ungraded',
@@ -2878,44 +2877,46 @@ void main() {
   testWidgets(
     'low study time displays <1 phút/ngày instead of TB 0p/ngày and Vocabulary shows 1% đã thuộc instead of 1/100',
     (tester) async {
-      final daily = DailyLearningController(
-        repository: _StubDailyRepository(),
-        accountId: 'user-rhythm-vocab',
-        isCurrent: () => true,
-      )..progress = {
-        'placementCefr': 'A1',
-        'today': {
-          'date': '2026-12-03',
-          'goalMinutes': 15,
-          'activeMinutes': 3,
-          'activeSeconds': 180,
-          'metGoal': false,
-          'timeMeasured': true,
-        },
-        'streak': {'currentDays': 1, 'longestDays': 1},
-        'days': [
-          {
-            'date': '2026-12-03',
-            'activeSeconds': 180,
-            'completedLessonCount': 1,
-            'timeMeasured': true,
-          },
-        ],
-        'totals': {
-          'activeSeconds': 180,
-          'averageStudyMinutes': 0,
-          'completedLessonCount': 1,
-          'totalLessons': 18,
-        },
-        'milestones': [
-          {
-            'cefrLevel': 'A1',
-            'totalLessons': 18,
-            'completedLessonCount': 1,
-            'status': 'IN_PROGRESS',
-          },
-        ],
-      };
+      final daily =
+          DailyLearningController(
+              repository: _StubDailyRepository(),
+              accountId: 'user-rhythm-vocab',
+              isCurrent: () => true,
+            )
+            ..progress = {
+              'placementCefr': 'A1',
+              'today': {
+                'date': '2026-12-03',
+                'goalMinutes': 15,
+                'activeMinutes': 3,
+                'activeSeconds': 180,
+                'metGoal': false,
+                'timeMeasured': true,
+              },
+              'streak': {'currentDays': 1, 'longestDays': 1},
+              'days': [
+                {
+                  'date': '2026-12-03',
+                  'activeSeconds': 180,
+                  'completedLessonCount': 1,
+                  'timeMeasured': true,
+                },
+              ],
+              'totals': {
+                'activeSeconds': 180,
+                'averageStudyMinutes': 0,
+                'completedLessonCount': 1,
+                'totalLessons': 18,
+              },
+              'milestones': [
+                {
+                  'cefrLevel': 'A1',
+                  'totalLessons': 18,
+                  'completedLessonCount': 1,
+                  'status': 'IN_PROGRESS',
+                },
+              ],
+            };
       final learning = LearningController(
         repository: _StubLearningRepository(),
         accountId: 'user-rhythm-vocab',
@@ -2975,7 +2976,9 @@ void main() {
       await tester.tap(find.byKey(const Key('progressTabSkills')));
       await tester.pumpAndSettle();
 
-      final vocabRow = find.byKey(const ValueKey('progressSkillRow_VOCABULARY'));
+      final vocabRow = find.byKey(
+        const ValueKey('progressSkillRow_VOCABULARY'),
+      );
       expect(vocabRow, findsOneWidget);
       expect(
         find.descendant(of: vocabRow, matching: find.text('1% đã thuộc')),
@@ -3003,22 +3006,24 @@ void main() {
   testWidgets(
     'graded Speaking submissions & conversations extract 0-100 overall/pronunciation/content scores accurately',
     (tester) async {
-      final daily = DailyLearningController(
-        repository: _StubDailyRepository(),
-        accountId: 'user-speaking-graded',
-        isCurrent: () => true,
-      )..progress = {
-        'placementCefr': 'A1',
-        'days': const [],
-        'milestones': [
-          {
-            'cefrLevel': 'A1',
-            'totalLessons': 18,
-            'completedLessonCount': 1,
-            'status': 'IN_PROGRESS',
-          },
-        ],
-      };
+      final daily =
+          DailyLearningController(
+              repository: _StubDailyRepository(),
+              accountId: 'user-speaking-graded',
+              isCurrent: () => true,
+            )
+            ..progress = {
+              'placementCefr': 'A1',
+              'days': const [],
+              'milestones': [
+                {
+                  'cefrLevel': 'A1',
+                  'totalLessons': 18,
+                  'completedLessonCount': 1,
+                  'status': 'IN_PROGRESS',
+                },
+              ],
+            };
       final learning = LearningController(
         repository: _StubLearningRepository(),
         accountId: 'user-speaking-graded',
@@ -3039,7 +3044,10 @@ void main() {
             {
               'id': 'conv-graded-1',
               'status': 'ENDED',
-              'topicSnapshot': {'titleVi': 'Gọi món nhà hàng', 'cefrLevel': 'A1'},
+              'topicSnapshot': {
+                'titleVi': 'Gọi món nhà hàng',
+                'cefrLevel': 'A1',
+              },
               'assessment': {
                 'pronunciation': {'overall': 70},
                 'content': {'overall': 82},
@@ -3194,7 +3202,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // 1b) Honest 0–100% Radar geometry (10% Listening is NOT clamped up to 15%) + 48x48 vertex hit target
-      final listeningVertex = find.byKey(const ValueKey('radarVertex_LISTENING'));
+      final listeningVertex = find.byKey(
+        const ValueKey('radarVertex_LISTENING'),
+      );
       final readingVertex = find.byKey(const ValueKey('radarVertex_READING'));
       final writingVertex = find.byKey(const ValueKey('radarVertex_WRITING'));
       final grammarVertex = find.byKey(const ValueKey('radarVertex_GRAMMAR'));
@@ -3222,10 +3232,7 @@ void main() {
         find.byKey(const ValueKey('radarVertex_VOCABULARY')),
         findsNothing,
       );
-      expect(
-        find.byKey(const ValueKey('radarLabel_VOCABULARY')),
-        findsNothing,
-      );
+      expect(find.byKey(const ValueKey('radarLabel_VOCABULARY')), findsNothing);
       final vocabSection = find.byKey(
         const Key('progressVocabSeparatedSection'),
       );
@@ -3418,10 +3425,7 @@ void main() {
             {
               'id': 'sp-anna-2311',
               'status': 'SUCCEEDED',
-              'promptSnapshot': {
-                'title': 'My name is Anna',
-                'cefrLevel': 'A1',
-              },
+              'promptSnapshot': {'title': 'My name is Anna', 'cefrLevel': 'A1'},
               'result': {'overall': 97},
               // 2026-11-23 13:00 VN time (UTC+7)
               'completedAt': '2026-11-23T06:00:00.000Z',
@@ -3455,7 +3459,10 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: rhythmCard, matching: find.text('liên tiếp có học')),
+        find.descendant(
+          of: rhythmCard,
+          matching: find.text('liên tiếp có học'),
+        ),
         findsOneWidget,
       );
       expect(
@@ -3484,10 +3491,7 @@ void main() {
 
       final heatmapCard = find.byKey(const Key('progressHeatmapCard'));
       expect(
-        find.descendant(
-          of: heatmapCard,
-          matching: find.text('Từ 23/11'),
-        ),
+        find.descendant(of: heatmapCard, matching: find.text('Từ 23/11')),
         findsOneWidget,
       );
       expect(
@@ -3659,10 +3663,7 @@ void main() {
         find.byKey(const Key('progressRoadmapSuggestion')),
         findsOneWidget,
       );
-      expect(
-        find.text('Tiếp theo: Danh từ Số ít & Số nhiều'),
-        findsOneWidget,
-      );
+      expect(find.text('Tiếp theo: Danh từ Số ít & Số nhiều'), findsOneWidget);
       final continueMilestoneBtn = find.byKey(
         const Key('progressContinueMilestone'),
       );
@@ -3740,10 +3741,7 @@ void main() {
         findsOneWidget,
       );
       for (final lvl in const ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) {
-        expect(
-          find.byKey(ValueKey('curriculumDistRow_$lvl')),
-          findsOneWidget,
-        );
+        expect(find.byKey(ValueKey('curriculumDistRow_$lvl')), findsOneWidget);
       }
 
       await tester.tap(find.byKey(const ValueKey('curriculumDistRow_A2')));
@@ -4030,6 +4028,10 @@ void main() {
         240,
         scrollable: _dashboardScrollable(),
       );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('vocabDonut_mastered')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('vocabDonut_mastered')));
       await tester.pump(const Duration(milliseconds: 120));
       await tester.pumpAndSettle();
@@ -4111,7 +4113,10 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('progressRoadmapChartCanvas')), findsOneWidget);
+      expect(
+        find.byKey(const Key('progressRoadmapChartCanvas')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -4169,10 +4174,7 @@ void main() {
         find.byKey(const Key('progressLockedMilestoneNotice')),
         findsOneWidget,
       );
-      expect(
-        find.byKey(const Key('progressContinueMilestone')),
-        findsNothing,
-      );
+      expect(find.byKey(const Key('progressContinueMilestone')), findsNothing);
 
       // Opening detail sheet for locked C2 shows locked banner & blocks lesson tap with SnackBar
       await tester.ensureVisible(
@@ -4193,10 +4195,7 @@ void main() {
       final c2LessonTile = find.byKey(const Key('milestoneLesson_r-c2'));
       expect(c2LessonTile, findsOneWidget);
       expect(
-        find.descendant(
-          of: c2LessonTile,
-          matching: find.text('Chưa mở khóa'),
-        ),
+        find.descendant(of: c2LessonTile, matching: find.text('Chưa mở khóa')),
         findsOneWidget,
       );
 
@@ -4208,6 +4207,41 @@ void main() {
       );
       expect(find.byType(CefrMilestoneDetailPage), findsOneWidget);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'switching from another page back to Progress replays entrance animations',
+    (tester) async {
+      final model = PreviewModel();
+      await _pumpApp(tester, LearningPreview(model: model));
+
+      // First visit: Home -> Progress
+      await tester.tap(find.byKey(const Key('previewTab4')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('progressRhythmCard')), findsOneWidget);
+
+      FadeTransition rhythmFade() => tester.widget<FadeTransition>(
+        find
+            .ancestor(
+              of: find.byKey(const Key('progressRhythmCard')),
+              matching: find.byType(FadeTransition),
+            )
+            .first,
+      );
+      expect(rhythmFade().opacity.value, closeTo(1.0, 0.001));
+
+      // Switch to Home, then back to Progress -> entrance animation restarts
+      await tester.tap(find.byKey(const Key('previewTab0')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('previewTab4')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 32));
+      expect(rhythmFade().opacity.value, lessThan(0.95));
+
+      await tester.pumpAndSettle();
+      expect(rhythmFade().opacity.value, closeTo(1.0, 0.001));
     },
   );
 }

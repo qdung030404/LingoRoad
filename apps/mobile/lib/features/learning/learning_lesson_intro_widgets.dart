@@ -1,67 +1,5 @@
 part of 'learning_lesson_intro_page.dart';
 
-class _LessonIntroTopBar extends StatelessWidget {
-  const _LessonIntroTopBar({
-    required this.title,
-    required this.canPop,
-    required this.onBack,
-  });
-
-  final String title;
-  final bool canPop;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 52,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 48,
-            height: 48,
-            child: canPop
-                ? IconButton(
-                    tooltip: 'Quay lại',
-                    padding: EdgeInsets.zero,
-                    onPressed: onBack,
-                    icon: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: const Color(0x30FFFFFF),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0x45FFFFFF)),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.chevron_left_rounded,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                  )
-                : null,
-          ),
-          Expanded(
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: designText(
-                17.5,
-                weight: FontWeight.w700,
-                color: Colors.white,
-              ).copyWith(letterSpacing: -0.3),
-            ),
-          ),
-          const SizedBox(width: 48, height: 48),
-        ],
-      ),
-    ),
-  );
-}
-
 class _LessonCoverHeroBackdrop extends StatelessWidget {
   const _LessonCoverHeroBackdrop({
     required this.imageKey,
@@ -324,4 +262,3 @@ class _LearningAudioState extends State<LearningAudio>
     ],
   );
 }
-

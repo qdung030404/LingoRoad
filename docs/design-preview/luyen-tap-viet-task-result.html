@@ -1,0 +1,3147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Luyện viết &amp; Kết quả AI · Phương án A · LingoRoad Preview</title>
+  <style>
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../apps/mobile/assets/fonts/BeVietnamPro-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("../../apps/mobile/assets/fonts/Inter-Variable.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: #E2EBE6;
+      color: #1A2029;
+      font-family: "Inter", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    button, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 2px solid #418A54;
+      outline-offset: 2px;
+    }
+
+    .ico {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      flex: none;
+      vertical-align: middle;
+    }
+    .ico svg {
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ico.xs { width: 14px; height: 14px; }
+    .ico.sm { width: 16px; height: 16px; }
+    .ico.md { width: 18px; height: 18px; }
+    .ico.lg { width: 22px; height: 22px; }
+
+    /* ========== REVIEWER BAR (OUTSIDE PHONE) ========== */
+    .reviewer-bar {
+      width: min(920px, 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #C8D6CE;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(20, 42, 28, 0.06);
+      font-size: 12.5px;
+    }
+    .rv-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #1A2029;
+      white-space: nowrap;
+    }
+    .rv-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #59B070;
+      box-shadow: 0 0 0 3px #E7F6ED;
+    }
+    .rv-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .rv-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      background: #EDF1F6;
+      border-radius: 11px;
+      max-width: 100%;
+    }
+    .rv-btn {
+      min-height: 30px;
+      padding: 4px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #5B6574;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+    }
+    .rv-btn:hover { color: #1A2029; }
+    .rv-btn:active { transform: scale(0.97); }
+    .rv-btn[aria-pressed="true"] {
+      background: #FFFFFF;
+      color: #1E713B;
+      box-shadow: 0 1px 4px rgba(26, 32, 41, 0.08);
+    }
+
+    /* ========== PHONE SIMULATOR FRAME ========== */
+    .phone-sim {
+      --bg: #F4F7FB;
+      --surface: #FFFFFF;
+      --input-bg: #EDF1F6;
+      --ink: #1A2029;
+      --ink-secondary: #5B6574;
+      --ink-tertiary: #657482;
+      --border-light: #E4E9F0;
+      --border: #DBE2EB;
+      --border-strong: #CCD6E0;
+
+      --primary-25: #E7F6ED;
+      --primary-50: #DCF1E0;
+      --primary-100: #CCF4DC;
+      --primary-200: #9DE8B8;
+      --primary-500: #59B070;
+      --primary-600: #418A54;
+      --primary-700: #1E713B;
+      --primary-800: #20623F;
+
+      --formula-bg: #FAFDFB;
+      --formula-border: #CFE9D8;
+
+      --success-bg: #EDFAF0;
+      --success-border: #8CD9A3;
+      --success-ring: #04B129;
+      --success-ink: #09721A;
+
+      --warning-0: #FFF7EA;
+      --warning-border: #F5DEC0;
+      --warning-ring: #E28F01;
+      --warning-ink: #9A5500;
+
+      --error-bg: #FDF2F3;
+      --error-border: #FCD0D2;
+      --error-ink-aa: #B22B23;
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-display: "Be Vietnam Pro", "Inter", system-ui, -apple-system, sans-serif;
+      --font-body: "Inter", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+
+      width: min(414px, 100%);
+      height: min(868px, calc(100dvh - 102px));
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      border: 1px solid #C2CFC8;
+      border-radius: 34px;
+      box-shadow: 0 24px 60px rgba(20, 44, 28, 0.18);
+      transition: width 0.28s var(--ease-spring);
+    }
+
+    body.viewport-320 .phone-sim { width: 320px; }
+
+    /* ========== SCREEN + PUSH/POP TRANSITION ========== */
+    .screen {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .screen.anim-push {
+      animation: screenPush 0.3s var(--ease-spring) both;
+    }
+    .screen.anim-pop {
+      animation: screenPop 0.28s var(--ease-spring) both;
+    }
+
+    /* ========== OVERLAY MORPHING TOP NAV (EXACT LearningDetailTopBar + _LessonIntroTopBar) ========== */
+    .top-chrome {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 12;
+      background: rgba(255, 255, 255, 0);
+      border-bottom: 1px solid rgba(228, 233, 240, 0);
+      transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .screen.is-scrolled .top-chrome {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom-color: rgba(228, 233, 240, 0.95);
+      box-shadow: 0 4px 16px rgba(19, 44, 28, 0.06);
+    }
+
+    .statusbar {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 22px 0 18px;
+      color: rgba(255, 255, 255, 0.95);
+      font: 600 12.5px/1 system-ui, sans-serif;
+      transition: color 0.22s ease;
+    }
+    .screen.is-scrolled .statusbar { color: #394452; }
+    .status-icons { display: inline-flex; align-items: center; gap: 5px; }
+    .status-icons svg { width: 15px; height: 13px; fill: currentColor; }
+
+    .nav-bar {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 6px;
+    }
+    .nav-slot {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .nav-circle-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.20);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.14s var(--ease-spring);
+    }
+    .nav-circle-btn:hover { background: rgba(255, 255, 255, 0.30); }
+    .nav-circle-btn:active { transform: scale(0.92); }
+    .screen.is-scrolled .nav-circle-btn {
+      background: #EDF1F6;
+      border-color: #E4E9F0;
+      color: #1A2029;
+      backdrop-filter: none;
+    }
+    .screen.is-scrolled .nav-circle-btn.is-history {
+      background: #E7F6ED;
+      border-color: #CCF4DC;
+      color: #1E713B;
+    }
+
+    .nav-count-badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: #59B070;
+      color: #FFFFFF;
+      border: 1.5px solid #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(15, 42, 24, 0.28);
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .nav-count-badge.is-bump { animation: badgePop 0.38s var(--ease-spring); }
+
+    .nav-title-stack {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .nav-title-primary,
+    .nav-title-scrolled {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 17.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 4px;
+      transition: opacity 0.22s ease, transform 0.24s var(--ease-spring);
+    }
+    .nav-title-primary {
+      color: #FFFFFF;
+      text-shadow: 0 1px 6px rgba(9, 26, 16, 0.32);
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .nav-title-scrolled {
+      color: #1A2029;
+      font-size: 15.5px;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .screen.is-scrolled .nav-title-primary {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    .screen.is-scrolled .nav-title-scrolled {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== SCROLLABLE BODY WITH FULL-BLEED COVER PHOTO & EMERALD DISSOLVE ========== */
+    .screen-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      position: relative;
+      scrollbar-width: none;
+    }
+    .screen-scroll::-webkit-scrollbar { display: none; }
+
+    /* Exact _LessonCoverHeroBackdrop from learning_lesson_intro_widgets.dart */
+    .hero-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .hero-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 332px;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .hero-photo-layer {
+      position: relative;
+      width: 100%;
+      height: 224px;
+      overflow: hidden;
+      background: #1B3F26;
+    }
+    .hero-photo {
+      width: 100%;
+      height: 112%;
+      object-fit: cover;
+      object-position: center 32%;
+      display: block;
+      transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.03);
+      will-change: transform;
+      transition: opacity 0.28s ease;
+    }
+    .hero-photo-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(12, 34, 21, 0.62) 0%,
+        rgba(12, 34, 21, 0.16) 27%,
+        rgba(19, 54, 32, 0.44) 52%,
+        rgba(27, 75, 46, 0.86) 78%,
+        #245E3A 100%
+      );
+    }
+    .hero-dissolve {
+      height: 108px;
+      margin-top: -1px;
+      background: linear-gradient(
+        180deg,
+        #245E3A 0%,
+        #337A4B 20%,
+        #53A46B 42%,
+        #8CC89E 62%,
+        #C7E6D1 78%,
+        #E7F3ED 90%,
+        #F4F7FB 100%
+      );
+    }
+    .hero-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 76% 14%, rgba(166, 240, 192, 0.24), transparent 58%);
+    }
+
+    /* Foreground Hero Copy (Centered like LearningLessonIntroPage) */
+    .hero-foreground {
+      position: relative;
+      z-index: 2;
+      padding: 122px 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero-foreground.is-result {
+      padding: 106px 20px 14px;
+    }
+    .hero-glass-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .hero-glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.20);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .hero-title {
+      max-width: 340px;
+      font-family: var(--font-display);
+      font-size: 22.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      text-shadow: 0 2px 12px rgba(9, 26, 16, 0.42);
+    }
+    .hero-title.is-anim {
+      animation: fadeUpSm 0.26s var(--ease-spring) both;
+    }
+
+    /* Content Stack Overlapping the Emerald Dissolve */
+    .content-stack {
+      position: relative;
+      z-index: 3;
+      padding: 2px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ========== PERSISTENT SLIDING SEGMENTED CONTROL (PHƯƠNG ÁN A) ========== */
+    .segments {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(var(--count, 2), minmax(0, 1fr));
+      padding: 4px;
+      background: rgba(232, 238, 244, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 99px;
+      box-shadow: 0 6px 18px rgba(19, 44, 28, 0.08);
+      backdrop-filter: blur(8px);
+    }
+    .seg-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / var(--count, 2));
+      border-radius: 99px;
+      background: #FFFFFF;
+      border: 1px solid #E4EBE6;
+      box-shadow: 0 2px 8px rgba(24, 48, 32, 0.10);
+      transform: translate3d(calc(var(--idx, 0) * 100%), 0, 0);
+      transition: transform 0.28s var(--ease-spring);
+      pointer-events: none;
+    }
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 8px;
+      border: 0;
+      border-radius: 99px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 600;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.2s ease, transform 0.12s ease;
+    }
+    .seg-btn:active { transform: scale(0.98); }
+    .seg-btn[aria-selected="true"] { color: var(--primary-800); }
+    .seg-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(26, 32, 41, 0.07);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .seg-btn[aria-selected="true"] .seg-badge {
+      background: var(--primary-25);
+      color: var(--primary-700);
+    }
+    .seg-badge.is-bump { animation: badgePop 0.34s var(--ease-spring); }
+
+    /* Pane Directional Transitions + Staggered Cards */
+    .tab-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tab-pane.enter-right { animation: paneInRight 0.26s var(--ease-spring) both; }
+    .tab-pane.enter-left { animation: paneInLeft 0.26s var(--ease-spring) both; }
+    .tab-pane.enter-fade { animation: fadeUpSm 0.26s var(--ease-spring) both; }
+
+    .stagger-card {
+      animation: fadeUpSm 0.3s var(--ease-spring) both;
+      animation-delay: calc(var(--stagger, 0) * 45ms);
+    }
+
+    /* ========== SURFACE CARDS ========== */
+    .surface-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 3px 12px rgba(19, 44, 28, 0.05);
+    }
+    .surface-card.is-hero-card {
+      padding: 18px;
+      box-shadow: 0 8px 22px rgba(19, 44, 28, 0.08);
+    }
+
+    /* Prompt Card (Clean because title/CEFR live in Emerald Cover Hero!) */
+    .prompt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .prompt-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .prompt-kicker-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-25);
+      color: var(--primary-700);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .prompt-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 4px 9px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary-25);
+      color: var(--primary-700);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    .prompt-toggle-btn:hover { background: var(--primary-50); }
+    .prompt-toggle-btn:active { transform: scale(0.96); }
+    .prompt-chevron {
+      display: inline-flex;
+      transition: transform 0.28s var(--ease-spring);
+    }
+    .prompt-card.is-collapsed .prompt-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Smooth CSS Grid Collapse (Zero jump!) */
+    .collapse-grid {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 0.28s var(--ease-spring), opacity 0.22s ease, margin-top 0.26s var(--ease-spring);
+      margin-top: 10px;
+    }
+    .collapse-inner { overflow: hidden; }
+    .prompt-card.is-collapsed .collapse-grid {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+    }
+    .prompt-body {
+      font-size: 15.5px;
+      line-height: 1.56;
+      color: var(--ink);
+    }
+    .prompt-tip-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #EDF1F6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .prompt-hint-note {
+      font-size: 12.5px;
+      color: var(--ink-tertiary);
+    }
+    .quick-guide-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--primary-200);
+      background: var(--primary-25);
+      color: var(--primary-700);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .quick-guide-pill:hover { background: var(--primary-50); }
+    .quick-guide-pill:active { transform: scale(0.96); }
+
+    .prompt-preview-line {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      transition: max-height 0.24s var(--ease-spring), opacity 0.2s ease, margin-top 0.24s ease;
+    }
+    .prompt-card.is-collapsed .prompt-preview-line {
+      max-height: 24px;
+      opacity: 1;
+      margin-top: 8px;
+    }
+
+    /* ========== COMPOSER CARD (STRICT openspec/ui-dna.md) ========== */
+    .composer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .composer-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .wc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--input-bg);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .wc-pill.is-ok { background: var(--primary-25); color: var(--primary-700); }
+    .wc-pill.is-warn { background: var(--warning-0); color: var(--warning-ink); }
+
+    .wc-progress {
+      margin-top: 10px;
+      margin-bottom: 12px;
+      height: 4px;
+      width: 100%;
+      border-radius: 99px;
+      background: #E4E9F0;
+      overflow: hidden;
+    }
+    .wc-progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: var(--primary-500);
+      transition: width 0.26s var(--ease-spring), background 0.22s ease;
+    }
+    .wc-progress-bar.is-warn { background: var(--warning-ring); }
+
+    /* STRICT openspec/ui-dna.md: #EDF1F6 on #FFFFFF, 8px radius, 1.5px border, 16px pad, 0px shift */
+    .writing-textarea {
+      width: 100%;
+      height: 224px;
+      min-height: 200px;
+      resize: vertical;
+      background: #EDF1F6;
+      color: #1A2029;
+      border: 1.5px solid #DBE2EB;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      vertical-align: top;
+      text-align: left;
+      outline: none;
+      box-shadow: none;
+      transition: height 0.28s var(--ease-spring), border-color 0.16s ease;
+    }
+    .writing-textarea::placeholder { color: #7B8799; opacity: 1; }
+    .writing-textarea:focus,
+    .writing-textarea:focus-visible { border-color: #59B070; outline: none; }
+    .writing-textarea.is-error { border-color: #EF3D37; }
+    .writing-textarea.is-tall { height: 312px; }
+
+    .composer-error {
+      margin-top: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--error-ink-aa);
+      animation: fadeUpSm 0.2s var(--ease-spring);
+    }
+
+    .composer-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #EDF1F6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 10px;
+      flex-wrap: wrap;
+    }
+    .autosave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ink-tertiary);
+    }
+    .autosave-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary-500);
+      flex: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .autosave-pill.is-saving .autosave-dot {
+      animation: pulseDot 0.7s ease infinite;
+    }
+    .composer-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tool-chip {
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .tool-chip:hover { background: #F4F7FB; }
+    .tool-chip:active { transform: scale(0.95); }
+    .tool-chip.is-primary {
+      background: var(--primary-25);
+      border-color: var(--primary-200);
+      color: var(--primary-700);
+    }
+    .tool-chip.is-primary:hover { background: var(--primary-50); }
+
+    /* ========== GUIDE TAB (GrammarDetailSectionCard + GrammarFormulasSection) ========== */
+    .sec-head { display: flex; align-items: center; gap: 10px; }
+    .sec-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--primary-25);
+      color: var(--primary-700);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .sec-icon.is-warn { background: var(--warning-0); color: var(--warning-ink); }
+    .sec-title {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .sec-pill {
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--input-bg);
+      color: var(--ink-tertiary);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex: none;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .sec-pill.is-active { background: var(--primary-25); color: var(--primary-700); }
+    .sec-pill.is-bump { animation: badgePop 0.34s var(--ease-spring); }
+    .sec-sub {
+      margin-top: 6px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    .ep-list { margin-top: 10px; display: flex; flex-direction: column; }
+    .ep-item {
+      width: 100%;
+      min-height: 52px;
+      padding: 11px 4px;
+      border: 0;
+      border-top: 1px solid #EDF1F6;
+      border-radius: 8px;
+      background: transparent;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      text-align: left;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    .ep-item:first-child { border-top: 0; padding-top: 4px; }
+    .ep-item:last-child { padding-bottom: 2px; }
+    .ep-item:hover { background: #FAFDFB; }
+    .ep-item:active { transform: scale(0.99); }
+    .ep-check {
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border-radius: 50%;
+      border: 1.6px solid var(--border-strong);
+      background: #FFFFFF;
+      color: transparent;
+      display: grid;
+      place-items: center;
+      flex: none;
+      transition: background 0.2s var(--ease-spring), border-color 0.2s ease, color 0.16s ease;
+    }
+    .ep-item[aria-pressed="true"] .ep-check {
+      border-color: var(--primary-600);
+      background: var(--primary-600);
+      color: #FFFFFF;
+      animation: checkBounce 0.34s var(--ease-spring);
+    }
+    .ep-copy { flex: 1; min-width: 0; }
+    .ep-copy strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--ink);
+      transition: color 0.2s ease;
+    }
+    .ep-item[aria-pressed="true"] .ep-copy strong { color: var(--primary-800); }
+    .ep-copy span {
+      display: block;
+      margin-top: 2px;
+      font-size: 13.5px;
+      line-height: 1.42;
+      color: var(--ink-secondary);
+    }
+
+    /* Single-Layer Grammar Formula Cards (Exact GrammarFormulasSection) */
+    .gf-list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .gf-card {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: var(--formula-bg);
+      border: 1px solid var(--formula-border);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .gf-card:hover {
+      border-color: #9DE8B8;
+      box-shadow: 0 3px 10px rgba(30, 113, 59, 0.06);
+    }
+    .gf-card.is-warn { background: #FFFDF8; border-color: var(--warning-border); }
+    .gf-card.is-neutral { background: #F9FBFD; border-color: var(--border-light); }
+    .gf-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .gf-head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    .gf-badge {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: var(--primary-50);
+      color: var(--primary-800);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+    }
+    .gf-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--primary-800);
+      padding-top: 1px;
+    }
+    .gf-card.is-warn .gf-name { color: var(--warning-ink); }
+    .gf-card.is-neutral .gf-name { color: var(--ink); }
+    .gf-formula {
+      margin-top: 7px;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+    .gf-op { color: var(--primary-700); font-weight: 700; }
+
+    /* ========== RESULT PAGE HERO & TABS ========== */
+    .hero-top { display: flex; align-items: center; gap: 14px; }
+    .hero-copy { flex: 1; min-width: 0; }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .hero-verdict {
+      margin-top: 4px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--primary-700);
+    }
+    .hero-verdict.is-exceeds { color: var(--success-ink); }
+    .hero-verdict.is-needs { color: var(--warning-ink); }
+    .hero-attempt-tag {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--ink-tertiary);
+    }
+
+    .score-ring {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      flex: none;
+      display: grid;
+      place-items: center;
+    }
+    .score-ring svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .ring-track { fill: none; stroke: #EDF1F6; stroke-width: 6.5; }
+    .ring-arc {
+      fill: none;
+      stroke: var(--primary-500);
+      stroke-width: 6.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.78s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ring-arc.is-exceeds { stroke: var(--success-ring); }
+    .ring-arc.is-needs { stroke: var(--warning-ring); }
+    .ring-center { position: relative; text-align: center; line-height: 1; }
+    .ring-score {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-700);
+    }
+    .ring-score.is-exceeds { color: var(--success-ink); }
+    .ring-score.is-needs { color: var(--warning-ink); }
+    .ring-max {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-tertiary);
+    }
+
+    .hero-divider { height: 1px; background: var(--border-light); margin: 14px 0; }
+    .metric-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .m-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--primary-200);
+      background: var(--primary-25);
+      color: var(--primary-800);
+    }
+    .m-chip.is-warn {
+      background: var(--warning-0);
+      border-color: var(--warning-border);
+      color: var(--warning-ink);
+    }
+    .hero-summary { margin-top: 12px; font-size: 15px; line-height: 1.56; color: var(--ink); }
+
+    .accent-callout {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--primary-25);
+      border: 1px solid var(--primary-100);
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .accent-callout.is-muted {
+      margin-top: 8px;
+      background: #F4F7FB;
+      border-color: var(--border-light);
+    }
+    .accent-bar {
+      width: 3px;
+      border-radius: 2px;
+      background: var(--primary-500);
+      flex: none;
+    }
+    .accent-callout.is-muted .accent-bar { background: var(--border-strong); }
+    .accent-callout-body { flex: 1; min-width: 0; font-size: 14px; line-height: 1.48; color: var(--primary-800); }
+    .accent-callout.is-muted .accent-callout-body { color: var(--ink); }
+
+    .fb-stack { margin-top: 12px; display: flex; flex-direction: column; }
+    .fb-item { padding-top: 14px; margin-top: 14px; border-top: 1px solid #EDF1F6; }
+    .fb-item:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+    .fb-issue-pill {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-ink-aa);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.38;
+    }
+    .fb-quote-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-tertiary); margin-bottom: 3px; }
+    .fb-quote-label.is-good { color: var(--primary-700); }
+    .fb-sentence { font-size: 15.5px; font-weight: 500; line-height: 1.5; color: var(--ink); }
+    .fb-sentence.is-good { font-weight: 600; }
+    .fb-explain { margin-top: 9px; font-size: 14px; line-height: 1.52; color: var(--ink-secondary); }
+
+    .zero-error-box {
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .zero-error-box strong { display: block; font-size: 15px; font-weight: 700; color: var(--success-ink); }
+    .zero-error-box p { margin-top: 4px; font-size: 13.5px; color: var(--primary-800); line-height: 1.45; }
+
+    .step-list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .step-row { display: flex; align-items: flex-start; gap: 10px; }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      margin-top: 1px;
+      border-radius: 7px;
+      background: var(--primary-25);
+      color: var(--primary-700);
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .step-text { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.52; color: var(--ink); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex: none;
+    }
+    .status-pill.is-mastered { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-ink); }
+    .status-pill.is-error { background: var(--warning-0); border: 1px solid var(--warning-border); color: var(--warning-ink); }
+    .status-pill.is-unused { background: #EDF1F6; border: 1px solid var(--border); color: var(--ink-secondary); }
+    .gc-evidence {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      display: flex;
+      gap: 8px;
+      font-size: 14px;
+      font-style: italic;
+      color: var(--ink);
+      line-height: 1.48;
+    }
+    .gc-feedback { margin-top: 7px; font-size: 13.5px; line-height: 1.48; color: var(--ink-secondary); }
+
+    /* Sliding Mini Switch for Bài đã nộp / Bài mẫu */
+    .mini-tabs {
+      position: relative;
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--input-bg);
+    }
+    .mini-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 2);
+      border-radius: 8px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 5px rgba(26, 32, 41, 0.09);
+      transform: translate3d(calc(var(--idx, 0) * 100%), 0, 0);
+      transition: transform 0.25s var(--ease-spring);
+      pointer-events: none;
+    }
+    .mini-tab {
+      position: relative;
+      z-index: 1;
+      min-height: 38px;
+      padding: 6px 8px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.18s ease;
+    }
+    .mini-tab[aria-selected="true"] { color: var(--ink); }
+    .essay-box {
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #F4F7FB;
+      border: 1px solid var(--border-light);
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      animation: fadeUpSm 0.22s var(--ease-spring);
+    }
+    .essay-tip { margin-top: 8px; font-size: 12.5px; color: var(--ink-tertiary); }
+
+    /* Tappable English Words */
+    .word-tap {
+      display: inline;
+      padding: 0 1px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      line-height: inherit;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .word-tap:hover { background: var(--primary-100); color: var(--primary-800); }
+
+    /* ========== FIXED BOTTOM BAR ========== */
+    .figma-bottom {
+      flex: none;
+      padding: 11px 16px 18px;
+      background: rgba(244, 247, 251, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(228, 233, 240, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 6;
+    }
+    .bottom-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: 99px;
+      border: 1px solid transparent;
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.18s ease, transform 0.14s var(--ease-spring), opacity 0.18s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary { background: #1A2029; color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: #2B3442; }
+    .btn-primary:disabled { background: #DBE2EB; color: #7B8799; cursor: not-allowed; }
+    .btn-secondary { background: #FFFFFF; border-color: #DBE2EB; color: #1A2029; font-size: 14.5px; }
+    .btn-secondary:hover { background: #F4F7FB; }
+
+    /* ========== SPRING ANIMATED BOTTOM SHEETS (OPEN & CLOSE!) ========== */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(16, 24, 20, 0);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      transition: background 0.24s ease;
+    }
+    .sheet-backdrop.is-open {
+      background: rgba(16, 24, 20, 0.50);
+    }
+    .sheet-panel {
+      width: 100%;
+      max-height: 82%;
+      background: #F4F7FB;
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -12px 34px rgba(16, 24, 20, 0.24);
+      transform: translate3d(0, 100%, 0);
+      transition: transform 0.3s var(--ease-spring);
+    }
+    .sheet-panel.is-white { background: #FFFFFF; }
+    .sheet-backdrop.is-open .sheet-panel {
+      transform: translate3d(0, 0, 0);
+    }
+    .sheet-head {
+      padding: 10px 16px 12px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      flex: none;
+    }
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 99px;
+      background: #CBD6DF;
+      margin: 0 auto 10px;
+    }
+    .sheet-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .sheet-head-copy { flex: 1; min-width: 0; }
+    .sheet-head-copy h2 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .sheet-head-copy p {
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sheet-close {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 10px;
+      background: #EDF1F6;
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+      flex: none;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .sheet-close:hover { background: #E4E9F0; }
+    .sheet-close:active { transform: scale(0.92); }
+    .sheet-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Topic History Cards inside Bottom Sheet */
+    .hist-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(20, 42, 28, 0.04);
+      animation: fadeUpSm 0.28s var(--ease-spring) both;
+      animation-delay: calc(var(--stagger, 0) * 50ms);
+    }
+    .hist-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hist-attempt-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .hist-latest-tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--primary-25);
+      color: var(--primary-700);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .hist-score-pill {
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--primary-25);
+      color: var(--primary-700);
+    }
+    .hist-score-pill.is-exceeds { background: var(--success-bg); color: var(--success-ink); }
+    .hist-score-pill.is-needs { background: var(--warning-0); color: var(--warning-ink); }
+    .hist-meta {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--ink-tertiary);
+    }
+    .hist-excerpt {
+      margin-top: 8px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: #F4F7FB;
+      border: 1px solid #E9EEF4;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .hist-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Word Lookup Content */
+    .lookup-word { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--ink); }
+    .lookup-ipa { margin-top: 2px; font-size: 13.5px; color: var(--ink-tertiary); }
+    .lookup-meaning {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--primary-25);
+      border: 1px solid var(--primary-100);
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--primary-800);
+    }
+
+    /* Loading Overlay */
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      background: rgba(16, 24, 20, 0.48);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      animation: fadeIn 0.18s ease;
+    }
+    .loading-card {
+      width: min(300px, 100%);
+      padding: 24px 20px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(16, 24, 20, 0.24);
+      animation: scaleIn 0.24s var(--ease-spring);
+    }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 14px;
+      border: 3.5px solid #DCF1E0;
+      border-top-color: #59B070;
+      border-radius: 50%;
+      animation: spin 0.78s linear infinite;
+    }
+    .loading-card h3 { font-family: var(--font-display); font-size: 16.5px; font-weight: 700; color: var(--ink); }
+    .loading-card p { margin-top: 6px; font-size: 13.5px; color: var(--ink-secondary); line-height: 1.45; }
+
+    /* Animated Toast */
+    .toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 84px;
+      z-index: 30;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #1B4626;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 24px rgba(16, 24, 20, 0.26);
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.26s var(--ease-spring);
+    }
+    .toast.is-show {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Compact 320px Viewport Polish */
+    body.viewport-320 .content-stack { padding-inline: 12px; }
+    body.viewport-320 .figma-bottom { padding-inline: 12px; }
+    body.viewport-320 .surface-card { padding: 14px; }
+    body.viewport-320 .hero-foreground { padding: 112px 14px 14px; }
+    body.viewport-320 .hero-title { font-size: 19.5px; }
+    body.viewport-320 .seg-btn { font-size: 12px; padding: 6px 4px; gap: 4px; }
+    body.viewport-320 .hero-verdict { font-size: 19px; }
+    body.viewport-320 .score-ring { width: 76px; height: 76px; }
+    body.viewport-320 .ring-score { font-size: 22px; }
+    body.viewport-320 .bottom-row { grid-template-columns: 1fr; }
+
+    /* Keyframes */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    @keyframes fadeUpSm { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes paneInRight { from { opacity: 0; transform: translate3d(16px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes paneInLeft { from { opacity: 0; transform: translate3d(-16px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes screenPush { from { opacity: 0.4; transform: translate3d(24px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes screenPop { from { opacity: 0.5; transform: translate3d(-18px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes checkBounce {
+      0% { transform: scale(0.65); }
+      55% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    @keyframes badgePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Reviewer Toolbar -->
+  <nav class="reviewer-bar" aria-label="Thanh công cụ kiểm duyệt giao diện">
+    <div class="rv-brand">
+      <span class="rv-dot" aria-hidden="true"></span>
+      <span>LingoRoad · Luyện viết (Phương án A)</span>
+    </div>
+    <div class="rv-controls">
+      <div class="rv-group" role="group" aria-label="Màn hình">
+        <button type="button" class="rv-btn" data-rv-screen="task" aria-pressed="true">Luyện viết</button>
+        <button type="button" class="rv-btn" data-rv-screen="result" aria-pressed="false">Kết quả đánh giá AI</button>
+      </div>
+      <div class="rv-group" role="group" aria-label="Đề bài minh họa">
+        <button type="button" class="rv-btn" data-rv-scenario="a1-club" aria-pressed="true">A1 · Nhật ký CLB</button>
+        <button type="button" class="rv-btn" data-rv-scenario="a2-hotel" aria-pressed="false">A2 · Email khách sạn</button>
+        <button type="button" class="rv-btn" data-rv-scenario="b2-green" aria-pressed="false">B2 · Đề xuất sân xanh</button>
+      </div>
+      <div class="rv-group" role="group" aria-label="Kích thước">
+        <button type="button" class="rv-btn" data-rv-viewport="414" aria-pressed="true">414px</button>
+        <button type="button" class="rv-btn" data-rv-viewport="320" aria-pressed="false">320px</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile App Preview Frame -->
+  <main class="phone-sim" id="phone" aria-label="Mô phỏng giao diện LingoRoad">
+
+    <!-- ==================== MÀN 1: LUYỆN VIẾT ==================== -->
+    <section class="screen" id="screen-task" aria-label="Màn hình Luyện viết">
+      <div class="top-chrome">
+        <div class="statusbar" aria-hidden="true">
+          <span>23:30</span>
+          <span class="status-icons">
+            <svg viewBox="0 0 16 14"><path d="M1 4a10 10 0 0 1 14 0L8 13Z"/></svg>
+            <svg viewBox="0 0 14 14"><path d="M1 13 13 1v12Z"/></svg>
+            <svg viewBox="0 0 10 14"><path d="M3 0h4v2h2v11H1V2h2Z"/></svg>
+          </span>
+        </div>
+        <header class="nav-bar">
+          <div class="nav-slot">
+            <button type="button" class="nav-circle-btn" id="btn-task-back" aria-label="Quay lại">
+              <span data-icon="chevronLeft" data-lg></span>
+            </button>
+          </div>
+          <div class="nav-title-stack">
+            <span class="nav-title-primary">Luyện viết</span>
+            <span class="nav-title-scrolled" id="task-nav-scrolled-title"></span>
+          </div>
+          <div class="nav-slot">
+            <button type="button" class="nav-circle-btn is-history" id="btn-task-history" aria-label="Xem bài đã viết chủ đề này" title="Bài đã viết chủ đề này">
+              <span data-icon="history" data-md></span>
+              <span class="nav-count-badge" id="task-history-badge">1</span>
+            </button>
+          </div>
+        </header>
+      </div>
+
+      <div class="screen-scroll" id="task-scroll">
+        <div class="hero-wrap">
+          <div class="hero-backdrop" aria-hidden="true">
+            <div class="hero-photo-layer">
+              <img class="hero-photo" id="task-hero-img" alt="">
+              <div class="hero-photo-scrim"></div>
+            </div>
+            <div class="hero-dissolve"></div>
+            <div class="hero-glow"></div>
+          </div>
+
+          <div class="hero-foreground">
+            <div class="hero-glass-row" id="task-hero-pills"></div>
+            <h1 class="hero-title" id="task-hero-title"></h1>
+          </div>
+
+          <div class="content-stack">
+            <!-- Persistent Sliding Segmented Control (Phương án A) -->
+            <div class="segments" id="task-segments" role="tablist" aria-label="Chế độ màn Luyện viết" style="--count:2;--idx:0">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" class="seg-btn" role="tab" data-task-tab="write" aria-selected="true">
+                <span data-icon="edit" data-sm></span>
+                <span>Soạn bài</span>
+              </button>
+              <button type="button" class="seg-btn" role="tab" data-task-tab="guide" aria-selected="false">
+                <span data-icon="book" data-sm></span>
+                <span>Dàn ý &amp; Ngữ pháp</span>
+                <span class="seg-badge" id="task-guide-badge">1/3</span>
+              </button>
+            </div>
+
+            <!-- Dynamic Tab Content Pane -->
+            <div class="tab-pane" id="task-pane"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="figma-bottom">
+        <button type="button" class="btn btn-primary" id="btn-task-cta">Gửi bài để AI đánh giá</button>
+      </div>
+    </section>
+
+    <!-- ==================== MÀN 2: KẾT QUẢ ĐÁNH GIÁ AI ==================== -->
+    <section class="screen" id="screen-result" aria-label="Màn hình Kết quả đánh giá AI" hidden>
+      <div class="top-chrome">
+        <div class="statusbar" aria-hidden="true">
+          <span>23:30</span>
+          <span class="status-icons">
+            <svg viewBox="0 0 16 14"><path d="M1 4a10 10 0 0 1 14 0L8 13Z"/></svg>
+            <svg viewBox="0 0 14 14"><path d="M1 13 13 1v12Z"/></svg>
+            <svg viewBox="0 0 10 14"><path d="M3 0h4v2h2v11H1V2h2Z"/></svg>
+          </span>
+        </div>
+        <header class="nav-bar">
+          <div class="nav-slot">
+            <button type="button" class="nav-circle-btn" id="btn-result-back" aria-label="Quay lại">
+              <span data-icon="chevronLeft" data-lg></span>
+            </button>
+          </div>
+          <div class="nav-title-stack">
+            <span class="nav-title-primary">Kết quả đánh giá</span>
+            <span class="nav-title-scrolled" id="result-nav-scrolled-title"></span>
+          </div>
+          <div class="nav-slot">
+            <button type="button" class="nav-circle-btn is-history" id="btn-result-history" aria-label="Xem bài đã viết chủ đề này" title="Bài đã viết chủ đề này">
+              <span data-icon="history" data-md></span>
+              <span class="nav-count-badge" id="result-history-badge">1</span>
+            </button>
+          </div>
+        </header>
+      </div>
+
+      <div class="screen-scroll" id="result-scroll">
+        <div class="hero-wrap">
+          <div class="hero-backdrop" aria-hidden="true">
+            <div class="hero-photo-layer">
+              <img class="hero-photo" id="result-hero-img" alt="">
+              <div class="hero-photo-scrim"></div>
+            </div>
+            <div class="hero-dissolve"></div>
+            <div class="hero-glow"></div>
+          </div>
+
+          <div class="hero-foreground is-result">
+            <div class="hero-glass-row" id="result-hero-pills"></div>
+            <h1 class="hero-title" id="result-hero-title"></h1>
+          </div>
+
+          <div class="content-stack">
+            <!-- Hero Score Summary Card -->
+            <div id="result-hero-card"></div>
+
+            <!-- Persistent 3-Tab Sliding Segmented Control -->
+            <div class="segments" id="result-segments" role="tablist" aria-label="Chi tiết kết quả đánh giá" style="--count:3;--idx:0">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" class="seg-btn" role="tab" data-result-tab="feedback" aria-selected="true">
+                <span>Sửa câu</span>
+                <span class="seg-badge" id="res-fb-badge">1</span>
+              </button>
+              <button type="button" class="seg-btn" role="tab" data-result-tab="grammar" aria-selected="false">
+                <span>Ngữ pháp</span>
+                <span class="seg-badge" id="res-gr-badge">2/3</span>
+              </button>
+              <button type="button" class="seg-btn" role="tab" data-result-tab="sample" aria-selected="false">
+                <span>Bài mẫu</span>
+              </button>
+            </div>
+
+            <!-- Dynamic Result Tab Pane -->
+            <div class="tab-pane" id="result-pane"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="figma-bottom">
+        <button type="button" class="btn btn-primary" id="btn-result-rewrite">Viết lại để áp dụng góp ý</button>
+        <div class="bottom-row">
+          <button type="button" class="btn btn-secondary" id="btn-result-next">Đề tiếp theo</button>
+          <button type="button" class="btn btn-secondary" id="btn-result-done">Hoàn tất</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Sheet: Lịch sử bài đã viết của CHỦ ĐỀ NÀY -->
+    <div class="sheet-backdrop" id="history-sheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="history-sheet-title">
+        <div class="sheet-head">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-head-row">
+            <div class="sheet-head-copy">
+              <h2 id="history-sheet-title">Bài đã viết · Chủ đề này</h2>
+              <p id="history-sheet-sub"></p>
+            </div>
+            <button type="button" class="sheet-close" data-close-sheet="history-sheet" aria-label="Đóng">
+              <span data-icon="close" data-sm></span>
+            </button>
+          </div>
+        </div>
+        <div class="sheet-body" id="history-sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet: Tra nghĩa từ nhanh -->
+    <div class="sheet-backdrop" id="lookup-sheet" hidden>
+      <div class="sheet-panel is-white" role="dialog" aria-modal="true" aria-labelledby="lookup-word">
+        <div class="sheet-head">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-head-row">
+            <div class="sheet-head-copy">
+              <h2>Tra nghĩa nhanh</h2>
+              <p>Chạm Hỏi AI trong app để xem ví dụ theo ngữ cảnh</p>
+            </div>
+            <button type="button" class="sheet-close" data-close-sheet="lookup-sheet" aria-label="Đóng">
+              <span data-icon="close" data-sm></span>
+            </button>
+          </div>
+        </div>
+        <div class="sheet-body" id="lookup-sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay" hidden>
+      <div class="loading-card" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <h3>AI đang đánh giá bài viết...</h3>
+        <p id="loading-sub">Đang phân tích bài viết theo chuẩn CEFR và đối chiếu ngữ pháp mục tiêu.</p>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script type="application/json" id="seed-data">
+  {
+    "scenarios": [
+      {
+        "key": "a1-club",
+        "id": "cefr-write-a1-001",
+        "cefrLevel": "A1",
+        "taskPillLabel": "Nhật ký",
+        "displayTitle": "Giới thiệu bản thân với câu lạc bộ",
+        "coverImage": "../../apps/mobile/assets/illustrations/scene-reading-book-club.jpg",
+        "minWords": 25,
+        "maxWords": 40,
+        "prompt": "You just joined an English club. Write a short note (25-40 words) to introduce yourself: say your name and hometown, your job or study, and one hobby you enjoy.",
+        "expectedPoints": [
+          { "en": "Name and hometown", "vi": "Giới thiệu tên và quê quán của bạn" },
+          { "en": "Job or study", "vi": "Nói ngắn gọn về công việc hoặc ngành học" },
+          { "en": "Favorite hobby", "vi": "Chia sẻ một sở thích bạn yêu thích khi rảnh" }
+        ],
+        "targetGrammars": [
+          "Động từ to be ở hiện tại đơn (I am, My name is)",
+          "Thì hiện tại đơn tả sở thích (I like / I love + V-ing)",
+          "Liên từ đơn giản (and, also)"
+        ],
+        "sampleText": "Hi everyone! My name is Linh and I am from Da Nang. I am a university student studying marketing. In my free time, I love listening to music and cooking with my sister. Nice to meet you all!",
+        "initialDraft": "Hi everyone! My name is Linh and I am from Da Nang. I am a student. In my free time, I love listen to music and also I like cooking with my sister. Nice to meet you!",
+        "initialEvaluated": false,
+        "submissions": [
+          {
+            "id": "a1-sub-1",
+            "attemptNo": 1,
+            "timeLabel": "Hôm qua, 20:15",
+            "essay": "Hello everyone. My name Linh, I from Da Nang. I study university. I like music and cook with my sister. Nice to meet you.",
+            "evaluation": {
+              "levelEvaluation": {
+                "status": "NEEDS_IMPROVEMENT",
+                "summaryVi": "Bạn đã nêu đủ 3 thông tin giới thiệu nhưng còn thiếu động từ 'to be' và chưa chia V-ing sau 'like'.",
+                "encouragementVi": "Bước khởi đầu rất rõ ý! Bổ sung 'is / am' và dùng 'listening / cooking' là đạt chuẩn A1 ngay."
+              },
+              "grammarChecklist": [
+                {
+                  "grammarPoint": "Động từ to be ở hiện tại đơn (I am, My name is)",
+                  "status": "ATTEMPTED_WITH_ERRORS",
+                  "evidenceSentence": "My name Linh, I from Da Nang.",
+                  "feedbackVi": "Bị thiếu động từ to be: cần viết 'My name is Linh' và 'I am from Da Nang'."
+                },
+                {
+                  "grammarPoint": "Thì hiện tại đơn tả sở thích (I like / I love + V-ing)",
+                  "status": "ATTEMPTED_WITH_ERRORS",
+                  "evidenceSentence": "I like music and cook with my sister.",
+                  "feedbackVi": "Đổi 'cook' thành 'cooking' để đúng mẫu 'like + V-ing'."
+                },
+                {
+                  "grammarPoint": "Liên từ đơn giản (and, also)",
+                  "status": "MASTERED",
+                  "evidenceSentence": "I like music and cook with my sister.",
+                  "feedbackVi": "Đã sử dụng liên từ 'and' nối hai sở thích."
+                }
+              ],
+              "improvementSteps": [
+                "Luôn có động từ to be (am / is / are) khi giới thiệu tên và quê quán.",
+                "Dùng V-ing sau các động từ chỉ sở thích như 'like / love'."
+              ],
+              "feedback": [
+                {
+                  "originalSentence": "My name Linh, I from Da Nang.",
+                  "issueVi": "Thiếu động từ to be 'is' và 'am'",
+                  "suggestion": "My name is Linh and I am from Da Nang.",
+                  "explanationVi": "Mọi câu tiếng Anh đều cần động từ chính: 'My name is...' và 'I am from...'."
+                },
+                {
+                  "originalSentence": "I like music and cook with my sister.",
+                  "issueVi": "Chưa dùng V-ing sau 'like'",
+                  "suggestion": "I like listening to music and cooking with my sister.",
+                  "explanationVi": "Kết hợp song song hai danh động từ 'listening to music and cooking'."
+                }
+              ],
+              "overallCommentVi": "Nội dung đầy đủ, dễ hiểu; chỉ cần củng cố động từ to be và V-ing."
+            }
+          }
+        ],
+        "evaluation": {
+          "levelEvaluation": {
+            "status": "MEETS_EXPECTATIONS",
+            "summaryVi": "Bài giới thiệu đủ 3 ý chính (tên & quê quán, việc học, sở thích), tự nhiên và nằm gọn trong khung 25–40 từ của trình độ A1.",
+            "encouragementVi": "Tiến bộ rõ rệt so với lần trước! Chỉ cần chỉnh 1 lỗi nhỏ sau 'love' là câu văn hoàn chỉnh chuẩn A1."
+          },
+          "grammarChecklist": [
+            {
+              "grammarPoint": "Động từ to be ở hiện tại đơn (I am, My name is)",
+              "status": "MASTERED",
+              "evidenceSentence": "My name is Linh and I am from Da Nang. I am a student.",
+              "feedbackVi": "Chia động từ 'is' và 'am' chính xác trong cả 3 mệnh đề giới thiệu."
+            },
+            {
+              "grammarPoint": "Thì hiện tại đơn tả sở thích (I like / I love + V-ing)",
+              "status": "ATTEMPTED_WITH_ERRORS",
+              "evidenceSentence": "In my free time, I love listen to music and also I like cooking with my sister.",
+              "feedbackVi": "Bạn đã dùng đúng 'like cooking', nhưng ở vế trước cần đổi 'love listen' thành 'love listening'."
+            },
+            {
+              "grammarPoint": "Liên từ đơn giản (and, also)",
+              "status": "MASTERED",
+              "evidenceSentence": "My name is Linh and I am from Da Nang... and also I like cooking.",
+              "feedbackVi": "Sử dụng tốt liên từ 'and' và 'also' để nối các thông tin cá nhân."
+            }
+          ],
+          "improvementSteps": [
+            "Ghi nhớ cấu trúc 'love / like / enjoy + V-ing' khi nói về sở thích (listening, cooking, reading).",
+            "Bạn có thể thêm ngành học cụ thể như 'a university student studying marketing' để câu giới thiệu sinh động hơn."
+          ],
+          "feedback": [
+            {
+              "originalSentence": "In my free time, I love listen to music and also I like cooking with my sister.",
+              "issueVi": "Sau động từ 'love' cần dùng V-ing",
+              "suggestion": "In my free time, I love listening to music and I also like cooking with my sister.",
+              "explanationVi": "Khi diễn tả sở thích bằng 'love / like', động từ theo sau thêm '-ing' ('listening'). Trạng từ 'also' đặt ngay trước động từ thường ('I also like') nghe tự nhiên hơn."
+            }
+          ],
+          "overallCommentVi": "Bố cục ngắn gọn, thân thiện, đúng ngữ cảnh làm quen tại câu lạc bộ tiếng Anh."
+        }
+      },
+      {
+        "key": "a2-hotel",
+        "id": "cefr-write-a2-001",
+        "cefrLevel": "A2",
+        "taskPillLabel": "Email",
+        "displayTitle": "Email hỏi tìm áo khoác bỏ quên",
+        "coverImage": "../../apps/mobile/assets/illustrations/scene-voa-rooms.jpg",
+        "minWords": 60,
+        "maxWords": 80,
+        "prompt": "You recently stayed at a hotel in Hanoi and left your jacket in the room. Write an email (60-80 words) to the hotel receptionist. In your email: say who you are and when you stayed, describe your jacket, and ask how you can get it back.",
+        "expectedPoints": [
+          { "en": "Identity", "vi": "Giới thiệu tên, số phòng và thời gian lưu trú" },
+          { "en": "Jacket description", "vi": "Mô tả màu sắc, chất liệu hoặc đặc điểm áo khoác" },
+          { "en": "Retrieval method", "vi": "Hỏi cách nhận lại hoặc nhờ gửi chuyển phát" }
+        ],
+        "targetGrammars": [
+          "Thì quá khứ đơn (Past Simple: stayed, forgot)",
+          "Câu hỏi đề nghị lịch sự (Can you / Could you)",
+          "Liên từ nối cơ bản (and, but, because)"
+        ],
+        "sampleText": "Dear Hotel Receptionist, My name is Nam and I stayed in room 302 at your hotel last weekend from Friday to Sunday. Unfortunately, I left my dark blue cotton jacket with two white pockets inside the closet. Could you please check with housekeeping to see if they found it and tell me how I can arrange to pick it up or have it delivered? Thank you very much for your help. Best regards, Nam.",
+        "initialDraft": "Dear Hotel Receptionist, My name is Nam and I stayed in room 302 last weekend from Friday to Sunday. Yesterday I realize that I forgot my dark blue cotton jacket inside the closet because I packed very fast. It has two white pockets. Can you check with housekeeping and tell me how can I get it back? Thank you so much for your help. Nam.",
+        "initialEvaluated": true,
+        "submissions": [
+          {
+            "id": "a2-sub-2",
+            "attemptNo": 2,
+            "timeLabel": "Hôm nay, 21:40",
+            "essay": "Dear Hotel Receptionist, My name is Nam and I stayed in room 302 last weekend from Friday to Sunday. Yesterday I realize that I forgot my dark blue cotton jacket inside the closet because I packed very fast. It has two white pockets. Can you check with housekeeping and tell me how can I get it back? Thank you so much for your help. Nam.",
+            "evaluation": null
+          },
+          {
+            "id": "a2-sub-1",
+            "attemptNo": 1,
+            "timeLabel": "2 ngày trước, 19:05",
+            "essay": "Hello hotel, I am Nam. I stay room 302 last week. I forget my blue jacket in room. Please send me back my jacket. Thanks.",
+            "evaluation": {
+              "levelEvaluation": {
+                "status": "NEEDS_IMPROVEMENT",
+                "summaryVi": "Email hơi ngắn so với khung 60–80 từ, cần chia động từ quá khứ đơn và bổ sung mô tả chi tiết áo khoác.",
+                "encouragementVi": "Bạn đã truyền đạt đúng ý chính! Hãy viết dài hơn với các chi tiết màu sắc, chất liệu và lời đề nghị lịch sự 'Could you...'."
+              },
+              "grammarChecklist": [
+                {
+                  "grammarPoint": "Thì quá khứ đơn (Past Simple: stayed, forgot)",
+                  "status": "ATTEMPTED_WITH_ERRORS",
+                  "evidenceSentence": "I stay room 302 last week. I forget my blue jacket in room.",
+                  "feedbackVi": "Chưa chia quá khứ đơn cho 'stay' → 'stayed' và 'forget' → 'forgot / left'."
+                },
+                {
+                  "grammarPoint": "Câu hỏi đề nghị lịch sự (Can you / Could you)",
+                  "status": "NOT_USED",
+                  "evidenceSentence": "",
+                  "feedbackVi": "Nên thay 'Please send me back' bằng câu hỏi lịch sự 'Could you please check...?'."
+                },
+                {
+                  "grammarPoint": "Liên từ nối cơ bản (and, but, because)",
+                  "status": "NOT_USED",
+                  "evidenceSentence": "",
+                  "feedbackVi": "Thử nối các câu đơn bằng 'and' hoặc 'because' để email mạch lạc hơn."
+                }
+              ],
+              "improvementSteps": [
+                "Chia quá khứ đơn cho các hành động đã xảy ra ('stayed', 'left').",
+                "Mở rộng mô tả áo khoác (màu sắc, chất liệu, vị trí bỏ quên) để đạt đủ 60–80 từ."
+              ],
+              "feedback": [
+                {
+                  "originalSentence": "I stay room 302 last week.",
+                  "issueVi": "Thiếu giới từ 'in' và chưa chia quá khứ đơn",
+                  "suggestion": "I stayed in room 302 last weekend.",
+                  "explanationVi": "Dùng 'stayed in room 302' với mốc quá khứ 'last weekend'."
+                }
+              ],
+              "overallCommentVi": "Bản nháp đầu còn ngắn (26 từ); lần viết sau đã cải thiện rất rõ về độ dài và cấu trúc."
+            }
+          }
+        ],
+        "evaluation": {
+          "levelEvaluation": {
+            "status": "MEETS_EXPECTATIONS",
+            "summaryVi": "Bài viết hoàn thành đủ cả 3 yêu cầu của đề A2, trình bày rõ danh tính, đặc điểm áo khoác và hỏi cách nhận lại đồ thất lạc đúng ngữ cảnh.",
+            "encouragementVi": "Bạn giữ trọn độ dài trong mốc 60–80 từ! Chỉ cần chỉnh hai chi tiết ngữ pháp nhỏ là bài sẽ đạt mức Vượt kỳ vọng."
+          },
+          "grammarChecklist": [
+            {
+              "grammarPoint": "Thì quá khứ đơn (Past Simple: stayed, forgot)",
+              "status": "MASTERED",
+              "evidenceSentence": "My name is Nam and I stayed in room 302 last weekend from Friday to Sunday.",
+              "feedbackVi": "Dùng chuẩn động từ quá khứ đơn cho mốc thời gian cuối tuần trước ('stayed', 'packed')."
+            },
+            {
+              "grammarPoint": "Câu hỏi đề nghị lịch sự (Can you / Could you)",
+              "status": "ATTEMPTED_WITH_ERRORS",
+              "evidenceSentence": "Can you check with housekeeping and tell me how can I get it back?",
+              "feedbackVi": "Mở đầu bằng 'Can you' hợp lý, nhưng vế hỏi gián tiếp bị đảo ngữ 'how can I' thay vì 'how I can'."
+            },
+            {
+              "grammarPoint": "Liên từ nối cơ bản (and, but, because)",
+              "status": "MASTERED",
+              "evidenceSentence": "Yesterday I realize that I forgot my dark blue cotton jacket inside the closet because I packed very fast.",
+              "feedbackVi": "Kết hợp tự nhiên 'and' và 'because' để giải thích nguyên nhân."
+            }
+          ],
+          "improvementSteps": [
+            "Rà soát chia thì Quá khứ đơn thống nhất với mốc 'Yesterday' ('realize' → 'realized').",
+            "Giữ trật tự chủ ngữ trước động từ trong mệnh đề hỏi gián tiếp sau 'tell me' ('how I can get it back').",
+            "Dùng 'Could you please...' và lời kết 'Best regards,' để tăng sắc thái lịch sự cho email khách sạn."
+          ],
+          "feedback": [
+            {
+              "originalSentence": "Yesterday I realize that I forgot my dark blue cotton jacket inside the closet because I packed very fast.",
+              "issueVi": "Chưa chia động từ 'realize' ở Quá khứ đơn",
+              "suggestion": "Yesterday I realized that I had left my dark blue cotton jacket inside the closet because I packed in a hurry.",
+              "explanationVi": "Với mốc 'Yesterday', động từ chính cần chia quá khứ đơn ('realized'). Dùng 'left' kèm địa điểm 'inside the closet' tự nhiên hơn 'forgot'."
+            },
+            {
+              "originalSentence": "Can you check with housekeeping and tell me how can I get it back?",
+              "issueVi": "Đảo trợ động từ trong câu hỏi gián tiếp",
+              "suggestion": "Could you please check with housekeeping and tell me how I can get it back?",
+              "explanationVi": "Sau cụm dẫn 'tell me', mệnh đề hỏi gián tiếp không đảo trợ động từ lên trước chủ ngữ ('how I can')."
+            }
+          ],
+          "overallCommentVi": "Email truyền tải rõ ràng thông tin cần thiết để lễ tân hỗ trợ tìm đồ, từ vựng sát chủ đề khách sạn."
+        }
+      },
+      {
+        "key": "b2-green",
+        "id": "cefr-write-b2-004",
+        "cefrLevel": "B2",
+        "taskPillLabel": "Đề xuất",
+        "displayTitle": "Đề xuất không gian xanh trong khuôn viên",
+        "coverImage": "../../apps/mobile/assets/illustrations/scene-reading-pocket-park.jpg",
+        "minWords": 160,
+        "maxWords": 200,
+        "prompt": "Your university or workplace plans to renovate an unused courtyard. Write a proposal (160-200 words) to the management team: explain the current problem, suggest two practical green-space improvements, and describe how these changes will benefit daily well-being and productivity.",
+        "expectedPoints": [
+          { "en": "Current courtyard problem", "vi": "Nêu rõ thực trạng hạn chế của khoảng sân hiện tại" },
+          { "en": "Two practical proposals", "vi": "Đề xuất hai giải pháp cải tạo không gian xanh khả thi" },
+          { "en": "Expected benefits", "vi": "Phân tích lợi ích cho sức khỏe tinh thần và hiệu suất" }
+        ],
+        "targetGrammars": [
+          "Cấu trúc đề xuất trang trọng (It is recommended that... / I propose creating...)",
+          "Thể bị động trong văn bản đề xuất (could be transformed into...)",
+          "Liên từ tổ chức mục báo cáo (Firstly, In addition, As a result)"
+        ],
+        "sampleText": "Purpose: This proposal outlines practical ways to transform the unused central courtyard into a vibrant green space for students and staff. Current Situation: At present, the concrete courtyard lacks shade and seating, which leaves it empty during midday heat and provides no quiet outdoor area for short breaks. Proposed Improvements: Firstly, it is recommended that native shade trees and low-maintenance planter boxes be installed along the perimeter to lower ambient temperatures naturally. In addition, weather-resistant benches with solar-powered charging stations should be placed in small clusters so individuals can read, hold informal discussions, or recharge between sessions. Expected Benefits: Creating an accessible garden would significantly reduce mental fatigue and encourage healthier outdoor breaks. As a result, both concentration and overall community satisfaction are likely to improve at a modest maintenance cost. Implementing this renovation in two phases would ensure minimal disruption to daily schedules.",
+        "initialDraft": "Purpose: This proposal presents two practical measures to turn our unused central courtyard into a welcoming green space for students and staff. Current Situation: Currently, the bare concrete yard offers neither shade nor seating, so it remains empty during midday heat and fails to support quiet outdoor breaks for anyone on campus. Proposed Improvements: Firstly, it is recommended that native shade trees and low-maintenance planter boxes be installed along the edges so the area could be transformed into a cooler microclimate naturally. In addition, I propose creating shaded seating clusters with weather-resistant benches and solar charging ports where teams can hold brief discussions or read comfortably between sessions. Expected Benefits: Access to greenery during short breaks lowers mental fatigue and encourages healthier daily habits. As a result, sustained concentration, collaborative energy, and overall satisfaction across campus are likely to rise while maintenance expenses remain modest. Delivering the renovation in two well-planned phases would also minimize disruption to daily classes and office schedules.",
+        "initialEvaluated": true,
+        "submissions": [
+          {
+            "id": "b2-sub-1",
+            "attemptNo": 1,
+            "timeLabel": "Hôm nay, 19:10",
+            "essay": "Purpose: This proposal presents two practical measures to turn our unused central courtyard into a welcoming green space for students and staff. Current Situation: Currently, the bare concrete yard offers neither shade nor seating, so it remains empty during midday heat and fails to support quiet outdoor breaks for anyone on campus. Proposed Improvements: Firstly, it is recommended that native shade trees and low-maintenance planter boxes be installed along the edges so the area could be transformed into a cooler microclimate naturally. In addition, I propose creating shaded seating clusters with weather-resistant benches and solar charging ports where teams can hold brief discussions or read comfortably between sessions. Expected Benefits: Access to greenery during short breaks lowers mental fatigue and encourages healthier daily habits. As a result, sustained concentration, collaborative energy, and overall satisfaction across campus are likely to rise while maintenance expenses remain modest. Delivering the renovation in two well-planned phases would also minimize disruption to daily classes and office schedules.",
+            "evaluation": null
+          }
+        ],
+        "evaluation": {
+          "levelEvaluation": {
+            "status": "EXCEEDS_EXPECTATIONS",
+            "summaryVi": "Bài đề xuất đạt chất lượng vượt chuẩn B2: văn phong trang trọng chuẩn xác, chia mục mạch lạc và lập luận lợi ích rất thuyết phục.",
+            "encouragementVi": "Xuất sắc! Bạn đã vận dụng trơn tru cả 3 cấu trúc ngữ pháp mục tiêu mà không mắc lỗi câu nào — sẵn sàng thử sức các đề báo cáo C1."
+          },
+          "grammarChecklist": [
+            {
+              "grammarPoint": "Cấu trúc đề xuất trang trọng (It is recommended that... / I propose creating...)",
+              "status": "MASTERED",
+              "evidenceSentence": "Firstly, it is recommended that native shade trees and low-maintenance planter boxes be installed along the edges...",
+              "feedbackVi": "Vận dụng chính xác thức giả định 'It is recommended that ... be installed' và 'I propose creating...'."
+            },
+            {
+              "grammarPoint": "Thể bị động trong văn bản đề xuất (could be transformed into...)",
+              "status": "MASTERED",
+              "evidenceSentence": "...so the area could be transformed into a cooler microclimate naturally.",
+              "feedbackVi": "Dùng thể bị động khách quan đúng giọng văn bản đề xuất gửi ban quản lý."
+            },
+            {
+              "grammarPoint": "Liên từ tổ chức mục báo cáo (Firstly, In addition, As a result)",
+              "status": "MASTERED",
+              "evidenceSentence": "As a result, sustained concentration, collaborative energy, and overall satisfaction across campus are likely to rise...",
+              "feedbackVi": "Kết nối mạch lập luận rõ ràng giữa hiện trạng, giải pháp và kết quả kỳ vọng."
+            }
+          ],
+          "improvementSteps": [
+            "Ở cấp độ C1, bổ sung ước lượng ngắn về ngân sách hoặc mốc triển khai từng giai đoạn để tăng sức nặng thực tiễn.",
+            "Đa dạng hóa thêm động từ học thuật như 'alleviate' hoặc 'foster' khi mô tả tác động dài hạn."
+          ],
+          "feedback": [],
+          "overallCommentVi": "Cách chia tiểu mục Purpose – Current Situation – Proposed Improvements – Expected Benefits giúp người đọc nắm trọn phương án chỉ trong vài giây."
+        }
+      }
+    ],
+    "dictionary": {
+      "joined": ["/dʒɔɪnd/", "đã tham gia, gia nhập"],
+      "introduce": ["/ˌɪn.trəˈdʒuːs/", "giới thiệu"],
+      "hometown": ["/ˈhəʊm.taʊn/", "quê hương, quê quán"],
+      "hobby": ["/ˈhɒb.i/", "sở thích"],
+      "enjoy": ["/ɪnˈdʒɔɪ/", "tận hưởng, yêu thích"],
+      "listening": ["/ˈlɪs.ən.ɪŋ/", "việc nghe (V-ing của listen)"],
+      "cooking": ["/ˈkʊk.ɪŋ/", "việc nấu ăn"],
+      "recently": ["/ˈriː.sənt.li/", "gần đây"],
+      "stayed": ["/steɪd/", "đã lưu trú, ở lại"],
+      "jacket": ["/ˈdʒæk.ɪt/", "áo khoác ngắn"],
+      "receptionist": ["/rɪˈsep.ʃən.ɪst/", "nhân viên lễ tân"],
+      "housekeeping": ["/ˈhaʊsˌkiː.pɪŋ/", "bộ phận buồng phòng"],
+      "closet": ["/ˈklɒz.ɪt/", "tủ quần áo"],
+      "renovate": ["/ˈren.ə.veɪt/", "cải tạo, nâng cấp"],
+      "courtyard": ["/ˈkɔːt.jɑːd/", "sân trong giữa tòa nhà"],
+      "proposal": ["/prəˈpəʊ.zəl/", "bản đề xuất, kiến nghị"],
+      "productivity": ["/ˌprɒd.ʌkˈtɪv.ə.ti/", "năng suất, hiệu suất"],
+      "fatigue": ["/fəˈtiːɡ/", "sự mệt mỏi tinh thần/thể chất"]
+    }
+  }
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ICONS = {
+        chevronLeft: '<path d="m15 18-6-6 6-6"/>',
+        history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+        up: '<path d="m18 15-6-6-6 6"/>',
+        down: '<path d="m6 9 6 6 6-6"/>',
+        right: '<path d="m9 6 6 6-6 6"/>',
+        close: '<path d="m6 6 12 12M18 6 6 18"/>',
+        check: '<path d="m5 12 4.5 4.5L19 7"/>',
+        edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+        book: '<path d="M12 7a8 8 0 0 0-9-3v15a8 8 0 0 1 9 2 8 8 0 0 1 9-2V4a8 8 0 0 0-9 3Zm0 0v14"/>',
+        note: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+        checklist: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1.2 1.2L7 5M4 12l1.2 1.2L7 11M4 18l1.2 1.2L7 17"/>',
+        formula: '<path d="M18 4H9l5 8-5 8h9"/>',
+        sparkle: '<path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3Z"/>',
+        trash: '<path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/>',
+        tickCircle: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.3 2.3 4.8-5.1"/>',
+        errorCircle: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>',
+        minusCircle: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+        steps: '<path d="M12 3v18M5 8h7M12 14h7"/>',
+        restore: '<path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>'
+      };
+
+      const glyph = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+      const ico = (name, size) => '<span class="ico' + (size ? ' ' + size : '') + '" aria-hidden="true">' + glyph(name) + '</span>';
+
+      document.querySelectorAll('[data-icon]').forEach((el) => {
+        el.classList.add('ico');
+        if (el.hasAttribute('data-xs')) el.classList.add('xs');
+        if (el.hasAttribute('data-sm')) el.classList.add('sm');
+        if (el.hasAttribute('data-md')) el.classList.add('md');
+        if (el.hasAttribute('data-lg')) el.classList.add('lg');
+        el.innerHTML = glyph(el.dataset.icon);
+      });
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+      const countWords = (text) => {
+        const t = String(text || '').trim();
+        return t ? t.split(/\s+/).length : 0;
+      };
+
+      function splitGrammarPoint(raw) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed.endsWith(')')) return { title: trimmed, formula: null };
+        let depth = 0;
+        let openIdx = -1;
+        for (let i = trimmed.length - 1; i >= 0; i--) {
+          if (trimmed[i] === ')') depth++;
+          else if (trimmed[i] === '(') {
+            depth--;
+            if (depth === 0) { openIdx = i; break; }
+          }
+        }
+        if (openIdx <= 0 || trimmed[openIdx - 1] !== ' ') return { title: trimmed, formula: null };
+        const title = trimmed.substring(0, openIdx).trim();
+        const formula = trimmed.substring(openIdx + 1, trimmed.length - 1).trim();
+        if (!title || !formula || title.includes('(') || title.includes(')')) {
+          return { title: trimmed, formula: null };
+        }
+        return { title, formula };
+      }
+
+      function tappableWords(text) {
+        return String(text || '').split(/([A-Za-z']+)/).map((tok) => {
+          if (/^[A-Za-z]{2,}$/.test(tok)) {
+            return '<button type="button" class="word-tap" data-lookup="' + esc(tok) + '">' + esc(tok) + '</button>';
+          }
+          return esc(tok);
+        }).join('');
+      }
+
+      function renderFormulaHtml(formula) {
+        return String(formula || '').split(/(\s*(?:\+|\/|→|:)\s*)/).map((part) => {
+          if (/^\s*(?:\+|\/|→|:)\s*$/.test(part)) {
+            return '<span class="gf-op">' + esc(part) + '</span>';
+          }
+          return tappableWords(part);
+        }).join('');
+      }
+
+      const seed = JSON.parse($('seed-data').textContent);
+      const state = {
+        scenarios: seed.scenarios.map((s) => ({
+          ...s,
+          draft: s.initialDraft,
+          evaluatedDraft: s.initialEvaluated ? s.initialDraft : null,
+          isEvaluated: Boolean(s.initialEvaluated),
+          checkedPoints: new Set(s.initialEvaluated ? s.expectedPoints.map((p) => p.en) : [s.expectedPoints[0].en]),
+          submissions: (s.submissions || []).map((sub) => ({
+            ...sub,
+            evaluation: sub.evaluation || s.evaluation
+          }))
+        })),
+        dictionary: seed.dictionary,
+        screen: 'task',          // 'task' | 'result'
+        scenarioKey: 'a1-club',
+        viewport: '414',
+        taskTab: 'write',        // 'write' | 'guide'
+        resultTab: 'feedback',   // 'feedback' | 'grammar' | 'sample'
+        sampleTab: 'submitted',  // 'submitted' | 'sample'
+        activeSubmissionId: null,
+        promptExpanded: true,
+        validationError: null,
+        autosaveLabel: 'Đã tự lưu nháp'
+      };
+
+      let toastTimer = null;
+      let saveTimer = null;
+      let scoreAnimFrame = null;
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-show'), 2500);
+      }
+
+      function bumpEl(el) {
+        if (!el) return;
+        el.classList.remove('is-bump');
+        void el.offsetWidth;
+        el.classList.add('is-bump');
+      }
+
+      function getScenario() {
+        return state.scenarios.find((s) => s.key === state.scenarioKey) || state.scenarios[0];
+      }
+
+      function getActiveResultContext(sc) {
+        if (state.activeSubmissionId) {
+          const found = sc.submissions.find((sub) => sub.id === state.activeSubmissionId);
+          if (found) {
+            return {
+              essay: found.essay,
+              evaluation: found.evaluation || sc.evaluation,
+              attemptLabel: 'Lần ' + found.attemptNo + ' · ' + found.timeLabel
+            };
+          }
+        }
+        const latest = sc.submissions[0];
+        return {
+          essay: sc.draft,
+          evaluation: sc.evaluation,
+          attemptLabel: latest ? ('Lần ' + latest.attemptNo + ' · ' + latest.timeLabel) : 'Bản chấm hiện tại'
+        };
+      }
+
+      function scoreOf(status) {
+        if (status === 'EXCEEDS_EXPECTATIONS') return 9.0;
+        if (status === 'NEEDS_IMPROVEMENT') return 5.5;
+        return 7.5;
+      }
+
+      function verdictOf(status) {
+        if (status === 'EXCEEDS_EXPECTATIONS') return { label: 'Vượt kỳ vọng', cls: 'is-exceeds' };
+        if (status === 'NEEDS_IMPROVEMENT') return { label: 'Cần cải thiện thêm', cls: 'is-needs' };
+        return { label: 'Đạt chuẩn kỳ vọng', cls: '' };
+      }
+
+      function wordMeta(sc, wc) {
+        if (wc === 0) return { label: '0 / ' + sc.minWords + '–' + sc.maxWords + ' từ', cls: '', pct: 0 };
+        const pct = Math.min(100, Math.round((wc / sc.maxWords) * 100));
+        if (wc < 20) return { label: wc + ' / ' + sc.minWords + '–' + sc.maxWords + ' từ (cần ≥ 20)', cls: 'is-warn', pct: Math.max(8, pct) };
+        if (wc >= sc.minWords && wc <= sc.maxWords) return { label: wc + ' / ' + sc.minWords + '–' + sc.maxWords + ' từ · Đạt độ dài', cls: 'is-ok', pct };
+        if (wc > sc.maxWords) return { label: wc + ' / ' + sc.minWords + '–' + sc.maxWords + ' từ (hơi dài)', cls: 'is-warn', pct: 100 };
+        return { label: wc + ' / ' + sc.minWords + '–' + sc.maxWords + ' từ', cls: '', pct };
+      }
+
+      function isDirty(sc) {
+        return sc.isEvaluated && sc.evaluatedDraft !== null && sc.draft.trim() !== sc.evaluatedDraft.trim();
+      }
+
+      function syncToolbar() {
+        document.querySelectorAll('[data-rv-screen]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rvScreen === state.screen)));
+        document.querySelectorAll('[data-rv-scenario]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rvScenario === state.scenarioKey)));
+        document.querySelectorAll('[data-rv-viewport]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rvViewport === state.viewport)));
+        document.body.classList.toggle('viewport-320', state.viewport === '320');
+      }
+
+      function syncHistoryBadges(sc, shouldBump) {
+        const count = sc.submissions.length;
+        ['task-history-badge', 'result-history-badge'].forEach((id) => {
+          const el = $(id);
+          if (!el) return;
+          el.textContent = String(count);
+          el.hidden = count === 0;
+          if (shouldBump) bumpEl(el);
+        });
+      }
+
+      function syncTaskCta(sc) {
+        const wc = countWords(sc.draft);
+        const dirty = isDirty(sc);
+        const btn = $('btn-task-cta');
+        if (!sc.isEvaluated) {
+          btn.textContent = 'Gửi bài để AI đánh giá';
+          btn.disabled = wc < 20;
+        } else if (!dirty) {
+          btn.textContent = 'Xem đánh giá của AI';
+          btn.disabled = false;
+        } else {
+          btn.textContent = 'Chấm lại bài viết với AI';
+          btn.disabled = wc < 20;
+        }
+      }
+
+      function syncTaskHero(sc) {
+        const img = $('task-hero-img');
+        if (img.getAttribute('src') !== sc.coverImage) {
+          img.style.opacity = '0.55';
+          img.src = sc.coverImage;
+          img.alt = sc.displayTitle;
+          requestAnimationFrame(() => { img.style.opacity = '1'; });
+        }
+        $('task-nav-scrolled-title').textContent = sc.displayTitle;
+        $('task-hero-pills').innerHTML =
+          '<span class="hero-glass-pill">Trình độ ' + esc(sc.cefrLevel) + '</span>' +
+          '<span class="hero-glass-pill">' + esc(sc.taskPillLabel) + '</span>' +
+          '<span class="hero-glass-pill">' + ico('note', 'xs') + '<span>' + sc.minWords + '–' + sc.maxWords + ' từ</span></span>';
+        const titleEl = $('task-hero-title');
+        titleEl.textContent = sc.displayTitle;
+        titleEl.classList.remove('is-anim');
+        void titleEl.offsetWidth;
+        titleEl.classList.add('is-anim');
+        syncHistoryBadges(sc, false);
+      }
+
+      function syncTaskSegments(sc) {
+        const seg = $('task-segments');
+        const idx = state.taskTab === 'guide' ? 1 : 0;
+        seg.style.setProperty('--idx', String(idx));
+        seg.querySelectorAll('[data-task-tab]').forEach((b) => {
+          b.setAttribute('aria-selected', String(b.dataset.taskTab === state.taskTab));
+        });
+        $('task-guide-badge').textContent = sc.checkedPoints.size + '/' + sc.expectedPoints.length;
+      }
+
+      function renderTaskPane(direction) {
+        const sc = getScenario();
+        const pane = $('task-pane');
+        pane.classList.remove('enter-right', 'enter-left', 'enter-fade');
+        void pane.offsetWidth;
+        if (direction === 'right') pane.classList.add('enter-right');
+        else if (direction === 'left') pane.classList.add('enter-left');
+        else pane.classList.add('enter-fade');
+
+        if (state.taskTab === 'guide') {
+          const checkedCount = sc.checkedPoints.size;
+          const epTotal = sc.expectedPoints.length;
+          const epRows = sc.expectedPoints.map((pt) => {
+            const checked = sc.checkedPoints.has(pt.en);
+            return (
+              '<button type="button" class="ep-item" data-toggle-ep="' + esc(pt.en) + '" aria-pressed="' + checked + '">' +
+                '<span class="ep-check">' + ico('check', 'xs') + '</span>' +
+                '<span class="ep-copy">' +
+                  '<strong>' + esc(pt.en) + '</strong>' +
+                  '<span>' + esc(pt.vi) + '</span>' +
+                '</span>' +
+              '</button>'
+            );
+          }).join('');
+
+          const gfCards = sc.targetGrammars.map((raw, idx) => {
+            const { title, formula } = splitGrammarPoint(raw);
+            return (
+              '<div class="gf-card">' +
+                '<div class="gf-head">' +
+                  '<div class="gf-head-left">' +
+                    '<span class="gf-badge">' + (idx + 1) + '</span>' +
+                    '<span class="gf-name">' + esc(title) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                (formula ? '<div class="gf-formula" lang="en">' + renderFormulaHtml(formula) + '</div>' : '') +
+              '</div>'
+            );
+          }).join('');
+
+          pane.innerHTML =
+            '<section class="surface-card stagger-card" style="--stagger:0">' +
+              '<div class="sec-head">' +
+                '<span class="sec-icon">' + ico('checklist', 'md') + '</span>' +
+                '<h2 class="sec-title">Ý chính cần có trong bài</h2>' +
+                '<span class="sec-pill' + (checkedCount > 0 ? ' is-active' : '') + '" id="ep-count-pill">' + checkedCount + '/' + epTotal + ' đã tích</span>' +
+              '</div>' +
+              '<p class="sec-sub">Chạm để đánh dấu các ý bạn đã triển khai trong bài.</p>' +
+              '<div class="ep-list">' + epRows + '</div>' +
+            '</section>' +
+            '<section class="surface-card stagger-card" style="--stagger:1">' +
+              '<div class="sec-head">' +
+                '<span class="sec-icon">' + ico('formula', 'md') + '</span>' +
+                '<h2 class="sec-title">Ngữ pháp mục tiêu</h2>' +
+                '<span class="sec-pill">' + sc.targetGrammars.length + ' cấu trúc</span>' +
+              '</div>' +
+              '<p class="sec-sub">Vận dụng tự nhiên các mẫu câu dưới đây để ghi điểm ngữ pháp (chạm từ tiếng Anh để tra nghĩa).</p>' +
+              '<div class="gf-list">' + gfCards + '</div>' +
+            '</section>' +
+            '<button type="button" class="btn btn-secondary stagger-card" style="--stagger:2" data-task-tab="write">' +
+              ico('edit', 'sm') + '<span>Quay lại soạn bài viết</span>' +
+            '</button>';
+        } else {
+          const wc = countWords(sc.draft);
+          const meta = wordMeta(sc, wc);
+          const dirty = isDirty(sc);
+
+          pane.innerHTML =
+            '<section class="surface-card prompt-card stagger-card' + (!state.promptExpanded ? ' is-collapsed' : '') + '" id="prompt-card" style="--stagger:0">' +
+              '<div class="prompt-top">' +
+                '<div class="prompt-kicker">' +
+                  '<span class="prompt-kicker-ico">' + ico('note', 'sm') + '</span>' +
+                  '<span>Đề bài yêu cầu</span>' +
+                '</div>' +
+                '<button type="button" class="prompt-toggle-btn" id="btn-toggle-prompt" data-action="toggle-prompt">' +
+                  '<span id="prompt-toggle-label">' + (state.promptExpanded ? 'Thu gọn' : 'Xem đề') + '</span>' +
+                  '<span class="prompt-chevron">' + ico('up', 'sm') + '</span>' +
+                '</button>' +
+              '</div>' +
+              '<div class="collapse-grid">' +
+                '<div class="collapse-inner">' +
+                  '<p class="prompt-body" lang="en">' + tappableWords(sc.prompt) + '</p>' +
+                  '<div class="prompt-tip-row">' +
+                    '<span class="prompt-hint-note">Chạm từ tiếng Anh bất kỳ để tra nghĩa</span>' +
+                    '<button type="button" class="quick-guide-pill" data-task-tab="guide">' + ico('formula', 'xs') + '<span>Xem ' + sc.targetGrammars.length + ' cấu trúc</span></button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<p class="prompt-preview-line" lang="en">' + esc(sc.prompt) + '</p>' +
+            '</section>' +
+            '<section class="surface-card stagger-card" style="--stagger:1">' +
+              '<div class="composer-head">' +
+                '<h2 class="composer-title">Bài viết của bạn</h2>' +
+                '<span class="wc-pill ' + meta.cls + '" id="wc-pill">' + esc(meta.label) + '</span>' +
+              '</div>' +
+              '<div class="wc-progress" aria-hidden="true">' +
+                '<div class="wc-progress-bar ' + meta.cls + '" id="wc-bar" style="width:' + meta.pct + '%"></div>' +
+              '</div>' +
+              '<textarea id="writing-input" class="writing-textarea' + (state.validationError ? ' is-error' : '') + (!state.promptExpanded ? ' is-tall' : '') + '" placeholder="Nhập bài viết tiếng Anh của bạn tại đây (tối thiểu 20 từ để AI đánh giá)..." lang="en">' + esc(sc.draft) + '</textarea>' +
+              (state.validationError ? '<p class="composer-error" id="composer-error">' + esc(state.validationError) + '</p>' : '') +
+              '<div class="composer-footer">' +
+                '<span class="autosave-pill" id="autosave-pill">' +
+                  '<span class="autosave-dot" aria-hidden="true"></span>' +
+                  '<span>' + esc(state.autosaveLabel) + '</span>' +
+                '</span>' +
+                '<div class="composer-tools">' +
+                  (dirty ? '<button type="button" class="tool-chip is-primary" data-action="view-prev-result">Kết quả cũ</button>' : '') +
+                  '<button type="button" class="tool-chip is-primary" data-action="fill-sample">' + ico('sparkle', 'xs') + '<span>Điền mẫu</span></button>' +
+                  '<button type="button" class="tool-chip" data-action="clear-draft">' + ico('trash', 'xs') + '<span>Xóa</span></button>' +
+                '</div>' +
+              '</div>' +
+            '</section>';
+        }
+        syncTaskCta(sc);
+      }
+
+      function animateScoreGauge(targetScore, radius) {
+        cancelAnimationFrame(scoreAnimFrame);
+        const arc = $('score-ring-arc');
+        const num = $('score-ring-num');
+        if (!arc || !num) return;
+        const circum = 2 * Math.PI * radius;
+        const targetOffset = circum * (1 - targetScore / 10);
+        arc.style.strokeDashoffset = circum.toFixed(1);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            arc.style.strokeDashoffset = targetOffset.toFixed(1);
+          });
+        });
+        const start = performance.now();
+        const duration = 700;
+        function tick(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          num.textContent = (targetScore * eased).toFixed(1);
+          if (t < 1) scoreAnimFrame = requestAnimationFrame(tick);
+          else num.textContent = targetScore.toFixed(1);
+        }
+        scoreAnimFrame = requestAnimationFrame(tick);
+      }
+
+      function syncResultChromeAndHero(sc, animateRing) {
+        const ctx = getActiveResultContext(sc);
+        const ev = ctx.evaluation;
+        const status = ev.levelEvaluation.status;
+        const verdict = verdictOf(status);
+        const score = scoreOf(status);
+        const radius = 37;
+        const circum = 2 * Math.PI * radius;
+        const wc = countWords(ctx.essay);
+        const wcOk = wc >= sc.minWords && wc <= sc.maxWords;
+        const mastered = ev.grammarChecklist.filter((g) => g.status === 'MASTERED').length;
+        const totalG = ev.grammarChecklist.length;
+        const fbCount = ev.feedback.length;
+
+        const img = $('result-hero-img');
+        if (img.getAttribute('src') !== sc.coverImage) {
+          img.src = sc.coverImage;
+          img.alt = sc.displayTitle;
+        }
+        $('result-nav-scrolled-title').textContent = sc.displayTitle;
+        $('result-hero-pills').innerHTML =
+          '<span class="hero-glass-pill">Đánh giá chuẩn ' + esc(sc.cefrLevel) + '</span>' +
+          '<span class="hero-glass-pill">' + esc(ctx.attemptLabel) + '</span>';
+        $('result-hero-title').textContent = sc.displayTitle;
+
+        $('result-hero-card').innerHTML =
+          '<section class="surface-card is-hero-card stagger-card" style="--stagger:0">' +
+            '<div class="hero-top">' +
+              '<div class="hero-copy">' +
+                '<span class="hero-kicker">Trình độ mục tiêu · ' + esc(sc.cefrLevel) + '</span>' +
+                '<h2 class="hero-verdict ' + verdict.cls + '">' + esc(verdict.label) + '</h2>' +
+                '<p class="hero-attempt-tag">' + esc(ctx.attemptLabel) + '</p>' +
+              '</div>' +
+              '<div class="score-ring" aria-label="Điểm ' + score.toFixed(1) + ' trên 10">' +
+                '<svg viewBox="0 0 86 86">' +
+                  '<circle class="ring-track" cx="43" cy="43" r="' + radius + '"/>' +
+                  '<circle class="ring-arc ' + verdict.cls + '" id="score-ring-arc" cx="43" cy="43" r="' + radius + '" stroke-dasharray="' + circum.toFixed(1) + '" stroke-dashoffset="' + (animateRing ? circum.toFixed(1) : (circum * (1 - score / 10)).toFixed(1)) + '"/>' +
+                '</svg>' +
+                '<div class="ring-center">' +
+                  '<span class="ring-score ' + verdict.cls + '" id="score-ring-num">' + (animateRing ? '0.0' : score.toFixed(1)) + '</span>' +
+                  '<span class="ring-max">/ 10</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="hero-divider"></div>' +
+            '<div class="metric-chips">' +
+              '<span class="m-chip' + (wcOk ? '' : ' is-warn') + '">' + ico(wcOk ? 'tickCircle' : 'errorCircle', 'xs') + '<span>' + wc + ' / ' + sc.minWords + '–' + sc.maxWords + ' từ</span></span>' +
+              '<span class="m-chip' + (mastered === totalG ? '' : ' is-warn') + '">' + ico(mastered === totalG ? 'tickCircle' : 'errorCircle', 'xs') + '<span>' + mastered + '/' + totalG + ' ngữ pháp đạt</span></span>' +
+              '<span class="m-chip' + (fbCount === 0 ? '' : ' is-warn') + '">' + ico(fbCount === 0 ? 'tickCircle' : 'errorCircle', 'xs') + '<span>' + (fbCount === 0 ? '0 lỗi câu' : fbCount + ' câu gợi ý sửa') + '</span></span>' +
+            '</div>' +
+            '<p class="hero-summary">' + esc(ev.levelEvaluation.summaryVi) + '</p>' +
+            '<div class="accent-callout">' +
+              '<span class="accent-bar" aria-hidden="true"></span>' +
+              '<div class="accent-callout-body">' + esc(ev.levelEvaluation.encouragementVi) + '</div>' +
+            '</div>' +
+          '</section>';
+
+        $('res-fb-badge').textContent = String(fbCount);
+        $('res-gr-badge').textContent = mastered + '/' + totalG;
+        syncHistoryBadges(sc, false);
+
+        if (animateRing) animateScoreGauge(score, radius);
+      }
+
+      function syncResultSegments() {
+        const order = { feedback: 0, grammar: 1, sample: 2 };
+        const seg = $('result-segments');
+        seg.style.setProperty('--idx', String(order[state.resultTab] || 0));
+        seg.querySelectorAll('[data-result-tab]').forEach((b) => {
+          b.setAttribute('aria-selected', String(b.dataset.resultTab === state.resultTab));
+        });
+      }
+
+      function renderResultPane(direction) {
+        const sc = getScenario();
+        const ctx = getActiveResultContext(sc);
+        const ev = ctx.evaluation;
+        const wc = countWords(ctx.essay);
+        const mastered = ev.grammarChecklist.filter((g) => g.status === 'MASTERED').length;
+        const totalG = ev.grammarChecklist.length;
+        const fbCount = ev.feedback.length;
+
+        const pane = $('result-pane');
+        pane.classList.remove('enter-right', 'enter-left', 'enter-fade');
+        void pane.offsetWidth;
+        if (direction === 'right') pane.classList.add('enter-right');
+        else if (direction === 'left') pane.classList.add('enter-left');
+        else pane.classList.add('enter-fade');
+
+        if (state.resultTab === 'feedback') {
+          const fbBodyHtml = fbCount > 0
+            ? '<div class="fb-stack">' + ev.feedback.map((item, idx) => (
+                '<article class="fb-item">' +
+                  '<span class="fb-issue-pill">' + ico('errorCircle', 'xs') + '<span>Câu ' + String(idx + 1).padStart(2, '0') + ' · ' + esc(item.issueVi) + '</span></span>' +
+                  '<div class="accent-callout is-muted">' +
+                    '<span class="accent-bar" aria-hidden="true"></span>' +
+                    '<div class="accent-callout-body">' +
+                      '<span class="fb-quote-label">Bạn đã viết</span>' +
+                      '<div class="fb-sentence" lang="en">' + tappableWords(item.originalSentence) + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="accent-callout" style="margin-top:8px">' +
+                    '<span class="accent-bar" aria-hidden="true"></span>' +
+                    '<div class="accent-callout-body">' +
+                      '<span class="fb-quote-label is-good">Gợi ý diễn đạt chuẩn</span>' +
+                      '<div class="fb-sentence is-good" lang="en">' + tappableWords(item.suggestion) + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<p class="fb-explain">' + esc(item.explanationVi) + '</p>' +
+                '</article>'
+              )).join('') + '</div>'
+            : '<div class="zero-error-box">' +
+                '<span style="color:#09721A;margin-top:2px">' + ico('tickCircle', 'md') + '</span>' +
+                '<div><strong>Không phát hiện lỗi câu cần sửa</strong><p>Các câu văn được diễn đạt tự nhiên, chuẩn xác và bám sát ngữ cảnh bài viết.</p></div>' +
+              '</div>';
+
+          pane.innerHTML =
+            '<section class="surface-card stagger-card" style="--stagger:0">' +
+              '<div class="sec-head">' +
+                '<span class="sec-icon">' + ico('edit', 'md') + '</span>' +
+                '<h3 class="sec-title">Phân tích &amp; Sửa từng câu</h3>' +
+                '<span class="sec-pill">' + (fbCount === 0 ? '0 lỗi' : fbCount + ' câu') + '</span>' +
+              '</div>' +
+              fbBodyHtml +
+            '</section>' +
+            '<section class="surface-card stagger-card" style="--stagger:1">' +
+              '<div class="sec-head">' +
+                '<span class="sec-icon is-warn">' + ico('steps', 'md') + '</span>' +
+                '<h3 class="sec-title">Các bước cải thiện tiếp theo</h3>' +
+                '<span class="sec-pill">' + ev.improvementSteps.length + ' gợi ý</span>' +
+              '</div>' +
+              '<div class="step-list">' + ev.improvementSteps.map((st, idx) => (
+                '<div class="step-row">' +
+                  '<span class="step-num">' + (idx + 1) + '</span>' +
+                  '<div class="step-text">' + esc(st) + '</div>' +
+                '</div>'
+              )).join('') + '</div>' +
+            '</section>';
+        } else if (state.resultTab === 'grammar') {
+          pane.innerHTML =
+            '<section class="surface-card stagger-card" style="--stagger:0">' +
+              '<div class="sec-head">' +
+                '<span class="sec-icon">' + ico('formula', 'md') + '</span>' +
+                '<h3 class="sec-title">Đối chiếu ngữ pháp mục tiêu</h3>' +
+                '<span class="sec-pill' + (mastered === totalG ? ' is-active' : '') + '">' + mastered + '/' + totalG + ' đạt</span>' +
+              '</div>' +
+              '<div class="gf-list">' + ev.grammarChecklist.map((g) => {
+                const { title, formula } = splitGrammarPoint(g.grammarPoint);
+                const cardCls = g.status === 'MASTERED' ? '' : (g.status === 'ATTEMPTED_WITH_ERRORS' ? ' is-warn' : ' is-neutral');
+                const pillCls = g.status === 'MASTERED' ? 'is-mastered' : (g.status === 'ATTEMPTED_WITH_ERRORS' ? 'is-error' : 'is-unused');
+                const pillIcon = g.status === 'MASTERED' ? 'tickCircle' : (g.status === 'ATTEMPTED_WITH_ERRORS' ? 'errorCircle' : 'minusCircle');
+                const pillText = g.status === 'MASTERED' ? 'Đã áp dụng tốt' : (g.status === 'ATTEMPTED_WITH_ERRORS' ? 'Cần chỉnh lỗi' : 'Chưa sử dụng');
+                return (
+                  '<div class="gf-card' + cardCls + '">' +
+                    '<div class="gf-head">' +
+                      '<div class="gf-head-left"><span class="gf-name">' + esc(title) + '</span></div>' +
+                      '<span class="status-pill ' + pillCls + '">' + ico(pillIcon, 'xs') + '<span>' + pillText + '</span></span>' +
+                    '</div>' +
+                    (formula ? '<div class="gf-formula" lang="en">' + renderFormulaHtml(formula) + '</div>' : '') +
+                    (g.evidenceSentence ? '<div class="gc-evidence" lang="en"><span class="accent-bar" aria-hidden="true"></span><span>“' + tappableWords(g.evidenceSentence) + '”</span></div>' : '') +
+                    '<p class="gc-feedback">' + esc(g.feedbackVi) + '</p>' +
+                  '</div>'
+                );
+              }).join('') + '</div>' +
+            '</section>';
+        } else {
+          const showingSample = state.sampleTab === 'sample';
+          pane.innerHTML =
+            '<section class="surface-card stagger-card" style="--stagger:0">' +
+              '<div class="sec-head">' +
+                '<span class="sec-icon">' + ico('book', 'md') + '</span>' +
+                '<h3 class="sec-title">Bài viết &amp; Bài mẫu chuẩn ' + esc(sc.cefrLevel) + '</h3>' +
+              '</div>' +
+              '<div class="mini-tabs" id="sample-mini-tabs" role="tablist" style="--idx:' + (showingSample ? 1 : 0) + '">' +
+                '<span class="mini-thumb" aria-hidden="true"></span>' +
+                '<button type="button" class="mini-tab" role="tab" data-sample-tab="submitted" aria-selected="' + (!showingSample) + '">Bài đã nộp (' + wc + ' từ)</button>' +
+                '<button type="button" class="mini-tab" role="tab" data-sample-tab="sample" aria-selected="' + showingSample + '">Bài mẫu ' + esc(sc.cefrLevel) + '</button>' +
+              '</div>' +
+              '<div class="essay-box" id="sample-essay-box" lang="en">' + tappableWords(showingSample ? sc.sampleText : ctx.essay) + '</div>' +
+              '<p class="essay-tip" id="sample-essay-tip">' + (showingSample ? 'Bài mẫu tham khảo chuẩn CEFR ' + esc(sc.cefrLevel) + ' — chạm từ bất kỳ để tra nghĩa.' : 'Bài viết đã gửi chấm — chạm từ bất kỳ để tra nghĩa.') + '</p>' +
+            '</section>';
+        }
+      }
+
+      /* Smooth Spring Sheet Open / Close */
+      function openSheet(id) {
+        const el = $(id);
+        if (!el) return;
+        el.hidden = false;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => el.classList.add('is-open'));
+        });
+      }
+
+      function closeSheet(id) {
+        const el = $(id);
+        if (!el || el.hidden) return;
+        el.classList.remove('is-open');
+        setTimeout(() => {
+          if (!el.classList.contains('is-open')) el.hidden = true;
+        }, 250);
+      }
+
+      function openTopicHistorySheet() {
+        const sc = getScenario();
+        const list = sc.submissions || [];
+        $('history-sheet-sub').textContent = sc.displayTitle + ' · ' + list.length + ' lần viết';
+        if (list.length === 0) {
+          $('history-sheet-body').innerHTML =
+            '<div class="surface-card" style="text-align:center;padding:24px 16px">' +
+              '<p style="font-weight:600;color:#1A2029">Chưa có bài viết nào cho chủ đề này</p>' +
+              '<p style="margin-top:6px;font-size:13.5px;color:#5B6574">Sau khi gửi bài để AI đánh giá, tất cả các lần viết của chủ đề này sẽ được lưu tại đây để bạn theo dõi tiến bộ.</p>' +
+            '</div>';
+        } else {
+          $('history-sheet-body').innerHTML = list.map((sub, idx) => {
+            const ev = sub.evaluation || sc.evaluation;
+            const status = ev.levelEvaluation.status;
+            const verdict = verdictOf(status);
+            const score = scoreOf(status);
+            const wc = countWords(sub.essay);
+            return (
+              '<article class="hist-card" style="--stagger:' + idx + '">' +
+                '<div class="hist-card-top">' +
+                  '<span class="hist-attempt-label">' +
+                    '<span>Lần ' + sub.attemptNo + '</span>' +
+                    (idx === 0 ? '<span class="hist-latest-tag">Mới nhất</span>' : '') +
+                  '</span>' +
+                  '<span class="hist-score-pill ' + verdict.cls + '">' + score.toFixed(1) + '/10 · ' + esc(verdict.label) + '</span>' +
+                '</div>' +
+                '<p class="hist-meta">' + esc(sub.timeLabel) + ' · ' + wc + ' từ</p>' +
+                '<p class="hist-excerpt" lang="en">' + esc(sub.essay) + '</p>' +
+                '<div class="hist-actions">' +
+                  '<button type="button" class="tool-chip is-primary" data-hist-view="' + esc(sub.id) + '">' + ico('sparkle', 'xs') + '<span>Xem đánh giá AI</span></button>' +
+                  '<button type="button" class="tool-chip" data-hist-load="' + esc(sub.id) + '">' + ico('restore', 'xs') + '<span>Đưa vào khung viết</span></button>' +
+                '</div>' +
+              '</article>'
+            );
+          }).join('');
+        }
+        openSheet('history-sheet');
+      }
+
+      function openLookup(word) {
+        const key = String(word || '').toLowerCase();
+        const entry = state.dictionary[key] || ['/' + key + '/', 'Từ tiếng Anh trong ngữ cảnh bài viết (bấm Hỏi AI trong app để giải thích chi tiết).'];
+        $('lookup-sheet-body').innerHTML =
+          '<div class="lookup-word" id="lookup-word" lang="en">' + esc(word) + '</div>' +
+          '<div class="lookup-ipa">' + esc(entry[0]) + '</div>' +
+          '<div class="lookup-meaning">' + esc(entry[1]) + '</div>';
+        openSheet('lookup-sheet');
+      }
+
+      function switchScreen(target, animType) {
+        const sc = getScenario();
+        state.screen = target;
+        syncToolbar();
+        const taskScr = $('screen-task');
+        const resScr = $('screen-result');
+        taskScr.classList.remove('anim-push', 'anim-pop');
+        resScr.classList.remove('anim-push', 'anim-pop');
+
+        if (target === 'task') {
+          resScr.hidden = true;
+          taskScr.hidden = false;
+          if (animType) taskScr.classList.add(animType);
+          syncTaskHero(sc);
+          syncTaskSegments(sc);
+          renderTaskPane('fade');
+        } else {
+          taskScr.hidden = true;
+          resScr.hidden = false;
+          if (animType) resScr.classList.add(animType);
+          $('result-scroll').scrollTop = 0;
+          resScr.classList.remove('is-scrolled');
+          syncResultChromeAndHero(sc, true);
+          syncResultSegments();
+          renderResultPane('fade');
+        }
+      }
+
+      function runEvaluation() {
+        const sc = getScenario();
+        const wc = countWords(sc.draft);
+        if (wc < 20) {
+          state.validationError = 'Bài viết cần tối thiểu 20 từ để AI đánh giá (hiện có ' + wc + ' từ).';
+          renderTaskPane('fade');
+          return;
+        }
+        if (sc.isEvaluated && !isDirty(sc)) {
+          state.activeSubmissionId = sc.submissions[0] ? sc.submissions[0].id : null;
+          switchScreen('result', 'anim-push');
+          return;
+        }
+        $('loading-sub').textContent = 'Đang phân tích bài viết theo chuẩn ' + sc.cefrLevel + ' và đối chiếu ' + sc.targetGrammars.length + ' cấu trúc ngữ pháp.';
+        $('loading-overlay').hidden = false;
+        setTimeout(() => {
+          $('loading-overlay').hidden = true;
+          sc.isEvaluated = true;
+          sc.evaluatedDraft = sc.draft.trim();
+          state.validationError = null;
+          const nextNo = (sc.submissions[0] ? sc.submissions[0].attemptNo : 0) + 1;
+          const newSub = {
+            id: sc.key + '-sub-' + nextNo,
+            attemptNo: nextNo,
+            timeLabel: 'Vừa xong',
+            essay: sc.draft.trim(),
+            evaluation: sc.evaluation
+          };
+          sc.submissions.unshift(newSub);
+          state.activeSubmissionId = newSub.id;
+          state.resultTab = 'feedback';
+          syncHistoryBadges(sc, true);
+          switchScreen('result', 'anim-push');
+        }, 620);
+      }
+
+      /* Scroll-linked Morphing Top Nav + Subtle Cover Parallax */
+      function bindScrollBehavior(scrollId, screenId, imgId) {
+        const scroller = $(scrollId);
+        const screen = $(screenId);
+        const img = $(imgId);
+        let ticking = false;
+        scroller.addEventListener('scroll', () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            const y = scroller.scrollTop;
+            screen.classList.toggle('is-scrolled', y > 68);
+            if (img) {
+              img.style.setProperty('--parallax-y', Math.min(48, y * 0.24).toFixed(1) + 'px');
+            }
+            ticking = false;
+          });
+        }, { passive: true });
+      }
+      bindScrollBehavior('task-scroll', 'screen-task', 'task-hero-img');
+      bindScrollBehavior('result-scroll', 'screen-result', 'result-hero-img');
+
+      /* Global Delegated Interactions */
+      document.addEventListener('click', (e) => {
+        const rvScreen = e.target.closest('[data-rv-screen]');
+        if (rvScreen) {
+          const next = rvScreen.dataset.rvScreen;
+          if (next !== state.screen) {
+            state.activeSubmissionId = null;
+            switchScreen(next, next === 'result' ? 'anim-push' : 'anim-pop');
+          }
+          return;
+        }
+        const rvScen = e.target.closest('[data-rv-scenario]');
+        if (rvScen) {
+          state.scenarioKey = rvScen.dataset.rvScenario;
+          state.promptExpanded = true;
+          state.taskTab = 'write';
+          state.resultTab = 'feedback';
+          state.sampleTab = 'submitted';
+          state.activeSubmissionId = null;
+          state.validationError = null;
+          $('task-scroll').scrollTop = 0;
+          $('result-scroll').scrollTop = 0;
+          $('screen-task').classList.remove('is-scrolled');
+          $('screen-result').classList.remove('is-scrolled');
+          switchScreen(state.screen, null);
+          return;
+        }
+        const rvVp = e.target.closest('[data-rv-viewport]');
+        if (rvVp) { state.viewport = rvVp.dataset.rvViewport; syncToolbar(); return; }
+
+        /* Smooth Task Tab Switch (Persistent Segmented Thumb!) */
+        const tTab = e.target.closest('[data-task-tab]');
+        if (tTab) {
+          const target = tTab.dataset.taskTab;
+          if (target === state.taskTab) return;
+          const dir = target === 'guide' ? 'right' : 'left';
+          state.taskTab = target;
+          const sc = getScenario();
+          syncTaskSegments(sc);
+          renderTaskPane(dir);
+          return;
+        }
+
+        /* Smooth Result Tab Switch (3-Way Sliding Thumb!) */
+        const rTab = e.target.closest('[data-result-tab]');
+        if (rTab) {
+          const order = { feedback: 0, grammar: 1, sample: 2 };
+          const target = rTab.dataset.resultTab;
+          if (target === state.resultTab) return;
+          const dir = order[target] > order[state.resultTab] ? 'right' : 'left';
+          state.resultTab = target;
+          syncResultSegments();
+          renderResultPane(dir);
+          return;
+        }
+
+        /* Smooth Mini Tab Switch (In-place Thumb Slide!) */
+        const sTab = e.target.closest('[data-sample-tab]');
+        if (sTab) {
+          const target = sTab.dataset.sampleTab;
+          if (target === state.sampleTab) return;
+          state.sampleTab = target;
+          const showingSample = target === 'sample';
+          const tabs = $('sample-mini-tabs');
+          if (tabs) {
+            tabs.style.setProperty('--idx', showingSample ? '1' : '0');
+            tabs.querySelectorAll('[data-sample-tab]').forEach((b) => {
+              b.setAttribute('aria-selected', String(b.dataset.sampleTab === target));
+            });
+          }
+          const sc = getScenario();
+          const ctx = getActiveResultContext(sc);
+          const box = $('sample-essay-box');
+          const tip = $('sample-essay-tip');
+          if (box) {
+            box.style.animation = 'none';
+            void box.offsetWidth;
+            box.style.animation = '';
+            box.innerHTML = tappableWords(showingSample ? sc.sampleText : ctx.essay);
+          }
+          if (tip) {
+            tip.textContent = showingSample
+              ? 'Bài mẫu tham khảo chuẩn CEFR ' + sc.cefrLevel + ' — chạm từ bất kỳ để tra nghĩa.'
+              : 'Bài viết đã gửi chấm — chạm từ bất kỳ để tra nghĩa.';
+          }
+          return;
+        }
+
+        /* In-Place Checklist Pop Animation */
+        const epBtn = e.target.closest('[data-toggle-ep]');
+        if (epBtn) {
+          const sc = getScenario();
+          const key = epBtn.dataset.toggleEp;
+          let nowChecked;
+          if (sc.checkedPoints.has(key)) { sc.checkedPoints.delete(key); nowChecked = false; }
+          else { sc.checkedPoints.add(key); nowChecked = true; }
+          epBtn.setAttribute('aria-pressed', String(nowChecked));
+
+          const count = sc.checkedPoints.size;
+          const total = sc.expectedPoints.length;
+          const tabBadge = $('task-guide-badge');
+          if (tabBadge) { tabBadge.textContent = count + '/' + total; bumpEl(tabBadge); }
+          const secPill = $('ep-count-pill');
+          if (secPill) {
+            secPill.textContent = count + '/' + total + ' đã tích';
+            secPill.classList.toggle('is-active', count > 0);
+            bumpEl(secPill);
+          }
+          return;
+        }
+
+        /* History Sheet Actions */
+        const histView = e.target.closest('[data-hist-view]');
+        if (histView) {
+          state.activeSubmissionId = histView.dataset.histView;
+          state.resultTab = 'feedback';
+          closeSheet('history-sheet');
+          setTimeout(() => switchScreen('result', 'anim-push'), 180);
+          return;
+        }
+        const histLoad = e.target.closest('[data-hist-load]');
+        if (histLoad) {
+          const sc = getScenario();
+          const sub = sc.submissions.find((s) => s.id === histLoad.dataset.histLoad);
+          if (sub) {
+            sc.draft = sub.essay;
+            state.validationError = null;
+            state.autosaveLabel = 'Đã tải lại Lần ' + sub.attemptNo;
+            closeSheet('history-sheet');
+            state.taskTab = 'write';
+            if (state.screen !== 'task') {
+              setTimeout(() => switchScreen('task', 'anim-pop'), 180);
+            } else {
+              syncTaskSegments(sc);
+              renderTaskPane('fade');
+            }
+            showToast('Đã đưa nội dung Lần ' + sub.attemptNo + ' vào khung viết.');
+          }
+          return;
+        }
+
+        const closeBtn = e.target.closest('[data-close-sheet]');
+        if (closeBtn) { closeSheet(closeBtn.dataset.closeSheet); return; }
+
+        const lookupBtn = e.target.closest('[data-lookup]');
+        if (lookupBtn) { openLookup(lookupBtn.dataset.lookup); return; }
+
+        const act = e.target.closest('[data-action]');
+        if (act) {
+          const sc = getScenario();
+          switch (act.dataset.action) {
+            case 'toggle-prompt': {
+              state.promptExpanded = !state.promptExpanded;
+              const card = $('prompt-card');
+              const label = $('prompt-toggle-label');
+              const ta = $('writing-input');
+              if (card) card.classList.toggle('is-collapsed', !state.promptExpanded);
+              if (label) label.textContent = state.promptExpanded ? 'Thu gọn' : 'Xem đề';
+              if (ta) ta.classList.toggle('is-tall', !state.promptExpanded);
+              break;
+            }
+            case 'fill-sample':
+              sc.draft = sc.sampleText;
+              state.validationError = null;
+              state.autosaveLabel = 'Đã điền bài mẫu';
+              renderTaskPane('fade');
+              showToast('Đã điền bài mẫu chuẩn ' + sc.cefrLevel + '.');
+              break;
+            case 'clear-draft':
+              sc.draft = '';
+              state.validationError = null;
+              state.autosaveLabel = 'Đã xóa bản nháp';
+              renderTaskPane('fade');
+              break;
+            case 'view-prev-result':
+              state.activeSubmissionId = sc.submissions[0] ? sc.submissions[0].id : null;
+              switchScreen('result', 'anim-push');
+              break;
+          }
+        }
+      });
+
+      /* Live Editor Typing */
+      document.addEventListener('input', (e) => {
+        if (e.target.id !== 'writing-input') return;
+        const sc = getScenario();
+        sc.draft = e.target.value;
+        state.validationError = null;
+        const err = $('composer-error');
+        if (err) err.remove();
+        e.target.classList.remove('is-error');
+
+        const wc = countWords(sc.draft);
+        const meta = wordMeta(sc, wc);
+        const pill = $('wc-pill');
+        if (pill) { pill.textContent = meta.label; pill.className = 'wc-pill ' + meta.cls; }
+        const bar = $('wc-bar');
+        if (bar) { bar.style.width = meta.pct + '%'; bar.className = 'wc-progress-bar ' + meta.cls; }
+
+        const auto = $('autosave-pill');
+        if (auto) {
+          auto.classList.add('is-saving');
+          auto.querySelector('span:last-child').textContent = 'Đang lưu nháp...';
+        }
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          state.autosaveLabel = 'Đã tự lưu nháp';
+          const autoEl = $('autosave-pill');
+          if (autoEl) {
+            autoEl.classList.remove('is-saving');
+            autoEl.querySelector('span:last-child').textContent = 'Đã tự lưu nháp';
+          }
+        }, 450);
+        syncTaskCta(sc);
+      });
+
+      /* Backdrop tap to close sheets */
+      ['history-sheet', 'lookup-sheet'].forEach((id) => {
+        $(id).addEventListener('click', (e) => {
+          if (e.target === $(id)) closeSheet(id);
+        });
+      });
+
+      $('btn-task-cta').addEventListener('click', runEvaluation);
+      $('btn-task-back').addEventListener('click', () => showToast('Quay lại danh sách đề Luyện viết.'));
+      $('btn-task-history').addEventListener('click', openTopicHistorySheet);
+      $('btn-result-history').addEventListener('click', openTopicHistorySheet);
+      $('btn-result-back').addEventListener('click', () => switchScreen('task', 'anim-pop'));
+      $('btn-result-rewrite').addEventListener('click', () => {
+        const sc = getScenario();
+        sc.isEvaluated = false;
+        sc.evaluatedDraft = null;
+        state.taskTab = 'write';
+        switchScreen('task', 'anim-pop');
+        showToast('Sẵn sàng viết lại để nâng điểm cùng AI.');
+      });
+      $('btn-result-next').addEventListener('click', () => {
+        const idx = state.scenarios.findIndex((s) => s.key === state.scenarioKey);
+        const next = state.scenarios[(idx + 1) % state.scenarios.length];
+        state.scenarioKey = next.key;
+        state.taskTab = 'write';
+        state.promptExpanded = true;
+        state.activeSubmissionId = null;
+        $('task-scroll').scrollTop = 0;
+        $('screen-task').classList.remove('is-scrolled');
+        switchScreen('task', 'anim-push');
+        showToast('Chuyển sang đề: ' + next.displayTitle);
+      });
+      $('btn-result-done').addEventListener('click', () => showToast('Hoàn tất và trở về danh sách đề.'));
+
+      /* Initial Render */
+      switchScreen('task', null);
+    })();
+  </script>
+</body>
+</html>

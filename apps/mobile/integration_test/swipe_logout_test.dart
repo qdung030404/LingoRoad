@@ -73,7 +73,7 @@ void main() {
     expect(page('welcomePages'), closeTo(0, .01));
 
     await tap(find.byKey(const Key('openLearningPreview')));
-    await followFinger('learningPages', find.text('Hello, Anna!'));
+    await followFinger('learningPages', find.byKey(const Key('homeGreeting')));
     await shot('04-learn');
     await tester.timedDrag(
       find.byKey(const Key('learningPages')),

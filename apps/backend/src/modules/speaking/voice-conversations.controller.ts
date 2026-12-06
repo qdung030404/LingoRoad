@@ -1,4 +1,4 @@
-import { Body, Controller, DefaultValuePipe, Get, HttpCode, HttpException, Param, ParseBoolPipe, ParseUUIDPipe, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, DefaultValuePipe, Delete, Get, HttpCode, HttpException, Param, ParseBoolPipe, ParseUUIDPipe, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { IsBoolean, IsIn, IsJSON, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
@@ -26,12 +26,20 @@ class ConversationHistoryChoiceDto {
 }
 class ConversationHistoryQuery {
   @IsOptional() @IsUUID() cursor?: string;
+  @IsOptional() @IsIn(['TOPIC', 'ROLEPLAY']) kind?: 'TOPIC' | 'ROLEPLAY';
 }
 class ConversationAudioDto {
   @IsOptional() @IsJSON() segments?: string;
 }
 class ConversationSampleDto {
   @IsString() @MaxLength(300) @Matches(/\S/) text!: string;
+}
+class CreateCustomRoleplayDto {
+  @IsString() @MaxLength(600) @Matches(/\S/) prompt!: string;
+  @IsOptional() @IsString() @MaxLength(200) learnerRole?: string;
+  @IsOptional() @IsString() @MaxLength(200) aiRole?: string;
+  @IsOptional() @IsIn(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) cefrLevel?: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+  @IsOptional() @IsIn(Object.keys(conversationVoices)) defaultVoice?: keyof typeof conversationVoices;
 }
 
 @Controller('speaking/conversations')
@@ -43,11 +51,38 @@ export class VoiceConversationsController {
   @Get('topics')
   async topics() {
     const items = await this.prisma.speakingPrompt.findMany({
-      where: { published: true, mode: 'TOPIC' },
+      where: { published: true, mode: 'TOPIC', NOT: { code: { startsWith: 'roleplay-' } } },
       orderBy: { sortOrder: 'asc' },
       select: { id: true, code: true, title: true, text: true, hints: true, imageUrl: true, contentVersion: true },
     });
     return { success: true, data: { ...this.voice.readiness(), items } };
+  }
+
+  @Get('roleplays')
+  async roleplays(@CurrentUser('sub') userId: string) {
+    return { success: true, data: await this.conversations.listRoleplays(userId) };
+  }
+
+  @Post('roleplays/custom')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  async createCustomRoleplay(@CurrentUser('sub') userId: string, @Body() body: CreateCustomRoleplayDto) {
+    return { success: true, data: await this.conversations.createCustomRoleplay(userId, body) };
+  }
+
+  @Delete('roleplays/custom/:id')
+  async deleteCustomRoleplay(@CurrentUser('sub') userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    return { success: true, data: await this.conversations.deleteCustomRoleplay(userId, id) };
+  }
+
+  @Post('roleplays/custom/:id/delete') @HttpCode(200)
+  async postDeleteCustomRoleplay(@CurrentUser('sub') userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    return { success: true, data: await this.conversations.deleteCustomRoleplay(userId, id) };
+  }
+
+  @Get('roleplays/:id')
+  async roleplay(@CurrentUser('sub') userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    return { success: true, data: await this.conversations.getRoleplay(userId, id) };
   }
 
   @Get('topics/:id')
@@ -103,7 +138,7 @@ export class VoiceConversationsController {
 
   @Get()
   async history(@CurrentUser('sub') userId: string, @Query() query: ConversationHistoryQuery) {
-    return { success: true, data: await this.conversations.history(userId, query.cursor) };
+    return { success: true, data: await this.conversations.history(userId, query.cursor, query.kind) };
   }
 
   @Post('history/hide') @HttpCode(200)
