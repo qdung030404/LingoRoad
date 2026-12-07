@@ -18,6 +18,8 @@ const SENSITIVE_KEY_FRAGMENTS = [
   'authorization',
   'cookie',
   'apikey',
+  'speechkey',
+  'encrypted',
   'privatekey',
   'credential',
 ];

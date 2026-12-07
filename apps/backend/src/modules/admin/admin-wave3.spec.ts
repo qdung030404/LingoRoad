@@ -448,6 +448,8 @@ describe('Wave 3 Backend Domain Parity, Learner 360°, Round-Trip Export/Import 
         storageMode: jest.fn(() => 'azure' as const),
         isAzureConfigured: jest.fn(() => true),
         isAzureRequired: jest.fn(() => true),
+        isFirebaseConfigured: jest.fn(() => false),
+        isCloudConfigured: jest.fn(() => true),
       };
       const config = new ConfigService({
         APP_VERSION: '2.3.0',
@@ -473,6 +475,8 @@ describe('Wave 3 Backend Domain Parity, Learner 360°, Round-Trip Export/Import 
         mode: 'azure',
         azureConfigured: true,
         azureRequired: true,
+        firebaseConfigured: false,
+        cloudConfigured: true,
       });
       expect(readiness.ml.httpStatus).toBe(503);
       expect(readiness.ml.components).toEqual({ cat: 'ready', kt: 'missing_artifact' });

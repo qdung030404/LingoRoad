@@ -435,9 +435,11 @@ export interface AdminSystemReadinessView {
     error?: string;
   };
   mediaStorage: {
-    mode: 'azure' | 'local';
+    mode: 'azure' | 'firebase' | 'local';
     azureConfigured: boolean;
     azureRequired: boolean;
+    firebaseConfigured?: boolean;
+    cloudConfigured?: boolean;
   };
   ml: AdminMlReadinessView;
   voiceLive: {

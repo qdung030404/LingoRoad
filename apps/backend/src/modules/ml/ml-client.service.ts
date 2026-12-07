@@ -480,4 +480,87 @@ export class MlClientService {
     );
     return res.data;
   }
+
+  async getAiConfigStatus(): Promise<Record<string, unknown> | null> {
+    try {
+      const res = await firstValueFrom(
+        this.httpService.get<Record<string, unknown>>(
+          `${this.baseUrl}/internal/ai-config/status`,
+          {
+            headers: this.getHeaders(),
+            timeout: 5000,
+          },
+        ),
+      );
+      return res.data ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  async reloadAiConfig(payload: {
+    reset?: boolean;
+    overrides?: Record<string, string | null>;
+  }): Promise<Record<string, unknown>> {
+    const res = await firstValueFrom(
+      this.httpService.post<Record<string, unknown>>(
+        `${this.baseUrl}/internal/ai-config/reload`,
+        payload,
+        {
+          headers: this.getHeaders({ 'Content-Type': 'application/json' }),
+          timeout: 8000,
+        },
+      ),
+    );
+    return res.data;
+  }
+
+  async testAiConfig(payload: {
+    target: 'llm' | 'azure_speech';
+    overrides: Record<string, string | null>;
+  }): Promise<{
+    ok: boolean;
+    target: 'llm' | 'azure_speech';
+    provider: string;
+    model: string | null;
+    latencyMs: number;
+    message: string;
+  }> {
+    const res = await firstValueFrom(
+      this.httpService.post<{
+        ok: boolean;
+        target: 'llm' | 'azure_speech';
+        provider: string;
+        model: string | null;
+        latencyMs: number;
+        message: string;
+      }>(`${this.baseUrl}/internal/ai-config/test`, payload, {
+        headers: this.getHeaders({ 'Content-Type': 'application/json' }),
+        timeout: 20000,
+      }),
+    );
+    return res.data;
+  }
+
+  async listAiModels(payload: {
+    overrides: Record<string, string | null>;
+  }): Promise<{
+    ok: boolean;
+    provider: string;
+    models: string[];
+    message: string;
+  }> {
+    const res = await firstValueFrom(
+      this.httpService.post<{
+        ok: boolean;
+        provider: string;
+        models: string[];
+        message: string;
+      }>(`${this.baseUrl}/internal/ai-config/models`, payload, {
+        headers: this.getHeaders({ 'Content-Type': 'application/json' }),
+        timeout: 15000,
+      }),
+    );
+    return res.data;
+  }
 }

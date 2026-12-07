@@ -2,7 +2,6 @@ import {
   INestApplication,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
@@ -15,154 +14,21 @@ import {
 } from '@prisma/client';
 import { Readable } from 'node:stream';
 import * as request from 'supertest';
-import { HealthController } from '../../health.controller';
 import { AdminMediaService } from '../admin/services/admin-media.service';
 import { resolveAdminPlacementBankVersion } from '../admin/services/assessment-item-integrity';
 import { LearningService } from '../learning/learning.service';
-import { LearningContent } from '../learning/learning.types';
 import { MlClientService } from '../ml/ml-client.service';
 import { DemoPlacementService } from '../placement/services/demo-placement.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { MediaProxyController, parseByteRange } from './media-proxy.controller';
 import { MediaStorageService } from './media-storage.service';
+import {
+  buildMono16kWav,
+  makeConfig,
+  makeListeningContent,
+} from './media-storage.test-helpers';
 
-function makeConfig(values: Record<string, string | undefined>): ConfigService {
-  return {
-    get: jest.fn((key: string, defaultVal?: string) =>
-      values[key] !== undefined ? values[key] : defaultVal,
-    ),
-  } as unknown as ConfigService;
-}
-
-function buildMono16kWav(durationSeconds: number): Buffer {
-  const dataSize = durationSeconds * 32000;
-  const buf = Buffer.alloc(44 + dataSize);
-  buf.write('RIFF', 0, 'ascii');
-  buf.writeUInt32LE(36 + dataSize, 4);
-  buf.write('WAVE', 8, 'ascii');
-  buf.write('fmt ', 12, 'ascii');
-  buf.writeUInt32LE(16, 16);
-  buf.writeUInt16LE(1, 20);
-  buf.writeUInt16LE(1, 22);
-  buf.writeUInt32LE(16000, 24);
-  buf.writeUInt32LE(32000, 28);
-  buf.writeUInt16LE(2, 32);
-  buf.writeUInt16LE(16, 34);
-  buf.write('data', 36, 'ascii');
-  buf.writeUInt32LE(dataSize, 40);
-  return buf;
-}
-
-function makeListeningContent(audioUrl: string, audioDurationMs: number): LearningContent {
-  return {
-    listeningVersion: 1,
-    steps: [],
-    audioUrl,
-    audioDurationMs,
-    preparation: {
-      situation: 'A quick dialogue at the station.',
-      objective: 'Catch the departure time and gate.',
-    },
-    keyVocabulary: [
-      { id: 'v1', word: 'platform', meaning: 'sân ga' },
-      { id: 'v2', word: 'departure', meaning: 'khởi hành' },
-      { id: 'v3', word: 'ticket', meaning: 'vé' },
-    ],
-    transcript: 'Hello. The train leaves at nine.',
-    transcriptSegments: [
-      {
-        id: 's1',
-        speaker: 'Staff',
-        startMs: 0,
-        endMs: Math.min(15000, audioDurationMs),
-        text: 'Hello.',
-        translationVi: 'Xin chào.',
-      },
-      {
-        id: 's2',
-        speaker: 'Staff',
-        startMs: Math.min(15000, audioDurationMs),
-        endMs: audioDurationMs,
-        text: 'The train leaves at nine.',
-        translationVi: 'Tàu rời bến lúc chín giờ.',
-      },
-    ],
-    questions: [
-      {
-        id: 'q1',
-        skillCode: 'listening.gist',
-        prompt: 'What is this announcement about?',
-        options: [
-          { id: 'A', text: 'Train schedule' },
-          { id: 'B', text: 'Weather alert' },
-          { id: 'C', text: 'Cafe menu' },
-          { id: 'D', text: 'Library hours' },
-        ],
-        correctOptionId: 'A',
-        explanation: 'Mentions train departure.',
-        evidenceSegmentIds: ['s2'],
-      },
-      {
-        id: 'q2',
-        skillCode: 'listening.specific_information',
-        prompt: 'When does the train leave?',
-        options: [
-          { id: 'A', text: 'At nine' },
-          { id: 'B', text: 'At ten' },
-          { id: 'C', text: 'At eight' },
-          { id: 'D', text: 'At seven' },
-        ],
-        correctOptionId: 'A',
-        explanation: 'Leaves at nine.',
-        evidenceSegmentIds: ['s2'],
-      },
-      {
-        id: 'q3',
-        skillCode: 'listening.detail',
-        prompt: 'Who is speaking?',
-        options: [
-          { id: 'A', text: 'Staff' },
-          { id: 'B', text: 'Passenger' },
-          { id: 'C', text: 'Doctor' },
-          { id: 'D', text: 'Teacher' },
-        ],
-        correctOptionId: 'A',
-        explanation: 'Station staff speaks.',
-        evidenceSegmentIds: ['s1'],
-      },
-      {
-        id: 'q4',
-        skillCode: 'listening.detail',
-        prompt: 'How does the speaker open?',
-        options: [
-          { id: 'A', text: 'Hello' },
-          { id: 'B', text: 'Goodbye' },
-          { id: 'C', text: 'Sorry' },
-          { id: 'D', text: 'Thanks' },
-        ],
-        correctOptionId: 'A',
-        explanation: 'Says hello.',
-        evidenceSegmentIds: ['s1'],
-      },
-      {
-        id: 'q5',
-        skillCode: 'listening.specific_information',
-        prompt: 'What vehicle is mentioned?',
-        options: [
-          { id: 'A', text: 'Train' },
-          { id: 'B', text: 'Bus' },
-          { id: 'C', text: 'Ferry' },
-          { id: 'D', text: 'Plane' },
-        ],
-        correctOptionId: 'A',
-        explanation: 'Mentions train.',
-        evidenceSegmentIds: ['s2'],
-      },
-    ],
-  };
-}
-
-describe('MediaStorageService, MediaProxyController & HealthController', () => {
+describe('MediaStorageService & MediaProxyController', () => {
   describe('MediaStorageService', () => {
     function createAzureMockService(env: Record<string, string | undefined>) {
       const mockBlockBlobClient = {
@@ -803,51 +669,6 @@ describe('MediaStorageService, MediaProxyController & HealthController', () => {
       expect(parseByteRange('bytes=0-5, 10-15', 100)).toEqual({
         kind: 'invalid',
       });
-    });
-  });
-
-  describe('HealthController', () => {
-    it('returns service, version, storage, database, schema, and timestamp', async () => {
-      const prisma = {
-        $queryRaw: jest.fn(async () => [{ ok: 1 }]),
-      } as unknown as PrismaService;
-      const config = makeConfig({ APP_VERSION: '2.4.1' });
-      const azureStorage = new MediaStorageService(
-        makeConfig({ AZURE_STORAGE_ACCOUNT_NAME: 'lingoroadprod' }),
-      );
-
-      const controller = new HealthController(prisma, config, azureStorage);
-      const result = await controller.health();
-
-      expect(result.success).toBe(true);
-      expect(result.data).toMatchObject({
-        status: 'ok',
-        service: 'backend',
-        version: '2.4.1',
-        storage: 'azure',
-        database: 'ready',
-        schema: 'ready',
-      });
-      expect(typeof result.data.timestamp).toBe('string');
-      expect(Number.isNaN(Date.parse(result.data.timestamp))).toBe(false);
-
-      // Defaults when ConfigService / MediaStorageService omitted
-      const prevVersion = process.env.APP_VERSION;
-      delete process.env.APP_VERSION;
-      try {
-        const defaultController = new HealthController(prisma);
-        const defaultRes = await defaultController.health();
-        expect(defaultRes.data).toMatchObject({
-          status: 'ok',
-          service: 'backend',
-          version: '1.0.0',
-          storage: 'local',
-        });
-      } finally {
-        if (prevVersion !== undefined) {
-          process.env.APP_VERSION = prevVersion;
-        }
-      }
     });
   });
 });

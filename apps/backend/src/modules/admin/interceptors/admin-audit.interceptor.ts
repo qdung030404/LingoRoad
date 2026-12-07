@@ -212,6 +212,51 @@ function resolveAuditMetadata(
     };
   }
 
+  if (method === 'PUT' && lowerNormalized === 'ai-config') {
+    return {
+      resourceType: 'AI_CONFIG',
+      resourceId: 'default',
+      action: 'UPDATE_AI_CONFIG',
+      kind: 'STANDARD',
+    };
+  }
+
+  if (method === 'POST' && lowerNormalized === 'ai-config/sync') {
+    return {
+      resourceType: 'AI_CONFIG',
+      resourceId: 'default',
+      action: 'SYNC_AI_CONFIG',
+      kind: 'STANDARD',
+    };
+  }
+
+  if (method === 'POST' && lowerNormalized === 'ai-config/test') {
+    return {
+      resourceType: 'AI_CONFIG',
+      resourceId: 'default',
+      action: 'TEST_AI_CONFIG',
+      kind: 'STANDARD',
+    };
+  }
+
+  if (method === 'POST' && lowerNormalized === 'ai-config/models') {
+    return {
+      resourceType: 'AI_CONFIG',
+      resourceId: 'default',
+      action: 'LIST_AI_MODELS',
+      kind: 'STANDARD',
+    };
+  }
+
+  if (method === 'DELETE' && lowerNormalized === 'ai-config/reset') {
+    return {
+      resourceType: 'AI_CONFIG',
+      resourceId: 'default',
+      action: 'RESET_AI_CONFIG',
+      kind: 'STANDARD',
+    };
+  }
+
   const segments = normalized.split('/').filter(Boolean);
   const first = (segments[0] ?? 'admin').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
   const second =
@@ -515,7 +560,9 @@ export class AdminAuditInterceptor implements NestInterceptor {
               meta.resourceType !== 'AUTH' &&
               meta.resourceType !== 'MEDIA' &&
               meta.resourceType !== 'EXPORTS' &&
-              meta.action !== 'VALIDATE_IMPORTS';
+              meta.action !== 'VALIDATE_IMPORTS' &&
+              meta.action !== 'TEST_AI_CONFIG' &&
+              meta.action !== 'LIST_AI_MODELS';
 
             if (shouldEmitDataMutated) {
               this.eventEmitter?.emit('admin.data.mutated', {

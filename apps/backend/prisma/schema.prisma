@@ -79,6 +79,7 @@ model User {
   auditLogs            AuditLog[]
   notifications        UserNotification[]
   levelUpSessions      LevelUpSession[]
+  updatedAiRuntimeConfigs AiRuntimeConfig[]
 
   @@map("users")
 }
@@ -878,4 +879,37 @@ model UserNotification {
   @@index([userId, createdAt, id])
   @@index([userId, readAt])
   @@map("user_notifications")
+}
+
+model AiRuntimeConfig {
+  id                        String    @id @default("default") @db.VarChar(32)
+  activeLlmProvider         String    @default("auto") @map("active_llm_provider") @db.VarChar(32)
+  geminiApiKeyEnc           String?   @map("gemini_api_key_enc") @db.Text
+  geminiApiKeyLast4         String?   @map("gemini_api_key_last4") @db.VarChar(8)
+  geminiBaseUrl             String?   @map("gemini_base_url") @db.VarChar(500)
+  openaiApiKeyEnc           String?   @map("openai_api_key_enc") @db.Text
+  openaiApiKeyLast4         String?   @map("openai_api_key_last4") @db.VarChar(8)
+  openaiBaseUrl             String?   @map("openai_base_url") @db.VarChar(500)
+  azureOpenaiApiKeyEnc      String?   @map("azure_openai_api_key_enc") @db.Text
+  azureOpenaiApiKeyLast4    String?   @map("azure_openai_api_key_last4") @db.VarChar(8)
+  azureOpenaiEndpoint       String?   @map("azure_openai_endpoint") @db.VarChar(500)
+  azureOpenaiDeploymentName String?   @map("azure_openai_deployment_name") @db.VarChar(150)
+  azureOpenaiApiVersion     String?   @map("azure_openai_api_version") @db.VarChar(64)
+  llmModelVersion           String?   @map("llm_model_version") @db.VarChar(150)
+  speakingContentModel      String?   @map("speaking_content_model") @db.VarChar(150)
+  embeddingModel            String?   @map("embedding_model") @db.VarChar(150)
+  embeddingBaseUrl          String?   @map("embedding_base_url") @db.VarChar(500)
+  azureSpeechKeyEnc         String?   @map("azure_speech_key_enc") @db.Text
+  azureSpeechKeyLast4       String?   @map("azure_speech_key_last4") @db.VarChar(8)
+  azureSpeechRegion         String?   @map("azure_speech_region") @db.VarChar(64)
+  updatedById               String?   @map("updated_by_id") @db.Uuid
+  lastSyncedAt              DateTime? @map("last_synced_at")
+  lastSyncStatus            String?   @map("last_sync_status") @db.VarChar(32)
+  lastSyncError             String?   @map("last_sync_error") @db.Text
+  createdAt                 DateTime  @default(now()) @map("created_at")
+  updatedAt                 DateTime  @updatedAt @map("updated_at")
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("ai_runtime_configs")
 }
