@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
 import 'offline_dictionary_engine.dart';
 import 'offline_dictionary_models.dart';
+import 'offline_sentence_translator.dart';
 
 typedef DictionaryPackDownloader = Future<void> Function(
   String url,
@@ -30,12 +31,14 @@ class OfflineDictionaryController extends ChangeNotifier {
   OfflineDictionaryController({
     this._apiClient,
     OfflineDictionaryEngine? engine,
+    OfflineSentenceTranslator? sentenceTranslator,
     Future<SharedPreferences> Function()? preferencesLoader,
     Future<Directory> Function()? storageDirProvider,
     this._manifestFetcher,
     this._downloader,
     DictionaryPackExtractor? extractor,
   }) : _engine = engine ?? SqliteOfflineDictionaryEngine(),
+       _sentenceTranslator = sentenceTranslator ?? MlKitSentenceTranslator(),
        _preferencesLoader = preferencesLoader ?? SharedPreferences.getInstance,
        _storageDirProvider =
            storageDirProvider ?? getApplicationSupportDirectory,
@@ -54,6 +57,7 @@ class OfflineDictionaryController extends ChangeNotifier {
 
   final ApiClient? _apiClient;
   final OfflineDictionaryEngine _engine;
+  final OfflineSentenceTranslator _sentenceTranslator;
   final Future<SharedPreferences> Function() _preferencesLoader;
   final Future<Directory> Function() _storageDirProvider;
   final DictionaryManifestFetcher? _manifestFetcher;
@@ -69,6 +73,10 @@ class OfflineDictionaryController extends ChangeNotifier {
   int installedWordCount = 0;
   DictionaryPackManifest? availableManifest;
   String? errorMessage;
+
+  bool sentenceModelReady = false;
+  bool sentenceModelDownloading = false;
+  String? sentenceModelError;
 
   bool bubbleEnabled = false;
   bool isDockedRight = true;
@@ -158,6 +166,7 @@ class OfflineDictionaryController extends ChangeNotifier {
           state = DictionaryPackState.ready;
           bubbleEnabled = storedEnabled;
           notifyListeners();
+          unawaited(_refreshSentenceModelState());
           return;
         }
         // Tệp bị xóa khỏi bộ nhớ ngoài ý muốn -> đặt lại trạng thái chưa cài
@@ -306,6 +315,7 @@ class OfflineDictionaryController extends ChangeNotifier {
       await prefs.setBool(_prefEnabledKey, true);
 
       notifyListeners();
+      unawaited(ensureSentenceModelReady());
       return true;
     } on DioException catch (e) {
       await _deleteIfExists(partPath);
@@ -400,12 +410,88 @@ class OfflineDictionaryController extends ChangeNotifier {
     bubbleEnabled = false;
     state = DictionaryPackState.notInstalled;
     errorMessage = null;
+    sentenceModelReady = false;
+    sentenceModelDownloading = false;
+    sentenceModelError = null;
     await _deleteIfExists(path);
+    try {
+      await _sentenceTranslator.deleteModels();
+    } catch (_) {}
     try {
       final prefs = await _preferencesLoader();
       await _clearInstalledPrefs(prefs);
     } catch (_) {}
     notifyListeners();
+  }
+
+  Future<void> _refreshSentenceModelState() async {
+    try {
+      final ready = await _sentenceTranslator.isReady();
+      if (_disposed) return;
+      if (sentenceModelReady != ready) {
+        sentenceModelReady = ready;
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
+
+  Future<bool> ensureSentenceModelReady() async {
+    if (_disposed) return false;
+    if (sentenceModelReady) return true;
+    if (sentenceModelDownloading) return false;
+    sentenceModelDownloading = true;
+    sentenceModelError = null;
+    notifyListeners();
+    try {
+      final ok = await _sentenceTranslator.ensureModelsDownloaded(
+        requireWifi: false,
+      );
+      if (_disposed) return false;
+      sentenceModelReady = ok;
+      if (!ok) {
+        sentenceModelError =
+            'Chưa tải được mô hình dịch câu ngoại tuyến. Kiểm tra kết nối mạng và thử lại.';
+      }
+      return ok;
+    } catch (_) {
+      if (!_disposed) {
+        sentenceModelError =
+            'Không thể tải mô hình dịch câu trên thiết bị này.';
+      }
+      return false;
+    } finally {
+      if (!_disposed) {
+        sentenceModelDownloading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<SentenceTranslationResult> translateSentence(
+    String text, {
+    DictionaryDirection direction = DictionaryDirection.auto,
+  }) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) {
+      return SentenceTranslationResult(
+        sourceText: '',
+        translatedText: '',
+        resolvedDirection: detectSentenceDirection(
+          trimmed,
+          requested: direction,
+        ),
+      );
+    }
+    if (!sentenceModelReady) {
+      final ok = await ensureSentenceModelReady();
+      if (!ok) {
+        throw ApiFailure(
+          sentenceModelError ??
+              'Cần tải mô hình dịch câu ngoại tuyến (~30 MB) trước khi dịch.',
+        );
+      }
+    }
+    return _sentenceTranslator.translate(trimmed, direction: direction);
   }
 
   Future<List<DictionarySearchHit>> search(
@@ -512,6 +598,7 @@ class OfflineDictionaryController extends ChangeNotifier {
     _disposed = true;
     _activeCancelToken?.cancel('disposed');
     unawaited(_engine.close());
+    unawaited(_sentenceTranslator.dispose());
     super.dispose();
   }
 }

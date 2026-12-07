@@ -53,6 +53,7 @@ dependencies:
   flip_card: ^0.7.0
   sqlite3: ^3.1.0
   crypto: ^3.0.6
+  google_mlkit_translation: ^1.0.3
 
 dev_dependencies:
   flutter_test:

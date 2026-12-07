@@ -128,6 +128,34 @@ class _ProfileSettingsSectionState extends State<ProfileSettingsSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (widget.aiTutorBubbleEnabled != null &&
+                  widget.onToggleAiTutorBubble != null) ...[
+                AiTutorSettingsTile(
+                  enabledListenable: widget.aiTutorBubbleEnabled!,
+                  onToggle: widget.onToggleAiTutorBubble!,
+                  switchBuilder: (enabled) =>
+                      ConceptSwitchPill(checked: enabled),
+                ),
+                const Divider(
+                  height: 1,
+                  indent: 14,
+                  endIndent: 14,
+                  color: ProfilePalette.line,
+                ),
+              ],
+              if (widget.offlineDictionary != null) ...[
+                DictionarySettingsTile(
+                  controller: widget.offlineDictionary!,
+                  switchBuilder: (enabled) =>
+                      ConceptSwitchPill(checked: enabled),
+                ),
+                const Divider(
+                  height: 1,
+                  indent: 14,
+                  endIndent: 14,
+                  color: ProfilePalette.line,
+                ),
+              ],
               _ReminderToggleTile(
                 reminder: rem,
                 onToggle: (val) => widget.reminderCoordinator.setEnabled(val),
@@ -174,34 +202,6 @@ class _ProfileSettingsSectionState extends State<ProfileSettingsSection> {
                   onTap: widget.hasFirebaseIdentity
                       ? _resetPasswordViaEmail
                       : widget.onOpenChangePassword,
-                ),
-              ],
-              if (widget.aiTutorBubbleEnabled != null &&
-                  widget.onToggleAiTutorBubble != null) ...[
-                const Divider(
-                  height: 1,
-                  indent: 14,
-                  endIndent: 14,
-                  color: ProfilePalette.line,
-                ),
-                AiTutorSettingsTile(
-                  enabledListenable: widget.aiTutorBubbleEnabled!,
-                  onToggle: widget.onToggleAiTutorBubble!,
-                  switchBuilder: (enabled) =>
-                      ConceptSwitchPill(checked: enabled),
-                ),
-              ],
-              if (widget.offlineDictionary != null) ...[
-                const Divider(
-                  height: 1,
-                  indent: 14,
-                  endIndent: 14,
-                  color: ProfilePalette.line,
-                ),
-                DictionarySettingsTile(
-                  controller: widget.offlineDictionary!,
-                  switchBuilder: (enabled) =>
-                      ConceptSwitchPill(checked: enabled),
                 ),
               ],
             ],

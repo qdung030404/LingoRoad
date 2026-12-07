@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/figma_widgets.dart';
-import 'dictionary_floating_bubble.dart';
+import 'dictionary_theme.dart';
 import 'offline_dictionary_controller.dart';
 import 'offline_dictionary_models.dart';
 
@@ -98,16 +98,16 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
           title: Row(
             children: [
               Container(
-                width: 38,
-                height: 38,
-                decoration: const BoxDecoration(
-                  color: DictionaryFloatingBubble.accentSoft,
-                  shape: BoxShape.circle,
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: DictionaryPalette.petrolIconBg,
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
                   Icons.menu_book_rounded,
                   size: 20,
-                  color: DictionaryFloatingBubble.accentColor,
+                  color: DictionaryPalette.petrolInk,
                 ),
               ),
               const SizedBox(width: 10),
@@ -124,7 +124,7 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Tải gói từ điển song chiều Anh ↔ Việt về máy để tra nhanh tức thì không cần hỏi AI hay Internet.',
+                'Tải gói từ điển song chiều Anh ↔ Việt về máy để tra từ đơn và dịch cả câu tức thì không cần hỏi AI hay Internet.',
                 style: designText(13.5, color: AppColors.grey700, height: 1.45),
               ),
               const SizedBox(height: 12),
@@ -175,7 +175,7 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
                   style: designText(
                     13,
                     weight: FontWeight.w600,
-                    color: DictionaryFloatingBubble.accentColor,
+                    color: DictionaryPalette.petrolInk,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -188,8 +188,8 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
                               ? ctrl.downloadProgress
                               : null)
                         : null,
-                    backgroundColor: DictionaryFloatingBubble.accentSoft,
-                    color: DictionaryFloatingBubble.accentColor,
+                    backgroundColor: DictionaryPalette.petrolTrack,
+                    color: DictionaryPalette.petrol,
                   ),
                 ),
                 if (ctrl.state == DictionaryPackState.downloading &&
@@ -227,7 +227,7 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
               FilledButton(
                 key: const Key('dictionaryConfirmDownloadButton'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: DictionaryFloatingBubble.accentColor,
+                  backgroundColor: DictionaryPalette.petrol,
                   foregroundColor: AppColors.grey0,
                 ),
                 onPressed: _loadingManifest

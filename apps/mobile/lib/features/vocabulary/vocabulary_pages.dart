@@ -915,12 +915,12 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'Tải gói từ điển Anh ↔ Việt ngoại tuyến để tra nhanh không cần mạng',
+                                      'Tải gói từ điển Anh ↔ Việt để tra từ & dịch câu không cần mạng',
                                       style: designText(
                                         12.5,
                                         weight: FontWeight.w600,
                                         color: DictionaryFloatingBubble
-                                            .accentColor,
+                                            .accentInk,
                                       ),
                                     ),
                                   ),

@@ -9,24 +9,41 @@ import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import '../vocabulary/vocabulary_tts_helper.dart';
-import 'dictionary_floating_bubble.dart';
+import 'dictionary_theme.dart';
+import 'dictionary_translate_pane.dart';
+import 'dictionary_word_widgets.dart';
 import 'offline_dictionary_controller.dart';
 import 'offline_dictionary_models.dart';
+import 'offline_sentence_translator.dart';
 
-Future<void> showOfflineDictionarySheet({
+enum _DictionarySheetMode { lookup, translate }
+
+Future<DictionaryAiHandoff?> showOfflineDictionarySheet({
   required BuildContext context,
   required OfflineDictionaryController controller,
   VocabularyController? vocabulary,
+  bool canAskAi = false,
 }) async {
-  await showModalBottomSheet<void>(
+  final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  return showModalBottomSheet<DictionaryAiHandoff>(
     context: context,
     useRootNavigator: false,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
+    barrierColor: AppColors.grey900.withValues(alpha: 0.36),
     useSafeArea: true,
+    sheetAnimationStyle: reduceMotion
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            duration: Duration(milliseconds: 320),
+            reverseDuration: Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ),
     builder: (_) => _OfflineDictionarySheet(
       controller: controller,
       vocabulary: vocabulary,
+      canAskAi: canAskAi,
     ),
   );
 }
@@ -35,10 +52,12 @@ class _OfflineDictionarySheet extends StatefulWidget {
   const _OfflineDictionarySheet({
     required this.controller,
     required this.vocabulary,
+    required this.canAskAi,
   });
 
   final OfflineDictionaryController controller;
   final VocabularyController? vocabulary;
+  final bool canAskAi;
 
   @override
   State<_OfflineDictionarySheet> createState() =>
@@ -50,13 +69,18 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
   final FocusNode _searchFocus = FocusNode();
   final VocabularyTtsHelper _tts = VocabularyTtsHelper();
 
+  _DictionarySheetMode _mode = _DictionarySheetMode.lookup;
+  String _translateSeedText = '';
+
   DictionaryDirection _direction = DictionaryDirection.auto;
   List<DictionarySearchHit> _hits = const <DictionarySearchHit>[];
+  SentenceTranslationResult? _inlineSentenceResult;
   bool _searching = false;
   Timer? _debounce;
   int _searchEpoch = 0;
 
   DictionaryWordDetail? _detail;
+  bool _returnToTranslateOnBack = false;
   String? _selectedPos;
   bool _loadingDetail = false;
   String? _speakingWord;
@@ -69,7 +93,9 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _searchFocus.requestFocus();
+      if (mounted && _mode == _DictionarySheetMode.lookup) {
+        _searchFocus.requestFocus();
+      }
     });
   }
 
@@ -82,11 +108,28 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
     super.dispose();
   }
 
+  void _switchMode(_DictionarySheetMode next, {String? seedText}) {
+    if (_mode == next && seedText == null) return;
+    setState(() {
+      _mode = next;
+      _detail = null;
+      _returnToTranslateOnBack = false;
+      _saveFeedback = null;
+      if (seedText != null) {
+        _translateSeedText = seedText;
+      } else if (next == _DictionarySheetMode.translate &&
+          _searchController.text.trim().isNotEmpty) {
+        _translateSeedText = _searchController.text.trim();
+      }
+    });
+  }
+
   void _onQueryChanged(String value) {
     _debounce?.cancel();
     if (_detail != null) {
       setState(() {
         _detail = null;
+        _returnToTranslateOnBack = false;
         _selectedPos = null;
         _saveFeedback = null;
       });
@@ -95,69 +138,77 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
     if (trimmed.isEmpty) {
       setState(() {
         _hits = const [];
+        _inlineSentenceResult = null;
         _searching = false;
       });
       return;
     }
+    setState(() => _searching = true);
     _debounce = Timer(const Duration(milliseconds: 80), () {
       unawaited(_runSearch(trimmed));
     });
   }
 
   Future<void> _runSearch(String query) async {
-    final req = ++_searchEpoch;
-    setState(() => _searching = true);
-    try {
-      final results = await widget.controller.search(
-        query,
-        direction: _direction,
-        limit: 24,
-      );
-      if (!mounted || req != _searchEpoch) return;
-      setState(() {
-        _hits = results;
-        _searching = false;
-      });
-    } catch (_) {
-      if (mounted && req == _searchEpoch) {
-        setState(() {
-          _hits = const [];
-          _searching = false;
-        });
-      }
+    final epoch = ++_searchEpoch;
+    final hits = await widget.controller.search(
+      query,
+      direction: _direction,
+      limit: 25,
+    );
+    SentenceTranslationResult? inlineTranslation;
+    if (looksLikeSentenceQuery(query) && widget.controller.sentenceModelReady) {
+      try {
+        inlineTranslation = await widget.controller.translateSentence(
+          query,
+          direction: _direction,
+        );
+      } catch (_) {}
     }
+    if (!mounted || epoch != _searchEpoch) return;
+    setState(() {
+      _hits = hits;
+      _inlineSentenceResult = inlineTranslation;
+      _searching = false;
+    });
   }
 
   void _changeDirection(DictionaryDirection next) {
     if (_direction == next) return;
-    setState(() => _direction = next);
+    setState(() {
+      _direction = next;
+      _detail = null;
+      _saveFeedback = null;
+    });
     final q = _searchController.text.trim();
     if (q.isNotEmpty) {
       unawaited(_runSearch(q));
     }
   }
 
-  Future<void> _openWordDetail(String word) async {
-    final clean = word.trim();
-    if (clean.isEmpty) return;
+  Future<void> _openWordDetail(
+    String word, {
+    bool fromTranslate = false,
+  }) async {
     _searchFocus.unfocus();
     setState(() {
       _loadingDetail = true;
+      _returnToTranslateOnBack = fromTranslate;
       _saveFeedback = null;
     });
-    final detail = await widget.controller.lookupWord(clean);
+    final detail = await widget.controller.lookupWord(word);
     if (!mounted) return;
     setState(() {
+      _loadingDetail = false;
       _detail = detail;
       _selectedPos = detail != null && detail.availablePos.isNotEmpty
           ? detail.availablePos.first
           : null;
-      _loadingDetail = false;
     });
   }
 
-  Future<void> _speak(String word) async {
-    final clean = word.trim();
+  Future<void> _speak(String text) async {
+    final clean = text.trim();
     if (clean.isEmpty || _speakingWord != null) return;
     setState(() => _speakingWord = clean);
     try {
@@ -166,9 +217,7 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(
-              content: Text(VocabularyTtsHelper.unavailableMessage),
-            ),
+            const SnackBar(content: Text(VocabularyTtsHelper.unavailableMessage)),
           );
       }
     } finally {
@@ -189,8 +238,8 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
       try {
         await vocab.loadDecks();
       } catch (_) {}
-      if (!mounted) return;
     }
+    if (!mounted) return;
 
     final personalDecks = vocab.decks.where((d) => !d.isSystem).toList();
     final chosen = await showDialog<String>(
@@ -216,7 +265,7 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(
                     Icons.bookmark_added_outlined,
-                    color: AppColors.primary700,
+                    color: DictionaryPalette.petrolInk,
                   ),
                   title: const Text('Từ đã lưu'),
                   subtitle: const Text('Bộ từ mặc định'),
@@ -290,8 +339,12 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.86;
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final switchDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
 
     return LookupScope.disabled(
       child: Padding(
@@ -299,151 +352,345 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
         child: Container(
           height: maxHeight,
           decoration: const BoxDecoration(
-            color: AppColors.grey0,
+            color: AppColors.grey25,
             borderRadius: AppRadius.bottomSheetRadius,
           ),
+          clipBehavior: Clip.antiAlias,
           child: SafeArea(
             top: false,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 10),
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.grey300,
-                      borderRadius: AppRadius.pill,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
-                  child: Row(
+                // Header trắng sạch đồng bộ với AI Tutor sheet
+                Container(
+                  color: AppColors.grey0,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Icon(
-                        Icons.menu_book_rounded,
-                        size: 20,
-                        color: DictionaryFloatingBubble.accentColor,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Từ điển ngoại tuyến',
-                        style: designHeading(18, color: AppColors.grey900),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: DictionaryFloatingBubble.accentSoft,
-                          borderRadius: AppRadius.pill,
-                        ),
-                        child: Text(
-                          'Anh ↔ Việt',
-                          style: designText(
-                            11.5,
-                            weight: FontWeight.w700,
-                            color: DictionaryFloatingBubble.accentColor,
+                      const SizedBox(height: 10),
+                      Center(
+                        child: Container(
+                          width: 36,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: AppColors.grey300,
+                            borderRadius: AppRadius.pill,
                           ),
                         ),
                       ),
-                      const Spacer(),
-                      IconButton(
-                        tooltip: 'Đóng từ điển',
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: AppColors.grey700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: TextField(
-                    key: const Key('offlineDictionarySearchField'),
-                    controller: _searchController,
-                    focusNode: _searchFocus,
-                    textInputAction: TextInputAction.search,
-                    onChanged: _onQueryChanged,
-                    onSubmitted: (val) {
-                      if (_hits.isNotEmpty) {
-                        unawaited(_openWordDetail(_hits.first.word));
-                      } else if (val.trim().isNotEmpty) {
-                        unawaited(_openWordDetail(val.trim()));
-                      }
-                    },
-                    style: designText(15, color: AppColors.grey900),
-                    decoration: InputDecoration(
-                      hintText: 'Nhập từ tiếng Anh hoặc tiếng Việt…',
-                      hintStyle: designText(14, color: AppColors.grey500),
-                      prefixIcon: const Icon(
-                        Icons.search_rounded,
-                        color: AppColors.grey600,
-                      ),
-                      suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: _searchController,
-                        builder: (context, val, _) => val.text.isEmpty
-                            ? const SizedBox.shrink()
-                            : IconButton(
-                                tooltip: 'Xóa từ khóa',
-                                icon: const Icon(Icons.close_rounded, size: 18),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  _onQueryChanged('');
-                                  _searchFocus.requestFocus();
-                                },
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 8, 10),
+                        child: Row(
+                          children: [
+                            Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: DictionaryPalette.petrolIconBg,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.menu_book_rounded,
+                                    size: 21,
+                                    color: DictionaryPalette.petrolInk,
+                                  ),
+                                ),
+                                Positioned(
+                                  right: -2,
+                                  bottom: -2,
+                                  child: Container(
+                                    width: 12,
+                                    height: 12,
+                                    decoration: BoxDecoration(
+                                      color: DictionaryPalette.petrol,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: AppColors.grey0,
+                                        width: 2,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(width: 11),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Từ điển LingoRoad',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: designHeading(
+                                      17,
+                                      color: AppColors.grey900,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 1),
+                                  Text(
+                                    'Anh ↔ Việt · Ngoại tuyến, không cần AI',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: designText(
+                                      12,
+                                      color: AppColors.grey600,
+                                    ),
+                                  ),
+                                ],
                               ),
-                      ),
-                      filled: true,
-                      fillColor: AppColors.grey25,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: AppColors.grey200),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: AppColors.grey200),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: DictionaryFloatingBubble.accentColor,
-                          width: 1.4,
+                            ),
+                            IconButton(
+                              tooltip: 'Đóng từ điển',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () => Navigator.of(context).pop(),
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                size: 21,
+                                color: AppColors.grey700,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Wrap(
-                    spacing: 8,
-                    children: [
-                      _dirChip('Tự động', DictionaryDirection.auto, const Key('dictDirAuto')),
-                      _dirChip('Anh → Việt', DictionaryDirection.enToVi, const Key('dictDirEnVi')),
-                      _dirChip('Việt → Anh', DictionaryDirection.viToEn, const Key('dictDirViEn')),
+
+                      // Thanh chuyển chế độ Tra từ / Dịch câu với thanh trượt mượt
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: DictionarySlidingModeSwitcher(
+                          isTranslate: _mode == _DictionarySheetMode.translate,
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 260),
+                          onSelectLookup: () =>
+                              _switchMode(_DictionarySheetMode.lookup),
+                          onSelectTranslate: () =>
+                              _switchMode(_DictionarySheetMode.translate),
+                        ),
+                      ),
+
+                      // Ô tìm kiếm & chiều dịch thu mở mượt mà khi chuyển tab
+                      AnimatedSize(
+                        duration: switchDuration,
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment.topCenter,
+                        child: AnimatedOpacity(
+                          duration: switchDuration,
+                          opacity: _mode == _DictionarySheetMode.lookup
+                              ? 1.0
+                              : 0.0,
+                          child: _mode == _DictionarySheetMode.lookup
+                              ? Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                      ),
+                                      child: TextField(
+                                        key: const Key(
+                                          'offlineDictionarySearchField',
+                                        ),
+                                        controller: _searchController,
+                                        focusNode: _searchFocus,
+                                        cursorColor: DictionaryPalette.petrol,
+                                        textInputAction: TextInputAction.search,
+                                        onChanged: _onQueryChanged,
+                                        onSubmitted: (val) {
+                                          final clean = val.trim();
+                                          if (clean.isEmpty) return;
+                                          if (looksLikeSentenceQuery(clean) &&
+                                              _hits.isEmpty) {
+                                            _switchMode(
+                                              _DictionarySheetMode.translate,
+                                              seedText: clean,
+                                            );
+                                            return;
+                                          }
+                                          if (_hits.isNotEmpty) {
+                                            unawaited(
+                                              _openWordDetail(_hits.first.word),
+                                            );
+                                          } else {
+                                            unawaited(_openWordDetail(clean));
+                                          }
+                                        },
+                                        style: designText(
+                                          14.5,
+                                          color: AppColors.grey900,
+                                        ),
+                                        decoration: InputDecoration(
+                                          hintText:
+                                              'Tra từ tiếng Anh, tiếng Việt hoặc câu…',
+                                          hintStyle: designText(
+                                            14,
+                                            color: AppColors.grey500,
+                                          ),
+                                          prefixIcon: const Icon(
+                                            Icons.search_rounded,
+                                            size: 20,
+                                            color: DictionaryPalette.petrolInk,
+                                          ),
+                                          suffixIcon:
+                                              ValueListenableBuilder<
+                                                TextEditingValue
+                                              >(
+                                                valueListenable:
+                                                    _searchController,
+                                                builder: (context, val, _) =>
+                                                    val.text.isEmpty
+                                                    ? const SizedBox.shrink()
+                                                    : IconButton(
+                                                        tooltip: 'Xóa từ khóa',
+                                                        icon: const Icon(
+                                                          Icons.close_rounded,
+                                                          size: 18,
+                                                          color:
+                                                              AppColors.grey600,
+                                                        ),
+                                                        onPressed: () {
+                                                          _searchController
+                                                              .clear();
+                                                          _onQueryChanged('');
+                                                          _searchFocus
+                                                              .requestFocus();
+                                                        },
+                                                      ),
+                                              ),
+                                          filled: true,
+                                          fillColor: AppColors.grey25,
+                                          isDense: true,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                horizontal: 16,
+                                                vertical: 12,
+                                              ),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              24,
+                                            ),
+                                            borderSide: const BorderSide(
+                                              color: AppColors.grey200,
+                                            ),
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              24,
+                                            ),
+                                            borderSide: const BorderSide(
+                                              color: AppColors.grey200,
+                                            ),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              24,
+                                            ),
+                                            borderSide: const BorderSide(
+                                              color: DictionaryPalette.petrol,
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        16,
+                                        0,
+                                        16,
+                                        10,
+                                      ),
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Row(
+                                          children: [
+                                            _dirPill(
+                                              'Tự động',
+                                              DictionaryDirection.auto,
+                                              const Key('dictDirAuto'),
+                                              switchDuration,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            _dirPill(
+                                              'Anh → Việt',
+                                              DictionaryDirection.enToVi,
+                                              const Key('dictDirEnVi'),
+                                              switchDuration,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            _dirPill(
+                                              'Việt → Anh',
+                                              DictionaryDirection.viToEn,
+                                              const Key('dictDirViEn'),
+                                              switchDuration,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
+                      const Divider(height: 1, color: AppColors.grey100),
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Divider(height: 1, color: AppColors.grey100),
+
+                // Phần nội dung chính: chuyển trượt mượt giữa Tra từ / Dịch câu / Chi tiết từ mà vẫn giữ nguyên trạng thái tab Dịch câu
                 Expanded(
-                  child: _loadingDetail
-                      ? const Center(child: CircularProgressIndicator())
-                      : (_detail != null
-                            ? _buildDetailView(_detail!)
-                            : _buildSearchBody()),
+                  child: DictionaryAnimatedKeepAliveDeck(
+                    activeIndex: _loadingDetail || _detail != null
+                        ? 2
+                        : (_mode == _DictionarySheetMode.translate ? 1 : 0),
+                    duration: switchDuration,
+                    children: [
+                      AnimatedSwitcher(
+                        duration: switchDuration,
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        child: _buildSearchBody(),
+                      ),
+                      DictionaryTranslatePane(
+                        key: const ValueKey('dictTranslatePane'),
+                        controller: widget.controller,
+                        initialText: _translateSeedText,
+                        initialDirection: _direction,
+                        speakingText: _speakingWord,
+                        onSpeak: _speak,
+                        onOpenWordDetail: (word) => unawaited(
+                          _openWordDetail(word, fromTranslate: true),
+                        ),
+                        onAskAiUpgrade: !widget.canAskAi
+                            ? null
+                            : (result) {
+                                Navigator.of(context).pop(
+                                  DictionaryAiHandoff.upgradeTranslation(
+                                    sourceText: result.sourceText,
+                                    translatedText: result.translatedText,
+                                    direction: result.resolvedDirection,
+                                  ),
+                                );
+                              },
+                      ),
+                      _loadingDetail
+                          ? const Center(
+                              key: ValueKey('dictLoadingDetail'),
+                              child: CircularProgressIndicator(
+                                color: DictionaryPalette.petrol,
+                              ),
+                            )
+                          : (_detail != null
+                                ? _buildDetailView(_detail!)
+                                : const SizedBox.shrink()),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -453,31 +700,43 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
     );
   }
 
-  Widget _dirChip(String label, DictionaryDirection dir, Key key) {
+  Widget _dirPill(
+    String label,
+    DictionaryDirection dir,
+    Key key,
+    Duration duration,
+  ) {
     final selected = _direction == dir;
-    return ChoiceChip(
-      key: key,
-      label: Text(
-        label,
-        style: designText(
-          12.5,
-          weight: FontWeight.w600,
-          color: selected
-              ? DictionaryFloatingBubble.accentColor
-              : AppColors.grey700,
+    return Material(
+      color: Colors.transparent,
+      shape: const StadiumBorder(),
+      child: InkWell(
+        key: key,
+        customBorder: const StadiumBorder(),
+        onTap: () => _changeDirection(dir),
+        child: AnimatedContainer(
+          duration: duration,
+          curve: Curves.easeOutCubic,
+          constraints: const BoxConstraints(minHeight: 34),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+          decoration: ShapeDecoration(
+            color: selected ? DictionaryPalette.petrol : AppColors.grey0,
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: selected ? DictionaryPalette.petrol : AppColors.grey200,
+              ),
+            ),
+          ),
+          child: Text(
+            label,
+            style: designText(
+              12.5,
+              weight: selected ? FontWeight.w700 : FontWeight.w600,
+              color: selected ? AppColors.grey0 : AppColors.grey800,
+            ),
+          ),
         ),
       ),
-      selected: selected,
-      showCheckmark: false,
-      backgroundColor: AppColors.grey25,
-      selectedColor: DictionaryFloatingBubble.accentSoft,
-      side: BorderSide(
-        color: selected
-            ? DictionaryFloatingBubble.accentColor
-            : AppColors.grey200,
-      ),
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.pill),
-      onSelected: (_) => _changeDirection(dir),
     );
   }
 
@@ -485,232 +744,113 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
     final query = _searchController.text.trim();
     if (query.isEmpty) {
       return ListenableBuilder(
+        key: const ValueKey('dictEmptyHome'),
         listenable: widget.controller,
-        builder: (context, _) {
-          final history = widget.controller.recentWords;
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (history.isNotEmpty) ...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Tra gần đây',
-                      style: designText(
-                        13,
-                        weight: FontWeight.w700,
-                        color: AppColors.grey700,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: widget.controller.clearHistory,
-                      child: const Text('Xóa tất cả'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final word in history)
-                      InputChip(
-                        label: Text(word),
-                        onPressed: () {
-                          _searchController.text = word;
-                          unawaited(_openWordDetail(word));
-                        },
-                        onDeleted: () =>
-                            unawaited(widget.controller.removeHistoryItem(word)),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-              ],
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.grey25,
-                  borderRadius: AppRadius.cardSm,
-                  border: Border.all(color: AppColors.grey100),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Mẹo tra nhanh không cần AI',
-                      style: designText(
-                        13.5,
-                        weight: FontWeight.w700,
-                        color: AppColors.grey900,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '• Anh → Việt: gõ từ gốc hoặc từ chia thì (vd: passport, went, studies).\n'
-                      '• Việt → Anh: gõ có dấu hoặc không dấu (vd: hộ chiếu, ho chieu).',
-                      style: designText(13, color: AppColors.grey700, height: 1.45),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
+        builder: (context, _) => DictionaryEmptyWelcomeView(
+          history: widget.controller.recentWords,
+          onOpenTranslateMode: () =>
+              _switchMode(_DictionarySheetMode.translate),
+          onTapHistory: (w) {
+            _searchController.text = w;
+            unawaited(_openWordDetail(w));
+          },
+          onDeleteHistory: (w) =>
+              unawaited(widget.controller.removeHistoryItem(w)),
+          onClearHistory: widget.controller.clearHistory,
+        ),
       );
     }
 
-    if (_searching && _hits.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+    if (_searching) {
+      return const Center(
+        key: ValueKey('dictSearching'),
+        child: CircularProgressIndicator(color: DictionaryPalette.petrol),
+      );
     }
-    if (_hits.isEmpty) {
+
+    final isSentence = looksLikeSentenceQuery(query);
+    if (_hits.isEmpty && !isSentence) {
       return Center(
+        key: const ValueKey('dictNoResult'),
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            'Không tìm thấy “$query” trong gói từ điển ngoại tuyến.',
-            textAlign: TextAlign.center,
-            style: designText(14, color: AppColors.grey600),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: DictionaryPalette.petrolIconBg,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.search_off_rounded,
+                  size: 26,
+                  color: DictionaryPalette.petrolInk,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Không tìm thấy “$query” trong từ điển đơn.',
+                textAlign: TextAlign.center,
+                style: designText(
+                  14.5,
+                  weight: FontWeight.w600,
+                  color: AppColors.grey900,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Thử kiểm tra chính tả hoặc chuyển sang Dịch câu để dịch cụm từ này.',
+                textAlign: TextAlign.center,
+                style: designText(13, color: AppColors.grey600),
+              ),
+              const SizedBox(height: 14),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: DictionaryPalette.petrol,
+                  foregroundColor: AppColors.grey0,
+                  elevation: 0,
+                  minimumSize: const Size(0, 42),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  shape: const StadiumBorder(),
+                ),
+                onPressed: () => _switchMode(
+                  _DictionarySheetMode.translate,
+                  seedText: query,
+                ),
+                icon: const Icon(Icons.translate_rounded, size: 17),
+                label: const Text('Dịch cụm từ này'),
+              ),
+            ],
           ),
         ),
       );
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-      itemCount: _hits.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
-      itemBuilder: (context, index) {
-        final hit = _hits[index];
-        final isViHit = hit.matchDirection == DictionaryDirection.viToEn;
-        return Material(
-          color: AppColors.grey0,
-          borderRadius: BorderRadius.circular(14),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () => unawaited(_openWordDetail(hit.word)),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.grey200),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              hit.word,
-                              style: designText(
-                                15.5,
-                                weight: FontWeight.w700,
-                                color: AppColors.grey900,
-                              ),
-                            ),
-                            if (hit.phonetic.isNotEmpty)
-                              Text(
-                                hit.phonetic,
-                                style: const TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 12.5,
-                                  color: AppColors.grey600,
-                                ),
-                              ),
-                            if (hit.partOfSpeech.isNotEmpty)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 1.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.grey50,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  hit.partOfSpeech,
-                                  style: designText(
-                                    11,
-                                    weight: FontWeight.w600,
-                                    color: AppColors.grey700,
-                                  ),
-                                ),
-                              ),
-                            if (isViHit)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 1.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: DictionaryFloatingBubble.accentSoft,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  'Việt → Anh',
-                                  style: designText(
-                                    10.5,
-                                    weight: FontWeight.w700,
-                                    color: DictionaryFloatingBubble.accentColor,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (hit.lemma != null && hit.lemma!.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            'Từ gốc: ${hit.lemma}',
-                            style: designText(
-                              12,
-                              weight: FontWeight.w500,
-                              color: AppColors.primary700,
-                            ),
-                          ),
-                        ],
-                        if (hit.shortMeaning.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            hit.shortMeaning,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: designText(
-                              13.5,
-                              color: AppColors.grey800,
-                              height: 1.35,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Nghe phát âm',
-                    onPressed: _speakingWord != null
-                        ? null
-                        : () => unawaited(_speak(hit.word)),
-                    icon: Icon(
-                      _speakingWord == hit.word
-                          ? Icons.volume_up_rounded
-                          : Icons.volume_up_outlined,
-                      size: 20,
-                      color: DictionaryFloatingBubble.accentColor,
-                    ),
-                  ),
-                ],
-              ),
+    return ListView(
+      key: const ValueKey('dictSearchResults'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: [
+        if (isSentence)
+          DictionaryInlineSentenceBanner(
+            inlineResult: _inlineSentenceResult,
+            onOpenTranslateTab: () => _switchMode(
+              _DictionarySheetMode.translate,
+              seedText: query,
             ),
           ),
-        );
-      },
+        for (var i = 0; i < _hits.length; i++) ...[
+          if (i > 0 || isSentence) const SizedBox(height: 8),
+          DictionaryWordHitCard(
+            hit: _hits[i],
+            speakingWord: _speakingWord,
+            onTap: () => unawaited(_openWordDetail(_hits[i].word)),
+            onSpeak: _speak,
+          ),
+        ],
+      ],
     );
   }
 
@@ -719,203 +859,42 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
     final canSave = widget.vocabulary != null && widget.vocabulary!.active;
     final firstPos = senses.isNotEmpty ? senses.first.pos : detail.partOfSpeech;
     final saveKey = '${detail.word.toLowerCase()}::${firstPos.toLowerCase()}';
-    final savedDeckName = _savedDeckByKey[saveKey];
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: () => setState(() {
-              _detail = null;
-              _saveFeedback = null;
-            }),
-            icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: const Text('Quay lại danh sách'),
-          ),
-        ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Text(
-                detail.word,
-                style: designHeading(24, color: AppColors.grey900),
-              ),
-            ),
-            IconButton(
-              tooltip: 'Nghe phát âm',
-              onPressed: _speakingWord != null
-                  ? null
-                  : () => unawaited(_speak(detail.word)),
-              icon: Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  color: DictionaryFloatingBubble.accentSoft,
-                  shape: BoxShape.circle,
+    return DictionaryWordDetailView(
+      key: ValueKey('dictDetail_${detail.word}'),
+      detail: detail,
+      selectedPos: _selectedPos,
+      onSelectPos: (pos) => setState(() => _selectedPos = pos),
+      returnToTranslate: _returnToTranslateOnBack,
+      onBack: () => setState(() {
+        final backToTranslate = _returnToTranslateOnBack;
+        _detail = null;
+        _returnToTranslateOnBack = false;
+        _saveFeedback = null;
+        if (backToTranslate) {
+          _mode = _DictionarySheetMode.translate;
+        }
+      }),
+      speakingWord: _speakingWord,
+      onSpeak: _speak,
+      canSave: canSave,
+      saving: _saving,
+      savedDeckName: _savedDeckByKey[saveKey],
+      saveFeedback: _saveFeedback,
+      onSave: () => unawaited(_saveCurrentWord(detail)),
+      onAskAiWord: !widget.canAskAi
+          ? null
+          : () {
+              final primaryMeaning = senses.isNotEmpty
+                  ? senses.first.definition
+                  : '';
+              Navigator.of(context).pop(
+                DictionaryAiHandoff.explainWord(
+                  word: detail.word,
+                  meaningVi: primaryMeaning,
+                  phonetic: detail.phonetic,
                 ),
-                child: Icon(
-                  _speakingWord == detail.word
-                      ? Icons.volume_up_rounded
-                      : Icons.volume_up_outlined,
-                  color: DictionaryFloatingBubble.accentColor,
-                ),
-              ),
-            ),
-          ],
-        ),
-        if (detail.phonetic.isNotEmpty ||
-            (detail.lemma != null && detail.lemma!.isNotEmpty))
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Wrap(
-              spacing: 10,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (detail.phonetic.isNotEmpty)
-                  Text(
-                    detail.phonetic,
-                    style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 15,
-                      color: AppColors.grey600,
-                    ),
-                  ),
-                if (detail.lemma != null && detail.lemma!.isNotEmpty)
-                  Text(
-                    'Từ gốc: ${detail.lemma}',
-                    style: designText(
-                      13.5,
-                      weight: FontWeight.w600,
-                      color: AppColors.primary700,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        if (detail.availablePos.length >= 2) ...[
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (final pos in detail.availablePos)
-                ChoiceChip(
-                  label: Text(pos),
-                  selected: pos == _selectedPos,
-                  showCheckmark: false,
-                  onSelected: (_) => setState(() => _selectedPos = pos),
-                ),
-            ],
-          ),
-        ],
-        const SizedBox(height: 14),
-        for (final sense in senses)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.grey25,
-              borderRadius: AppRadius.cardSm,
-              border: Border.all(color: AppColors.grey100),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  sense.pos,
-                  style: designText(
-                    11.5,
-                    weight: FontWeight.w700,
-                    color: DictionaryFloatingBubble.accentColor,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  sense.definition,
-                  style: designText(
-                    15,
-                    weight: FontWeight.w600,
-                    color: AppColors.grey900,
-                    height: 1.4,
-                  ),
-                ),
-                if (sense.exampleEn.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    sense.exampleEn,
-                    style: designText(
-                      13.5,
-                      color: AppColors.grey800,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
-                if (sense.exampleVi.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    sense.exampleVi,
-                    style: designText(
-                      13,
-                      color: AppColors.grey600,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        if (detail.isWiktionaryAttribution)
-          Padding(
-            padding: const EdgeInsets.only(top: 4, bottom: 12),
-            child: Text(
-              'Nguồn: Wiktionary · CC BY-SA 4.0',
-              style: designText(11.5, color: AppColors.grey600),
-            ),
-          ),
-        if (_saveFeedback != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              _saveFeedback!,
-              style: designText(
-                13,
-                weight: FontWeight.w600,
-                color: AppColors.primary700,
-              ),
-            ),
-          ),
-        if (canSave)
-          SizedBox(
-            height: 48,
-            child: ElevatedButton.icon(
-              key: const Key('offlineDictionarySaveWordButton'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.grey900,
-                foregroundColor: AppColors.grey0,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: AppRadius.buttonRadius,
-                ),
-              ),
-              onPressed: _saving ? null : () => unawaited(_saveCurrentWord(detail)),
-              icon: Icon(
-                savedDeckName != null
-                    ? Icons.check_rounded
-                    : Icons.bookmark_add_outlined,
-                size: 18,
-              ),
-              label: Text(
-                _saving
-                    ? 'Đang lưu…'
-                    : (savedDeckName != null
-                          ? 'Đã lưu ($savedDeckName)'
-                          : 'Lưu vào bộ từ'),
-              ),
-            ),
-          ),
-      ],
+              );
+            },
     );
   }
 }

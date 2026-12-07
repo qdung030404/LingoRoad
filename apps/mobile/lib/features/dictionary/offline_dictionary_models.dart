@@ -14,6 +14,33 @@ enum DictionaryDirection {
   viToEn,
 }
 
+enum DictionaryAiHandoffKind { upgradeTranslation, explainWord }
+
+class DictionaryAiHandoff {
+  const DictionaryAiHandoff.upgradeTranslation({
+    required this.sourceText,
+    required String translatedText,
+    required this.direction,
+  }) : kind = DictionaryAiHandoffKind.upgradeTranslation,
+       targetText = translatedText,
+       phonetic = '';
+
+  const DictionaryAiHandoff.explainWord({
+    required String word,
+    required String meaningVi,
+    this.phonetic = '',
+  }) : kind = DictionaryAiHandoffKind.explainWord,
+       sourceText = word,
+       targetText = meaningVi,
+       direction = DictionaryDirection.enToVi;
+
+  final DictionaryAiHandoffKind kind;
+  final String sourceText;
+  final String targetText;
+  final String phonetic;
+  final DictionaryDirection direction;
+}
+
 class DictionaryPackManifest {
   const DictionaryPackManifest({
     required this.version,

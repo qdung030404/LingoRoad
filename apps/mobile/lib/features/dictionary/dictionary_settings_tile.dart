@@ -2,12 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_shadows.dart';
-import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_colors.dart';
 import '../../shared/figma_widgets.dart';
 import '../profile/profile_constants.dart';
 import 'dictionary_download_dialog.dart';
-import 'dictionary_floating_bubble.dart';
+import 'dictionary_theme.dart';
 import 'offline_dictionary_controller.dart';
 import 'offline_dictionary_models.dart';
 
@@ -38,9 +37,11 @@ class DictionarySettingsTile extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.grey0,
+        surfaceTintColor: Colors.transparent,
         title: const Text('Xóa gói từ điển ngoại tuyến?'),
         content: Text(
-          'Hành động này sẽ giải phóng $sizeLabel bộ nhớ và tắt nút từ điển nổi. Bạn có thể tải lại bất cứ lúc nào.',
+          'Hành động này sẽ giải phóng $sizeLabel bộ nhớ (gồm dữ liệu tra từ & dịch câu) và tắt nút từ điển nổi. Bạn có thể tải lại bất cứ lúc nào.',
         ),
         actions: [
           TextButton(
@@ -71,80 +72,146 @@ class DictionarySettingsTile extends StatelessWidget {
 
         final subtitle = switch (controller.state) {
           DictionaryPackState.downloading =>
-            'Đang tải gói từ điển (${(controller.downloadProgress * 100).round()}%)…',
-          DictionaryPackState.verifying => 'Đang kiểm tra toàn vẹn gói…',
-          DictionaryPackState.extracting => 'Đang giải nén dữ liệu từ điển…',
-          DictionaryPackState.checking => 'Đang kiểm tra phiên bản gói…',
+            'Đang tải gói (${(controller.downloadProgress * 100).round()}%)…',
+          DictionaryPackState.verifying => 'Đang kiểm tra toàn vẹn…',
+          DictionaryPackState.extracting => 'Đang giải nén dữ liệu…',
+          DictionaryPackState.checking => 'Đang kiểm tra gói…',
           DictionaryPackState.ready =>
-            'Đã tải (${formatDictionaryBytes(controller.installedBytes)}) · Tra Anh ↔ Việt không cần AI',
-          DictionaryPackState.error =>
-            'Tải gói thất bại · Chạm để thử tải lại',
-          DictionaryPackState.notInstalled =>
-            'Cần tải gói từ điển Anh ↔ Việt về máy để kích hoạt',
+            'Anh ↔ Việt · ${formatDictionaryBytes(controller.installedBytes)}',
+          DictionaryPackState.error => 'Tải thất bại · Chạm để thử lại',
+          DictionaryPackState.notInstalled => 'Chạm để tải gói Anh ↔ Việt',
         };
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            InkWell(
-              key: const Key('dictionarySettingsTile'),
-              onTap: () => unawaited(_handleToggle(context)),
+        return Semantics(
+          toggled: enabled,
+          label: 'Từ điển ngoại tuyến',
+          child: InkWell(
+            key: const Key('dictionarySettingsTile'),
+            onTap: () => unawaited(_handleToggle(context)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.md,
+                  horizontal: 16,
+                  vertical: 14,
                 ),
                 child: Row(
                   children: [
                     Container(
-                      width: 36,
-                      height: 36,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
-                        color: DictionaryFloatingBubble.accentSoft,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: DictionaryFloatingBubble.accentBorder,
-                          width: 1.5,
-                        ),
-                        boxShadow: AppShadows.level1,
+                        color: DictionaryPalette.petrolIconBg,
+                        borderRadius: BorderRadius.circular(12),
                       ),
+                      alignment: Alignment.center,
                       child: const Icon(
                         Icons.menu_book_rounded,
                         size: 20,
-                        color: DictionaryFloatingBubble.accentColor,
+                        color: DictionaryPalette.petrolInk,
                       ),
                     ),
-                    AppSpacing.gapSm,
+                    const SizedBox(width: 13),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Từ điển nổi ngoại tuyến (Anh ↔ Việt)',
+                            'Từ điển ngoại tuyến',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: designText(
-                              15,
+                              16.5,
                               weight: FontWeight.w600,
                               color: ProfilePalette.ink,
                             ),
                           ),
-                          AppSpacing.gapXs,
-                          Text(
-                            subtitle,
-                            style: designText(
-                              12,
-                              color: controller.state == DictionaryPackState.error
-                                  ? ProfilePalette.danger
-                                  : ProfilePalette.muted,
-                            ),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: designText(
+                                    14,
+                                    color:
+                                        controller.state ==
+                                            DictionaryPackState.error
+                                        ? ProfilePalette.danger
+                                        : ProfilePalette.muted,
+                                  ),
+                                ),
+                              ),
+                              if (installed && !busy && controller.hasUpdate)
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 8),
+                                  child: GestureDetector(
+                                    onTap: () => unawaited(
+                                      showDictionaryDownloadDialog(
+                                        context: context,
+                                        controller: controller,
+                                      ),
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: DictionaryPalette.petrolIconBg,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        'Cập nhật',
+                                        style: designText(
+                                          11.5,
+                                          weight: FontWeight.w700,
+                                          color: DictionaryPalette.petrolInk,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    AppSpacing.gapSm,
+                    if (installed && !busy) ...[
+                      const SizedBox(width: 6),
+                      Tooltip(
+                        message: 'Xóa gói từ điển',
+                        child: Material(
+                          color: AppColors.grey50,
+                          borderRadius: BorderRadius.circular(10),
+                          child: InkWell(
+                            key: const Key('dictionaryDeletePackButton'),
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => unawaited(_confirmDeletePack(context)),
+                            child: const SizedBox(
+                              width: 34,
+                              height: 34,
+                              child: Icon(
+                                Icons.delete_outline_rounded,
+                                size: 18,
+                                color: AppColors.grey700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(width: 10),
                     if (busy)
                       const SizedBox.square(
                         dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: DictionaryPalette.petrol,
+                        ),
                       )
                     else
                       switchBuilder(enabled),
@@ -152,52 +219,7 @@ class DictionarySettingsTile extends StatelessWidget {
                 ),
               ),
             ),
-            if (installed && !busy)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(64, 0, AppSpacing.md, 10),
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 4,
-                  children: [
-                    if (controller.hasUpdate)
-                      InkWell(
-                        onTap: () => unawaited(
-                          showDictionaryDownloadDialog(
-                            context: context,
-                            controller: controller,
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Text(
-                            'Cập nhật gói mới',
-                            style: designText(
-                              12.5,
-                              weight: FontWeight.w600,
-                              color: DictionaryFloatingBubble.accentColor,
-                            ),
-                          ),
-                        ),
-                      ),
-                    InkWell(
-                      key: const Key('dictionaryDeletePackButton'),
-                      onTap: () => unawaited(_confirmDeletePack(context)),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Text(
-                          'Xóa gói từ điển (${formatDictionaryBytes(controller.installedBytes)})',
-                          style: designText(
-                            12.5,
-                            weight: FontWeight.w600,
-                            color: ProfilePalette.danger,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
+          ),
         );
       },
     );

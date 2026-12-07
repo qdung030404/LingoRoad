@@ -12,6 +12,7 @@ import 'package:mobile/features/dictionary/dictionary_settings_tile.dart';
 import 'package:mobile/features/dictionary/offline_dictionary_controller.dart';
 import 'package:mobile/features/dictionary/offline_dictionary_engine.dart';
 import 'package:mobile/features/dictionary/offline_dictionary_models.dart';
+import 'package:mobile/features/dictionary/offline_sentence_translator.dart';
 import 'package:mobile/features/learning/reading_word_lookup_sheet.dart';
 import 'package:mobile/features/profile/profile_settings_page.dart'
     show ConceptSwitchPill;
@@ -178,6 +179,47 @@ class _TrackingVocabularyRepository implements VocabularyRepository {
   Future<Json> uploadImage(String filePath) async => const {'url': ''};
 }
 
+class _FakeSentenceTranslator implements OfflineSentenceTranslator {
+  _FakeSentenceTranslator({this.ready = true});
+
+  bool ready;
+  bool deleted = false;
+
+  @override
+  Future<bool> isReady() async => ready;
+
+  @override
+  Future<bool> ensureModelsDownloaded({bool requireWifi = false}) async {
+    ready = true;
+    return true;
+  }
+
+  @override
+  Future<void> deleteModels() async {
+    ready = false;
+    deleted = true;
+  }
+
+  @override
+  Future<SentenceTranslationResult> translate(
+    String text, {
+    DictionaryDirection direction = DictionaryDirection.auto,
+  }) async {
+    final resolved = detectSentenceDirection(text, requested: direction);
+    final out = resolved == DictionaryDirection.viToEn
+        ? 'I eat an apple every morning.'
+        : 'Tôi ăn một quả táo mỗi sáng.';
+    return SentenceTranslationResult(
+      sourceText: text.trim(),
+      translatedText: out,
+      resolvedDirection: resolved,
+    );
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
 DictionaryPackManifest _fakeManifest() => const DictionaryPackManifest(
   version: 'v1',
   schemaVersion: 1,
@@ -195,10 +237,12 @@ DictionaryPackManifest _fakeManifest() => const DictionaryPackManifest(
 Future<OfflineDictionaryController> _createController(
   Directory tempDir, {
   required _MemoryDictionaryEngine engine,
+  OfflineSentenceTranslator? sentenceTranslator,
   bool preinstall = false,
 }) async {
   final ctrl = OfflineDictionaryController(
     engine: engine,
+    sentenceTranslator: sentenceTranslator ?? _FakeSentenceTranslator(),
     storageDirProvider: () async => tempDir,
     manifestFetcher: () async => _fakeManifest(),
     downloader: (url, savePath, {required cancelToken, required onProgress}) async {
@@ -502,6 +546,10 @@ void main() {
   testWidgets(
     'showOfflineDictionarySheet tra 2 chiều Anh ↔ Việt, lưu lịch sử và lưu từ bằng source=general',
     (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
       final engine = _MemoryDictionaryEngine();
       final dictCtrl = (await tester.runAsync(
         () => _createController(tempDir, engine: engine, preinstall: true),
@@ -665,6 +713,104 @@ void main() {
       installedCtrl.dispose();
       uninstalledCtrl.dispose();
       vocab.dispose();
+    },
+  );
+
+  test('detectSentenceDirection, looksLikeSentenceQuery và extractEnglishKeywordsFromSentence hoạt động chính xác', () {
+    expect(
+      detectSentenceDirection('I want to practice speaking today.'),
+      DictionaryDirection.enToVi,
+    );
+    expect(
+      detectSentenceDirection('Hôm nay tôi muốn học tiếng Anh.'),
+      DictionaryDirection.viToEn,
+    );
+    expect(
+      detectSentenceDirection('hom nay toi muon hoc tieng anh'),
+      DictionaryDirection.viToEn,
+    );
+    expect(looksLikeSentenceQuery('apple'), isFalse);
+    expect(looksLikeSentenceQuery('I eat an apple every day'), isTrue);
+    expect(
+      extractEnglishKeywordsFromSentence('She eats a fresh apple every morning.'),
+      containsAll(['eats', 'fresh', 'apple', 'morning']),
+    );
+  });
+
+  testWidgets(
+    'showOfflineDictionarySheet hỗ trợ tab Dịch câu song chiều ngoại tuyến và chạm từ trong câu để tra chi tiết',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final engine = _MemoryDictionaryEngine();
+      final translator = _FakeSentenceTranslator(ready: true);
+      final dictCtrl = (await tester.runAsync(
+        () => _createController(
+          tempDir,
+          engine: engine,
+          sentenceTranslator: translator,
+          preinstall: true,
+        ),
+      ))!;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () => showOfflineDictionarySheet(
+                  context: context,
+                  controller: dictCtrl,
+                ),
+                child: const Text('Mở từ điển'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Mở từ điển'));
+      await tester.pumpAndSettle();
+
+      // Chuyển sang tab Dịch câu
+      await tester.tap(find.byKey(const Key('dictModeTranslateTab')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('offlineDictionarySentenceField')),
+        'I eat an apple every morning.',
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('offlineDictionaryTranslateButton')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('offlineDictionaryTranslationCard')),
+        findsOneWidget,
+      );
+      expect(find.text('Tôi ăn một quả táo mỗi sáng.'), findsOneWidget);
+
+      // Chạm chip từ 'apple' trích xuất từ câu -> mở chi tiết từ điển và quay lại bản dịch
+      final chip = find.text('apple');
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+
+      expect(find.text('/ˈæp.əl/'), findsOneWidget);
+      expect(find.text('Quay lại bản dịch câu'), findsOneWidget);
+
+      await tester.tap(find.text('Quay lại bản dịch câu'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('offlineDictionaryTranslationCard')),
+        findsOneWidget,
+      );
+
+      dictCtrl.dispose();
     },
   );
 }

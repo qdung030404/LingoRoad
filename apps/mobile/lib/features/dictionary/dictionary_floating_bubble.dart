@@ -9,6 +9,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
+import 'dictionary_theme.dart';
 import 'offline_dictionary_controller.dart';
 
 class DictionaryFloatingBubble extends StatefulWidget {
@@ -43,9 +44,11 @@ class DictionaryFloatingBubble extends StatefulWidget {
   static const double edgeParkStayThreshold = 14.0;
   static const double edgeParkFlingVelocityThreshold = 380.0;
 
-  static const Color accentColor = Color(0xFF1D4ED8);
-  static const Color accentSoft = Color(0xFFEFF6FF);
-  static const Color accentBorder = Color(0xFFBFDBFE);
+  static const Color accentColor = DictionaryPalette.petrol;
+  static const Color accentInk = DictionaryPalette.petrolInk;
+  static const Color accentSoft = DictionaryPalette.petrolBg;
+  static const Color accentIconBg = DictionaryPalette.petrolIconBg;
+  static const Color accentBorder = DictionaryPalette.petrolBorder;
 
   /// Tính vị trí Y không bị đè lên nút AI Chatbot khi cả 2 cùng nằm trên 1 cạnh.
   static double resolveNonOverlappingY({
@@ -623,13 +626,13 @@ class _DictionaryBubbleVisual extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: const BoxDecoration(
-        color: DictionaryFloatingBubble.accentSoft,
+        color: DictionaryPalette.petrolIconBg,
         shape: BoxShape.circle,
       ),
       child: const Icon(
         Icons.menu_book_rounded,
         size: 24,
-        color: DictionaryFloatingBubble.accentColor,
+        color: DictionaryPalette.petrolInk,
       ),
     );
   }
@@ -638,13 +641,13 @@ class _DictionaryBubbleVisual extends StatelessWidget {
     const icon = Icon(
       Icons.menu_book_rounded,
       size: 18,
-      color: DictionaryFloatingBubble.accentColor,
+      color: DictionaryPalette.petrolInk,
     );
     final bar = Container(
       width: 3,
       height: 16,
       decoration: const BoxDecoration(
-        color: DictionaryFloatingBubble.accentColor,
+        color: DictionaryPalette.petrol,
         borderRadius: AppRadius.pill,
       ),
     );

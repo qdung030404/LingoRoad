@@ -324,6 +324,12 @@ class PreviewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setDailyMinutes(int minutes) {
+    if (dailyMinutes == minutes) return;
+    dailyMinutes = minutes;
+    notifyListeners();
+  }
+
   Future<void> savePlan(int minutes, Set<String> skills) async {
     if (![5, 10, 20].contains(minutes) || skills.isEmpty) return;
     await ensureRestored();
