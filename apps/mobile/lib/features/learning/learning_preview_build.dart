@@ -960,11 +960,13 @@ extension _LearningPreviewBuild on _LearningPreviewState {
       return [
         headerControl,
         wrapBody(
-          SliverToBoxAdapter(
-            child: WritingPracticeSection(
-              model: model,
-              evaluationService: writing,
-            ),
+          WritingPracticeSection(
+            key: const ValueKey('practice-catalogue-WRITING'),
+            model: model,
+            evaluationService: writing,
+            cachedItems: _cachedWritingItems,
+            onItemsLoaded: (items) => _cachedWritingItems = items,
+            asSliver: true,
           ),
         ),
       ];

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -506,10 +507,16 @@ class WritingPracticeSection extends StatefulWidget {
     super.key,
     required this.model,
     this.evaluationService,
+    this.cachedItems,
+    this.onItemsLoaded,
+    this.asSliver = false,
   });
 
   final PreviewModel model;
   final WritingEvaluationService? evaluationService;
+  final List<WritingPracticeItem>? cachedItems;
+  final ValueChanged<List<WritingPracticeItem>>? onItemsLoaded;
+  final bool asSliver;
 
   @override
   State<WritingPracticeSection> createState() => _WritingPracticeSectionState();
@@ -521,18 +528,114 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
   String selectedQuestionType = 'ALL';
   List<WritingPracticeItem> items = WritingPracticeItem.defaultItems;
   final List<WritingPracticeItem> _customItems = [];
+  int _visibleCount = kPracticePageSize;
+  int _lastTotalVisible = 0;
+  bool _loadMoreScheduled = false;
+  ScrollPosition? _attachedScrollPosition;
   late final WritingEvaluationService service =
       widget.evaluationService ?? WritingEvaluationService();
 
   @override
   void initState() {
     super.initState();
-    _loadItems();
+    widget.model.addListener(_onModelChanged);
+    final initialCached = widget.cachedItems;
+    if (initialCached != null) {
+      items = _mergeWithCuratedItems(initialCached);
+      if (widget.model.isRestored) {
+        isLoading = false;
+      } else {
+        _restoreFromCache(initialCached);
+      }
+    } else {
+      _loadItems();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _attachScrollPosition();
+  }
+
+  @override
+  void didUpdateWidget(covariant WritingPracticeSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.model != widget.model) {
+      oldWidget.model.removeListener(_onModelChanged);
+      widget.model.addListener(_onModelChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.model.removeListener(_onModelChanged);
+    _attachedScrollPosition?.removeListener(_onScrollChanged);
+    _attachedScrollPosition = null;
+    super.dispose();
+  }
+
+  void _onModelChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _attachScrollPosition() {
+    final next = Scrollable.maybeOf(context)?.position;
+    if (identical(_attachedScrollPosition, next)) return;
+    _attachedScrollPosition?.removeListener(_onScrollChanged);
+    _attachedScrollPosition = next;
+    _attachedScrollPosition?.addListener(_onScrollChanged);
+  }
+
+  void _onScrollChanged() {
+    if (!mounted || _visibleCount >= _lastTotalVisible) return;
+    final pos = _attachedScrollPosition;
+    if (pos == null || !pos.hasPixels || !pos.hasContentDimensions) return;
+    if (!pos.isScrollingNotifier.value || pos.pixels <= 0) return;
+    if (pos.pixels < pos.maxScrollExtent - kPracticeLoadMoreScrollThreshold) {
+      return;
+    }
+    _loadMore();
+  }
+
+  void _loadMore() {
+    if (_loadMoreScheduled || _visibleCount >= _lastTotalVisible) return;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      _loadMoreScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loadMoreScheduled = false;
+        if (!mounted || _visibleCount >= _lastTotalVisible) return;
+        setState(() {
+          _visibleCount = math.min(
+            _visibleCount + kPracticePageSize,
+            _lastTotalVisible,
+          );
+        });
+      });
+      return;
+    }
+    setState(() {
+      _visibleCount = math.min(
+        _visibleCount + kPracticePageSize,
+        _lastTotalVisible,
+      );
+    });
   }
 
   List<WritingPracticeItem> _mergeWithCuratedItems(
     List<WritingPracticeItem> fetched,
   ) => mergeWithCuratedWritingItems(fetched);
+
+  Future<void> _restoreFromCache(List<WritingPracticeItem> cached) async {
+    await widget.model.ensureRestored().catchError((Object _) {});
+    if (mounted) {
+      setState(() {
+        items = _mergeWithCuratedItems(cached);
+        isLoading = false;
+      });
+    }
+  }
 
   Future<void> _loadItems() async {
     try {
@@ -541,6 +644,7 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
         service.fetchWritingItems(),
       ]);
       final fetched = results[1] as List<WritingPracticeItem>;
+      widget.onItemsLoaded?.call(fetched);
       if (mounted) {
         setState(() {
           items = _mergeWithCuratedItems(fetched);
@@ -688,7 +792,10 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
       selected: selected,
       onSelected: (isSelected) {
         if (isSelected) {
-          setState(() => selectedQuestionType = id);
+          setState(() {
+            selectedQuestionType = id;
+            _visibleCount = kPracticePageSize;
+          });
         }
       },
     );
@@ -766,6 +873,7 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
               onPressed: () => setState(() {
                 selectedLevel = null;
                 selectedQuestionType = 'ALL';
+                _visibleCount = kPracticePageSize;
               }),
             ),
           ],
@@ -776,82 +884,140 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.model,
-      builder: (context, _) {
-        final levels = _availableLevels;
-        final effectiveLevel = levels.contains(selectedLevel)
-            ? selectedLevel
-            : null;
-        final categoryMatchedItems = selectedQuestionType == 'ALL'
-            ? items
-            : items
-                  .where(
-                    (item) => item.resolvedCategory == selectedQuestionType,
-                  )
-                  .toList();
-        final levelCounts = <String, int>{};
-        for (final item in categoryMatchedItems) {
-          final lvl = item.cefrLevel.trim().toUpperCase();
-          if (lvl.isNotEmpty) {
-            levelCounts[lvl] = (levelCounts[lvl] ?? 0) + 1;
-          }
-        }
-        final visibleItems = _filteredItems(effectiveLevel);
+    final levels = _availableLevels;
+    final effectiveLevel = levels.contains(selectedLevel)
+        ? selectedLevel
+        : null;
+    final categoryMatchedItems = selectedQuestionType == 'ALL'
+        ? items
+        : items
+              .where((item) => item.resolvedCategory == selectedQuestionType)
+              .toList();
+    final levelCounts = <String, int>{};
+    for (final item in categoryMatchedItems) {
+      final lvl = item.cefrLevel.trim().toUpperCase();
+      if (lvl.isNotEmpty) {
+        levelCounts[lvl] = (levelCounts[lvl] ?? 0) + 1;
+      }
+    }
+    final visibleItems = _filteredItems(effectiveLevel);
+    _lastTotalVisible = isLoading ? 0 : visibleItems.length;
+    final displayedItems = !isLoading && visibleItems.length > _visibleCount
+        ? visibleItems.take(_visibleCount).toList()
+        : visibleItems;
+    final hasMore = !isLoading && displayedItems.length < visibleItems.length;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              spacing: 8,
-              children: [
-                Flexible(
-                  child: PracticeLevelDropdown(
-                    triggerKey: const ValueKey('writing-level-dropdown'),
-                    levels: levels,
-                    selected: effectiveLevel,
-                    counts: levelCounts,
-                    totalCount: categoryMatchedItems.length,
-                    onSelected: (value) =>
-                        setState(() => selectedLevel = value),
-                  ),
-                ),
-                PracticeFilterIconButton(
-                  key: const ValueKey('writing-history'),
-                  icon: Icons.history_rounded,
-                  tooltip: 'Lịch sử làm bài',
-                  onPressed: _openHistory,
-                ),
-              ],
+    final topChildren = <Widget>[
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        spacing: 8,
+        children: [
+          Flexible(
+            child: PracticeLevelDropdown(
+              triggerKey: const ValueKey('writing-level-dropdown'),
+              levels: levels,
+              selected: effectiveLevel,
+              counts: levelCounts,
+              totalCount: categoryMatchedItems.length,
+              onSelected: (value) => setState(() {
+                selectedLevel = value;
+                _visibleCount = kPracticePageSize;
+              }),
             ),
-            const SizedBox(height: 12),
-            _buildFilterChips(),
-            const SizedBox(height: 12),
-            if (isLoading)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.xl),
-                  child: CircularProgressIndicator(color: AppColors.primary500),
+          ),
+          PracticeFilterIconButton(
+            key: const ValueKey('writing-history'),
+            icon: Icons.history_rounded,
+            tooltip: 'Lịch sử làm bài',
+            onPressed: _openHistory,
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      _buildFilterChips(),
+      const SizedBox(height: 12),
+      if (isLoading)
+        const Center(
+          child: Padding(
+            padding: EdgeInsets.all(AppSpacing.xl),
+            child: CircularProgressIndicator(color: AppColors.primary500),
+          ),
+        )
+      else if (visibleItems.isEmpty)
+        _buildEmptyState(effectiveLevel),
+    ];
+
+    final bottomChildren = <Widget>[
+      if (hasMore)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Center(
+            child: TextButton(
+              key: const ValueKey('writing-practice-load-more'),
+              onPressed: _loadMore,
+              child: Text(
+                'Xem thêm (${visibleItems.length - displayedItems.length} đề)',
+                style: designText(
+                  14,
+                  weight: FontWeight.w600,
+                  color: AppColors.primary600,
                 ),
-              )
-            else if (visibleItems.isEmpty)
-              _buildEmptyState(effectiveLevel)
-            else
-              for (final item in visibleItems) _buildTaskCard(item),
-            const SizedBox(height: 10),
-            learningHeading('Luyện thêm', size: 18),
-            const SizedBox(height: 8),
-            _WritingExtraRow(
-              key: const ValueKey('writing-custom-prompt'),
-              title: 'Tự tạo đề viết riêng',
-              detail: 'Nhập chủ đề bất kỳ và nhận chấm điểm AI',
-              icon: Icons.edit_note_rounded,
-              onTap: () => _openCustomPromptSheet(effectiveLevel),
+              ),
             ),
-          ],
-        );
-      },
+          ),
+        ),
+      const SizedBox(height: 10),
+      learningHeading('Luyện thêm', size: 18),
+      const SizedBox(height: 8),
+      _WritingExtraRow(
+        key: const ValueKey('writing-custom-prompt'),
+        title: 'Tự tạo đề viết riêng',
+        detail: 'Nhập chủ đề bất kỳ và nhận chấm điểm AI',
+        icon: Icons.edit_note_rounded,
+        onTap: () => _openCustomPromptSheet(effectiveLevel),
+      ),
+    ];
+
+    if (widget.asSliver) {
+      return SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: topChildren,
+            ),
+          ),
+          if (!isLoading && displayedItems.isNotEmpty)
+            SliverList.builder(
+              itemCount: displayedItems.length,
+              itemBuilder: (context, index) =>
+                  _buildTaskCard(displayedItems[index]),
+            ),
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: bottomChildren,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ...topChildren,
+        if (!isLoading && displayedItems.isNotEmpty)
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            itemCount: displayedItems.length,
+            itemBuilder: (context, index) =>
+                _buildTaskCard(displayedItems[index]),
+          ),
+        ...bottomChildren,
+      ],
     );
   }
 }
