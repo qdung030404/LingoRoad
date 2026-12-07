@@ -10,6 +10,7 @@ import {
   GitBranch,
   Globe,
   History,
+  KeyRound,
   Layers,
   LayoutGrid,
   LogOut,
@@ -58,6 +59,12 @@ const PRIMARY_NAV = [
     href: '/admin/system',
     label: 'Hệ thống & AI',
     icon: Server,
+    exact: false,
+  },
+  {
+    href: '/admin/ai-config',
+    label: 'Cấu hình AI',
+    icon: KeyRound,
     exact: false,
   },
   {

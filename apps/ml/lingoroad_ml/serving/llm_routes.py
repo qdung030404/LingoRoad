@@ -2,7 +2,7 @@ import json
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal, NoReturn
 from fastapi import APIRouter, HTTPException
 from openai import APIConnectionError, APIError, APITimeoutError, RateLimitError
 from pydantic import BaseModel, Field
@@ -10,39 +10,167 @@ from lingoroad_ml.llm import advisor, rag
 from lingoroad_ml.llm import exercises as ex_mod, awe as awe_mod, reading_explain as reading_explain_mod
 from lingoroad_ml.llm import tutor as tutor_mod
 from lingoroad_ml.llm import word_lookup as word_lookup_mod
+from lingoroad_ml.serving import runtime_config
 
 router = APIRouter()
 INDEX = Path(os.environ.get("QG_RAG_INDEX", "data/corpus_index.npz"))
 
 DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+_DEFAULT_LLM_TIMEOUT_SECONDS = 60.0
+
+
+def resolve_active_provider(config: dict[str, str] | None = None) -> str:
+    src = config if config is not None else runtime_config.get_env_snapshot()
+    raw = (src.get("ACTIVE_LLM_PROVIDER") or "auto").strip().lower()
+    if raw in {"gemini", "openai", "azure_openai"}:
+        return raw
+    return "auto"
+
+
+def resolve_model_version(config: dict[str, str] | None = None) -> str:
+    src = config if config is not None else runtime_config.get_env_snapshot()
+    mode = resolve_active_provider(src)
+    azure_key = (src.get("AZURE_OPENAI_API_KEY") or "").strip()
+    azure_endpoint = (src.get("AZURE_OPENAI_ENDPOINT") or "").strip()
+    openai_key = (src.get("OPENAI_API_KEY") or "").strip()
+    gemini_key = (src.get("GEMINI_API_KEY") or "").strip()
+    configured_model = (src.get("LINGOROAD_LLM_MODEL_VERSION") or "").strip()
+
+    if mode == "azure_openai" or (mode == "auto" and azure_key and azure_endpoint):
+        return (src.get("AZURE_OPENAI_DEPLOYMENT_NAME") or "").strip() or configured_model or "gpt-4o-mini"
+    if mode == "openai" or (mode == "auto" and openai_key):
+        return configured_model or "gpt-4o-mini"
+    if mode == "gemini" or (mode == "auto" and gemini_key):
+        return configured_model or "gemini-2.5-flash"
+    return configured_model or "gemini-2.5-flash"
+
+
+def build_ephemeral_llm_client(config: dict[str, str]) -> tuple[Any, str, str]:
+    from openai import AzureOpenAI, OpenAI
+
+    mode = resolve_active_provider(config)
+    azure_key = (config.get("AZURE_OPENAI_API_KEY") or "").strip()
+    azure_endpoint = (config.get("AZURE_OPENAI_ENDPOINT") or "").strip()
+    openai_key = (config.get("OPENAI_API_KEY") or "").strip()
+    gemini_key = (config.get("GEMINI_API_KEY") or "").strip()
+
+    if mode == "azure_openai":
+        if not (azure_key and azure_endpoint):
+            raise RuntimeError("AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT are required for azure_openai.")
+        api_version = (config.get("AZURE_OPENAI_API_VERSION") or "2024-08-01-preview").strip()
+        return (
+            AzureOpenAI(
+                api_key=azure_key,
+                azure_endpoint=azure_endpoint,
+                api_version=api_version,
+                timeout=_DEFAULT_LLM_TIMEOUT_SECONDS,
+            ),
+            "azure_openai",
+            "gpt-4o-mini",
+        )
+
+    if mode == "openai":
+        if not openai_key:
+            raise RuntimeError("OPENAI_API_KEY is required for openai.")
+        base_url = (config.get("OPENAI_BASE_URL") or DEFAULT_OPENAI_BASE_URL).strip()
+        return (
+            OpenAI(
+                api_key=openai_key,
+                base_url=base_url,
+                timeout=_DEFAULT_LLM_TIMEOUT_SECONDS,
+            ),
+            "openai",
+            "gpt-4o-mini",
+        )
+
+    if mode == "gemini":
+        if not gemini_key:
+            raise RuntimeError("GEMINI_API_KEY is required for gemini.")
+        base_url = (config.get("GEMINI_BASE_URL") or DEFAULT_GEMINI_BASE_URL).strip()
+        return (
+            OpenAI(
+                api_key=gemini_key,
+                base_url=base_url,
+                timeout=_DEFAULT_LLM_TIMEOUT_SECONDS,
+            ),
+            "gemini",
+            "gemini-2.5-flash",
+        )
+
+    # auto fallback chain: Azure OpenAI -> OpenAI -> Gemini
+    if azure_key and azure_endpoint:
+        api_version = (config.get("AZURE_OPENAI_API_VERSION") or "2024-08-01-preview").strip()
+        return (
+            AzureOpenAI(
+                api_key=azure_key,
+                azure_endpoint=azure_endpoint,
+                api_version=api_version,
+                timeout=_DEFAULT_LLM_TIMEOUT_SECONDS,
+            ),
+            "azure_openai",
+            "gpt-4o-mini",
+        )
+
+    if openai_key:
+        base_url = (config.get("OPENAI_BASE_URL") or DEFAULT_OPENAI_BASE_URL).strip()
+        return (
+            OpenAI(
+                api_key=openai_key,
+                base_url=base_url,
+                timeout=_DEFAULT_LLM_TIMEOUT_SECONDS,
+            ),
+            "openai",
+            "gpt-4o-mini",
+        )
+
+    if gemini_key:
+        base_url = (config.get("GEMINI_BASE_URL") or DEFAULT_GEMINI_BASE_URL).strip()
+        return (
+            OpenAI(
+                api_key=gemini_key,
+                base_url=base_url,
+                timeout=_DEFAULT_LLM_TIMEOUT_SECONDS,
+            ),
+            "gemini",
+            "gemini-2.5-flash",
+        )
+
+    raise RuntimeError("Neither OPENAI_API_KEY nor GEMINI_API_KEY is configured.")
 
 
 @lru_cache
-def _client():
-    from openai import AzureOpenAI, OpenAI
+def _client() -> Any:
+    client, _provider, _default_model = build_ephemeral_llm_client(runtime_config.get_env_snapshot())
+    return client
 
-    azure_key = os.environ.get("AZURE_OPENAI_API_KEY")
-    azure_endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT")
-    if azure_key and azure_endpoint:
-        api_version = os.environ.get("AZURE_OPENAI_API_VERSION", "2024-08-01-preview")
-        return AzureOpenAI(
-            api_key=azure_key,
-            azure_endpoint=azure_endpoint,
-            api_version=api_version,
-        )
 
-    openai_key = os.environ.get("OPENAI_API_KEY")
-    gemini_key = os.environ.get("GEMINI_API_KEY")
-
-    if openai_key:
-        base_url = os.environ.get("OPENAI_BASE_URL", DEFAULT_OPENAI_BASE_URL)
-        return OpenAI(api_key=openai_key, base_url=base_url)
-    elif gemini_key:
-        base_url = os.environ.get("GEMINI_BASE_URL", DEFAULT_GEMINI_BASE_URL)
-        return OpenAI(api_key=gemini_key, base_url=base_url)
-
-    raise RuntimeError("Neither OPENAI_API_KEY nor GEMINI_API_KEY is configured.")
+def _raise_llm_http_error(exc: Exception) -> NoReturn:
+    detail = runtime_config.sanitize_error_detail(exc)
+    if isinstance(exc, RuntimeError):
+        raise HTTPException(
+            status_code=503,
+            detail=f"AI model service not configured: {detail}",
+        ) from exc
+    if isinstance(exc, RateLimitError):
+        raise HTTPException(
+            status_code=429,
+            detail=f"AI model rate limit exceeded: {detail}",
+        ) from exc
+    if isinstance(exc, APITimeoutError):
+        raise HTTPException(
+            status_code=504,
+            detail=f"AI model request timed out: {detail}",
+        ) from exc
+    if isinstance(exc, (APIConnectionError, APIError)):
+        raise HTTPException(
+            status_code=503,
+            detail=f"AI model service temporarily unavailable: {detail}",
+        ) from exc
+    raise HTTPException(
+        status_code=502,
+        detail=f"LLM returned malformed or truncated JSON response: {detail}",
+    ) from exc
 
 
 class PathEntry(BaseModel):
@@ -59,15 +187,30 @@ class AdvisorReq(BaseModel):
 
 
 @router.post("/llm/advisor")
-def llm_advisor(req: AdvisorReq):
-    def retrieve_fn(q):
+def llm_advisor(req: AdvisorReq) -> dict[str, str]:
+    def retrieve_fn(q: str) -> list[str]:
         if not INDEX.exists():
             return []
-        return rag.retrieve(q, INDEX, embed_fn=rag.gemini_embed, k=3)
+        try:
+            return rag.retrieve(q, INDEX, embed_fn=rag.gemini_embed, k=3)
+        except Exception:
+            return []
 
-    text = advisor.answer(
-        req.question, [p.model_dump() for p in req.path], retrieve_fn, _client()
-    )
+    try:
+        client = _client()
+        text = advisor.answer(
+            req.question, [p.model_dump() for p in req.path], retrieve_fn, client
+        )
+    except (
+        RuntimeError,
+        RateLimitError,
+        APITimeoutError,
+        APIConnectionError,
+        APIError,
+        ValueError,
+        json.JSONDecodeError,
+    ) as exc:
+        _raise_llm_http_error(exc)
     return {"answer": text}
 
 
@@ -80,7 +223,7 @@ class ExerciseReq(BaseModel):
 
 
 @router.post("/llm/exercises")
-def llm_exercises(req: ExerciseReq):
+def llm_exercises(req: ExerciseReq) -> dict[str, Any]:
     try:
         items = ex_mod.generate(
             _client(),
@@ -90,16 +233,19 @@ def llm_exercises(req: ExerciseReq):
             req.type,
             req.count,
         )
-    except (ValueError, json.JSONDecodeError) as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"LLM returned malformed or truncated JSON response: {exc}",
-        ) from exc
+    except (
+        RuntimeError,
+        RateLimitError,
+        APITimeoutError,
+        APIConnectionError,
+        APIError,
+        ValueError,
+        json.JSONDecodeError,
+    ) as exc:
+        _raise_llm_http_error(exc)
     return {
         "exercises": items,
-        "model_version": os.environ.get(
-            "LINGOROAD_LLM_MODEL_VERSION", "gemini-2.5-flash"
-        ),
+        "model_version": resolve_model_version(),
     }
 
 
@@ -109,29 +255,19 @@ class AweReq(BaseModel):
 
 
 @router.post("/llm/awe")
-def llm_awe(req: AweReq):
+def llm_awe(req: AweReq) -> dict[str, Any]:
     try:
         return awe_mod.evaluate(_client(), req.task_prompt, req.essay)
-    except RateLimitError as exc:
-        raise HTTPException(
-            status_code=429,
-            detail=f"AI model rate limit exceeded: {exc}",
-        ) from exc
-    except APITimeoutError as exc:
-        raise HTTPException(
-            status_code=504,
-            detail=f"AI model request timed out: {exc}",
-        ) from exc
-    except (APIConnectionError, APIError) as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=f"AI model service temporarily unavailable: {exc}",
-        ) from exc
-    except (ValueError, json.JSONDecodeError) as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"LLM returned malformed or truncated JSON response: {exc}",
-        ) from exc
+    except (
+        RuntimeError,
+        RateLimitError,
+        APITimeoutError,
+        APIConnectionError,
+        APIError,
+        ValueError,
+        json.JSONDecodeError,
+    ) as exc:
+        _raise_llm_http_error(exc)
 
 
 class LevelEvaluation(BaseModel):
@@ -170,7 +306,7 @@ class CefrAweReq(BaseModel):
     target_grammars: list[str] = Field(default_factory=list)
 
 
-def _handle_cefr_awe(req: CefrAweReq) -> dict:
+def _handle_cefr_awe(req: CefrAweReq) -> dict[str, Any]:
     try:
         return awe_mod.evaluate_cefr(
             _client(),
@@ -180,35 +316,25 @@ def _handle_cefr_awe(req: CefrAweReq) -> dict:
             target_cefr=req.target_cefr,
             target_grammars=req.target_grammars,
         )
-    except RateLimitError as exc:
-        raise HTTPException(
-            status_code=429,
-            detail=f"AI model rate limit exceeded: {exc}",
-        ) from exc
-    except APITimeoutError as exc:
-        raise HTTPException(
-            status_code=504,
-            detail=f"AI model request timed out: {exc}",
-        ) from exc
-    except (APIConnectionError, APIError) as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=f"AI model service temporarily unavailable: {exc}",
-        ) from exc
-    except (ValueError, json.JSONDecodeError) as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"LLM returned malformed or truncated JSON response: {exc}",
-        ) from exc
+    except (
+        RuntimeError,
+        RateLimitError,
+        APITimeoutError,
+        APIConnectionError,
+        APIError,
+        ValueError,
+        json.JSONDecodeError,
+    ) as exc:
+        _raise_llm_http_error(exc)
 
 
 @router.post("/ml/awe/evaluate-cefr", response_model=CefrAweResponse)
-def ml_awe_evaluate_cefr(req: CefrAweReq):
+def ml_awe_evaluate_cefr(req: CefrAweReq) -> dict[str, Any]:
     return _handle_cefr_awe(req)
 
 
 @router.post("/llm/awe/evaluate-cefr", response_model=CefrAweResponse)
-def llm_awe_evaluate_cefr(req: CefrAweReq):
+def llm_awe_evaluate_cefr(req: CefrAweReq) -> dict[str, Any]:
     return _handle_cefr_awe(req)
 
 
@@ -227,15 +353,9 @@ class ReadingExplainReq(BaseModel):
 
 
 @router.post("/llm/reading-explain")
-def llm_reading_explain(req: ReadingExplainReq):
+def llm_reading_explain(req: ReadingExplainReq) -> dict[str, str]:
     try:
         client = _client()
-    except RuntimeError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=f"AI model service not configured: {exc}",
-        ) from exc
-    try:
         text = reading_explain_mod.explain(
             client,
             passage=req.passage,
@@ -249,31 +369,19 @@ def llm_reading_explain(req: ReadingExplainReq):
             cefr=req.cefr,
             source_kind=req.source_kind,
         )
-    except RateLimitError as exc:
-        raise HTTPException(
-            status_code=429,
-            detail=f"AI model rate limit exceeded: {exc}",
-        ) from exc
-    except APITimeoutError as exc:
-        raise HTTPException(
-            status_code=504,
-            detail=f"AI model request timed out: {exc}",
-        ) from exc
-    except (APIConnectionError, APIError) as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=f"AI model service temporarily unavailable: {exc}",
-        ) from exc
-    except (ValueError, json.JSONDecodeError) as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"LLM returned malformed or empty explanation: {exc}",
-        ) from exc
+    except (
+        RuntimeError,
+        RateLimitError,
+        APITimeoutError,
+        APIConnectionError,
+        APIError,
+        ValueError,
+        json.JSONDecodeError,
+    ) as exc:
+        _raise_llm_http_error(exc)
     return {
         "explanation": text,
-        "model_version": os.environ.get(
-            "LINGOROAD_LLM_MODEL_VERSION", "gemini-2.5-flash"
-        ),
+        "model_version": resolve_model_version(),
     }
 
 
@@ -297,21 +405,15 @@ def llm_tutor(req: TutorChatReq) -> tutor_mod.TutorResponse:
 
     try:
         client = _client()
-    except RuntimeError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=f"AI model service not configured: {exc}",
-        ) from exc
 
-    def retrieve_fn(q: str) -> list[str]:
-        if not INDEX.exists():
-            return []
-        try:
-            return rag.retrieve(q, INDEX, embed_fn=rag.gemini_embed, k=3)
-        except Exception:
-            return []
+        def retrieve_fn(q: str) -> list[str]:
+            if not INDEX.exists():
+                return []
+            try:
+                return rag.retrieve(q, INDEX, embed_fn=rag.gemini_embed, k=3)
+            except Exception:
+                return []
 
-    try:
         return tutor_mod.respond(
             message=req.message,
             context=req.context,
@@ -321,26 +423,16 @@ def llm_tutor(req: TutorChatReq) -> tutor_mod.TutorResponse:
             quick_action=req.quick_action,
             word_context=req.word_context,
         )
-    except RateLimitError as exc:
-        raise HTTPException(
-            status_code=429,
-            detail=f"AI model rate limit exceeded: {exc}",
-        ) from exc
-    except APITimeoutError as exc:
-        raise HTTPException(
-            status_code=504,
-            detail=f"AI model request timed out: {exc}",
-        ) from exc
-    except (APIConnectionError, APIError) as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=f"AI model service temporarily unavailable: {exc}",
-        ) from exc
-    except (ValueError, json.JSONDecodeError) as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"LLM returned malformed or truncated JSON response: {exc}",
-        ) from exc
+    except (
+        RuntimeError,
+        RateLimitError,
+        APITimeoutError,
+        APIConnectionError,
+        APIError,
+        ValueError,
+        json.JSONDecodeError,
+    ) as exc:
+        _raise_llm_http_error(exc)
 
 
 class WordLookupReq(BaseModel):
@@ -352,35 +444,18 @@ class WordLookupReq(BaseModel):
 def llm_lookup(req: WordLookupReq) -> word_lookup_mod.WordLookupResponse:
     try:
         client = _client()
-    except RuntimeError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=f"AI model service not configured: {exc}",
-        ) from exc
-
-    try:
         return word_lookup_mod.lookup(
             client,
             text=req.text,
             sentence=req.sentence,
         )
-    except RateLimitError as exc:
-        raise HTTPException(
-            status_code=429,
-            detail=f"AI model rate limit exceeded: {exc}",
-        ) from exc
-    except APITimeoutError as exc:
-        raise HTTPException(
-            status_code=504,
-            detail=f"AI model request timed out: {exc}",
-        ) from exc
-    except (APIConnectionError, APIError) as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=f"AI model service temporarily unavailable: {exc}",
-        ) from exc
-    except (ValueError, json.JSONDecodeError) as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"LLM returned malformed or empty lookup response: {exc}",
-        ) from exc
+    except (
+        RuntimeError,
+        RateLimitError,
+        APITimeoutError,
+        APIConnectionError,
+        APIError,
+        ValueError,
+        json.JSONDecodeError,
+    ) as exc:
+        _raise_llm_http_error(exc)

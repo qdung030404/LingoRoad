@@ -10,7 +10,7 @@ services:
       - '5432:5432'
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgrespassword}
       POSTGRES_DB: lingoroad
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -55,6 +55,20 @@ services:
     environment:
       LINGOROAD_ENVIRONMENT: production
       LINGOROAD_ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     networks:
       - lingoroad-network
 
@@ -72,8 +86,8 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgresql://postgres:postgrespassword@postgres:5432/lingoroad?schema=public
-      JWT_SECRET: lingoroad-super-secret-jwt-key-for-development-change-in-production
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgrespassword}@postgres:5432/lingoroad?schema=public
+      JWT_SECRET: ${JWT_SECRET:-lingoroad-super-secret-jwt-key-for-development-change-in-production}
       JWT_EXPIRES_IN: 15m
       REFRESH_TOKEN_EXPIRES_DAYS: 30
       REDIS_HOST: redis
@@ -81,6 +95,7 @@ services:
       ML_SERVICE_URL: http://ml:8001
       ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}
       LINGOROAD_ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}
+      AI_CONFIG_ENCRYPTION_KEY: ${AI_CONFIG_ENCRYPTION_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy

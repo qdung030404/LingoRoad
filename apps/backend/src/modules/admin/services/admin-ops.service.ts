@@ -486,6 +486,8 @@ export class AdminOpsService {
         mode: this.mediaStorage?.storageMode() ?? 'local',
         azureConfigured: this.mediaStorage?.isAzureConfigured() ?? false,
         azureRequired: this.mediaStorage?.isAzureRequired() ?? false,
+        firebaseConfigured: this.mediaStorage?.isFirebaseConfigured() ?? false,
+        cloudConfigured: this.mediaStorage?.isCloudConfigured() ?? false,
       },
       ml,
       voiceLive: {

@@ -7,7 +7,7 @@ import {
 import { randomBytes } from 'node:crypto';
 import { basename } from 'node:path';
 import { listeningWaveDurationMs } from '../../learning/listening-media';
-import { MediaStorageService } from '../../media/media-storage.service';
+import { MediaStorageMode, MediaStorageService } from '../../media/media-storage.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
 export interface UploadedAdminFile {
@@ -21,7 +21,7 @@ export interface AdminImageUploadResult {
   url: string;
   mime: string;
   size: number;
-  storage: 'azure' | 'local';
+  storage: MediaStorageMode;
 }
 
 export interface AdminAudioUploadResult {
@@ -29,7 +29,7 @@ export interface AdminAudioUploadResult {
   durationMs: number;
   size: number;
   scope: 'learning' | 'placement';
-  storage: 'azure' | 'local';
+  storage: MediaStorageMode;
 }
 
 export interface AdminOrphanMediaItem {
@@ -41,7 +41,7 @@ export interface AdminOrphanMediaItem {
 
 export interface AdminOrphanMediaScanResult {
   scannedAt: string;
-  storage: 'azure' | 'local';
+  storage: MediaStorageMode;
   minAgeHours: number;
   totalBlobs: number;
   referencedCount: number;

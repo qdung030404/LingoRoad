@@ -93,7 +93,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi" className={`scroll-smooth ${beVietnamPro.variable}`}>
+    <html
+      lang="vi"
+      data-scroll-behavior="smooth"
+      className={`scroll-smooth ${beVietnamPro.variable}`}
+    >
       <body className="font-sans min-h-screen bg-slateDark-25 text-slateDark-900 antialiased selection:bg-brand-100 selection:text-brand-900">
         {children}
       </body>

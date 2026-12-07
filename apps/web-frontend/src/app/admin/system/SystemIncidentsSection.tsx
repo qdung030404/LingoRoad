@@ -300,16 +300,25 @@ export function SystemIncidentsSection({
               </span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  data.mediaStorage.azureConfigured
+                  (data.mediaStorage.mode === 'firebase' &&
+                    data.mediaStorage.firebaseConfigured !== false) ||
+                  (data.mediaStorage.mode === 'azure' &&
+                    data.mediaStorage.azureConfigured)
                     ? 'bg-emerald-50 text-emerald-700'
                     : 'bg-slateDark-100 text-slateDark-700'
                 }`}
               >
-                {data.mediaStorage.azureConfigured
-                  ? 'Azure OK'
-                  : data.mediaStorage.azureRequired
-                    ? 'Thiếu Azure'
-                    : 'Local'}
+                {data.mediaStorage.mode === 'firebase'
+                  ? data.mediaStorage.firebaseConfigured !== false
+                    ? 'Firebase OK'
+                    : 'Thiếu Firebase'
+                  : data.mediaStorage.mode === 'azure'
+                    ? data.mediaStorage.azureConfigured
+                      ? 'Azure OK'
+                      : 'Thiếu Azure'
+                    : data.mediaStorage.azureRequired
+                      ? 'Thiếu Azure'
+                      : 'Local'}
               </span>
             </div>
           </div>

@@ -6,55 +6,42 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DefaultAzureCredential } from '@azure/identity';
-import { BlobServiceClient, ContainerClient } from '@azure/storage-blob';
-import { randomBytes } from 'node:crypto';
-import {
-  createReadStream,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  renameSync,
-  statSync,
-  unlinkSync,
-  writeFileSync,
-} from 'node:fs';
-import { basename, dirname, extname, join, resolve, sep } from 'node:path';
-import { Readable } from 'node:stream';
+import type { ContainerClient } from '@azure/storage-blob';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { LearningContent } from '../learning/learning.types';
 import {
   listeningWaveDurationMs,
   validateListeningAudio,
 } from '../learning/listening-media';
+import { AzureMediaProvider } from './providers/azure-media.provider';
+import { FirebaseMediaProvider } from './providers/firebase-media.provider';
+import { LocalMediaProvider } from './providers/local-media.provider';
+import {
+  MediaBlobProperties,
+  MediaBlobStreamResult,
+  MediaByteRange,
+  MediaManagedBlobEntry,
+  MediaStorageDriver,
+  MediaStorageMode,
+  MediaStorageProviderSetting,
+  MediaUploadResult,
+  backendMediaRoot,
+  inferMediaContentType,
+  tryNormalizeBlobKey,
+} from './providers/media-storage.provider';
 
-export interface MediaUploadResult {
-  key: string;
-  url: string;
-  blobUrl?: string;
-  storage: 'azure' | 'local';
-  size: number;
-}
-
-export interface MediaByteRange {
-  offset: number;
-  count?: number;
-}
-
-export interface MediaBlobProperties {
-  contentLength: number;
-  contentType: string;
-  etag?: string;
-  lastModified?: Date;
-  metadata?: Record<string, string>;
-}
-
-export interface MediaBlobStreamResult {
-  stream: NodeJS.ReadableStream;
-  contentLength?: number;
-  contentType: string;
-  etag?: string;
-  lastModified?: Date;
-}
+export {
+  MediaBlobProperties,
+  MediaBlobStreamResult,
+  MediaByteRange,
+  MediaManagedBlobEntry,
+  MediaStorageMode,
+  MediaStorageProviderSetting,
+  MediaUploadResult,
+  backendMediaRoot,
+  inferMediaContentType,
+};
 
 interface MediaCacheEntry {
   exists: boolean;
@@ -66,7 +53,9 @@ interface MediaCacheEntry {
 function cloneBlobProperties(props: MediaBlobProperties): MediaBlobProperties {
   return {
     ...props,
-    ...(props.lastModified ? { lastModified: new Date(props.lastModified.getTime()) } : {}),
+    ...(props.lastModified
+      ? { lastModified: new Date(props.lastModified.getTime()) }
+      : {}),
     ...(props.metadata ? { metadata: { ...props.metadata } } : {}),
   };
 }
@@ -76,96 +65,19 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 const LISTENING_V1_AUDIO_REGEX =
   /^\/media\/learning\/v1\/([a-z0-9]+(?:-[a-z0-9]+)*\.wav)$/;
 
-const CONTENT_TYPE_BY_EXT: Record<string, string> = {
-  '.wav': 'audio/wav',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.gif': 'image/gif',
-  '.svg': 'image/svg+xml',
-};
-
-export function backendMediaRoot(): string {
-  return existsSync(join(process.cwd(), 'prisma', 'schema.prisma'))
-    ? join(process.cwd(), 'media')
-    : join(process.cwd(), 'apps', 'backend', 'media');
-}
-
-export function inferMediaContentType(key: string): string {
-  return (
-    CONTENT_TYPE_BY_EXT[extname(key).toLowerCase()] ??
-    'application/octet-stream'
-  );
-}
-
-function isAzureNotFoundError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const candidate = err as {
-    statusCode?: number;
-    code?: string;
-    details?: { errorCode?: string };
-  };
-  return (
-    candidate.statusCode === 404 ||
-    candidate.code === 'BlobNotFound' ||
-    candidate.details?.errorCode === 'BlobNotFound'
-  );
-}
-
-function tryNormalizeBlobKey(rawPathOrKey: string): string | null {
-  if (typeof rawPathOrKey !== 'string') return null;
-  const trimmed = rawPathOrKey.trim();
-  if (
-    !trimmed ||
-    trimmed.includes('..') ||
-    trimmed.includes('\\') ||
-    /[\s\u0000-\u001f]/.test(trimmed)
-  ) {
-    return null;
-  }
-
-  let normalized = trimmed;
-  if (normalized.startsWith('/media/')) {
-    normalized = normalized.slice('/media/'.length);
-  } else if (normalized.startsWith('media/')) {
-    normalized = normalized.slice('media/'.length);
-  } else if (normalized.startsWith('/')) {
-    normalized = normalized.slice(1);
-  }
-
-  if (
-    !normalized ||
-    normalized.startsWith('/') ||
-    normalized.endsWith('/') ||
-    normalized.includes('//')
-  ) {
-    return null;
-  }
-
-  const segments = normalized.split('/');
-  if (
-    segments.some(
-      (seg) =>
-        !seg || seg === '.' || seg === '..' || !/^[a-zA-Z0-9._-]+$/.test(seg),
-    )
-  ) {
-    return null;
-  }
-
-  return normalized;
-}
-
 @Injectable()
 export class MediaStorageService implements OnModuleInit {
   private readonly logger = new Logger(MediaStorageService.name);
-  private blobServiceClient?: BlobServiceClient;
-  private containerClient?: ContainerClient;
-  private containerInitialized = false;
   private readonly metadataCache = new Map<string, MediaCacheEntry>();
+  private readonly firebaseProvider: FirebaseMediaProvider;
+  private readonly azureProvider: AzureMediaProvider;
+  private readonly localProvider: LocalMediaProvider;
 
   constructor(@Optional() private readonly configService?: ConfigService) {
-    this.initClients();
+    const getEnv = (key: string): string | undefined => this.getEnv(key);
+    this.firebaseProvider = new FirebaseMediaProvider(getEnv, this.logger);
+    this.azureProvider = new AzureMediaProvider(getEnv, this.logger);
+    this.localProvider = new LocalMediaProvider();
   }
 
   private getEnv(key: string): string | undefined {
@@ -174,95 +86,98 @@ export class MediaStorageService implements OnModuleInit {
       : process.env[key];
   }
 
-  private getContainerName(): string {
-    return this.getEnv('AZURE_STORAGE_CONTAINER_NAME')?.trim() || 'media';
+  /** Backward-compatible test hook for existing Azure specs. */
+  get containerClient(): ContainerClient | undefined {
+    return this.azureProvider.containerClient;
+  }
+
+  set containerClient(client: ContainerClient | undefined) {
+    this.azureProvider.containerClient = client;
+  }
+
+  setFirebaseBucketForTesting(
+    bucket: Parameters<FirebaseMediaProvider['setBucketForTesting']>[0],
+  ): void {
+    this.firebaseProvider.setBucketForTesting(bucket);
+  }
+
+  providerSetting(): MediaStorageProviderSetting {
+    const raw = this.getEnv('MEDIA_STORAGE_PROVIDER')?.trim().toLowerCase();
+    if (raw === 'firebase' || raw === 'azure' || raw === 'local') {
+      return raw;
+    }
+    return 'auto';
+  }
+
+  isFirebaseConfigured(): boolean {
+    return this.firebaseProvider.isConfigured();
   }
 
   isAzureConfigured(): boolean {
-    const connStr = this.getEnv('AZURE_STORAGE_CONNECTION_STRING')?.trim();
-    const accountName = this.getEnv('AZURE_STORAGE_ACCOUNT_NAME')?.trim();
-    return Boolean(connStr || accountName);
+    return this.azureProvider.isConfigured();
+  }
+
+  isCloudConfigured(): boolean {
+    return this.isFirebaseConfigured() || this.isAzureConfigured();
+  }
+
+  storageMode(): MediaStorageMode {
+    const setting = this.providerSetting();
+    if (setting !== 'auto') {
+      return setting;
+    }
+    if (this.isFirebaseConfigured()) {
+      return 'firebase';
+    }
+    if (this.isAzureConfigured()) {
+      return 'azure';
+    }
+    return 'local';
   }
 
   isAzureRequired(): boolean {
     const requireFlag = this.getEnv('MEDIA_STORAGE_REQUIRE_AZURE')
       ?.trim()
       .toLowerCase();
-    return requireFlag === 'true' || this.isAzureConfigured();
+    return (
+      requireFlag === 'true' ||
+      (this.storageMode() === 'azure' && this.isAzureConfigured())
+    );
   }
 
-  storageMode(): 'azure' | 'local' {
-    return this.isAzureConfigured() ? 'azure' : 'local';
+  private activeDriver(): MediaStorageDriver {
+    const mode = this.storageMode();
+    if (mode === 'firebase') return this.firebaseProvider;
+    if (mode === 'azure') return this.azureProvider;
+    return this.localProvider;
   }
 
-  private initClients(): ContainerClient | undefined {
-    if (this.containerClient) {
-      return this.containerClient;
+  private requireActiveDriver(): MediaStorageDriver {
+    const driver = this.activeDriver();
+    if (driver.mode === 'firebase' && !driver.isConfigured()) {
+      throw new ServiceUnavailableException({
+        code: 'MEDIA_STORAGE_UNAVAILABLE',
+        message:
+          'Hệ thống yêu cầu Firebase Storage nhưng chưa cấu hình FIREBASE_STORAGE_BUCKET.',
+      });
     }
-
-    const connStr = this.getEnv('AZURE_STORAGE_CONNECTION_STRING')?.trim();
-    const accountName = this.getEnv('AZURE_STORAGE_ACCOUNT_NAME')?.trim();
-    const containerName = this.getContainerName();
-
-    if (connStr) {
-      try {
-        this.blobServiceClient =
-          BlobServiceClient.fromConnectionString(connStr);
-        this.containerClient =
-          this.blobServiceClient.getContainerClient(containerName);
-        return this.containerClient;
-      } catch (err) {
-        this.logger.error(
-          `Lỗi khởi tạo Azure Blob từ connection string: ${
-            err instanceof Error ? err.message : String(err)
-          }`,
-        );
-        return undefined;
-      }
+    if (driver.mode === 'azure' && !driver.isConfigured()) {
+      throw new ServiceUnavailableException({
+        code: 'MEDIA_STORAGE_UNAVAILABLE',
+        message: 'Hệ thống yêu cầu Azure Blob Storage nhưng chưa được cấu hình.',
+      });
     }
-
-    if (accountName) {
-      if (!/^[a-zA-Z0-9-]+$/.test(accountName)) {
-        this.logger.error('AZURE_STORAGE_ACCOUNT_NAME không hợp lệ.');
-        return undefined;
-      }
-      try {
-        const accountUrl = `https://${accountName}.blob.core.windows.net`;
-        this.blobServiceClient = new BlobServiceClient(
-          accountUrl,
-          new DefaultAzureCredential(),
-        );
-        this.containerClient =
-          this.blobServiceClient.getContainerClient(containerName);
-        return this.containerClient;
-      } catch (err) {
-        this.logger.error(
-          `Lỗi khởi tạo Azure Blob với DefaultAzureCredential: ${
-            err instanceof Error ? err.message : String(err)
-          }`,
-        );
-        return undefined;
-      }
+    if (driver.mode === 'local' && this.isAzureRequired()) {
+      throw new ServiceUnavailableException({
+        code: 'MEDIA_STORAGE_UNAVAILABLE',
+        message: 'Hệ thống yêu cầu Azure Blob Storage nhưng chưa được cấu hình.',
+      });
     }
-
-    return undefined;
+    return driver;
   }
 
   async onModuleInit(): Promise<void> {
-    const client = this.initClients();
-    if (client && !this.containerInitialized) {
-      try {
-        // Luôn tạo private container (không truyền { access: 'blob' }).
-        await client.createIfNotExists();
-        this.containerInitialized = true;
-      } catch (err) {
-        this.logger.warn(
-          `Không thể khởi tạo private container Azure Blob lúc khởi động: ${
-            err instanceof Error ? err.message : String(err)
-          }`,
-        );
-      }
-    }
+    await this.activeDriver().onModuleInit?.();
   }
 
   private getCached(key: string): MediaCacheEntry | undefined {
@@ -308,27 +223,6 @@ export class MediaStorageService implements OnModuleInit {
     });
   }
 
-  private resolveLocalPath(normalizedKey: string): string {
-    const root = resolve(backendMediaRoot());
-    const destination = resolve(root, normalizedKey);
-    if (destination !== root && !destination.startsWith(`${root}${sep}`)) {
-      throw new Error('Đường dẫn media cục bộ không hợp lệ.');
-    }
-    return destination;
-  }
-
-  private writeLocalAtomically(normalizedKey: string, buffer: Buffer): void {
-    const destination = this.resolveLocalPath(normalizedKey);
-    const parentDir = dirname(destination);
-    mkdirSync(parentDir, { recursive: true });
-    const tempPath = resolve(
-      parentDir,
-      `.${basename(destination)}.${randomBytes(4).toString('hex')}.tmp`,
-    );
-    writeFileSync(tempPath, buffer);
-    renameSync(tempPath, destination);
-  }
-
   async uploadBuffer(
     key: string,
     buffer: Buffer,
@@ -359,75 +253,23 @@ export class MediaStorageService implements OnModuleInit {
         ? parsedDuration
         : undefined;
 
-    if (this.isAzureConfigured()) {
-      const client = this.initClients();
-      if (!client) {
-        throw new ServiceUnavailableException({
-          code: 'MEDIA_STORAGE_UNAVAILABLE',
-          message: 'Không thể kết nối dịch vụ lưu trữ Azure Blob.',
-        });
-      }
-
-      try {
-        if (!this.containerInitialized) {
-          await client.createIfNotExists();
-          this.containerInitialized = true;
-        }
-        const blockBlobClient = client.getBlockBlobClient(normalizedKey);
-        await blockBlobClient.uploadData(buffer, {
-          blobHTTPHeaders: {
-            blobContentType: contentType,
-          },
-          ...(normalizedMeta ? { metadata: normalizedMeta } : {}),
-        });
-        this.setCached(normalizedKey, { exists: true, durationMs }, true);
-        return {
-          key: normalizedKey,
-          url: `/media/${normalizedKey}`,
-          blobUrl: blockBlobClient.url,
-          storage: 'azure',
-          size: buffer.length,
-        };
-      } catch (err) {
-        this.logger.error(
-          `Lỗi upload Azure Blob (${normalizedKey}): ${
-            err instanceof Error ? err.message : String(err)
-          }`,
-        );
-        throw new ServiceUnavailableException({
-          code: 'MEDIA_STORAGE_UNAVAILABLE',
-          message: 'Không thể tải tệp media lên dịch vụ lưu trữ đám mây.',
-        });
-      }
-    }
-
-    if (this.isAzureRequired()) {
-      throw new ServiceUnavailableException({
-        code: 'MEDIA_STORAGE_UNAVAILABLE',
-        message: 'Hệ thống yêu cầu Azure Blob Storage nhưng chưa được cấu hình.',
-      });
-    }
-
-    this.writeLocalAtomically(normalizedKey, buffer);
+    const driver = this.requireActiveDriver();
+    const result = await driver.uploadBuffer(
+      normalizedKey,
+      buffer,
+      contentType,
+      normalizedMeta,
+    );
     this.setCached(normalizedKey, { exists: true, durationMs }, true);
-    return {
-      key: normalizedKey,
-      url: `/media/${normalizedKey}`,
-      storage: 'local',
-      size: buffer.length,
-    };
+    return result;
   }
 
   async exists(mediaRelativePath: string): Promise<boolean> {
     const normalizedKey = tryNormalizeBlobKey(mediaRelativePath);
     if (!normalizedKey) return false;
 
-    try {
-      if (existsSync(this.resolveLocalPath(normalizedKey))) {
-        return true;
-      }
-    } catch {
-      return false;
+    if (await this.localProvider.exists(normalizedKey)) {
+      return true;
     }
 
     const cached = this.getCached(normalizedKey);
@@ -435,29 +277,16 @@ export class MediaStorageService implements OnModuleInit {
       return true;
     }
 
-    if (!this.isAzureConfigured()) {
+    const driver = this.activeDriver();
+    if (driver.mode === 'local' || !driver.isConfigured()) {
       return false;
     }
 
-    const client = this.initClients();
-    if (!client) {
-      return false;
+    const found = await driver.exists(normalizedKey);
+    if (found) {
+      this.setCached(normalizedKey, { exists: true });
     }
-
-    try {
-      const found = await client.getBlockBlobClient(normalizedKey).exists();
-      if (found) {
-        this.setCached(normalizedKey, { exists: true });
-      }
-      return found;
-    } catch (err) {
-      this.logger.warn(
-        `Không thể kiểm tra tồn tại Blob (${normalizedKey}): ${
-          err instanceof Error ? err.message : String(err)
-        }`,
-      );
-      return false;
-    }
+    return found;
   }
 
   async verifyListeningAudio(
@@ -483,24 +312,14 @@ export class MediaStorageService implements OnModuleInit {
     let durationMs = cached?.durationMs;
 
     if (durationMs === undefined) {
-      if (!this.isAzureConfigured()) {
+      const driver = this.activeDriver();
+      if (driver.mode === 'local' || !driver.isConfigured()) {
         throw new Error('Listening curriculum audio file not found.');
       }
 
-      const client = this.initClients();
-      if (!client) {
-        throw new Error('Azure Blob Storage client is unavailable.');
-      }
-
-      const blockBlobClient = client.getBlockBlobClient(key);
-      let props: Awaited<ReturnType<typeof blockBlobClient.getProperties>>;
-      try {
-        props = await blockBlobClient.getProperties();
-      } catch (err) {
-        if (isAzureNotFoundError(err)) {
-          throw new Error('Listening curriculum audio file not found.');
-        }
-        throw err;
+      const props = await driver.getProperties(key);
+      if (!props) {
+        throw new Error('Listening curriculum audio file not found.');
       }
 
       const rawMetaDuration =
@@ -512,20 +331,17 @@ export class MediaStorageService implements OnModuleInit {
         durationMs = parsedMetaDuration;
       } else {
         // Fallback 1 lần tải buffer cho tệp được tải lên ngoài luồng CMS chưa có metadata.
-        const downloaded = await blockBlobClient.downloadToBuffer();
+        const downloaded = await driver.downloadBuffer(key);
+        if (!downloaded) {
+          throw new Error('Listening curriculum audio file not found.');
+        }
         durationMs = listeningWaveDurationMs(downloaded);
       }
 
       this.setCached(key, {
         exists: true,
         durationMs,
-        properties: {
-          contentLength: props.contentLength ?? 0,
-          contentType: props.contentType || inferMediaContentType(key),
-          etag: props.etag,
-          lastModified: props.lastModified,
-          metadata: props.metadata,
-        },
+        properties: props,
       });
     }
 
@@ -549,71 +365,28 @@ export class MediaStorageService implements OnModuleInit {
       return cloneBlobProperties(cached.properties);
     }
 
-    if (this.isAzureConfigured()) {
-      const client = this.initClients();
-      if (!client) {
-        throw new ServiceUnavailableException({
-          code: 'MEDIA_STORAGE_UNAVAILABLE',
-          message: 'Không thể kết nối dịch vụ lưu trữ media.',
-        });
-      }
-
-      try {
-        const props = await client
-          .getBlockBlobClient(normalizedKey)
-          .getProperties();
-        const result: MediaBlobProperties = {
-          contentLength: props.contentLength ?? 0,
-          contentType:
-            props.contentType || inferMediaContentType(normalizedKey),
-          etag: props.etag,
-          lastModified: props.lastModified,
-          metadata: props.metadata,
-        };
-        const rawMetaDuration =
-          props.metadata?.durationms ?? props.metadata?.durationMs;
-        const parsedMetaDuration =
-          rawMetaDuration !== undefined ? Number(rawMetaDuration) : Number.NaN;
-        const durationMs =
-          Number.isFinite(parsedMetaDuration) && parsedMetaDuration > 0
-            ? parsedMetaDuration
-            : undefined;
-        this.setCached(normalizedKey, {
-          exists: true,
-          ...(durationMs !== undefined ? { durationMs } : {}),
-          properties: result,
-        });
-        return cloneBlobProperties(result);
-      } catch (err) {
-        if (isAzureNotFoundError(err)) {
-          this.metadataCache.delete(normalizedKey);
-          return null;
-        }
-        this.logger.error(
-          `Lỗi đọc thuộc tính Blob (${normalizedKey}): ${
-            err instanceof Error ? err.message : String(err)
-          }`,
-        );
-        throw new ServiceUnavailableException({
-          code: 'MEDIA_STORAGE_UNAVAILABLE',
-          message: 'Dịch vụ lưu trữ media tạm thời không khả dụng.',
-        });
-      }
+    const driver = this.requireActiveDriver();
+    const props = await driver.getProperties(normalizedKey);
+    if (!props) {
+      this.metadataCache.delete(normalizedKey);
+      return null;
     }
 
-    const localPath = this.resolveLocalPath(normalizedKey);
-    if (!existsSync(localPath)) return null;
-    const stat = statSync(localPath);
-    if (!stat.isFile()) return null;
+    const rawMetaDuration =
+      props.metadata?.durationms ?? props.metadata?.durationMs;
+    const parsedMetaDuration =
+      rawMetaDuration !== undefined ? Number(rawMetaDuration) : Number.NaN;
+    const durationMs =
+      Number.isFinite(parsedMetaDuration) && parsedMetaDuration > 0
+        ? parsedMetaDuration
+        : undefined;
 
-    const result: MediaBlobProperties = {
-      contentLength: stat.size,
-      contentType: inferMediaContentType(normalizedKey),
-      etag: `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`,
-      lastModified: stat.mtime,
-    };
-    this.setCached(normalizedKey, { exists: true, properties: result });
-    return cloneBlobProperties(result);
+    this.setCached(normalizedKey, {
+      exists: true,
+      ...(durationMs !== undefined ? { durationMs } : {}),
+      properties: props,
+    });
+    return cloneBlobProperties(props);
   }
 
   async getBlobStream(
@@ -624,168 +397,19 @@ export class MediaStorageService implements OnModuleInit {
     const normalizedKey = tryNormalizeBlobKey(key);
     if (!normalizedKey) return null;
 
-    if (this.isAzureConfigured()) {
-      const client = this.initClients();
-      if (!client) {
-        throw new ServiceUnavailableException({
-          code: 'MEDIA_STORAGE_UNAVAILABLE',
-          message: 'Không thể kết nối dịch vụ lưu trữ media.',
-        });
-      }
-
-      try {
-        const response = await client
-          .getBlockBlobClient(normalizedKey)
-          .download(
-            range?.offset ?? 0,
-            range?.count,
-            abortSignal ? { abortSignal } : undefined,
-          );
-        if (!response.readableStreamBody) {
-          throw new ServiceUnavailableException({
-            code: 'MEDIA_STORAGE_UNAVAILABLE',
-            message: 'Không thể đọc luồng dữ liệu media.',
-          });
-        }
-        return {
-          stream: response.readableStreamBody,
-          contentLength: response.contentLength,
-          contentType:
-            response.contentType || inferMediaContentType(normalizedKey),
-          etag: response.etag,
-          lastModified: response.lastModified,
-        };
-      } catch (err) {
-        if (err instanceof ServiceUnavailableException) throw err;
-        if (isAzureNotFoundError(err)) {
-          this.metadataCache.delete(normalizedKey);
-          return null;
-        }
-        this.logger.error(
-          `Lỗi đọc luồng Blob (${normalizedKey}): ${
-            err instanceof Error ? err.message : String(err)
-          }`,
-        );
-        throw new ServiceUnavailableException({
-          code: 'MEDIA_STORAGE_UNAVAILABLE',
-          message: 'Dịch vụ lưu trữ media tạm thời không khả dụng.',
-        });
-      }
+    const driver = this.requireActiveDriver();
+    const result = await driver.getStream(normalizedKey, range, abortSignal);
+    if (!result && driver.mode !== 'local') {
+      this.metadataCache.delete(normalizedKey);
     }
-
-    const localPath = this.resolveLocalPath(normalizedKey);
-    if (!existsSync(localPath)) return null;
-    const stat = statSync(localPath);
-    if (!stat.isFile()) return null;
-
-    const etag = `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
-    const contentType = inferMediaContentType(normalizedKey);
-
-    if (stat.size === 0) {
-      return {
-        stream: Readable.from([]),
-        contentLength: 0,
-        contentType,
-        etag,
-        lastModified: stat.mtime,
-      };
-    }
-
-    const start = range?.offset ?? 0;
-    const end =
-      range?.count !== undefined
-        ? Math.min(start + range.count - 1, stat.size - 1)
-        : stat.size - 1;
-
-    return {
-      stream: createReadStream(localPath, { start, end }),
-      contentLength: end - start + 1,
-      contentType,
-      etag,
-      lastModified: stat.mtime,
-    };
+    return result;
   }
 
   async listManagedBlobs(
     prefixes: readonly string[] = ['learning/v1/', 'placement/'],
-  ): Promise<Array<{ key: string; size: number; lastModified: Date | null }>> {
-    const seen = new Set<string>();
-    const results: Array<{ key: string; size: number; lastModified: Date | null }> = [];
-
-    if (this.isAzureConfigured()) {
-      const client = this.initClients();
-      if (!client) {
-        throw new ServiceUnavailableException({
-          code: 'MEDIA_STORAGE_UNAVAILABLE',
-          message: 'Không thể kết nối dịch vụ lưu trữ media.',
-        });
-      }
-
-      try {
-        for (const rawPrefix of prefixes) {
-          const cleanPrefix = rawPrefix.trim().replace(/^\/+/, '');
-          if (!cleanPrefix) continue;
-          for await (const blob of client.listBlobsFlat({ prefix: cleanPrefix })) {
-            const normalized = tryNormalizeBlobKey(blob.name);
-            if (!normalized || seen.has(normalized)) continue;
-            seen.add(normalized);
-            results.push({
-              key: normalized,
-              size: blob.properties.contentLength ?? 0,
-              lastModified: blob.properties.lastModified ?? null,
-            });
-          }
-        }
-        return results;
-      } catch (err) {
-        if (err instanceof ServiceUnavailableException) throw err;
-        this.logger.error(
-          `Lỗi liệt kê danh sách Blob: ${
-            err instanceof Error ? err.message : String(err)
-          }`,
-        );
-        throw new ServiceUnavailableException({
-          code: 'MEDIA_STORAGE_UNAVAILABLE',
-          message: 'Dịch vụ lưu trữ media tạm thời không khả dụng.',
-        });
-      }
-    }
-
-    const root = resolve(backendMediaRoot());
-    if (!existsSync(root)) {
-      return [];
-    }
-
-    const walkLocal = (dirPath: string, relPrefix: string): void => {
-      if (!existsSync(dirPath)) return;
-      const entries = readdirSync(dirPath, { withFileTypes: true });
-      for (const entry of entries) {
-        if (entry.name.startsWith('.')) continue;
-        const fullPath = join(dirPath, entry.name);
-        const relKey = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
-        if (entry.isDirectory()) {
-          walkLocal(fullPath, relKey);
-        } else if (entry.isFile()) {
-          const normalized = tryNormalizeBlobKey(relKey);
-          if (!normalized || seen.has(normalized)) continue;
-          seen.add(normalized);
-          const stat = statSync(fullPath);
-          results.push({
-            key: normalized,
-            size: stat.size,
-            lastModified: stat.mtime,
-          });
-        }
-      }
-    };
-
-    for (const rawPrefix of prefixes) {
-      const cleanPrefix = rawPrefix.trim().replace(/^\/+|\/+$/g, '');
-      if (!cleanPrefix) continue;
-      walkLocal(resolve(root, cleanPrefix), cleanPrefix);
-    }
-
-    return results;
+  ): Promise<MediaManagedBlobEntry[]> {
+    const driver = this.requireActiveDriver();
+    return driver.listBlobs(prefixes);
   }
 
   async deleteBlob(key: string): Promise<boolean> {
@@ -793,42 +417,7 @@ export class MediaStorageService implements OnModuleInit {
     if (!normalizedKey) return false;
 
     this.metadataCache.delete(normalizedKey);
-
-    if (this.isAzureConfigured()) {
-      const client = this.initClients();
-      if (!client) {
-        throw new ServiceUnavailableException({
-          code: 'MEDIA_STORAGE_UNAVAILABLE',
-          message: 'Không thể kết nối dịch vụ lưu trữ media.',
-        });
-      }
-
-      try {
-        const res = await client
-          .getBlockBlobClient(normalizedKey)
-          .deleteIfExists();
-        return Boolean(res.succeeded);
-      } catch (err) {
-        if (isAzureNotFoundError(err)) return false;
-        this.logger.error(
-          `Lỗi xoá Blob (${normalizedKey}): ${
-            err instanceof Error ? err.message : String(err)
-          }`,
-        );
-        throw new ServiceUnavailableException({
-          code: 'MEDIA_STORAGE_UNAVAILABLE',
-          message: 'Không thể xoá tệp media trên đám mây lúc này.',
-        });
-      }
-    }
-
-    const localPath = this.resolveLocalPath(normalizedKey);
-    if (!existsSync(localPath)) return false;
-    try {
-      unlinkSync(localPath);
-      return true;
-    } catch {
-      return false;
-    }
+    const driver = this.requireActiveDriver();
+    return driver.deleteBlob(normalizedKey);
   }
 }
