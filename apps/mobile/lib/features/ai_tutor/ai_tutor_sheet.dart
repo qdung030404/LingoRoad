@@ -32,11 +32,21 @@ Future<void> showAiTutorSheet({
   ({String screenLabel, String promptSuggestion})? screenContext,
 }) {
   if (controller.wordFocus == null) unawaited(controller.loadSuggestions());
+  final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return showModalBottomSheet<void>(
     context: context,
     useRootNavigator: false,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
+    barrierColor: AppColors.grey900.withValues(alpha: 0.36),
+    sheetAnimationStyle: reduceMotion
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            duration: Duration(milliseconds: 320),
+            reverseDuration: Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ),
     builder: (sheetContext) => LookupScope(
       enabled: true,
       defaultSource: 'ai_tutor',
@@ -90,6 +100,7 @@ class _AiTutorSheetContent extends StatefulWidget {
 class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
   final TextEditingController _input = TextEditingController();
   final ScrollController _scroll = ScrollController();
+  final Set<String> _initialMessageIds = <String>{};
   bool _showHistory = false;
   bool _dismissedWordSave = false;
   bool _savingContextWord = false;
@@ -98,7 +109,14 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
   @override
   void initState() {
     super.initState();
+    _initialMessageIds.addAll(widget.controller.messages.map((m) => m.id));
     if (widget.controller.wordFocus != null) _scrollToBottom();
+  }
+
+  void _snapshotCurrentMessages() {
+    _initialMessageIds
+      ..clear()
+      ..addAll(widget.controller.messages.map((m) => m.id));
   }
 
   @override
@@ -182,10 +200,17 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
+      final reduceMotion =
+          MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      final target = _scroll.position.maxScrollExtent;
+      if (reduceMotion) {
+        _scroll.jumpTo(target);
+        return;
+      }
       _scroll.animateTo(
-        _scroll.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
+        target,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
       );
     });
   }
@@ -272,13 +297,22 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final switchDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
     return AnimatedPadding(
-      duration: const Duration(milliseconds: 150),
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
       padding: EdgeInsets.only(bottom: bottomInset),
       child: DraggableScrollableSheet(
         initialChildSize: 0.84,
         minChildSize: 0.5,
         maxChildSize: 0.94,
+        snap: true,
+        snapSizes: const [0.84, 0.94],
         expand: false,
         builder: (context, _) => SafeArea(
           top: false,
@@ -293,8 +327,12 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
               builder: (context, _) {
                 final ctrl = widget.controller;
                 final focused = ctrl.wordFocus != null;
-                if (_showHistory && !focused) {
-                  return AiTutorHistoryView(
+                final showingHistory = _showHistory && !focused;
+
+                Widget activeBody;
+                if (showingHistory) {
+                  activeBody = AiTutorHistoryView(
+                    key: const ValueKey('aiTutorHistoryPane'),
                     sessions: ctrl.sessions,
                     activeSessionId: ctrl.activeSessionId,
                     isSending: ctrl.isSending,
@@ -302,188 +340,269 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                     onClose: () => Navigator.of(context).pop(),
                     onNewChat: () {
                       ctrl.startNewChat();
+                      _snapshotCurrentMessages();
                       setState(() => _showHistory = false);
                     },
                     onSelectSession: (sessionId) {
                       ctrl.selectSession(sessionId);
+                      _snapshotCurrentMessages();
                       setState(() => _showHistory = false);
                       _scrollToBottom();
                     },
                     onDeleteSession: ctrl.deleteSession,
                     onClearAll: ctrl.clearAllSessions,
                   );
-                }
+                } else {
+                  final wordActions = widget.wordSaveActions;
+                  final wordSaveIndex = wordActions == null
+                      ? -1
+                      : ctrl.messages.indexWhere(
+                          (m) =>
+                              !m.isRefused &&
+                              m.vocabCard != null &&
+                              wordActions.canSave(m.vocabCard!),
+                        );
+                  final showWelcomeHero =
+                      ctrl.messages.isEmpty && !ctrl.isSending && !focused;
+                  final showQuickChips = focused || ctrl.messages.isNotEmpty;
+                  final activeScreenCtx = widget.screenContext;
+                  final showScreenBanner =
+                      !focused &&
+                      activeScreenCtx != null &&
+                      activeScreenCtx.screenLabel.trim().isNotEmpty;
+                  final showQuoteBar =
+                      focused && ctrl.wordFocus!.sentence.trim().isNotEmpty;
 
-                final wordActions = widget.wordSaveActions;
-                final wordSaveIndex = wordActions == null
-                    ? -1
-                    : ctrl.messages.indexWhere(
-                        (m) =>
-                            !m.isRefused &&
-                            m.vocabCard != null &&
-                            wordActions.canSave(m.vocabCard!),
-                      );
-                final showWelcomeHero =
-                    ctrl.messages.isEmpty && !ctrl.isSending && !focused;
-                final showQuickChips = focused || ctrl.messages.isNotEmpty;
-                final activeScreenCtx = widget.screenContext;
-                final showScreenBanner =
-                    !focused &&
-                    activeScreenCtx != null &&
-                    activeScreenCtx.screenLabel.trim().isNotEmpty;
-                final showQuoteBar =
-                    focused && ctrl.wordFocus!.sentence.trim().isNotEmpty;
-
-                return Column(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 10, bottom: 2),
-                      child: Center(
-                        child: SizedBox(
-                          key: Key('aiTutorSheetDragHandle'),
-                          width: 36,
-                          height: 4,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: AppColors.grey300,
-                              borderRadius: AppRadius.pill,
+                  activeBody = Column(
+                    key: const ValueKey('aiTutorChatPane'),
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.only(top: 10, bottom: 2),
+                        child: Center(
+                          child: SizedBox(
+                            key: Key('aiTutorSheetDragHandle'),
+                            width: 36,
+                            height: 4,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: AppColors.grey300,
+                                borderRadius: AppRadius.pill,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    _SheetHeader(
-                      cefr: ctrl.currentCefr,
-                      focusedWord: ctrl.wordFocus?.word,
-                      remainingQuota: ctrl.remainingDailyQuota,
-                      dailyLimit: ctrl.dailyLimit,
-                      isSending: ctrl.isSending,
-                      onNewChat: focused ? null : ctrl.startNewChat,
-                      onOpenHistory: focused
-                          ? null
-                          : () => setState(() => _showHistory = true),
-                      onClose: () => Navigator.of(context).pop(),
-                    ),
-                    if (showQuoteBar)
-                      AiTutorWordFocusQuoteBar(
-                        word: ctrl.wordFocus!.word,
-                        sentence: ctrl.wordFocus!.sentence,
-                      ),
-                    if (showScreenBanner)
-                      AiTutorScreenContextBanner(
-                        screenLabel: activeScreenCtx.screenLabel,
-                        enabled: !ctrl.isSending,
-                        onTap: () => _send(activeScreenCtx.promptSuggestion),
-                      ),
-                    if (showQuickChips)
-                      AiTutorQuickActionChips(
-                        suggestions: focused
-                            ? _wordFocusSuggestions(ctrl.wordFocus!.word)
-                            : ctrl.suggestions,
-                        enabled: !ctrl.isSending,
-                        onTapChip: _handleChipTap,
-                      ),
-                    const Divider(height: 1, color: AppColors.grey200),
-                    Expanded(
-                      child: showWelcomeHero
-                          ? AiTutorWelcomeHeroBento(
-                              cefr: ctrl.currentCefr,
-                              suggestions: ctrl.suggestions,
-                              onSelectSuggestion: _handleChipTap,
-                            )
-                          : ListView.builder(
-                              controller: _scroll,
-                              padding: const EdgeInsets.all(AppSpacing.md),
-                              itemCount:
-                                  ctrl.messages.length +
-                                  (ctrl.isSending ? 1 : 0),
-                              itemBuilder: (context, index) {
-                                if (index >= ctrl.messages.length) {
-                                  return AiTutorTypingIndicator(
-                                    label: focused
-                                        ? 'LingoRoad đang giải thích từ vựng…'
-                                        : null,
-                                  );
-                                }
-                                final msg = ctrl.messages[index];
-                                final contextCard = index == wordSaveIndex
-                                    ? msg.vocabCard
-                                    : null;
-                                final showWordSave =
-                                    contextCard != null && !_dismissedWordSave;
-                                return AiTutorMessageBubble(
-                                  message: msg,
-                                  onSelectQuizOption: (qIdx, opt) =>
-                                      ctrl.answerMiniQuiz(msg.id, qIdx, opt),
-                                  onNextQuiz: () => ctrl.nextMiniQuiz(msg.id),
-                                  onOpenLesson: widget.onOpenLesson,
-                                  onChooseLessonSkill: (code, label) {
-                                    unawaited(
-                                      ctrl
-                                          .selectLessonSkill(code, label)
-                                          .then((_) => _scrollToBottom()),
-                                    );
-                                    _scrollToBottom();
-                                  },
-                                  onChooseSkill: (code, label) {
-                                    ctrl.selectPracticeSkill(code, label);
-                                    _scrollToBottom();
-                                  },
-                                  onRandomTopic: () {
-                                    unawaited(
-                                      ctrl
-                                          .submitRandomPracticeTopic()
-                                          .then((_) => _scrollToBottom()),
-                                    );
-                                    _scrollToBottom();
-                                  },
-                                  onOpenPracticePrompt:
-                                      widget.onOpenPracticePrompt,
-                                  onAskFollowUp: (prompt) => _send(prompt),
-                                  savedWordDeck: contextCard == null
-                                      ? null
-                                      : wordActions!.savedDeck(contextCard),
-                                  onSaveVocab:
-                                      msg.vocabCard != null &&
-                                          (!focused || showWordSave)
-                                      ? () => _handleSaveVocab(
-                                          msg.id,
-                                          msg.vocabCard!,
-                                        )
-                                      : null,
-                                  onSkipVocab: showWordSave
-                                      ? () => setState(() {
-                                          _dismissedWordSave = true;
-                                          _contextSaveError = null;
-                                        })
-                                      : null,
-                                  savingWord:
-                                      showWordSave && _savingContextWord,
-                                  wordSaveError:
-                                      showWordSave ? _contextSaveError : null,
-                                );
+                      _SheetHeader(
+                        cefr: ctrl.currentCefr,
+                        focusedWord: ctrl.wordFocus?.word,
+                        remainingQuota: ctrl.remainingDailyQuota,
+                        dailyLimit: ctrl.dailyLimit,
+                        isSending: ctrl.isSending,
+                        onNewChat: focused
+                            ? null
+                            : () {
+                                ctrl.startNewChat();
+                                _snapshotCurrentMessages();
                               },
-                            ),
-                    ),
-                    if (ctrl.errorMessage != null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.xs,
+                        onOpenHistory: focused
+                            ? null
+                            : () => setState(() => _showHistory = true),
+                        onClose: () => Navigator.of(context).pop(),
+                      ),
+                      if (showQuoteBar)
+                        AiTutorWordFocusQuoteBar(
+                          word: ctrl.wordFocus!.word,
+                          sentence: ctrl.wordFocus!.sentence,
                         ),
-                        child: Text(
-                          ctrl.errorMessage!,
-                          style: designText(12, color: AppColors.error200),
+                      if (showScreenBanner)
+                        AiTutorScreenContextBanner(
+                          screenLabel: activeScreenCtx.screenLabel,
+                          enabled: !ctrl.isSending,
+                          onTap: () => _send(activeScreenCtx.promptSuggestion),
+                        ),
+                      AnimatedSize(
+                        duration: switchDuration,
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment.topCenter,
+                        child: showQuickChips
+                            ? AiTutorQuickActionChips(
+                                suggestions: focused
+                                    ? _wordFocusSuggestions(
+                                        ctrl.wordFocus!.word,
+                                      )
+                                    : ctrl.suggestions,
+                                enabled: !ctrl.isSending,
+                                onTapChip: _handleChipTap,
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      const Divider(height: 1, color: AppColors.grey200),
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: switchDuration,
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.025),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              ),
+                          child: showWelcomeHero
+                              ? AiTutorWelcomeHeroBento(
+                                  key: const ValueKey('aiTutorWelcomeView'),
+                                  cefr: ctrl.currentCefr,
+                                  suggestions: ctrl.suggestions,
+                                  onSelectSuggestion: _handleChipTap,
+                                )
+                              : ListView.builder(
+                                  key: const ValueKey('aiTutorMessagesView'),
+                                  controller: _scroll,
+                                  physics: const BouncingScrollPhysics(
+                                    parent: AlwaysScrollableScrollPhysics(),
+                                  ),
+                                  padding: const EdgeInsets.all(AppSpacing.md),
+                                  itemCount:
+                                      ctrl.messages.length +
+                                      (ctrl.isSending ? 1 : 0),
+                                  itemBuilder: (context, index) {
+                                    if (index >= ctrl.messages.length) {
+                                      return AiTutorTypingIndicator(
+                                        label: focused
+                                            ? 'LingoRoad đang giải thích từ vựng…'
+                                            : null,
+                                      );
+                                    }
+                                    final msg = ctrl.messages[index];
+                                    final contextCard = index == wordSaveIndex
+                                        ? msg.vocabCard
+                                        : null;
+                                    final showWordSave =
+                                        contextCard != null &&
+                                        !_dismissedWordSave;
+                                    final animateEntrance =
+                                        !_initialMessageIds.contains(msg.id);
+                                    return AiTutorMessageBubble(
+                                      key: ValueKey('msg_${msg.id}'),
+                                      message: msg,
+                                      animateEntrance: animateEntrance,
+                                      onSelectQuizOption: (qIdx, opt) =>
+                                          ctrl.answerMiniQuiz(
+                                            msg.id,
+                                            qIdx,
+                                            opt,
+                                          ),
+                                      onNextQuiz: () =>
+                                          ctrl.nextMiniQuiz(msg.id),
+                                      onOpenLesson: widget.onOpenLesson,
+                                      onChooseLessonSkill: (code, label) {
+                                        unawaited(
+                                          ctrl
+                                              .selectLessonSkill(code, label)
+                                              .then((_) => _scrollToBottom()),
+                                        );
+                                        _scrollToBottom();
+                                      },
+                                      onChooseSkill: (code, label) {
+                                        ctrl.selectPracticeSkill(code, label);
+                                        _scrollToBottom();
+                                      },
+                                      onRandomTopic: () {
+                                        unawaited(
+                                          ctrl
+                                              .submitRandomPracticeTopic()
+                                              .then((_) => _scrollToBottom()),
+                                        );
+                                        _scrollToBottom();
+                                      },
+                                      onOpenPracticePrompt:
+                                          widget.onOpenPracticePrompt,
+                                      onAskFollowUp: (prompt) => _send(prompt),
+                                      savedWordDeck: contextCard == null
+                                          ? null
+                                          : wordActions!.savedDeck(contextCard),
+                                      onSaveVocab:
+                                          msg.vocabCard != null &&
+                                              (!focused || showWordSave)
+                                          ? () => _handleSaveVocab(
+                                              msg.id,
+                                              msg.vocabCard!,
+                                            )
+                                          : null,
+                                      onSkipVocab: showWordSave
+                                          ? () => setState(() {
+                                              _dismissedWordSave = true;
+                                              _contextSaveError = null;
+                                            })
+                                          : null,
+                                      savingWord:
+                                          showWordSave && _savingContextWord,
+                                      wordSaveError: showWordSave
+                                          ? _contextSaveError
+                                          : null,
+                                    );
+                                  },
+                                ),
                         ),
                       ),
-                    AiTutorChatInputBar(
-                      controller: _input,
-                      isSending: ctrl.isSending,
-                      maxLength: ctrl.inputLimit,
-                      hint: focused ? 'Hỏi thêm về từ này…' : null,
-                      onSend: () => _send(),
-                    ),
-                  ],
+                      AnimatedSize(
+                        duration: switchDuration,
+                        curve: Curves.easeOutCubic,
+                        child: ctrl.errorMessage != null
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.md,
+                                  vertical: AppSpacing.xs,
+                                ),
+                                child: Text(
+                                  ctrl.errorMessage!,
+                                  style: designText(
+                                    12,
+                                    color: AppColors.error200,
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      AiTutorChatInputBar(
+                        controller: _input,
+                        isSending: ctrl.isSending,
+                        maxLength: ctrl.inputLimit,
+                        hint: focused ? 'Hỏi thêm về từ này…' : null,
+                        onSend: () => _send(),
+                      ),
+                    ],
+                  );
+                }
+
+                return AnimatedSwitcher(
+                  duration: switchDuration,
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final isHistoryChild =
+                        child.key == const ValueKey('aiTutorHistoryPane');
+                    final slideBegin = Offset(
+                      isHistoryChild ? 0.05 : -0.05,
+                      0,
+                    );
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: slideBegin,
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: activeBody,
                 );
               },
             ),

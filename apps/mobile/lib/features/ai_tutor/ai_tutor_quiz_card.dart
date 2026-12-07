@@ -157,93 +157,98 @@ class TutorMiniQuizView extends StatelessWidget {
               ],
             ),
           ),
-          if (answered) ...[
-            AppSpacing.gapMd,
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isCorrect ? AppColors.success0 : AppColors.error0,
-                borderRadius: AppRadius.cardSm,
-                border: Border.all(
-                  color: isCorrect ? AppColors.success100 : AppColors.error100,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isCorrect
-                        ? 'Chính xác!'
-                        : 'Chưa đúng rồi, xem giải thích nhé:',
-                    style: designText(
-                      13,
-                      weight: FontWeight.w700,
-                      color: isCorrect
-                          ? AppColors.success300
-                          : AppColors.error200,
-                    ),
-                  ),
-                  if (quiz.explanationVi.trim().isNotEmpty) ...[
-                    AppSpacing.gapXs,
-                    Text(
-                      quiz.explanationVi.trim(),
-                      style: designText(
-                        13,
-                        color: AppColors.grey800,
-                        height: 1.4,
+          AnimatedSize(
+            duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+                ? Duration.zero
+                : const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: answered
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppSpacing.gapMd,
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: isCorrect ? AppColors.success0 : AppColors.error0,
+                          borderRadius: AppRadius.cardSm,
+                          border: Border.all(
+                            color: isCorrect ? AppColors.success100 : AppColors.error100,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isCorrect ? 'Chính xác!' : 'Chưa đúng rồi, xem giải thích nhé:',
+                              style: designText(
+                                13,
+                                weight: FontWeight.w700,
+                                color: isCorrect ? AppColors.success300 : AppColors.error200,
+                              ),
+                            ),
+                            if (quiz.explanationVi.trim().isNotEmpty) ...[
+                              AppSpacing.gapXs,
+                              Text(
+                                quiz.explanationVi.trim(),
+                                style: designText(13, color: AppColors.grey800, height: 1.4),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (!isLast) ...[
-              AppSpacing.gapMd,
-              CustomAppButton(
-                text: 'Câu tiếp theo (${safeIndex + 2}/${quizzes.length})',
-                borderRadius: AppRadius.pill,
-                fontSize: 14,
-                onPressed: onNextQuestion,
-              ),
-            ] else if (allAnswered && quizzes.length > 1) ...[
-              AppSpacing.gapMd,
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.grey25,
-                  borderRadius: AppRadius.cardSm,
-                  border: Border.all(color: AppColors.grey200),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Hoàn thành: $correctTotal/${quizzes.length} câu đúng!',
-                      style: designText(
-                        14,
-                        weight: FontWeight.w700,
-                        color: AppColors.grey900,
-                      ),
-                    ),
-                    if (correctTotal < quizzes.length &&
-                        onAskFollowUp != null) ...[
-                      const SizedBox(height: 10),
-                      CustomAppButton(
-                        key: const Key('miniQuizExplainWrongButton'),
-                        text: 'Nhờ LingoRoad giải thích các câu sai',
-                        borderRadius: AppRadius.pill,
-                        fontSize: 14,
-                        onPressed: () =>
-                            onAskFollowUp!(_buildWrongAnswersPrompt()),
-                      ),
+                      if (!isLast) ...[
+                        AppSpacing.gapMd,
+                        CustomAppButton(
+                          text: 'Câu tiếp theo (${safeIndex + 2}/${quizzes.length})',
+                          borderRadius: AppRadius.pill,
+                          fontSize: 14,
+                          onPressed: onNextQuestion,
+                        ),
+                      ] else if (allAnswered && quizzes.length > 1) ...[
+                        AppSpacing.gapMd,
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.grey25,
+                            borderRadius: AppRadius.cardSm,
+                            border: Border.all(color: AppColors.grey200),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Hoàn thành: $correctTotal/${quizzes.length} câu đúng!',
+                                style: designText(
+                                  14,
+                                  weight: FontWeight.w700,
+                                  color: AppColors.grey900,
+                                ),
+                              ),
+                              if (correctTotal < quizzes.length &&
+                                  onAskFollowUp != null) ...[
+                                const SizedBox(height: 10),
+                                CustomAppButton(
+                                  key: const Key('miniQuizExplainWrongButton'),
+                                  text: 'Nhờ LingoRoad giải thích các câu sai',
+                                  borderRadius: AppRadius.pill,
+                                  fontSize: 14,
+                                  onPressed: () => onAskFollowUp!(
+                                    _buildWrongAnswersPrompt(),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-              ),
-            ],
-          ],
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );
@@ -352,65 +357,81 @@ class _QuizOptionButton extends StatelessWidget {
       }
     }
 
-    return Material(
-      color: bg,
-      borderRadius: AppRadius.cardSm,
-      child: InkWell(
-        onTap: onTap,
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final dur = reduceMotion ? Duration.zero : const Duration(milliseconds: 180);
+    final Widget trailingIcon;
+    if (answered && isCorrectOption) {
+      trailingIcon = const Icon(
+        Icons.check_circle_rounded,
+        key: ValueKey('correct'),
+        size: 18,
+        color: AppColors.success200,
+      );
+    } else if (answered && isSelected && !isCorrectOption) {
+      trailingIcon = const Icon(
+        Icons.cancel_rounded,
+        key: ValueKey('wrong'),
+        size: 18,
+        color: AppColors.error100,
+      );
+    } else {
+      trailingIcon = const SizedBox.shrink(key: ValueKey('idle'));
+    }
+
+    return AnimatedContainer(
+      duration: dur,
+      curve: Curves.easeOutCubic,
+      decoration: BoxDecoration(
+        color: bg,
         borderRadius: AppRadius.cardSm,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.cardSm,
-            border: Border.all(color: border),
-          ),
-          child: Row(
-            children: [
-              Container(
-                key: Key('miniQuizOptionBadge_$index'),
-                width: 26,
-                height: 26,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: badgeBorder),
-                ),
-                child: Text(
-                  badgeLetter,
-                  style: designText(
-                    12,
-                    weight: FontWeight.w700,
-                    color: badgeTextColor,
-                    height: 1.0,
+        border: Border.all(color: border),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: AppRadius.cardSm,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppRadius.cardSm,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                AnimatedContainer(
+                  key: Key('miniQuizOptionBadge_$index'),
+                  duration: dur,
+                  curve: Curves.easeOutCubic,
+                  width: 26,
+                  height: 26,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: badgeBorder),
+                  ),
+                  child: Text(
+                    badgeLetter,
+                    style: designText(12, weight: FontWeight.w700, color: badgeTextColor, height: 1.0),
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  label,
-                  style: designText(
-                    14,
-                    weight: FontWeight.w500,
-                    color: textColor,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: designText(14, weight: FontWeight.w500, color: textColor),
                   ),
                 ),
-              ),
-              if (answered && isCorrectOption)
-                const Icon(
-                  Icons.check_circle_rounded,
-                  size: 18,
-                  color: AppColors.success200,
-                )
-              else if (answered && isSelected && !isCorrectOption)
-                const Icon(
-                  Icons.cancel_rounded,
-                  size: 18,
-                  color: AppColors.error100,
+                AnimatedSwitcher(
+                  duration: dur,
+                  switchInCurve: Curves.easeOutBack,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(scale: animation, child: child),
+                  ),
+                  child: trailingIcon,
                 ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
