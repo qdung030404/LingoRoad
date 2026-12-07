@@ -111,6 +111,13 @@ export class LookupOnlineQueryDto {
   @IsString()
   @MaxLength(400)
   sentence?: string;
+
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === true || value === 'true' || value === '1',
+  )
+  @IsBoolean()
+  noAi?: boolean;
 }
 
 export class VocabularySuggestQueryDto {

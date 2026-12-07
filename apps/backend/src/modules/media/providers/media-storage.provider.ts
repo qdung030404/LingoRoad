@@ -69,6 +69,8 @@ export const CONTENT_TYPE_BY_EXT: Record<string, string> = {
   '.webp': 'image/webp',
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
+  '.gz': 'application/gzip',
+  '.json': 'application/json',
 };
 
 export function backendMediaRoot(): string {

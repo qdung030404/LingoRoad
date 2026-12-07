@@ -58,7 +58,7 @@ export class VocabularyController {
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Get('lookup')
   async lookupOnline(@Query() q: LookupOnlineQueryDto) {
-    return response(await this.curated.lookupOnline(q.word, q.sentence));
+    return response(await this.curated.lookupOnline(q.word, q.sentence, !q.noAi));
   }
 
   @UseGuards(ThrottlerGuard)

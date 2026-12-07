@@ -91,8 +91,9 @@ AGENTS.md
 **/service-account*.json
 firebase-debug.log*
 
-# Local runtime uploaded vocabulary media
+# Local runtime uploaded vocabulary media & built mobile dictionary packs
 /apps/backend/media/vocabulary/
+/apps/backend/media/dictionary/
 
 # Local raw dictionary SQLite dumps (compiled gzip lives in apps/backend/src/modules/vocabulary/dictionary/)
 /dictionary.db

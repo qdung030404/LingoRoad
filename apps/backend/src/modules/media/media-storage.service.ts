@@ -389,6 +389,14 @@ export class MediaStorageService implements OnModuleInit {
     return cloneBlobProperties(props);
   }
 
+  async downloadBuffer(key: string): Promise<Buffer | null> {
+    const normalizedKey = tryNormalizeBlobKey(key);
+    if (!normalizedKey) return null;
+
+    const driver = this.requireActiveDriver();
+    return driver.downloadBuffer(normalizedKey);
+  }
+
   async getBlobStream(
     key: string,
     range?: MediaByteRange,
