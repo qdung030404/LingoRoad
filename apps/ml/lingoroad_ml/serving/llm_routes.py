@@ -1,9 +1,11 @@
+from collections.abc import AsyncIterator
 import json
 import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal, NoReturn
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
 from openai import APIConnectionError, APIError, APITimeoutError, RateLimitError
 from pydantic import BaseModel, Field
 from lingoroad_ml.llm import advisor, rag
@@ -162,9 +164,68 @@ def _has_llm_key(config: dict[str, str] | None = None) -> bool:
     return has_openai or has_gemini or has_azure
 
 
+def build_ephemeral_async_llm_client(config: dict[str, str]) -> tuple[Any, str, str]:
+    from openai import AsyncAzureOpenAI, AsyncOpenAI
+
+    mode = resolve_active_provider(config)
+    azure_key = clean_api_key(config.get("AZURE_OPENAI_API_KEY"))
+    azure_endpoint = clean_endpoint_url(config.get("AZURE_OPENAI_ENDPOINT"))
+    openai_key = clean_api_key(config.get("OPENAI_API_KEY"))
+    gemini_key = clean_api_key(config.get("GEMINI_API_KEY"))
+
+    if mode == "azure_openai" or (mode == "auto" and azure_key and azure_endpoint):
+        if not (azure_key and azure_endpoint):
+            raise RuntimeError("AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT are required for azure_openai.")
+        api_version = (config.get("AZURE_OPENAI_API_VERSION") or "2024-08-01-preview").strip()
+        return (
+            AsyncAzureOpenAI(
+                api_key=azure_key,
+                azure_endpoint=azure_endpoint,
+                api_version=api_version,
+                timeout=_DEFAULT_LLM_TIMEOUT_SECONDS,
+            ),
+            "azure_openai",
+            "gpt-4o-mini",
+        )
+
+    if mode == "openai" or (mode == "auto" and openai_key):
+        if not openai_key:
+            raise RuntimeError("OPENAI_API_KEY is required for openai.")
+        base_url = (config.get("OPENAI_BASE_URL") or DEFAULT_OPENAI_BASE_URL).strip()
+        return (
+            AsyncOpenAI(
+                api_key=openai_key,
+                base_url=base_url,
+                timeout=_DEFAULT_LLM_TIMEOUT_SECONDS,
+            ),
+            "openai",
+            "gpt-4o-mini",
+        )
+
+    if gemini_key:
+        base_url = (config.get("GEMINI_BASE_URL") or DEFAULT_GEMINI_BASE_URL).strip()
+        return (
+            AsyncOpenAI(
+                api_key=gemini_key,
+                base_url=base_url,
+                timeout=_DEFAULT_LLM_TIMEOUT_SECONDS,
+            ),
+            "gemini",
+            "gemini-2.5-flash",
+        )
+
+    raise RuntimeError("Neither OPENAI_API_KEY nor GEMINI_API_KEY is configured.")
+
+
 @lru_cache
 def _client() -> Any:
     client, _provider, _default_model = build_ephemeral_llm_client(runtime_config.get_env_snapshot())
+    return client
+
+
+@lru_cache
+def _async_client() -> Any:
+    client, _provider, _default_model = build_ephemeral_async_llm_client(runtime_config.get_env_snapshot())
     return client
 
 
@@ -410,10 +471,7 @@ def llm_reading_explain(req: ReadingExplainReq) -> dict[str, str]:
 
 class TutorChatReq(BaseModel):
     message: str = Field(..., min_length=1, max_length=tutor_mod.MAX_MESSAGE_LENGTH)
-    quick_action: (
-        Literal["VOCAB_EXPLAIN", "LESSON_RECOMMEND", "REVIEW_YESTERDAY", "PRACTICE_PROMPT"]
-        | None
-    ) = None
+    quick_action: tutor_mod.TutorQuickAction | None = None
     history: list[tutor_mod.TutorMessageTurn] = Field(
         default_factory=list, max_length=tutor_mod.MAX_HISTORY_TURNS
     )
@@ -421,31 +479,91 @@ class TutorChatReq(BaseModel):
     word_context: tutor_mod.TutorWordContext | None = None
 
 
+def _tutor_retrieve_fn(q: str) -> list[str]:
+    if not INDEX.exists():
+        return []
+    try:
+        return rag.retrieve(q, INDEX, embed_fn=rag.gemini_embed, k=3)
+    except Exception:
+        return []
+
+
 @router.post("/llm/tutor", response_model=tutor_mod.TutorResponse)
 def llm_tutor(req: TutorChatReq) -> tutor_mod.TutorResponse:
-    if tutor_mod.is_out_of_scope(req.message):
+    if tutor_mod.is_out_of_scope(req.message, quick_action=req.quick_action):
         return tutor_mod.refused_response()
 
     try:
         client = _client()
-
-        def retrieve_fn(q: str) -> list[str]:
-            if not INDEX.exists():
-                return []
-            try:
-                return rag.retrieve(q, INDEX, embed_fn=rag.gemini_embed, k=3)
-            except Exception:
-                return []
-
         return tutor_mod.respond(
             message=req.message,
             context=req.context,
-            retrieve_fn=retrieve_fn,
+            retrieve_fn=_tutor_retrieve_fn,
             client=client,
             history=req.history,
             quick_action=req.quick_action,
             word_context=req.word_context,
         )
+    except (
+        RuntimeError,
+        RateLimitError,
+        APITimeoutError,
+        APIConnectionError,
+        APIError,
+        ValueError,
+        json.JSONDecodeError,
+    ) as exc:
+        _raise_llm_http_error(exc)
+
+
+@router.post("/llm/tutor/stream")
+async def llm_tutor_stream(req: TutorChatReq) -> StreamingResponse:
+    if not tutor_mod.is_out_of_scope(req.message, quick_action=req.quick_action):
+        try:
+            async_client = _async_client()
+        except RuntimeError as exc:
+            _raise_llm_http_error(exc)
+    else:
+        async_client = None
+
+    async def event_stream() -> AsyncIterator[str]:
+        try:
+            async for item in tutor_mod.respond_stream(
+                message=req.message,
+                context=req.context,
+                retrieve_fn=_tutor_retrieve_fn,
+                async_client=async_client,
+                history=req.history,
+                quick_action=req.quick_action,
+                word_context=req.word_context,
+            ):
+                event_name = item.get("event", "delta")
+                payload = (
+                    {"delta": item.get("delta", "")}
+                    if event_name == "delta"
+                    else item.get("response", {})
+                )
+                yield f"event: {event_name}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+        except Exception as exc:
+            detail = runtime_config.sanitize_error_detail(exc)
+            err_payload = json.dumps({"error": detail}, ensure_ascii=False)
+            yield f"event: error\ndata: {err_payload}\n\n"
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@router.post("/llm/tutor/weekly-digest", response_model=tutor_mod.WeeklyDigestResult)
+def llm_tutor_weekly_digest(req: tutor_mod.WeeklyDigestStats) -> tutor_mod.WeeklyDigestResult:
+    try:
+        return tutor_mod.generate_weekly_digest(req, _client())
     except (
         RuntimeError,
         RateLimitError,

@@ -94,6 +94,8 @@ def _clear_client_caches() -> None:
         from lingoroad_ml.serving import llm_routes
 
         llm_routes._client.cache_clear()
+        if hasattr(llm_routes, "_async_client"):
+            llm_routes._async_client.cache_clear()
     except Exception:
         pass
     try:

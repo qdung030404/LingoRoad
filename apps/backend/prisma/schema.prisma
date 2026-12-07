@@ -80,6 +80,9 @@ model User {
   notifications        UserNotification[]
   levelUpSessions      LevelUpSession[]
   updatedAiRuntimeConfigs AiRuntimeConfig[]
+  aiTutorDailyQuotas   AiTutorDailyQuota[]
+  aiTutorSessions      AiTutorSession[]
+  aiTutorBookmarks     AiTutorBookmark[]
 
   @@map("users")
 }
@@ -912,4 +915,50 @@ model AiRuntimeConfig {
   updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
 
   @@map("ai_runtime_configs")
+}
+
+model AiTutorDailyQuota {
+  userId    String   @map("user_id") @db.Uuid
+  date      String   @db.VarChar(10)
+  usedCount Int      @default(0) @map("used_count")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+  @@map("ai_tutor_daily_quotas")
+}
+
+model AiTutorSession {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  clientSessionId String   @map("client_session_id") @db.VarChar(80)
+  title           String   @db.VarChar(120)
+  messages        Json     @default("[]") @db.JsonB
+  isWeeklyDigest  Boolean  @default(false) @map("is_weekly_digest")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, clientSessionId])
+  @@index([userId, updatedAt])
+  @@map("ai_tutor_sessions")
+}
+
+model AiTutorBookmark {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  messageKey   String   @map("message_key") @db.VarChar(100)
+  sessionTitle String   @default("") @map("session_title") @db.VarChar(120)
+  noteText     String   @map("note_text") @db.Text
+  cardType     String?  @map("card_type") @db.VarChar(40)
+  cardSnapshot Json?    @map("card_snapshot") @db.JsonB
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, messageKey])
+  @@index([userId, createdAt])
+  @@map("ai_tutor_bookmarks")
 }

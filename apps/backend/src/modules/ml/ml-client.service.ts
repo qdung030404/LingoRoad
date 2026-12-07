@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { Injectable, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
@@ -20,6 +21,8 @@ import {
   SpeechScoreResponse,
   TutorChatRequest,
   TutorChatResponse,
+  WeeklyDigestMlRequest,
+  WeeklyDigestMlResponse,
   MlWordLookupRequest,
   MlWordLookupResponse,
 } from './interfaces/ml-client.interface';
@@ -455,7 +458,43 @@ export class MlClientService {
         request,
         {
           headers: this.getHeaders({ 'Content-Type': 'application/json' }),
-          timeout: Math.max(this.defaultTimeoutMs, 18000),
+          timeout: Math.max(this.defaultTimeoutMs, 22000),
+        },
+      ),
+    );
+    return res.data;
+  }
+
+  async askTutorStream(
+    request: TutorChatRequest,
+    signal?: AbortSignal,
+  ): Promise<Readable> {
+    const res = await this.httpService.axiosRef.post<Readable>(
+      `${this.baseUrl}/llm/tutor/stream`,
+      request,
+      {
+        headers: this.getHeaders({
+          'Content-Type': 'application/json',
+          Accept: 'text/event-stream',
+        }),
+        responseType: 'stream',
+        timeout: Math.max(this.defaultTimeoutMs, 35000),
+        signal,
+      },
+    );
+    return res.data;
+  }
+
+  async generateWeeklyDigest(
+    request: WeeklyDigestMlRequest,
+  ): Promise<WeeklyDigestMlResponse> {
+    const res = await firstValueFrom(
+      this.httpService.post<WeeklyDigestMlResponse>(
+        `${this.baseUrl}/llm/tutor/weekly-digest`,
+        request,
+        {
+          headers: this.getHeaders({ 'Content-Type': 'application/json' }),
+          timeout: Math.max(this.defaultTimeoutMs, 15000),
         },
       ),
     );
