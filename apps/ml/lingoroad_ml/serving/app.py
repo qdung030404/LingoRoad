@@ -2,12 +2,14 @@ import asyncio
 import hmac
 import importlib.util
 import os
+import sys
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+if "pytest" not in sys.modules:
+    load_dotenv()
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
