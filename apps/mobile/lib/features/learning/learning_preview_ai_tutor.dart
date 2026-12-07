@@ -33,7 +33,15 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
         context: navigatorContext,
         controller: offlineDictionary,
         vocabulary: vocabularyController,
-      ).whenComplete(() {
+        canAskAi: aiTutor != null,
+      ).then((handoff) {
+        _isDictionarySheetOpen = false;
+        if (!mounted || handoff == null) return;
+        final ctrl = aiTutor;
+        if (ctrl == null || !ctrl.active) return;
+        _openAiTutorSheet();
+        unawaited(ctrl.requestAiTranslationUpgrade(handoff));
+      }).catchError((Object _) {
         _isDictionarySheetOpen = false;
       }),
     );
@@ -136,9 +144,11 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
         context: sheetContext,
         controller: ctrl,
         vocabularyController: vocabularyController,
+        offlineDictionary: offlineDictionary,
         screenContext: effectiveScreenContext,
         onOpenLesson: _openTutorLesson,
         onOpenPracticePrompt: _openTutorPracticePrompt,
+        onApplyScheduleAction: _applyTutorScheduleAction,
       ).whenComplete(() {
         _isAiTutorSheetOpen = false;
         if (mounted) {
@@ -226,6 +236,90 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
 
     _updateState(() => skill = PracticeSkill.speaking);
     returnToTab(3);
+  }
+
+  Future<void> _applyTutorScheduleAction(TutorScheduleActionCard card) async {
+    final account = widget.account;
+    final dailyCtrl = daily;
+    final hasPlanChange =
+        card.todayGoalMinutes != null ||
+        card.dailyGoalMinutes != null ||
+        card.preferredKinds.isNotEmpty;
+
+    if (hasPlanChange && dailyCtrl != null) {
+      final prefs =
+          dailyCtrl.preferences ?? await dailyCtrl.repository.preferences();
+      final currentDaily =
+          (prefs['dailyGoalMinutes'] as num?)?.toInt() ??
+          model.dailyMinutes;
+      final currentKinds = prefs['preferredKinds'] is List
+          ? (prefs['preferredKinds'] as List)
+                .map((e) => e.toString())
+                .toList()
+          : <String>['GRAMMAR', 'VOCABULARY', 'READING', 'LISTENING'];
+      final expectedVersion = (prefs['version'] as num?)?.toInt() ?? 0;
+
+      final nextDaily = card.dailyGoalMinutes ?? currentDaily;
+      final nextKinds = card.preferredKinds.isNotEmpty
+          ? card.preferredKinds
+          : currentKinds;
+
+      TodayDurationChange? todayDuration;
+      if (card.todayGoalMinutes != null) {
+        final planMap = dailyCtrl.plan;
+        final planDate =
+            planMap?['date']?.toString() ?? homeLearningDate();
+        final planVersion = (planMap?['version'] as num?)?.toInt();
+        todayDuration = (
+          date: planDate,
+          expectedPlanVersion: planVersion,
+          minutes: card.todayGoalMinutes!,
+        );
+      }
+
+      await dailyCtrl.save(
+        nextDaily,
+        nextKinds,
+        expectedVersion: expectedVersion,
+        todayDuration: todayDuration,
+      );
+      if (card.dailyGoalMinutes != null) {
+        model.dailyMinutes = card.dailyGoalMinutes!;
+      }
+      if (account != null) {
+        unawaited(account.loadAccount().catchError((Object _) {}));
+      }
+    }
+
+    final hasReminderChange =
+        card.reminderEnabled != null || card.reminderTime != null;
+    if (hasReminderChange && account != null && _accountId != null) {
+      final currentEnabled =
+          account.profile['reminderEnabled'] as bool? ?? true;
+      final currentTime =
+          account.profile['reminderTime']?.toString() ?? '19:30';
+      final expectedReminderVersion =
+          (account.profile['reminderVersion'] as num?)?.toInt() ?? 0;
+      final nextEnabled = card.reminderEnabled ?? currentEnabled;
+      final nextTime = card.reminderTime ?? currentTime;
+
+      await account.api.request(
+        'PATCH',
+        '/auth/me',
+        data: {
+          'reminderEnabled': nextEnabled,
+          'reminderTime': nextTime,
+          'expectedReminderVersion': expectedReminderVersion,
+        },
+      );
+      unawaited(account.loadAccount().catchError((Object _) {}));
+      await syncAccountReminderSchedule(
+        platform: _reminderPlatform,
+        accountId: _accountId,
+        enabled: nextEnabled,
+        localTime: nextTime,
+      );
+    }
   }
 
   void _openTutorLesson(TutorLessonCard card) {

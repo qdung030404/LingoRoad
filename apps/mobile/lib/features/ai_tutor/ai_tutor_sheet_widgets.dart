@@ -9,9 +9,12 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
+import '../dictionary/dictionary_theme.dart';
+import 'ai_tutor_action_cards.dart';
 import 'ai_tutor_brand_avatar.dart';
 import 'ai_tutor_cards.dart';
 import 'ai_tutor_controller.dart';
+import 'ai_tutor_drill_cards.dart';
 import 'ai_tutor_models.dart';
 import 'ai_tutor_rich_text.dart';
 
@@ -99,16 +102,28 @@ class AiTutorMessageBubble extends StatelessWidget {
     required this.onRandomTopic,
     required this.onAskFollowUp,
     this.animateEntrance = false,
+    this.isBookmarked = false,
+    this.onToggleBookmark,
     this.onOpenPracticePrompt,
     this.onSaveVocab,
     this.onSkipVocab,
     this.savedWordDeck,
     this.savingWord = false,
     this.wordSaveError,
+    this.onToggleDeckWord,
+    this.onSaveDeckDraft,
+    this.savingDeckDraft = false,
+    this.onApplyScheduleAction,
+    this.applyingScheduleAction = false,
+    this.onSelectClozeBlank,
+    this.onChooseRoleplayScenario,
+    this.onAskDeepAi,
   });
 
   final TutorMessage message;
   final bool animateEntrance;
+  final bool isBookmarked;
+  final VoidCallback? onToggleBookmark;
   final void Function(int questionIndex, int optionIndex) onSelectQuizOption;
   final VoidCallback onNextQuiz;
   final void Function(TutorLessonCard card)? onOpenLesson;
@@ -122,6 +137,16 @@ class AiTutorMessageBubble extends StatelessWidget {
   final String? savedWordDeck;
   final bool savingWord;
   final String? wordSaveError;
+  final ValueChanged<int>? onToggleDeckWord;
+  final Future<void> Function(String deckName, List<TutorVocabCard> words)?
+      onSaveDeckDraft;
+  final bool savingDeckDraft;
+  final VoidCallback? onApplyScheduleAction;
+  final bool applyingScheduleAction;
+  final void Function(int blankIndex, int optionIndex)? onSelectClozeBlank;
+  final void Function(String scenarioCode, String label)?
+      onChooseRoleplayScenario;
+  final VoidCallback? onAskDeepAi;
 
   Widget _buildBubbleCard() {
     if (message.isUser) {
@@ -185,7 +210,14 @@ class AiTutorMessageBubble extends StatelessWidget {
     }
 
     final aiBaseStyle = designText(14, color: AppColors.grey900, height: 1.5);
-    final showCopy = AiTutorRichMessageBody.shouldShowCopyAction(message.text);
+    final showCopy =
+        !message.isStreaming &&
+        AiTutorRichMessageBody.shouldShowCopyAction(message.text);
+    final showPin =
+        !message.isStreaming &&
+        onToggleBookmark != null &&
+        message.promptStep == TutorPromptStep.none &&
+        message.text.trim().isNotEmpty;
     return Container(
       key: ValueKey('aiTutorAiBubble_${message.id}'),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -199,12 +231,54 @@ class AiTutorMessageBubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (message.isOfflineAnswer) ...[
+            Container(
+              key: ValueKey('aiTutorOfflineBadge_${message.id}'),
+              margin: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: DictionaryPalette.petrolBg,
+                borderRadius: AppRadius.pill,
+                border: Border.all(color: DictionaryPalette.petrolBorder),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.offline_bolt_rounded,
+                    size: 13,
+                    color: DictionaryPalette.petrolInk,
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      'Từ điển ngoại tuyến · 0 lượt AI',
+                      style: designText(
+                        11,
+                        weight: FontWeight.w700,
+                        color: DictionaryPalette.petrolInk,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           AiTutorRichMessageBody(text: message.text, baseStyle: aiBaseStyle),
-          if (showCopy) ...[
+          if (showCopy || showPin) ...[
             const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: _AiMessageCopyButton(text: message.text),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (showPin)
+                  _AiMessagePinButton(
+                    messageId: message.id,
+                    isPinned: isBookmarked,
+                    onTap: onToggleBookmark!,
+                  ),
+                if (showPin && showCopy) const SizedBox(width: 6),
+                if (showCopy) _AiMessageCopyButton(text: message.text),
+              ],
             ),
           ],
         ],
@@ -228,6 +302,50 @@ class AiTutorMessageBubble extends StatelessWidget {
             onSaveWord: onSaveVocab,
             onSkipSave: onSkipVocab,
             isSaving: savingWord,
+          ),
+        if (onAskDeepAi != null &&
+            message.deepAiFollowUpWord != null &&
+            message.deepAiFollowUpWord!.trim().isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Material(
+              color: AppColors.primary25,
+              shape: const StadiumBorder(
+                side: BorderSide(color: AppColors.primary300),
+              ),
+              child: InkWell(
+                key: ValueKey('aiTutorAskDeepAiButton_${message.id}'),
+                customBorder: const StadiumBorder(),
+                onTap: onAskDeepAi,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 14,
+                        color: AppColors.primary700,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Phân tích sâu bằng AI (cách dùng & đồng nghĩa)',
+                          style: designText(
+                            12,
+                            weight: FontWeight.w700,
+                            color: AppColors.primary800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         if (wordSaveError case final String error)
           Padding(
@@ -256,6 +374,11 @@ class AiTutorMessageBubble extends StatelessWidget {
           TutorSkillChoiceCard(onChooseSkill: onChooseSkill),
         if (message.promptStep == TutorPromptStep.chooseTopic)
           TutorTopicChoiceCard(onRandomTopic: onRandomTopic),
+        if (message.promptStep == TutorPromptStep.chooseRoleplayScenario &&
+            onChooseRoleplayScenario != null)
+          TutorRoleplayScenarioChoiceCard(
+            onChooseScenario: onChooseRoleplayScenario!,
+          ),
         if (message.practicePromptCard != null)
           TutorPracticePromptCardView(
             card: message.practicePromptCard!,
@@ -267,6 +390,43 @@ class AiTutorMessageBubble extends StatelessWidget {
             card: message.evaluationCard!,
             onAskFollowUp: () =>
                 onAskFollowUp(message.evaluationCard!.followUpPrompt),
+          ),
+        if (message.deckDraftCard != null)
+          TutorDeckDraftCardView(
+            card: message.deckDraftCard!,
+            excludedIndices: message.excludedDraftWordIndices,
+            savedDeckName: message.savedDeckName,
+            isSaving: savingDeckDraft,
+            onToggleWord: onToggleDeckWord,
+            onSaveDeck: onSaveDeckDraft,
+          ),
+        if (message.scheduleActionCard != null)
+          TutorScheduleActionCardView(
+            card: message.scheduleActionCard!,
+            isApplied: message.actionApplied,
+            isApplying: applyingScheduleAction,
+            onApply: onApplyScheduleAction,
+          ),
+        if (message.weeklyDigestCard != null)
+          TutorWeeklyDigestCardView(
+            card: message.weeklyDigestCard!,
+            onOpenLesson: onOpenLesson,
+          ),
+        if (message.clozeStoryCard != null && onSelectClozeBlank != null)
+          TutorClozeStoryCardView(
+            card: message.clozeStoryCard!,
+            answers: message.clozeAnswers,
+            onSelectBlank: onSelectClozeBlank!,
+          ),
+        if (message.translationCard != null)
+          TutorTranslationCardView(
+            card: message.translationCard!,
+            onAskNextPrompt: onAskFollowUp,
+          ),
+        if (message.roleplayCard != null)
+          TutorRoleplayCardView(
+            card: message.roleplayCard!,
+            onSendReply: onAskFollowUp,
           ),
       ],
     );
@@ -323,6 +483,58 @@ class AiTutorMessageBubble extends StatelessWidget {
         ),
       ),
       child: bubble,
+    );
+  }
+}
+
+class _AiMessagePinButton extends StatelessWidget {
+  const _AiMessagePinButton({
+    required this.messageId,
+    required this.isPinned,
+    required this.onTap,
+  });
+
+  final String messageId;
+  final bool isPinned;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = isPinned ? AppColors.primary700 : AppColors.grey700;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isPinned ? AppColors.primary25 : AppColors.grey25,
+        borderRadius: AppRadius.pill,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: AppRadius.pill,
+        child: InkWell(
+          key: ValueKey('aiTutorPinBtn_$messageId'),
+          borderRadius: AppRadius.pill,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isPinned
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  size: 13,
+                  color: fg,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  isPinned ? 'Đã ghim' : 'Ghim',
+                  style: designText(11.5, weight: FontWeight.w600, color: fg),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

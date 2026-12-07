@@ -422,7 +422,7 @@ void main() {
       final prefsAfterMigration = await SharedPreferences.getInstance();
       expect(prefsAfterMigration.getString('ai_tutor.history.acc-legacy'), isNull);
 
-      // 2. Cap at 10 sessions (LRU/FIFO eviction of oldest updatedAtUtc)
+      // 2. Cap at 30 sessions (LRU/FIFO eviction of oldest updatedAtUtc)
       final ctrlA = AiTutorController(
         repository: _FakeAiTutorRepository(),
         accountId: 'acc-history-a',
@@ -435,13 +435,13 @@ void main() {
       ctrlA.startNewChat();
       expect(ctrlA.sessions, isEmpty);
 
-      for (var i = 1; i <= 12; i++) {
+      for (var i = 1; i <= 32; i++) {
         ctrlA.startNewChat();
         await ctrlA.sendMessage('Chủ đề số $i');
       }
 
       expect(ctrlA.sessions.length, AiTutorController.maxStoredSessions);
-      expect(ctrlA.sessions.first.title, 'Chủ đề số 12');
+      expect(ctrlA.sessions.first.title, 'Chủ đề số 32');
       expect(ctrlA.sessions.last.title, 'Chủ đề số 3');
       expect(
         ctrlA.sessions.any((s) => s.title == 'Chủ đề số 1'),
@@ -460,9 +460,9 @@ void main() {
         nowProvider: nextNow,
       );
       await ctrlAReloaded.initialize();
-      expect(ctrlAReloaded.sessions.length, 10);
+      expect(ctrlAReloaded.sessions.length, 30);
       expect(ctrlAReloaded.activeSessionId, ctrlA.activeSessionId);
-      expect(ctrlAReloaded.messages.first.text, 'Chủ đề số 12');
+      expect(ctrlAReloaded.messages.first.text, 'Chủ đề số 32');
 
       final ctrlB = AiTutorController(
         repository: _FakeAiTutorRepository(),
@@ -477,7 +477,7 @@ void main() {
       // 4. Deleting active session resets to empty draft; clearing removes all
       final activeId = ctrlAReloaded.activeSessionId!;
       await ctrlAReloaded.deleteSession(activeId);
-      expect(ctrlAReloaded.sessions.length, 9);
+      expect(ctrlAReloaded.sessions.length, 29);
       expect(ctrlAReloaded.activeSessionId, isNull);
       expect(ctrlAReloaded.messages, isEmpty);
 
@@ -534,7 +534,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.history_rounded));
       await tester.pumpAndSettle();
       expect(find.text('Lịch sử hội thoại'), findsOneWidget);
-      expect(find.text('1/10 đoạn chat trên thiết bị'), findsOneWidget);
+      expect(find.text('1/30 đoạn chat trên thiết bị'), findsOneWidget);
       expect(find.text('Hỏi về thì hiện tại đơn'), findsOneWidget);
       expect(find.text('Đang mở'), findsOneWidget);
 
@@ -553,7 +553,7 @@ void main() {
       // Open history and switch back to session 1
       await tester.tap(find.byIcon(Icons.history_rounded));
       await tester.pumpAndSettle();
-      expect(find.text('2/10 đoạn chat trên thiết bị'), findsOneWidget);
+      expect(find.text('2/30 đoạn chat trên thiết bị'), findsOneWidget);
       await tester.tap(find.text('Hỏi về thì hiện tại đơn'));
       await tester.pumpAndSettle();
       expect(controller.messages.first.text, 'Hỏi về thì hiện tại đơn');

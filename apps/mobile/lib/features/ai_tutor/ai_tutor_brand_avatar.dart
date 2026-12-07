@@ -105,28 +105,45 @@ class AiTutorBrandAvatar extends StatelessWidget {
   }
 }
 
-IconData iconForTutorSuggestion(TutorSuggestion s) => switch (s.quickAction) {
-  'REVIEW_YESTERDAY' => Icons.quiz_outlined,
-  'LESSON_RECOMMEND' => Icons.compass_calibration_outlined,
-  'VOCAB_EXPLAIN' => Icons.translate_rounded,
-  'PRACTICE_PROMPT' => Icons.rate_review_outlined,
-  _ => switch (s.id) {
-    'word_grammar' => Icons.account_tree_outlined,
-    'word_synonyms' => Icons.swap_horiz_rounded,
-    'word_pronunciation' => Icons.graphic_eq_rounded,
-    'word_more_examples' => Icons.format_quote_rounded,
-    _ => Icons.lightbulb_outline_rounded,
-  },
-};
+IconData iconForTutorSuggestion(TutorSuggestion s) {
+  if (s.id == 'recent_lookup_drill') return Icons.history_edu_rounded;
+  return switch (s.quickAction) {
+    'REVIEW_YESTERDAY' => Icons.quiz_outlined,
+    'LESSON_RECOMMEND' => Icons.compass_calibration_outlined,
+    'VOCAB_EXPLAIN' => Icons.translate_rounded,
+    'PRACTICE_PROMPT' => Icons.rate_review_outlined,
+    'FSRS_STORY_DRILL' => Icons.auto_stories_outlined,
+    'DECK_GENERATE' => Icons.library_add_outlined,
+    'TRANSLATE_DRILL' => Icons.g_translate_rounded,
+    'TEXT_ROLEPLAY' => Icons.forum_outlined,
+    'SCHEDULE_ACTION' => Icons.schedule_rounded,
+    'ERROR_REVIEW' => Icons.troubleshoot_rounded,
+    _ => switch (s.id) {
+      'word_grammar' => Icons.account_tree_outlined,
+      'word_synonyms' => Icons.swap_horiz_rounded,
+      'word_pronunciation' => Icons.graphic_eq_rounded,
+      'word_more_examples' => Icons.format_quote_rounded,
+      _ => Icons.lightbulb_outline_rounded,
+    },
+  };
+}
 
-String _subtitleForBentoSuggestion(TutorSuggestion s) =>
-    switch (s.quickAction) {
-      'REVIEW_YESTERDAY' => 'Làm mini-quiz củng cố bài cũ',
-      'LESSON_RECOMMEND' => 'Gợi ý bài học hợp trình độ',
-      'VOCAB_EXPLAIN' => 'Tra nghĩa, phiên âm & ví dụ',
-      'PRACTICE_PROMPT' => 'Đề luyện theo chuẩn CEFR',
-      _ => s.prompt,
-    };
+String _subtitleForBentoSuggestion(TutorSuggestion s) {
+  if (s.id == 'recent_lookup_drill') {
+    return 'Ôn ngay các từ bạn vừa tra từ điển';
+  }
+  return switch (s.quickAction) {
+    'REVIEW_YESTERDAY' => 'Làm mini-quiz củng cố bài cũ',
+    'LESSON_RECOMMEND' => 'Gợi ý bài học hợp trình độ',
+    'VOCAB_EXPLAIN' => 'Tra nghĩa, phiên âm & ví dụ',
+    'PRACTICE_PROMPT' => 'Đề luyện theo chuẩn CEFR',
+    'FSRS_STORY_DRILL' => 'Ghép từ khó nhớ thành truyện ngắn',
+    'DECK_GENERATE' => 'Tạo & lưu nhanh cả bộ từ mới',
+    'TRANSLATE_DRILL' => 'Dịch câu Việt → Anh & sửa tự nhiên',
+    'TEXT_ROLEPLAY' => 'Nhắn tin đóng vai có gợi ý mẫu',
+    _ => s.prompt,
+  };
+}
 
 class AiTutorWelcomeHeroBento extends StatelessWidget {
   const AiTutorWelcomeHeroBento({

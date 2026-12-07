@@ -140,6 +140,7 @@ class _LearningPreviewState extends State<LearningPreview>
           accountId: _accountId,
           isCurrent: () =>
               _isSessionAccountCurrent() && aiTutor?.accountId == _accountId,
+          offlineDictionary: offlineDictionary,
         );
   final ValueNotifier<bool> _aiTutorBubbleEnabled = ValueNotifier<bool>(true);
   final Object _aiTutorBindingToken = Object();
@@ -272,6 +273,7 @@ class _LearningPreviewState extends State<LearningPreview>
               },
             );
             _handleHomeSnapshot(value);
+            unawaited(aiTutor?.checkWeeklyDigestOnLaunch());
           },
           onPlanReady: (value) {
             AppStartupTiming.afterNextFrame(

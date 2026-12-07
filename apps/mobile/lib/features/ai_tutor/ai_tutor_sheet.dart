@@ -8,12 +8,14 @@ import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
+import '../dictionary/offline_dictionary_controller.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import '../vocabulary/vocabulary_models.dart';
 import 'ai_tutor_brand_avatar.dart';
 import 'ai_tutor_controller.dart';
 import 'ai_tutor_history_view.dart';
 import 'ai_tutor_models.dart';
+import 'ai_tutor_offline_assist.dart';
 import 'ai_tutor_sheet_widgets.dart';
 
 typedef TutorWordSaveActions = ({
@@ -26,12 +28,15 @@ Future<void> showAiTutorSheet({
   required BuildContext context,
   required AiTutorController controller,
   required VocabularyController? vocabularyController,
+  OfflineDictionaryController? offlineDictionary,
   void Function(TutorLessonCard card)? onOpenLesson,
   void Function(TutorPracticePromptCard card)? onOpenPracticePrompt,
+  Future<void> Function(TutorScheduleActionCard card)? onApplyScheduleAction,
   TutorWordSaveActions? wordSaveActions,
   ({String screenLabel, String promptSuggestion})? screenContext,
 }) {
   if (controller.wordFocus == null) unawaited(controller.loadSuggestions());
+  final effectiveDict = offlineDictionary ?? controller.offlineDictionary;
   final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return showModalBottomSheet<void>(
     context: context,
@@ -53,6 +58,7 @@ Future<void> showAiTutorSheet({
       cefr: controller.currentCefr,
       vocabulary: vocabularyController,
       tutor: controller,
+      offlineDictionary: effectiveDict,
       isInsideAiTutorSheet: true,
       child: _AiTutorSheetContent(
         controller: controller,
@@ -69,6 +75,7 @@ Future<void> showAiTutorSheet({
                 Navigator.of(sheetContext).pop();
                 onOpenPracticePrompt(card);
               },
+        onApplyScheduleAction: onApplyScheduleAction,
         wordSaveActions: wordSaveActions,
         screenContext: screenContext,
       ),
@@ -82,6 +89,7 @@ class _AiTutorSheetContent extends StatefulWidget {
     required this.vocabularyController,
     this.onOpenLesson,
     this.onOpenPracticePrompt,
+    this.onApplyScheduleAction,
     this.wordSaveActions,
     this.screenContext,
   });
@@ -90,6 +98,8 @@ class _AiTutorSheetContent extends StatefulWidget {
   final VocabularyController? vocabularyController;
   final void Function(TutorLessonCard card)? onOpenLesson;
   final void Function(TutorPracticePromptCard card)? onOpenPracticePrompt;
+  final Future<void> Function(TutorScheduleActionCard card)?
+      onApplyScheduleAction;
   final TutorWordSaveActions? wordSaveActions;
   final ({String screenLabel, String promptSuggestion})? screenContext;
 
@@ -101,6 +111,8 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
   final TextEditingController _input = TextEditingController();
   final ScrollController _scroll = ScrollController();
   final Set<String> _initialMessageIds = <String>{};
+  final Set<String> _savingDeckDraftIds = <String>{};
+  final Set<String> _applyingScheduleIds = <String>{};
   bool _showHistory = false;
   bool _dismissedWordSave = false;
   bool _savingContextWord = false;
@@ -143,6 +155,16 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
     }
     if (s.quickAction == 'PRACTICE_PROMPT') {
       widget.controller.startPracticePromptFlow();
+      _scrollToBottom();
+      return;
+    }
+    if (s.quickAction == 'DECK_GENERATE') {
+      widget.controller.startDeckGenerateFlow();
+      _scrollToBottom();
+      return;
+    }
+    if (s.quickAction == 'TEXT_ROLEPLAY') {
+      widget.controller.startRoleplayFlow();
       _scrollToBottom();
       return;
     }
@@ -279,6 +301,80 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
     }
   }
 
+  Future<void> _handleSaveDraftDeck(
+    String messageId,
+    String deckName,
+    List<TutorVocabCard> words,
+  ) async {
+    final vocab = widget.vocabularyController;
+    if (vocab == null) {
+      _showToast('Vui lòng đăng nhập để lưu bộ từ vựng.');
+      return;
+    }
+    if (_savingDeckDraftIds.contains(messageId) || words.isEmpty) return;
+    setState(() => _savingDeckDraftIds.add(messageId));
+    try {
+      final created = await vocab.createDeck(deckName);
+      final deckMap = created['deck'];
+      final deckId =
+          (created['id'] ?? (deckMap is Map ? deckMap['id'] : null))
+              ?.toString() ??
+          '';
+      if (deckId.isEmpty) {
+        throw const FormatException('Không tạo được mã bộ từ vựng.');
+      }
+      await vocab.createBatchWords(deckId, [
+        for (final w in words)
+          <String, dynamic>{
+            'english': w.word,
+            'meaning': w.meaningVi,
+            if (w.phonetic.isNotEmpty) 'phonetic': w.phonetic,
+            if (w.partOfSpeech.isNotEmpty) 'partOfSpeech': w.partOfSpeech,
+            if (w.exampleEn.isNotEmpty) 'example': w.exampleEn,
+            if (w.exampleVi.isNotEmpty) 'translation': w.exampleVi,
+            'acceptedAnswers': <String>[],
+          },
+      ]);
+      unawaited(vocab.loadDecks().catchError((Object _) => <String, dynamic>{}));
+      unawaited(vocab.refresh(force: true).catchError((Object _) {}));
+      if (!mounted) return;
+      widget.controller.markActionCardApplied(
+        messageId,
+        savedDeckName: deckName,
+      );
+      _showToast('Đã lưu ${words.length} từ vào bộ "$deckName".');
+    } catch (e) {
+      if (mounted) _showToast(vocab.message(e));
+    } finally {
+      if (mounted) setState(() => _savingDeckDraftIds.remove(messageId));
+    }
+  }
+
+  Future<void> _handleApplySchedule(
+    String messageId,
+    TutorScheduleActionCard card,
+  ) async {
+    final handler = widget.onApplyScheduleAction;
+    if (handler == null || _applyingScheduleIds.contains(messageId)) return;
+    setState(() => _applyingScheduleIds.add(messageId));
+    try {
+      await handler(card);
+      if (!mounted) return;
+      widget.controller.markActionCardApplied(messageId);
+      _showToast('Đã cập nhật mục tiêu & lịch nhắc học.');
+    } catch (e) {
+      if (mounted) {
+        _showToast(
+          e is Exception
+              ? e.toString().replaceFirst('Exception: ', '')
+              : 'Không thể cập nhật lịch học. Hãy thử lại.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _applyingScheduleIds.remove(messageId));
+    }
+  }
+
   void _showToast(String msg) {
     if (!mounted) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -351,6 +447,8 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                     },
                     onDeleteSession: ctrl.deleteSession,
                     onClearAll: ctrl.clearAllSessions,
+                    bookmarks: ctrl.bookmarks,
+                    onRemoveBookmark: ctrl.removeBookmarkByKey,
                   );
                 } else {
                   final wordActions = widget.wordSaveActions;
@@ -430,7 +528,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                     ? _wordFocusSuggestions(
                                         ctrl.wordFocus!.word,
                                       )
-                                    : ctrl.suggestions,
+                                    : ctrl.effectiveSuggestions,
                                 enabled: !ctrl.isSending,
                                 onTapChip: _handleChipTap,
                               )
@@ -457,7 +555,10 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                               ? AiTutorWelcomeHeroBento(
                                   key: const ValueKey('aiTutorWelcomeView'),
                                   cefr: ctrl.currentCefr,
-                                  suggestions: ctrl.suggestions,
+                                  suggestions:
+                                      ctrl.effectiveSuggestions.length > 6
+                                      ? ctrl.effectiveSuggestions.sublist(0, 6)
+                                      : ctrl.effectiveSuggestions,
                                   onSelectSuggestion: _handleChipTap,
                                 )
                               : ListView.builder(
@@ -469,7 +570,9 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                   padding: const EdgeInsets.all(AppSpacing.md),
                                   itemCount:
                                       ctrl.messages.length +
-                                      (ctrl.isSending ? 1 : 0),
+                                      (ctrl.isSending && !ctrl.isStreamingReply
+                                          ? 1
+                                          : 0),
                                   itemBuilder: (context, index) {
                                     if (index >= ctrl.messages.length) {
                                       return AiTutorTypingIndicator(
@@ -491,6 +594,23 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                       key: ValueKey('msg_${msg.id}'),
                                       message: msg,
                                       animateEntrance: animateEntrance,
+                                      isBookmarked:
+                                          !focused && ctrl.isBookmarked(msg.id),
+                                      onToggleBookmark: focused
+                                          ? null
+                                          : () => unawaited(
+                                              ctrl.toggleBookmark(msg).then((
+                                                pinned,
+                                              ) {
+                                                if (mounted) {
+                                                  _showToast(
+                                                    pinned
+                                                        ? 'Đã lưu vào Sổ tay AI.'
+                                                        : 'Đã bỏ ghim khỏi Sổ tay AI.',
+                                                  );
+                                                }
+                                              }),
+                                            ),
                                       onSelectQuizOption: (qIdx, opt) =>
                                           ctrl.answerMiniQuiz(
                                             msg.id,
@@ -520,9 +640,69 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                         );
                                         _scrollToBottom();
                                       },
+                                      onChooseRoleplayScenario: (code, label) {
+                                        unawaited(
+                                          ctrl
+                                              .selectRoleplayScenario(
+                                                code,
+                                                label,
+                                              )
+                                              .then((_) => _scrollToBottom()),
+                                        );
+                                        _scrollToBottom();
+                                      },
                                       onOpenPracticePrompt:
                                           widget.onOpenPracticePrompt,
                                       onAskFollowUp: (prompt) => _send(prompt),
+                                      onToggleDeckWord: (wIdx) => ctrl
+                                          .toggleDeckDraftWord(msg.id, wIdx),
+                                      onSaveDeckDraft:
+                                          widget.vocabularyController == null
+                                          ? null
+                                          : (deckName, words) =>
+                                                _handleSaveDraftDeck(
+                                                  msg.id,
+                                                  deckName,
+                                                  words,
+                                                ),
+                                      savingDeckDraft: _savingDeckDraftIds
+                                          .contains(msg.id),
+                                      onApplyScheduleAction:
+                                          widget.onApplyScheduleAction == null ||
+                                              msg.scheduleActionCard == null
+                                          ? null
+                                          : () => unawaited(
+                                              _handleApplySchedule(
+                                                msg.id,
+                                                msg.scheduleActionCard!,
+                                              ),
+                                            ),
+                                      applyingScheduleAction:
+                                          _applyingScheduleIds.contains(msg.id),
+                                      onSelectClozeBlank: (bIdx, optIdx) =>
+                                          ctrl.answerClozeBlank(
+                                            msg.id,
+                                            bIdx,
+                                            optIdx,
+                                          ),
+                                      onAskDeepAi:
+                                          msg.deepAiFollowUpWord != null &&
+                                              !ctrl.isSending
+                                          ? () {
+                                              unawaited(
+                                                ctrl
+                                                    .requestDeepWordExplain(
+                                                      msg.deepAiFollowUpWord!,
+                                                      meaningHint:
+                                                          msg.vocabCard?.meaningVi,
+                                                    )
+                                                    .then(
+                                                      (_) => _scrollToBottom(),
+                                                    ),
+                                              );
+                                              _scrollToBottom();
+                                            }
+                                          : null,
                                       savedWordDeck: contextCard == null
                                           ? null
                                           : wordActions!.savedDeck(contextCard),
@@ -569,6 +749,17 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                               )
                             : const SizedBox.shrink(),
                       ),
+                      if (!focused)
+                        AiTutorInputOfflineAssistBar(
+                          inputController: _input,
+                          pendingVocabExplain: ctrl.pendingVocabExplain,
+                          isRoleplayTurn: ctrl.isRoleplayTurn,
+                          isSending: ctrl.isSending,
+                          onPickVocabWord: (word) {
+                            _input.clear();
+                            _send(word);
+                          },
+                        ),
                       AiTutorChatInputBar(
                         controller: _input,
                         isSending: ctrl.isSending,
