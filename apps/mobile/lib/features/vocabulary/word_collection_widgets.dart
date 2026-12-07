@@ -77,7 +77,7 @@ class WordCollectionSearch extends StatelessWidget {
       textInputAction: TextInputAction.search,
       style: designText(15),
       decoration: InputDecoration(
-        hintText: 'Tìm bộ từ',
+        hintText: 'Tìm bộ từ, từ đã lưu hoặc tra từ điển',
         hintStyle: designText(15, color: AppColors.grey700),
         prefixIcon: const Icon(Icons.search_rounded, color: AppColors.grey700),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
@@ -279,13 +279,13 @@ class WordCollectionEmpty extends StatelessWidget {
           size: 32,
         ),
         Text(
-          searching ? 'Không tìm thấy bộ từ' : 'Chưa có bộ từ',
+          searching ? 'Không tìm thấy kết quả' : 'Chưa có bộ từ',
           textAlign: TextAlign.center,
           style: designText(17, weight: FontWeight.w700),
         ),
         Text(
           searching
-              ? 'Thử tìm theo tên khác.'
+              ? 'Thử tìm theo tên bộ từ, từ tiếng Anh hoặc nghĩa tiếng Việt.'
               : 'Tạo bộ từ bằng nút + để bắt đầu.',
           textAlign: TextAlign.center,
           style: designText(14, color: AppColors.grey700),

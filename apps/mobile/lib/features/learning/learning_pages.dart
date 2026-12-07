@@ -284,39 +284,42 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
     builder: (context, _) {
       final attempt = controller.attempt;
       if (attempt == null) {
-        return FigmaPage(
-          title: 'Bài học',
-          leading: IconButton(
-            onPressed: leave,
-            icon: const Icon(Icons.arrow_back),
-          ),
-          child: Center(
-            child: controller.loading
-                ? const CircularProgressIndicator()
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      LearningError(
-                        controller.error ?? 'Không tải được bài học.',
-                        retry: () => controller.load(
-                          lessonId: widget.lessonId,
-                          attemptId: widget.attemptId,
-                        ),
-                      ),
-                      if (widget.attemptId == null &&
-                          widget.owner.lessons.any(
-                            (l) =>
-                                l.id == widget.lessonId &&
-                                l.kind == 'LISTENING',
-                          ))
-                        const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text(
-                            'Thử lại sẽ tạo lượt học mới và có thể thay thế lượt chưa nộp của bài này.',
+        return AiTutorScreenPolicy(
+          visible: false,
+          child: FigmaPage(
+            title: 'Bài học',
+            leading: IconButton(
+              onPressed: leave,
+              icon: const Icon(Icons.arrow_back),
+            ),
+            child: Center(
+              child: controller.loading
+                  ? const CircularProgressIndicator()
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        LearningError(
+                          controller.error ?? 'Không tải được bài học.',
+                          retry: () => controller.load(
+                            lessonId: widget.lessonId,
+                            attemptId: widget.attemptId,
                           ),
                         ),
-                    ],
-                  ),
+                        if (widget.attemptId == null &&
+                            widget.owner.lessons.any(
+                              (l) =>
+                                  l.id == widget.lessonId &&
+                                  l.kind == 'LISTENING',
+                            ))
+                          const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Text(
+                              'Thử lại sẽ tạo lượt học mới và có thể thay thế lượt chưa nộp của bài này.',
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
           ),
         );
       }
@@ -345,8 +348,11 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
         'GRAMMAR' => 'grammar',
         _ => 'general',
       };
-      return LookupScope(
-        enabled: true,
+      return AiTutorScreenPolicy(
+        visible: study,
+        bottomClearance: 108,
+        child: LookupScope(
+          enabled: true,
         vocabulary: widget.owner.vocabulary,
         tutor: widget.owner.aiTutor,
         defaultSource: defaultSource,
@@ -523,7 +529,9 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
             ),
             child: ListView(
               key: reading || listening ? ValueKey(questionId) : null,
-              padding: const EdgeInsets.all(16),
+              padding: reading
+                  ? const EdgeInsets.fromLTRB(16, 10, 16, 16)
+                  : const EdgeInsets.all(16),
               children: [
                 if (listening || reading || isGrammarQuiz) ...[
                   ClipRRect(
@@ -615,12 +623,12 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                           key: const ValueKey('reading-attempt-scene-strip'),
                           imageUrl: cover,
                           width: double.infinity,
-                          height: 112,
+                          height: 80,
                           fit: BoxFit.cover,
                           semanticLabel: attempt.lesson.title,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                     ],
                     _passageCard(
                       attempt,
@@ -629,7 +637,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                           ? (answer!['evidence'] as String?)
                           : null,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
                   ],
                   if (listening)
                     if ((attempt.content['coverImageUrl'] as String? ??
@@ -681,7 +689,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                       item['prompt'] as String,
                       style: designHeading(22),
                     ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: reading ? 10 : 16),
                   if ((reading || listening) &&
                       hasVisualImageOptions(options)) ...[
                     PracticeImageAnswerGrid(
@@ -756,6 +764,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
               ],
             ),
           ),
+        ),
         ),
         ),
       );
@@ -881,18 +890,11 @@ class _AttemptActivityStatus extends StatelessWidget {
         return AnimatedBuilder(
           animation: Listenable.merge([activity, outbox]),
           builder: (context, _) {
-            final pendingSeconds = outbox?.pendingSeconds ?? 0;
             final activityError = activity?.error;
             final outboxError = outbox?.error;
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (!isReadingLesson && !listening && pendingSeconds > 0)
-                  Text(
-                    'Chờ đồng bộ thời gian: $pendingSeconds giây',
-                    key: const Key('activityPending'),
-                    style: designText(12),
-                  ),
                 if (listening &&
                     !hasControllerError &&
                     (activityError != null || outboxError != null))

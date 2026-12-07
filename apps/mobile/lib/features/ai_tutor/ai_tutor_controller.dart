@@ -92,6 +92,7 @@ class AiTutorController extends ChangeNotifier {
 
   bool bubbleEnabled = true;
   bool isDockedRight = true;
+  bool isEdgeParked = false;
   double yFraction = 1.0;
   String? pendingPracticeSkill;
   bool pendingVocabExplain = false;
@@ -132,6 +133,7 @@ class AiTutorController extends ChangeNotifier {
 
   String get _prefsEnabledKey => 'ai_tutor.bubble_enabled.$accountId';
   String get _prefsDockedRightKey => 'ai_tutor.docked_right.$accountId';
+  String get _prefsEdgeParkedKey => 'ai_tutor.edge_parked.$accountId';
   String get _prefsYFractionKey => 'ai_tutor.y_fraction.$accountId';
   String get _prefsLegacyHistoryKey => 'ai_tutor.history.$accountId';
   String get _prefsSessionsKey => 'ai_tutor.sessions.$accountId';
@@ -150,6 +152,7 @@ class AiTutorController extends ChangeNotifier {
       if (!active) return;
       bubbleEnabled = prefs.getBool(_prefsEnabledKey) ?? true;
       isDockedRight = prefs.getBool(_prefsDockedRightKey) ?? true;
+      isEdgeParked = prefs.getBool(_prefsEdgeParkedKey) ?? false;
       yFraction = (prefs.getDouble(_prefsYFractionKey) ?? 1.0).clamp(
         0.12,
         1.0,
@@ -656,14 +659,21 @@ class AiTutorController extends ChangeNotifier {
   Future<void> updateBubblePosition({
     required bool dockedRight,
     required double yFraction,
+    bool? edgeParked,
   }) async {
     isDockedRight = dockedRight;
     this.yFraction = yFraction.clamp(0.12, 1.0);
+    if (edgeParked != null) {
+      isEdgeParked = edgeParked;
+    }
     notifyListeners();
     try {
       final prefs = await _preferencesLoader();
       await prefs.setBool(_prefsDockedRightKey, isDockedRight);
       await prefs.setDouble(_prefsYFractionKey, this.yFraction);
+      if (edgeParked != null) {
+        await prefs.setBool(_prefsEdgeParkedKey, isEdgeParked);
+      }
     } catch (_) {}
   }
 

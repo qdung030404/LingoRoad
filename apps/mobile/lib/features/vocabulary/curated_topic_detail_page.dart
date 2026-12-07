@@ -261,9 +261,18 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     }
 
     _audioTracker.setPlaying(wordId);
-    await _tts.speak(wordText);
+    final spoken = await _tts.speak(wordText);
     if (mounted && _audioTracker.currentId == wordId) {
       _audioTracker.setPlaying(null);
+      if (!spoken) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text(VocabularyTtsHelper.unavailableMessage),
+            ),
+          );
+      }
     }
   }
 
@@ -375,11 +384,13 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     final bool hasFilter = _selectedPos != 'ALL' || _search.trim().isNotEmpty;
     final String filterKey = '$_selectedPos|${_search.trim()}';
 
-    return LookupScope(
-      enabled: true,
-      defaultSource: 'general',
-      vocabulary: widget.controller,
-      child: AnimatedBuilder(
+    return AiTutorScreenPolicy(
+      bottomClearance: 82,
+      child: LookupScope(
+        enabled: true,
+        defaultSource: 'general',
+        vocabulary: widget.controller,
+        child: AnimatedBuilder(
         animation: widget.controller,
       builder: (BuildContext context, _) {
         final String? clonedDeckId = widget.controller.getClonedDeckId(
@@ -653,6 +664,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
           },
         );
       },
+      ),
       ),
     );
   }

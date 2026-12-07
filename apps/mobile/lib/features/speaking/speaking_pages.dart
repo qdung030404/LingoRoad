@@ -260,8 +260,11 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: c,
-    builder: (context, _) => LookupScope(
-      enabled: !(c.recording || c.busy),
+    builder: (context, _) => AiTutorScreenPolicy(
+      visible: !(c.recording || c.busy),
+      bottomClearance: 24,
+      child: LookupScope(
+        enabled: !(c.recording || c.busy),
       defaultSource: 'speaking',
       vocabulary: c.vocabulary,
       child: PopScope(
@@ -419,6 +422,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
         ),
       ),
       ),
+      ),
     ),
   );
 }
@@ -562,8 +566,10 @@ class _SpeakingHistoryPageState extends State<SpeakingHistoryPage> {
       'TONGUE_TWISTER' => 'Lịch sử thử thách phát âm',
       _ => 'Lịch sử Speaking',
     };
-    return SpeakingHistoryList(
-      key: ValueKey(mode),
+    return AiTutorScreenPolicy(
+      bottomClearance: 24,
+      child: SpeakingHistoryList(
+        key: ValueKey(mode),
       title: title,
       emptyMessage: 'Chưa có bài nộp. Hãy luyện câu đầu tiên.',
       active: () => controller.active,
@@ -620,6 +626,7 @@ class _SpeakingHistoryPageState extends State<SpeakingHistoryPage> {
                         setState(() => _mode = value == 'ALL' ? null : value)
                   : null,
             ),
+      ),
     );
   }
 }
@@ -662,9 +669,11 @@ class _SpeakingHistoryDetailState extends State<SpeakingHistoryDetail> {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox.expand(
-    child: FigmaPage(
-      title: 'Kết quả Speaking',
+  Widget build(BuildContext context) => AiTutorScreenPolicy(
+    bottomClearance: 24,
+    child: SizedBox.expand(
+      child: FigmaPage(
+        title: 'Kết quả Speaking',
       leading: IconButton(
         tooltip: 'Quay lại',
         onPressed: () => Navigator.pop(context),
@@ -702,6 +711,7 @@ class _SpeakingHistoryDetailState extends State<SpeakingHistoryDetail> {
               ),
           ],
         ],
+      ),
       ),
     ),
   );

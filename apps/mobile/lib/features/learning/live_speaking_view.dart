@@ -9,6 +9,7 @@ import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../speaking/recording_waveform.dart';
 import '../speaking/speaking_controller.dart';
+import '../speaking/speaking_recorder.dart';
 import '../speaking/speaking_pages.dart'
     show SpeakingHistoryPage, SpeakingResult, SpeakingSubmissionReviewHeader;
 import '../speaking/speaking_repository.dart';
@@ -31,6 +32,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
   final subscriptions = <StreamSubscription<Object?>>[];
   bool playing = false;
   Duration position = Duration.zero, duration = Duration.zero;
+  String? _durationAudioPath;
   int get index {
     final found = c.prompts.indexWhere((p) => p['id'] == c.prompt?['id']);
     return found < 0 ? 0 : found;
@@ -64,9 +66,13 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
     );
     subscriptions.add(
       player.onDurationChanged.listen((value) {
-        if (mounted) setState(() => duration = value);
+        if (mounted && value > Duration.zero) {
+          setState(() => duration = value);
+        }
       }),
     );
+    c.addListener(_syncAudioDuration);
+    _syncAudioDuration();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await c.initialize();
       if (!mounted || !c.active || c.prompts.isEmpty) return;
@@ -85,8 +91,30 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
     }
   }
 
+  void _syncAudioDuration() {
+    final path = c.audioPath;
+    if (path == _durationAudioPath) return;
+    _durationAudioPath = path;
+    if (path == null) {
+      position = Duration.zero;
+      duration = Duration.zero;
+      return;
+    }
+    position = Duration.zero;
+    duration = c.seconds > 0 ? Duration(seconds: c.seconds) : Duration.zero;
+    unawaited(
+      readSpeakingWavDuration(path).then((measured) {
+        if (!mounted || c.audioPath != path) return;
+        if (measured != null && measured > Duration.zero && measured != duration) {
+          setState(() => duration = measured);
+        }
+      }),
+    );
+  }
+
   @override
   void dispose() {
+    c.removeListener(_syncAudioDuration);
     WidgetsBinding.instance.removeObserver(this);
     for (final subscription in subscriptions) {
       unawaited(subscription.cancel());
@@ -98,6 +126,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
 
   Future<void> record() async {
     await player.stop();
+    _durationAudioPath = null;
     position = duration = Duration.zero;
     await c.start();
   }
@@ -172,8 +201,12 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
     return found < 0 ? null : 'speak${found + 1}';
   }
 
-  String time(Duration value) =>
-      '${value.inMinutes.toString().padLeft(2, '0')}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
+  String time(Duration value, {bool roundUp = false}) {
+    final totalSeconds = roundUp && value.inMilliseconds > 0
+        ? (value.inMilliseconds / 1000).round().clamp(1, 3600)
+        : value.inSeconds;
+    return '${(totalSeconds ~/ 60).toString().padLeft(2, '0')}:${(totalSeconds % 60).toString().padLeft(2, '0')}';
+  }
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: c,
@@ -417,7 +450,10 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                                   ),
                                                 ),
                                                 Text(
-                                                  time(duration),
+                                                  time(
+                                                    duration,
+                                                    roundUp: true,
+                                                  ),
                                                   style: designText(
                                                     12,
                                                     color: AppColors.grey600,
@@ -481,7 +517,10 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                 ],
                               ),
                             ],
-                            if (c.error != null) learningBody(c.error!),
+                            if (c.error != null) ...[
+                              const SizedBox(height: 12),
+                              learningBody(c.error!),
+                            ],
                             if (c.status == 'FAILED' ||
                                 c.status == 'UNKNOWN') ...[
                               const SizedBox(height: 16),

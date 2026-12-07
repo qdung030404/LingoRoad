@@ -104,7 +104,9 @@ String? conversationSuggestionSentence(String raw) {
   return text.length <= 300 ? text : null;
 }
 
-Set<String> speakingWordIssues(Json word) {
+final RegExp _breakPunctuation = RegExp(r'[,;:.\!?…—–-]');
+
+Set<String> speakingWordIssues(Json word, {bool allowMissingBreak = true}) {
   final issues = <String>{};
   final error = word['errorType'];
   if (speakingIssueLabels.containsKey(error)) issues.add(error as String);
@@ -115,12 +117,60 @@ Set<String> speakingWordIssues(Json word) {
     if (unexpected is num && unexpected.isFinite && unexpected > .75) {
       issues.add('UnexpectedBreak');
     }
-    if (missing is num && missing.isFinite && missing > .75) {
+    if (allowMissingBreak &&
+        !issues.contains('UnexpectedBreak') &&
+        missing is num &&
+        missing.isFinite &&
+        missing > .75 &&
+        missing <= 1.0) {
       issues.add('MissingBreak');
     }
     if (prosody['monotone'] == true) issues.add('Monotone');
   }
   return issues;
+}
+
+/// Word indices sitting immediately after clause/sentence punctuation.
+/// Azure emits `MissingBreak.Confidence = 1.0` with `ErrorTypes: ["None"]`
+/// between normal adjacent words (`BreakLength: 0`), so non-punctuated slots
+/// must not surface false-positive missing-break markers.
+Set<int> missingBreakEligibleWords(List<AssessmentToken> tokens) {
+  final eligible = <int>{};
+  var sawWord = false;
+  var sawPunctuationSinceWord = false;
+  for (final token in tokens) {
+    final idx = token.wordIndex;
+    if (idx == null) {
+      if (sawWord && _breakPunctuation.hasMatch(token.text)) {
+        sawPunctuationSinceWord = true;
+      }
+    } else {
+      if (sawWord && sawPunctuationSinceWord) {
+        eligible.add(idx);
+      }
+      sawWord = true;
+      sawPunctuationSinceWord = false;
+    }
+  }
+  return eligible;
+}
+
+List<Set<String>> speakingWordIssuesForReference(
+  String reference,
+  List<Json> words,
+) {
+  if (words.isEmpty) return const [];
+  final hasReference = reference.trim().isNotEmpty;
+  final eligible = hasReference
+      ? missingBreakEligibleWords(assessmentReferenceTokens(reference, words))
+      : null;
+  return [
+    for (var i = 0; i < words.length; i++)
+      speakingWordIssues(
+        words[i],
+        allowMissingBreak: eligible?.contains(i) ?? true,
+      ),
+  ];
 }
 
 bool speakingIssueAvailable(List<Json> words, String issue) {

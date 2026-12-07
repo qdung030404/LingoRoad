@@ -530,7 +530,7 @@ class PassageCard extends StatelessWidget {
     final hasLookup =
         onLookupWord != null || (scope != null && scope.canLookup);
     return FigmaCard(
-      padding: EdgeInsets.all(practice ? 16 : AppSpacing.lg),
+      padding: EdgeInsets.all(practice ? 12 : AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -554,10 +554,10 @@ class PassageCard extends StatelessWidget {
                 ),
             ],
           ),
-          SizedBox(height: practice ? 12 : 24),
+          SizedBox(height: practice ? 8 : 24),
           _buildPreview(context),
           if (hasLookup && passage.trim().isNotEmpty) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: practice ? 4 : 8),
             Text(
               'Nhấn giữ từ hoặc kéo chọn cụm để tra nghĩa',
               style: designText(12, color: AppColors.grey700),
@@ -575,7 +575,7 @@ class PassageCard extends StatelessWidget {
             ),
           ],
           if (practice) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 2),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -584,9 +584,9 @@ class PassageCard extends StatelessWidget {
                   foregroundColor: AppColors.primary800,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 4,
-                    vertical: 6,
+                    vertical: 2,
                   ),
-                  minimumSize: const Size(0, 36),
+                  minimumSize: const Size(0, 30),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 icon: const FigmaAsset(

@@ -160,24 +160,38 @@ describe('Daily plans and observed learning time', () => {
     assert.equal((await plan(owner)).version, home.plan.version);
     await api(owner, 'patch', '/learning/preferences', body).expect(409);
 
-    const changed = await preferences(owner, 30);
-    const overridden = await plan(owner);
-    assert.equal(overridden.dailyGoalMinutes, 5);
+    const reordered = await preferences(owner, 20, ['READING', 'LISTENING', 'GRAMMAR', 'VOCABULARY']);
+    assert.equal((await plan(owner)).dailyGoalMinutes, 5);
+
+    const changed = await preferences(owner, 30, reordered.preferredKinds);
+    const updated = await plan(owner);
+    assert.equal(updated.dailyGoalMinutes, 30);
     const wrongDay = localDate(Date.now() - dayMs);
     await api(owner, 'patch', '/learning/preferences', {
       ...body,
       dailyGoalMinutes: changed.dailyGoalMinutes,
+      preferredKinds: changed.preferredKinds,
       expectedVersion: changed.version,
-      todayDuration: { date: wrongDay, expectedPlanVersion: overridden.version, minutes: 15 },
+      todayDuration: { date: wrongDay, expectedPlanVersion: updated.version, minutes: 15 },
     }).expect(409);
     await api(owner, 'patch', '/learning/preferences', {
       ...body,
       dailyGoalMinutes: changed.dailyGoalMinutes,
+      preferredKinds: changed.preferredKinds,
+      expectedVersion: changed.version,
+      todayDuration: { date: updated.date, expectedPlanVersion: updated.version, minutes: 15 },
+    }).expect(200);
+    const overridden = await plan(owner);
+    assert.equal(overridden.dailyGoalMinutes, 15);
+    await api(owner, 'patch', '/learning/preferences', {
+      ...body,
+      dailyGoalMinutes: changed.dailyGoalMinutes,
+      preferredKinds: changed.preferredKinds,
       expectedVersion: changed.version,
       todayDuration: { date: overridden.date, expectedPlanVersion: overridden.version, minutes: 30 },
     }).expect(200);
     assert.equal((await plan(owner)).dailyGoalMinutes, 30);
-    await preferences(owner, 45);
+    await preferences(owner, 45, changed.preferredKinds);
     assert.equal((await plan(owner)).dailyGoalMinutes, 45);
   });
 

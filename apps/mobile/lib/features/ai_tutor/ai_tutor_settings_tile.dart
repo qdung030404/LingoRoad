@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../profile/profile_constants.dart';
@@ -35,14 +35,22 @@ class AiTutorSettingsTile extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary50,
-                  borderRadius: AppRadius.cardSm,
+                decoration: BoxDecoration(
+                  color: AppColors.grey0,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppColors.primary200,
+                    width: 1.5,
+                  ),
+                  boxShadow: AppShadows.level1,
                 ),
-                child: const Icon(
-                  Icons.auto_awesome_rounded,
-                  size: 20,
-                  color: AppColors.primary700,
+                child: const ClipOval(
+                  child: ColoredBox(
+                    color: AppColors.grey0,
+                    child: Center(
+                      child: FigmaAsset('brand/logo', size: 28),
+                    ),
+                  ),
                 ),
               ),
               AppSpacing.gapSm,
@@ -51,7 +59,7 @@ class AiTutorSettingsTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Trợ lý AI nổi (Chatbot)',
+                      'Trợ lý LingoRoad nổi (Chatbot)',
                       style: designText(
                         15,
                         weight: FontWeight.w600,
@@ -60,7 +68,7 @@ class AiTutorSettingsTile extends StatelessWidget {
                     ),
                     AppSpacing.gapXs,
                     Text(
-                      'Hiện bong bóng hỗ trợ học tập trên các tab chính',
+                      'Hiện bong bóng hỗ trợ học tập trên các màn hình học',
                       style: designText(12, color: ProfilePalette.muted),
                     ),
                   ],

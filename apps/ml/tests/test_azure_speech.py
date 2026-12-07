@@ -267,3 +267,45 @@ def test_read_aloud_prewarm_never_loads_whisper(monkeypatch):
     monkeypatch.setattr(speech_routes, "_whisper", lambda: pytest.fail("new provider must not prewarm Whisper"))
     with TestClient(app) as client:
         assert client.get("/health").status_code == 200
+
+
+def test_v2_ignores_missing_and_unexpected_break_when_error_types_is_none(response):
+    word = response["NBest"][0]["Words"][0]
+    word["Feedback"] = {
+        "Prosody": {
+            "Break": {
+                "ErrorTypes": ["None"],
+                "UnexpectedBreak": {"Confidence": 3.5e-8},
+                "MissingBreak": {"Confidence": 1.0},
+                "BreakLength": 0,
+            },
+            "Intonation": {"ErrorTypes": []},
+        }
+    }
+    flagged = response["NBest"][0]["Words"][1]
+    flagged["Feedback"] = {
+        "Prosody": {
+            "Break": {
+                "ErrorTypes": ["MissingBreak"],
+                "UnexpectedBreak": {"Confidence": 0.9},
+                "MissingBreak": {"Confidence": 0.92},
+                "BreakLength": 0,
+            }
+        }
+    }
+    result = azure.normalize_assessment(response, 0.5, "read-aloud-v2", "My name.")
+    assert result["words"][0]["prosody"]["missingBreakConfidence"] is None
+    assert result["words"][0]["prosody"]["unexpectedBreakConfidence"] is None
+    assert result["words"][1]["prosody"]["missingBreakConfidence"] == 0.92
+    assert result["words"][1]["prosody"]["unexpectedBreakConfidence"] is None
+
+
+def test_all_omission_read_aloud_is_rejected_as_speech_not_recognized(response):
+    for word in response["NBest"][0]["Words"]:
+        word["ErrorType"] = "Omission"
+        word["AccuracyScore"] = 0
+    response["NBest"][0].update(AccuracyScore=0, FluencyScore=0, CompletenessScore=0, PronScore=0)
+    with pytest.raises(HTTPException) as error:
+        azure.normalize_assessment(response, 3.0, "read-aloud-v2", "My name.")
+    assert error.value.status_code == 422
+    assert error.value.detail == "speech_not_recognized"

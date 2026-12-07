@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
@@ -19,7 +20,14 @@ class SpeakingController extends ChangeNotifier {
     this.vocabulary,
     this.profileAvatarUrl,
     Stopwatch? stopwatch,
-  }) : _elapsed = stopwatch ?? Stopwatch();
+    bool? validateSpeechSignal,
+  }) : _elapsed = stopwatch ?? Stopwatch(),
+       _validateSpeechSignal =
+           validateSpeechSignal ?? (recorder is DeviceSpeakingRecorder);
+
+  static const String silentRecordingMessage =
+      'Chưa thu được giọng nói từ micro. Hãy kiểm tra micro trên thiết bị (hoặc cài đặt micro của MuMu Player) rồi ghi lại.';
+
   final SpeakingRepository repository;
   final SpeakingRecorder recorder;
   final String accountId;
@@ -27,8 +35,9 @@ class SpeakingController extends ChangeNotifier {
   final ConversationRecordingStore conversationRecordings;
   final VocabularyController? vocabulary;
   final String? Function()? profileAvatarUrl;
+  final bool _validateSpeechSignal;
   bool _disposed = false, initialized = false, busy = false, recording = false;
-  bool checking = false, enabled = true;
+  bool checking = false, enabled = true, _audioSilent = false;
   String? error, audioPath, _requestId, _submissionId;
   Json? prompt, submission;
   List<Json> prompts = [];
@@ -273,6 +282,7 @@ class SpeakingController extends ChangeNotifier {
         return;
       }
       audioPath = null;
+      _audioSilent = false;
       submission = null;
       seconds = 0;
       recording = true;
@@ -329,7 +339,23 @@ class SpeakingController extends ChangeNotifier {
           'Bản thu rỗng hoặc quá lớn. Vui lòng ghi lại tối đa $maxSeconds giây.',
         );
       }
-      if (active) audioPath = path;
+      var hasSignal = true;
+      if (_validateSpeechSignal) {
+        hasSignal = await Isolate.run(
+          () => readSpeakingWavHasSpeechSignal(path),
+        );
+        if (!active) {
+          await recorder.clear();
+          return;
+        }
+      }
+      if (active) {
+        audioPath = path;
+        _audioSilent = !hasSignal;
+        if (_audioSilent) {
+          error = silentRecordingMessage;
+        }
+      }
     } catch (e) {
       if (active) error = _message(e);
     } finally {
@@ -384,6 +410,11 @@ class SpeakingController extends ChangeNotifier {
         prompt == null ||
         !enabled ||
         serviceUnavailable) {
+      return;
+    }
+    if (_audioSilent) {
+      error = silentRecordingMessage;
+      _changed();
       return;
     }
     busy = true;
@@ -462,6 +493,7 @@ class SpeakingController extends ChangeNotifier {
     recording = false;
     await recorder.clear();
     audioPath = null;
+    _audioSilent = false;
     seconds = 0;
     error = null;
     await _clearPending();
@@ -474,6 +506,7 @@ class SpeakingController extends ChangeNotifier {
     recording = false;
     await recorder.clear();
     audioPath = null;
+    _audioSilent = false;
   }
 
   @override

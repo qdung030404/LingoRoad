@@ -73,7 +73,18 @@ if ($FirebaseConfig) {
         }
     }
 }
-if ($device -notlike 'emulator-*' -and $ApiBaseUrl -eq 'http://10.0.2.2:3000') {
+function Test-IsAndroidAvd {
+    param(
+        [string]$Adb,
+        [string]$Serial
+    )
+    if ($Serial -notlike 'emulator-*') { return $false }
+    $hardware = ((& $Adb -s $Serial shell getprop ro.hardware 2>$null) | Out-String).Trim().ToLowerInvariant()
+    $hvPlatform = ((& $Adb -s $Serial shell getprop ro.build.hv.platform 2>$null) | Out-String).Trim().ToLowerInvariant()
+    if ($hvPlatform -eq 'vbox') { return $false }
+    return $hardware -in @('ranchu', 'goldfish')
+}
+if (-not (Test-IsAndroidAvd -Adb $adbTool -Serial $device) -and $ApiBaseUrl -eq 'http://10.0.2.2:3000') {
     & $adbTool -s $device reverse tcp:3000 tcp:3000
     if ($LASTEXITCODE -ne 0) { throw 'ADB reverse that bai.' }
     $ApiBaseUrl = 'http://127.0.0.1:3000'

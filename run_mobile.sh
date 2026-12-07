@@ -170,7 +170,21 @@ if [[ -n "$FIREBASE_CONFIG" && -f "$FIREBASE_CONFIG" ]]; then
   fi
 fi
 
-if [[ ! "$DEVICE" =~ ^emulator- ]] && [[ "$API_BASE_URL" == "http://10.0.2.2:3000" ]]; then
+is_android_avd() {
+  local serial="$1"
+  if [[ ! "$serial" =~ ^emulator- ]]; then
+    return 1
+  fi
+  local hardware hv_platform
+  hardware="$("$ADB_TOOL" -s "$serial" shell getprop ro.hardware 2>/dev/null | tr -d '\r\n' | tr '[:upper:]' '[:lower:]' || true)"
+  hv_platform="$("$ADB_TOOL" -s "$serial" shell getprop ro.build.hv.platform 2>/dev/null | tr -d '\r\n' | tr '[:upper:]' '[:lower:]' || true)"
+  if [[ "$hv_platform" == "vbox" ]]; then
+    return 1
+  fi
+  [[ "$hardware" == "ranchu" || "$hardware" == "goldfish" ]]
+}
+
+if ! is_android_avd "$DEVICE" && [[ "$API_BASE_URL" == "http://10.0.2.2:3000" ]]; then
   "$ADB_TOOL" -s "$DEVICE" reverse tcp:3000 tcp:3000
   API_BASE_URL="http://127.0.0.1:3000"
 fi

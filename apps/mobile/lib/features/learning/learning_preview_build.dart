@@ -45,7 +45,6 @@ extension _LearningPreviewBuild on _LearningPreviewState {
             children: [
               NotificationListener<ScrollNotification>(
                 onNotification: (notification) {
-                  _onPreviewScroll(notification);
                   _syncSubTabOnIncomingSwipe(notification);
                   return false;
                 },
@@ -109,36 +108,38 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                   ),
                 ),
               ),
-              if (aiTutor != null)
-                AnimatedBuilder(
-                  animation: Listenable.merge([aiTutor!, _isTutorScrollDimmed]),
-                  builder: (context, _) => AiTutorFloatingBubble(
-                    controller: aiTutor!,
-                    isScrolling: _isTutorScrollDimmed.value,
-                    onTap: _openAiTutorSheet,
-                    onHideWithFeedback: _hideAiTutorBubbleWithSnackBar,
-                  ),
-                ),
             ],
           ),
         ),
       ),
-      builder: (context, tab, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value:
-            (tab == 0 || tab == 4
-                    ? SystemUiOverlayStyle.light
-                    : SystemUiOverlayStyle.dark)
-                .copyWith(
-                  statusBarColor: Colors.transparent,
-                  systemNavigationBarColor: AppColors.grey25,
-                  systemNavigationBarIconBrightness: Brightness.dark,
-                ),
-        child: child!,
+      builder: (context, tab, child) => PopScope<void>(
+        canPop: tab == 0,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && selectedTab.value != 0) {
+            switchTab(0);
+          }
+        },
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value:
+              (tab == 0 || tab == 4
+                      ? SystemUiOverlayStyle.light
+                      : SystemUiOverlayStyle.dark)
+                  .copyWith(
+                    statusBarColor: Colors.transparent,
+                    systemNavigationBarColor: AppColors.grey25,
+                    systemNavigationBarIconBrightness: Brightness.dark,
+                  ),
+          child: child!,
+        ),
       ),
     );
-    return LookupScope.fromData(
-      data: _previewLookupScopeData(),
-      child: widget.account == null ? PreviewSurface(child: surface) : surface,
+    return AiTutorScreenPolicy(
+      visible: true,
+      bottomClearance: 96,
+      child: LookupScope.fromData(
+        data: _previewLookupScopeData(),
+        child: widget.account == null ? PreviewSurface(child: surface) : surface,
+      ),
     );
   }
 
@@ -664,7 +665,28 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           onOpenHistory: learning != null
               ? () => previewPush(
                   context,
-                  LearningHistoryPage(controller: learning!),
+                  LearningHistoryPage(
+                    controller: learning!,
+                    showSkillFilters: true,
+                  ),
+                )
+              : null,
+          onOpenFullHistory: learning != null
+              ? (activities) => previewPush(
+                  context,
+                  LearningHistoryPage(
+                    controller: learning!,
+                    showSkillFilters: true,
+                    extraActivities: activities
+                        .where(
+                          (a) => !const {
+                            'READING',
+                            'LISTENING',
+                            'GRAMMAR',
+                          }.contains(a.skillKey.toUpperCase()),
+                        )
+                        .toList(growable: false),
+                  ),
                 )
               : null,
           onOpenWeeklyPlan: () =>

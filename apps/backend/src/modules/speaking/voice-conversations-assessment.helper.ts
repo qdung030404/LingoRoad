@@ -192,16 +192,24 @@ export async function processConversationAssessment(params: {
       ? (content.taskResults as Record<string, any>[])
       : [];
     const byId = new Map(existingResults.map((item) => [String(item.id), item]));
+    const hasEvaluatedContent = content.status === 'succeeded';
     content.taskResults = (roleplay.tasks as Record<string, any>[]).map((task) => {
       const tid = String(task.id ?? '');
       const item = byId.get(tid);
-      const completed = Boolean(item?.completed) || liveSet.has(tid);
+      const hasGroundedDecision =
+        hasEvaluatedContent && item != null && typeof item.completed === 'boolean';
+      const completed = hasGroundedDecision
+        ? Boolean(item.completed)
+        : Boolean(item?.completed) || liveSet.has(tid);
       return {
         id: tid,
         titleVi: String(task.titleVi ?? item?.titleVi ?? ''),
         titleEn: String(task.titleEn ?? item?.titleEn ?? ''),
         completed,
-        quote: typeof item?.quote === 'string' && transcript.includes(item.quote) ? item.quote : null,
+        quote:
+          completed && typeof item?.quote === 'string' && transcript.includes(item.quote)
+            ? item.quote
+            : null,
         feedbackVi:
           typeof item?.feedbackVi === 'string' && item.feedbackVi.trim()
             ? item.feedbackVi.trim()

@@ -489,4 +489,74 @@ describe('Voice conversations account boundaries and replay', () => {
     expect(deleted).toEqual({ deletedId: 'custom-rp-1' });
     expect(prisma.speakingPrompt.delete).toHaveBeenCalledWith({ where: { id: 'custom-rp-1' } });
   });
+
+  it('prefers grounded post-session roleplay task evaluation over stale live completedTaskIds', async () => {
+    const turns = [
+      { providerItemId: 'q1', role: 'ASSISTANT', transcript: 'Hi! How do you know Amy?' },
+      { providerItemId: 'u1', role: 'USER', transcript: 'Amy is my friend from school.' },
+    ];
+    let current: any = {
+      ...row,
+      id: 'rp-contradict',
+      status: 'ENDED',
+      assessmentStatus: 'UNASSESSED',
+      turns,
+      topicSnapshot: {
+        ...row.topicSnapshot,
+        conversationKind: 'ROLEPLAY',
+        completedTaskIds: ['task-1', 'task-2'],
+        roleplay: {
+          tasks: [
+            { id: 'task-1', titleVi: 'Giới thiệu mối quan hệ', titleEn: 'Explain how you know Amy' },
+            { id: 'task-2', titleVi: 'Đề xuất giữ liên lạc', titleEn: 'Suggest staying in touch' },
+          ],
+        },
+      },
+    };
+    prisma.voiceConversation.findFirst.mockImplementation(async () => current);
+    prisma.voiceConversation.updateMany.mockImplementation(async ({ data }: any) => {
+      current = { ...current, ...data };
+      return { count: 1 };
+    });
+    ml.scoreConversationContent = jest.fn().mockResolvedValue({
+      status: 'succeeded',
+      rubricVersion: 'roleplay-content-v1',
+      assessmentScope: 'whole_conversation',
+      vocabulary: 80,
+      grammar: 80,
+      topic: 80,
+      overall: 80,
+      strengths: [],
+      improvements: [],
+      taskResults: [
+        {
+          id: 'task-1',
+          completed: true,
+          quote: 'Amy is my friend from school.',
+          feedbackVi: 'Bạn đã giới thiệu rõ ràng.',
+        },
+        {
+          id: 'task-2',
+          completed: false,
+          quote: null,
+          feedbackVi: 'Bạn chưa đề xuất giữ liên lạc trong cuộc trò chuyện.',
+        },
+      ],
+    });
+
+    await service.assess('user-a', 'rp-contradict');
+    await new Promise((resolve) => setImmediate(resolve));
+
+    const results = current.assessment.content.taskResults;
+    expect(results).toEqual([
+      expect.objectContaining({ id: 'task-1', completed: true, quote: 'Amy is my friend from school.' }),
+      expect.objectContaining({
+        id: 'task-2',
+        completed: false,
+        quote: null,
+        feedbackVi: 'Bạn chưa đề xuất giữ liên lạc trong cuộc trò chuyện.',
+      }),
+    ]);
+    expect((service as any).extractCompletedTasksFromSession(current)).toEqual(['task-1']);
+  });
 });

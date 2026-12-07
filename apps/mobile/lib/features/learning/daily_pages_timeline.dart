@@ -14,12 +14,16 @@ class DailyStudyMinutesStrip extends StatelessWidget {
                 daily.preferences?['dailyGoalMinutes'] as num? ??
                 10)
             .toInt();
+    final defaultGoal = (daily.preferences?['dailyGoalMinutes'] as num?)
+        ?.toInt();
+    final hasCustomTodayGoal =
+        defaultGoal != null && defaultGoal > 0 && defaultGoal != goal;
     final ratio = goal > 0 ? (seconds / (goal * 60)).clamp(0.0, 1.0) : 0.0;
     final goalMet = today['goalMet'] == true;
 
     return Container(
       key: const Key('dailyHomeMinutesStrip'),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
       decoration: BoxDecoration(
         color: AppColors.grey25,
         borderRadius: BorderRadius.circular(12),
@@ -28,61 +32,65 @@ class DailyStudyMinutesStrip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
+          LayoutBuilder(
+            builder: (context, constraints) => FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: constraints.maxWidth),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Icon(
-                      goalMet
-                          ? Icons.check_circle_rounded
-                          : Icons.schedule_rounded,
-                      size: 19,
-                      color: goalMet
-                          ? const Color(0xFF1E713B)
-                          : const Color(0xFF2E7D4A),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        goalMet
-                            ? 'Đã đạt mục tiêu ngày'
-                            : 'Thời gian học hôm nay',
-                        key: goalMet ? const Key('dailyGoalMet') : null,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: designText(
-                          14.5,
-                          weight: goalMet ? FontWeight.w700 : FontWeight.w600,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          goalMet
+                              ? Icons.check_circle_rounded
+                              : Icons.schedule_rounded,
+                          size: 17,
                           color: goalMet
                               ? const Color(0xFF1E713B)
-                              : const Color(0xFF334155),
+                              : const Color(0xFF2E7D4A),
                         ),
-                      ),
+                        const SizedBox(width: 6),
+                        Text(
+                          goalMet
+                              ? 'Đã đạt mục tiêu ngày'
+                              : 'Thời gian học hôm nay',
+                          key: goalMet ? const Key('dailyGoalMet') : null,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: designText(
+                            13.5,
+                            weight: goalMet ? FontWeight.w700 : FontWeight.w600,
+                            color: goalMet
+                                ? const Color(0xFF1E713B)
+                                : const Color(0xFF334155),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      formatCompactDailyStudyTime(seconds, goal),
+                      key: const Key('dailyHomeStudyTime'),
+                      maxLines: 1,
+                      softWrap: false,
+                      textAlign: TextAlign.right,
+                      style:
+                          designText(
+                            14,
+                            weight: FontWeight.w800,
+                            color: const Color(0xFF1E713B),
+                          ).copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 152),
-                child: Text(
-                  formatCompactDailyStudyTime(seconds, goal),
-                  key: const Key('dailyHomeStudyTime'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
-                  style:
-                      designText(
-                        15,
-                        weight: FontWeight.w800,
-                        color: const Color(0xFF1E713B),
-                      ).copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: 10),
           ClipRRect(
@@ -94,6 +102,20 @@ class DailyStudyMinutesStrip extends StatelessWidget {
               color: const Color(0xFF48A860),
             ),
           ),
+          if (hasCustomTodayGoal) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Mục tiêu riêng hôm nay · Mặc định hồ sơ: $defaultGoal phút/ngày',
+              key: const Key('dailyGoalOverrideHint'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: designText(
+                11.5,
+                weight: FontWeight.w500,
+                color: const Color(0xFF64748B),
+              ),
+            ),
+          ],
         ],
       ),
     );

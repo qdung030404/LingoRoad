@@ -63,12 +63,26 @@ def _segments(entry: dict, key: str, label: str, duration: float) -> list:
 def _word_details(entry: dict, scores: dict, duration: float, confidence_parser=_confidence) -> dict:
     feedback = entry.get("Feedback", scores.get("Feedback", {})).get("Prosody", {})
     breaks, intonation = feedback.get("Break", {}), feedback.get("Intonation", {})
+    raw_break_errors = breaks.get("ErrorTypes")
+    break_errors = set(raw_break_errors) if isinstance(raw_break_errors, list) and raw_break_errors else None
+    raw_unexpected = breaks.get("UnexpectedBreak", {}).get("Confidence")
+    raw_missing = breaks.get("MissingBreak", {}).get("Confidence")
+    unexpected = (
+        None
+        if break_errors is not None and "UnexpectedBreak" not in break_errors
+        else confidence_parser(raw_unexpected)
+    )
+    missing = (
+        None
+        if break_errors is not None and "MissingBreak" not in break_errors
+        else confidence_parser(raw_missing)
+    )
     return {**_timing(entry, duration),
             "phonemes": _segments(entry, "Phonemes", "Phoneme", duration),
             "syllables": _segments(entry, "Syllables", "Syllable", duration),
             "prosody": {
-                "unexpectedBreakConfidence": confidence_parser(breaks.get("UnexpectedBreak", {}).get("Confidence")),
-                "missingBreakConfidence": confidence_parser(breaks.get("MissingBreak", {}).get("Confidence")),
+                "unexpectedBreakConfidence": unexpected,
+                "missingBreakConfidence": missing,
                 "monotone": "Monotone" in intonation.get("ErrorTypes", []) if intonation else None,
             }}
 
@@ -165,6 +179,8 @@ def normalize_assessment(payload: dict, duration: float, profile: str = "read-al
             words.append(normalized)
         if not words:
             raise ValueError("missing words")
+        if all(word["errorType"] == "Omission" for word in words):
+            raise HTTPException(422, "speech_not_recognized")
         messages = []
         for error, message in (("Omission", "Từ chưa đọc"), ("Insertion", "Từ đọc thêm"), ("Mispronunciation", "Từ cần luyện theo lingoRoad")):
             selected = [word["word"] for word in words if word["errorType"] == error]

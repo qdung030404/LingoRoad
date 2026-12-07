@@ -106,4 +106,40 @@ void main() {
     expect(await helper.speak('after'), isFalse);
     expect(speakCalls, 1);
   });
+
+  test('fails fast without speaking when setLanguage reports unavailable', () async {
+    final methods = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          methods.add(call.method);
+          if (call.method == 'setLanguage') return 0;
+          return 1;
+        });
+
+    final helper = VocabularyTtsHelper();
+    expect(await helper.speak('airport'), isFalse);
+    expect(methods, ['setLanguage']);
+    helper.dispose();
+  });
+
+  test('returns false and issues stop when speak times out', () async {
+    final pending = Completer<int>();
+    final methods = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          methods.add(call.method);
+          if (call.method == 'speak') return pending.future;
+          return 1;
+        });
+
+    final helper = VocabularyTtsHelper(
+      null,
+      const Duration(milliseconds: 50),
+      const Duration(milliseconds: 50),
+    );
+    expect(await helper.speak('passport'), isFalse);
+    expect(methods.where((m) => m == 'stop').length, 2);
+    pending.complete(1);
+    helper.dispose();
+  });
 }

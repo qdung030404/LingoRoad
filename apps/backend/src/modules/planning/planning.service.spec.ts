@@ -94,6 +94,74 @@ describe('Duration override at the learning-day boundary', () => {
       jest.useRealTimers();
     }
   });
+
+  it('clears stale today dailyGoalMinutesOverride when default goal changes without todayDuration', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-11-02T03:00:00Z'));
+    try {
+      let profile = {
+        userId: 'u',
+        dailyGoalMinutes: 15,
+        preferredKinds: ['READING'],
+        preferencesVersion: 1,
+        learningPurpose: 'GENERAL',
+        targetCefr: 'B1',
+        selfAssessedCefr: 'A2',
+      };
+      const plans = new Map<string, any>();
+      const db: any = {
+        $executeRaw: jest.fn(async () => 1),
+        userProfile: {
+          findUnique: jest.fn(async () => profile),
+          update: jest.fn(async ({ data }: any) => {
+            profile = {
+              ...profile,
+              dailyGoalMinutes: data.dailyGoalMinutes ?? profile.dailyGoalMinutes,
+              preferredKinds: data.preferredKinds ?? profile.preferredKinds,
+              preferencesVersion: profile.preferencesVersion + 1,
+            };
+            return profile;
+          }),
+        },
+        learningDayPlan: {
+          findUnique: jest.fn(async ({ where: { userId_date: { date } } }: any) => plans.get(date) ?? null),
+          upsert: jest.fn(async ({ where: { userId_date: { date } }, create, update }: any) => {
+            const existing = plans.get(date);
+            const saved = existing
+              ? { ...existing, ...update, version: existing.version + 1, updatedAt: new Date() }
+              : { id: `plan-${date}`, version: 1, updatedAt: new Date(), ...create };
+            plans.set(date, saved);
+            return saved;
+          }),
+        },
+        learningLesson: { findMany: jest.fn(async () => [lesson('reading-1'), lesson('reading-2')]) },
+        learningAttempt: { findMany: jest.fn(async () => []) },
+        placementSession: { findFirst: jest.fn(async () => null) },
+        $queryRaw: jest.fn(async () => []),
+      };
+      db.$transaction = (work: (tx: unknown) => Promise<unknown>) => work(db);
+      const service = new PlanningService(db as unknown as PrismaService);
+      const initial = (await service.ensureToday('u')).plan!;
+      await service.updatePreferences('u', {
+        expectedVersion: 1,
+        dailyGoalMinutes: 15,
+        preferredKinds: ['READING'],
+        todayDuration: { date: initial.date, expectedPlanVersion: initial.version, minutes: 25 },
+      });
+      expect(plans.get(initial.date)?.dailyGoalMinutesOverride).toBe(25);
+      expect(plans.get(initial.date)?.dailyGoalMinutes).toBe(25);
+
+      // Updating default goal from Profile (without todayDuration) must clear the stale override.
+      await service.updatePreferences('u', {
+        expectedVersion: 1,
+        dailyGoalMinutes: 5,
+        preferredKinds: ['READING'],
+      });
+      expect(plans.get(initial.date)?.dailyGoalMinutesOverride).toBeNull();
+      expect(plans.get(initial.date)?.dailyGoalMinutes).toBe(5);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
 
 describe('Daily planning policy', () => {

@@ -8,6 +8,8 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/app_feedback.dart';
+import '../../shared/contextual_lookup_text.dart';
+import '../ai_tutor/ai_tutor_overlay_host.dart';
 import '../placement/audio_controls.dart';
 import 'level_up_controller.dart';
 import 'level_up_models.dart';
@@ -189,8 +191,11 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
     final isUrgent =
         _remaining.inSeconds <= 60 && stage?.status == 'IN_PROGRESS';
 
-    return PopScope(
-      canPop: stage?.status != 'IN_PROGRESS',
+    return AiTutorScreenPolicy(
+      visible: false,
+      child: LookupScope.disabled(
+        child: PopScope(
+          canPop: stage?.status != 'IN_PROGRESS',
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_confirmBack());
       },
@@ -262,6 +267,8 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
                 )
               : _buildQuestionView(context, stage),
         ),
+      ),
+      ),
       ),
     );
   }

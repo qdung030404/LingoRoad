@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -79,6 +80,138 @@ Uint8List limitSpeakingWav(Uint8List bytes, {int maxSeconds = 30}) {
   header.setUint32(40, length, Endian.little);
   out.setRange(44, out.length, bytes, start);
   return out;
+}
+
+({int byteRate, int dataStart, int dataSize, bool isPcm16Mono})?
+_inspectWavHeader(Uint8List bytes) {
+  if (bytes.length < 44) return null;
+  final input = ByteData.sublistView(bytes);
+  String tag(int offset) =>
+      String.fromCharCodes(bytes.sublist(offset, offset + 4));
+  if (tag(0) != 'RIFF' || tag(8) != 'WAVE') return null;
+  int byteRate = 0;
+  bool isPcm16Mono = false;
+  for (var pos = 12; pos + 8 <= bytes.length;) {
+    final length = input.getUint32(pos + 4, Endian.little);
+    final end = pos + 8 + length;
+    if (tag(pos) == 'fmt ' && length >= 16 && pos + 24 <= bytes.length) {
+      final audioFormat = input.getUint16(pos + 8, Endian.little);
+      final channels = input.getUint16(pos + 10, Endian.little);
+      byteRate = input.getUint32(pos + 16, Endian.little);
+      final bitsPerSample = input.getUint16(pos + 22, Endian.little);
+      isPcm16Mono = audioFormat == 1 && channels == 1 && bitsPerSample == 16;
+    }
+    if (tag(pos) == 'data') {
+      final available = bytes.length - (pos + 8);
+      final dataSize = length <= available ? length : available;
+      if (dataSize <= 0) return null;
+      return (
+        byteRate: byteRate,
+        dataStart: pos + 8,
+        dataSize: dataSize,
+        isPcm16Mono: isPcm16Mono,
+      );
+    }
+    if (end > bytes.length) return null;
+    pos = end + (length.isOdd ? 1 : 0);
+  }
+  return null;
+}
+
+/// Computes duration of a PCM WAV byte buffer from its `fmt ` and `data` chunks.
+Duration? speakingWavDuration(Uint8List bytes) {
+  final info = _inspectWavHeader(bytes);
+  if (info == null || info.byteRate <= 0 || info.dataSize <= 0) return null;
+  final ms = (info.dataSize * 1000 / info.byteRate).round();
+  return Duration(milliseconds: ms);
+}
+
+/// Reads WAV duration directly from chunk headers without decoding the full file.
+Future<Duration?> readSpeakingWavDuration(String path) async {
+  try {
+    final file = File(path);
+    if (!await file.exists()) return null;
+    final raf = await file.open();
+    try {
+      final fileLen = await raf.length();
+      if (fileLen < 44) return null;
+      final riff = await raf.read(12);
+      if (riff.length < 12) return null;
+      if (String.fromCharCodes(riff.sublist(0, 4)) != 'RIFF' ||
+          String.fromCharCodes(riff.sublist(8, 12)) != 'WAVE') {
+        return null;
+      }
+      var pos = 12;
+      var byteRate = 0;
+      while (pos + 8 <= fileLen) {
+        await raf.setPosition(pos);
+        final chunkHeader = await raf.read(8);
+        if (chunkHeader.length < 8) return null;
+        final id = String.fromCharCodes(chunkHeader.sublist(0, 4));
+        final length = ByteData.sublistView(
+          chunkHeader,
+        ).getUint32(4, Endian.little);
+        if (id == 'fmt ' && length >= 16) {
+          final fmt = await raf.read(16);
+          if (fmt.length < 16) return null;
+          byteRate = ByteData.sublistView(fmt).getUint32(8, Endian.little);
+        } else if (id == 'data') {
+          if (byteRate <= 0) return null;
+          final available = fileLen - (pos + 8);
+          final dataSize = length <= available ? length : available;
+          if (dataSize <= 0) return null;
+          return Duration(milliseconds: (dataSize * 1000 / byteRate).round());
+        }
+        pos += 8 + length + (length.isOdd ? 1 : 0);
+      }
+      return null;
+    } finally {
+      await raf.close();
+    }
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Returns true if a PCM16 mono WAV has actual AC signal variance above silence.
+/// Subtracting the DC mean catches both all-zero silence and emulator stuck-rail
+/// DC offsets (e.g. MuMu Player outputting constant +/-32767 frames).
+bool speakingWavHasSpeechSignal(Uint8List bytes, {double minAcRms = 10.0}) {
+  final info = _inspectWavHeader(bytes);
+  if (info == null || !info.isPcm16Mono) return false;
+  final sampleCount = info.dataSize ~/ 2;
+  if (sampleCount == 0) return false;
+  final view = ByteData.sublistView(
+    bytes,
+    info.dataStart,
+    info.dataStart + sampleCount * 2,
+  );
+  double sum = 0;
+  for (var i = 0; i < sampleCount; i++) {
+    sum += view.getInt16(i * 2, Endian.little);
+  }
+  final mean = sum / sampleCount;
+  double varianceSum = 0;
+  for (var i = 0; i < sampleCount; i++) {
+    final diff = view.getInt16(i * 2, Endian.little) - mean;
+    varianceSum += diff * diff;
+  }
+  final acRms = math.sqrt(varianceSum / sampleCount);
+  return acRms >= minAcRms;
+}
+
+Future<bool> readSpeakingWavHasSpeechSignal(
+  String path, {
+  double minAcRms = 10.0,
+}) async {
+  try {
+    final file = File(path);
+    if (!await file.exists()) return false;
+    final bytes = await file.readAsBytes();
+    return speakingWavHasSpeechSignal(bytes, minAcRms: minAcRms);
+  } catch (_) {
+    return false;
+  }
 }
 
 /// Called once before runApp, when no recorder can be active.

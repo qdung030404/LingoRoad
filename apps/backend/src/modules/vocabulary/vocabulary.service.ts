@@ -175,7 +175,20 @@ export class VocabularyService {
         ${cursor ? Prisma.sql`JOIN cursor_anchor ca ON (d.created_at, d.id) >= (ca.created_at, ca.id)` : Prisma.empty}
         WHERE d.user_id = ${userId}::uuid
           AND d.deleted_at IS NULL
-          ${likePattern ? Prisma.sql`AND d.name ILIKE ${likePattern}` : Prisma.empty}
+          ${
+            likePattern
+              ? Prisma.sql`AND (
+                d.name ILIKE ${likePattern}
+                OR EXISTS (
+                  SELECT 1
+                  FROM vocabulary_words w
+                  WHERE w.deck_id = d.id
+                    AND w.deleted_at IS NULL
+                    AND (w.english ILIKE ${likePattern} OR w.meaning ILIKE ${likePattern})
+                )
+              )`
+              : Prisma.empty
+          }
         ORDER BY d.created_at ASC, d.id ASC
         LIMIT ${take}
         ${cursor ? Prisma.sql`OFFSET 1` : Prisma.empty}

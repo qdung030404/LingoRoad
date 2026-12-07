@@ -54,6 +54,7 @@ class ProgressDashboard extends StatefulWidget {
     this.onTogglePreviousLevels,
     this.onOpenDailyPlan,
     this.onOpenHistory,
+    this.onOpenFullHistory,
     this.onOpenWeeklyPlan,
     this.onReviewVocabulary,
     this.onOpenVocabularyDeck,
@@ -85,6 +86,7 @@ class ProgressDashboard extends StatefulWidget {
   final VoidCallback? onTogglePreviousLevels;
   final VoidCallback? onOpenDailyPlan;
   final VoidCallback? onOpenHistory;
+  final void Function(List<ProgressActivityItem> activities)? onOpenFullHistory;
   final VoidCallback? onOpenWeeklyPlan;
   final VoidCallback? onReviewVocabulary;
   final ValueChanged<String>? onOpenVocabularyDeck;
@@ -945,6 +947,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
             measured: measured,
             hasActivity: hasActivity,
             isToday: i == rawExtDays.length - 1,
+            activeSeconds: secs,
           ),
         );
       }
@@ -1013,6 +1016,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
           measured: measured,
           hasActivity: hasActivity,
           isToday: i == 27,
+          activeSeconds: secs,
         ),
       );
     }
@@ -2297,6 +2301,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
               : (dt != null ? _shortDate(dt) : rawDate),
           scoreText: (row['scoreText'] as String?)?.trim() ?? '',
           cefrLevel: (row['cefrLevel'] as String?)?.trim(),
+          timestamp: dt,
         ),
         dt,
       );
@@ -2318,6 +2323,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
           dateShort: e.submittedAt != null ? _shortDate(e.submittedAt!) : '',
           scoreText: scoreText,
           cefrLevel: e.cefrLevel,
+          timestamp: e.submittedAt,
         ),
         e.submittedAt,
       );
@@ -2344,6 +2350,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
               : progressSkillThemeFor(kind).fullName,
           dateShort: dt != null ? _shortDate(dt) : '',
           scoreText: scoreText,
+          timestamp: dt,
         ),
         dt,
       );
@@ -2359,6 +2366,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
           dateShort: s.submittedAt != null ? _shortDate(s.submittedAt!) : '',
           scoreText: s.score100 != null ? '${s.score100}%' : 'Hoàn thành',
           cefrLevel: s.cefrLevel,
+          timestamp: s.submittedAt,
         ),
         s.submittedAt,
       );
@@ -2376,6 +2384,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
           dateShort: dt != null ? _shortDate(dt) : 'Gần đây',
           scoreText: '${a.score10.toStringAsFixed(1)}/10',
           cefrLevel: a.cefrLevel,
+          timestamp: dt,
         ),
         dt,
       );
@@ -2387,7 +2396,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
         return cmp != 0 ? cmp : a.order.compareTo(b.order);
       });
     }
-    return [for (final entry in merged.take(25)) entry.item];
+    return [for (final entry in merged) entry.item];
   }
 
   void _openMilestoneDetail({
@@ -2960,8 +2969,10 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     void openHistoryModal() {
       showProgressHistorySheet(
         context: context,
-        activities: recentActivities,
-        onOpenHistory: widget.onOpenHistory,
+        activities: recentActivities.take(25).toList(growable: false),
+        onOpenHistory: widget.onOpenFullHistory != null
+            ? () => widget.onOpenFullHistory!(recentActivities)
+            : widget.onOpenHistory,
       );
     }
 
@@ -3238,6 +3249,11 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
               trackedDays28: daysData.trackedDays28,
               todayMinutes: todayMinutes,
               todayGoalMinutes: todayGoalMinutes,
+              defaultGoalMinutes:
+                  ((widget.daily?.preferences ??
+                              widget.learning?.daily?.preferences)?['dailyGoalMinutes']
+                          as num?)
+                      ?.toInt(),
             ),
           ),
           SizedBox(height: cardGap),

@@ -7,6 +7,8 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/app_feedback.dart';
+import '../../shared/contextual_lookup_text.dart';
+import '../ai_tutor/ai_tutor_overlay_host.dart';
 import 'level_up_controller.dart';
 import 'level_up_models.dart';
 
@@ -84,8 +86,11 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
   @override
   Widget build(BuildContext context) {
     final stage = _stage;
-    return Scaffold(
-      backgroundColor: AppColors.backgroundLight,
+    return AiTutorScreenPolicy(
+      visible: false,
+      child: LookupScope.disabled(
+        child: Scaffold(
+          backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: AppColors.surfaceLight,
@@ -101,6 +106,8 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
                 onDone: () => Navigator.of(context).pop(true),
               )
             : _buildEditorView(context, stage),
+      ),
+      ),
       ),
     );
   }

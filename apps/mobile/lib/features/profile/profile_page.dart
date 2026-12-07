@@ -82,13 +82,25 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
   String? _onboardingNotice;
 
   // Profile overview state
+  final ScrollController _overviewScrollController = ScrollController();
+  final ValueNotifier<double> _overviewScrollOffset = ValueNotifier<double>(0);
   ReminderCoordinator? _reminderCoordinator;
   Json? _preferencesSnapshot;
   bool _savingAvatar = false;
 
+  void _handleOverviewScroll() {
+    if (!_overviewScrollController.hasClients) return;
+    final next = _overviewScrollController.offset;
+    if ((next - _overviewScrollOffset.value).abs() >= 1.0 ||
+        (next <= 0 && _overviewScrollOffset.value != 0)) {
+      _overviewScrollOffset.value = next;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _overviewScrollController.addListener(_handleOverviewScroll);
     if (!widget.onboarding) {
       WidgetsBinding.instance.addObserver(this);
       _reminderCoordinator = ReminderCoordinator(
@@ -159,6 +171,9 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _overviewScrollController.removeListener(_handleOverviewScroll);
+    _overviewScrollController.dispose();
+    _overviewScrollOffset.dispose();
     if (!widget.onboarding) {
       WidgetsBinding.instance.removeObserver(this);
     }
@@ -588,71 +603,127 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
     final bottomInset = math.max(28.0, MediaQuery.paddingOf(context).bottom + 20);
     final canPop = Navigator.of(context).canPop();
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: ProfilePalette.background,
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ),
-      child: Scaffold(
-        backgroundColor: ProfilePalette.background,
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final isNarrow = constraints.maxWidth < 340;
-            final heroBackdropHeight =
-                topInset +
-                (showStatsStrip
-                    ? (isNarrow ? 398.0 : 416.0)
-                    : (isNarrow ? 346.0 : 362.0));
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 340;
+        final heroBackdropHeight =
+            topInset +
+            (showStatsStrip
+                ? (isNarrow ? 398.0 : 416.0)
+                : (isNarrow ? 346.0 : 362.0));
+        final lightStatusThreshold = math.max(
+          48.0,
+          heroBackdropHeight - topInset - 28.0,
+        );
 
-            return SingleChildScrollView(
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: heroBackdropHeight,
-                    child: const _ProfileHeroBackdrop(),
-                  ),
-                  SafeArea(
-                    bottom: false,
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 560),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _HeroTopBar(
-                              canPop: canPop,
-                              onBack: () => Navigator.of(context).pop(),
+        return ValueListenableBuilder<double>(
+          valueListenable: _overviewScrollOffset,
+          builder: (context, scrollOffset, scrollChild) {
+            final pastHero = scrollOffset >= lightStatusThreshold;
+            final showHeroScrim = !pastHero && scrollOffset > 4.0;
+            final overlayStyle =
+                (pastHero
+                        ? SystemUiOverlayStyle.dark
+                        : SystemUiOverlayStyle.light)
+                    .copyWith(
+                      statusBarColor: Colors.transparent,
+                      systemNavigationBarColor: ProfilePalette.background,
+                      systemNavigationBarIconBrightness: Brightness.dark,
+                    );
+
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: overlayStyle,
+              child: Scaffold(
+                backgroundColor: ProfilePalette.background,
+                body: Stack(
+                  children: [
+                    scrollChild!,
+                    if (topInset > 0 && (pastHero || showHeroScrim))
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: topInset,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            key: const Key('profileStatusBarScrim'),
+                            decoration: pastHero
+                                ? const BoxDecoration(
+                                    color: ProfilePalette.background,
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: Color(0xFFE2E8F0),
+                                        width: 0.5,
+                                      ),
+                                    ),
+                                  )
+                                : const BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Color(0xE614532D),
+                                        Color(0xA614532D),
+                                      ],
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+          child: SingleChildScrollView(
+            controller: _overviewScrollController,
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: heroBackdropHeight,
+                  child: const _ProfileHeroBackdrop(),
+                ),
+                SafeArea(
+                  bottom: false,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _HeroTopBar(
+                            canPop: canPop,
+                            onBack: () => Navigator.of(context).pop(),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                            child: _CenteredIdentityHero(
+                              displayName: displayName,
+                              email: email,
+                              avatarUrl: avatarUrl,
+                              isGoogle: isGoogle,
+                              isNarrow: isNarrow,
+                              savingAvatar: _savingAvatar,
+                              onChangeAvatar: _changeAvatar,
+                              onStartEdit: () => _openNameEditor(displayName),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                              child: _CenteredIdentityHero(
-                                displayName: displayName,
-                                email: email,
-                                avatarUrl: avatarUrl,
-                                isGoogle: isGoogle,
-                                isNarrow: isNarrow,
-                                savingAvatar: _savingAvatar,
-                                onChangeAvatar: _changeAvatar,
-                                onStartEdit: () => _openNameEditor(displayName),
-                              ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              16,
+                              0,
+                              16,
+                              bottomInset,
                             ),
-                            Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                16,
-                                0,
-                                16,
-                                bottomInset,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (showStatsStrip) ...[
-                                    _ProfileStatsStrip(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (showStatsStrip) ...[
+                                  _ProfileStatsStrip(
                                       rememberedWords: widget.rememberedWords!,
                                       completedLessons:
                                           widget.completedLessonCount!,
@@ -725,10 +796,9 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                   ),
                 ],
               ),
-            );
-          },
-        ),
-      ),
-    );
+            ),
+          );
+        },
+      );
   }
 }
