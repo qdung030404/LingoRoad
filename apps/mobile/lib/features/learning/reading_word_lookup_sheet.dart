@@ -10,6 +10,7 @@ import '../../shared/figma_widgets.dart';
 import '../ai_tutor/ai_tutor_controller.dart';
 import '../ai_tutor/ai_tutor_models.dart';
 import '../ai_tutor/ai_tutor_sheet.dart';
+import '../dictionary/offline_dictionary_controller.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import '../vocabulary/vocabulary_models.dart';
 import '../vocabulary/vocabulary_tts_helper.dart';
@@ -51,6 +52,7 @@ Future<void> showContextualWordLookup({
   VocabularyController? vocabulary,
   AiTutorController? tutor,
   ApiClient? apiClient,
+  OfflineDictionaryController? offlineDictionary,
   VoidCallback? onInteraction,
   ValueChanged<bool>? onLookupOpenChanged,
   ValueChanged<bool>? onTutorChanged,
@@ -83,6 +85,7 @@ Future<void> showContextualWordLookup({
           vocabulary: vocabulary,
           tutor: tutor,
           apiClient: apiClient,
+          offlineDictionary: offlineDictionary,
           onInteraction: onInteraction,
           isInsideAiTutorSheet: isInsideAiTutorSheet,
         ),
@@ -248,6 +251,7 @@ class _ReadingWordLookupSheet extends StatefulWidget {
     required this.vocabulary,
     required this.tutor,
     required this.apiClient,
+    required this.offlineDictionary,
     required this.onInteraction,
     required this.isInsideAiTutorSheet,
   });
@@ -260,6 +264,7 @@ class _ReadingWordLookupSheet extends StatefulWidget {
   final VocabularyController? vocabulary;
   final AiTutorController? tutor;
   final ApiClient? apiClient;
+  final OfflineDictionaryController? offlineDictionary;
   final VoidCallback? onInteraction;
   final bool isInsideAiTutorSheet;
 
@@ -328,7 +333,9 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
       if (_entries.isEmpty) {
         unawaited(_lookup());
       }
-    } else if (_entries.isEmpty && widget.apiClient != null) {
+    } else if (_entries.isEmpty &&
+        (widget.apiClient != null ||
+            widget.offlineDictionary?.isInstalled == true)) {
       unawaited(_lookup());
     }
   }
@@ -399,24 +406,37 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
 
   Future<void> _lookup() async {
     if (_lookingUp) return;
+    final offlineDict = widget.offlineDictionary;
     final vocabulary = widget.vocabulary;
     final apiClient = widget.apiClient;
+    final canUseOffline = offlineDict != null && offlineDict.isInstalled;
     final canUseVocab = vocabulary != null && vocabulary.active;
-    if (!canUseVocab && apiClient == null) return;
+    if (!canUseOffline && !canUseVocab && apiClient == null) return;
 
     setState(() => _lookingUp = true);
     Json? lookup;
-    if (canUseVocab) {
-      lookup = await vocabulary.lookupWord(
+    if (canUseOffline) {
+      final detail = await offlineDict.lookupWord(
         widget.word,
-        sentence: widget.sentence,
+        recordHistory: false,
       );
-    } else if (apiClient != null) {
-      lookup = await VocabularyController.lookupWordPublic(
-        apiClient,
-        widget.word,
-        sentence: widget.sentence,
-      );
+      if (detail != null && detail.senses.isNotEmpty) {
+        lookup = detail.toLookupJson();
+      }
+    }
+    if (lookup == null) {
+      if (canUseVocab) {
+        lookup = await vocabulary.lookupWord(
+          widget.word,
+          sentence: widget.sentence,
+        );
+      } else if (apiClient != null) {
+        lookup = await VocabularyController.lookupWordPublic(
+          apiClient,
+          widget.word,
+          sentence: widget.sentence,
+        );
+      }
     }
     if (!mounted) return;
 
@@ -436,10 +456,11 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
       }
       phonetic = _text(lookup['phonetic']);
       final rawSource = _text(lookup['source']);
-      isWiktionary = rawSource == 'wiktionary';
+      isWiktionary = rawSource == 'wiktionary' || rawSource == 'offline';
       final srcLabel = switch (rawSource) {
         'curated' => 'Kho từ LingoRoad',
         'wiktionary' => 'Wiktionary · CC BY-SA 4.0',
+        'offline' => 'Từ điển ngoại tuyến · Wiktionary',
         'ai' => 'Dịch & Giải nghĩa AI',
         _ => 'Nghĩa từ điển',
       };

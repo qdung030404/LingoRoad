@@ -5,9 +5,57 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
     final nextHost = AiTutorOverlayHost.maybeControllerOf(context);
     if (!identical(_aiTutorOverlayHost, nextHost)) {
       _aiTutorOverlayHost?.setBinding(_aiTutorBindingToken, null);
+      _aiTutorOverlayHost?.setDictionaryBinding(_dictionaryBindingToken, null);
       _aiTutorOverlayHost = nextHost;
     }
     _syncAiTutorOverlayBinding();
+    _syncDictionaryOverlayBinding();
+  }
+
+  void _syncDictionaryOverlayBinding() {
+    final host = _aiTutorOverlayHost;
+    if (host == null) return;
+    host.setDictionaryBinding(
+      _dictionaryBindingToken,
+      DictionaryBubbleBinding(
+        controller: offlineDictionary,
+        onOpenSheet: _openOfflineDictionaryFromOverlay,
+        onHideBubble: _hideDictionaryBubbleWithSnackBar,
+      ),
+    );
+  }
+
+  void _openOfflineDictionaryFromOverlay(BuildContext navigatorContext) {
+    if (_isDictionarySheetOpen || !offlineDictionary.isInstalled) return;
+    _isDictionarySheetOpen = true;
+    unawaited(
+      showOfflineDictionarySheet(
+        context: navigatorContext,
+        controller: offlineDictionary,
+        vocabulary: vocabularyController,
+      ).whenComplete(() {
+        _isDictionarySheetOpen = false;
+      }),
+    );
+  }
+
+  void _hideDictionaryBubbleWithSnackBar(
+    BuildContext navigatorContext, {
+    required bool isAtRootTab,
+    required double bottomClearance,
+  }) {
+    unawaited(offlineDictionary.setBubbleEnabled(false));
+    final bottomInset = isAtRootTab
+        ? PreviewNavigationBar.feedbackInsetOf(navigatorContext)
+        : 0.0;
+    showAppFeedback(
+      navigatorContext,
+      'Đã ẩn Từ điển nổi',
+      icon: Icons.visibility_off_outlined,
+      bottomInset: bottomInset,
+      actionLabel: 'Hoàn tác',
+      onAction: () => unawaited(offlineDictionary.setBubbleEnabled(true)),
+    );
   }
 
   void _syncAiTutorOverlayBinding() {

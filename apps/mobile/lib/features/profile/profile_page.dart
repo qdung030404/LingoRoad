@@ -16,6 +16,7 @@ import '../../shared/figma_dropdown.dart';
 import '../../shared/figma_widgets.dart';
 import '../auth/session_controller.dart';
 import '../common.dart';
+import '../dictionary/offline_dictionary_controller.dart';
 import '../level_up/level_up_controller.dart';
 import '../level_up/level_up_models.dart';
 import '../placement/placement_pages.dart';
@@ -45,6 +46,7 @@ class ProfilePage extends StatefulWidget {
     this.completedLessonCount,
     this.aiTutorBubbleEnabled,
     this.onToggleAiTutorBubble,
+    this.offlineDictionary,
     this.levelUpController,
     this.onOpenLevelUp,
   });
@@ -57,6 +59,7 @@ class ProfilePage extends StatefulWidget {
   final int? completedLessonCount;
   final ValueListenable<bool>? aiTutorBubbleEnabled;
   final ValueChanged<bool>? onToggleAiTutorBubble;
+  final OfflineDictionaryController? offlineDictionary;
   final LevelUpController? levelUpController;
   final VoidCallback? onOpenLevelUp;
 
@@ -785,6 +788,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                                         widget.aiTutorBubbleEnabled,
                                     onToggleAiTutorBubble:
                                         widget.onToggleAiTutorBubble,
+                                    offlineDictionary: widget.offlineDictionary,
                                   ),
                                 ],
                               ),

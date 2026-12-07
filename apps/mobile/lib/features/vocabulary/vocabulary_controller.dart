@@ -257,7 +257,11 @@ class VocabularyController extends ChangeNotifier {
     return lowerWord;
   }
 
-  Future<Json?> lookupWord(String word, {String? sentence}) async {
+  Future<Json?> lookupWord(
+    String word, {
+    String? sentence,
+    bool noAi = false,
+  }) async {
     final clean = word.trim();
     if (clean.isEmpty) return null;
     final cleanSentence = (sentence ?? '').trim();
@@ -276,6 +280,7 @@ class VocabularyController extends ChangeNotifier {
         vocabularyQuery('/vocabulary/lookup', {
           'word': clean,
           if (boundedSentence.isNotEmpty) 'sentence': boundedSentence,
+          if (noAi) 'noAi': 'true',
         }),
       );
       if (res.isNotEmpty) {
@@ -295,6 +300,7 @@ class VocabularyController extends ChangeNotifier {
     ApiClient api,
     String word, {
     String? sentence,
+    bool noAi = false,
   }) async {
     final clean = word.trim();
     if (clean.isEmpty) return null;
@@ -314,6 +320,7 @@ class VocabularyController extends ChangeNotifier {
         vocabularyQuery('/vocabulary/lookup', {
           'word': clean,
           if (boundedSentence.isNotEmpty) 'sentence': boundedSentence,
+          if (noAi) 'noAi': 'true',
         }),
       );
       final res = raw['data'] is Map

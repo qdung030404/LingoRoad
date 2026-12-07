@@ -9,6 +9,8 @@ import '../../shared/figma_widgets.dart';
 import '../ai_tutor/ai_tutor_settings_tile.dart';
 import '../auth/session_controller.dart';
 import '../common.dart';
+import '../dictionary/dictionary_settings_tile.dart';
+import '../dictionary/offline_dictionary_controller.dart';
 import 'app_update_dialog.dart';
 import 'cefr_road_chart.dart';
 import 'profile_constants.dart';
@@ -26,6 +28,7 @@ class ProfileSettingsSection extends StatefulWidget {
     required this.onOpenChangePassword,
     this.aiTutorBubbleEnabled,
     this.onToggleAiTutorBubble,
+    this.offlineDictionary,
   });
 
   final SessionController session;
@@ -36,6 +39,7 @@ class ProfileSettingsSection extends StatefulWidget {
   final VoidCallback onOpenChangePassword;
   final ValueListenable<bool>? aiTutorBubbleEnabled;
   final ValueChanged<bool>? onToggleAiTutorBubble;
+  final OfflineDictionaryController? offlineDictionary;
 
   @override
   State<ProfileSettingsSection> createState() => _ProfileSettingsSectionState();
@@ -183,6 +187,19 @@ class _ProfileSettingsSectionState extends State<ProfileSettingsSection> {
                 AiTutorSettingsTile(
                   enabledListenable: widget.aiTutorBubbleEnabled!,
                   onToggle: widget.onToggleAiTutorBubble!,
+                  switchBuilder: (enabled) =>
+                      ConceptSwitchPill(checked: enabled),
+                ),
+              ],
+              if (widget.offlineDictionary != null) ...[
+                const Divider(
+                  height: 1,
+                  indent: 14,
+                  endIndent: 14,
+                  color: ProfilePalette.line,
+                ),
+                DictionarySettingsTile(
+                  controller: widget.offlineDictionary!,
                   switchBuilder: (enabled) =>
                       ConceptSwitchPill(checked: enabled),
                 ),

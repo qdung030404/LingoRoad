@@ -257,7 +257,10 @@ extension _LearningPreviewBuild on _LearningPreviewState {
     if (page == 2) {
       return RepaintBoundary(
         child: vocabularyController != null
-            ? VocabularyWordsTab(controller: vocabularyController!)
+            ? VocabularyWordsTab(
+                controller: vocabularyController!,
+                offlineDictionary: offlineDictionary,
+              )
             : MyWordsTab(library: library, onNavigate: returnToTab),
       );
     }

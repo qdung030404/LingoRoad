@@ -2,7 +2,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/api/api_client.dart';
 import '../../core/app_startup_timing.dart';
+import '../../core/config/app_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/app_feedback.dart';
 import '../../shared/contextual_lookup_text.dart';
@@ -14,6 +16,8 @@ import '../ai_tutor/ai_tutor_read_aloud_page.dart';
 import '../ai_tutor/ai_tutor_repository.dart';
 import '../ai_tutor/ai_tutor_sheet.dart';
 import '../auth/session_controller.dart';
+import '../dictionary/dictionary_search_sheet.dart';
+import '../dictionary/offline_dictionary_controller.dart';
 import '../grammar/grammar_catalogue_view.dart';
 import '../grammar/grammar_controller.dart';
 import '../grammar/grammar_repository.dart';
@@ -76,6 +80,8 @@ class LearningPreview extends StatefulWidget {
     this.onLogout,
     this.account,
     this.onSignIn,
+    this.onClosePreview,
+    this.offlineDictionary,
     this.notificationController,
     this.reminderPlatform,
     this.appUpdateCoordinator,
@@ -86,6 +92,8 @@ class LearningPreview extends StatefulWidget {
   final Future<void> Function()? onLogout;
   final SessionController? account;
   final VoidCallback? onSignIn;
+  final VoidCallback? onClosePreview;
+  final OfflineDictionaryController? offlineDictionary;
   final NotificationController? notificationController;
   final ReminderNotificationPlatform? reminderPlatform;
   final AppUpdateCoordinator? appUpdateCoordinator;
@@ -135,11 +143,20 @@ class _LearningPreviewState extends State<LearningPreview>
         );
   final ValueNotifier<bool> _aiTutorBubbleEnabled = ValueNotifier<bool>(true);
   final Object _aiTutorBindingToken = Object();
+  final Object _dictionaryBindingToken = Object();
   AiTutorOverlayController? _aiTutorOverlayHost;
   bool _isAiTutorSheetOpen = false;
+  bool _isDictionarySheetOpen = false;
   bool _hasAiTutorUnreadUpdate = false;
   String? _lastSeenAiTutorMessageId;
   bool _initializedAiTutorSeenBaseline = false;
+  late final OfflineDictionaryController offlineDictionary =
+      widget.offlineDictionary ??
+      OfflineDictionaryController(
+        apiClient:
+            widget.account?.api ??
+            ApiClient(config: AppConfig(), store: SecureTokenStore()),
+      );
   late final SpeakingController? speaking =
       widget.account == null || _accountId == null
       ? null
@@ -337,6 +354,7 @@ class _LearningPreviewState extends State<LearningPreview>
     vocabularyController?.addListener(_syncRememberedWordsCount);
     aiTutor?.addListener(_syncAiTutorBubbleState);
     _bindAppUpdates();
+    unawaited(offlineDictionary.initialize());
     unawaited(
       aiTutor?.initialize().then((_) {
         if (!mounted) return;
@@ -431,6 +449,7 @@ class _LearningPreviewState extends State<LearningPreview>
     vocabulary: vocabularyController,
     tutor: aiTutor,
     apiClient: widget.account?.api,
+    offlineDictionary: offlineDictionary,
     defaultSource: 'general',
   );
 
@@ -463,12 +482,14 @@ class _LearningPreviewState extends State<LearningPreview>
   void dispose() {
     _learningDayTimer?.cancel();
     _aiTutorOverlayHost?.setBinding(_aiTutorBindingToken, null);
+    _aiTutorOverlayHost?.setDictionaryBinding(_dictionaryBindingToken, null);
     WidgetsBinding.instance.removeObserver(this);
     widget.account?.removeListener(_speakingSessionChanged);
     vocabularyController?.removeListener(_syncRememberedWordsCount);
     aiTutor?.removeListener(_syncAiTutorBubbleState);
     _rememberedWordsCount.dispose();
     _aiTutorBubbleEnabled.dispose();
+    if (widget.offlineDictionary == null) offlineDictionary.dispose();
     aiTutor?.dispose();
     speaking?.dispose();
     daily?.dispose();
@@ -745,6 +766,7 @@ class _LearningPreviewState extends State<LearningPreview>
           onToggleAiTutorBubble: aiTutor == null
               ? null
               : (value) => unawaited(aiTutor!.setBubbleEnabled(value)),
+          offlineDictionary: offlineDictionary,
           levelUpController: levelUpController,
           onOpenLevelUp: levelUpController != null ? openLevelUpHub : null,
         ),
@@ -777,6 +799,8 @@ class _LearningPreviewState extends State<LearningPreview>
       learning: learning,
       loggingOut: loggingOut,
       onLogout: logout,
+      offlineDictionary: offlineDictionary,
+      onClosePreview: widget.onClosePreview,
     );
   }
 
