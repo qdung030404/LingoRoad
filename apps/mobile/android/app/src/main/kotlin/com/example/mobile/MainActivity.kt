@@ -15,6 +15,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
+    private var appUpdateChannel: AppUpdateChannel? = null
     private var conversationAudio: ConversationAudioCapture? = null
     private var pendingNotificationResult: MethodChannel.Result? = null
     private var pendingLaunchTarget: String? = null
@@ -67,7 +68,10 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        AppUpdateChannel(this).register(flutterEngine.dartExecutor.binaryMessenger)
+        appUpdateChannel?.dispose()
+        val updateChannel = AppUpdateChannel(this)
+        appUpdateChannel = updateChannel
+        updateChannel.register(flutterEngine.dartExecutor.binaryMessenger)
         val capture = ConversationAudioCapture(cacheDir)
         conversationAudio = capture
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lingoroad/conversation_audio")
@@ -166,6 +170,9 @@ class MainActivity : FlutterActivity() {
         permissions: Array<out String>,
         grantResults: IntArray,
     ) {
+        if (appUpdateChannel?.onRequestPermissionsResult(requestCode) == true) {
+            return
+        }
         if (requestCode == NOTIFICATION_PERMISSION_REQUEST_CODE) {
             val callback = pendingNotificationResult
             pendingNotificationResult = null
@@ -176,6 +183,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        appUpdateChannel?.dispose()
+        appUpdateChannel = null
         pendingNotificationResult = null
         conversationAudio?.cancel()
         super.onDestroy()

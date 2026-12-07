@@ -469,11 +469,7 @@ class _VersionCheckTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     key: const Key('checkAppVersion'),
-    onTap: () => showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const AppUpdateDialog(),
-    ),
+    onTap: () => AppUpdateDialog.show(context),
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 62),
       child: Padding(

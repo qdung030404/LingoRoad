@@ -7,6 +7,9 @@ import '../../core/theme/app_shadows.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/history_controls.dart';
+import '../profile/app_update.dart';
+import '../profile/app_update_dialog.dart';
+import 'app_update_notice_card.dart';
 import 'in_app_notification_banner.dart';
 import 'notification_controller.dart';
 import 'notification_models.dart';
@@ -46,6 +49,7 @@ Future<void> showNotificationsSheet(
   BuildContext context, {
   required NotificationController controller,
   FutureOr<void> Function(AppNotification notification)? onOpenNotification,
+  ValueChanged<UpdateCheck>? onOpenAppUpdate,
   bool isPreview = false,
 }) => showModalBottomSheet<void>(
   context: context,
@@ -64,6 +68,7 @@ Future<void> showNotificationsSheet(
     child: NotificationsSheet(
       controller: controller,
       onOpenNotification: onOpenNotification,
+      onOpenAppUpdate: onOpenAppUpdate,
       isPreview: isPreview,
     ),
   ),
@@ -74,12 +79,14 @@ class NotificationsSheet extends StatefulWidget {
     super.key,
     required this.controller,
     this.onOpenNotification,
+    this.onOpenAppUpdate,
     this.isPreview = false,
   });
 
   final NotificationController controller;
   final FutureOr<void> Function(AppNotification notification)?
   onOpenNotification;
+  final ValueChanged<UpdateCheck>? onOpenAppUpdate;
   final bool isPreview;
 
   @override
@@ -108,6 +115,25 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
   Future<void> _handleTapNotification(AppNotification notification) async {
     unawaited(widget.controller.markRead(notification.id));
     await widget.onOpenNotification?.call(notification);
+  }
+
+  void _handleTapAppUpdate(
+    BuildContext context,
+    NotificationController ctrl,
+    UpdateCheck update,
+  ) {
+    ctrl.markUpdateRead();
+    if (widget.onOpenAppUpdate != null) {
+      widget.onOpenAppUpdate!(update);
+      return;
+    }
+    unawaited(
+      AppUpdateDialog.show(
+        context,
+        initialCheck: update,
+        service: ctrl.appUpdateService,
+      ),
+    );
   }
 
   void _endSelection() => setState(() {
@@ -352,7 +378,8 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
   }
 
   Widget _buildBody(BuildContext context, NotificationController ctrl) {
-    if (ctrl.loading && ctrl.items.isEmpty) {
+    final update = ctrl.availableUpdate;
+    if (ctrl.loading && ctrl.items.isEmpty && update == null) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -368,7 +395,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
       );
     }
 
-    if (ctrl.error != null && ctrl.items.isEmpty) {
+    if (ctrl.error != null && ctrl.items.isEmpty && update == null) {
       return RefreshIndicator(
         color: AppColors.primary500,
         onRefresh: ctrl.refresh,
@@ -380,7 +407,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
       );
     }
 
-    if (ctrl.items.isEmpty) {
+    if (ctrl.items.isEmpty && update == null) {
       return RefreshIndicator(
         color: AppColors.primary500,
         onRefresh: ctrl.refresh,
@@ -401,23 +428,59 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          if (ctrl.error != null) ...[
-            _buildInlineError(ctrl),
-            const SizedBox(height: 12),
-          ],
-          for (var i = 0; i < ctrl.items.length; i++) ...[
-            if (i > 0) const SizedBox(height: 10),
-            _buildNotificationCard(ctrl.items[i]),
-          ],
-          if (ctrl.hasMore) ...[
-            const SizedBox(height: 16),
-            CustomAppButton(
-              key: const Key('notificationsLoadMore'),
-              text: 'Tải thêm',
-              isSecondary: true,
-              isLoading: ctrl.loadingMore,
-              onPressed: ctrl.loadingMore || ctrl.hiding ? null : ctrl.loadMore,
+          if (update != null) ...[
+            AppUpdateNoticeSection(
+              update: update,
+              isUnread: ctrl.hasUnreadUpdate,
+              enabled: !ctrl.hiding,
+              onInstall: () => _handleTapAppUpdate(context, ctrl, update),
             ),
+            const SizedBox(height: 16),
+          ],
+          if (ctrl.loading && ctrl.items.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(
+                      color: AppColors.primary500,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Đang tải thông báo...',
+                      style: designText(14, color: AppColors.grey800),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else if (ctrl.error != null && ctrl.items.isEmpty)
+            _buildErrorState(ctrl)
+          else if (ctrl.items.isEmpty)
+            _buildEmptyState()
+          else ...[
+            if (ctrl.error != null) ...[
+              _buildInlineError(ctrl),
+              const SizedBox(height: 12),
+            ],
+            for (var i = 0; i < ctrl.items.length; i++) ...[
+              if (i > 0) const SizedBox(height: 10),
+              _buildNotificationCard(ctrl.items[i]),
+            ],
+            if (ctrl.hasMore) ...[
+              const SizedBox(height: 16),
+              CustomAppButton(
+                key: const Key('notificationsLoadMore'),
+                text: 'Tải thêm',
+                isSecondary: true,
+                isLoading: ctrl.loadingMore,
+                onPressed: ctrl.loadingMore || ctrl.hiding
+                    ? null
+                    : ctrl.loadMore,
+              ),
+            ],
           ],
         ],
       ),

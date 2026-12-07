@@ -4,17 +4,46 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../shared/figma_widgets.dart';
 import 'app_update.dart';
 
 class AppUpdateDialog extends StatefulWidget {
-  const AppUpdateDialog({super.key});
+  const AppUpdateDialog({
+    super.key,
+    this.initialCheck,
+    this.service,
+    this.onCheckLoaded,
+  });
+
+  final UpdateCheck? initialCheck;
+  final AppUpdateService? service;
+  final ValueChanged<UpdateCheck>? onCheckLoaded;
+
+  static Future<void> show(
+    BuildContext context, {
+    UpdateCheck? initialCheck,
+    AppUpdateService? service,
+    ValueChanged<UpdateCheck>? onCheckLoaded,
+  }) => showDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    builder: (_) => AppUpdateDialog(
+      initialCheck: initialCheck,
+      service: service,
+      onCheckLoaded: onCheckLoaded,
+    ),
+  );
 
   @override
   State<AppUpdateDialog> createState() => _AppUpdateDialogState();
 }
 
 class _AppUpdateDialogState extends State<AppUpdateDialog> {
-  final _service = AppUpdateService();
+  late final AppUpdateService _service = widget.service ?? AppUpdateService();
+  bool get _ownsService => widget.service == null;
+
   UpdateCheck? _check;
   File? _apk;
   String? _message;
@@ -25,7 +54,11 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
   @override
   void initState() {
     super.initState();
-    unawaited(_checkForUpdate());
+    if (widget.initialCheck != null) {
+      _check = widget.initialCheck;
+    } else {
+      unawaited(_checkForUpdate());
+    }
   }
 
   Future<void> _checkForUpdate() async {
@@ -35,6 +68,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     });
     try {
       final result = await _service.check();
+      widget.onCheckLoaded?.call(result);
       if (mounted) setState(() => _check = result);
     } catch (_) {
       if (mounted) {
@@ -46,6 +80,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
   }
 
   Future<void> _downloadAndInstall(AppUpdateRelease release) async {
+    unawaited(_service.cancelSystemNotification());
     setState(() {
       _busy = true;
       _message = null;
@@ -100,7 +135,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
 
   @override
   void dispose() {
-    _service.dispose();
+    if (_ownsService) {
+      _service.dispose();
+    }
     final apk = _apk;
     if (apk != null) unawaited(_service.discard(apk));
     super.dispose();
@@ -112,22 +149,83 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     final release = check?.release;
     final progress = _progress;
     final message = _message;
+    final notes = release?.releaseNotes;
     return PopScope<void>(
       canPop: !_installing,
       child: AlertDialog(
+        key: const Key('appUpdateDialog'),
         scrollable: true,
-        title: const Text('Kiểm tra phiên bản'),
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppRadius.dialogRadius,
+        ),
+        title: Text(
+          release != null ? 'Đã có phiên bản mới' : 'Kiểm tra phiên bản',
+          style: designHeading(19, color: AppColors.grey900),
+        ),
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (check != null) Text('Đang dùng v${check.currentVersion}'),
+            if (check != null)
+              Text(
+                'Đang dùng v${check.currentVersion}',
+                style: designText(14, color: AppColors.grey700),
+              ),
             if (release != null) ...[
               const SizedBox(height: 8),
-              Text('Bản mới v${release.version} · ${release.downloadSize}'),
+              Text(
+                'Bản mới v${release.version} · ${release.downloadSize}',
+                style: designText(
+                  15,
+                  weight: FontWeight.w600,
+                  color: AppColors.primary700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Bạn có thể tải và cài đặt phiên bản mới ngay bây giờ, hoặc chọn Để sau để tiếp tục học bình thường.',
+                style: designText(14, color: AppColors.grey800, height: 1.45),
+              ),
+              if (notes != null && notes.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.grey25,
+                    borderRadius: AppRadius.cardSm,
+                    border: Border.all(color: AppColors.grey100),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Điểm mới trong phiên bản này',
+                        style: designText(
+                          12,
+                          weight: FontWeight.w600,
+                          color: AppColors.grey700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        notes,
+                        style: designText(
+                          13,
+                          color: AppColors.grey800,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ] else if (check != null) ...[
               const SizedBox(height: 8),
-              const Text('Bạn đang dùng phiên bản mới nhất.'),
+              Text(
+                'Bạn đang dùng phiên bản mới nhất.',
+                style: designText(14, color: AppColors.grey800),
+              ),
             ],
             if (_busy) ...[
               if (check != null) const SizedBox(height: 16),
@@ -137,31 +235,53 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                     : progress != null
                     ? 'Đang tải · $progress%'
                     : 'Đang kiểm tra…',
+                style: designText(13, color: AppColors.grey800),
               ),
               const SizedBox(height: 8),
               LinearProgressIndicator(
+                color: AppColors.primary500,
                 value: progress == null ? null : progress / 100,
               ),
             ],
             if (message != null) ...[
               if (check != null) const SizedBox(height: 12),
-              Text(message),
+              Text(
+                message,
+                style: designText(13, color: AppColors.error200, height: 1.4),
+              ),
             ],
           ],
         ),
         actions: [
           TextButton(
+            key: const Key('appUpdateDismissButton'),
             onPressed: _installing ? null : () => Navigator.of(context).pop(),
-            child: Text(progress == null ? 'Đóng' : 'Hủy tải'),
+            child: Text(
+              progress != null
+                  ? 'Hủy tải'
+                  : release != null
+                  ? 'Để sau'
+                  : 'Đóng',
+            ),
           ),
           if (release != null)
             FilledButton(
+              key: const Key('appUpdatePrimaryButton'),
               onPressed: _busy ? null : () => _downloadAndInstall(release),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary500,
+                foregroundColor: AppColors.grey0,
+              ),
               child: Text(_apk == null ? 'Tải và cài đặt' : 'Cài đặt'),
             )
           else if (check == null && !_busy)
             FilledButton(
+              key: const Key('appUpdateRetryButton'),
               onPressed: _checkForUpdate,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary500,
+                foregroundColor: AppColors.grey0,
+              ),
               child: const Text('Thử lại'),
             ),
         ],
