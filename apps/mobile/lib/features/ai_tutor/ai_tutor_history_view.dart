@@ -5,13 +5,15 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import 'ai_tutor_brand_avatar.dart';
 import 'ai_tutor_controller.dart';
 import 'ai_tutor_models.dart';
+import 'ai_tutor_rich_text.dart';
 
-class AiTutorHistoryView extends StatelessWidget {
+class AiTutorHistoryView extends StatefulWidget {
   const AiTutorHistoryView({
     super.key,
     required this.sessions,
@@ -23,9 +25,9 @@ class AiTutorHistoryView extends StatelessWidget {
     required this.onSelectSession,
     required this.onDeleteSession,
     required this.onClearAll,
+    this.bookmarks = const <TutorBookmarkItem>[],
+    this.onRemoveBookmark,
   });
-
-  static const Color _activeSessionBackground = Color(0xFFF1FAF4);
 
   final List<TutorChatSession> sessions;
   final String? activeSessionId;
@@ -36,6 +38,27 @@ class AiTutorHistoryView extends StatelessWidget {
   final ValueChanged<String> onSelectSession;
   final Future<void> Function(String sessionId) onDeleteSession;
   final Future<void> Function() onClearAll;
+  final List<TutorBookmarkItem> bookmarks;
+  final Future<void> Function(String messageKey)? onRemoveBookmark;
+
+  @override
+  State<AiTutorHistoryView> createState() => _AiTutorHistoryViewState();
+}
+
+class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
+  static const Color _activeSessionBackground = Color(0xFFF1FAF4);
+  bool _showingBookmarks = false;
+
+  List<TutorChatSession> get sessions => widget.sessions;
+  String? get activeSessionId => widget.activeSessionId;
+  bool get isSending => widget.isSending;
+  VoidCallback get onBack => widget.onBack;
+  VoidCallback get onClose => widget.onClose;
+  VoidCallback get onNewChat => widget.onNewChat;
+  ValueChanged<String> get onSelectSession => widget.onSelectSession;
+  Future<void> Function(String sessionId) get onDeleteSession =>
+      widget.onDeleteSession;
+  Future<void> Function() get onClearAll => widget.onClearAll;
 
   Future<void> _confirmDeleteSession(
     BuildContext context,
@@ -214,7 +237,7 @@ class AiTutorHistoryView extends StatelessWidget {
                   ],
                 ),
               ),
-              if (sessions.isNotEmpty)
+              if (sessions.isNotEmpty && !_showingBookmarks)
                 TextButton(
                   onPressed: isSending ? null : () => _confirmClearAll(context),
                   child: Text(
@@ -235,24 +258,64 @@ class AiTutorHistoryView extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(height: 1, color: AppColors.grey200),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
+            0,
             AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.sm,
+            10,
           ),
-          child: CustomAppButton(
-            text: 'Đoạn chat mới',
-            icon: const Icon(Icons.add_comment_outlined, size: 18),
-            borderRadius: AppRadius.pill,
-            onPressed: isSending ? null : onNewChat,
-            fontSize: 15,
+          child: Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: AppColors.grey100,
+              borderRadius: AppRadius.pill,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _HistoryTabPill(
+                    key: const Key('aiTutorHistorySessionsTab'),
+                    label: 'Đoạn chat (${sessions.length})',
+                    icon: Icons.history_rounded,
+                    selected: !_showingBookmarks,
+                    onTap: () => setState(() => _showingBookmarks = false),
+                  ),
+                ),
+                Expanded(
+                  child: _HistoryTabPill(
+                    key: const Key('aiTutorHistoryBookmarksTab'),
+                    label: 'Sổ tay ghim (${widget.bookmarks.length})',
+                    icon: Icons.bookmark_outline_rounded,
+                    selected: _showingBookmarks,
+                    onTap: () => setState(() => _showingBookmarks = true),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
+        const Divider(height: 1, color: AppColors.grey200),
+        if (!_showingBookmarks)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.sm,
+            ),
+            child: CustomAppButton(
+              text: 'Đoạn chat mới',
+              icon: const Icon(Icons.add_comment_outlined, size: 18),
+              borderRadius: AppRadius.pill,
+              onPressed: isSending ? null : onNewChat,
+              fontSize: 15,
+            ),
+          ),
         Expanded(
-          child: sessions.isEmpty
+          child: _showingBookmarks
+              ? _buildBookmarksPane()
+              : sessions.isEmpty
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
@@ -434,6 +497,176 @@ class AiTutorHistoryView extends StatelessWidget {
                 ),
         ),
       ],
+    );
+  }
+
+  Widget _buildBookmarksPane() {
+    final items = widget.bookmarks;
+    if (items.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: const BoxDecoration(
+                  color: AppColors.primary25,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.bookmark_add_outlined,
+                  size: 26,
+                  color: AppColors.primary700,
+                ),
+              ),
+              AppSpacing.gapMd,
+              Text(
+                'Sổ tay AI chưa có mục ghim',
+                style: designHeading(16, color: AppColors.grey900),
+                textAlign: TextAlign.center,
+              ),
+              AppSpacing.gapXs,
+              Text(
+                'Bấm nút "Ghim" dưới câu trả lời của AI để lưu vĩnh viễn công thức ngữ pháp, từ vựng hoặc mẫu câu hay.',
+                style: designText(13, color: AppColors.grey600, height: 1.45),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      itemCount: items.length,
+      separatorBuilder: (_, _) => AppSpacing.gapSm,
+      itemBuilder: (context, index) {
+        final bm = items[index];
+        return Container(
+          key: ValueKey('aiTutorBookmarkCard_${bm.messageKey}'),
+          padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(
+            color: AppColors.grey0,
+            borderRadius: AppRadius.cardRadius,
+            border: Border.all(color: AppColors.grey200),
+            boxShadow: AppShadows.level1,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.bookmark_rounded,
+                    size: 16,
+                    color: AppColors.primary700,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      bm.sessionTitle.isEmpty
+                          ? 'Ghi chú đã ghim'
+                          : bm.sessionTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: designText(
+                        12.5,
+                        weight: FontWeight.w700,
+                        color: AppColors.primary700,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    _formatUpdatedAtVn(bm.createdAtUtc),
+                    style: designText(11, color: AppColors.grey500),
+                  ),
+                  if (widget.onRemoveBookmark != null)
+                    IconButton(
+                      key: ValueKey('aiTutorUnpin_${bm.messageKey}'),
+                      tooltip: 'Bỏ ghim',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => widget.onRemoveBookmark!(bm.messageKey),
+                      icon: const Icon(
+                        Icons.bookmark_remove_outlined,
+                        size: 18,
+                        color: AppColors.grey600,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              LookupScope(
+                enabled: false,
+                child: AiTutorRichMessageBody(
+                  text: bm.noteText,
+                  baseStyle: designText(
+                    13.5,
+                    color: AppColors.grey900,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HistoryTabPill extends StatelessWidget {
+  const _HistoryTabPill({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.grey0 : Colors.transparent,
+      borderRadius: AppRadius.pill,
+      child: InkWell(
+        borderRadius: AppRadius.pill,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 10),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 15,
+                color: selected ? AppColors.primary700 : AppColors.grey600,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: designText(
+                    12.5,
+                    weight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? AppColors.grey900 : AppColors.grey700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

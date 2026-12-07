@@ -4,12 +4,27 @@ import {
   IsArray,
   IsIn,
   IsNotEmpty,
+  IsObject,
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
   ValidateNested,
 } from 'class-validator';
 import type { TutorQuickAction } from '../ml/interfaces/ml-client.interface';
+
+export const TUTOR_QUICK_ACTIONS = [
+  'VOCAB_EXPLAIN',
+  'LESSON_RECOMMEND',
+  'REVIEW_YESTERDAY',
+  'PRACTICE_PROMPT',
+  'ERROR_REVIEW',
+  'FSRS_STORY_DRILL',
+  'DECK_GENERATE',
+  'SCHEDULE_ACTION',
+  'TRANSLATE_DRILL',
+  'TEXT_ROLEPLAY',
+] as const;
 
 export class TutorHistoryTurnDto {
   @IsIn(['user', 'assistant'])
@@ -50,7 +65,7 @@ export class TutorChatDto {
   message!: string;
 
   @IsOptional()
-  @IsIn(['VOCAB_EXPLAIN', 'LESSON_RECOMMEND', 'REVIEW_YESTERDAY', 'PRACTICE_PROMPT'])
+  @IsIn(TUTOR_QUICK_ACTIONS)
   quickAction?: TutorQuickAction;
 
   @IsOptional()
@@ -64,6 +79,76 @@ export class TutorChatDto {
   @ValidateNested()
   @Type(() => TutorWordContextDto)
   wordContext?: TutorWordContextDto;
+
+  @IsOptional()
+  @IsUUID()
+  attemptId?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  @MaxLength(50, { each: true })
+  recentLookupWords?: string[];
+}
+
+export class TutorSessionPayloadDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(80)
+  id!: string;
+
+  @IsString()
+  @MaxLength(120)
+  title!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  createdAtUtc?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  updatedAtUtc?: string;
+
+  @IsArray()
+  @ArrayMaxSize(24)
+  messages!: unknown[];
+}
+
+export class SyncTutorSessionsDto {
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => TutorSessionPayloadDto)
+  sessions!: TutorSessionPayloadDto[];
+}
+
+export class UpsertTutorBookmarkDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  messageKey!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  sessionTitle?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(4000)
+  noteText!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  cardType?: string | null;
+
+  @IsOptional()
+  @IsObject()
+  cardSnapshot?: Record<string, unknown> | null;
 }
 
 export class ScoreReadAloudDto {

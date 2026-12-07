@@ -2,8 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_shadows.dart';
-import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../profile/profile_constants.dart';
 
@@ -23,60 +21,58 @@ class AiTutorSettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<bool>(
       valueListenable: enabledListenable,
-      builder: (context, enabled, _) => InkWell(
-        onTap: () => onToggle(!enabled),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.grey0,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.primary200,
-                    width: 1.5,
+      builder: (context, enabled, _) => Semantics(
+        toggled: enabled,
+        label: 'Trợ lý AI nổi',
+        child: InkWell(
+          onTap: () => onToggle(!enabled),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary25,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    alignment: Alignment.center,
+                    child: const FigmaAsset('brand/logo', size: 26),
                   ),
-                  boxShadow: AppShadows.level1,
-                ),
-                child: const ClipOval(
-                  child: ColoredBox(
-                    color: AppColors.grey0,
-                    child: Center(
-                      child: FigmaAsset('brand/logo', size: 28),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Trợ lý AI nổi',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: designText(
+                            16.5,
+                            weight: FontWeight.w600,
+                            color: ProfilePalette.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Bong bóng hỏi đáp trên màn hình học',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: designText(14, color: ProfilePalette.muted),
+                        ),
+                      ],
                     ),
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  switchBuilder(enabled),
+                ],
               ),
-              AppSpacing.gapSm,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Trợ lý LingoRoad nổi (Chatbot)',
-                      style: designText(
-                        15,
-                        weight: FontWeight.w600,
-                        color: ProfilePalette.ink,
-                      ),
-                    ),
-                    AppSpacing.gapXs,
-                    Text(
-                      'Hiện bong bóng hỗ trợ học tập trên các màn hình học',
-                      style: designText(12, color: ProfilePalette.muted),
-                    ),
-                  ],
-                ),
-              ),
-              AppSpacing.gapSm,
-              switchBuilder(enabled),
-            ],
+            ),
           ),
         ),
       ),

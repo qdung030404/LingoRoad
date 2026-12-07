@@ -396,7 +396,7 @@ export class CuratedVocabularyService implements OnModuleDestroy {
    * Tra trực tuyến, sau đó dùng kho từ LingoRoad, từ điển đi kèm và cuối cùng fallback dịch/giải nghĩa AI cho cụm từ/mệnh đề.
    * Chuẩn hóa truy vấn và dùng bộ nhớ đệm cho kết quả.
    */
-  async lookupOnline(word: string, sentence?: string): Promise<OnlineLookupResult | null> {
+  async lookupOnline(word: string, sentence?: string, allowAi = true): Promise<OnlineLookupResult | null> {
     const cleanPhrase = this.normalizePhraseQuery(word);
     if (!cleanPhrase) {
       return null;
@@ -415,7 +415,7 @@ export class CuratedVocabularyService implements OnModuleDestroy {
       return dictResult;
     }
 
-    if (this.mlClient) {
+    if (allowAi && this.mlClient) {
       return this.lookupViaMl(cleanPhrase, sentence);
     }
     return null;

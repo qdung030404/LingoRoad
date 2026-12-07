@@ -722,7 +722,7 @@ void main() {
 
       expect(find.byType(AiTutorBrandAvatar), findsWidgets);
       expect(find.text('Lịch sử hội thoại'), findsOneWidget);
-      expect(find.text('1/10 đoạn chat trên thiết bị'), findsOneWidget);
+      expect(find.text('1/30 đoạn chat trên thiết bị'), findsOneWidget);
       expect(find.text('Đang mở'), findsOneWidget);
       expect(find.text('Đoạn chat mới'), findsOneWidget);
       expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);

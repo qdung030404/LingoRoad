@@ -479,6 +479,21 @@ describe('CuratedVocabularyService', () => {
     expect(res?.meanings[0]?.definition).toBe('20 tuổi');
   });
 
+  it('skips ML AI fallback when allowAi is false', async () => {
+    const mockMlClient = {
+      lookupWordOrPhrase: jest.fn(),
+    };
+    const aiService = new CuratedVocabularyService(
+      mockPrisma as PrismaService,
+      mockMlClient as any,
+    );
+    mockedAxios.get.mockResolvedValueOnce({ data: { exists: false, results: [] } });
+
+    const res = await aiService.lookupOnline('nonexistenttermxyz', '', false);
+    expect(res).toBeNull();
+    expect(mockMlClient.lookupWordOrPhrase).not.toHaveBeenCalled();
+  });
+
   it('falls back to SQLite dictionary for suggestOnline during external outage and respects cooldown', async () => {
     mockedAxios.get.mockRejectedValueOnce(new Error('ETIMEDOUT'));
 

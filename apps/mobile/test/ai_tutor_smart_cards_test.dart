@@ -89,6 +89,9 @@ void main() {
         'lib/features/ai_tutor/ai_tutor_cards.dart': 450,
         'lib/features/ai_tutor/ai_tutor_quiz_card.dart': 450,
         'lib/features/ai_tutor/ai_tutor_practice_cards.dart': 450,
+        'lib/features/ai_tutor/ai_tutor_action_cards.dart': 450,
+        'lib/features/ai_tutor/ai_tutor_drill_cards.dart': 450,
+        'lib/features/ai_tutor/ai_tutor_roleplay_card.dart': 450,
         'lib/features/ai_tutor/ai_tutor_read_aloud_page.dart': 700,
       };
 

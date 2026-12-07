@@ -42,11 +42,66 @@ class AiTutorFloatingBubble extends StatefulWidget {
   State<AiTutorFloatingBubble> createState() => _AiTutorFloatingBubbleState();
 }
 
-class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble> {
+class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble>
+    with SingleTickerProviderStateMixin {
   bool _isDragging = false;
+  bool _isPressed = false;
+  bool _justReleasedDrag = false;
   Offset? _dragPosition;
   bool _hoveringHideZone = false;
   bool _hoveringEdgeDock = false;
+
+  late final AnimationController _hideZoneController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 200),
+    reverseDuration: const Duration(milliseconds: 160),
+  );
+  late final Animation<double> _hideZoneOpacity = CurvedAnimation(
+    parent: _hideZoneController,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+  );
+  late final Animation<Offset> _hideZoneSlide = Tween<Offset>(
+    begin: const Offset(0, 0.45),
+    end: Offset.zero,
+  ).animate(
+    CurvedAnimation(
+      parent: _hideZoneController,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    ),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _hideZoneController.addStatusListener(_handleHideZoneStatus);
+  }
+
+  void _handleHideZoneStatus(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed && mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _hideZoneController.removeStatusListener(_handleHideZoneStatus);
+    _hideZoneController.dispose();
+    super.dispose();
+  }
+
+  void _setHideZoneVisible(bool visible, {required bool disableAnimations}) {
+    if (disableAnimations) {
+      _hideZoneController.value = visible ? 1.0 : 0.0;
+      return;
+    }
+    if (visible) {
+      unawaited(_hideZoneController.forward());
+    } else {
+      unawaited(_hideZoneController.reverse());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -168,56 +223,111 @@ class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble> {
         }
 
         final hideZoneTop = height - safePadding.bottom - 88.0;
+        final showHideZone =
+            _isDragging || !_hideZoneController.isDismissed;
+        final snapDuration = _isDragging || disableAnimations
+            ? Duration.zero
+            : (_justReleasedDrag
+                  ? const Duration(milliseconds: 280)
+                  : const Duration(milliseconds: 200));
+        final snapCurve = _justReleasedDrag
+            ? const Cubic(0.18, 1.0, 0.30, 1.0)
+            : Curves.easeOutCubic;
+        final double interactionScale;
+        if (_hoveringHideZone) {
+          interactionScale = 0.84;
+        } else if (_isDragging) {
+          interactionScale = 1.06;
+        } else if (_isPressed) {
+          interactionScale = 0.92;
+        } else {
+          interactionScale = 1.0;
+        }
 
         return Stack(
           children: [
-            if (_isDragging)
+            if (showHideZone)
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: safePadding.bottom + AppSpacing.lg,
                 child: IgnorePointer(
-                  child: Center(
-                    child: AnimatedScale(
-                      scale: _hoveringHideZone ? 1.06 : 1.0,
-                      duration: disableAnimations
-                          ? Duration.zero
-                          : const Duration(milliseconds: 150),
-                      curve: Curves.easeOutBack,
-                      child: AnimatedContainer(
-                        key: const Key('aiTutorHideZone'),
-                        duration: disableAnimations
-                            ? Duration.zero
-                            : const Duration(milliseconds: 150),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.sm,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _hoveringHideZone
-                              ? AppColors.error100
-                              : AppColors.grey900.withValues(alpha: 0.88),
-                          borderRadius: AppRadius.pill,
-                          boxShadow: AppShadows.level2,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.close_rounded,
-                              size: 18,
-                              color: AppColors.grey0,
-                            ),
-                            AppSpacing.gapXs,
-                            Text(
-                              'Kéo vào đây để ẩn',
-                              style: designText(
-                                13,
-                                weight: FontWeight.w600,
-                                color: AppColors.grey0,
+                  child: FadeTransition(
+                    opacity: _hideZoneOpacity,
+                    child: SlideTransition(
+                      position: _hideZoneSlide,
+                      child: Center(
+                        child: AnimatedScale(
+                          scale: _hoveringHideZone ? 1.07 : 1.0,
+                          duration: disableAnimations
+                              ? Duration.zero
+                              : const Duration(milliseconds: 160),
+                          curve: Curves.easeOutBack,
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: AnimatedContainer(
+                              key: const Key('aiTutorHideZone'),
+                              duration: disableAnimations
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 160),
+                              curve: Curves.easeOutCubic,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                                vertical: AppSpacing.sm,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _hoveringHideZone
+                                    ? AppColors.error100
+                                    : AppColors.grey900.withValues(alpha: 0.90),
+                                borderRadius: AppRadius.pill,
+                                border: Border.all(
+                                  color: _hoveringHideZone
+                                      ? AppColors.grey0.withValues(alpha: 0.55)
+                                      : AppColors.grey0.withValues(alpha: 0.14),
+                                  width: 1,
+                                ),
+                                boxShadow: [
+                                  if (_hoveringHideZone)
+                                    BoxShadow(
+                                      color: AppColors.error100.withValues(
+                                        alpha: 0.36,
+                                      ),
+                                      blurRadius: 16,
+                                      spreadRadius: 2,
+                                    ),
+                                  ...AppShadows.level2,
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AnimatedScale(
+                                    scale: _hoveringHideZone ? 1.15 : 1.0,
+                                    duration: disableAnimations
+                                        ? Duration.zero
+                                        : const Duration(milliseconds: 160),
+                                    curve: Curves.easeOutBack,
+                                    child: const Icon(
+                                      Icons.close_rounded,
+                                      size: 18,
+                                      color: AppColors.grey0,
+                                    ),
+                                  ),
+                                  AppSpacing.gapXs,
+                                  Text(
+                                    'Kéo vào đây để ẩn',
+                                    style: designText(
+                                      13,
+                                      weight: FontWeight.w600,
+                                      color: AppColors.grey0,
+                                    ).copyWith(
+                                      decoration: TextDecoration.none,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -225,14 +335,26 @@ class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble> {
                 ),
               ),
             AnimatedPositioned(
-              duration: _isDragging || disableAnimations
-                  ? Duration.zero
-                  : const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
+              duration: snapDuration,
+              curve: snapCurve,
+              onEnd: () {
+                if (_justReleasedDrag && mounted) {
+                  setState(() => _justReleasedDrag = false);
+                }
+              },
               left: left - hitPadding.left,
               top: top - hitPadding.top,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
+                onTapDown: (_) {
+                  if (!_isPressed) setState(() => _isPressed = true);
+                },
+                onTapUp: (_) {
+                  if (_isPressed) setState(() => _isPressed = false);
+                },
+                onTapCancel: () {
+                  if (_isPressed) setState(() => _isPressed = false);
+                },
                 onPanStart: (_) {
                   final currentlyEdgeDocked = isEdgeParked || widget.isScrolling;
                   final startX = currentlyEdgeDocked
@@ -242,7 +364,13 @@ class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble> {
                                   (AiTutorFloatingBubble.bubbleSize -
                                       AiTutorFloatingBubble.edgeDockWidth))
                       : dockedX;
+                  _setHideZoneVisible(
+                    true,
+                    disableAnimations: disableAnimations,
+                  );
                   setState(() {
+                    _isPressed = false;
+                    _justReleasedDrag = false;
                     _isDragging = true;
                     _dragPosition = Offset(startX, dockedY);
                     _hoveringEdgeDock = currentlyEdgeDocked;
@@ -277,12 +405,31 @@ class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble> {
                     _hoveringEdgeDock = inEdgeBand;
                   });
                 },
+                onPanCancel: () {
+                  _setHideZoneVisible(
+                    false,
+                    disableAnimations: disableAnimations,
+                  );
+                  setState(() {
+                    _isPressed = false;
+                    _isDragging = false;
+                    _dragPosition = null;
+                    _hoveringHideZone = false;
+                    _hoveringEdgeDock = false;
+                  });
+                },
                 onPanEnd: (details) {
                   final current = _dragPosition ?? Offset(dockedX, dockedY);
                   final clampedLeft = current.dx.clamp(minDragX, maxDragX);
                   final shouldHide = _hoveringHideZone;
+                  _setHideZoneVisible(
+                    false,
+                    disableAnimations: disableAnimations,
+                  );
                   setState(() {
+                    _isPressed = false;
                     _isDragging = false;
+                    _justReleasedDrag = !shouldHide;
                     _dragPosition = null;
                     _hoveringHideZone = false;
                     _hoveringEdgeDock = false;
@@ -352,19 +499,42 @@ class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble> {
                 child: AnimatedPadding(
                   duration: _isDragging || disableAnimations
                       ? Duration.zero
-                      : const Duration(milliseconds: 220),
+                      : const Duration(milliseconds: 200),
                   curve: Curves.easeOutCubic,
                   padding: hitPadding,
                   child: Semantics(
                     key: const Key('aiTutorBubble'),
                     button: true,
                     label: 'Mở Trợ lý LingoRoad',
-                    child: _AiTutorBubbleVisual(
-                      isEdgeDocked: visualEdgeDocked,
-                      isDockedRight: visualDockedRight,
-                      isSending: widget.controller.isSending,
-                      hasUnreadUpdate: widget.hasUnreadUpdate,
-                      disableAnimations: disableAnimations,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(
+                        begin: disableAnimations ? 1.0 : 0.84,
+                        end: 1.0,
+                      ),
+                      duration: disableAnimations
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
+                      curve: Curves.easeOutBack,
+                      builder: (context, appearScale, child) =>
+                          Transform.scale(scale: appearScale, child: child),
+                      child: AnimatedScale(
+                        scale: interactionScale,
+                        duration: disableAnimations
+                            ? Duration.zero
+                            : const Duration(milliseconds: 140),
+                        curve: _isPressed
+                            ? Curves.easeOutCubic
+                            : Curves.easeOutBack,
+                        child: _AiTutorBubbleVisual(
+                          isEdgeDocked: visualEdgeDocked,
+                          isDockedRight: visualDockedRight,
+                          isSending: widget.controller.isSending,
+                          isDragging: _isDragging,
+                          hoveringHideZone: _hoveringHideZone,
+                          hasUnreadUpdate: widget.hasUnreadUpdate,
+                          disableAnimations: disableAnimations,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -382,6 +552,8 @@ class _AiTutorBubbleVisual extends StatelessWidget {
     required this.isEdgeDocked,
     required this.isDockedRight,
     required this.isSending,
+    required this.isDragging,
+    required this.hoveringHideZone,
     required this.hasUnreadUpdate,
     required this.disableAnimations,
   });
@@ -389,6 +561,8 @@ class _AiTutorBubbleVisual extends StatelessWidget {
   final bool isEdgeDocked;
   final bool isDockedRight;
   final bool isSending;
+  final bool isDragging;
+  final bool hoveringHideZone;
   final bool hasUnreadUpdate;
   final bool disableAnimations;
 
@@ -410,72 +584,121 @@ class _AiTutorBubbleVisual extends StatelessWidget {
       borderRadius = AppRadius.pill;
     }
 
-    final borderColor = isSending
-        ? AppColors.primary400
-        : (isEdgeDocked ? AppColors.grey200 : AppColors.primary200);
+    final borderColor = hoveringHideZone
+        ? AppColors.error100
+        : (isSending
+              ? AppColors.primary400
+              : (isEdgeDocked ? AppColors.grey200 : AppColors.primary200));
 
     final shadows = <BoxShadow>[
-      if (isSending)
+      if (hoveringHideZone)
+        BoxShadow(
+          color: AppColors.error100.withValues(alpha: 0.30),
+          blurRadius: 14,
+          spreadRadius: 2,
+        )
+      else if (isSending)
         const BoxShadow(
           color: AppColors.primary100,
           blurRadius: 12,
           spreadRadius: 4,
+        )
+      else if (isDragging)
+        BoxShadow(
+          color: AppColors.grey900.withValues(alpha: 0.16),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
         ),
       ...AppShadows.level2,
     ];
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        AnimatedContainer(
-          key: isEdgeDocked
-              ? const Key('aiTutorBubbleEdgeDock')
-              : const Key('aiTutorBubbleFull'),
-          duration: disableAnimations
-              ? Duration.zero
-              : const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          width: targetWidth,
-          height: targetHeight,
-          decoration: BoxDecoration(
-            color: isEdgeDocked
-                ? AppColors.grey0.withValues(alpha: 0.95)
-                : AppColors.grey0,
-            borderRadius: borderRadius,
-            border: Border.all(
-              color: borderColor,
-              width: isSending ? 2.2 : (isEdgeDocked ? 1.2 : 2.0),
+    final morphDuration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          AnimatedContainer(
+            key: isEdgeDocked
+                ? const Key('aiTutorBubbleEdgeDock')
+                : const Key('aiTutorBubbleFull'),
+            duration: morphDuration,
+            curve: Curves.easeOutCubic,
+            width: targetWidth,
+            height: targetHeight,
+            decoration: BoxDecoration(
+              color: isEdgeDocked
+                  ? AppColors.grey0.withValues(alpha: 0.95)
+                  : AppColors.grey0,
+              borderRadius: borderRadius,
+              border: Border.all(
+                color: borderColor,
+                width: hoveringHideZone
+                    ? 2.2
+                    : (isSending ? 2.2 : (isEdgeDocked ? 1.2 : 2.0)),
+              ),
+              boxShadow: shadows,
             ),
-            boxShadow: shadows,
-          ),
-          child: isEdgeDocked
-              ? _buildEdgePeekContent()
-              : const ClipOval(
-                  child: ColoredBox(
-                    color: AppColors.grey0,
-                    child: Center(
-                      child: FigmaAsset('brand/logo', size: 42),
+            child: ClipRRect(
+              borderRadius: borderRadius,
+              child: AnimatedSwitcher(
+                duration: disableAnimations
+                    ? Duration.zero
+                    : const Duration(milliseconds: 170),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.84, end: 1.0).animate(
+                      animation,
                     ),
+                    child: child,
                   ),
                 ),
-        ),
-        if (hasUnreadUpdate)
-          Positioned(
-            top: isEdgeDocked ? 2 : 1,
-            right: isEdgeDocked && isDockedRight ? null : 1,
-            left: isEdgeDocked && isDockedRight ? 2 : null,
-            child: Container(
-              key: const Key('aiTutorUnreadBadge'),
-              width: 13,
-              height: 13,
-              decoration: BoxDecoration(
-                color: AppColors.primary600,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.grey0, width: 2),
+                child: isEdgeDocked
+                    ? Center(
+                        key: ValueKey('edge_${isDockedRight ? 'r' : 'l'}'),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _buildEdgePeekContent(),
+                        ),
+                      )
+                    : const ClipOval(
+                        key: ValueKey('full'),
+                        child: ColoredBox(
+                          color: AppColors.grey0,
+                          child: Center(
+                            child: FigmaAsset('brand/logo', size: 42),
+                          ),
+                        ),
+                      ),
               ),
             ),
           ),
-      ],
+          if (hasUnreadUpdate)
+            AnimatedPositioned(
+              duration: morphDuration,
+              curve: Curves.easeOutCubic,
+              top: isEdgeDocked ? 2 : 1,
+              right: isEdgeDocked && isDockedRight ? null : 1,
+              left: isEdgeDocked && isDockedRight ? 2 : null,
+              child: Container(
+                key: const Key('aiTutorUnreadBadge'),
+                width: 13,
+                height: 13,
+                decoration: BoxDecoration(
+                  color: AppColors.primary600,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.grey0, width: 2),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

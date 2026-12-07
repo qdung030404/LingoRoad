@@ -154,13 +154,25 @@ export type TutorIntent =
   | 'REVIEW_YESTERDAY'
   | 'GRAMMAR_QA'
   | 'PRACTICE_PROMPT'
+  | 'ERROR_REVIEW'
+  | 'FSRS_STORY_DRILL'
+  | 'DECK_GENERATE'
+  | 'SCHEDULE_ACTION'
+  | 'TRANSLATE_DRILL'
+  | 'TEXT_ROLEPLAY'
   | 'OUT_OF_SCOPE';
 
 export type TutorQuickAction =
   | 'VOCAB_EXPLAIN'
   | 'LESSON_RECOMMEND'
   | 'REVIEW_YESTERDAY'
-  | 'PRACTICE_PROMPT';
+  | 'PRACTICE_PROMPT'
+  | 'ERROR_REVIEW'
+  | 'FSRS_STORY_DRILL'
+  | 'DECK_GENERATE'
+  | 'SCHEDULE_ACTION'
+  | 'TRANSLATE_DRILL'
+  | 'TEXT_ROLEPLAY';
 
 export type TutorPracticeSkill =
   | 'WRITING'
@@ -204,6 +216,53 @@ export interface TutorMiniQuiz {
   explanation_vi: string;
 }
 
+export interface TutorDeckDraftCard {
+  deck_name: string;
+  cefr: string;
+  words: TutorVocabCard[];
+}
+
+export interface TutorScheduleActionCard {
+  summary_vi: string;
+  today_goal_minutes: number | null;
+  daily_goal_minutes: number | null;
+  preferred_kinds: string[];
+  reminder_enabled: boolean | null;
+  reminder_time: string | null;
+}
+
+export interface TutorClozeStoryCard {
+  title: string;
+  cefr: string;
+  story_en: string;
+  story_vi: string;
+  target_words: string[];
+  blanks: TutorMiniQuiz[];
+}
+
+export interface TutorTranslationCard {
+  direction: string;
+  source_text: string;
+  learner_text: string;
+  natural_en: string;
+  upgrade_en: string;
+  fixes_vi: string[];
+  hints_en: string[];
+  next_source_text: string;
+}
+
+export interface TutorRoleplayCard {
+  scenario_id: string;
+  scenario_title: string;
+  learner_role: string;
+  ai_role: string;
+  ai_reply_en: string;
+  ai_reply_vi: string;
+  correction_vi: string;
+  better_en: string;
+  suggested_replies_en: string[];
+}
+
 export interface TutorYesterdayLesson {
   lesson_id: string;
   title: string;
@@ -216,6 +275,30 @@ export interface TutorYesterdayLesson {
 export interface TutorDueVocab {
   word: string;
   meaning: string;
+}
+
+export interface TutorHardVocabItem {
+  word: string;
+  meaning: string;
+  part_of_speech: string;
+  hard_count: number;
+}
+
+export interface TutorMistakeItem {
+  lesson_title: string;
+  kind: string;
+  question_prompt: string;
+  selected_option: string;
+  correct_option: string;
+  explanation: string;
+}
+
+export interface TutorScheduleSnapshot {
+  daily_goal_minutes: number;
+  today_goal_minutes: number;
+  preferred_kinds: string[];
+  reminder_enabled: boolean;
+  reminder_time: string;
 }
 
 export interface TutorRecommendedLesson {
@@ -235,6 +318,10 @@ export interface TutorUserContext {
   yesterday_lessons: TutorYesterdayLesson[];
   recent_fallback_lessons: TutorYesterdayLesson[];
   due_vocab: TutorDueVocab[];
+  hard_vocab?: TutorHardVocabItem[];
+  recent_lookup_words?: string[];
+  recent_mistakes?: TutorMistakeItem[];
+  current_schedule?: TutorScheduleSnapshot | null;
   recommended_lessons: TutorRecommendedLesson[];
 }
 
@@ -267,6 +354,25 @@ export interface TutorChatResponse {
   mini_quiz: TutorMiniQuiz | null;
   mini_quizzes?: TutorMiniQuiz[];
   practice_prompt_card: TutorPracticePromptCard | null;
+  deck_draft_card?: TutorDeckDraftCard | null;
+  schedule_action_card?: TutorScheduleActionCard | null;
+  cloze_story_card?: TutorClozeStoryCard | null;
+  translation_card?: TutorTranslationCard | null;
+  roleplay_card?: TutorRoleplayCard | null;
+}
+
+export interface WeeklyDigestMlRequest {
+  current_cefr: string;
+  target_cefr: string;
+  total_minutes: number;
+  completed_lessons: number;
+  remembered_words: number;
+  weak_skills: string[];
+}
+
+export interface WeeklyDigestMlResponse {
+  summary_vi: string;
+  focus_next_week_vi: string;
 }
 
 export interface MlWordLookupRequest {

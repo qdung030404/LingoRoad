@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
@@ -5,6 +6,8 @@ import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
+import '../ai_tutor/ai_tutor_overlay_host.dart';
+import '../ai_tutor/ai_tutor_sheet.dart';
 import 'learning_controller.dart';
 import 'learning_pages.dart';
 import 'learning_repository.dart';
@@ -30,6 +33,54 @@ class LearningAttemptResultView extends StatelessWidget {
   final Future<void> Function() onLeave;
   final Future<void> Function() onRetryStandard;
 
+  int get _wrongCount {
+    final result = attempt.json['result'];
+    if (result is! Map) return 0;
+    final correct = (result['correctCount'] as num?)?.toInt() ?? 0;
+    final total = (result['totalQuestions'] as num?)?.toInt() ?? 0;
+    return (total - correct).clamp(0, total);
+  }
+
+  void _openAiMistakeCoach(BuildContext context, int wrongCount) {
+    final tutor = owner.aiTutor;
+    if (tutor == null || wrongCount <= 0) return;
+    final navContext =
+        AiTutorOverlayHost.maybeNavigatorContextOf(context) ?? context;
+    unawaited(
+      showAiTutorSheet(
+        context: navContext,
+        controller: tutor,
+        vocabularyController: owner.vocabulary,
+      ),
+    );
+    unawaited(
+      tutor.explainLessonMistakes(
+        attemptId: attempt.id,
+        lessonTitle: attempt.lesson.title,
+        wrongCount: wrongCount,
+      ),
+    );
+  }
+
+  Widget _buildAiMistakeCoachButton(BuildContext context) {
+    final wrong = _wrongCount;
+    if (wrong <= 0 || owner.aiTutor == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: CustomAppButton(
+        key: const Key('learningAskAiMistakesButton'),
+        text: 'Nhờ AI giải thích $wrong câu sai & luyện bù',
+        isSecondary: true,
+        icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+        borderRadius: AppRadius.pill,
+        fontSize: 14,
+        onPressed: () => _openAiMistakeCoach(context, wrong),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final defaultSource = switch (attempt.lesson.kind) {
@@ -38,9 +89,17 @@ class LearningAttemptResultView extends StatelessWidget {
       'GRAMMAR' => 'grammar',
       _ => 'general',
     };
+    final wrong = _wrongCount;
     return AiTutorScreenPolicy(
       visible: true,
       bottomClearance: 164,
+      screenContext: wrong > 0
+          ? (
+              screenLabel: '${attempt.lesson.title} ($wrong câu sai)',
+              promptSuggestion:
+                  'Giải thích giúp mình các câu làm sai trong bài "${attempt.lesson.title}" và cho câu luyện bù nhé.',
+            )
+          : null,
       child: LookupScope(
         enabled: true,
         vocabulary: owner.vocabulary,
@@ -103,6 +162,7 @@ class LearningAttemptResultView extends StatelessWidget {
               learningBody(
                 'Kết quả đã lưu vào lịch sử học tập. Bài luyện tập không thay đổi mức CEFR đầu vào.',
               ),
+              _buildAiMistakeCoachButton(context),
             ],
           ),
           const SizedBox(height: 16),
@@ -301,6 +361,7 @@ class LearningAttemptResultView extends StatelessWidget {
                     ],
                   ),
                 ],
+                _buildAiMistakeCoachButton(context),
               ],
             ),
           ),

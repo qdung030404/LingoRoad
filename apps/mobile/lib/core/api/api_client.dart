@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../config/app_config.dart';
@@ -74,6 +76,123 @@ class ApiClient {
     String path, {
     required Future<FormData> Function() factory,
   }) => _request(method, path, multipart: factory);
+
+  Stream<({String event, Json data})> streamSse(
+    String method,
+    String path, {
+    Json? data,
+    bool auth = true,
+  }) async* {
+    final epoch = _sessionEpoch;
+    if (auth && identity != null) {
+      final token = await identity!.idToken();
+      _checkSession(epoch);
+      accessToken = token;
+    }
+    String? sentToken = accessToken;
+    Response<ResponseBody> response;
+    try {
+      response = await _openSseResponse(
+        method,
+        path,
+        data,
+        auth ? sentToken : null,
+      );
+    } on ApiFailure catch (e) {
+      if (!auth || !e.unauthorized || epoch != _sessionEpoch) rethrow;
+      if (accessToken == sentToken) await refresh();
+      _checkSession(epoch);
+      response = await _openSseResponse(method, path, data, accessToken);
+    }
+
+    final byteStream = response.data?.stream;
+    if (byteStream == null) return;
+
+    var buffer = '';
+    await for (final Uint8List chunk in byteStream) {
+      _checkSession(epoch);
+      buffer += utf8.decode(chunk, allowMalformed: true);
+      var sepIdx = buffer.indexOf('\n\n');
+      while (sepIdx >= 0) {
+        final rawBlock = buffer.substring(0, sepIdx).trim();
+        buffer = buffer.substring(sepIdx + 2);
+        final parsed = _parseSseBlock(rawBlock);
+        if (parsed != null) yield parsed;
+        sepIdx = buffer.indexOf('\n\n');
+      }
+    }
+    if (buffer.trim().isNotEmpty) {
+      final parsed = _parseSseBlock(buffer.trim());
+      if (parsed != null) yield parsed;
+    }
+  }
+
+  Future<Response<ResponseBody>> _openSseResponse(
+    String method,
+    String path,
+    Json? data,
+    String? token,
+  ) async {
+    try {
+      return await dio.request<ResponseBody>(
+        config.resolve(path).toString(),
+        data: data,
+        options: Options(
+          method: method,
+          responseType: ResponseType.stream,
+          receiveTimeout: const Duration(seconds: 40),
+          headers: {
+            'Accept': 'text/event-stream',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
+      );
+    } on DioException catch (e) {
+      if (e.response != null) {
+        dynamic errData = e.response!.data;
+        if (errData is ResponseBody) {
+          final bytes = await errData.stream.fold<List<int>>(
+            <int>[],
+            (acc, chunk) => acc..addAll(chunk),
+          );
+          try {
+            errData = jsonDecode(utf8.decode(bytes, allowMalformed: true));
+          } catch (_) {
+            errData = null;
+          }
+        }
+        throw _failure(
+          errData,
+          e.response!.statusCode,
+          retryAfter: e.response!.headers.value('retry-after'),
+        );
+      }
+      throw const ApiFailure(
+        'Không thể kết nối luồng phản hồi AI. Đang chuyển sang chế độ chuẩn.',
+      );
+    }
+  }
+
+  ({String event, Json data})? _parseSseBlock(String block) {
+    if (block.isEmpty) return null;
+    var eventName = 'message';
+    final dataLines = <String>[];
+    for (final line in block.split(RegExp(r'\r?\n'))) {
+      if (line.startsWith('event:')) {
+        eventName = line.substring(6).trim();
+      } else if (line.startsWith('data:')) {
+        dataLines.add(line.substring(5).trim());
+      }
+    }
+    if (dataLines.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(dataLines.join('\n'));
+      if (decoded is Map) {
+        return (event: eventName, data: Map<String, dynamic>.from(decoded));
+      }
+    } catch (_) {}
+    return null;
+  }
 
   Future<Json> _request(
     String method,

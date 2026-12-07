@@ -634,6 +634,17 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
       }
       expect(find.byKey(const Key('aiTutorHideZone')), findsOneWidget);
+      final hideLabelFinder = find.text('Kéo vào đây để ẩn');
+      expect(hideLabelFinder, findsOneWidget);
+      // Must have a Material ancestor and TextDecoration.none (no yellow double underline).
+      expect(
+        find.ancestor(of: hideLabelFinder, matching: find.byType(Material)),
+        findsAtLeastNWidgets(1),
+      );
+      expect(
+        tester.widget<Text>(hideLabelFinder).style?.decoration,
+        TextDecoration.none,
+      );
       await hideDrag.up();
       await tester.pumpAndSettle();
 

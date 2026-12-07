@@ -12,6 +12,7 @@ import '../core/theme/app_radius.dart';
 import '../core/theme/app_shadows.dart';
 import '../core/theme/app_typography.dart';
 import '../features/ai_tutor/ai_tutor_controller.dart';
+import '../features/dictionary/offline_dictionary_controller.dart';
 import '../features/learning/reading_word_lookup_sheet.dart';
 import '../features/vocabulary/vocabulary_controller.dart';
 
@@ -54,6 +55,7 @@ class LookupScopeData {
     this.vocabulary,
     this.tutor,
     this.apiClient,
+    this.offlineDictionary,
     this.defaultSource = 'general',
     this.cefr,
     this.lessonWords = const <Json>[],
@@ -68,6 +70,7 @@ class LookupScopeData {
   final VocabularyController? vocabulary;
   final AiTutorController? tutor;
   final ApiClient? apiClient;
+  final OfflineDictionaryController? offlineDictionary;
   final String defaultSource;
   final String? cefr;
   final List<Json> lessonWords;
@@ -78,13 +81,19 @@ class LookupScopeData {
   final ContextualLookupHandler? onOpenLookup;
 
   bool get canLookup =>
-      enabled && (vocabulary != null || apiClient != null || tutor != null || onOpenLookup != null);
+      enabled &&
+      (vocabulary != null ||
+          apiClient != null ||
+          tutor != null ||
+          offlineDictionary != null ||
+          onOpenLookup != null);
 
   LookupScopeData copyWith({
     bool? enabled,
     VocabularyController? vocabulary,
     AiTutorController? tutor,
     ApiClient? apiClient,
+    OfflineDictionaryController? offlineDictionary,
     String? defaultSource,
     String? cefr,
     List<Json>? lessonWords,
@@ -98,6 +107,7 @@ class LookupScopeData {
     vocabulary: vocabulary ?? this.vocabulary,
     tutor: tutor ?? this.tutor,
     apiClient: apiClient ?? this.apiClient,
+    offlineDictionary: offlineDictionary ?? this.offlineDictionary,
     defaultSource: defaultSource ?? this.defaultSource,
     cefr: cefr ?? this.cefr,
     lessonWords: lessonWords ?? this.lessonWords,
@@ -116,6 +126,7 @@ class LookupScopeData {
           identical(vocabulary, other.vocabulary) &&
           identical(tutor, other.tutor) &&
           identical(apiClient, other.apiClient) &&
+          identical(offlineDictionary, other.offlineDictionary) &&
           defaultSource == other.defaultSource &&
           cefr == other.cefr &&
           listEquals(lessonWords, other.lessonWords) &&
@@ -131,6 +142,7 @@ class LookupScopeData {
     vocabulary,
     tutor,
     apiClient,
+    offlineDictionary,
     defaultSource,
     cefr,
     Object.hashAll(lessonWords),
@@ -193,6 +205,7 @@ class LookupScope extends StatefulWidget {
     this.vocabulary,
     this.tutor,
     this.apiClient,
+    this.offlineDictionary,
     this.defaultSource,
     this.cefr,
     this.lessonWords,
@@ -211,6 +224,7 @@ class LookupScope extends StatefulWidget {
        vocabulary = null,
        tutor = null,
        apiClient = null,
+       offlineDictionary = null,
        defaultSource = null,
        cefr = null,
        lessonWords = null,
@@ -230,6 +244,7 @@ class LookupScope extends StatefulWidget {
        vocabulary = null,
        tutor = null,
        apiClient = null,
+       offlineDictionary = null,
        defaultSource = null,
        cefr = null,
        lessonWords = null,
@@ -243,6 +258,7 @@ class LookupScope extends StatefulWidget {
   final VocabularyController? vocabulary;
   final AiTutorController? tutor;
   final ApiClient? apiClient;
+  final OfflineDictionaryController? offlineDictionary;
   final String? defaultSource;
   final String? cefr;
   final List<Json>? lessonWords;
@@ -290,6 +306,7 @@ class _LookupScopeState extends State<LookupScope> {
       vocabulary: widget.vocabulary ?? parent?.vocabulary,
       tutor: widget.tutor ?? parent?.tutor,
       apiClient: widget.apiClient ?? parent?.apiClient,
+      offlineDictionary: widget.offlineDictionary ?? parent?.offlineDictionary,
       defaultSource: widget.defaultSource ?? parent?.defaultSource ?? 'general',
       cefr: widget.cefr ?? parent?.cefr,
       lessonWords: widget.lessonWords ?? parent?.lessonWords ?? const <Json>[],
@@ -802,6 +819,7 @@ class _ContextualLookupTextState extends State<ContextualLookupText> {
       vocabulary: scope.vocabulary,
       tutor: scope.tutor,
       apiClient: scope.apiClient,
+      offlineDictionary: scope.offlineDictionary,
       onInteraction: scope.onInteraction,
       onLookupOpenChanged: scope.onLookupOpenChanged,
       onTutorChanged: scope.onTutorOpenChanged,

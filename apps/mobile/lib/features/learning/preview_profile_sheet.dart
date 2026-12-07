@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../auth/session_controller.dart';
+import '../dictionary/dictionary_settings_tile.dart';
+import '../dictionary/offline_dictionary_controller.dart';
 import '../placement/placement_pages.dart' show ResultPage;
 import '../profile/profile_page.dart';
+import '../profile/profile_settings_page.dart' show ConceptSwitchPill;
 import 'learning_controller.dart';
 import 'learning_widgets.dart';
 import 'preview_model.dart';
@@ -18,6 +22,8 @@ void showPreviewProfileSheet({
   required LearningController? learning,
   required bool loggingOut,
   required VoidCallback onLogout,
+  OfflineDictionaryController? offlineDictionary,
+  VoidCallback? onClosePreview,
 }) {
   showModalBottomSheet<void>(
     context: context,
@@ -50,6 +56,22 @@ void showPreviewProfileSheet({
                     : 'Bài học, bộ từ cá nhân, lịch sử ôn và tiến độ lưu theo tài khoản. Nói/Viết hiện là bản xem trước.',
               ),
               AppSpacing.gapLg,
+              if (offlineDictionary != null) ...[
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.grey0,
+                    borderRadius: AppRadius.cardRadius,
+                    border: Border.all(color: AppColors.grey200),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: DictionarySettingsTile(
+                    controller: offlineDictionary,
+                    switchBuilder: (enabled) =>
+                        ConceptSwitchPill(checked: enabled),
+                  ),
+                ),
+                AppSpacing.gapMd,
+              ],
               if (account != null) ...[
                 CustomAppButton(
                   text: 'Hồ sơ của tôi',
@@ -57,7 +79,10 @@ void showPreviewProfileSheet({
                     Navigator.pop(sheetContext);
                     previewPush<void>(
                       context,
-                      ProfilePage(session: account),
+                      ProfilePage(
+                        session: account,
+                        offlineDictionary: offlineDictionary,
+                      ),
                     ).then((_) => learning?.refresh());
                   },
                 ),
@@ -102,7 +127,11 @@ void showPreviewProfileSheet({
                   isSecondary: true,
                   onPressed: () {
                     Navigator.pop(sheetContext);
-                    Navigator.of(context).maybePop();
+                    if (onClosePreview != null) {
+                      onClosePreview();
+                    } else {
+                      Navigator.of(context).maybePop();
+                    }
                   },
                 ),
                 AppSpacing.gapMd,

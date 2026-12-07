@@ -11,6 +11,10 @@ import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_detail_header.dart';
 import '../../shared/learning_media_image.dart';
+import '../dictionary/dictionary_download_dialog.dart';
+import '../dictionary/dictionary_floating_bubble.dart';
+import '../dictionary/offline_dictionary_controller.dart';
+import '../dictionary/offline_dictionary_models.dart';
 import '../learning/learning_widgets.dart';
 import '../learning/learning_pages.dart' show LearningError;
 import '../learning/reading_word_lookup_sheet.dart';
@@ -593,8 +597,13 @@ class VocabularyPendingNotice extends StatelessWidget {
 }
 
 class VocabularyWordsTab extends StatefulWidget {
-  const VocabularyWordsTab({super.key, required this.controller});
+  const VocabularyWordsTab({
+    super.key,
+    required this.controller,
+    this.offlineDictionary,
+  });
   final VocabularyController controller;
+  final OfflineDictionaryController? offlineDictionary;
   @override
   State<VocabularyWordsTab> createState() => _VocabularyWordsTabState();
 }
@@ -708,6 +717,32 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
     }
   }
 
+  Future<Json?> _lookupQuickDictionary(String trimmed) async {
+    final offlineDict = widget.offlineDictionary;
+    if (offlineDict != null && offlineDict.isInstalled) {
+      final exact = await offlineDict.lookupWord(trimmed, recordHistory: false);
+      if (exact != null && exact.senses.isNotEmpty) {
+        return exact.toLookupJson();
+      }
+      final hits = await offlineDict.search(
+        trimmed,
+        direction: DictionaryDirection.auto,
+        limit: 1,
+      );
+      if (hits.isNotEmpty) {
+        final matched = await offlineDict.lookupWord(
+          hits.first.word,
+          recordHistory: false,
+        );
+        if (matched != null && matched.senses.isNotEmpty) {
+          return matched.toLookupJson();
+        }
+      }
+      return null;
+    }
+    return widget.controller.lookupWord(trimmed, noAi: true);
+  }
+
   Future<void> load({bool more = false}) async {
     final request = ++epoch;
     final trimmed = search.trim();
@@ -748,7 +783,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
           ? _allDecks
           : List<VocabularyDeck>.of(widget.controller.decks);
       final lookupFuture = trimmed.length >= 2 && trimmed.length <= 60
-          ? widget.controller.lookupWord(trimmed)
+          ? _lookupQuickDictionary(trimmed)
           : Future<Json?>.value(null);
       final wordsFuture = _searchSavedWords(trimmed, candidateDecks);
       final decksFuture = widget.controller.loadDecks(query: trimmed);
@@ -839,6 +874,69 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                     }
                   },
                 ),
+                if (widget.offlineDictionary != null)
+                  ListenableBuilder(
+                    listenable: widget.offlineDictionary!,
+                    builder: (context, _) {
+                      final dict = widget.offlineDictionary!;
+                      if (dict.isInstalled) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Material(
+                          color: DictionaryFloatingBubble.accentSoft,
+                          borderRadius: BorderRadius.circular(12),
+                          child: InkWell(
+                            key: const Key('vocabularyOfflineDictBanner'),
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => unawaited(
+                              showDictionaryDownloadDialog(
+                                context: context,
+                                controller: dict,
+                              ),
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: DictionaryFloatingBubble.accentBorder,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.menu_book_rounded,
+                                    size: 18,
+                                    color: DictionaryFloatingBubble.accentColor,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'Tải gói từ điển Anh ↔ Việt để tra từ & dịch câu không cần mạng',
+                                      style: designText(
+                                        12.5,
+                                        weight: FontWeight.w600,
+                                        color: DictionaryFloatingBubble
+                                            .accentInk,
+                                      ),
+                                    ),
+                                  ),
+                                  const Icon(
+                                    Icons.download_rounded,
+                                    size: 18,
+                                    color: DictionaryFloatingBubble.accentColor,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 const SizedBox(height: 16),
                 VocabularyPendingNotice(
                   controller: widget.controller,
@@ -1035,8 +1133,9 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                               context: context,
                               word: targetWord,
                               sentence: '',
-                              source: 'vocabulary',
+                              source: 'general',
                               vocabulary: widget.controller,
+                              offlineDictionary: widget.offlineDictionary,
                             );
                           },
                         ),

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../dictionary/dictionary_floating_bubble.dart';
+import '../dictionary/offline_dictionary_controller.dart';
 import 'ai_tutor_controller.dart';
 import 'ai_tutor_floating_bubble.dart';
 
@@ -80,6 +82,34 @@ class AiTutorBubbleBinding {
   @override
   int get hashCode =>
       Object.hash(controller, hasUnreadUpdate, onOpenSheet, onHideBubble);
+}
+
+@immutable
+class DictionaryBubbleBinding {
+  const DictionaryBubbleBinding({
+    required this.controller,
+    required this.onOpenSheet,
+    required this.onHideBubble,
+  });
+
+  final OfflineDictionaryController controller;
+  final void Function(BuildContext navigatorContext) onOpenSheet;
+  final void Function(
+    BuildContext navigatorContext, {
+    required bool isAtRootTab,
+    required double bottomClearance,
+  }) onHideBubble;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DictionaryBubbleBinding &&
+          identical(controller, other.controller) &&
+          onOpenSheet == other.onOpenSheet &&
+          onHideBubble == other.onHideBubble;
+
+  @override
+  int get hashCode => Object.hash(controller, onOpenSheet, onHideBubble);
 }
 
 class AiTutorRouteObserver extends NavigatorObserver {
@@ -225,6 +255,23 @@ class AiTutorOverlayController extends ChangeNotifier {
     'VoiceConversationPage',
   };
 
+  static const Set<String> dictionaryHiddenRouteNames = <String>{
+    'AiTutorReadAloudPage',
+    'PlacementHome',
+    'placement-home',
+    'QuestionPage',
+    'LevelUpHubPage',
+    'LevelUpMcqStagePage',
+    'LevelUpWritingStagePage',
+    'LevelUpSpeakingStagePage',
+    'LevelUpResultPage',
+    'VocabularyReviewPage',
+    '_VocabularyReviewLauncherPage',
+    'SrsReviewPage',
+    'ChangePasswordPage',
+    'VoiceConversationPage',
+  };
+
   static const Set<String> defaultCompactClearanceRouteNames = <String>{
     'ProfilePage',
     'ProfileSettingsPage',
@@ -254,6 +301,8 @@ class AiTutorOverlayController extends ChangeNotifier {
 
   final List<({Object token, AiTutorBubbleBinding binding})> _bindings =
       <({Object token, AiTutorBubbleBinding binding})>[];
+  final List<({Object token, DictionaryBubbleBinding binding})>
+  _dictionaryBindings = <({Object token, DictionaryBubbleBinding binding})>[];
   final Map<Route<dynamic>, List<({Object token, AiTutorSurfacePolicy policy})>>
   _routePolicies =
       <Route<dynamic>, List<({Object token, AiTutorSurfacePolicy policy})>>{};
@@ -266,6 +315,8 @@ class AiTutorOverlayController extends ChangeNotifier {
   bool get isScrolling => _isScrolling;
   AiTutorBubbleBinding? get activeBinding =>
       _bindings.isEmpty ? null : _bindings.last.binding;
+  DictionaryBubbleBinding? get activeDictionaryBinding =>
+      _dictionaryBindings.isEmpty ? null : _dictionaryBindings.last.binding;
 
   static AiTutorSurfacePolicy fallbackPolicyForRouteName(String routeName) {
     if (defaultHiddenRouteNames.contains(routeName)) {
@@ -277,12 +328,34 @@ class AiTutorOverlayController extends ChangeNotifier {
     return AiTutorSurfacePolicy.rootDefault;
   }
 
+  static AiTutorSurfacePolicy fallbackDictionaryPolicyForRouteName(
+    String routeName,
+  ) {
+    if (dictionaryHiddenRouteNames.contains(routeName)) {
+      return AiTutorSurfacePolicy.hidden;
+    }
+    if (defaultCompactClearanceRouteNames.contains(routeName) ||
+        routeName == 'WritingTaskPage' ||
+        routeName == '_DeferredWritingTaskPage') {
+      return AiTutorSurfacePolicy.compactDefault;
+    }
+    return AiTutorSurfacePolicy.rootDefault;
+  }
+
   AiTutorSurfacePolicy resolveCurrentPolicy() {
     final pages = routeObserver._pageRoutes;
     if (pages.isEmpty) {
       return AiTutorSurfacePolicy.rootDefault;
     }
     return _resolvePolicyAt(pages, pages.length - 1);
+  }
+
+  AiTutorSurfacePolicy resolveDictionaryPolicy() {
+    final pages = routeObserver._pageRoutes;
+    if (pages.isEmpty) {
+      return AiTutorSurfacePolicy.rootDefault;
+    }
+    return _resolveDictionaryPolicyAt(pages, pages.length - 1);
   }
 
   AiTutorSurfacePolicy _resolvePolicyAt(
@@ -307,6 +380,28 @@ class AiTutorOverlayController extends ChangeNotifier {
     return AiTutorSurfacePolicy.rootDefault;
   }
 
+  AiTutorSurfacePolicy _resolveDictionaryPolicyAt(
+    List<PageRoute<dynamic>> pages,
+    int index,
+  ) {
+    final route = pages[index];
+    final entries = _routePolicies[route];
+    if (entries != null && entries.isNotEmpty) {
+      return entries.last.policy;
+    }
+    final routeName = route.settings.name;
+    if (routeName != null && routeName.isNotEmpty) {
+      return fallbackDictionaryPolicyForRouteName(routeName);
+    }
+    if (index > 0) {
+      final parentPolicy = _resolveDictionaryPolicyAt(pages, index - 1);
+      if (!parentPolicy.visible) {
+        return AiTutorSurfacePolicy.hidden;
+      }
+    }
+    return AiTutorSurfacePolicy.rootDefault;
+  }
+
   void setBinding(Object token, AiTutorBubbleBinding? binding) {
     if (_disposed) return;
     final idx = _bindings.indexWhere((e) => identical(e.token, token));
@@ -322,6 +417,27 @@ class AiTutorOverlayController extends ChangeNotifier {
       _bindings[idx] = (token: token, binding: binding);
     } else {
       _bindings.add((token: token, binding: binding));
+    }
+    _notifySafely();
+  }
+
+  void setDictionaryBinding(Object token, DictionaryBubbleBinding? binding) {
+    if (_disposed) return;
+    final idx = _dictionaryBindings.indexWhere(
+      (e) => identical(e.token, token),
+    );
+    if (binding == null) {
+      if (idx < 0) return;
+      _dictionaryBindings.removeAt(idx);
+      _resetScrollState(notify: false);
+      _notifySafely();
+      return;
+    }
+    if (idx >= 0) {
+      if (_dictionaryBindings[idx].binding == binding) return;
+      _dictionaryBindings[idx] = (token: token, binding: binding);
+    } else {
+      _dictionaryBindings.add((token: token, binding: binding));
     }
     _notifySafely();
   }
@@ -365,10 +481,14 @@ class AiTutorOverlayController extends ChangeNotifier {
 
   void handleScrollNotification(ScrollNotification notification) {
     if (_disposed) return;
-    final binding = activeBinding;
-    if (binding == null ||
-        !binding.controller.bubbleEnabled ||
-        routeObserver.hasOpenPopup) {
+    final aiBinding = activeBinding;
+    final dictBinding = activeDictionaryBinding;
+    final aiActive = aiBinding != null && aiBinding.controller.bubbleEnabled;
+    final dictActive =
+        dictBinding != null &&
+        dictBinding.controller.isInstalled &&
+        dictBinding.controller.bubbleEnabled;
+    if ((!aiActive && !dictActive) || routeObserver.hasOpenPopup) {
       return;
     }
     if (notification.metrics is PageMetrics &&
@@ -377,7 +497,10 @@ class AiTutorOverlayController extends ChangeNotifier {
     }
     if (notification is ScrollStartNotification ||
         notification is ScrollUpdateNotification) {
-      if (!resolveCurrentPolicy().visible) return;
+      final anyVisible =
+          (aiActive && resolveCurrentPolicy().visible) ||
+          (dictActive && resolveDictionaryPolicy().visible);
+      if (!anyVisible) return;
       if (!_isScrolling) {
         _isScrolling = true;
         _notifySafely();
@@ -434,6 +557,7 @@ class AiTutorOverlayController extends ChangeNotifier {
     _scrollIdleTimer = null;
     routeObserver._detach(_handleRouteStackChanged);
     _bindings.clear();
+    _dictionaryBindings.clear();
     _routePolicies.clear();
     super.dispose();
   }
@@ -530,46 +654,137 @@ class _AiTutorOverlayBubbleLayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     return ListenableBuilder(
       listenable: hostController,
       builder: (context, _) {
-        final binding = hostController.activeBinding;
-        if (binding == null ||
-            keyboardOpen ||
-            hostController.routeObserver.hasOpenPopup) {
+        final aiBinding = hostController.activeBinding;
+        final dictBinding = hostController.activeDictionaryBinding;
+        final aiPolicy = hostController.resolveCurrentPolicy();
+        final dictPolicy = hostController.resolveDictionaryPolicy();
+        final showAiLayer = aiBinding != null && aiPolicy.visible;
+        final showDictLayer = dictBinding != null && dictPolicy.visible;
+        if (!showAiLayer && !showDictLayer) {
           return const SizedBox.shrink();
         }
-        final policy = hostController.resolveCurrentPolicy();
-        if (!policy.visible) {
-          return const SizedBox.shrink();
-        }
+        final baseVisible =
+            !keyboardOpen && !hostController.routeObserver.hasOpenPopup;
+        final listenables = <Listenable>[
+          if (aiBinding != null) aiBinding.controller,
+          if (dictBinding != null) dictBinding.controller,
+        ];
+
+        Widget buildSwitcher(Widget child) => AnimatedSwitcher(
+          duration: disableAnimations
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          reverseDuration: disableAnimations
+              ? Duration.zero
+              : const Duration(milliseconds: 140),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          layoutBuilder: (currentChild, previousChildren) => Stack(
+            fit: StackFit.expand,
+            children: [
+              ...previousChildren,
+              ?currentChild,
+            ],
+          ),
+          transitionBuilder: (child, animation) => IgnorePointer(
+            ignoring: animation.status == AnimationStatus.reverse,
+            child: FadeTransition(opacity: animation, child: child),
+          ),
+          child: child,
+        );
+
         return ListenableBuilder(
-          listenable: binding.controller,
+          listenable: Listenable.merge(listenables),
           builder: (context, _) {
-            if (!binding.controller.bubbleEnabled) {
-              return const SizedBox.shrink();
-            }
-            return AiTutorFloatingBubble(
-              controller: binding.controller,
-              isScrolling: hostController.isScrolling,
-              bottomClearance: policy.bottomClearance,
-              hasUnreadUpdate: binding.hasUnreadUpdate,
-              onTap: () {
-                final navContext =
-                    hostController.navigatorKey.currentContext;
-                if (navContext == null) return;
-                binding.onOpenSheet(navContext, policy.screenContext);
-              },
-              onHideWithFeedback: () {
-                final navContext =
-                    hostController.navigatorKey.currentContext;
-                if (navContext == null) return;
-                binding.onHideBubble(
-                  navContext,
-                  isAtRootTab: hostController.routeObserver.isAtRootTab,
-                  bottomClearance: policy.bottomClearance,
-                );
-              },
+            final aiVisible =
+                showAiLayer &&
+                baseVisible &&
+                aiBinding.controller.bubbleEnabled;
+            final dictVisible =
+                showDictLayer &&
+                baseVisible &&
+                dictBinding.controller.isInstalled &&
+                dictBinding.controller.bubbleEnabled;
+
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                if (showAiLayer)
+                  buildSwitcher(
+                    aiVisible
+                        ? AiTutorFloatingBubble(
+                            key: const ValueKey('aiTutorBubbleVisible'),
+                            controller: aiBinding.controller,
+                            isScrolling: hostController.isScrolling,
+                            bottomClearance: aiPolicy.bottomClearance,
+                            hasUnreadUpdate: aiBinding.hasUnreadUpdate,
+                            onTap: () {
+                              final navContext =
+                                  hostController.navigatorKey.currentContext;
+                              if (navContext == null) return;
+                              aiBinding.onOpenSheet(
+                                navContext,
+                                aiPolicy.screenContext,
+                              );
+                            },
+                            onHideWithFeedback: () {
+                              final navContext =
+                                  hostController.navigatorKey.currentContext;
+                              if (navContext == null) return;
+                              aiBinding.onHideBubble(
+                                navContext,
+                                isAtRootTab:
+                                    hostController.routeObserver.isAtRootTab,
+                                bottomClearance: aiPolicy.bottomClearance,
+                              );
+                            },
+                          )
+                        : const SizedBox.shrink(
+                            key: ValueKey('aiTutorBubbleHidden'),
+                          ),
+                  ),
+                if (showDictLayer)
+                  buildSwitcher(
+                    dictVisible
+                        ? DictionaryFloatingBubble(
+                            key: const ValueKey(
+                              'offlineDictionaryBubbleVisible',
+                            ),
+                            controller: dictBinding.controller,
+                            isScrolling: hostController.isScrolling,
+                            bottomClearance: dictPolicy.bottomClearance,
+                            peerVisible: aiVisible,
+                            peerDockedRight:
+                                aiBinding?.controller.isDockedRight ?? true,
+                            peerYFraction:
+                                aiBinding?.controller.yFraction ?? 1.0,
+                            onTap: () {
+                              final navContext =
+                                  hostController.navigatorKey.currentContext;
+                              if (navContext == null) return;
+                              dictBinding.onOpenSheet(navContext);
+                            },
+                            onHideWithFeedback: () {
+                              final navContext =
+                                  hostController.navigatorKey.currentContext;
+                              if (navContext == null) return;
+                              dictBinding.onHideBubble(
+                                navContext,
+                                isAtRootTab:
+                                    hostController.routeObserver.isAtRootTab,
+                                bottomClearance: dictPolicy.bottomClearance,
+                              );
+                            },
+                          )
+                        : const SizedBox.shrink(
+                            key: ValueKey('offlineDictionaryBubbleHidden'),
+                          ),
+                  ),
+              ],
             );
           },
         );

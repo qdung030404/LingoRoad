@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/figma_assets.dart';
+import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
+import '../ai_tutor/ai_tutor_overlay_host.dart';
 import '../learning/learning_preview.dart';
 
 class WelcomePage extends StatefulWidget {
@@ -141,14 +143,17 @@ class _WelcomePageState extends State<WelcomePage> {
                                   .push<bool>(
                                     MaterialPageRoute<bool>(
                                       settings: const RouteSettings(
-                                        name: LearningPreview.routeName,
+                                        name: 'guest-learning-shell',
                                       ),
                                       builder: (guestContext) =>
-                                          LearningPreview(
+                                          _GuestLearningShell(
                                             onLogout: widget.onLogout,
                                             onSignIn: () => Navigator.of(
                                               guestContext,
                                             ).pop(true),
+                                            onClosePreview: () => Navigator.of(
+                                              guestContext,
+                                            ).pop(),
                                           ),
                                     ),
                                   );
@@ -313,6 +318,51 @@ class _WelcomePageState extends State<WelcomePage> {
           content: Text('Bản demo hiện hỗ trợ đăng nhập bằng email.'),
         ),
       );
+}
+
+class _GuestLearningShell extends StatefulWidget {
+  const _GuestLearningShell({
+    this.onLogout,
+    required this.onSignIn,
+    required this.onClosePreview,
+  });
+
+  final Future<void> Function()? onLogout;
+  final VoidCallback onSignIn;
+  final VoidCallback onClosePreview;
+
+  @override
+  State<_GuestLearningShell> createState() => _GuestLearningShellState();
+}
+
+class _GuestLearningShellState extends State<_GuestLearningShell> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  final _routeObserver = AiTutorRouteObserver();
+
+  @override
+  Widget build(BuildContext context) {
+    return LookupScopeHost(
+      child: AiTutorOverlayHost(
+        navigatorKey: _navigatorKey,
+        routeObserver: _routeObserver,
+        child: NavigatorPopHandler<void>(
+          onPopWithResult: (_) => _navigatorKey.currentState?.maybePop(),
+          child: Navigator(
+            key: _navigatorKey,
+            observers: [_routeObserver],
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              settings: const RouteSettings(name: LearningPreview.routeName),
+              builder: (_) => LearningPreview(
+                onLogout: widget.onLogout,
+                onSignIn: widget.onSignIn,
+                onClosePreview: widget.onClosePreview,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class TermsCaption extends StatelessWidget {

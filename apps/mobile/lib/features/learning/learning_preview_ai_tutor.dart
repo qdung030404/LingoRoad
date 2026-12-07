@@ -5,9 +5,65 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
     final nextHost = AiTutorOverlayHost.maybeControllerOf(context);
     if (!identical(_aiTutorOverlayHost, nextHost)) {
       _aiTutorOverlayHost?.setBinding(_aiTutorBindingToken, null);
+      _aiTutorOverlayHost?.setDictionaryBinding(_dictionaryBindingToken, null);
       _aiTutorOverlayHost = nextHost;
     }
     _syncAiTutorOverlayBinding();
+    _syncDictionaryOverlayBinding();
+  }
+
+  void _syncDictionaryOverlayBinding() {
+    final host = _aiTutorOverlayHost;
+    if (host == null) return;
+    host.setDictionaryBinding(
+      _dictionaryBindingToken,
+      DictionaryBubbleBinding(
+        controller: offlineDictionary,
+        onOpenSheet: _openOfflineDictionaryFromOverlay,
+        onHideBubble: _hideDictionaryBubbleWithSnackBar,
+      ),
+    );
+  }
+
+  void _openOfflineDictionaryFromOverlay(BuildContext navigatorContext) {
+    if (_isDictionarySheetOpen || !offlineDictionary.isInstalled) return;
+    _isDictionarySheetOpen = true;
+    unawaited(
+      showOfflineDictionarySheet(
+        context: navigatorContext,
+        controller: offlineDictionary,
+        vocabulary: vocabularyController,
+        canAskAi: aiTutor != null,
+      ).then((handoff) {
+        _isDictionarySheetOpen = false;
+        if (!mounted || handoff == null) return;
+        final ctrl = aiTutor;
+        if (ctrl == null || !ctrl.active) return;
+        _openAiTutorSheet();
+        unawaited(ctrl.requestAiTranslationUpgrade(handoff));
+      }).catchError((Object _) {
+        _isDictionarySheetOpen = false;
+      }),
+    );
+  }
+
+  void _hideDictionaryBubbleWithSnackBar(
+    BuildContext navigatorContext, {
+    required bool isAtRootTab,
+    required double bottomClearance,
+  }) {
+    unawaited(offlineDictionary.setBubbleEnabled(false));
+    final bottomInset = isAtRootTab
+        ? PreviewNavigationBar.feedbackInsetOf(navigatorContext)
+        : 0.0;
+    showAppFeedback(
+      navigatorContext,
+      'Đã ẩn Từ điển nổi',
+      icon: Icons.visibility_off_outlined,
+      bottomInset: bottomInset,
+      actionLabel: 'Hoàn tác',
+      onAction: () => unawaited(offlineDictionary.setBubbleEnabled(true)),
+    );
   }
 
   void _syncAiTutorOverlayBinding() {
@@ -88,9 +144,11 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
         context: sheetContext,
         controller: ctrl,
         vocabularyController: vocabularyController,
+        offlineDictionary: offlineDictionary,
         screenContext: effectiveScreenContext,
         onOpenLesson: _openTutorLesson,
         onOpenPracticePrompt: _openTutorPracticePrompt,
+        onApplyScheduleAction: _applyTutorScheduleAction,
       ).whenComplete(() {
         _isAiTutorSheetOpen = false;
         if (mounted) {
@@ -178,6 +236,90 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
 
     _updateState(() => skill = PracticeSkill.speaking);
     returnToTab(3);
+  }
+
+  Future<void> _applyTutorScheduleAction(TutorScheduleActionCard card) async {
+    final account = widget.account;
+    final dailyCtrl = daily;
+    final hasPlanChange =
+        card.todayGoalMinutes != null ||
+        card.dailyGoalMinutes != null ||
+        card.preferredKinds.isNotEmpty;
+
+    if (hasPlanChange && dailyCtrl != null) {
+      final prefs =
+          dailyCtrl.preferences ?? await dailyCtrl.repository.preferences();
+      final currentDaily =
+          (prefs['dailyGoalMinutes'] as num?)?.toInt() ??
+          model.dailyMinutes;
+      final currentKinds = prefs['preferredKinds'] is List
+          ? (prefs['preferredKinds'] as List)
+                .map((e) => e.toString())
+                .toList()
+          : <String>['GRAMMAR', 'VOCABULARY', 'READING', 'LISTENING'];
+      final expectedVersion = (prefs['version'] as num?)?.toInt() ?? 0;
+
+      final nextDaily = card.dailyGoalMinutes ?? currentDaily;
+      final nextKinds = card.preferredKinds.isNotEmpty
+          ? card.preferredKinds
+          : currentKinds;
+
+      TodayDurationChange? todayDuration;
+      if (card.todayGoalMinutes != null) {
+        final planMap = dailyCtrl.plan;
+        final planDate =
+            planMap?['date']?.toString() ?? homeLearningDate();
+        final planVersion = (planMap?['version'] as num?)?.toInt();
+        todayDuration = (
+          date: planDate,
+          expectedPlanVersion: planVersion,
+          minutes: card.todayGoalMinutes!,
+        );
+      }
+
+      await dailyCtrl.save(
+        nextDaily,
+        nextKinds,
+        expectedVersion: expectedVersion,
+        todayDuration: todayDuration,
+      );
+      if (card.dailyGoalMinutes != null) {
+        model.dailyMinutes = card.dailyGoalMinutes!;
+      }
+      if (account != null) {
+        unawaited(account.loadAccount().catchError((Object _) {}));
+      }
+    }
+
+    final hasReminderChange =
+        card.reminderEnabled != null || card.reminderTime != null;
+    if (hasReminderChange && account != null && _accountId != null) {
+      final currentEnabled =
+          account.profile['reminderEnabled'] as bool? ?? true;
+      final currentTime =
+          account.profile['reminderTime']?.toString() ?? '19:30';
+      final expectedReminderVersion =
+          (account.profile['reminderVersion'] as num?)?.toInt() ?? 0;
+      final nextEnabled = card.reminderEnabled ?? currentEnabled;
+      final nextTime = card.reminderTime ?? currentTime;
+
+      await account.api.request(
+        'PATCH',
+        '/auth/me',
+        data: {
+          'reminderEnabled': nextEnabled,
+          'reminderTime': nextTime,
+          'expectedReminderVersion': expectedReminderVersion,
+        },
+      );
+      unawaited(account.loadAccount().catchError((Object _) {}));
+      await syncAccountReminderSchedule(
+        platform: _reminderPlatform,
+        accountId: _accountId,
+        enabled: nextEnabled,
+        localTime: nextTime,
+      );
+    }
   }
 
   void _openTutorLesson(TutorLessonCard card) {
