@@ -38,15 +38,19 @@ class LearningAttemptResultView extends StatelessWidget {
       'GRAMMAR' => 'grammar',
       _ => 'general',
     };
-    return LookupScope(
-      enabled: true,
-      vocabulary: owner.vocabulary,
-      tutor: owner.aiTutor,
-      defaultSource: defaultSource,
-      cefr: attempt.lesson.cefrLevel,
-      lessonWords: learningItems(attempt.content['keyVocabulary']),
-      child: Builder(
-        builder: (scopedContext) => _buildResultContent(scopedContext),
+    return AiTutorScreenPolicy(
+      visible: true,
+      bottomClearance: 164,
+      child: LookupScope(
+        enabled: true,
+        vocabulary: owner.vocabulary,
+        tutor: owner.aiTutor,
+        defaultSource: defaultSource,
+        cefr: attempt.lesson.cefrLevel,
+        lessonWords: learningItems(attempt.content['keyVocabulary']),
+        child: Builder(
+          builder: (scopedContext) => _buildResultContent(scopedContext),
+        ),
       ),
     );
   }

@@ -4,6 +4,7 @@ import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
+import '../ai_tutor/ai_tutor_overlay_host.dart';
 import 'preview_model.dart';
 import 'writing_chrome_widgets.dart';
 import 'writing_evaluation_service.dart';
@@ -199,15 +200,24 @@ class _WritingEvaluationResultPageState
       );
     }
 
-    return LookupScope(
-      defaultSource: 'writing',
-      cefr: resolvedCefr,
-      child: widget.model != null
-          ? ListenableBuilder(
-              listenable: widget.model!,
-              builder: (context, _) => buildContent(context),
-            )
-          : buildContent(context),
+    return AiTutorScreenPolicy(
+      visible: true,
+      bottomClearance: 144,
+      screenContext: (
+        screenLabel: 'Kết quả bài viết',
+        promptSuggestion:
+            'Hướng dẫn mình cách sửa các lỗi chính trong bài viết vừa nộp',
+      ),
+      child: LookupScope(
+        defaultSource: 'writing',
+        cefr: resolvedCefr,
+        child: widget.model != null
+            ? ListenableBuilder(
+                listenable: widget.model!,
+                builder: (context, _) => buildContent(context),
+              )
+            : buildContent(context),
+      ),
     );
   }
 

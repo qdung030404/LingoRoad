@@ -10,7 +10,8 @@ import '../../shared/contextual_lookup_text.dart';
 import '../../shared/learning_detail_header.dart';
 import '../learning/learning_controller.dart';
 import '../learning/learning_pages.dart' show LearningError, openLearningLesson;
-import '../learning/learning_widgets.dart' show previewPush;
+import '../learning/learning_widgets.dart'
+    show AiTutorScreenPolicy, previewPush;
 import 'grammar_controller.dart';
 import 'grammar_detail_widgets.dart';
 import 'grammar_repository.dart';
@@ -417,6 +418,33 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
   @override
   Widget build(BuildContext context) {
     final GrammarTopicDetail? detail = _detail;
+    final String rawTitle = (detail?.titleVi.trim().isNotEmpty ?? false)
+        ? detail!.titleVi.trim()
+        : (detail?.titleEn.trim().isNotEmpty ?? false)
+        ? detail!.titleEn.trim()
+        : widget.initialTitleVi.trim();
+    final String topicTitle = rawTitle.isNotEmpty ? rawTitle : widget.topicCode;
+    final bool hasPractice =
+        detail != null &&
+        detail.lessons.isNotEmpty &&
+        widget.learningController != null;
+
+    return AiTutorScreenPolicy(
+      visible: true,
+      bottomClearance: hasPractice ? 76 : 24,
+      screenContext: (
+        screenLabel: 'Ngữ pháp · $topicTitle',
+        promptSuggestion:
+            'Giải thích nhanh chủ điểm $topicTitle kèm ví dụ dễ nhớ',
+      ),
+      child: _buildDetailScaffold(context, detail),
+    );
+  }
+
+  Widget _buildDetailScaffold(
+    BuildContext context,
+    GrammarTopicDetail? detail,
+  ) {
     final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
     final double horizontalPad = isNarrow ? 10 : AppSpacing.horizontal(context);
     final String cefrLevel = detail?.cefrLevel ?? widget.initialCefrLevel;

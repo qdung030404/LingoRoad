@@ -7,6 +7,7 @@ import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
+import '../ai_tutor/ai_tutor_overlay_host.dart';
 import 'speaking_controller.dart';
 import 'speaking_repository.dart';
 import 'conversation_live_view.dart';
@@ -642,7 +643,12 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AiTutorScreenPolicy(
+    visible: false,
+    child: _buildConversationContent(context),
+  );
+
+  Widget _buildConversationContent(BuildContext context) {
     if (preparing) {
       return ConversationPreparation(
         controller: widget.controller,

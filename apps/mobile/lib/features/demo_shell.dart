@@ -4,6 +4,7 @@ import '../core/app_startup_timing.dart';
 import '../core/theme/app_colors.dart';
 import '../shared/contextual_lookup_text.dart';
 import '../shared/figma_widgets.dart';
+import 'ai_tutor/ai_tutor_overlay_host.dart';
 import 'auth/auth_page.dart';
 import 'auth/session_controller.dart';
 import 'common.dart';
@@ -260,27 +261,35 @@ class _AccountNavigator extends StatefulWidget {
 
 class _AccountNavigatorState extends State<_AccountNavigator> {
   final navigatorKey = GlobalKey<NavigatorState>();
+  final aiTutorRouteObserver = AiTutorRouteObserver();
   @override
   Widget build(BuildContext context) {
     final session = widget.session;
     final completed = session.hasCompletedPlacement;
     final previewKey = session.activeAccountId ?? session.user?['id'];
     return LookupScopeHost(
-      child: NavigatorPopHandler<void>(
-        onPopWithResult: (_) => navigatorKey.currentState?.maybePop(),
-        child: Navigator(
-          key: navigatorKey,
-          onGenerateRoute: (_) => MaterialPageRoute<void>(
-            settings: RouteSettings(
-              name: completed ? LearningPreview.routeName : 'placement-home',
+      child: AiTutorOverlayHost(
+        navigatorKey: navigatorKey,
+        routeObserver: aiTutorRouteObserver,
+        child: NavigatorPopHandler<void>(
+          onPopWithResult: (_) => navigatorKey.currentState?.maybePop(),
+          child: Navigator(
+            key: navigatorKey,
+            observers: [aiTutorRouteObserver],
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              settings: RouteSettings(
+                name: completed ? LearningPreview.routeName : 'placement-home',
+              ),
+              builder: (_) => completed
+                  ? LearningPreview(
+                      key: ValueKey(previewKey),
+                      account: session,
+                      onLogout: session.logout,
+                    )
+                  : LookupScope.disabled(
+                      child: PlacementHome(session: session),
+                    ),
             ),
-            builder: (_) => completed
-                ? LearningPreview(
-                    key: ValueKey(previewKey),
-                    account: session,
-                    onLogout: session.logout,
-                  )
-                : LookupScope.disabled(child: PlacementHome(session: session)),
           ),
         ),
       ),

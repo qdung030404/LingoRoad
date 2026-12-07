@@ -1,42 +1,108 @@
 part of 'learning_preview.dart';
 
 extension _LearningPreviewAiTutor on _LearningPreviewState {
-  void _syncAiTutorBubbleState() {
-    final next = aiTutor?.bubbleEnabled ?? true;
-    if (_aiTutorBubbleEnabled.value != next) {
-      _aiTutorBubbleEnabled.value = next;
+  void _attachAiTutorOverlayHost() {
+    final nextHost = AiTutorOverlayHost.maybeControllerOf(context);
+    if (!identical(_aiTutorOverlayHost, nextHost)) {
+      _aiTutorOverlayHost?.setBinding(_aiTutorBindingToken, null);
+      _aiTutorOverlayHost = nextHost;
     }
+    _syncAiTutorOverlayBinding();
   }
 
-  void _onPreviewScroll(ScrollNotification notification) {
-    if (aiTutor == null || !_aiTutorBubbleEnabled.value) return;
-    if (notification is ScrollStartNotification ||
-        notification is ScrollUpdateNotification) {
-      if (!_isTutorScrollDimmed.value) {
-        _isTutorScrollDimmed.value = true;
-      }
-      _tutorScrollDimTimer?.cancel();
-      _tutorScrollDimTimer = Timer(const Duration(milliseconds: 500), () {
-        if (mounted) _isTutorScrollDimmed.value = false;
-      });
-    }
-  }
-
-  void _openAiTutorSheet() {
+  void _syncAiTutorOverlayBinding() {
+    final host = _aiTutorOverlayHost;
+    if (host == null) return;
     final ctrl = aiTutor;
-    if (ctrl == null) return;
-    unawaited(
-      showAiTutorSheet(
-        context: context,
+    if (ctrl == null) {
+      host.setBinding(_aiTutorBindingToken, null);
+      return;
+    }
+    host.setBinding(
+      _aiTutorBindingToken,
+      AiTutorBubbleBinding(
         controller: ctrl,
-        vocabularyController: vocabularyController,
-        onOpenLesson: _openTutorLesson,
-        onOpenPracticePrompt: _openTutorPracticePrompt,
+        hasUnreadUpdate: _hasAiTutorUnreadUpdate,
+        onOpenSheet: _openAiTutorSheetFromOverlay,
+        onHideBubble: _hideAiTutorBubbleWithSnackBar,
       ),
     );
   }
 
+  void _syncAiTutorBubbleState() {
+    final ctrl = aiTutor;
+    final next = ctrl?.bubbleEnabled ?? true;
+    if (_aiTutorBubbleEnabled.value != next) {
+      _aiTutorBubbleEnabled.value = next;
+    }
+    if (ctrl != null && _initializedAiTutorSeenBaseline) {
+      final latest = ctrl.messages.lastOrNull;
+      if (_isAiTutorSheetOpen) {
+        _lastSeenAiTutorMessageId = latest?.id;
+        if (_hasAiTutorUnreadUpdate) {
+          _hasAiTutorUnreadUpdate = false;
+        }
+      } else if (latest != null &&
+          !latest.isUser &&
+          latest.id != _lastSeenAiTutorMessageId) {
+        _lastSeenAiTutorMessageId = latest.id;
+        _hasAiTutorUnreadUpdate = true;
+      }
+    }
+    _syncAiTutorOverlayBinding();
+  }
+
+  void _openAiTutorSheetFromOverlay(
+    BuildContext navigatorContext,
+    AiTutorScreenContext? screenContext,
+  ) {
+    _openAiTutorSheet(
+      hostContext: navigatorContext,
+      screenContext: screenContext,
+    );
+  }
+
+  void _openAiTutorSheet({
+    BuildContext? hostContext,
+    AiTutorScreenContext? screenContext,
+  }) {
+    final ctrl = aiTutor;
+    if (ctrl == null || _isAiTutorSheetOpen) return;
+    final sheetContext =
+        hostContext ??
+        AiTutorOverlayHost.maybeNavigatorContextOf(context) ??
+        context;
+    final effectiveScreenContext =
+        screenContext ??
+        _aiTutorOverlayHost?.resolveCurrentPolicy().screenContext;
+
+    _isAiTutorSheetOpen = true;
+    _lastSeenAiTutorMessageId = ctrl.messages.lastOrNull?.id;
+    if (_hasAiTutorUnreadUpdate) {
+      _hasAiTutorUnreadUpdate = false;
+      _syncAiTutorOverlayBinding();
+    }
+
+    unawaited(
+      showAiTutorSheet(
+        context: sheetContext,
+        controller: ctrl,
+        vocabularyController: vocabularyController,
+        screenContext: effectiveScreenContext,
+        onOpenLesson: _openTutorLesson,
+        onOpenPracticePrompt: _openTutorPracticePrompt,
+      ).whenComplete(() {
+        _isAiTutorSheetOpen = false;
+        if (mounted) {
+          _lastSeenAiTutorMessageId = ctrl.messages.lastOrNull?.id;
+        }
+      }),
+    );
+  }
+
   void _openTutorPracticePrompt(TutorPracticePromptCard card) {
+    final navContext =
+        AiTutorOverlayHost.maybeNavigatorContextOf(context) ?? context;
     if (card.skill == 'WRITING') {
       final item = WritingPracticeItem(
         id: 'ai-tutor-${DateTime.now().millisecondsSinceEpoch}',
@@ -47,7 +113,7 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
         isCustomPrompt: true,
       );
       previewPush<bool>(
-        context,
+        navContext,
         WritingTaskPage(
           model: model,
           item: item,
@@ -96,7 +162,7 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
         aiTutor != null &&
         _accountId != null) {
       previewPush<bool>(
-        context,
+        navContext,
         AiTutorReadAloudPage(
           card: card,
           controller: aiTutor!,
@@ -111,15 +177,17 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
     }
 
     _updateState(() => skill = PracticeSkill.speaking);
-    switchTab(3);
+    returnToTab(3);
   }
 
   void _openTutorLesson(TutorLessonCard card) {
     final lc = learning;
     if (lc == null || card.lessonId.isEmpty) return;
+    final navContext =
+        AiTutorOverlayHost.maybeNavigatorContextOf(context) ?? context;
     if (card.kind.toUpperCase() == 'GRAMMAR' && lc.grammar != null) {
       openUncompletedGrammarCard(
-        context,
+        navContext,
         lc,
         lessonId: card.lessonId,
         lessonCode: card.lessonCode.isNotEmpty ? card.lessonCode : null,
@@ -128,18 +196,25 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
       );
       return;
     }
-    unawaited(openLearningLesson(context, lc, lessonId: card.lessonId));
+    unawaited(openLearningLesson(navContext, lc, lessonId: card.lessonId));
   }
 
-  void _hideAiTutorBubbleWithSnackBar() {
+  void _hideAiTutorBubbleWithSnackBar(
+    BuildContext navigatorContext, {
+    required bool isAtRootTab,
+    required double bottomClearance,
+  }) {
     final ctrl = aiTutor;
     if (ctrl == null) return;
     unawaited(ctrl.setBubbleEnabled(false));
+    final bottomInset = isAtRootTab
+        ? PreviewNavigationBar.feedbackInsetOf(navigatorContext)
+        : 0.0;
     showAppFeedback(
-      context,
-      'Đã ẩn Trợ lý AI nổi',
+      navigatorContext,
+      'Đã ẩn Trợ lý LingoRoad',
       icon: Icons.visibility_off_outlined,
-      bottomInset: PreviewNavigationBar.feedbackInsetOf(context),
+      bottomInset: bottomInset,
       actionLabel: 'Hoàn tác',
       onAction: () => unawaited(ctrl.setBubbleEnabled(true)),
     );

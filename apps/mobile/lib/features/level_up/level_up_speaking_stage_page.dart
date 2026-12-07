@@ -10,6 +10,8 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/app_feedback.dart';
+import '../../shared/contextual_lookup_text.dart';
+import '../ai_tutor/ai_tutor_overlay_host.dart';
 import '../speaking/recording_waveform.dart';
 import '../speaking/speaking_recorder.dart';
 import '../speaking/speaking_repository.dart';
@@ -271,8 +273,11 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
   @override
   Widget build(BuildContext context) {
     final stage = _stage;
-    return PopScope(
-      canPop: !_uploading && !_recording,
+    return AiTutorScreenPolicy(
+      visible: false,
+      child: LookupScope.disabled(
+        child: PopScope(
+          canPop: !_uploading && !_recording,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && mounted) {
           showAppFeedback(
@@ -301,6 +306,8 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
                 )
               : _buildRecorderView(context, stage),
         ),
+      ),
+      ),
       ),
     );
   }

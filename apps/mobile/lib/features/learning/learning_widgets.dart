@@ -7,6 +7,8 @@ import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import 'practice_ai_explain_widgets.dart';
 
+export '../ai_tutor/ai_tutor_overlay_host.dart'
+    show AiTutorScreenContext, AiTutorScreenPolicy, AiTutorSurfacePolicy;
 export 'practice_ai_explain_widgets.dart';
 
 void previewMessage(BuildContext context, String text) {
@@ -15,10 +17,15 @@ void previewMessage(BuildContext context, String text) {
     ..showSnackBar(SnackBar(content: Text(text)));
 }
 
-Future<T?> previewPush<T>(BuildContext context, Widget page) {
+Future<T?> previewPush<T>(
+  BuildContext context,
+  Widget page, {
+  String? routeName,
+}) {
   final inheritedScope = LookupScope.maybeUnlistenedOf(context);
   return Navigator.of(context).push<T>(
     MaterialPageRoute(
+      settings: RouteSettings(name: routeName ?? page.runtimeType.toString()),
       builder: (_) => inheritedScope == null || page is LookupScope
           ? page
           : LookupScope.fromData(data: inheritedScope, child: page),

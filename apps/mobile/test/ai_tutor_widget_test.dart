@@ -190,7 +190,7 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Trợ lý Học tập AI'), findsOneWidget);
+    expect(find.text('Trợ lý LingoRoad'), findsOneWidget);
     await tester.tap(find.text('Ôn bài hôm qua').first);
     await tester.pumpAndSettle();
 
@@ -541,7 +541,7 @@ void main() {
       // Create a new chat from history view
       await tester.tap(find.text('Đoạn chat mới'));
       await tester.pumpAndSettle();
-      expect(find.text('Trợ lý Học tập AI'), findsOneWidget);
+      expect(find.text('Trợ lý LingoRoad'), findsOneWidget);
       expect(controller.messages, isEmpty);
 
       // Send message in session 2
@@ -557,7 +557,7 @@ void main() {
       await tester.tap(find.text('Hỏi về thì hiện tại đơn'));
       await tester.pumpAndSettle();
       expect(controller.messages.first.text, 'Hỏi về thì hiện tại đơn');
-      expect(find.text('Trợ lý Học tập AI'), findsOneWidget);
+      expect(find.text('Trợ lý LingoRoad'), findsOneWidget);
 
       // Open history and delete one session with confirmation
       await tester.tap(find.byIcon(Icons.history_rounded));

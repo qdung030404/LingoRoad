@@ -108,6 +108,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
     if (!widget.controller.active) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'VoiceConversationsPage'),
         builder: (_) => VoiceConversationsPage(
           controller: widget.controller,
           historyOnly: true,
@@ -123,6 +124,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
     if (!widget.controller.active) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'RoleplayBriefingPage'),
         builder: (_) => RoleplayBriefingPage(
           controller: widget.controller,
           scenarioSummary: item,
@@ -458,8 +460,10 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
   Widget build(BuildContext context) {
     final canPop = Navigator.of(context).canPop();
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: (_scrolled ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light)
+    return AiTutorScreenPolicy(
+      bottomClearance: 24,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: (_scrolled ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light)
           .copyWith(
             statusBarColor: Colors.transparent,
             systemNavigationBarColor: AppColors.grey25,
@@ -685,6 +689,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -1128,6 +1133,7 @@ class _RoleplayBriefingPageState extends State<RoleplayBriefingPage> {
     if (!widget.controller.active) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'VoiceConversationsPage'),
         builder: (_) => VoiceConversationsPage(
           controller: widget.controller,
           historyOnly: true,
@@ -1143,6 +1149,7 @@ class _RoleplayBriefingPageState extends State<RoleplayBriefingPage> {
     if (!widget.controller.active) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'VoiceConversationPage'),
         builder: (_) => VoiceConversationPage(
           controller: widget.controller,
           topic: data,
@@ -1162,8 +1169,10 @@ class _RoleplayBriefingPageState extends State<RoleplayBriefingPage> {
         widget.scenarioSummary['isCustom'] == true ||
         code.startsWith('roleplay-custom-');
     final cefr = widget.scenarioSummary['cefrLevel']?.toString() ?? 'A1';
-    return ConversationPreparation(
-      key: ValueKey('roleplay-prep-$topicId-$_refreshEpoch'),
+    return AiTutorScreenPolicy(
+      bottomClearance: 120,
+      child: ConversationPreparation(
+        key: ValueKey('roleplay-prep-$topicId-$_refreshEpoch'),
       controller: widget.controller,
       topicId: topicId,
       pageTitleOverride: 'Nhập vai tình huống',
@@ -1180,6 +1189,7 @@ class _RoleplayBriefingPageState extends State<RoleplayBriefingPage> {
         controller: widget.controller,
         data: data,
         onStart: () => _startRoleplay(data),
+      ),
       ),
     );
   }

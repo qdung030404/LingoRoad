@@ -6,11 +6,11 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import '../vocabulary/vocabulary_models.dart';
+import 'ai_tutor_brand_avatar.dart';
 import 'ai_tutor_controller.dart';
 import 'ai_tutor_history_view.dart';
 import 'ai_tutor_models.dart';
@@ -29,6 +29,7 @@ Future<void> showAiTutorSheet({
   void Function(TutorLessonCard card)? onOpenLesson,
   void Function(TutorPracticePromptCard card)? onOpenPracticePrompt,
   TutorWordSaveActions? wordSaveActions,
+  ({String screenLabel, String promptSuggestion})? screenContext,
 }) {
   if (controller.wordFocus == null) unawaited(controller.loadSuggestions());
   return showModalBottomSheet<void>(
@@ -59,6 +60,7 @@ Future<void> showAiTutorSheet({
                 onOpenPracticePrompt(card);
               },
         wordSaveActions: wordSaveActions,
+        screenContext: screenContext,
       ),
     ),
   );
@@ -71,6 +73,7 @@ class _AiTutorSheetContent extends StatefulWidget {
     this.onOpenLesson,
     this.onOpenPracticePrompt,
     this.wordSaveActions,
+    this.screenContext,
   });
 
   final AiTutorController controller;
@@ -78,6 +81,7 @@ class _AiTutorSheetContent extends StatefulWidget {
   final void Function(TutorLessonCard card)? onOpenLesson;
   final void Function(TutorPracticePromptCard card)? onOpenPracticePrompt;
   final TutorWordSaveActions? wordSaveActions;
+  final ({String screenLabel, String promptSuggestion})? screenContext;
 
   @override
   State<_AiTutorSheetContent> createState() => _AiTutorSheetContentState();
@@ -106,11 +110,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
 
   void _handleChipTap(TutorSuggestion s) {
     if (widget.controller.wordFocus != null) {
-      _send(
-        s.prompt,
-        s.quickAction.isEmpty ? null : s.quickAction,
-        s.label,
-      );
+      _send(s.prompt, s.quickAction.isEmpty ? null : s.quickAction, s.label);
       return;
     }
     if (s.quickAction == 'VOCAB_EXPLAIN') {
@@ -166,9 +166,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
   ]) {
     final text = (overrideText ?? _input.text).trim();
     if (text.isEmpty || widget.controller.isSending) return;
-    if (overrideText == null) {
-      _input.clear();
-    }
+    if (overrideText == null) _input.clear();
     unawaited(
       widget.controller
           .sendMessage(
@@ -228,7 +226,13 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
     }
     if (!mounted) return;
 
-    final selectedDeck = await _pickOrCreateDeck(vocab);
+    final selectedDeck = await showDialog<VocabularyDeck>(
+      context: context,
+      builder: (_) => AiTutorPickOrCreateDeckDialog(
+        vocabulary: vocab,
+        onError: _showToast,
+      ),
+    );
     if (selectedDeck == null || !mounted) return;
 
     try {
@@ -250,109 +254,6 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
     }
   }
 
-  Future<VocabularyDeck?> _pickOrCreateDeck(VocabularyController vocab) async {
-    final decks = vocab.decks;
-    return showDialog<VocabularyDeck>(
-      context: context,
-      builder: (dialogContext) {
-        var creating = false;
-        return StatefulBuilder(
-          builder: (dialogContext, setDialogState) => AlertDialog(
-            shape: const RoundedRectangleBorder(
-              borderRadius: AppRadius.dialogRadius,
-            ),
-            title: Text(
-              'Chọn bộ từ vựng để lưu',
-              style: designHeading(18, color: AppColors.grey900),
-            ),
-            content: SizedBox(
-              width: double.maxFinite,
-              child: decks.isEmpty
-                  ? Text(
-                      'Bạn chưa có bộ từ vựng nào. Bấm "Tạo bộ mới" để tạo bộ "Từ vựng AI Tutor" nhé.',
-                      style: designText(
-                        14,
-                        color: AppColors.grey700,
-                        height: 1.45,
-                      ),
-                    )
-                  : ListView.separated(
-                      shrinkWrap: true,
-                      itemCount: decks.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (_, index) {
-                        final deck = decks[index];
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            deck.name,
-                            style: designText(
-                              15,
-                              weight: FontWeight.w600,
-                              color: AppColors.grey900,
-                            ),
-                          ),
-                          subtitle: Text(
-                            '${deck.totalWords} từ',
-                            style: designText(12, color: AppColors.grey600),
-                          ),
-                          trailing: const Icon(
-                            Icons.chevron_right_rounded,
-                            color: AppColors.grey500,
-                          ),
-                          onTap: () => Navigator.of(dialogContext).pop(deck),
-                        );
-                      },
-                    ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: creating
-                    ? null
-                    : () => Navigator.of(dialogContext).pop(),
-                child: const Text('Hủy'),
-              ),
-              if (decks.isEmpty)
-                TextButton(
-                  onPressed: creating
-                      ? null
-                      : () async {
-                          setDialogState(() => creating = true);
-                          try {
-                            final created = await vocab.createDeck(
-                              'Từ vựng AI Tutor',
-                            );
-                            await vocab.loadDecks();
-                            if (!dialogContext.mounted) return;
-                            if (vocab.decks.isEmpty) {
-                              Navigator.of(dialogContext).pop();
-                              _showToast(
-                                'Không tải được bộ từ vựng vừa tạo. Vui lòng thử lại.',
-                              );
-                              return;
-                            }
-                            final createdId = created['id']?.toString();
-                            final target = vocab.decks.firstWhere(
-                              (d) => d.id == createdId,
-                              orElse: () => vocab.decks.first,
-                            );
-                            Navigator.of(dialogContext).pop(target);
-                          } catch (e) {
-                            if (dialogContext.mounted) {
-                              Navigator.of(dialogContext).pop();
-                            }
-                            _showToast(vocab.message(e));
-                          }
-                        },
-                  child: Text(creating ? 'Đang tạo...' : 'Tạo bộ mới'),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   void _showToast(String msg) {
     if (!mounted) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -363,9 +264,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
         SnackBar(
           content: Text(msg),
           behavior: SnackBarBehavior.floating,
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadius.cardRadius,
-          ),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
         ),
       );
   }
@@ -377,11 +276,11 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
       duration: const Duration(milliseconds: 150),
       padding: EdgeInsets.only(bottom: bottomInset),
       child: DraggableScrollableSheet(
-        initialChildSize: 0.82,
+        initialChildSize: 0.84,
         minChildSize: 0.5,
         maxChildSize: 0.94,
         expand: false,
-        builder: (context, sheetScrollController) => SafeArea(
+        builder: (context, _) => SafeArea(
           top: false,
           child: Container(
             decoration: BoxDecoration(
@@ -414,42 +313,83 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                     onClearAll: ctrl.clearAllSessions,
                   );
                 }
+
                 final wordActions = widget.wordSaveActions;
                 final wordSaveIndex = wordActions == null
                     ? -1
                     : ctrl.messages.indexWhere(
-                        (message) =>
-                            !message.isRefused &&
-                            message.vocabCard != null &&
-                            wordActions.canSave(message.vocabCard!),
+                        (m) =>
+                            !m.isRefused &&
+                            m.vocabCard != null &&
+                            wordActions.canSave(m.vocabCard!),
                       );
+                final showWelcomeHero =
+                    ctrl.messages.isEmpty && !ctrl.isSending && !focused;
+                final showQuickChips = focused || ctrl.messages.isNotEmpty;
+                final activeScreenCtx = widget.screenContext;
+                final showScreenBanner =
+                    !focused &&
+                    activeScreenCtx != null &&
+                    activeScreenCtx.screenLabel.trim().isNotEmpty;
+                final showQuoteBar =
+                    focused && ctrl.wordFocus!.sentence.trim().isNotEmpty;
+
                 return Column(
                   children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 10, bottom: 2),
+                      child: Center(
+                        child: SizedBox(
+                          key: Key('aiTutorSheetDragHandle'),
+                          width: 36,
+                          height: 4,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: AppColors.grey300,
+                              borderRadius: AppRadius.pill,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                     _SheetHeader(
                       cefr: ctrl.currentCefr,
                       focusedWord: ctrl.wordFocus?.word,
                       remainingQuota: ctrl.remainingDailyQuota,
                       dailyLimit: ctrl.dailyLimit,
                       isSending: ctrl.isSending,
+                      onNewChat: focused ? null : ctrl.startNewChat,
                       onOpenHistory: focused
                           ? null
                           : () => setState(() => _showHistory = true),
                       onClose: () => Navigator.of(context).pop(),
                     ),
-                    _QuickActionChips(
-                      suggestions: focused
-                          ? _wordFocusSuggestions(ctrl.wordFocus!.word)
-                          : ctrl.suggestions,
-                      enabled: !ctrl.isSending,
-                      onTapChip: _handleChipTap,
-                    ),
+                    if (showQuoteBar)
+                      AiTutorWordFocusQuoteBar(
+                        word: ctrl.wordFocus!.word,
+                        sentence: ctrl.wordFocus!.sentence,
+                      ),
+                    if (showScreenBanner)
+                      AiTutorScreenContextBanner(
+                        screenLabel: activeScreenCtx.screenLabel,
+                        enabled: !ctrl.isSending,
+                        onTap: () => _send(activeScreenCtx.promptSuggestion),
+                      ),
+                    if (showQuickChips)
+                      AiTutorQuickActionChips(
+                        suggestions: focused
+                            ? _wordFocusSuggestions(ctrl.wordFocus!.word)
+                            : ctrl.suggestions,
+                        enabled: !ctrl.isSending,
+                        onTapChip: _handleChipTap,
+                      ),
                     const Divider(height: 1, color: AppColors.grey200),
                     Expanded(
-                      child: ctrl.messages.isEmpty
-                          ? _EmptyTutorState(
+                      child: showWelcomeHero
+                          ? AiTutorWelcomeHeroBento(
                               cefr: ctrl.currentCefr,
-                              onSelectSuggestion: _handleChipTap,
                               suggestions: ctrl.suggestions,
+                              onSelectSuggestion: _handleChipTap,
                             )
                           : ListView.builder(
                               controller: _scroll,
@@ -461,7 +401,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                 if (index >= ctrl.messages.length) {
                                   return AiTutorTypingIndicator(
                                     label: focused
-                                        ? 'Trợ lý AI đang giải thích…'
+                                        ? 'LingoRoad đang giải thích từ vựng…'
                                         : null,
                                   );
                                 }
@@ -519,9 +459,8 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                       : null,
                                   savingWord:
                                       showWordSave && _savingContextWord,
-                                  wordSaveError: showWordSave
-                                      ? _contextSaveError
-                                      : null,
+                                  wordSaveError:
+                                      showWordSave ? _contextSaveError : null,
                                 );
                               },
                             ),
@@ -534,7 +473,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                         ),
                         child: Text(
                           ctrl.errorMessage!,
-                          style: designText(12, color: AppColors.error100),
+                          style: designText(12, color: AppColors.error200),
                         ),
                       ),
                     AiTutorChatInputBar(
@@ -562,6 +501,7 @@ class _SheetHeader extends StatelessWidget {
     required this.remainingQuota,
     required this.dailyLimit,
     required this.isSending,
+    this.onNewChat,
     this.onOpenHistory,
     required this.onClose,
   });
@@ -571,157 +511,76 @@ class _SheetHeader extends StatelessWidget {
   final int remainingQuota;
   final int dailyLimit;
   final bool isSending;
+  final VoidCallback? onNewChat;
   final VoidCallback? onOpenHistory;
   final VoidCallback onClose;
+
+  Color get _quotaColor {
+    if (remainingQuota <= 0) return AppColors.error200;
+    if (remainingQuota <= 5) return AppColors.warning300;
+    return AppColors.grey700;
+  }
 
   @override
   Widget build(BuildContext context) {
     final isWordChat = focusedWord != null && focusedWord!.trim().isNotEmpty;
+    final actionColor = isSending ? AppColors.grey400 : AppColors.grey800;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.sm,
-        AppSpacing.xs,
-      ),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 6, AppSpacing.xs, 8),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: const BoxDecoration(
-              color: AppColors.primary100,
-              borderRadius: AppRadius.pill,
-            ),
-            child: const Icon(
-              Icons.auto_awesome_rounded,
-              color: AppColors.primary700,
-              size: 20,
-            ),
-          ),
-          AppSpacing.gapSm,
+          const AiTutorBrandAvatar(size: 38, showOnlineDot: true),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isWordChat ? 'Giải thích “$focusedWord”' : 'Trợ lý Học tập AI',
+                  isWordChat ? 'Giải thích “$focusedWord”' : 'Trợ lý LingoRoad',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: designHeading(16, color: AppColors.grey900),
+                  style: designHeading(17, color: AppColors.grey900),
                 ),
+                const SizedBox(height: 2),
                 Text(
-                  isWordChat
-                      ? 'Trợ lý AI · Còn $remainingQuota/$dailyLimit lượt hôm nay'
-                      : 'Trình độ $cefr · Còn $remainingQuota/$dailyLimit lượt hôm nay',
-                  style: designText(12, color: AppColors.grey600),
+                  'Trình độ $cefr · Còn $remainingQuota/$dailyLimit lượt hôm nay',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: designText(
+                    12,
+                    weight:
+                        remainingQuota <= 5 ? FontWeight.w600 : FontWeight.w400,
+                    color: _quotaColor,
+                  ),
                 ),
               ],
             ),
           ),
+          if (onNewChat != null)
+            IconButton(
+              key: const Key('aiTutorHeaderNewChat'),
+              tooltip: 'Đoạn chat mới',
+              visualDensity: VisualDensity.compact,
+              onPressed: isSending ? null : onNewChat,
+              icon: Icon(Icons.edit_note_rounded, size: 22, color: actionColor),
+            ),
           if (onOpenHistory != null)
             IconButton(
               tooltip: 'Lịch sử hội thoại',
+              visualDensity: VisualDensity.compact,
               onPressed: isSending ? null : onOpenHistory,
-              icon: Icon(
-                Icons.history_rounded,
-                color: isSending ? AppColors.grey400 : AppColors.grey700,
-              ),
+              icon: Icon(Icons.history_rounded, size: 21, color: actionColor),
             ),
           IconButton(
             tooltip: 'Đóng',
+            visualDensity: VisualDensity.compact,
             onPressed: onClose,
             icon: const Icon(
               Icons.close_rounded,
+              size: 21,
               color: AppColors.grey700,
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _QuickActionChips extends StatelessWidget {
-  const _QuickActionChips({
-    required this.suggestions,
-    required this.enabled,
-    required this.onTapChip,
-  });
-
-  final List<TutorSuggestion> suggestions;
-  final bool enabled;
-  final ValueChanged<TutorSuggestion> onTapChip;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
-      ),
-      child: Row(
-        children: [
-          for (int index = 0; index < suggestions.length; index++) ...[
-            if (index > 0) AppSpacing.gapSm,
-            ActionChip(
-              label: Text(
-                suggestions[index].label,
-                style: designText(
-                  13,
-                  weight: FontWeight.w600,
-                  color: AppColors.primary700,
-                ),
-              ),
-              backgroundColor: AppColors.primary50,
-              side: const BorderSide(color: AppColors.primary200),
-              shape: const RoundedRectangleBorder(borderRadius: AppRadius.pill),
-              onPressed: enabled ? () => onTapChip(suggestions[index]) : null,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyTutorState extends StatelessWidget {
-  const _EmptyTutorState({
-    required this.cefr,
-    required this.suggestions,
-    required this.onSelectSuggestion,
-  });
-
-  final String cefr;
-  final List<TutorSuggestion> suggestions;
-  final ValueChanged<TutorSuggestion> onSelectSuggestion;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Chào bạn! Mình là Trợ lý AI bám sát trình độ $cefr của bạn.',
-            style: designHeading(17, color: AppColors.grey900),
-          ),
-          AppSpacing.gapSm,
-          Text(
-            'Bạn có thể gõ từ vựng tiếng Anh cần giải thích hoặc chọn nhanh một gợi ý bên dưới:',
-            style: designText(14, color: AppColors.grey700, height: 1.45),
-          ),
-          AppSpacing.gapMd,
-          for (final s in suggestions) ...[
-            CustomAppButton(
-              text: s.label,
-              isSecondary: true,
-              onPressed: () => onSelectSuggestion(s),
-            ),
-            AppSpacing.gapSm,
-          ],
         ],
       ),
     );

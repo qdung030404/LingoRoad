@@ -28,8 +28,10 @@ class MicrophonePreviewPage extends StatelessWidget {
   final PreviewModel model;
   final SpeakingController? speaking;
   @override
-  Widget build(BuildContext context) => speakingSurface(
-    FigmaPage(
+  Widget build(BuildContext context) => AiTutorScreenPolicy(
+    bottomClearance: 164,
+    child: speakingSurface(
+      FigmaPage(
       titleStyle: designHeading(18),
       title: 'Luyện Nói',
       bottom: Column(
@@ -60,6 +62,7 @@ class MicrophonePreviewPage extends StatelessWidget {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute<void>(
+                  settings: const RouteSettings(name: 'SpeakingPreviewPage'),
                   builder: (_) =>
                       SpeakingPreviewPage(model: model, speaking: speaking),
                 ),
@@ -129,8 +132,9 @@ class MicrophonePreviewPage extends StatelessWidget {
             ),
         ],
       ),
+      ),
+      speaking,
     ),
-    speaking,
   );
 }
 
@@ -218,9 +222,23 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
   }
 
   @override
-  Widget build(BuildContext context) => widget.speaking != null
-      ? LiveSpeakingView(controller: widget.speaking!)
-      : PreviewSurface(
+  Widget build(BuildContext context) {
+    final c = widget.speaking;
+    if (c != null) {
+      return AnimatedBuilder(
+        animation: c,
+        builder: (context, child) => AiTutorScreenPolicy(
+          visible: !(c.recording || c.busy),
+          bottomClearance: 96,
+          child: child!,
+        ),
+        child: LiveSpeakingView(controller: c),
+      );
+    }
+    return AiTutorScreenPolicy(
+      visible: stage != _SpeakingStage.recording,
+      bottomClearance: 96,
+      child: PreviewSurface(
           child: FigmaPage(
             titleStyle: designHeading(18),
             title: 'Luyện Nói',
@@ -420,7 +438,9 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                     ),
                   ),
           ),
-        );
+        ),
+    );
+  }
   Widget feedback() => ListView(
     padding: const EdgeInsets.all(16),
     children: [

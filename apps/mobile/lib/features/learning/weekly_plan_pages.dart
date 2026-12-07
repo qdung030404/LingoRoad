@@ -194,8 +194,10 @@ class WeeklyPlanPage extends StatelessWidget {
   const WeeklyPlanPage({super.key, required this.model});
   final PreviewModel model;
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: model,
+  Widget build(BuildContext context) => AiTutorScreenPolicy(
+    bottomClearance: 172,
+    child: AnimatedBuilder(
+      animation: model,
     builder: (context, _) => PreviewSurface(
       child: FigmaPage(
         titleStyle: designHeading(18),
@@ -263,6 +265,7 @@ class WeeklyPlanPage extends StatelessWidget {
         ),
       ),
     ),
+    ),
   );
   Widget _planRow(String icon, String title, String subtitle) => Row(
     children: [
@@ -305,8 +308,10 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
   }
 
   @override
-  Widget build(BuildContext context) => PreviewSurface(
-    child: FigmaPage(
+  Widget build(BuildContext context) => AiTutorScreenPolicy(
+    bottomClearance: 172,
+    child: PreviewSurface(
+      child: FigmaPage(
       titleStyle: designHeading(18),
       title: 'Điều chỉnh kế hoạch',
       bottom: Column(
@@ -322,6 +327,9 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute<void>(
+                          settings: const RouteSettings(
+                            name: 'VocabularyLessonPage',
+                          ),
                           builder: (_) =>
                               VocabularyLessonPage(model: widget.model),
                         ),
@@ -417,6 +425,7 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
           ),
         ],
       ),
+    ),
     ),
   );
 }
