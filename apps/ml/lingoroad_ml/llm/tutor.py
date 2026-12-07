@@ -10,10 +10,14 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from lingoroad_ml.llm.model_compat import build_completion_params
+
 MAX_MESSAGE_LENGTH = 500
 MAX_HISTORY_TURNS = 6
 MAX_OUTPUT_TOKENS = 480
 MAX_QUIZ_OUTPUT_TOKENS = 1400
+REASONING_MAX_OUTPUT_TOKENS = 2000
+REASONING_MAX_QUIZ_OUTPUT_TOKENS = 3500
 
 TutorIntent = Literal[
     "VOCAB_EXPLAIN",
@@ -372,17 +376,22 @@ def respond(
         quick_action=quick_action,
         word_context=word_context,
     )
-    max_tokens = (
-        MAX_QUIZ_OUTPUT_TOKENS
-        if quick_action == "REVIEW_YESTERDAY"
-        else MAX_OUTPUT_TOKENS
+    is_quiz = quick_action == "REVIEW_YESTERDAY"
+    max_tokens = MAX_QUIZ_OUTPUT_TOKENS if is_quiz else MAX_OUTPUT_TOKENS
+    reasoning_max_tokens = (
+        REASONING_MAX_QUIZ_OUTPUT_TOKENS if is_quiz else REASONING_MAX_OUTPUT_TOKENS
+    )
+    completion_params = build_completion_params(
+        model,
+        max_tokens=max_tokens,
+        reasoning_max_tokens=reasoning_max_tokens,
+        temperature=0.4,
     )
     resp = client.chat.completions.create(
         model=model,
-        temperature=0.4,
-        max_tokens=max_tokens,
         response_format={"type": "json_object"},
         messages=msgs,
+        **completion_params,
     )
     raw_content = resp.choices[0].message.content or ""
     return parse_tutor_response(raw_content, context, word_context=word_context)

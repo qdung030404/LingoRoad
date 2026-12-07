@@ -7,6 +7,10 @@ import '../../shared/learning_media_image.dart';
 
 enum PracticeItemStatus { notStarted, inProgress, complete }
 
+const int kPracticePageSize = 5;
+const int kPracticeThumbnailCacheWidth = 204;
+const double kPracticeLoadMoreScrollThreshold = 200.0;
+
 class PracticeItemCard extends StatelessWidget {
   const PracticeItemCard({
     super.key,
@@ -56,6 +60,7 @@ class PracticeItemCard extends StatelessWidget {
                     imageUrl: imageUrl,
                     width: 68,
                     height: 68,
+                    cacheWidth: kPracticeThumbnailCacheWidth,
                     borderRadius: BorderRadius.circular(12),
                     semanticLabel: title,
                     fallbackIcon: fallbackIcon,

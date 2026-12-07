@@ -130,6 +130,7 @@ def test_parse_tutor_response_drops_unknown_lesson_and_invalid_quiz():
 
 
 def test_respond_uses_structured_json_format_and_token_limit(monkeypatch):
+    monkeypatch.delenv("AZURE_OPENAI_DEPLOYMENT_NAME", raising=False)
     monkeypatch.setenv("LINGOROAD_LLM_MODEL_VERSION", "gemini-2.5-flash")
     client = _FakeClient(
         json.dumps(
@@ -157,7 +158,57 @@ def test_respond_uses_structured_json_format_and_token_limit(monkeypatch):
     assert res.status == "ok"
     assert res.mini_quiz is not None
     assert client.last_kwargs["max_tokens"] == tutor.MAX_QUIZ_OUTPUT_TOKENS
+    assert client.last_kwargs["temperature"] == 0.4
+    assert "max_completion_tokens" not in client.last_kwargs
     assert client.last_kwargs["response_format"] == {"type": "json_object"}
+
+    normal_res = tutor.respond(
+        message="Giải thích thì hiện tại đơn",
+        context=tutor.TutorUserContext(current_cefr="A2"),
+        retrieve_fn=lambda _: [],
+        client=client,
+    )
+    assert normal_res.status == "ok"
+    assert client.last_kwargs["max_tokens"] == tutor.MAX_OUTPUT_TOKENS
+    assert client.last_kwargs["temperature"] == 0.4
+    assert "max_completion_tokens" not in client.last_kwargs
+
+
+def test_respond_with_reasoning_model_uses_max_completion_tokens_without_temperature(monkeypatch):
+    monkeypatch.setenv("AZURE_OPENAI_DEPLOYMENT_NAME", "gpt-5.4-mini")
+    client = _FakeClient(
+        json.dumps(
+            {
+                "status": "ok",
+                "intent": "GRAMMAR_QA",
+                "reply_vi": "Thì hiện tại đơn diễn tả thói quen lặp lại.",
+            }
+        )
+    )
+
+    res_chat = tutor.respond(
+        message="Khi nào dùng thì hiện tại đơn?",
+        context=tutor.TutorUserContext(current_cefr="A1"),
+        retrieve_fn=lambda _: [],
+        client=client,
+    )
+    assert res_chat.status == "ok"
+    assert client.last_kwargs["model"] == "gpt-5.4-mini"
+    assert client.last_kwargs["max_completion_tokens"] == tutor.REASONING_MAX_OUTPUT_TOKENS == 2000
+    assert "temperature" not in client.last_kwargs
+    assert "max_tokens" not in client.last_kwargs
+
+    res_quiz = tutor.respond(
+        message="Kiểm tra bài hôm qua",
+        context=tutor.TutorUserContext(current_cefr="A1"),
+        retrieve_fn=lambda _: [],
+        client=client,
+        quick_action="REVIEW_YESTERDAY",
+    )
+    assert res_quiz.status == "ok"
+    assert client.last_kwargs["max_completion_tokens"] == tutor.REASONING_MAX_QUIZ_OUTPUT_TOKENS == 3500
+    assert "temperature" not in client.last_kwargs
+    assert "max_tokens" not in client.last_kwargs
 
 
 def test_parse_practice_prompt_card_for_writing_and_speaking():

@@ -106,6 +106,38 @@ def test_client_raises_clean_error_when_no_keys(monkeypatch):
         llm_routes._client()
 
 
+def test_client_ignores_placeholder_keys_and_falls_back_to_real_gemini_key(monkeypatch):
+    llm_routes._client.cache_clear()
+    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "your-azure-api-key")
+    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://your-resource-name.openai.azure.com/")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-...")
+    monkeypatch.setenv("GEMINI_API_KEY", "real-gemini-api-key")
+
+    client = llm_routes._client()
+    assert client.api_key == "real-gemini-api-key"
+    assert "generativelanguage.googleapis.com" in str(client.base_url)
+
+
+@pytest.mark.parametrize("bad_key", ["", "   ", "sk-...", "AIzaSy...", "your-api-key", "changeme", "sk-proj-..."])
+def test_has_llm_key_and_ready_reject_placeholder_keys(monkeypatch, bad_key):
+    import json
+    from lingoroad_ml.serving import app as serving_app
+
+    llm_routes._client.cache_clear()
+    monkeypatch.setenv("OPENAI_API_KEY", bad_key)
+    monkeypatch.setenv("GEMINI_API_KEY", "AIzaSy...")
+    monkeypatch.setenv("SPEAKING_CONTENT_MODEL", "gpt-5.4-mini")
+
+    assert llm_routes._has_llm_key() is False
+    with pytest.raises(RuntimeError, match="Neither OPENAI_API_KEY nor GEMINI_API_KEY"):
+        llm_routes._client()
+
+    resp = serving_app.ready()
+    body = json.loads(resp.body.decode("utf-8"))
+    assert body["components"]["llm"] == "missing_config"
+    assert body["components"]["speaking_content"] == "missing_config"
+
+
 def test_advisor_req_validation_rejects_oversized_question():
     with pytest.raises(ValidationError):
         llm_routes.AdvisorReq(question="a" * 1001, path=[])

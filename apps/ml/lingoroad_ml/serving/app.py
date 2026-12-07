@@ -2,12 +2,14 @@ import asyncio
 import hmac
 import importlib.util
 import os
+import sys
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+if "pytest" not in sys.modules:
+    load_dotenv()
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
@@ -25,21 +27,7 @@ def _required_models() -> set[str]:
 
 
 def _llm_configured(snapshot: dict[str, str] | None = None) -> bool:
-    env = snapshot if snapshot is not None else runtime_config.get_env_snapshot()
-    mode = llm_routes.resolve_active_provider(env)
-    has_openai = bool(env.get("OPENAI_API_KEY", "").strip())
-    has_gemini = bool(env.get("GEMINI_API_KEY", "").strip())
-    has_azure = bool(
-        env.get("AZURE_OPENAI_API_KEY", "").strip()
-        and env.get("AZURE_OPENAI_ENDPOINT", "").strip()
-    )
-    if mode == "openai":
-        return has_openai
-    if mode == "gemini":
-        return has_gemini
-    if mode == "azure_openai":
-        return has_azure
-    return has_openai or has_gemini or has_azure
+    return llm_routes._has_llm_key(snapshot)
 
 
 def _production_config_is_valid() -> None:

@@ -54,9 +54,22 @@ services:
       - '8001:8001'
     environment:
       LINGOROAD_ENVIRONMENT: production
-      LINGOROAD_ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # LINGOROAD_ENVIRONMENT=production trong Dockerfile yêu cầu token >= 32 ký tự khi khởi động
+      LINGOROAD_ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-${ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}}
+      ACTIVE_LLM_PROVIDER: ${ACTIVE_LLM_PROVIDER:-auto}
+      BACKEND_INTERNAL_URL: ${BACKEND_INTERNAL_URL:-}
+      LINGOROAD_LLM_MODEL_VERSION: ${LINGOROAD_LLM_MODEL_VERSION:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_BASE_URL: ${GEMINI_BASE_URL:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME:-}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-}
+      SPEAKING_CONTENT_MODEL: ${SPEAKING_CONTENT_MODEL:-}
+      AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY:-}
+      AZURE_SPEECH_REGION: ${AZURE_SPEECH_REGION:-}
     healthcheck:
       test:
         [
@@ -93,8 +106,9 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       ML_SERVICE_URL: http://ml:8001
-      ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}
-      LINGOROAD_ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}
+      ML_INTERNAL_TOKEN: ${ML_INTERNAL_TOKEN:-${LINGOROAD_ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}}
+      LINGOROAD_ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-${ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}}
+      ML_SERVICE_TIMEOUT_MS: ${ML_SERVICE_TIMEOUT_MS:-18000}
       AI_CONFIG_ENCRYPTION_KEY: ${AI_CONFIG_ENCRYPTION_KEY:-}
     depends_on:
       postgres:

@@ -8,6 +8,7 @@ from openai import APIConnectionError, APIError, APITimeoutError, RateLimitError
 from pydantic import BaseModel, Field
 from lingoroad_ml.llm import advisor, rag
 from lingoroad_ml.llm import exercises as ex_mod, awe as awe_mod, reading_explain as reading_explain_mod
+from lingoroad_ml.llm.model_compat import clean_api_key, clean_endpoint_url, is_valid_api_key
 from lingoroad_ml.llm import tutor as tutor_mod
 from lingoroad_ml.llm import word_lookup as word_lookup_mod
 from lingoroad_ml.serving import runtime_config
@@ -31,10 +32,10 @@ def resolve_active_provider(config: dict[str, str] | None = None) -> str:
 def resolve_model_version(config: dict[str, str] | None = None) -> str:
     src = config if config is not None else runtime_config.get_env_snapshot()
     mode = resolve_active_provider(src)
-    azure_key = (src.get("AZURE_OPENAI_API_KEY") or "").strip()
-    azure_endpoint = (src.get("AZURE_OPENAI_ENDPOINT") or "").strip()
-    openai_key = (src.get("OPENAI_API_KEY") or "").strip()
-    gemini_key = (src.get("GEMINI_API_KEY") or "").strip()
+    azure_key = clean_api_key(src.get("AZURE_OPENAI_API_KEY"))
+    azure_endpoint = clean_endpoint_url(src.get("AZURE_OPENAI_ENDPOINT"))
+    openai_key = clean_api_key(src.get("OPENAI_API_KEY"))
+    gemini_key = clean_api_key(src.get("GEMINI_API_KEY"))
     configured_model = (src.get("LINGOROAD_LLM_MODEL_VERSION") or "").strip()
 
     if mode == "azure_openai" or (mode == "auto" and azure_key and azure_endpoint):
@@ -50,10 +51,10 @@ def build_ephemeral_llm_client(config: dict[str, str]) -> tuple[Any, str, str]:
     from openai import AzureOpenAI, OpenAI
 
     mode = resolve_active_provider(config)
-    azure_key = (config.get("AZURE_OPENAI_API_KEY") or "").strip()
-    azure_endpoint = (config.get("AZURE_OPENAI_ENDPOINT") or "").strip()
-    openai_key = (config.get("OPENAI_API_KEY") or "").strip()
-    gemini_key = (config.get("GEMINI_API_KEY") or "").strip()
+    azure_key = clean_api_key(config.get("AZURE_OPENAI_API_KEY"))
+    azure_endpoint = clean_endpoint_url(config.get("AZURE_OPENAI_ENDPOINT"))
+    openai_key = clean_api_key(config.get("OPENAI_API_KEY"))
+    gemini_key = clean_api_key(config.get("GEMINI_API_KEY"))
 
     if mode == "azure_openai":
         if not (azure_key and azure_endpoint):
@@ -137,6 +138,28 @@ def build_ephemeral_llm_client(config: dict[str, str]) -> tuple[Any, str, str]:
         )
 
     raise RuntimeError("Neither OPENAI_API_KEY nor GEMINI_API_KEY is configured.")
+
+
+def _is_valid_api_key(value: str | None) -> bool:
+    return is_valid_api_key(value)
+
+
+def _has_llm_key(config: dict[str, str] | None = None) -> bool:
+    env = config if config is not None else runtime_config.get_env_snapshot()
+    mode = resolve_active_provider(env)
+    has_openai = bool(clean_api_key(env.get("OPENAI_API_KEY")))
+    has_gemini = bool(clean_api_key(env.get("GEMINI_API_KEY")))
+    has_azure = bool(
+        clean_api_key(env.get("AZURE_OPENAI_API_KEY"))
+        and clean_endpoint_url(env.get("AZURE_OPENAI_ENDPOINT"))
+    )
+    if mode == "openai":
+        return has_openai
+    if mode == "gemini":
+        return has_gemini
+    if mode == "azure_openai":
+        return has_azure
+    return has_openai or has_gemini or has_azure
 
 
 @lru_cache

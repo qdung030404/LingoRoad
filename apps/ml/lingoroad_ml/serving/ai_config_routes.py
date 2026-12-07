@@ -11,12 +11,12 @@ from fastapi import APIRouter, HTTPException
 from openai import AzureOpenAI, OpenAI
 from pydantic import BaseModel, Field
 
+from lingoroad_ml.llm.model_compat import build_completion_params
 from lingoroad_ml.serving import llm_routes, runtime_config
 
 router = APIRouter(prefix="/internal/ai-config", tags=["internal-ai-config"])
 
 _AZURE_REGION_RE = re.compile(r"^[a-z0-9]+$")
-_REASONING_MODEL_RE = re.compile(r"^(gpt-5|o1|o3|o4)", re.IGNORECASE)
 _PROBE_TIMEOUT_SECONDS = 12.0
 
 _is_safe_ai_url = runtime_config.is_safe_ai_url
@@ -105,10 +105,10 @@ def _run_llm_smoke_test(merged: dict[str, str]) -> dict[str, Any]:
         else:
             model = merged.get("LINGOROAD_LLM_MODEL_VERSION") or default_model
 
-        token_kwargs = (
-            {"max_completion_tokens": 16}
-            if _REASONING_MODEL_RE.match(model)
-            else {"max_tokens": 5}
+        token_kwargs = build_completion_params(
+            model,
+            max_tokens=5,
+            reasoning_max_tokens=16,
         )
         completion = client.chat.completions.create(
             model=model,

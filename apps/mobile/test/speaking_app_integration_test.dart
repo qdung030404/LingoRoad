@@ -258,13 +258,19 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // Extra practice ("Luyện thêm") cards have no right-side history icons and span full width.
+    // Extra practice ("Luyện thêm") uses a 1+1+2 Bento layout with no right-side history icons.
     expect(find.byTooltip('Lịch sử nhập vai'), findsNothing);
     expect(find.byTooltip('Lịch sử · Miêu tả bức tranh'), findsNothing);
     expect(find.byTooltip('Lịch sử · Bộ câu đọc mở rộng'), findsNothing);
     expect(find.byTooltip('Lịch sử · Thử thách phát âm'), findsNothing);
-    final roleplayExtraRect = tester.getRect(
-      find.byKey(const ValueKey('speaking-extra-ROLEPLAY')),
+    final roleplayExtraFinder = find.byKey(
+      const ValueKey('speaking-extra-ROLEPLAY'),
+    );
+    final pictureExtraFinder = find.byKey(
+      const ValueKey('speaking-extra-PICTURE_DESCRIPTION'),
+    );
+    final readAloudExtraFinder = find.byKey(
+      const ValueKey('speaking-extra-READ_ALOUD'),
     );
     final twisterExtraFinder = find.byKey(
       const ValueKey('speaking-extra-TONGUE_TWISTER'),
@@ -274,9 +280,17 @@ void main() {
       alignment: 0.35,
     );
     await tester.pumpAndSettle();
+    final roleplayExtraRect = tester.getRect(roleplayExtraFinder);
+    final pictureExtraRect = tester.getRect(pictureExtraFinder);
+    final readAloudExtraRect = tester.getRect(readAloudExtraFinder);
     final twisterExtraRect = tester.getRect(twisterExtraFinder);
-    expect(twisterExtraRect.left, closeTo(roleplayExtraRect.left, 0.5));
+    expect(pictureExtraRect.left, closeTo(roleplayExtraRect.left, 0.5));
+    expect(pictureExtraRect.right, closeTo(roleplayExtraRect.right, 0.5));
+    expect(readAloudExtraRect.left, closeTo(roleplayExtraRect.left, 0.5));
     expect(twisterExtraRect.right, closeTo(roleplayExtraRect.right, 0.5));
+    expect(readAloudExtraRect.top, closeTo(twisterExtraRect.top, 0.5));
+    expect(readAloudExtraRect.height, closeTo(twisterExtraRect.height, 0.5));
+    expect(twisterExtraRect.left - readAloudExtraRect.right, closeTo(10, 0.5));
 
     // Tapping "Thử thách phát âm" opens its mode page with header history button.
     await tester.tap(twisterExtraFinder);
@@ -388,11 +402,7 @@ void main() {
                   'prosody': 80.0,
                   'overall': 80.0,
                   'words': [
-                    {
-                      'word': 'barista',
-                      'accuracy': 85.0,
-                      'errorType': 'None',
-                    },
+                    {'word': 'barista', 'accuracy': 85.0, 'errorType': 'None'},
                   ],
                   'transcript': 'A smiling barista is making coffee.',
                   'content': {
@@ -418,7 +428,10 @@ void main() {
       await tester.ensureVisible(strengthsTile);
       await tester.tap(strengthsTile);
       await tester.pumpAndSettle();
-      expect(find.text('Miêu tả rõ quầy pha chế và khách hàng.'), findsOneWidget);
+      expect(
+        find.text('Miêu tả rõ quầy pha chế và khách hàng.'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -458,6 +471,41 @@ void main() {
 
       expect(find.text('My favourite food'), findsNothing);
       expect(find.text('Hiện thêm'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'speaking extra Bento cards fit 320px viewport without overflow and keep >=48px touch targets',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 820));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final api = SpeakingAppApi();
+      await tester.pumpWidget(MyApp(session: SessionController(api)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('previewTab3')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nói').first);
+      await tester.pumpAndSettle();
+
+      final twisterFinder = find.byKey(
+        const ValueKey('speaking-extra-TONGUE_TWISTER'),
+      );
+      await Scrollable.ensureVisible(
+        tester.element(twisterFinder),
+        alignment: 0.4,
+      );
+      await tester.pumpAndSettle();
+
+      for (final keyName in const [
+        'speaking-extra-ROLEPLAY',
+        'speaking-extra-PICTURE_DESCRIPTION',
+        'speaking-extra-READ_ALOUD',
+        'speaking-extra-TONGUE_TWISTER',
+      ]) {
+        final rect = tester.getRect(find.byKey(ValueKey(keyName)));
+        expect(rect.height, greaterThanOrEqualTo(48));
+      }
       expect(tester.takeException(), isNull);
     },
   );

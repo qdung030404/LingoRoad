@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Any
 import numpy as np
 
+from lingoroad_ml.llm.model_compat import clean_api_key, clean_endpoint_url
+
 DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 _DEFAULT_EMBEDDING_TIMEOUT_SECONDS = 30.0
@@ -55,11 +57,11 @@ def _embedding_client() -> Any:
 
     env = runtime_config.get_env_snapshot()
     mode = (env.get("ACTIVE_LLM_PROVIDER") or "auto").strip().lower()
-    azure_key = (env.get("AZURE_OPENAI_API_KEY") or "").strip()
-    azure_endpoint = (env.get("AZURE_OPENAI_ENDPOINT") or "").strip()
-    gemini_key = (env.get("GEMINI_API_KEY") or "").strip()
-    openai_key = (env.get("OPENAI_API_KEY") or "").strip()
-    embed_base_url = (env.get("EMBEDDING_BASE_URL") or "").strip()
+    azure_key = clean_api_key(env.get("AZURE_OPENAI_API_KEY"))
+    azure_endpoint = clean_endpoint_url(env.get("AZURE_OPENAI_ENDPOINT"))
+    gemini_key = clean_api_key(env.get("GEMINI_API_KEY"))
+    openai_key = clean_api_key(env.get("OPENAI_API_KEY"))
+    embed_base_url = clean_endpoint_url(env.get("EMBEDDING_BASE_URL"))
 
     if embed_base_url:
         api_key = (
@@ -90,7 +92,7 @@ def _embedding_client() -> Any:
     if mode == "openai":
         if not openai_key:
             raise RuntimeError("OPENAI_API_KEY is required for embedding.")
-        openai_base_url = (env.get("OPENAI_BASE_URL") or DEFAULT_OPENAI_BASE_URL).strip()
+        openai_base_url = clean_endpoint_url(env.get("OPENAI_BASE_URL")) or DEFAULT_OPENAI_BASE_URL
         return OpenAI(
             api_key=openai_key,
             base_url=openai_base_url,
@@ -100,7 +102,7 @@ def _embedding_client() -> Any:
     if mode == "gemini":
         if not gemini_key:
             raise RuntimeError("GEMINI_API_KEY is required for embedding.")
-        gemini_base_url = (env.get("GEMINI_BASE_URL") or DEFAULT_GEMINI_BASE_URL).strip()
+        gemini_base_url = clean_endpoint_url(env.get("GEMINI_BASE_URL")) or DEFAULT_GEMINI_BASE_URL
         return OpenAI(
             api_key=gemini_key,
             base_url=gemini_base_url,
@@ -117,10 +119,10 @@ def _embedding_client() -> Any:
         )
 
     if gemini_key:
-        base_url = (env.get("GEMINI_BASE_URL") or DEFAULT_GEMINI_BASE_URL).strip()
+        base_url = clean_endpoint_url(env.get("GEMINI_BASE_URL")) or DEFAULT_GEMINI_BASE_URL
         api_key = gemini_key
     elif openai_key:
-        base_url = (env.get("OPENAI_BASE_URL") or DEFAULT_OPENAI_BASE_URL).strip()
+        base_url = clean_endpoint_url(env.get("OPENAI_BASE_URL")) or DEFAULT_OPENAI_BASE_URL
         api_key = openai_key
     else:
         raise RuntimeError("Neither GEMINI_API_KEY nor OPENAI_API_KEY is configured for embedding.")
@@ -138,11 +140,11 @@ def gemini_embed(texts: list[str]) -> np.ndarray:
     env = runtime_config.get_env_snapshot()
     mode = (env.get("ACTIVE_LLM_PROVIDER") or "auto").strip().lower()
     has_azure = bool(
-        (env.get("AZURE_OPENAI_API_KEY") or "").strip()
-        and (env.get("AZURE_OPENAI_ENDPOINT") or "").strip()
+        clean_api_key(env.get("AZURE_OPENAI_API_KEY"))
+        and clean_endpoint_url(env.get("AZURE_OPENAI_ENDPOINT"))
     )
-    has_openai = bool((env.get("OPENAI_API_KEY") or "").strip())
-    has_gemini = bool((env.get("GEMINI_API_KEY") or "").strip())
+    has_openai = bool(clean_api_key(env.get("OPENAI_API_KEY")))
+    has_gemini = bool(clean_api_key(env.get("GEMINI_API_KEY")))
     uses_openai_family = (
         mode in {"openai", "azure_openai"}
         or (mode == "auto" and (has_azure or (has_openai and not has_gemini)))

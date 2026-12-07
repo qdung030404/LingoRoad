@@ -11,12 +11,14 @@ class AppUpdateRelease {
     required this.url,
     required this.size,
     required this.sha256,
+    this.releaseNotes,
   });
 
   final String version;
   final Uri url;
   final int size;
   final String sha256;
+  final String? releaseNotes;
 
   String get downloadSize => '${(size / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
@@ -124,6 +126,7 @@ class AppUpdateService {
             url: url,
             size: size,
             sha256: digest.group(1)!,
+            releaseNotes: _extractReleaseNotes(json['body']),
           );
         }
       }
@@ -131,6 +134,34 @@ class AppUpdateService {
     throw const FormatException(
       'Chưa có gói cập nhật phù hợp cho thiết bị này.',
     );
+  }
+
+  static String? _extractReleaseNotes(Object? raw) {
+    if (raw is! String) return null;
+    final lines = raw
+        .replaceAll('\r\n', '\n')
+        .split('\n')
+        .map((line) => line.replaceFirst(RegExp(r'^#{1,6}\s*'), '').trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+    if (lines.isEmpty) return null;
+    final joined = lines.take(4).join('\n');
+    if (joined.length <= 240) {
+      return lines.length > 4 ? '$joined\n…' : joined;
+    }
+    return '${joined.substring(0, 239).trimRight()}…';
+  }
+
+  Future<String> _resolveCacheDirectory() async {
+    final cached = _cacheDirectory;
+    if (cached != null && cached.isNotEmpty) return cached;
+    final info = await _platform.invokeMapMethod<String, Object?>('getInfo');
+    final cacheDirectory = info?['cacheDirectory'];
+    if (cacheDirectory is! String || cacheDirectory.isEmpty) {
+      throw const FormatException('Không đọc được phiên bản trên thiết bị.');
+    }
+    _cacheDirectory = cacheDirectory;
+    return cacheDirectory;
   }
 
   Future<ResponseBody> _openDownload(Uri url) async {
@@ -166,7 +197,7 @@ class AppUpdateService {
     AppUpdateRelease release,
     void Function(int) progress,
   ) async {
-    final root = Directory(_cacheDirectory!);
+    final root = Directory(await _resolveCacheDirectory());
     await root.create(recursive: true);
     final directory = await root.createTemp('release-');
     final file = File('${directory.path}/update.apk');
@@ -211,6 +242,30 @@ class AppUpdateService {
         'sha256': release.sha256,
       }) ??
       false;
+
+  Future<bool> showSystemNotification(AppUpdateRelease release) async {
+    try {
+      return await _platform.invokeMethod<bool>('showUpdateNotification', {
+            'version': release.version,
+            'downloadSize': release.downloadSize,
+          }) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  Future<void> cancelSystemNotification() async {
+    try {
+      await _platform.invokeMethod<void>('cancelUpdateNotification');
+    } on MissingPluginException {
+      // Native channel is unavailable in widget tests or non-Android platforms.
+    } on PlatformException {
+      // Ignore best-effort notification dismissal errors.
+    }
+  }
 
   Future<void> discard(File apk) async {
     try {

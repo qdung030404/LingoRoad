@@ -26,6 +26,9 @@ import '../notifications/notification_controller.dart';
 import '../notifications/notification_models.dart';
 import '../notifications/notification_repository.dart';
 import '../notifications/notifications_page.dart';
+import '../profile/app_update.dart';
+import '../profile/app_update_coordinator.dart';
+import '../profile/app_update_dialog.dart';
 import '../profile/profile_page.dart';
 import '../profile/reminder_coordinator.dart';
 import '../speaking/speaking_controller.dart';
@@ -62,6 +65,7 @@ import 'writing_evaluation_service.dart';
 export 'weekly_plan_pages.dart';
 
 part 'learning_preview_ai_tutor.dart';
+part 'learning_preview_app_update.dart';
 part 'learning_preview_build.dart';
 
 class LearningPreview extends StatefulWidget {
@@ -74,6 +78,7 @@ class LearningPreview extends StatefulWidget {
     this.onSignIn,
     this.notificationController,
     this.reminderPlatform,
+    this.appUpdateCoordinator,
   });
   static const routeName = learningHomeRouteName;
   final bool showPlan;
@@ -83,6 +88,7 @@ class LearningPreview extends StatefulWidget {
   final VoidCallback? onSignIn;
   final NotificationController? notificationController;
   final ReminderNotificationPlatform? reminderPlatform;
+  final AppUpdateCoordinator? appUpdateCoordinator;
   @override
   State<LearningPreview> createState() => _LearningPreviewState();
 }
@@ -100,6 +106,8 @@ class _LearningPreviewState extends State<LearningPreview>
 
   late final ReminderNotificationPlatform _reminderPlatform =
       widget.reminderPlatform ?? MethodChannelReminderPlatform();
+  late final AppUpdateCoordinator appUpdates =
+      widget.appUpdateCoordinator ?? AppUpdateCoordinator();
   late final NotificationController notifications =
       widget.notificationController ??
       NotificationController(
@@ -324,6 +332,7 @@ class _LearningPreviewState extends State<LearningPreview>
     widget.account?.addListener(_speakingSessionChanged);
     vocabularyController?.addListener(_syncRememberedWordsCount);
     aiTutor?.addListener(_syncAiTutorBubbleState);
+    _bindAppUpdates();
     unawaited(aiTutor?.initialize());
     _syncRememberedWordsCount();
     final cached = widget.account?.cachedHome;
@@ -349,7 +358,7 @@ class _LearningPreviewState extends State<LearningPreview>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _refreshVocabulary();
-        unawaited(_checkLaunchNotificationTarget());
+        unawaited(_handleStartupNotificationsAndUpdates());
       }
     });
     if (vocabularyController == null) {
@@ -455,6 +464,7 @@ class _LearningPreviewState extends State<LearningPreview>
     vocabularyController?.dispose();
     grammarController?.dispose();
     levelUpController?.dispose();
+    _disposeAppUpdates();
     if (widget.notificationController == null) notifications.dispose();
     library.dispose();
     roadSwipe.dispose();
@@ -520,7 +530,7 @@ class _LearningPreviewState extends State<LearningPreview>
       learning?.refreshIfStale();
       _loadTab(selectedTab.value);
       _refreshVocabulary();
-      unawaited(_checkLaunchNotificationTarget());
+      unawaited(_handleResumeNotificationsAndUpdates());
     }
   }
 
@@ -617,24 +627,15 @@ class _LearningPreviewState extends State<LearningPreview>
     );
   }
 
-  Future<void> _checkLaunchNotificationTarget() async {
-    try {
-      final target = await _reminderPlatform.consumeLaunchTarget();
-      if (!mounted || target == null || target.isEmpty) return;
-      if (target == 'DAILY_PLAN') {
-        _openNotificationTarget(AppNotificationTargetType.dailyPlan, null);
-      }
-    } catch (_) {
-      // Ignore platform channel unavailability during tests or non-Android hosts.
-    }
-  }
-
   void openNotifications() {
     unawaited(
       showNotificationsSheet(
         context,
         controller: notifications,
         isPreview: widget.account == null,
+        onOpenAppUpdate: (update) => unawaited(
+          _openAppUpdateDialog(initialCheck: update, markRead: true),
+        ),
         onOpenNotification: (notification) => _openNotificationTarget(
           notification.targetType,
           notification.targetPayload,

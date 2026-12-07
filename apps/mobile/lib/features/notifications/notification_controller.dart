@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../core/api/api_client.dart';
+import '../profile/app_update.dart';
 import 'notification_models.dart';
 import 'notification_repository.dart';
 
@@ -23,6 +24,10 @@ class NotificationController extends ChangeNotifier {
   String? _error;
   String? _nextCursor;
   InAppBannerMessage? _currentBanner;
+  UpdateCheck? _availableUpdate;
+  bool _hasUnreadUpdate = false;
+  VoidCallback? _onMarkUpdateRead;
+  AppUpdateService? _appUpdateService;
 
   final Set<String> _shownBannerKeys = <String>{};
   final Set<String> _markingIds = <String>{};
@@ -31,7 +36,11 @@ class NotificationController extends ChangeNotifier {
   int _epoch = 0;
 
   List<AppNotification> get items => _items;
-  int get unreadCount => _unreadCount;
+  UpdateCheck? get availableUpdate =>
+      _availableUpdate?.release == null ? null : _availableUpdate;
+  bool get hasUnreadUpdate => availableUpdate != null && _hasUnreadUpdate;
+  AppUpdateService? get appUpdateService => _appUpdateService;
+  int get unreadCount => _unreadCount + (hasUnreadUpdate ? 1 : 0);
   bool get loading => _loading;
   bool get loadingMore => _loadingMore;
   bool get markingAll => _markingAll;
@@ -54,6 +63,35 @@ class NotificationController extends ChangeNotifier {
     final normalized = count < 0 ? 0 : count;
     if (_unreadCount == normalized) return;
     _unreadCount = normalized;
+    notifyListeners();
+  }
+
+  void setAppUpdateState({
+    required UpdateCheck? update,
+    required bool isUnread,
+    VoidCallback? onMarkRead,
+    AppUpdateService? service,
+  }) {
+    if (_disposed) return;
+    final normalizedUpdate = update?.release == null ? null : update;
+    final normalizedUnread = normalizedUpdate != null && isUnread;
+    final changed =
+        _availableUpdate != normalizedUpdate ||
+        _hasUnreadUpdate != normalizedUnread ||
+        _appUpdateService != service;
+    _availableUpdate = normalizedUpdate;
+    _hasUnreadUpdate = normalizedUnread;
+    _onMarkUpdateRead = onMarkRead;
+    _appUpdateService = service;
+    if (changed) {
+      notifyListeners();
+    }
+  }
+
+  void markUpdateRead() {
+    if (!active || !hasUnreadUpdate) return;
+    _hasUnreadUpdate = false;
+    _onMarkUpdateRead?.call();
     notifyListeners();
   }
 
@@ -213,7 +251,18 @@ class NotificationController extends ChangeNotifier {
 
   Future<void> markAllRead() async {
     if (!active || _markingAll || _hiding || _loading || _loadingMore) return;
-    if (_unreadCount == 0 && _items.every((item) => !item.isUnread)) return;
+    final hasServerUnread =
+        _unreadCount > 0 || _items.any((item) => item.isUnread);
+    if (!hasServerUnread && !hasUnreadUpdate) return;
+
+    if (hasUnreadUpdate) {
+      _hasUnreadUpdate = false;
+      _onMarkUpdateRead?.call();
+    }
+    if (!hasServerUnread) {
+      notifyListeners();
+      return;
+    }
 
     final epoch = ++_epoch;
     final previousItems = _items;

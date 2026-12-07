@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
@@ -52,6 +56,11 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
   String? selectedLevel;
   int _appliedPreferredEpoch = 0;
   String? _pendingPreferredLevel;
+  int _visibleCount = kPracticePageSize;
+  int _lastTotalVisible = 0;
+  bool _loadMoreScheduled = false;
+  ScrollPosition? _attachedScrollPosition;
+  ScrollController? _ownScrollController;
 
   @override
   void initState() {
@@ -60,13 +69,84 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _attachScrollPosition();
+  }
+
+  @override
   void didUpdateWidget(covariant LearningCatalogue oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!listEquals(oldWidget.kinds, widget.kinds) ||
+        oldWidget.showPreviousLevels != widget.showPreviousLevels) {
+      _visibleCount = kPracticePageSize;
+    }
     if (oldWidget.preferredLevelEpoch != widget.preferredLevelEpoch ||
         (widget.preferredLevelEpoch > 0 &&
             oldWidget.preferredLevel != widget.preferredLevel)) {
       _syncPreferredLevel();
+      _visibleCount = kPracticePageSize;
     }
+  }
+
+  @override
+  void dispose() {
+    _attachedScrollPosition?.removeListener(_onScrollChanged);
+    _attachedScrollPosition = null;
+    _ownScrollController?.removeListener(_onScrollChanged);
+    _ownScrollController?.dispose();
+    super.dispose();
+  }
+
+  void _attachScrollPosition() {
+    final next = Scrollable.maybeOf(context)?.position;
+    if (identical(_attachedScrollPosition, next)) return;
+    _attachedScrollPosition?.removeListener(_onScrollChanged);
+    _attachedScrollPosition = next;
+    _attachedScrollPosition?.addListener(_onScrollChanged);
+  }
+
+  ScrollController _ensureOwnScrollController() =>
+      _ownScrollController ??= ScrollController()..addListener(_onScrollChanged);
+
+  void _onScrollChanged() {
+    if (!mounted || _visibleCount >= _lastTotalVisible) return;
+    final ScrollPosition? pos =
+        _attachedScrollPosition ??
+        (_ownScrollController != null && _ownScrollController!.hasClients
+            ? _ownScrollController!.position
+            : null);
+    if (pos == null || !pos.hasPixels || !pos.hasContentDimensions) return;
+    if (!pos.isScrollingNotifier.value || pos.pixels <= 0) return;
+    if (pos.pixels < pos.maxScrollExtent - kPracticeLoadMoreScrollThreshold) {
+      return;
+    }
+    _loadMore();
+  }
+
+  void _loadMore() {
+    if (_loadMoreScheduled || _visibleCount >= _lastTotalVisible) return;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      _loadMoreScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loadMoreScheduled = false;
+        if (!mounted || _visibleCount >= _lastTotalVisible) return;
+        setState(() {
+          _visibleCount = math.min(
+            _visibleCount + kPracticePageSize,
+            _lastTotalVisible,
+          );
+        });
+      });
+      return;
+    }
+    setState(() {
+      _visibleCount = math.min(
+        _visibleCount + kPracticePageSize,
+        _lastTotalVisible,
+      );
+    });
   }
 
   void _syncPreferredLevel() {
@@ -180,6 +260,13 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
     final List<LearningLesson> visible = level == null
         ? lessons
         : lessons.where((lesson) => lesson.cefrLevel == level).toList();
+    final bool paginateByFive = isListening || isReading;
+    _lastTotalVisible = paginateByFive ? visible.length : 0;
+    final List<LearningLesson> displayed =
+        paginateByFive && visible.length > _visibleCount
+        ? visible.take(_visibleCount).toList()
+        : visible;
+    final bool hasMore = displayed.length < visible.length;
     final levelCounts = <String, int>{};
     if (levels.isNotEmpty) {
       for (final item in lessons) {
@@ -216,6 +303,7 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
                   onSelected: (value) => setState(() {
                     _pendingPreferredLevel = null;
                     selectedLevel = value;
+                    _visibleCount = kPracticePageSize;
                   }),
                 ),
               ),
@@ -238,6 +326,24 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
     ];
 
     final bottomChildren = <Widget>[
+      if (hasMore)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Center(
+            child: TextButton(
+              key: const ValueKey('practice-catalogue-load-more'),
+              onPressed: _loadMore,
+              child: Text(
+                'Xem thêm (${visible.length - displayed.length} bài)',
+                style: designText(
+                  14,
+                  weight: FontWeight.w600,
+                  color: AppColors.primary600,
+                ),
+              ),
+            ),
+          ),
+        ),
       if (allKindLessons.isEmpty &&
           controller.catalogueLoaded &&
           !controller.catalogueLoading &&
@@ -280,11 +386,11 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
                 children: topChildren,
               ),
             ),
-          if (visible.isNotEmpty)
+          if (displayed.isNotEmpty)
             SliverList.builder(
-              itemCount: visible.length,
+              itemCount: displayed.length,
               itemBuilder: (context, index) => _buildLessonItem(
-                visible[index],
+                displayed[index],
                 isListening: isListening,
                 isReading: isReading,
               ),
@@ -306,14 +412,14 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ...topChildren,
-          if (visible.isNotEmpty)
+          if (displayed.isNotEmpty)
             ListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               padding: EdgeInsets.zero,
-              itemCount: visible.length,
+              itemCount: displayed.length,
               itemBuilder: (context, index) => _buildLessonItem(
-                visible[index],
+                displayed[index],
                 isListening: isListening,
                 isReading: isReading,
               ),
@@ -324,6 +430,7 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
     }
 
     return CustomScrollView(
+      controller: _ensureOwnScrollController(),
       slivers: [
         if (topChildren.isNotEmpty)
           SliverToBoxAdapter(
@@ -332,11 +439,11 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
               children: topChildren,
             ),
           ),
-        if (visible.isNotEmpty)
+        if (displayed.isNotEmpty)
           SliverList.builder(
-            itemCount: visible.length,
+            itemCount: displayed.length,
             itemBuilder: (context, index) => _buildLessonItem(
-              visible[index],
+              displayed[index],
               isListening: isListening,
               isReading: isReading,
             ),

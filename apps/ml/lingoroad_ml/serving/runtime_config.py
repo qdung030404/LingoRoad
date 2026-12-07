@@ -12,6 +12,8 @@ from urllib.parse import urlparse
 
 import httpx
 
+from lingoroad_ml.llm.model_compat import clean_api_key, clean_endpoint_url
+
 logger = logging.getLogger("lingoroad_ml.runtime_config")
 
 _URL_KEYS: tuple[str, ...] = (
@@ -75,14 +77,14 @@ def _resolve_effective_provider_from_env() -> str:
     if mode in {"gemini", "openai", "azure_openai"}:
         return mode
     has_azure = bool(
-        (os.environ.get("AZURE_OPENAI_API_KEY") or "").strip()
-        and (os.environ.get("AZURE_OPENAI_ENDPOINT") or "").strip()
+        clean_api_key(os.environ.get("AZURE_OPENAI_API_KEY"))
+        and clean_endpoint_url(os.environ.get("AZURE_OPENAI_ENDPOINT"))
     )
     if has_azure:
         return "azure_openai"
-    if (os.environ.get("OPENAI_API_KEY") or "").strip():
+    if clean_api_key(os.environ.get("OPENAI_API_KEY")):
         return "openai"
-    if (os.environ.get("GEMINI_API_KEY") or "").strip():
+    if clean_api_key(os.environ.get("GEMINI_API_KEY")):
         return "gemini"
     return "none"
 

@@ -1,5 +1,7 @@
 import json, os
 
+from lingoroad_ml.llm.model_compat import build_completion_params
+
 SYSTEM = "You create English exercises for Vietnamese learners. Return strict JSON."
 
 def build_exercise_messages(skill_code: str, skill_name: str, cefr: str,
@@ -40,6 +42,9 @@ def generate(client, skill_code, skill_name, cefr, ex_type, count) -> list[dict]
         or os.environ.get("LINGOROAD_LLM_MODEL_VERSION", "gemini-2.5-flash")
     )
     resp = client.chat.completions.create(
-        model=model, temperature=0.7, response_format={"type": "json_object"},
-        messages=build_exercise_messages(skill_code, skill_name, cefr, ex_type, count))
+        model=model,
+        response_format={"type": "json_object"},
+        messages=build_exercise_messages(skill_code, skill_name, cefr, ex_type, count),
+        **build_completion_params(model, temperature=0.7),
+    )
     return parse_exercises(resp.choices[0].message.content)

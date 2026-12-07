@@ -1,5 +1,7 @@
 import os
 
+from lingoroad_ml.llm.model_compat import build_completion_params
+
 SYSTEM = """Bạn là cố vấn học tiếng Anh cho người Việt. Trả lời NGẮN GỌN bằng tiếng Việt.
 Dựa vào lộ trình học và mức thành thạo hiện tại của học viên (0-1) và tài liệu tham khảo."""
 
@@ -20,6 +22,8 @@ def answer(question: str, path: list[dict], retrieve_fn, client) -> str:
         or os.environ.get("LINGOROAD_LLM_MODEL_VERSION", "gemini-2.5-flash")
     )
     resp = client.chat.completions.create(
-        model=model, temperature=0.4,
-        messages=build_messages(question, path, chunks))
+        model=model,
+        messages=build_messages(question, path, chunks),
+        **build_completion_params(model, temperature=0.4),
+    )
     return resp.choices[0].message.content
