@@ -227,6 +227,8 @@ void _registerLearningWorkflowPart3Tests() {
       await tester.pumpAndSettle();
       final q1OptC = find.byKey(const ValueKey('learning-option-c'));
       await tester.scrollUntilVisible(q1OptC, 200, scrollable: listScrollable);
+      await tester.drag(listScrollable, const Offset(0, -140));
+      await tester.pumpAndSettle();
       await tester.tap(q1OptC);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('learningPrimaryAction')));

@@ -9,19 +9,39 @@ import 'learning_controller.dart';
 import 'learning_pages.dart';
 import 'learning_repository.dart';
 import 'learning_widgets.dart';
+import 'progress_charts_widgets.dart'
+    show ProgressActivityItem, ProgressActivityRow;
 
 class LearningHistoryPage extends StatefulWidget {
-  const LearningHistoryPage({super.key, required this.controller, this.kind});
+  const LearningHistoryPage({
+    super.key,
+    required this.controller,
+    this.kind,
+    this.extraActivities = const <ProgressActivityItem>[],
+    this.showSkillFilters = false,
+  });
   final LearningController controller;
   final String? kind;
+  final List<ProgressActivityItem> extraActivities;
+  final bool showSkillFilters;
   @override
   State<LearningHistoryPage> createState() => _LearningHistoryPageState();
 }
 
 class _LearningHistoryPageState extends State<LearningHistoryPage> {
   static const _maxSelection = 100;
+  static const List<(String key, String label)> _skillFilters = [
+    ('ALL', 'Tất cả'),
+    ('READING', 'Đọc'),
+    ('LISTENING', 'Nghe'),
+    ('GRAMMAR', 'Ngữ pháp'),
+    ('VOCABULARY', 'Từ vựng'),
+    ('SPEAKING', 'Nói AI'),
+    ('WRITING', 'Viết AI'),
+  ];
   final items = <Json>[];
   final _selected = <String>{};
+  String _selectedSkill = 'ALL';
   String? cursor, error;
   bool loading = true, hasMore = true;
   bool _requesting = false;
@@ -139,8 +159,80 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
       'READING' => 'Lịch sử luyện đọc',
       _ => 'Lịch sử học tập',
     };
-    return PopScope<void>(
-      canPop: !_selecting && !_hiding,
+    final bool showFilters =
+        widget.kind == null &&
+        (widget.showSkillFilters || widget.extraActivities.isNotEmpty);
+    final List<({int sortMs, int order, Json? lesson, ProgressActivityItem? extra})>
+    visibleEntries = [];
+    var orderIdx = 0;
+    for (final item in items) {
+      final itemKind =
+          ((item['lesson'] as Map?)?['kind']?.toString() ?? '').toUpperCase();
+      if (showFilters &&
+          _selectedSkill != 'ALL' &&
+          itemKind != _selectedSkill) {
+        continue;
+      }
+      final rawTs =
+          item['submittedAt'] as String? ?? item['updatedAt'] as String?;
+      final parsedTs = rawTs != null ? DateTime.tryParse(rawTs) : null;
+      final vnTs = parsedTs?.toUtc().add(const Duration(hours: 7));
+      visibleEntries.add((
+        sortMs: vnTs == null
+            ? 0
+            : DateTime.utc(
+                vnTs.year,
+                vnTs.month,
+                vnTs.day,
+                vnTs.hour,
+                vnTs.minute,
+                vnTs.second,
+                vnTs.millisecond,
+              ).millisecondsSinceEpoch,
+        order: orderIdx++,
+        lesson: item,
+        extra: null,
+      ));
+    }
+    if (showFilters && !_selecting) {
+      for (final extra in widget.extraActivities) {
+        final key = extra.skillKey.toUpperCase();
+        if (_selectedSkill != 'ALL' && key != _selectedSkill) continue;
+        final ts = extra.timestamp;
+        visibleEntries.add((
+          sortMs: ts == null
+              ? 0
+              : DateTime.utc(
+                  ts.year,
+                  ts.month,
+                  ts.day,
+                  ts.hour,
+                  ts.minute,
+                  ts.second,
+                  ts.millisecond,
+                ).millisecondsSinceEpoch,
+          order: orderIdx++,
+          lesson: null,
+          extra: extra,
+        ));
+      }
+      if (widget.extraActivities.isNotEmpty) {
+        visibleEntries.sort((a, b) {
+          final cmp = b.sortMs.compareTo(a.sortMs);
+          return cmp != 0 ? cmp : a.order.compareTo(b.order);
+        });
+      }
+    }
+    final bool lessonFilterActive =
+        !showFilters ||
+        _selectedSkill == 'ALL' ||
+        const {'READING', 'LISTENING', 'GRAMMAR'}.contains(_selectedSkill);
+
+    return AiTutorScreenPolicy(
+      visible: !_selecting,
+      bottomClearance: 24,
+      child: PopScope<void>(
+        canPop: !_selecting && !_hiding,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _selecting && !_hiding) _endSelection();
       },
@@ -190,16 +282,65 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
+              if (showFilters) ...[
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < _skillFilters.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 6),
+                        ChoiceChip(
+                          key: ValueKey('fullHistoryFilter_${_skillFilters[i].$1}'),
+                          label: Text(_skillFilters[i].$2),
+                          showCheckmark: false,
+                          selected: _selectedSkill == _skillFilters[i].$1,
+                          onSelected: _selecting
+                              ? null
+                              : (_) => setState(
+                                  () => _selectedSkill = _skillFilters[i].$1,
+                                ),
+                          selectedColor: AppColors.primary50,
+                          backgroundColor: AppColors.grey5,
+                          side: BorderSide(
+                            color: _selectedSkill == _skillFilters[i].$1
+                                ? AppColors.primary500
+                                : AppColors.grey200,
+                          ),
+                          labelStyle: historyText(
+                            12.5,
+                            weight: _selectedSkill == _skillFilters[i].$1
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: _selectedSkill == _skillFilters[i].$1
+                                ? AppColors.primary700
+                                : AppColors.grey800,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               if (error != null) LearningError(error!, retry: load),
-              for (final item in items)
+              for (final entry in visibleEntries)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: _card(item, duration),
+                  child: entry.lesson != null
+                      ? _card(entry.lesson!, duration)
+                      : ProgressActivityRow(
+                          item: entry.extra!,
+                          backgroundColor: AppColors.grey5,
+                        ),
                 ),
               if (loading) const Center(child: CircularProgressIndicator()),
-              if (!loading && error == null && items.isEmpty)
+              if (!loading && error == null && visibleEntries.isEmpty)
                 learningBody('Chưa có lượt học nào trong lịch sử.'),
-              if (!loading && hasMore && items.isNotEmpty)
+              if (!loading &&
+                  hasMore &&
+                  lessonFilterActive &&
+                  items.isNotEmpty)
                 TextButton(
                   onPressed: _hiding ? null : load,
                   child: const Text('Xem thêm'),
@@ -207,6 +348,7 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

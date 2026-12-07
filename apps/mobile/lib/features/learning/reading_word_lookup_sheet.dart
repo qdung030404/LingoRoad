@@ -496,7 +496,16 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
     if (targetText.isEmpty) return;
     setState(() => _isSpeakingAudio = true);
     try {
-      await _tts.speak(targetText);
+      final spoken = await _tts.speak(targetText);
+      if (!spoken && mounted) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text(VocabularyTtsHelper.unavailableMessage),
+            ),
+          );
+      }
     } finally {
       if (mounted) {
         setState(() => _isSpeakingAudio = false);

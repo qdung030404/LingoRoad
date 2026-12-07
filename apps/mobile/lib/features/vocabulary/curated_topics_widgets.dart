@@ -271,32 +271,43 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
                     ],
                   ),
                 ),
-                Material(
-                  color: _showSearch
-                      ? AppColors.primary700
-                      : AppColors.primary25,
-                  borderRadius: BorderRadius.circular(10),
-                  child: InkWell(
-                    key: const ValueKey<String>('vocab-search-toggle'),
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: _toggleSearch,
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
+                Tooltip(
+                  message: _showSearch
+                      ? 'Ẩn ô tìm chủ đề từ vựng'
+                      : 'Tìm chủ đề từ vựng',
+                  child: Semantics(
+                    button: true,
+                    label: _showSearch
+                        ? 'Ẩn ô tìm chủ đề từ vựng'
+                        : 'Tìm chủ đề từ vựng',
+                    child: Material(
+                      color: _showSearch
+                          ? AppColors.primary700
+                          : AppColors.primary25,
+                      borderRadius: BorderRadius.circular(10),
+                      child: InkWell(
+                        key: const ValueKey<String>('vocab-search-toggle'),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: _showSearch
-                              ? AppColors.primary700
-                              : AppColors.primary100,
+                        onTap: _toggleSearch,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: _showSearch
+                                  ? AppColors.primary700
+                                  : AppColors.primary100,
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.search_rounded,
+                            size: 20,
+                            color: _showSearch
+                                ? AppColors.grey0
+                                : AppColors.primary800,
+                          ),
                         ),
-                      ),
-                      child: Icon(
-                        Icons.search_rounded,
-                        size: 20,
-                        color: _showSearch
-                            ? AppColors.grey0
-                            : AppColors.primary800,
                       ),
                     ),
                   ),

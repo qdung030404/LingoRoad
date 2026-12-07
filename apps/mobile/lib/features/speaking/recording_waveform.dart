@@ -13,6 +13,7 @@ class RecordingWaveform extends StatefulWidget {
 class _RecordingWaveformState extends State<RecordingWaveform>
     with SingleTickerProviderStateMixin {
   static const int _barCount = 32;
+  static const int _stuckPeakThreshold = 8;
   static const Duration _barAnimationDuration = Duration(milliseconds: 100);
 
   final List<double> _fromLevels = List<double>.filled(_barCount, 0);
@@ -23,6 +24,8 @@ class _RecordingWaveformState extends State<RecordingWaveform>
   late final RecordingWaveformPainter _painter;
   StreamSubscription<double>? _subscription;
   bool _disableAnimations = false;
+  double? _lastDb;
+  int _stuckPeakCount = 0;
 
   @override
   void initState() {
@@ -88,7 +91,29 @@ class _RecordingWaveformState extends State<RecordingWaveform>
     _subscription = widget.amplitudes.listen(
       (db) {
         if (!mounted) return;
-        final level = db.isFinite ? ((db + 60) / 60).clamp(0.0, 1.0) : 0.0;
+        var level = db.isFinite ? ((db + 60) / 60).clamp(0.0, 1.0) : 0.0;
+        if (db.isFinite && level > 0.05) {
+          if (_lastDb != null && (db - _lastDb!).abs() < 0.0005) {
+            _stuckPeakCount++;
+          } else {
+            _stuckPeakCount = 1;
+          }
+          _lastDb = db;
+          if (_stuckPeakCount >= _stuckPeakThreshold) {
+            // Suppress emulator/hardware stuck constant DC-offset amplitude frames.
+            if (_stuckPeakCount == _stuckPeakThreshold) {
+              final clearStart = (_barCount - (_stuckPeakThreshold - 1)).clamp(
+                0,
+                _barCount,
+              );
+              _targetLevels.fillRange(clearStart, _barCount, 0);
+            }
+            level = 0.0;
+          }
+        } else {
+          _lastDb = db.isFinite ? db : null;
+          _stuckPeakCount = 0;
+        }
         for (var i = 0; i < _barCount - 1; i++) {
           _targetLevels[i] = _targetLevels[i + 1];
         }
@@ -98,6 +123,8 @@ class _RecordingWaveformState extends State<RecordingWaveform>
       onError: (Object _) {
         // Recording remains available if a device cannot report amplitude.
         if (!mounted) return;
+        _lastDb = null;
+        _stuckPeakCount = 0;
         _targetLevels.fillRange(0, _barCount, 0);
         _commitLevels(animate: false);
       },
@@ -109,6 +136,8 @@ class _RecordingWaveformState extends State<RecordingWaveform>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.amplitudes != widget.amplitudes) {
       _subscription?.cancel();
+      _lastDb = null;
+      _stuckPeakCount = 0;
       _targetLevels.fillRange(0, _barCount, 0);
       _commitLevels(animate: false);
       _listen();

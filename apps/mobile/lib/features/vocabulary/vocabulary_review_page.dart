@@ -23,11 +23,13 @@ class VocabularyReviewPage extends StatefulWidget {
     required this.controller,
     required this.attemptId,
     this.initialAttempt,
+    this.onReturnToVocabulary,
   });
 
   final VocabularyController controller;
   final String attemptId;
   final VocabularyReviewAttempt? initialAttempt;
+  final VoidCallback? onReturnToVocabulary;
 
   @override
   State<VocabularyReviewPage> createState() => _VocabularyReviewPageState();
@@ -113,7 +115,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
     }
   }
 
-  Future<void> exit() async {
+  Future<void> exit({bool toVocabulary = false}) async {
     if (leaving || review.busy) return;
     leaving = true;
     var saved = true;
@@ -148,7 +150,12 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
         return;
       }
     }
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    if (toVocabulary && widget.onReturnToVocabulary != null) {
+      widget.onReturnToVocabulary!();
+      return;
+    }
+    Navigator.pop(context);
   }
 
   @override
@@ -218,7 +225,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
       if (mounted && _playingWordId == wordId) {
         setState(() => _isPlayingAudio = false);
         if (!spoken) {
-          previewMessage(context, 'Từ vựng này chưa có dữ liệu âm thanh.');
+          previewMessage(context, VocabularyTtsHelper.unavailableMessage);
         }
       }
     } catch (e) {
@@ -468,6 +475,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
                           builder: (_) => VocabularyReviewPage(
                             controller: widget.controller,
                             attemptId: next.id,
+                            onReturnToVocabulary: widget.onReturnToVocabulary,
                           ),
                         ),
                       );
@@ -483,7 +491,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
             key: const Key('vocabularyReturnHome'),
             text: 'Quay về trang từ vựng',
             isSecondary: true,
-            onPressed: disabled ? null : exit,
+            onPressed: disabled ? null : () => exit(toVocabulary: true),
           ),
         ],
       );

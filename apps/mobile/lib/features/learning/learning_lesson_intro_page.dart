@@ -41,6 +41,7 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
   bool _scrolled = false;
   bool opening = false;
   Json _introContent = {};
+  LearningLesson? _fetchedLesson;
   late Future<List<Json>> _keyVocabulary = _loadKeyVocabulary();
 
   @override
@@ -70,18 +71,57 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
     return null;
   }
 
+  LearningLesson? get _dailyPlanLesson {
+    final items = learningItems(widget.owner.daily?.plan?['items']);
+    for (final item in items) {
+      if (item['lessonId'] != widget.lessonId) continue;
+      final title = item['title'] as String?;
+      final kind = item['kind'] as String?;
+      if (title == null || title.trim().isEmpty || kind == null) continue;
+      return LearningLesson({
+        'id': widget.lessonId,
+        'title': title,
+        'kind': kind,
+        if (item['cefrLevel'] is String) 'cefrLevel': item['cefrLevel'],
+        if (item['level'] is String && item['cefrLevel'] == null)
+          'cefrLevel': item['level'],
+        if (item['description'] is String) 'description': item['description'],
+        if (item['estimatedMinutes'] is num)
+          'estimatedMinutes': (item['estimatedMinutes'] as num).toInt(),
+        if (item['questionCount'] is num)
+          'questionCount': (item['questionCount'] as num).toInt(),
+        if (item['coverImageUrl'] is String)
+          'coverImageUrl': item['coverImageUrl'],
+      });
+    }
+    return null;
+  }
+
+  LearningLesson? get _effectiveLesson =>
+      _catalogueLesson ?? _fetchedLesson ?? _dailyPlanLesson;
+
   Future<List<Json>> _loadKeyVocabulary() async {
     final lesson = await widget.owner.repository.lesson(widget.lessonId);
     final content = lesson['content'] as Json?;
+    LearningLesson? parsed;
+    if (lesson['title'] is String && lesson['kind'] is String) {
+      parsed = LearningLesson(<String, dynamic>{
+        ...lesson,
+        'id': lesson['id'] ?? widget.lessonId,
+      });
+    }
     if (mounted && widget.owner.active) {
-      setState(() => _introContent = content ?? {});
+      setState(() {
+        _introContent = content ?? {};
+        if (parsed != null) _fetchedLesson = parsed;
+      });
     }
     return learningItems(content?['keyVocabulary']);
   }
 
   @override
   Widget build(BuildContext context) {
-    final lesson = _catalogueLesson;
+    final lesson = _effectiveLesson;
     final isListening = lesson?.kind == 'LISTENING';
     final isReading = lesson?.kind == 'READING';
     final pageTitle = isListening

@@ -624,10 +624,18 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
     final canSelect = selected || _selected.length < _maxSelection;
     final relativeTime = formatRelativeNotificationTime(item.createdAt);
 
+    String cleanSentence(String raw) =>
+        raw.trim().replaceFirst(RegExp(r'[.]+$'), '');
+    final semanticParts = <String>[
+      if (cleanSentence(item.title).isNotEmpty) cleanSentence(item.title),
+      if (cleanSentence(item.body).isNotEmpty) cleanSentence(item.body),
+      if (cleanSentence(relativeTime).isNotEmpty) cleanSentence(relativeTime),
+      if (unread) 'Chưa đọc',
+    ];
+
     return Semantics(
       button: !_selecting,
-      label:
-          '${item.title}. ${item.body}. $relativeTime.${unread ? ' Chưa đọc.' : ''}',
+      label: '${semanticParts.join('. ')}.',
       child: AnimatedContainer(
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
@@ -677,77 +685,80 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                     NotificationTypeIcon(type: item.type, size: 42),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  item.title,
-                                  style: designText(
-                                    15,
-                                    weight: unread
-                                        ? FontWeight.w600
-                                        : FontWeight.w500,
-                                    color: AppColors.grey900,
-                                    height: 1.3,
+                      child: ExcludeSemantics(
+                        excluding: !_selecting,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    item.title,
+                                    style: designText(
+                                      15,
+                                      weight: unread
+                                          ? FontWeight.w600
+                                          : FontWeight.w500,
+                                      color: AppColors.grey900,
+                                      height: 1.3,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              if (unread) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  key: Key('notificationUnreadDot_${item.id}'),
-                                  width: 8,
-                                  height: 8,
-                                  margin: const EdgeInsets.only(top: 6),
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primary500,
-                                    shape: BoxShape.circle,
+                                if (unread) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    key: Key('notificationUnreadDot_${item.id}'),
+                                    width: 8,
+                                    height: 8,
+                                    margin: const EdgeInsets.only(top: 6),
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.primary500,
+                                      shape: BoxShape.circle,
+                                    ),
                                   ),
-                                ),
+                                ],
                               ],
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            item.body,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: designText(
-                              14,
-                              color: AppColors.grey800,
-                              height: 1.45,
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  relativeTime,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: designText(
-                                    12,
-                                    color: AppColors.grey500,
-                                    height: 1.3,
+                            const SizedBox(height: 4),
+                            Text(
+                              item.body,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: designText(
+                                14,
+                                color: AppColors.grey800,
+                                height: 1.45,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    relativeTime,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: designText(
+                                      12,
+                                      color: AppColors.grey500,
+                                      height: 1.3,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              if (!_selecting &&
-                                  item.targetType !=
-                                      AppNotificationTargetType.none)
-                                const Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 18,
-                                  color: AppColors.grey500,
-                                ),
-                            ],
-                          ),
-                        ],
+                                if (!_selecting &&
+                                    item.targetType !=
+                                        AppNotificationTargetType.none)
+                                  const Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 18,
+                                    color: AppColors.grey500,
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     if (_selecting) ...[

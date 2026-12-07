@@ -460,6 +460,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
         transcript.isNotEmpty &&
         normalized(transcript) != normalized(reference);
     final tokens = assessmentReferenceTokens(reference, words);
+    final missingBreakEligible = missingBreakEligibleWords(tokens);
     final annotatedText = reference.isEmpty
         ? Wrap(
             spacing: 8,
@@ -485,6 +486,9 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                           token,
                           words[token.wordIndex!],
                           bounds.maxWidth,
+                          allowMissingBreak: missingBreakEligible.contains(
+                            token.wordIndex!,
+                          ),
                         ),
                       ),
                 ],
@@ -603,8 +607,16 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
     return LearningCard(gap: 12, children: children);
   }
 
-  Widget referenceWord(AssessmentToken token, Json word, double maxWidth) {
-    final issues = speakingWordIssues(word).difference({'Monotone'});
+  Widget referenceWord(
+    AssessmentToken token,
+    Json word,
+    double maxWidth, {
+    bool allowMissingBreak = true,
+  }) {
+    final issues = speakingWordIssues(
+      word,
+      allowMissingBreak: allowMissingBreak,
+    ).difference({'Monotone'});
     final omission = issues.contains('Omission');
     final insertion = issues.contains('Insertion');
     final marked = issues.intersection({
@@ -626,7 +638,11 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
           '${token.text} ${issues.map((issue) => speakingIssueLabels[issue]).join(', ')}',
       child: InkWell(
         key: ValueKey('speaking-reference-${token.wordIndex}'),
-        onTap: () => showWord(word, token.wordIndex!),
+        onTap: () => showWord(
+          word,
+          token.wordIndex!,
+          allowMissingBreak: allowMissingBreak,
+        ),
         borderRadius: BorderRadius.circular(4),
         child: Container(
           constraints: BoxConstraints(minHeight: 48, maxWidth: maxWidth),

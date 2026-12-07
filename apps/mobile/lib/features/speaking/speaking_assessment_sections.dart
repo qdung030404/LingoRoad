@@ -1,8 +1,11 @@
 part of 'speaking_assessment.dart';
 
 extension _SpeakingAssessmentWordSheet on _SpeakingAssessmentState {
-  void showWord(Json word, int index) {
-    final issues = speakingWordIssues(word);
+  void showWord(Json word, int index, {bool allowMissingBreak = true}) {
+    final issues = speakingWordIssues(
+      word,
+      allowMissingBreak: allowMissingBreak,
+    );
     final config = result['assessmentConfig'];
     final isIpa = config is Map && config['phonemeAlphabet'] == 'IPA';
     final offset = word['offsetMs'], duration = word['durationMs'];

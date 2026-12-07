@@ -180,6 +180,7 @@ class ProgressDayEntry {
     required this.measured,
     this.hasActivity = false,
     this.isToday = false,
+    this.activeSeconds,
   });
 
   final String date;
@@ -193,6 +194,7 @@ class ProgressDayEntry {
   final bool measured;
   final bool hasActivity;
   final bool isToday;
+  final int? activeSeconds;
 }
 
 class ProgressCycleEntry {
@@ -300,6 +302,7 @@ class ProgressActivityItem {
     required this.dateShort,
     required this.scoreText,
     this.cefrLevel,
+    this.timestamp,
   });
 
   final String id;
@@ -308,6 +311,7 @@ class ProgressActivityItem {
   final String dateShort;
   final String scoreText;
   final String? cefrLevel;
+  final DateTime? timestamp;
 }
 
 class CefrSkillCount {
@@ -1132,6 +1136,7 @@ class ProgressRhythmCard extends StatefulWidget {
     this.trackedDays28 = 28,
     this.todayMinutes = 0,
     this.todayGoalMinutes = 15,
+    this.defaultGoalMinutes,
     this.nextLessonTitle,
     this.onContinueToday,
   });
@@ -1145,6 +1150,7 @@ class ProgressRhythmCard extends StatefulWidget {
   final int trackedDays28;
   final int todayMinutes;
   final int todayGoalMinutes;
+  final int? defaultGoalMinutes;
   final String? nextLessonTitle;
   final VoidCallback? onContinueToday;
 
@@ -1320,7 +1326,15 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
           metricColor = ProgressPalette.emerald700;
         } else if (sel.minutes > 0) {
           final missing = math.max(1, sel.goalMinutes - sel.minutes);
-          detailSub = '${sel.lessons} bài · Thiếu $missing phút';
+          final defaultGoal = widget.defaultGoalMinutes;
+          final overrideSuffix =
+              sel.isToday &&
+                  defaultGoal != null &&
+                  defaultGoal > 0 &&
+                  defaultGoal != sel.goalMinutes
+              ? ' · Mặc định ${defaultGoal}p'
+              : '';
+          detailSub = '${sel.lessons} bài · Thiếu $missing phút$overrideSuffix';
           metricStr = '${sel.minutes} phút';
           metricColor = ProgressPalette.warningInk;
         } else {
@@ -1357,8 +1371,17 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
         ? '<1 phút/ngày'
         : '0 phút/ngày';
 
+    final bool has7dSeconds =
+        _is7d && widget.days7.any((d) => d.activeSeconds != null);
+    final int sumRounded7d = widget.days7.fold<int>(0, (s, d) => s + d.minutes);
     final int totalRangeMinutes = _is7d
-        ? widget.days7.fold<int>(0, (s, d) => s + d.minutes)
+        ? (has7dSeconds
+              ? widget.days7.fold<int>(
+                      0,
+                      (s, d) => s + (d.activeSeconds ?? d.minutes * 60),
+                    ) ~/
+                    60
+              : sumRounded7d)
         : widget.weeks4.fold<int>(0, (s, w) => s + w.minutes);
     final int totalRangeGoal = _is7d
         ? (widget.days7.length >= 7
@@ -1390,8 +1413,14 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
         : 'có hoạt động';
 
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
+    final int? profileDefaultGoal = widget.defaultGoalMinutes;
+    final bool hasCustomGoalNote =
+        _is7d &&
+        profileDefaultGoal != null &&
+        profileDefaultGoal > 0 &&
+        profileDefaultGoal != goal;
     final String goalInfoText = _is7d
-        ? 'Cách tính MT 7 ngày ($totalRangeGoal phút): Cộng dồn mục tiêu từng ngày đã lưu trong 7 ngày qua. Đường nét đứt thể hiện mục tiêu của ngày đang chọn ($goal phút/ngày).'
+        ? 'Cách tính MT 7 ngày ($totalRangeGoal phút): Cộng dồn mục tiêu từng ngày đã lưu trong 7 ngày qua. Đường nét đứt thể hiện mục tiêu của ngày đang chọn ($goal phút/ngày).${hasCustomGoalNote ? ' Mục tiêu mặc định trong Hồ sơ hiện là $profileDefaultGoal phút/ngày.' : ''}${has7dSeconds && totalRangeMinutes != sumRounded7d ? ' Tổng 7 ngày tính từ tổng giây thực học để khớp Trang chủ; mỗi cột ngày làm tròn theo phút.' : ''}'
         : 'Cách tính MT 28 ngày ($totalRangeGoal phút): Cộng dồn mục tiêu của 4 chu kỳ 7 ngày gần nhất. Đường nét đứt thể hiện mục tiêu của chu kỳ đang chọn ($goal phút/7 ngày).';
 
     return ProgressSurfaceCard(
@@ -2036,9 +2065,14 @@ class _RhythmBarPainter extends CustomPainter {
         : math.min(44, slotW * 0.54);
 
     int maxData = 0;
+    final Set<int> distinctGoals = <int>{};
     for (final b in bars) {
       if (b.minutes > maxData) maxData = b.minutes;
+      if (is7d && b.goalMinutes > 0) {
+        distinctGoals.add(b.goalMinutes);
+      }
     }
+    final bool hasMixedGoals = is7d && distinctGoals.length > 1;
     final double rawMax = math.max(
       goalMinutes.toDouble(),
       math.max(maxData * 1.15, is7d ? 10.0 : 30.0),
@@ -2221,6 +2255,23 @@ class _RhythmBarPainter extends CustomPainter {
             ..color = ProgressPalette.emerald200.withValues(alpha: opacity)
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.2,
+        );
+      }
+
+      if (hasMixedGoals &&
+          b.goalMinutes > 0 &&
+          b.goalMinutes != goalMinutes &&
+          b.goalMinutes <= maxVal &&
+          (b.minutes > 0 || hasAct)) {
+        final double yBarGoal = (yBase - (b.goalMinutes / maxVal) * plotH)
+            .clamp(yTop, yBase - 4.0);
+        canvas.drawLine(
+          Offset(x - 3, yBarGoal),
+          Offset(x + barW + 3, yBarGoal),
+          Paint()
+            ..color = ProgressPalette.amberAccent
+            ..strokeWidth = 2.0
+            ..strokeCap = StrokeCap.round,
         );
       }
 

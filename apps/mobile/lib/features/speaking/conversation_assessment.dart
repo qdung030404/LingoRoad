@@ -350,7 +350,9 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
     final snapshot = row['topicSnapshot'] is Map
         ? Map<String, dynamic>.from(row['topicSnapshot'] as Map)
         : const <String, dynamic>{};
-    var taskResults = speakingItems(content['taskResults']);
+    var taskResults = normalizeRoleplayTaskResults(
+      speakingItems(content['taskResults']),
+    );
     if (taskResults.isEmpty &&
         snapshot['conversationKind'] == 'ROLEPLAY' &&
         snapshot['roleplay'] is Map) {
@@ -566,7 +568,12 @@ class ConversationAnswerAssessment extends StatelessWidget {
         ? Map<String, dynamic>.from(answer['pronunciation'] as Map)
         : null;
     final words = speakingItems(pronunciation?['words']);
-    final issues = words.map(speakingWordIssues).toList();
+    final reference =
+        (pronunciation?['transcript']?.toString().isNotEmpty == true
+                ? pronunciation!['transcript']
+                : answer['answer'] ?? '')
+            .toString();
+    final issues = speakingWordIssuesForReference(reference, words);
     final count =
         issues.fold<int>(
           0,
@@ -799,6 +806,26 @@ class ConversationAnswerAssessment extends StatelessWidget {
     );
   }
 }
+
+final RegExp _negativeRoleplayFeedbackPattern = RegExp(
+  r'^(bạn\s+chưa|chưa\s+(hoàn\s+thành|thực\s+hiện|đề\s+xuất|đề\s+cập|hỏi|giới\s+thiệu|trả\s+lời)|nhiệm\s+vụ\s+này\s+chưa)\b',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// Reconciles legacy persisted roleplay task results where an optimistic live
+/// completion flag conflicted with a grounded negative post-session evaluation.
+List<Json> normalizeRoleplayTaskResults(List<Json> raw) => [
+  for (final item in raw)
+    if (item['completed'] == true &&
+        (item['quote']?.toString().trim().isEmpty ?? true) &&
+        _negativeRoleplayFeedbackPattern.hasMatch(
+          item['feedbackVi']?.toString().trim() ?? '',
+        ))
+      <String, dynamic>{...item, 'completed': false}
+    else
+      item,
+];
 
 class _RoleplayTaskResultRow extends StatelessWidget {
   const _RoleplayTaskResultRow({required this.item});

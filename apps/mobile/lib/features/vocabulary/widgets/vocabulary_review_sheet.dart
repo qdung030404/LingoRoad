@@ -58,6 +58,7 @@ Future<void> showVocabularyReviewDetailsSheet(
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Đóng chi tiết lượt ôn',
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
                   ),

@@ -13,6 +13,7 @@ import '../../shared/learning_detail_header.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
 import '../learning/learning_pages.dart' show LearningError;
+import '../learning/reading_word_lookup_sheet.dart';
 import '../learning/vocabulary_summary.dart';
 import 'curated_topic_detail_widgets.dart';
 import 'curated_vocabulary_photos.dart';
@@ -33,10 +34,6 @@ sealed class _ReviewLaunchOutcome {
   const _ReviewLaunchOutcome();
 }
 
-class _ReviewLaunchCompleted extends _ReviewLaunchOutcome {
-  const _ReviewLaunchCompleted();
-}
-
 class _ReviewLaunchEmpty extends _ReviewLaunchOutcome {
   const _ReviewLaunchEmpty();
 }
@@ -50,10 +47,12 @@ class _VocabularyReviewLauncherPage extends StatefulWidget {
   const _VocabularyReviewLauncherPage({
     required this.controller,
     required this.loader,
+    this.onReturnToVocabulary,
   });
 
   final VocabularyController controller;
   final Future<VocabularyReviewAttempt?> Function() loader;
+  final VoidCallback? onReturnToVocabulary;
 
   @override
   State<_VocabularyReviewLauncherPage> createState() =>
@@ -97,18 +96,11 @@ class _VocabularyReviewLauncherPageState
         child: Center(child: CircularProgressIndicator()),
       );
     }
-    return PopScope<_ReviewLaunchOutcome>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          Navigator.of(context).pop(const _ReviewLaunchCompleted());
-        }
-      },
-      child: VocabularyReviewPage(
-        controller: widget.controller,
-        attemptId: _attempt!.id,
-        initialAttempt: _attempt,
-      ),
+    return VocabularyReviewPage(
+      controller: widget.controller,
+      attemptId: _attempt!.id,
+      initialAttempt: _attempt,
+      onReturnToVocabulary: widget.onReturnToVocabulary,
     );
   }
 }
@@ -118,6 +110,7 @@ Future<void> openVocabularyReview(
   VocabularyController controller,
   String deckId, {
   String scope = 'NEEDS_REVIEW',
+  VoidCallback? onReturnToVocabulary,
 }) async {
   final beforeMutation = controller.mutationVersion;
   final beforeSummary = controller.summaryRefreshVersion;
@@ -126,6 +119,7 @@ Future<void> openVocabularyReview(
     _VocabularyReviewLauncherPage(
       controller: controller,
       loader: () => controller.startReview(deckId, scope: scope),
+      onReturnToVocabulary: onReturnToVocabulary,
     ),
   );
   if (!context.mounted || !controller.active) return;
@@ -157,7 +151,13 @@ Future<void> openVocabularyReview(
       ),
     );
     if (all == true && context.mounted) {
-      await openVocabularyReview(context, controller, deckId, scope: 'ALL');
+      await openVocabularyReview(
+        context,
+        controller,
+        deckId,
+        scope: 'ALL',
+        onReturnToVocabulary: onReturnToVocabulary,
+      );
     }
     return;
   }
@@ -173,6 +173,7 @@ Future<void> openActiveVocabularyReview(
   BuildContext context,
   VocabularyController controller, {
   required VoidCallback onNoActiveReview,
+  VoidCallback? onReturnToVocabulary,
 }) async {
   final beforeMutation = controller.mutationVersion;
   final beforeSummary = controller.summaryRefreshVersion;
@@ -181,6 +182,7 @@ Future<void> openActiveVocabularyReview(
     _VocabularyReviewLauncherPage(
       controller: controller,
       loader: controller.findActiveReview,
+      onReturnToVocabulary: onReturnToVocabulary,
     ),
   );
   if (!controller.active || !context.mounted) return;
@@ -215,6 +217,7 @@ class VocabularyHomeSection extends StatelessWidget {
     context,
     controller,
     onNoActiveReview: onReview,
+    onReturnToVocabulary: onWords,
   );
 
   @override
@@ -598,9 +601,14 @@ class VocabularyWordsTab extends StatefulWidget {
 
 class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
   final TextEditingController _searchController = TextEditingController();
+  final VocabularyTtsHelper _tts = VocabularyTtsHelper();
   String search = '';
   String? error;
   bool loading = true;
+  bool _speakingLookup = false;
+  List<VocabularyDeck> _allDecks = const [];
+  List<({VocabularyDeck deck, VocabularyWord word})> _matchedWords = const [];
+  Json? _lookupResult;
   Timer? timer;
   int epoch = 0;
   late int _seenMutationVersion;
@@ -638,15 +646,122 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
     load();
   }
 
+  static bool _hasLookupMeanings(Json? raw) {
+    if (raw == null) return false;
+    final meanings = raw['meanings'];
+    if (meanings is List) {
+      return meanings.any(
+        (m) => m is Map && (m['definition']?.toString().trim().isNotEmpty ?? false),
+      );
+    }
+    return raw['meaning']?.toString().trim().isNotEmpty ?? false;
+  }
+
+  Future<List<({VocabularyDeck deck, VocabularyWord word})>> _searchSavedWords(
+    String trimmed,
+    List<VocabularyDeck> candidateDecks,
+  ) async {
+    if (candidateDecks.isEmpty) return const [];
+    final lower = trimmed.toLowerCase();
+    final hits = <({VocabularyDeck deck, VocabularyWord word})>[];
+    final seen = <String>{};
+    final responses = await Future.wait(
+      candidateDecks.take(20).map((deck) async {
+        try {
+          final res = await widget.controller.words(deck.id, query: trimmed);
+          final items = vocabularyItems(
+            res['items'],
+          ).map(VocabularyWord.new).toList();
+          return (deck: deck, words: items);
+        } catch (_) {
+          return (deck: deck, words: const <VocabularyWord>[]);
+        }
+      }),
+    );
+    for (final entry in responses) {
+      for (final word in entry.words) {
+        if (!word.english.toLowerCase().contains(lower) &&
+            !word.meaning.toLowerCase().contains(lower)) {
+          continue;
+        }
+        final key = '${entry.deck.id}:${word.id}';
+        if (seen.add(key)) {
+          hits.add((deck: entry.deck, word: word));
+          if (hits.length >= 12) return hits;
+        }
+      }
+    }
+    return hits;
+  }
+
+  Future<void> _speakLookupWord(String word) async {
+    final clean = word.trim();
+    if (clean.isEmpty || _speakingLookup) return;
+    setState(() => _speakingLookup = true);
+    try {
+      final spoken = await _tts.speak(clean);
+      if (!spoken && mounted) {
+        previewMessage(context, VocabularyTtsHelper.unavailableMessage);
+      }
+    } finally {
+      if (mounted) setState(() => _speakingLookup = false);
+    }
+  }
+
   Future<void> load({bool more = false}) async {
     final request = ++epoch;
-    setState(() => loading = true);
+    final trimmed = search.trim();
+    setState(() {
+      loading = true;
+      if (trimmed.isEmpty) {
+        _matchedWords = const [];
+        _lookupResult = null;
+      }
+    });
     try {
-      await widget.controller.loadDecks(
-        query: search,
-        cursor: more ? widget.controller.nextCursor : null,
-      );
-      if (mounted && request == epoch) setState(() => error = null);
+      if (trimmed.isEmpty) {
+        await widget.controller.loadDecks(
+          query: '',
+          cursor: more ? widget.controller.nextCursor : null,
+        );
+        if (mounted && request == epoch) {
+          setState(() {
+            _allDecks = List<VocabularyDeck>.of(widget.controller.decks);
+            _matchedWords = const [];
+            _lookupResult = null;
+            error = null;
+          });
+        }
+        return;
+      }
+
+      if (more) {
+        await widget.controller.loadDecks(
+          query: trimmed,
+          cursor: widget.controller.nextCursor,
+        );
+        if (mounted && request == epoch) setState(() => error = null);
+        return;
+      }
+
+      final candidateDecks = _allDecks.isNotEmpty
+          ? _allDecks
+          : List<VocabularyDeck>.of(widget.controller.decks);
+      final lookupFuture = trimmed.length >= 2 && trimmed.length <= 60
+          ? widget.controller.lookupWord(trimmed)
+          : Future<Json?>.value(null);
+      final wordsFuture = _searchSavedWords(trimmed, candidateDecks);
+      final decksFuture = widget.controller.loadDecks(query: trimmed);
+      await decksFuture;
+      final matchedWords = await wordsFuture;
+      final lookup = await lookupFuture;
+      if (mounted && request == epoch) {
+        setState(() {
+          _matchedWords = matchedWords;
+          _lookupResult = _hasLookupMeanings(lookup) ? lookup : null;
+          error = null;
+        });
+      }
     } catch (e) {
       if (mounted && request == epoch) {
         setState(() => error = widget.controller.message(e));
@@ -661,6 +776,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
     widget.controller.removeListener(_reloadAfterMutation);
     timer?.cancel();
     _searchController.dispose();
+    _tts.dispose();
     super.dispose();
   }
 
@@ -738,7 +854,20 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
           animation: widget.controller,
           builder: (context, _) {
             final controller = widget.controller;
-            final decks = controller.decks;
+            final isSearching = search.trim().isNotEmpty;
+            final deckById = <String, VocabularyDeck>{
+              for (final d in controller.decks) d.id: d,
+            };
+            if (isSearching) {
+              for (final hit in _matchedWords) {
+                deckById.putIfAbsent(hit.deck.id, () => hit.deck);
+              }
+            }
+            final decks = deckById.values.toList();
+            final hasAnyResults =
+                decks.isNotEmpty ||
+                _matchedWords.isNotEmpty ||
+                _lookupResult != null;
             final covers = <String, String>{};
             for (final topic in controller.curatedTopics) {
               final id = controller.getClonedDeckId(topic['id']?.toString() ?? '');
@@ -748,9 +877,186 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
               sliver: SliverMainAxisGroup(
                 slivers: [
-                  if (!loading && error == null && decks.isEmpty)
+                  if (!loading && error == null && !hasAnyResults)
                     SliverToBoxAdapter(
-                      child: WordCollectionEmpty(searching: search.trim().isNotEmpty),
+                      child: WordCollectionEmpty(searching: isSearching),
+                    ),
+                  if (isSearching && _matchedWords.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'Từ đã lưu (${_matchedWords.length})',
+                              style: designText(
+                                13,
+                                weight: FontWeight.w700,
+                                color: AppColors.grey700,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            for (final hit in _matchedWords)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Material(
+                                  color: AppColors.surfaceLight,
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(14),
+                                    onTap: () => _openDeck(hit.deck),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 12,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: AppColors.grey200,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    Flexible(
+                                                      child: Text(
+                                                        hit.word.english,
+                                                        style: designText(
+                                                          15,
+                                                          weight:
+                                                              FontWeight.w700,
+                                                          color:
+                                                              AppColors.grey900,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    if (hit
+                                                        .word
+                                                        .phonetic
+                                                        .trim()
+                                                        .isNotEmpty) ...[
+                                                      const SizedBox(width: 6),
+                                                      Flexible(
+                                                        child: Text(
+                                                          hit.word.phonetic
+                                                              .trim(),
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style: designText(
+                                                            12.5,
+                                                            color: AppColors
+                                                                .grey600,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 3),
+                                                Text(
+                                                  hit.word.meaning,
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: designText(
+                                                    13.5,
+                                                    color: AppColors.grey800,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 6),
+                                                Container(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 2,
+                                                      ),
+                                                  decoration: BoxDecoration(
+                                                    color: AppColors.primary25,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          6,
+                                                        ),
+                                                  ),
+                                                  child: Text(
+                                                    hit.deck.name,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: designText(
+                                                      11.5,
+                                                      weight: FontWeight.w600,
+                                                      color:
+                                                          AppColors.primary700,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          const Icon(
+                                            Icons.chevron_right_rounded,
+                                            color: AppColors.grey500,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  if (isSearching && _lookupResult != null)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: _QuickDictionarySearchCard(
+                          key: const Key('vocabularyQuickLookupCard'),
+                          query: search.trim(),
+                          entry: _lookupResult!,
+                          speaking: _speakingLookup,
+                          onSpeak: _speakLookupWord,
+                          onOpenLookup: () async {
+                            final targetWord =
+                                _lookupResult!['word']?.toString().trim() ??
+                                search.trim();
+                            await showContextualWordLookup(
+                              context: context,
+                              word: targetWord,
+                              sentence: '',
+                              source: 'vocabulary',
+                              vocabulary: widget.controller,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  if (isSearching &&
+                      decks.isNotEmpty &&
+                      (_matchedWords.isNotEmpty || _lookupResult != null))
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'Bộ từ (${decks.length})',
+                          style: designText(
+                            13,
+                            weight: FontWeight.w700,
+                            color: AppColors.grey700,
+                          ),
+                        ),
+                      ),
                     ),
                   if (decks.isNotEmpty)
                     SliverList.builder(
@@ -782,6 +1088,154 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
       ],
     ),
   );
+}
+
+class _QuickDictionarySearchCard extends StatelessWidget {
+  const _QuickDictionarySearchCard({
+    super.key,
+    required this.query,
+    required this.entry,
+    required this.speaking,
+    required this.onSpeak,
+    required this.onOpenLookup,
+  });
+
+  final String query;
+  final Json entry;
+  final bool speaking;
+  final ValueChanged<String> onSpeak;
+  final VoidCallback onOpenLookup;
+
+  @override
+  Widget build(BuildContext context) {
+    final word = (entry['word']?.toString().trim().isNotEmpty == true)
+        ? entry['word'].toString().trim()
+        : query;
+    final phonetic = entry['phonetic']?.toString().trim() ?? '';
+    final meanings = entry['meanings'] is List
+        ? (entry['meanings'] as List).whereType<Map>().toList()
+        : const <Map>[];
+    final first = meanings.isNotEmpty ? meanings.first : null;
+    final pos = first?['pos']?.toString().trim() ?? '';
+    final definition =
+        first?['definition']?.toString().trim() ??
+        entry['meaning']?.toString().trim() ??
+        '';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Tra nhanh từ điển',
+          style: designText(
+            13,
+            weight: FontWeight.w700,
+            color: AppColors.grey700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Material(
+          color: AppColors.surfaceLight,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onOpenLookup,
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.primary200),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              word,
+                              style: designText(
+                                17,
+                                weight: FontWeight.w700,
+                                color: AppColors.grey900,
+                              ),
+                            ),
+                            if (phonetic.isNotEmpty || pos.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                [
+                                  if (phonetic.isNotEmpty) phonetic,
+                                  if (pos.isNotEmpty) pos,
+                                ].join(' · '),
+                                style: designText(
+                                  12.5,
+                                  color: AppColors.grey600,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Nghe phát âm',
+                        onPressed: speaking ? null : () => onSpeak(word),
+                        icon: speaking
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.volume_up_rounded,
+                                color: AppColors.primary700,
+                              ),
+                      ),
+                    ],
+                  ),
+                  if (definition.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      definition,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: designText(
+                        14,
+                        color: AppColors.grey800,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.bookmark_add_outlined,
+                        size: 16,
+                        color: AppColors.primary700,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Xem chi tiết & Lưu vào bộ từ',
+                        style: designText(
+                          13,
+                          weight: FontWeight.w600,
+                          color: AppColors.primary700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _DeckCoverDialog extends StatefulWidget {

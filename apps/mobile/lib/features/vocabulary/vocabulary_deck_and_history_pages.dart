@@ -155,7 +155,7 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
     if (mounted && _playingWordId == word.id) {
       setState(() => _playingWordId = null);
       if (!spoken) {
-        previewMessage(context, 'Chưa có âm thanh phát âm cho từ này.');
+        previewMessage(context, VocabularyTtsHelper.unavailableMessage);
       }
     }
   }
@@ -308,8 +308,10 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
         MediaQuery.paddingOf(context).top +
         LearningDetailTopBar.toolbarHeightOf(context);
 
-    return AnimatedBuilder(
-      animation: widget.controller,
+    return AiTutorScreenPolicy(
+      bottomClearance: 82,
+      child: AnimatedBuilder(
+        animation: widget.controller,
       builder: (BuildContext context, _) {
         final String deckName = deck?.name ?? '';
         final CuratedDeckMatch? matchedTopic = resolveCuratedDeckMatch(
@@ -699,6 +701,7 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
           ),
         );
       },
+      ),
     );
   }
 }
@@ -773,8 +776,10 @@ class _VocabularyHistoryPageState extends State<VocabularyHistoryPage> {
   }
 
   @override
-  Widget build(BuildContext context) => FigmaPage(
-    title: 'Lịch sử ôn từ',
+  Widget build(BuildContext context) => AiTutorScreenPolicy(
+    bottomClearance: 24,
+    child: FigmaPage(
+      title: 'Lịch sử ôn từ',
     child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -826,6 +831,7 @@ class _VocabularyHistoryPageState extends State<VocabularyHistoryPage> {
             child: const Text('Xem thêm lịch sử'),
           ),
       ],
+    ),
     ),
   );
 }

@@ -8,8 +8,8 @@ import '../../shared/app_feedback.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../ai_tutor/ai_tutor_controller.dart';
-import '../ai_tutor/ai_tutor_floating_bubble.dart';
 import '../ai_tutor/ai_tutor_models.dart';
+import '../ai_tutor/ai_tutor_overlay_host.dart';
 import '../ai_tutor/ai_tutor_read_aloud_page.dart';
 import '../ai_tutor/ai_tutor_repository.dart';
 import '../ai_tutor/ai_tutor_sheet.dart';
@@ -134,8 +134,12 @@ class _LearningPreviewState extends State<LearningPreview>
               _isSessionAccountCurrent() && aiTutor?.accountId == _accountId,
         );
   final ValueNotifier<bool> _aiTutorBubbleEnabled = ValueNotifier<bool>(true);
-  final ValueNotifier<bool> _isTutorScrollDimmed = ValueNotifier<bool>(false);
-  Timer? _tutorScrollDimTimer;
+  final Object _aiTutorBindingToken = Object();
+  AiTutorOverlayController? _aiTutorOverlayHost;
+  bool _isAiTutorSheetOpen = false;
+  bool _hasAiTutorUnreadUpdate = false;
+  String? _lastSeenAiTutorMessageId;
+  bool _initializedAiTutorSeenBaseline = false;
   late final SpeakingController? speaking =
       widget.account == null || _accountId == null
       ? null
@@ -333,7 +337,14 @@ class _LearningPreviewState extends State<LearningPreview>
     vocabularyController?.addListener(_syncRememberedWordsCount);
     aiTutor?.addListener(_syncAiTutorBubbleState);
     _bindAppUpdates();
-    unawaited(aiTutor?.initialize());
+    unawaited(
+      aiTutor?.initialize().then((_) {
+        if (!mounted) return;
+        _lastSeenAiTutorMessageId = aiTutor?.messages.lastOrNull?.id;
+        _initializedAiTutorSeenBaseline = true;
+        _syncAiTutorBubbleState();
+      }),
+    );
     _syncRememberedWordsCount();
     final cached = widget.account?.cachedHome;
     _hadInitialCachedHome = cached != null;
@@ -438,25 +449,26 @@ class _LearningPreviewState extends State<LearningPreview>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _syncLookupScopeHost();
+    _attachAiTutorOverlayHost();
   }
 
   @override
   void didUpdateWidget(covariant LearningPreview oldWidget) {
     super.didUpdateWidget(oldWidget);
     _syncLookupScopeHost();
+    _attachAiTutorOverlayHost();
   }
 
   @override
   void dispose() {
     _learningDayTimer?.cancel();
-    _tutorScrollDimTimer?.cancel();
+    _aiTutorOverlayHost?.setBinding(_aiTutorBindingToken, null);
     WidgetsBinding.instance.removeObserver(this);
     widget.account?.removeListener(_speakingSessionChanged);
     vocabularyController?.removeListener(_syncRememberedWordsCount);
     aiTutor?.removeListener(_syncAiTutorBubbleState);
     _rememberedWordsCount.dispose();
     _aiTutorBubbleEnabled.dispose();
-    _isTutorScrollDimmed.dispose();
     aiTutor?.dispose();
     speaking?.dispose();
     daily?.dispose();
@@ -645,14 +657,14 @@ class _LearningPreviewState extends State<LearningPreview>
     );
   }
 
-  void _openNotificationTarget(
+  Future<void> _openNotificationTarget(
     AppNotificationTargetType targetType,
     Map<String, dynamic>? payload, {
     bool popCurrent = false,
-  }) {
+  }) async {
     if (!mounted) return;
     if (popCurrent && targetType != AppNotificationTargetType.none) {
-      Navigator.of(context).maybePop();
+      await Navigator.of(context).maybePop();
     }
     if (!mounted) return;
     if (targetType == AppNotificationTargetType.speaking) {
@@ -786,6 +798,9 @@ class _LearningPreviewState extends State<LearningPreview>
           vocabularyController!,
           onNoActiveReview: () {
             if (mounted) switchTab(2);
+          },
+          onReturnToVocabulary: () {
+            if (mounted) returnToTab(2);
           },
         ),
       );
