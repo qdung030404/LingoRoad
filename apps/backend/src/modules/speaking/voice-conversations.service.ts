@@ -367,14 +367,26 @@ export class VoiceConversationsService implements OnApplicationBootstrap, OnModu
 
   private extractCompletedTasksFromSession(session: { topicSnapshot: unknown; assessment: unknown }): string[] {
     const ids = new Set<string>();
+    const assessment = session.assessment as Record<string, any> | null;
+    const taskResults = assessment?.content?.taskResults;
+    if (
+      assessment?.content?.status === 'succeeded' &&
+      Array.isArray(taskResults) &&
+      taskResults.length > 0
+    ) {
+      for (const item of taskResults) {
+        if (item?.completed === true && typeof item.id === 'string' && item.id) {
+          ids.add(item.id);
+        }
+      }
+      return [...ids];
+    }
     const snap = session.topicSnapshot as Record<string, any> | null;
     if (Array.isArray(snap?.completedTaskIds)) {
       for (const id of snap.completedTaskIds) {
         if (typeof id === 'string' && id) ids.add(id);
       }
     }
-    const assessment = session.assessment as Record<string, any> | null;
-    const taskResults = assessment?.content?.taskResults;
     if (Array.isArray(taskResults)) {
       for (const item of taskResults) {
         if (item?.completed === true && typeof item.id === 'string' && item.id) {

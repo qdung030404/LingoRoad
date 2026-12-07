@@ -191,10 +191,17 @@ export class PlanningService {
       const savedWithSkills = { ...saved, preferredSkills } as typeof saved;
       if (dto.todayDuration || (existing && changed)) {
         const minutes = dto.todayDuration?.minutes;
+        const dailyGoalMinutesOverride = dto.todayDuration
+          ? minutes === saved.dailyGoalMinutes
+            ? null
+            : minutes
+          : minutesChanged
+            ? null
+            : undefined;
         await this.ensureIn(tx, userId, {
           now,
           preferredSkillsOverride: preferredSkills,
-          dailyGoalMinutesOverride: minutes === saved.dailyGoalMinutes ? null : minutes,
+          dailyGoalMinutesOverride,
         });
       }
       return this.preferenceDto(savedWithSkills, preferredSkills);
