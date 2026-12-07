@@ -719,15 +719,18 @@ describe('Personal vocabulary and persisted review', () => {
     assert.equal(byId.get(deckAPctB.id).reviewedWords, 0);
     assert.equal(byId.get(deckAPctB.id).activeAttemptId, activeOnPctB.id);
 
-    // Preserves PostgreSQL native ILIKE semantics (wildcards %, _ and backslash escape \).
+    // Preserves PostgreSQL native ILIKE semantics (wildcards %, _ and backslash escape \)
+    // across deck names and active saved word english/meaning ("Nghĩa bravo" in tieB contains "a b").
     const searchCases = [
-      ['A_B', [deckAUnderB.id, deckAPctB.id, deckAHashB.id, deckASlashB.id]],
-      ['A%B', [deckAB.id, deckAUnderB.id, deckAPctB.id, deckAHashB.id, deckASlashB.id]],
+      ['A_B', [tieB.id, deckAUnderB.id, deckAPctB.id, deckAHashB.id, deckASlashB.id]],
+      ['A%B', [tieB.id, deckAB.id, deckAUnderB.id, deckAPctB.id, deckAHashB.id, deckASlashB.id]],
       ['A\\B', [deckAB.id]],
       ['A\\\\B', [deckASlashB.id]],
       ['A\\%B', [deckAPctB.id]],
       ['A\\_B', [deckAUnderB.id]],
       ['\\', []],
+      ['bravo', [tieB.id]],
+      ['obsolete', []],
     ];
     for (const [term, expectedIds] of searchCases) {
       const res = (
