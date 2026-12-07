@@ -1,5 +1,6 @@
 import React from 'react';
-import { Cpu, Mic, Radio } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Cpu, Mic, Radio } from 'lucide-react';
 import { parseMlSubsystemStatus } from '@/lib/admin-validation';
 import type { AdminSystemReadinessView, SpeakingMode } from '@/types/admin';
 import {
@@ -172,6 +173,18 @@ export function SystemMlSection({
                 <p className="mt-2 text-[11px] leading-relaxed text-slateDark-700">
                   {parsed.detail ?? subsystem.description}
                 </p>
+                {parsed.label === 'missing_config' &&
+                  ['llm', 'speaking_content', 'speech_azure', 'speech_topic'].includes(
+                    subsystem.key,
+                  ) && (
+                    <Link
+                      href="/admin/ai-config"
+                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 hover:text-brand-800 hover:underline"
+                    >
+                      <span>Cấu hình ngay</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  )}
               </div>
             );
           })}

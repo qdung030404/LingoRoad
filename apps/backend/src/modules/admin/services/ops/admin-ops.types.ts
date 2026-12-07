@@ -1,4 +1,5 @@
 import { Prisma, SpeakingMode, SpeakingStatus } from '@prisma/client';
+import { MediaStorageMode } from '../../../media/media-storage.service';
 import { MlReadinessResult } from '../../../ml/ml-client.service';
 
 export const SPEAKING_STUCK_MS = 180_000;
@@ -98,9 +99,11 @@ export interface AdminSystemReadinessView {
     error?: string;
   };
   mediaStorage: {
-    mode: 'azure' | 'local';
+    mode: MediaStorageMode;
     azureConfigured: boolean;
     azureRequired: boolean;
+    firebaseConfigured: boolean;
+    cloudConfigured: boolean;
   };
   ml: MlReadinessResult;
   voiceLive: {

@@ -8,6 +8,7 @@ import { SpeakingModule } from '../speaking/speaking.module';
 import { VocabularyModule } from '../vocabulary/vocabulary.module';
 import { ClientIpThrottlerGuard } from '../../common/guards/client-ip-throttler.guard';
 import { AdminAssessmentController } from './controllers/admin-assessment.controller';
+import { AdminAiConfigController, InternalAiConfigController } from './controllers/admin-ai-config.controller';
 import { AdminAuditImportController } from './controllers/admin-audit-import.controller';
 import { AdminAuthController } from './controllers/admin-auth.controller';
 import { AdminContentController } from './controllers/admin-content.controller';
@@ -25,6 +26,8 @@ import { AdminExportService } from './services/admin-export.service';
 import { AdminImportService } from './services/admin-import.service';
 import { AdminMediaService } from './services/admin-media.service';
 import { AdminOpsService } from './services/admin-ops.service';
+import { AdminAiConfigService } from './services/admin-ai-config.service';
+import { AiSecretCipherService } from './services/ai-secret-cipher.service';
 import { AdminSpeakingService } from './services/admin-speaking.service';
 import { AdminUsersService } from './services/admin-users.service';
 import { AdminVocabularyService } from './services/admin-vocabulary.service';
@@ -48,6 +51,8 @@ import { AdminVocabularyService } from './services/admin-vocabulary.service';
     AdminAuditImportController,
     AdminMediaController,
     AdminOpsController,
+    AdminAiConfigController,
+    InternalAiConfigController,
   ],
   providers: [
     AdminJwtGuard,
@@ -61,6 +66,8 @@ import { AdminVocabularyService } from './services/admin-vocabulary.service';
     AdminImportService,
     AdminMediaService,
     AdminOpsService,
+    AdminAiConfigService,
+    AiSecretCipherService,
     AdminVocabularyService,
     AdminSpeakingService,
     AdminExportService,

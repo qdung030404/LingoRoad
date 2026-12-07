@@ -326,7 +326,7 @@ export interface AdminAuditLog {
 
 export interface AdminMediaImageUploadResult {
   url: string;
-  storage: 'azure' | 'local';
+  storage: 'azure' | 'firebase' | 'local';
   mime: string;
   size: number;
 }
@@ -347,7 +347,7 @@ export interface AdminOrphanMediaItem {
 
 export interface AdminOrphanMediaScanResult {
   scannedAt: string;
-  storage: 'azure' | 'local';
+  storage: 'azure' | 'firebase' | 'local';
   minAgeHours: number;
   totalBlobs: number;
   referencedCount: number;

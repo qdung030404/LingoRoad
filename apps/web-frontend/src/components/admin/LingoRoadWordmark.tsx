@@ -25,9 +25,9 @@ export function LingoRoadWordmark({
           src="/assets/brand_mark.svg"
           alt="LingoRoad Logo"
           width={26}
-          height={26}
+          height={22}
           priority
-          className="object-contain"
+          className="h-auto w-[26px] object-contain"
         />
       </div>
 

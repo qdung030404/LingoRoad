@@ -1,42 +1,65 @@
 import os
+import threading
 from pathlib import Path
 import torch
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from lingoroad_ml.kt.saint_plus import SAINTPlus
 
 router = APIRouter()
+_ML_ROOT = Path(__file__).resolve().parents[2]
+_DEFAULT_KT_CHECKPOINT = _ML_ROOT / "checkpoints" / "saint_plus.pt"
+_LOAD_LOCK = threading.Lock()
 _model: SAINTPlus | None = None
 _seq_len = 100
 
-def reset_model():
-    global _model
-    _model = None
 
-def _load():
+def reset_model() -> None:
+    global _model
+    with _LOAD_LOCK:
+        _model = None
+
+
+def _load() -> SAINTPlus | None:
     global _model, _seq_len
-    if _model is None:
-        path = Path(os.environ.get("QG_KT_CHECKPOINT", "checkpoints/saint_plus.pt"))
-        if not path.exists():
-            return None
-        ckpt = torch.load(path, map_location="cpu", weights_only=False)
-        cfg = ckpt["config"]
-        _seq_len = cfg["seq_len"]
-        _model = SAINTPlus(cfg["n_questions"], d=cfg["d"], seq_len=cfg["seq_len"],
-                           heads=cfg.get("heads", 8), layers=cfg.get("layers", 2))
-        _model.load_state_dict(ckpt["state_dict"])
-        _model.eval()
+    if _model is not None:
+        return _model
+    with _LOAD_LOCK:
+        if _model is None:
+            path = Path(os.environ.get("QG_KT_CHECKPOINT") or _DEFAULT_KT_CHECKPOINT)
+            if not path.exists():
+                return None
+            ckpt = torch.load(path, map_location="cpu", weights_only=False)
+            cfg = ckpt["config"]
+            _seq_len = cfg["seq_len"]
+            model = SAINTPlus(
+                cfg["n_questions"],
+                d=cfg["d"],
+                seq_len=cfg["seq_len"],
+                heads=cfg.get("heads", 8),
+                layers=cfg.get("layers", 2),
+            )
+            model.load_state_dict(ckpt["state_dict"])
+            model.eval()
+            _model = model
     return _model
 
+
 class KtEvent(BaseModel):
-    q_idx: int; part: int; correct: int; elapsed: float; lag: float
+    q_idx: int = Field(..., ge=0)
+    part: int = Field(..., ge=0)
+    correct: int = Field(..., ge=0, le=1)
+    elapsed: float = Field(..., ge=0.0)
+    lag: float = Field(..., ge=0.0)
+
 
 class KtRequest(BaseModel):
     sequence: list[KtEvent]
 
-@router.post("/kt/predict")
-def kt_predict(req: KtRequest):
+
+@router.post("/kt/predict", response_model=None)
+def kt_predict(req: KtRequest) -> dict[str, list[float]] | JSONResponse:
     model = _load()
     if model is None:
         return JSONResponse({"error": "model_not_loaded"}, status_code=503)

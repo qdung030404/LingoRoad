@@ -26,6 +26,7 @@
     "test:vocabulary:e2e": "node --test test/vocabulary.e2e.cjs",
     "seed:demo": "ts-node prisma/seed-placement.ts",
     "seed:admin": "ts-node prisma/seed-admin.ts",
+    "admin:create": "node scripts/create-admin.cjs",
     "seed:learning": "ts-node prisma/seed-learning.ts",
     "seed:speaking": "ts-node prisma/seed-speaking.ts",
     "seed:topic-vocab": "ts-node prisma/seed-topic-vocabulary.ts",
