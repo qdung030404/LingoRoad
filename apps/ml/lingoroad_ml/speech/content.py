@@ -5,6 +5,7 @@ import re
 from datetime import datetime, timezone
 from openai import APIConnectionError, APIStatusError, APITimeoutError
 from pydantic import BaseModel, Field, ConfigDict, ValidationError
+from lingoroad_ml.llm.model_compat import build_completion_params
 from lingoroad_ml.serving.llm_routes import _client
 
 class Evidence(BaseModel):
@@ -210,14 +211,6 @@ def _system_prompt(*, conversation=None, visual_context=None, roleplay=None):
     return RUBRIC
 
 
-def _token_limit_param(model: str, tokens: int = 8192) -> dict[str, int]:
-    return (
-        {"max_completion_tokens": tokens}
-        if re.match(r"^(gpt-5|o1|o3|o4)", model.lower())
-        else {"max_tokens": tokens}
-    )
-
-
 def check_roleplay_tasks(situation: str, tasks: list[dict], turns: list[dict]) -> dict:
     model = os.environ.get("SPEAKING_CONTENT_MODEL", "").strip()
     user_text = "\n".join(
@@ -248,8 +241,7 @@ def check_roleplay_tasks(situation: str, tasks: list[dict], turns: list[dict]) -
     try:
         response = client.with_options(timeout=10, max_retries=0).chat.completions.create(
             model=model,
-            temperature=0,
-            **_token_limit_param(model, 2048),
+            **build_completion_params(model, max_tokens=2048, temperature=0),
             response_format={"type": "json_object"},
             messages=[
                 {"role": "system", "content": prompt},
@@ -294,9 +286,9 @@ def evaluate(topic, hints, transcript, duration, *, conversation=None, visual_co
             **({"visualContext": visual_context} if visual_context else {}),
             **({"roleplay": roleplay} if roleplay is not None else {}),
         }
-        token_limit_param = _token_limit_param(model)
         response = client.with_options(timeout=30, max_retries=0).chat.completions.create(
-            model=model, temperature=0, **token_limit_param,
+            model=model,
+            **build_completion_params(model, max_tokens=8192, temperature=0),
             response_format={"type": "json_object"},
             messages=[{"role": "system", "content": _system_prompt(conversation=conversation, visual_context=visual_context, roleplay=roleplay)},
                       {"role": "user", "content": json.dumps(payload)}])
@@ -386,8 +378,7 @@ def generate_custom_roleplay(
     }
     response = client.with_options(timeout=30, max_retries=0).chat.completions.create(
         model=model,
-        temperature=0.3,
-        **_token_limit_param(model, 8192),
+        **build_completion_params(model, max_tokens=8192, temperature=0.3),
         response_format={"type": "json_object"},
         messages=[
             {"role": "system", "content": system_prompt},

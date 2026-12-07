@@ -24,14 +24,7 @@ def _required_models() -> set[str]:
 
 
 def _llm_configured() -> bool:
-    return bool(
-        os.environ.get("OPENAI_API_KEY")
-        or os.environ.get("GEMINI_API_KEY")
-        or (
-            os.environ.get("AZURE_OPENAI_API_KEY")
-            and os.environ.get("AZURE_OPENAI_ENDPOINT")
-        )
-    )
+    return llm_routes._has_llm_key()
 
 
 def _production_config_is_valid() -> None:

@@ -5,6 +5,8 @@ from functools import lru_cache
 from pathlib import Path
 import numpy as np
 
+from lingoroad_ml.llm.model_compat import clean_api_key, clean_endpoint_url
+
 DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
@@ -37,8 +39,8 @@ def retrieve(query: str, index_path: Path, embed_fn, k: int = 3) -> list[str]:
 def _embedding_client():
     from openai import AzureOpenAI, OpenAI
 
-    azure_key = os.environ.get("AZURE_OPENAI_API_KEY")
-    azure_endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT")
+    azure_key = clean_api_key(os.environ.get("AZURE_OPENAI_API_KEY"))
+    azure_endpoint = clean_endpoint_url(os.environ.get("AZURE_OPENAI_ENDPOINT"))
     if azure_key and azure_endpoint and not os.environ.get("EMBEDDING_BASE_URL"):
         api_version = os.environ.get("AZURE_OPENAI_API_VERSION", "2024-08-01-preview")
         return AzureOpenAI(
@@ -47,12 +49,14 @@ def _embedding_client():
             api_version=api_version,
         )
 
-    gemini_key = os.environ.get("GEMINI_API_KEY")
-    openai_key = os.environ.get("OPENAI_API_KEY")
+    gemini_key = clean_api_key(os.environ.get("GEMINI_API_KEY"))
+    openai_key = clean_api_key(os.environ.get("OPENAI_API_KEY"))
 
     if os.environ.get("EMBEDDING_BASE_URL"):
         base_url = os.environ["EMBEDDING_BASE_URL"]
         api_key = gemini_key or openai_key
+        if not api_key:
+            raise RuntimeError("Neither GEMINI_API_KEY nor OPENAI_API_KEY is configured for embedding.")
     elif gemini_key:
         base_url = DEFAULT_GEMINI_BASE_URL
         api_key = gemini_key
@@ -65,10 +69,13 @@ def _embedding_client():
     return OpenAI(api_key=api_key, base_url=base_url)
 
 def gemini_embed(texts: list[str]) -> np.ndarray:
-    uses_openai_family = (
-        bool(os.environ.get("AZURE_OPENAI_API_KEY") and os.environ.get("AZURE_OPENAI_ENDPOINT"))
-        or bool(os.environ.get("OPENAI_API_KEY") and not os.environ.get("GEMINI_API_KEY"))
+    has_azure = bool(
+        clean_api_key(os.environ.get("AZURE_OPENAI_API_KEY"))
+        and clean_endpoint_url(os.environ.get("AZURE_OPENAI_ENDPOINT"))
     )
+    has_openai = bool(clean_api_key(os.environ.get("OPENAI_API_KEY")))
+    has_gemini = bool(clean_api_key(os.environ.get("GEMINI_API_KEY")))
+    uses_openai_family = has_azure or (has_openai and not has_gemini)
     default_model = "text-embedding-3-small" if uses_openai_family else "gemini-embedding-001"
     model = os.environ.get("EMBEDDING_MODEL", default_model)
     client = _embedding_client()

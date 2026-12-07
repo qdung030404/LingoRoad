@@ -9,11 +9,12 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from lingoroad_ml.llm.model_compat import build_completion_params
+
 DEFAULT_LOOKUP_TIMEOUT_S = 9.0
 MAX_TEXT_LENGTH = 60
 MAX_SENTENCE_LENGTH = 400
 
-_REASONING_MODEL_RE = re.compile(r"^(gpt-5|o1|o3|o4)", re.IGNORECASE)
 _HAS_LATIN_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ]")
 
 SYSTEM_WORD_LOOKUP = """Bạn là từ điển Anh–Việt thông minh của ứng dụng học tiếng Anh LingoRoad dành cho người Việt.
@@ -150,11 +151,11 @@ def lookup(client: Any, text: str, sentence: str = "") -> WordLookupResponse:
         os.environ.get("AZURE_OPENAI_DEPLOYMENT_NAME")
         or os.environ.get("LINGOROAD_LLM_MODEL_VERSION", "gemini-2.5-flash")
     )
-    is_reasoning = bool(_REASONING_MODEL_RE.match(model.strip()))
-    token_kwargs: dict[str, Any] = (
-        {"max_completion_tokens": 600}
-        if is_reasoning
-        else {"max_tokens": 300, "temperature": 0.1}
+    token_kwargs = build_completion_params(
+        model,
+        max_tokens=300,
+        reasoning_max_tokens=600,
+        temperature=0.1,
     )
 
     scoped_client = (

@@ -54,7 +54,20 @@ services:
       - '8001:8001'
     environment:
       LINGOROAD_ENVIRONMENT: production
-      LINGOROAD_ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}
+      # LINGOROAD_ENVIRONMENT=production trong Dockerfile yêu cầu token >= 32 ký tự khi khởi động
+      LINGOROAD_ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-${ML_INTERNAL_TOKEN:-dev-lingoroad-ml-internal-token-32chars}}
+      LINGOROAD_LLM_MODEL_VERSION:
+      OPENAI_API_KEY:
+      OPENAI_BASE_URL:
+      GEMINI_API_KEY:
+      GEMINI_BASE_URL:
+      AZURE_OPENAI_API_KEY:
+      AZURE_OPENAI_ENDPOINT:
+      AZURE_OPENAI_DEPLOYMENT_NAME:
+      AZURE_OPENAI_API_VERSION:
+      SPEAKING_CONTENT_MODEL:
+      AZURE_SPEECH_KEY:
+      AZURE_SPEECH_REGION:
     networks:
       - lingoroad-network
 
@@ -79,8 +92,9 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       ML_SERVICE_URL: http://ml:8001
-      ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}
-      LINGOROAD_ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-lingoroad-ml-internal-secret-token-32chars}
+      ML_INTERNAL_TOKEN: ${ML_INTERNAL_TOKEN:-${LINGOROAD_ML_INTERNAL_TOKEN:-dev-lingoroad-ml-internal-token-32chars}}
+      LINGOROAD_ML_INTERNAL_TOKEN: ${LINGOROAD_ML_INTERNAL_TOKEN:-${ML_INTERNAL_TOKEN:-dev-lingoroad-ml-internal-token-32chars}}
+      ML_SERVICE_TIMEOUT_MS: ${ML_SERVICE_TIMEOUT_MS:-18000}
     depends_on:
       postgres:
         condition: service_healthy

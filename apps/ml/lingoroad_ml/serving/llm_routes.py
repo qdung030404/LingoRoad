@@ -8,6 +8,7 @@ from openai import APIConnectionError, APIError, APITimeoutError, RateLimitError
 from pydantic import BaseModel, Field
 from lingoroad_ml.llm import advisor, rag
 from lingoroad_ml.llm import exercises as ex_mod, awe as awe_mod, reading_explain as reading_explain_mod
+from lingoroad_ml.llm.model_compat import clean_api_key, clean_endpoint_url, is_valid_api_key
 from lingoroad_ml.llm import tutor as tutor_mod
 from lingoroad_ml.llm import word_lookup as word_lookup_mod
 
@@ -18,12 +19,27 @@ DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
 
+def _is_valid_api_key(value: str | None) -> bool:
+    return is_valid_api_key(value)
+
+
+def _has_llm_key() -> bool:
+    azure_key = clean_api_key(os.environ.get("AZURE_OPENAI_API_KEY"))
+    azure_endpoint = clean_endpoint_url(os.environ.get("AZURE_OPENAI_ENDPOINT"))
+    if azure_key and azure_endpoint:
+        return True
+    return bool(
+        clean_api_key(os.environ.get("OPENAI_API_KEY"))
+        or clean_api_key(os.environ.get("GEMINI_API_KEY"))
+    )
+
+
 @lru_cache
 def _client():
     from openai import AzureOpenAI, OpenAI
 
-    azure_key = os.environ.get("AZURE_OPENAI_API_KEY")
-    azure_endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT")
+    azure_key = clean_api_key(os.environ.get("AZURE_OPENAI_API_KEY"))
+    azure_endpoint = clean_endpoint_url(os.environ.get("AZURE_OPENAI_ENDPOINT"))
     if azure_key and azure_endpoint:
         api_version = os.environ.get("AZURE_OPENAI_API_VERSION", "2024-08-01-preview")
         return AzureOpenAI(
@@ -32,8 +48,8 @@ def _client():
             api_version=api_version,
         )
 
-    openai_key = os.environ.get("OPENAI_API_KEY")
-    gemini_key = os.environ.get("GEMINI_API_KEY")
+    openai_key = clean_api_key(os.environ.get("OPENAI_API_KEY"))
+    gemini_key = clean_api_key(os.environ.get("GEMINI_API_KEY"))
 
     if openai_key:
         base_url = os.environ.get("OPENAI_BASE_URL", DEFAULT_OPENAI_BASE_URL)

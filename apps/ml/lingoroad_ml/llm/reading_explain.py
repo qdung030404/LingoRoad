@@ -1,5 +1,7 @@
 import os
 
+from lingoroad_ml.llm.model_compat import build_completion_params
+
 SYSTEM = """Bạn là trợ giảng luyện đọc tiếng Anh cho người Việt.
 Hãy xưng "bạn" với người học và giải thích ngắn gọn (3-5 câu) bằng tiếng Việt vì sao đáp án đúng chính xác và vì sao lựa chọn của bạn đúng hoặc chưa đúng.
 Viết thành đoạn văn tự nhiên, KHÔNG mở đầu bằng tiêu đề (như "Giải thích:") và hạn chế dùng ký hiệu Markdown như dấu sao.
@@ -102,7 +104,11 @@ def explain(
         cefr=cefr,
         source_kind=source_kind,
     )
-    create_kwargs = dict(model=model, temperature=0.3, messages=messages)
+    create_kwargs = dict(
+        model=model,
+        messages=messages,
+        **build_completion_params(model, temperature=0.3),
+    )
     if not hasattr(client, "with_options"):
         try:
             resp = scoped_client.chat.completions.create(

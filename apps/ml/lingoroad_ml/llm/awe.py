@@ -4,6 +4,8 @@ import os
 import re
 import uuid
 
+from lingoroad_ml.llm.model_compat import build_completion_params
+
 logger = logging.getLogger(__name__)
 
 SYSTEM = """You are an English writing mentor. Review the essay based on:
@@ -131,9 +133,9 @@ def evaluate(client, task_prompt: str, essay: str) -> dict:
     )
     resp = client.chat.completions.create(
         model=model,
-        temperature=0.2,
         response_format={"type": "json_object"},
         messages=build_awe_messages(task_prompt, essay),
+        **build_completion_params(model, temperature=0.2),
     )
     return parse_awe_response(resp.choices[0].message.content)
 
@@ -426,7 +428,6 @@ def evaluate_cefr(
     )
     resp = client.chat.completions.create(
         model=model,
-        temperature=0.2,
         response_format={"type": "json_object"},
         messages=build_cefr_awe_messages(
             task_prompt=task_prompt,
@@ -435,6 +436,7 @@ def evaluate_cefr(
             target_cefr=target_cefr,
             target_grammars=target_grammars,
         ),
+        **build_completion_params(model, temperature=0.2),
     )
     logger.info(
         "AWE evaluated successfully via Azure OpenAI: deployment=%s, actual_model=%s",

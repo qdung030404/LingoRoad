@@ -6,6 +6,7 @@ from xml.sax.saxutils import escape
 import httpx
 from fastapi import APIRouter, UploadFile, Form, HTTPException, Request
 from python_multipart.multipart import MultipartParser, parse_options_header
+from lingoroad_ml.llm.model_compat import build_completion_params
 from lingoroad_ml.speech.scoring import word_scores, fluency_from_wpm
 from lingoroad_ml.speech import azure
 
@@ -165,11 +166,24 @@ def _score_sync(data: bytes, prompt_text: str):
     total = round(0.6 * s["accuracy"] + 0.2 * s["completeness"] + 0.2 * fluency, 3)
 
     try:
-        model = os.environ.get("LINGOROAD_LLM_MODEL_VERSION", "gemini-3.8-flash")
-        fb = _client().chat.completions.create(model=model, temperature=0.4, messages=[
-            {"role": "user", "content": FEEDBACK_PROMPT.format(
-                expected=prompt_text, transcript=transcript,
-                missing=", ".join(s["missing_words"]) or "không có")}])
+        model = (
+            os.environ.get("AZURE_OPENAI_DEPLOYMENT_NAME")
+            or os.environ.get("LINGOROAD_LLM_MODEL_VERSION", "gemini-3.8-flash")
+        )
+        fb = _client().chat.completions.create(
+            model=model,
+            **build_completion_params(model, temperature=0.4),
+            messages=[
+                {
+                    "role": "user",
+                    "content": FEEDBACK_PROMPT.format(
+                        expected=prompt_text,
+                        transcript=transcript,
+                        missing=", ".join(s["missing_words"]) or "không có",
+                    ),
+                }
+            ],
+        )
         feedback = fb.choices[0].message.content
     except Exception:
         feedback = "Phản hồi chi tiết tạm thời không khả dụng."
