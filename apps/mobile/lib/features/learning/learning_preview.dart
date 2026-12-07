@@ -337,7 +337,13 @@ class _LearningPreviewState extends State<LearningPreview>
     try {
       await speaking?.endSession();
       await widget.onLogout?.call();
-      if (mounted) Navigator.of(context).maybePop();
+      if (mounted) {
+        if (widget.onClosePreview != null) {
+          widget.onClosePreview!();
+        } else {
+          Navigator.of(context).maybePop();
+        }
+      }
     } catch (_) {
       if (mounted) {
         previewMessage(context, 'Không thể đăng xuất. Vui lòng thử lại.');
