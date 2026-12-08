@@ -16,6 +16,8 @@ MAX_DURATION_SECONDS = 120
 MODEL_VERSION = os.environ.get("LINGOROAD_SPEECH_MODEL_VERSION", "faster-whisper-small")
 _speech_slots = asyncio.Semaphore(max(
     1, int(os.environ.get("LINGOROAD_SPEECH_CONCURRENCY", "1"))))
+_azure_speech_slots = asyncio.Semaphore(max(
+    1, int(os.environ.get("LINGOROAD_AZURE_SPEECH_CONCURRENCY", "8"))))
 _tts_client: httpx.AsyncClient | None = None
 
 
@@ -106,7 +108,7 @@ async def read_aloud_score(request: Request):
         raise HTTPException(422, "invalid_multipart") from None
     if request.url.path.endswith("/topic/score"):
         from lingoroad_ml.speech import topic
-        async with _speech_slots:
+        async with _azure_speech_slots:
             try:
                 return await asyncio.wait_for(asyncio.to_thread(topic.assess, fields[b"file"]), timeout=85)
             except TimeoutError:
@@ -344,7 +346,7 @@ async def conversation_pronunciation(request: Request):
         if len(data) + len(chunk) > 6 * 1024 * 1024:
             raise HTTPException(413, "audio_too_large")
         data.extend(chunk)
-    async with _speech_slots:
+    async with _azure_speech_slots:
         try:
             result = await asyncio.wait_for(asyncio.to_thread(
                 topic.assess, bytes(data), max_seconds=180, max_bytes=6 * 1024 * 1024,

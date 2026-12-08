@@ -108,3 +108,40 @@ def test_gemini_embed_model_selection(monkeypatch):
     monkeypatch.setenv("EMBEDDING_MODEL", "custom-embed-v1")
     rag.gemini_embed(["hello"])
     assert recorded_calls[-1] == "custom-embed-v1"
+
+
+def test_retrieve_caches_index_in_ram_and_invalidates_on_mtime_change(tmp_path: Path, monkeypatch):
+    rag._load_index_cached.cache_clear()
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    (corpus / "a.md").write_text("present perfect tense guide", encoding="utf-8")
+    index = tmp_path / "index.npz"
+    rag.build_index(corpus, index, embed_fn=fake_embed)
+
+    load_calls = 0
+    real_np_load = np.load
+
+    def counting_load(*args, **kwargs):
+        nonlocal load_calls
+        load_calls += 1
+        return real_np_load(*args, **kwargs)
+
+    monkeypatch.setattr(rag.np, "load", counting_load)
+
+    hits1 = rag.retrieve("present perfect", index, embed_fn=fake_embed, k=1)
+    hits2 = rag.retrieve("present perfect", index, embed_fn=fake_embed, k=1)
+    assert hits1 == hits2
+    assert load_calls == 1
+
+    # Updating files with a newer mtime invalidates the cache key automatically
+    (corpus / "a.md").write_text("past simple tense revised", encoding="utf-8")
+    rag.build_index(corpus, index, embed_fn=fake_embed)
+    import os
+    chunks_path = Path(str(index) + ".chunks.json")
+    next_ns = max(index.stat().st_mtime_ns, chunks_path.stat().st_mtime_ns) + 1_000_000_000
+    os.utime(index, ns=(next_ns, next_ns))
+    os.utime(chunks_path, ns=(next_ns, next_ns))
+
+    hits3 = rag.retrieve("past simple", index, embed_fn=fake_embed, k=1)
+    assert load_calls == 2
+    assert "past simple" in hits3[0]
