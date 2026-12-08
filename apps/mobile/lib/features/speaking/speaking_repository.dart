@@ -97,6 +97,8 @@ abstract class SpeakingRepository {
       throw UnsupportedError('Translation unavailable');
   Future<Uint8List> conversationSample(String id, String text) =>
       throw UnsupportedError('Sample speech unavailable');
+  Future<Uint8List> speakingSample(String text) =>
+      throw UnsupportedError('Sample speech unavailable');
   Future<Json> conversationTopics() async => {
     'enabled': false,
     'items': <Json>[],
@@ -151,6 +153,14 @@ abstract class SpeakingRepository {
 class ApiSpeakingRepository extends SpeakingRepository {
   ApiSpeakingRepository(this.api);
   final ApiClient api;
+  Uint8List _decodeSampleAudio(Json response) {
+    final encoded = response['audioBase64'];
+    if (encoded is! String || encoded.isEmpty || encoded.length > 350000) {
+      throw const ApiFailure('Chưa phát được giọng mẫu. Hãy thử lại.');
+    }
+    return base64Decode(encoded);
+  }
+
   @override
   Future<Uint8List> conversationSample(String id, String text) async {
     final response = await api.request(
@@ -158,11 +168,17 @@ class ApiSpeakingRepository extends SpeakingRepository {
       '/speaking/conversations/$id/assessment/sample',
       data: {'text': text},
     );
-    final encoded = response['audioBase64'];
-    if (encoded is! String || encoded.isEmpty || encoded.length > 350000) {
-      throw const ApiFailure('Chưa phát được giọng mẫu. Hãy thử lại.');
-    }
-    return base64Decode(encoded);
+    return _decodeSampleAudio(response);
+  }
+
+  @override
+  Future<Uint8List> speakingSample(String text) async {
+    final response = await api.request(
+      'POST',
+      '/speaking/sample',
+      data: {'text': text},
+    );
+    return _decodeSampleAudio(response);
   }
 
   @override

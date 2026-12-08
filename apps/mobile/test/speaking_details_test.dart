@@ -239,11 +239,11 @@ void main() {
       await tester.ensureVisible(word);
       await tester.tap(word);
       await tester.pumpAndSettle();
-      expect(find.text('Âm vị'), findsOneWidget);
+      expect(find.text('Âm tiết & âm vị'), findsOneWidget);
       expect(find.text('/ɪ/'), findsOneWidget);
-      expect(find.text('Phiên âm IPA · Anh-Mỹ'), findsOneWidget);
-      expect(find.text('Âm tiết'), findsOneWidget);
+      expect(find.text('/ɪ/ · Anh-Mỹ'), findsOneWidget);
       expect(find.text('Nghe đoạn của từ'), findsNothing);
+      expect(find.text('Nghĩa nhanh'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

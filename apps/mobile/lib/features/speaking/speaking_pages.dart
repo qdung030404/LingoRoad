@@ -13,6 +13,7 @@ import 'speaking_repository.dart';
 import 'speaking_review_widgets.dart';
 import 'speaking_assessment.dart';
 import 'assessment_details.dart';
+import 'conversation_review_audio.dart';
 
 String speakingStatus(String status) => switch (status) {
   'CREATED' => 'Chưa nộp bản thu',
@@ -451,15 +452,51 @@ class _SpeakingResultState extends State<SpeakingResult> {
   Json? updatedResult;
   String? error;
   bool retrying = false;
+  late ConversationReviewAudio _sampleAudio = _buildSampleAudio();
+
+  ConversationReviewAudio _buildSampleAudio() => ConversationReviewAudio(
+    () => mounted && (widget.isCurrent?.call() ?? true),
+    fetchSample: widget.repository == null
+        ? null
+        : (text) => widget.repository!.speakingSample(text),
+  );
+
+  Future<void> _playSample(String text) async {
+    try {
+      await _sampleAudio.playSample(text);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Chưa phát được giọng mẫu. Kiểm tra kết nối mạng rồi thử lại.',
+            ),
+          ),
+        );
+    }
+  }
 
   @override
   void didUpdateWidget(covariant SpeakingResult oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if ((oldWidget.repository == null) != (widget.repository == null)) {
+      _sampleAudio.dispose();
+      _sampleAudio = _buildSampleAudio();
+    }
     if (oldWidget.submissionId != widget.submissionId) {
+      unawaited(_sampleAudio.stop());
       updatedResult = null;
       error = null;
       retrying = false;
     }
+  }
+
+  @override
+  void dispose() {
+    _sampleAudio.dispose();
+    super.dispose();
   }
 
   Future<void> retryContent() async {
@@ -520,6 +557,8 @@ class _SpeakingResultState extends State<SpeakingResult> {
       referenceText: widget.referenceText,
       audioPath: widget.audioPath,
       isCurrent: widget.isCurrent,
+      onSample: _playSample,
+      onSheetClosed: _sampleAudio.stop,
       contentAction: canRetry
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

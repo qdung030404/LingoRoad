@@ -1,5 +1,9 @@
-import { applySpeakingWeights, validReadAloudResult } from './speaking.service';
-import { ReadAloudResult } from './speaking.dto';
+import { HttpException } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+import { SpeakingController } from './speaking.controller';
+import { SpeakingService, applySpeakingWeights, validReadAloudResult } from './speaking.service';
+import { ReadAloudResult, SpeakingSampleDto } from './speaking.dto';
 describe('Azure read aloud contract', () => {
   const result = { transcript: 'Hello', accuracy: 90, fluency: 90, completeness: 100, pronunciation: 90,
     words: [{ word: 'Hello', accuracy: 90, errorType: 'None' }], durationSeconds: 1, provider: 'azure', adapterVersion: 'v1', feedbackVi: 'Đã đọc đủ.' };
@@ -43,5 +47,91 @@ describe('Azure read aloud contract', () => {
       { words: [{ ...v2.words[0], durationMs: 2000 }] },
       { words: [{ ...v2.words[0], prosody: { ...v2.words[0].prosody, unexpectedBreakConfidence: 1.1 } }] },
     ]) expect(validReadAloudResult({ ...v2, ...malformed })).toBe(false);
+  });
+});
+
+describe('SpeakingService.sample shared neural TTS endpoint', () => {
+  const createService = (enabled: boolean, synthesizeImpl?: (text: string) => Promise<Buffer>) => {
+    const ml = {
+      speakingProfile: 'read-aloud-v2',
+      synthesizeConversationSample: jest.fn(
+        synthesizeImpl ?? (async () => Buffer.from('fake-mp3-audio')),
+      ),
+    };
+    const config = {
+      get: jest.fn((key: string, fallback?: string) =>
+        key === 'SPEAKING_ENABLED' ? (enabled ? 'true' : 'false') : fallback,
+      ),
+    };
+    const service = new SpeakingService({} as any, ml as any, config as any);
+    return { service, ml, config };
+  };
+
+  it('returns base64-encoded MP3 audio when speaking is enabled and ML succeeds', async () => {
+    const mp3Bytes = Buffer.from([0x49, 0x44, 0x33, 0x04, 0x00, 0x11, 0x22]);
+    const { service, ml } = createService(true, async () => mp3Bytes);
+    const controller = new SpeakingController(service);
+
+    const response = await controller.sample({ text: '  pronunciation  ' });
+
+    expect(ml.synthesizeConversationSample).toHaveBeenCalledTimes(1);
+    expect(ml.synthesizeConversationSample).toHaveBeenCalledWith('pronunciation');
+    expect(response).toEqual({
+      success: true,
+      data: { audioBase64: mp3Bytes.toString('base64') },
+    });
+  });
+
+  it('throws 503 speaking_disabled without calling ML when speaking is disabled', async () => {
+    const { service, ml } = createService(false);
+
+    let thrown: unknown;
+    try {
+      await service.sample('hello');
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect(thrown).toBeInstanceOf(HttpException);
+    const httpError = thrown as HttpException;
+    expect(httpError.getStatus()).toBe(503);
+    expect(httpError.getResponse()).toEqual({
+      code: 'speaking_disabled',
+      message: 'Tính năng nộp bài nói đang tạm đóng.',
+    });
+    expect(ml.synthesizeConversationSample).not.toHaveBeenCalled();
+  });
+
+  it('throws 503 sample_unavailable when ML synthesis fails', async () => {
+    const { service, ml } = createService(true, async () => {
+      throw new Error('ML timeout');
+    });
+
+    let thrown: unknown;
+    try {
+      await service.sample('world');
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect(ml.synthesizeConversationSample).toHaveBeenCalledWith('world');
+    expect(thrown).toBeInstanceOf(HttpException);
+    const httpError = thrown as HttpException;
+    expect(httpError.getStatus()).toBe(503);
+    expect(httpError.getResponse()).toEqual({
+      code: 'sample_unavailable',
+      message: 'Chưa phát được giọng mẫu. Hãy thử lại.',
+    });
+  });
+
+  it('validates SpeakingSampleDto text constraints', async () => {
+    const valid = await validate(plainToInstance(SpeakingSampleDto, { text: 'hello world' }));
+    expect(valid).toHaveLength(0);
+
+    const blank = await validate(plainToInstance(SpeakingSampleDto, { text: '   ' }));
+    expect(blank.length).toBeGreaterThan(0);
+
+    const tooLong = await validate(plainToInstance(SpeakingSampleDto, { text: 'a'.repeat(301) }));
+    expect(tooLong.length).toBeGreaterThan(0);
   });
 });

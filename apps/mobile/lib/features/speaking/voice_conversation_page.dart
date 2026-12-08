@@ -370,6 +370,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
     await oldMicrophone?.dispose();
     await oldPeer?.close();
     await oldPeer?.dispose();
+    await audio.restoreNormalAudioMode();
     if (id != null && widget.controller.active && reason != 'user_finished') {
       try {
         final row = await repository

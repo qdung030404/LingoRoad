@@ -29,6 +29,15 @@ export class SpeakingService {
   private requireEnabled() { if (!this.enabled()) throw new HttpException({ code: 'speaking_disabled', message: 'Tính năng nộp bài nói đang tạm đóng.' }, 503); }
   private conflict() { throw new HttpException({ code: 'speaking_conflict', message: 'Yêu cầu này đã gắn với nội dung khác.' }, 409); }
   private missing(): never { throw new HttpException({ code: 'speaking_not_found', message: 'Không tìm thấy bài nói.' }, 404); }
+  async sample(text: string): Promise<{ audioBase64: string }> {
+    this.requireEnabled();
+    try {
+      const audio = await this.ml.synthesizeConversationSample(text);
+      return { audioBase64: audio.toString('base64') };
+    } catch {
+      throw new HttpException({ code: 'sample_unavailable', message: 'Chưa phát được giọng mẫu. Hãy thử lại.' }, 503);
+    }
+  }
   async prompts(mode: SpeakingMode = SpeakingMode.READ_ALOUD, codes?: readonly string[]) {
     const rows = await this.prisma.speakingPrompt.findMany({
       where: {
