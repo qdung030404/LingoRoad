@@ -193,7 +193,7 @@ export default function AdminItemsPage(): React.ReactElement {
               onClick={() => setActiveTab('items')}
               className={
                 activeTab === 'items'
-                  ? 'inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-sm'
+                  ? 'inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-xs font-semibold !text-white shadow-sm hover:bg-brand-800 hover:!text-white active:!text-white'
                   : 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold text-slateDark-800 hover:bg-slateDark-50'
               }
             >
@@ -205,7 +205,7 @@ export default function AdminItemsPage(): React.ReactElement {
               onClick={() => setActiveTab('groups')}
               className={
                 activeTab === 'groups'
-                  ? 'inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-sm'
+                  ? 'inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-xs font-semibold !text-white shadow-sm hover:bg-brand-800 hover:!text-white active:!text-white'
                   : 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold text-slateDark-800 hover:bg-slateDark-50'
               }
             >

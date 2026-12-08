@@ -81,7 +81,7 @@ export default function AdminDashboardPage(): React.ReactElement {
                 onClick={() => setTimeframe(opt.value)}
                 className={
                   timeframe === opt.value
-                    ? 'rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-semibold text-white'
+                    ? 'rounded-lg bg-brand-700 px-2.5 py-1.5 text-xs font-semibold !text-white hover:bg-brand-800 hover:!text-white active:!text-white'
                     : 'rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slateDark-700 hover:bg-slateDark-50'
                 }
               >

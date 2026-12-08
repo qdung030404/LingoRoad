@@ -1,5 +1,8 @@
 import React from 'react';
 import { CalendarDays, Eye, RotateCcw } from 'lucide-react';
+import { GlobalPagination } from '@/components/admin/GlobalPagination';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
+import { useClientPagination } from '@/lib/use-client-pagination';
 import type { AdminUserDetail, CefrLevel } from '@/types/admin';
 import {
   CEFR_LEVELS,
@@ -97,6 +100,12 @@ export function UserSkillsTab({
     setResetPlacementSkillLevels,
     setConfirmResetRetakeOpen,
   } = state;
+
+  const placementPagination = useClientPagination(
+    detail.recentPlacements,
+    10,
+    detail.id,
+  );
 
   return (
     <div className="space-y-6">
@@ -328,21 +337,22 @@ export function UserSkillsTab({
             Người học chưa có bài kiểm tra đầu vào nào.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase text-slateDark-700">
-                <tr>
-                  <th className="px-4 py-3">Trạng thái</th>
-                  <th className="px-4 py-3">CEFR ước lượng</th>
-                  <th className="px-4 py-3">Đúng / Tổng</th>
-                  <th className="px-4 py-3">Bắt đầu</th>
-                  <th className="px-4 py-3">Hoàn tất</th>
-                  <th className="px-4 py-3 text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slateDark-100">
-                {detail.recentPlacements.map((p) => (
-                  <tr key={p.id} className="hover:bg-slateDark-25">
+          <div className={ADMIN_TABLE_CLASSES.card}>
+            <div className={ADMIN_TABLE_CLASSES.scroll}>
+              <table className={ADMIN_TABLE_CLASSES.tableXs}>
+                <thead className={ADMIN_TABLE_CLASSES.thead}>
+                  <tr>
+                    <th className="px-4 py-3.5">Trạng thái</th>
+                    <th className="px-4 py-3.5">CEFR ước lượng</th>
+                    <th className="px-4 py-3.5">Đúng / Tổng</th>
+                    <th className="px-4 py-3.5">Bắt đầu</th>
+                    <th className="px-4 py-3.5">Hoàn tất</th>
+                    <th className="px-4 py-3.5 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody className={ADMIN_TABLE_CLASSES.tbody}>
+                  {placementPagination.paginatedItems.map((p) => (
+                    <tr key={p.id} className={ADMIN_TABLE_CLASSES.row}>
                     <td className="px-4 py-3 font-mono font-semibold text-slateDark-900">
                       {p.status}
                     </td>
@@ -374,6 +384,15 @@ export function UserSkillsTab({
                 ))}
               </tbody>
             </table>
+            </div>
+            <GlobalPagination
+              page={placementPagination.page}
+              limit={placementPagination.limit}
+              total={placementPagination.total}
+              totalPages={placementPagination.totalPages}
+              onPageChange={placementPagination.setPage}
+              onLimitChange={placementPagination.setLimit}
+            />
           </div>
         )}
       </section>

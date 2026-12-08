@@ -336,6 +336,7 @@ export default function AdminGrammarPage(): React.ReactElement {
           <GrammarTopicsTable
             topics={topics}
             loading={loading}
+            filterKey={`${cefrFilter}|${debouncedSearch}|${publishedFilter}|${leafFilter}`}
             onTogglePublish={handleTogglePublish}
             onOpenPrereq={(topic) => {
               setPrereqError(null);

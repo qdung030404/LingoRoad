@@ -232,7 +232,7 @@ export function UnitDeleteModal({
               deleting || (deleteTarget.lessonsCount > 0 && !detachLessons)
             }
             onClick={() => void onConfirm()}
-            className="rounded-xl bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-40"
+            className="rounded-xl bg-red-600 px-5 py-2 text-sm font-semibold !text-white hover:bg-red-700 hover:!text-white active:!text-white disabled:opacity-40"
           >
             {deleting ? 'Đang xóa...' : 'Xóa chương'}
           </button>

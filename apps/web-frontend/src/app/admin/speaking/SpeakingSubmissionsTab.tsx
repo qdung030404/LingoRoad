@@ -4,6 +4,7 @@ import React from 'react';
 import { AlertTriangle, Clock, Eye, Info, RefreshCw, RotateCcw, Search, XCircle } from 'lucide-react';
 import { GlobalPagination } from '@/components/admin/GlobalPagination';
 import { LegacyStatCard } from '@/components/admin/LegacyStatCard';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
 import type { SpeakingMode, SpeakingStatus } from '@/types/admin';
 import {
   formatDateTime,
@@ -204,10 +205,10 @@ export function SpeakingSubmissionsTab({
     </div>
 
     {/* Bảng Bài nộp Speaking */}
-    <div className="overflow-hidden rounded-2xl border border-slateDark-100 bg-white shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase text-slateDark-700">
+    <div className={ADMIN_TABLE_CLASSES.card}>
+      <div className={ADMIN_TABLE_CLASSES.scroll}>
+        <table className={ADMIN_TABLE_CLASSES.tableXs}>
+          <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
               <th className="px-5 py-3.5">Học viên</th>
               <th className="px-4 py-3.5">Đề luyện nói</th>
@@ -217,7 +218,7 @@ export function SpeakingSubmissionsTab({
               <th className="px-5 py-3.5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slateDark-100">
+          <tbody className={ADMIN_TABLE_CLASSES.tbody}>
             {subsLoading ? (
               <tr>
                 <td
@@ -241,7 +242,7 @@ export function SpeakingSubmissionsTab({
                 <tr
                   key={sub.id}
                   onClick={() => void openSubmissionDrawer(sub.id)}
-                  className="cursor-pointer transition hover:bg-slateDark-25"
+                  className={`cursor-pointer ${ADMIN_TABLE_CLASSES.row}`}
                 >
                   <td className="px-5 py-3.5">
                     <p className="font-bold text-slateDark-900">
