@@ -1,6 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/contextual_lookup_text.dart';
 import 'conversation_message.dart';
 import 'speaking_controller.dart';
@@ -62,27 +67,35 @@ class _ConversationHistoryChatState extends State<ConversationHistoryChat> {
   Widget build(BuildContext context) {
     if (!widget.controller.active) return const SizedBox.shrink();
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: Color(0xFFE2E7EF)),
+      borderRadius: AppRadius.cardRadius,
+      side: AppBorders.side(AppColors.slate120),
     );
     return LookupScope(
       enabled: true,
       defaultSource: 'speaking',
       vocabulary: widget.controller.vocabulary,
       child: Material(
-        color: Colors.white,
+        color: AppColors.white,
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: ExpansionTile(
           key: const Key('conversation-chat-history'),
           shape: shape,
           collapsedShape: shape,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-          childrenPadding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-          leading: const Icon(Icons.forum_outlined, color: Color(0xFF287C47)),
-          title: const Text(
+          tilePadding: AppSpacing.screenPadding,
+          childrenPadding: AppSpacing.fromLTRB(
+            AppSpacing.s12,
+            AppSpacing.xs,
+            AppSpacing.s12,
+            AppSpacing.s12,
+          ),
+          leading: const Icon(Icons.forum_outlined, color: AppColors.emeraldPine),
+          title: Text(
             'Lịch sử chat',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: AppTextStyles.custom(
+              size: AppTextSizes.xl,
+              weight: FontWeight.w600,
+            ),
           ),
           onExpansionChanged: (value) => setState(() {
             expanded = value;
@@ -107,11 +120,11 @@ class _ConversationHistoryChatState extends State<ConversationHistoryChat> {
                     );
                   }
                   if (!snapshot.hasData) {
-                    return const Padding(
-                      padding: EdgeInsets.all(24),
+                    return Padding(
+                      padding: AppSpacing.allLg,
                       child: SizedBox(
-                        width: 24,
-                        height: 24,
+                        width: AppSpacing.lg,
+                        height: AppSpacing.lg,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
                     );
@@ -120,7 +133,7 @@ class _ConversationHistoryChatState extends State<ConversationHistoryChat> {
                   final voice = snapshot.data!['voice']?.toString() ?? 'standard';
                   if (turns.isEmpty) {
                     return const Padding(
-                      padding: EdgeInsets.all(16),
+                      padding: AppSpacing.allMd,
                       child: Text('Phiên này chưa ghi nhận lượt nói nào.'),
                     );
                   }

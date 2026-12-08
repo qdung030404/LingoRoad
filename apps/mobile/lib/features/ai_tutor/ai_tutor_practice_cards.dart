@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -28,7 +29,7 @@ class TutorLessonSkillChoiceCard extends StatelessWidget {
       ('AUTO', 'AI tự chọn', Icons.tune_rounded),
     ];
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: AppSpacing.top8,
       child: Wrap(
         spacing: AppSpacing.sm,
         runSpacing: AppSpacing.sm,
@@ -53,7 +54,7 @@ class TutorSkillChoiceCard extends StatelessWidget {
       ('SPEAKING_CONVERSATION', 'Nói: Hội thoại AI', Icons.mic_none_rounded),
     ];
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: AppSpacing.top8,
       child: Wrap(
         spacing: AppSpacing.sm,
         runSpacing: AppSpacing.sm,
@@ -72,7 +73,7 @@ class TutorTopicChoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.sm),
+    padding: AppSpacing.top8,
     child: _choiceChipButton(
       'Chủ đề ngẫu nhiên',
       Icons.shuffle_rounded,
@@ -84,12 +85,17 @@ class TutorTopicChoiceCard extends StatelessWidget {
 Widget _choiceChipButton(String label, IconData icon, VoidCallback onTap) =>
     Material(
       color: AppColors.grey0,
-      shape: const StadiumBorder(side: BorderSide(color: AppColors.grey200)),
+      shape: const StadiumBorder(side: AppBorders.outlineSide),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
+          padding: AppSpacing.fromLTRB(
+            AppSpacing.sm,
+            AppSpacing.s6,
+            AppSpacing.s12,
+            AppSpacing.s6,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -102,7 +108,7 @@ Widget _choiceChipButton(String label, IconData icon, VoidCallback onTap) =>
                 ),
                 child: Icon(icon, size: 15, color: AppColors.primary700),
               ),
-              const SizedBox(width: 7),
+              AppSpacing.gapW7,
               Text(
                 label,
                 style: designText(
@@ -170,13 +176,13 @@ class _TutorPracticePromptCardViewState
 
   Widget _buildSpeakSampleButton() => Material(
     color: _isSpeaking ? AppColors.primary25 : AppColors.grey0,
-    shape: const StadiumBorder(side: BorderSide(color: AppColors.grey200)),
+    shape: const StadiumBorder(side: AppBorders.outlineSide),
     child: InkWell(
       key: const Key('tutorPracticePromptSpeakButton'),
       customBorder: const StadiumBorder(),
       onTap: _playPromptAudio,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: AppSpacing.pillPadding,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -185,7 +191,7 @@ class _TutorPracticePromptCardViewState
               size: 16,
               color: AppColors.primary700,
             ),
-            const SizedBox(width: 5),
+            AppSpacing.gapW5,
             Text(
               'Nghe mẫu',
               style: designText(
@@ -209,12 +215,12 @@ class _TutorPracticePromptCardViewState
         : 'CEFR ${rawCefr.isEmpty ? 'A1' : rawCefr}';
 
     return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: AppSpacing.top8,
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -249,11 +255,11 @@ class _TutorPracticePromptCardViewState
           AppSpacing.gapSm,
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
+            padding: AppSpacing.all12,
+            decoration: const BoxDecoration(
               color: AppColors.grey25,
               borderRadius: AppRadius.cardSm,
-              border: Border.all(color: AppColors.grey100),
+              border: AppBorders.subtle,
             ),
             child: ContextualLookupText.plain(
               card.promptEn,
@@ -311,12 +317,12 @@ class TutorEvaluationSummaryCardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: AppSpacing.top8,
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -368,11 +374,11 @@ class TutorEvaluationSummaryCardView extends StatelessWidget {
 
 Widget _pillTag(String label, Color bg, Color fg, [Color? borderColor]) =>
     Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: AppSpacing.pillSmPadding,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: AppRadius.pill,
-        border: borderColor == null ? null : Border.all(color: borderColor),
+        border: borderColor == null ? null : AppBorders.solid(borderColor),
       ),
       child: Text(
         label,
@@ -381,14 +387,14 @@ Widget _pillTag(String label, Color bg, Color fg, [Color? borderColor]) =>
     );
 
 Widget _bulletHintRow(String text) => Padding(
-  padding: const EdgeInsets.only(bottom: 4),
+  padding: AppSpacing.bottom4,
   child: Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Container(
         width: 5,
         height: 5,
-        margin: const EdgeInsets.only(top: 7, right: 8),
+        margin: AppSpacing.only(top: AppSpacing.s7, right: AppSpacing.sm),
         decoration: const BoxDecoration(
           color: AppColors.primary600,
           shape: BoxShape.circle,

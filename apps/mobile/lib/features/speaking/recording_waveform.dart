@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 
 /// A short rolling history of measured microphone amplitude in dBFS.
 class RecordingWaveform extends StatefulWidget {
@@ -158,7 +160,7 @@ class _RecordingWaveformState extends State<RecordingWaveform>
     label: 'Mức âm thanh từ micro',
     child: RepaintBoundary(
       child: SizedBox(
-        height: 64,
+        height: AppSpacing.xxl + AppSpacing.md,
         width: double.infinity,
         child: CustomPaint(painter: _painter),
       ),
@@ -194,7 +196,7 @@ class RecordingWaveformPainter extends CustomPainter {
     if (count == 0 || size.width <= 0 || size.height <= 0) return;
     final slotWidth = size.width / count;
     const barWidth = 4.0;
-    const radius = Radius.circular(4);
+    const radius = AppRadius.xxsPoint;
     for (var i = 0; i < count; i++) {
       final height = barHeight(i);
       final left = i * slotWidth + (slotWidth - barWidth) / 2.0;

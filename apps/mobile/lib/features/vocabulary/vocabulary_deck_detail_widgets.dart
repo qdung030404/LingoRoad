@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_detail_header.dart';
@@ -156,13 +160,13 @@ class VocabularyDeckTopBar extends StatelessWidget {
         final Color borderColor = AppColors.grey100.withValues(alpha: t);
         final Color circleBg = isScrolled
             ? AppColors.grey50
-            : const Color(0x2EFFFFFF);
+            : AppColors.white18;
         final Color circleBorder = isScrolled
             ? AppColors.grey200
-            : const Color(0x4DFFFFFF);
-        final Color iconColor = isScrolled ? AppColors.grey900 : Colors.white;
+            : AppColors.white30;
+        final Color iconColor = isScrolled ? AppColors.grey900 : AppColors.white;
         final Color titleColor = Color.lerp(
-          Colors.white,
+          AppColors.white,
           AppColors.grey900,
           t,
         )!;
@@ -177,10 +181,14 @@ class VocabularyDeckTopBar extends StatelessWidget {
                 ? Duration.zero
                 : const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
-            padding: EdgeInsets.only(top: statusTop, left: 10, right: 10),
+            padding: AppSpacing.only(
+              top: statusTop,
+              left: AppSpacing.s10,
+              right: AppSpacing.s10,
+            ),
             decoration: BoxDecoration(
               color: bgColor,
-              border: Border(bottom: BorderSide(color: borderColor)),
+              border: Border(bottom: AppBorders.side(borderColor)),
             ),
             child: NavigationToolbar(
               middleSpacing: 8,
@@ -196,7 +204,7 @@ class VocabularyDeckTopBar extends StatelessWidget {
                         color: iconColor,
                       ),
                     )
-                  : const SizedBox(width: 44),
+                  : AppSpacing.gapW44,
               middle: AnimatedSwitcher(
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
@@ -216,11 +224,11 @@ class VocabularyDeckTopBar extends StatelessWidget {
                   ? PopupMenuButton<String>(
                       key: const Key('vocabularyDeckMenu'),
                       tooltip: 'Quản lý bộ từ',
-                      padding: EdgeInsets.zero,
+                      padding: AppSpacing.zero,
                       onSelected: onMenuSelected,
-                      shape: RoundedRectangleBorder(
+                      shape: const RoundedRectangleBorder(
                         borderRadius: AppRadius.cardRadius,
-                        side: const BorderSide(color: AppColors.grey100),
+                        side: AppBorders.subtleSide,
                       ),
                       color: AppColors.surfaceLight,
                       itemBuilder: (BuildContext context) =>
@@ -234,11 +242,11 @@ class VocabularyDeckTopBar extends StatelessWidget {
                                     size: 18,
                                     color: AppColors.grey700,
                                   ),
-                                  const SizedBox(width: 10),
+                                  AppSpacing.gapW10,
                                   Text(
                                     'Đổi tên bộ từ',
                                     style: designText(
-                                      14,
+                                      AppTextSizes.base,
                                       weight: FontWeight.w500,
                                       color: AppColors.grey900,
                                     ),
@@ -256,11 +264,11 @@ class VocabularyDeckTopBar extends StatelessWidget {
                                       size: 18,
                                       color: AppColors.grey700,
                                     ),
-                                    const SizedBox(width: 10),
+                                    AppSpacing.gapW10,
                                     Text(
                                       'Đổi ảnh bìa',
                                       style: designText(
-                                        14,
+                                        AppTextSizes.base,
                                         weight: FontWeight.w500,
                                         color: AppColors.grey900,
                                       ),
@@ -277,11 +285,11 @@ class VocabularyDeckTopBar extends StatelessWidget {
                                     size: 18,
                                     color: AppColors.grey700,
                                   ),
-                                  const SizedBox(width: 10),
+                                  AppSpacing.gapW10,
                                   Text(
                                     'Lịch sử ôn từ',
                                     style: designText(
-                                      14,
+                                      AppTextSizes.base,
                                       weight: FontWeight.w500,
                                       color: AppColors.grey900,
                                     ),
@@ -299,11 +307,11 @@ class VocabularyDeckTopBar extends StatelessWidget {
                                     size: 18,
                                     color: AppColors.error200,
                                   ),
-                                  const SizedBox(width: 10),
+                                  AppSpacing.gapW10,
                                   Text(
                                     'Xóa bộ từ',
                                     style: designText(
-                                      14,
+                                      AppTextSizes.base,
                                       weight: FontWeight.w600,
                                       color: AppColors.error200,
                                     ),
@@ -322,7 +330,7 @@ class VocabularyDeckTopBar extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: circleBg,
                             shape: BoxShape.circle,
-                            border: Border.all(color: circleBorder),
+                            border: AppBorders.solid(circleBorder),
                           ),
                           alignment: Alignment.center,
                           child: Icon(
@@ -333,7 +341,7 @@ class VocabularyDeckTopBar extends StatelessWidget {
                         ),
                       ),
                     )
-                  : const SizedBox(width: 44),
+                  : AppSpacing.gapW44,
             ),
           ),
         );
@@ -363,7 +371,7 @@ class _TopBarCircleButton extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: AppRadius.sheetMdRadius,
         child: SizedBox(
           width: 44,
           height: 44,
@@ -377,7 +385,7 @@ class _TopBarCircleButton extends StatelessWidget {
               decoration: BoxDecoration(
                 color: backgroundColor,
                 shape: BoxShape.circle,
-                border: Border.all(color: borderColor),
+                border: AppBorders.solid(borderColor),
               ),
               alignment: Alignment.center,
               child: child,
@@ -407,7 +415,7 @@ class VocabularyDeckHeroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
-    final double hPad = isNarrow ? 12 : 16;
+    final double hPad = isNarrow ? AppSpacing.s12 : AppSpacing.md;
     final double progress = totalWords > 0
         ? (rememberedWords / totalWords).clamp(0.0, 1.0)
         : 0.0;
@@ -417,15 +425,15 @@ class VocabularyDeckHeroHeader extends StatelessWidget {
         : 'Bộ từ cá nhân';
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 0),
+      padding: AppSpacing.fromLTRB(hPad, AppSpacing.sm, hPad, 0),
       child: Column(
         children: <Widget>[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+            padding: AppSpacing.pillMdPadding,
             decoration: BoxDecoration(
-              color: const Color(0x2BFFFFFF),
-              borderRadius: BorderRadius.circular(99),
-              border: Border.all(color: const Color(0x4DFFFFFF)),
+              color: AppColors.white17,
+              borderRadius: AppRadius.buttonRadius,
+              border: AppBorders.solid(AppColors.white30),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -435,18 +443,18 @@ class VocabularyDeckHeroHeader extends StatelessWidget {
                       ? getTopicIcon(matchedTopic!.slug)
                       : Icons.collections_bookmark_rounded,
                   size: 14,
-                  color: Colors.white,
+                  color: AppColors.white,
                 ),
-                const SizedBox(width: 6),
+                AppSpacing.gapW6,
                 Flexible(
                   child: Text(
                     pillText,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: designText(
-                      12,
+                      AppTextSizes.sm,
                       weight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.white,
                       height: 1.2,
                     ),
                   ),
@@ -454,21 +462,21 @@ class VocabularyDeckHeroHeader extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           Text(
             deckName.isEmpty ? 'Bộ từ của tôi' : deckName,
             textAlign: TextAlign.center,
             style: learningDetailTitleStyle(context),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 320),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: AppSpacing.tileCompactPadding,
               decoration: BoxDecoration(
-                color: const Color(0x24FFFFFF),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0x40FFFFFF)),
+                color: AppColors.white14,
+                borderRadius: AppRadius.mdRadius,
+                border: AppBorders.solid(AppColors.white25),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -481,19 +489,19 @@ class VocabularyDeckHeroHeader extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: designText(
-                            12,
+                            AppTextSizes.sm,
                             weight: FontWeight.w600,
-                            color: const Color(0xEBFFFFFF),
+                            color: AppColors.white92,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      AppSpacing.gapW8,
                       Text(
                         '$rememberedWords/$totalWords đã nhớ · $percent%',
                         style: designText(
-                          12,
+                          AppTextSizes.sm,
                           weight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppColors.white,
                         ).copyWith(
                           fontFeatures: const <FontFeature>[
                             FontFeature.tabularFigures(),
@@ -502,15 +510,15 @@ class VocabularyDeckHeroHeader extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 7),
+                  AppSpacing.gapH7,
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
+                    borderRadius: AppRadius.buttonRadius,
                     child: LinearProgressIndicator(
                       value: progress,
                       minHeight: 6,
-                      backgroundColor: const Color(0x36FFFFFF),
+                      backgroundColor: AppColors.white21,
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                        Color(0xFF86EFAC),
+                        AppColors.emeraldMint300,
                       ),
                     ),
                   ),
@@ -558,30 +566,32 @@ class VocabularyDeckMetaBar extends StatelessWidget {
       message: 'Thêm từ',
       child: Material(
         color: addEnabled ? AppColors.primary600 : AppColors.grey200,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: AppRadius.buttonRadius,
         child: InkWell(
           key: const Key('vocabularyAddWord'),
-          borderRadius: BorderRadius.circular(99),
+          borderRadius: AppRadius.buttonRadius,
           onTap: onAddWord,
           child: SizedBox(
             height: 34,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: isNarrow ? 10 : 12),
+              padding: AppSpacing.symmetric(
+                horizontal: isNarrow ? AppSpacing.s10 : AppSpacing.s12,
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Icon(
                     Icons.add_rounded,
                     size: 16,
-                    color: addEnabled ? Colors.white : AppColors.grey500,
+                    color: addEnabled ? AppColors.white : AppColors.grey500,
                   ),
-                  const SizedBox(width: 4),
+                  AppSpacing.gapW4,
                   Text(
                     isNarrow ? 'Thêm' : 'Thêm từ',
                     style: designText(
-                      12,
+                      AppTextSizes.sm,
                       weight: FontWeight.w700,
-                      color: addEnabled ? Colors.white : AppColors.grey500,
+                      color: addEnabled ? AppColors.white : AppColors.grey500,
                     ),
                   ),
                 ],
@@ -628,11 +638,14 @@ class VocabularyDeckEmptyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-      decoration: BoxDecoration(
+      padding: AppSpacing.symmetric(
+        horizontal: AppSpacing.s20,
+        vertical: AppSpacing.s28,
+      ),
+      decoration: const BoxDecoration(
         color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.grey100),
+        borderRadius: AppRadius.lgRadius,
+        border: AppBorders.subtle,
       ),
       child: Column(
         children: <Widget>[
@@ -652,7 +665,7 @@ class VocabularyDeckEmptyCard extends StatelessWidget {
               size: 24,
             ),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           Text(
             hasFilter
                 ? 'Không tìm thấy từ phù hợp'
@@ -660,15 +673,19 @@ class VocabularyDeckEmptyCard extends StatelessWidget {
             style: designHeading(15.5),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           Text(
             hasFilter
                 ? 'Thử từ khóa khác hoặc chuyển về bộ lọc "Tất cả".'
                 : 'Thêm từ mới hoặc lưu từ các chủ đề gợi ý để bắt đầu luyện tập.',
-            style: designText(13, color: AppColors.grey600, height: 1.45),
+            style: designText(
+              AppTextSizes.mdSm,
+              color: AppColors.grey600,
+              height: 1.45,
+            ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 220),
             child: CustomAppButton(
@@ -676,7 +693,7 @@ class VocabularyDeckEmptyCard extends StatelessWidget {
               fontSize: 14.5,
               icon: Icon(
                 hasFilter ? Icons.refresh_rounded : Icons.add_rounded,
-                color: Colors.white,
+                color: AppColors.white,
                 size: 18,
               ),
               onPressed: hasFilter ? onResetFilters : onAddWord,
@@ -706,23 +723,17 @@ class VocabularyDeckBottomDock extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.surfaceLight,
-        border: Border(top: BorderSide(color: AppColors.grey100)),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Color(0x0F1A2029),
-            blurRadius: 20,
-            offset: Offset(0, -4),
-          ),
-        ],
+        border: Border(top: AppBorders.subtleSide),
+        boxShadow: AppShadows.stickyFooter,
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
+          padding: AppSpacing.fromLTRB(
             horizontalPadding,
-            10,
+            AppSpacing.s10,
             horizontalPadding,
-            12,
+            AppSpacing.s12,
           ),
           child: CustomAppButton(
             key: const Key('vocabularyStartReview'),
@@ -731,7 +742,7 @@ class VocabularyDeckBottomDock extends StatelessWidget {
               hasActiveAttempt
                   ? Icons.play_circle_outline_rounded
                   : Icons.bolt_rounded,
-              color: Colors.white,
+              color: AppColors.white,
               size: 19,
             ),
             onPressed: onStartReview,

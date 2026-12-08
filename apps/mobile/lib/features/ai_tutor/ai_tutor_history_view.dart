@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -12,6 +13,7 @@ import 'ai_tutor_brand_avatar.dart';
 import 'ai_tutor_controller.dart';
 import 'ai_tutor_models.dart';
 import 'ai_tutor_rich_text.dart';
+part 'ai_tutor_history_dialogs.dart';
 
 class AiTutorHistoryView extends StatefulWidget {
   const AiTutorHistoryView({
@@ -46,7 +48,7 @@ class AiTutorHistoryView extends StatefulWidget {
 }
 
 class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
-  static const Color _activeSessionBackground = Color(0xFFF1FAF4);
+  static const Color _activeSessionBackground = AppColors.mint55;
   bool _showingBookmarks = false;
 
   List<TutorChatSession> get sessions => widget.sessions;
@@ -68,7 +70,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.grey0,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: AppColors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.dialogRadius,
         ),
@@ -116,7 +118,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.grey0,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: AppColors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.dialogRadius,
         ),
@@ -186,12 +188,12 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 10, bottom: 2),
-          child: Center(
+        Padding(
+          padding: AppSpacing.only(top: AppSpacing.s10, bottom: AppSpacing.xxs),
+          child: const Center(
             child: SizedBox(
-              width: 36,
-              height: 4,
+              width: AppSpacing.s20 + AppSpacing.md,
+              height: AppSpacing.xs,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: AppColors.grey300,
@@ -202,11 +204,11 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: AppSpacing.fromLTRB(
             AppSpacing.xs,
-            6,
+            AppSpacing.s6,
             AppSpacing.xs,
-            8,
+            AppSpacing.sm,
           ),
           child: Row(
             children: [
@@ -220,7 +222,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                 ),
               ),
               const AiTutorBrandAvatar(size: 32),
-              const SizedBox(width: 10),
+              AppSpacing.gapW10,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,7 +231,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                       'Lịch sử hội thoại',
                       style: designHeading(17, color: AppColors.grey900),
                     ),
-                    const SizedBox(height: 1),
+                    AppSpacing.gapH1,
                     Text(
                       '${sessions.length}/${AiTutorController.maxStoredSessions} đoạn chat trên thiết bị',
                       style: designText(12, color: AppColors.grey600),
@@ -259,14 +261,14 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: AppSpacing.fromLTRB(
             AppSpacing.md,
             0,
             AppSpacing.md,
-            10,
+            AppSpacing.s10,
           ),
           child: Container(
-            padding: const EdgeInsets.all(3),
+            padding: AppSpacing.all3,
             decoration: BoxDecoration(
               color: AppColors.grey100,
               borderRadius: AppRadius.pill,
@@ -298,7 +300,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
         const Divider(height: 1, color: AppColors.grey200),
         if (!_showingBookmarks)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: AppSpacing.fromLTRB(
               AppSpacing.md,
               AppSpacing.md,
               AppSpacing.md,
@@ -318,7 +320,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
               : sessions.isEmpty
               ? Center(
                   child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    padding: AppSpacing.allLg,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -344,7 +346,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                   ),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: AppSpacing.fromLTRB(
                     AppSpacing.md,
                     AppSpacing.xs,
                     AppSpacing.md,
@@ -367,16 +369,16 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                             ? null
                             : () => onSelectSession(session.id),
                         child: Container(
-                          padding: const EdgeInsets.fromLTRB(
-                            12,
-                            11,
-                            6,
-                            11,
+                          padding: AppSpacing.fromLTRB(
+                            AppSpacing.s12,
+                            AppSpacing.s11,
+                            AppSpacing.s6,
+                            AppSpacing.s11,
                           ),
                           decoration: BoxDecoration(
                             borderRadius: AppRadius.cardRadius,
-                            border: Border.all(
-                              color: isActive
+                            border: AppBorders.solid(
+                              isActive
                                   ? AppColors.primary300
                                   : AppColors.grey200,
                               width: isActive ? 1.2 : 1.0,
@@ -389,7 +391,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                               Container(
                                 width: 34,
                                 height: 34,
-                                margin: const EdgeInsets.only(top: 1),
+                                margin: AppSpacing.top1,
                                 decoration: BoxDecoration(
                                   color: isActive
                                       ? AppColors.primary25
@@ -404,7 +406,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                                       : AppColors.grey600,
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              AppSpacing.gapW10,
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -429,9 +431,9 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                                         if (isActive) ...[
                                           AppSpacing.gapXs,
                                           Container(
-                                            padding: const EdgeInsets.symmetric(
+                                            padding: AppSpacing.symmetric(
                                               horizontal: AppSpacing.sm,
-                                              vertical: 2,
+                                              vertical: AppSpacing.xxs,
                                             ),
                                             decoration: const BoxDecoration(
                                               color: AppColors.primary100,
@@ -505,7 +507,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
     if (items.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: AppSpacing.allLg,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -541,18 +543,18 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: AppSpacing.allMd,
       itemCount: items.length,
       separatorBuilder: (_, _) => AppSpacing.gapSm,
       itemBuilder: (context, index) {
         final bm = items[index];
         return Container(
           key: ValueKey('aiTutorBookmarkCard_${bm.messageKey}'),
-          padding: const EdgeInsets.all(13),
+          padding: AppSpacing.all13,
           decoration: BoxDecoration(
             color: AppColors.grey0,
             borderRadius: AppRadius.cardRadius,
-            border: Border.all(color: AppColors.grey200),
+            border: AppBorders.outline,
             boxShadow: AppShadows.level1,
           ),
           child: Column(
@@ -565,7 +567,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                     size: 16,
                     color: AppColors.primary700,
                   ),
-                  const SizedBox(width: 6),
+                  AppSpacing.gapW6,
                   Expanded(
                     child: Text(
                       bm.sessionTitle.isEmpty
@@ -598,7 +600,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
+              AppSpacing.gapH6,
               LookupScope(
                 enabled: false,
                 child: AiTutorRichMessageBody(
@@ -614,282 +616,6 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
           ),
         );
       },
-    );
-  }
-}
-
-class _HistoryTabPill extends StatelessWidget {
-  const _HistoryTabPill({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.grey0 : Colors.transparent,
-      borderRadius: AppRadius.pill,
-      child: InkWell(
-        borderRadius: AppRadius.pill,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 15,
-                color: selected ? AppColors.primary700 : AppColors.grey600,
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: designText(
-                    12.5,
-                    weight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: selected ? AppColors.grey900 : AppColors.grey700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class AiTutorPickOrCreateDeckDialog extends StatefulWidget {
-  const AiTutorPickOrCreateDeckDialog({
-    super.key,
-    required this.vocabulary,
-    required this.onError,
-  });
-
-  final VocabularyController vocabulary;
-  final ValueChanged<String> onError;
-
-  @override
-  State<AiTutorPickOrCreateDeckDialog> createState() =>
-      _AiTutorPickOrCreateDeckDialogState();
-}
-
-class _AiTutorPickOrCreateDeckDialogState
-    extends State<AiTutorPickOrCreateDeckDialog> {
-  static const String _defaultDeckName = 'Từ vựng LingoRoad';
-  static final OutlineInputBorder _border = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: AppColors.grey200),
-  );
-  static final OutlineInputBorder _focusedBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: AppColors.primary500, width: 1.5),
-  );
-
-  final TextEditingController _nameController = TextEditingController();
-  bool _creating = false;
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _handleCreateDeck() async {
-    if (_creating) return;
-    final customName = _nameController.text.trim();
-    final targetName = customName.isEmpty ? _defaultDeckName : customName;
-
-    setState(() => _creating = true);
-    try {
-      final created = await widget.vocabulary.createDeck(targetName);
-      await widget.vocabulary.loadDecks();
-      if (!mounted) return;
-      final decks = widget.vocabulary.decks;
-      if (decks.isEmpty) {
-        Navigator.of(context).pop();
-        widget.onError('Không tải được bộ từ vựng vừa tạo. Vui lòng thử lại.');
-        return;
-      }
-      final createdId = created['id']?.toString();
-      final target = decks.firstWhere(
-        (d) =>
-            (createdId != null && d.id == createdId) ||
-            d.name.trim().toLowerCase() == targetName.toLowerCase(),
-        orElse: () => decks.first,
-      );
-      Navigator.of(context).pop(target);
-    } catch (e) {
-      if (mounted) Navigator.of(context).pop();
-      widget.onError(widget.vocabulary.message(e));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final decks = widget.vocabulary.decks;
-    return AlertDialog(
-      backgroundColor: AppColors.grey0,
-      surfaceTintColor: Colors.transparent,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.dialogRadius),
-      title: Text(
-        'Chọn bộ từ vựng để lưu',
-        style: designHeading(18, color: AppColors.grey900),
-      ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (decks.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    'Bạn chưa có bộ từ vựng riêng nào. Hãy tạo nhanh bộ mới bên dưới nhé.',
-                    style: designText(
-                      13.5,
-                      color: AppColors.grey700,
-                      height: 1.45,
-                    ),
-                  ),
-                )
-              else ...[
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 220),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: decks.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (_, index) {
-                      final deck = decks[index];
-                      return Material(
-                        color: AppColors.grey25,
-                        borderRadius: AppRadius.cardSm,
-                        child: InkWell(
-                          borderRadius: AppRadius.cardSm,
-                          onTap: _creating
-                              ? null
-                              : () => Navigator.of(context).pop(deck),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: AppRadius.cardSm,
-                              border: Border.all(color: AppColors.grey100),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        deck.name,
-                                        style: designText(
-                                          14.5,
-                                          weight: FontWeight.w600,
-                                          color: AppColors.grey900,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        '${deck.totalWords} từ',
-                                        style: designText(
-                                          12,
-                                          color: AppColors.grey600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const Icon(
-                                  Icons.chevron_right_rounded,
-                                  color: AppColors.grey500,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Divider(height: 1, color: AppColors.grey100),
-                ),
-              ],
-              TextField(
-                key: const Key('aiTutorNewDeckInput'),
-                controller: _nameController,
-                enabled: !_creating,
-                maxLength: 60,
-                style: designText(13.5, color: AppColors.grey900),
-                decoration: InputDecoration(
-                  hintText: 'Tên bộ mới (mặc định: $_defaultDeckName)',
-                  hintStyle: designText(13, color: AppColors.grey500),
-                  counterText: '',
-                  isDense: true,
-                  filled: true,
-                  fillColor: AppColors.grey25,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                  border: _border,
-                  enabledBorder: _border,
-                  focusedBorder: _focusedBorder,
-                ),
-              ),
-              const SizedBox(height: 10),
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _nameController,
-                builder: (context, value, _) {
-                  final custom = value.text.trim();
-                  final label = custom.isEmpty ? _defaultDeckName : custom;
-                  return CustomAppButton(
-                    key: const Key('aiTutorCreateNewDeckButton'),
-                    text: 'Tạo bộ mới: $label',
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    isLoading: _creating,
-                    borderRadius: AppRadius.pill,
-                    fontSize: 14,
-                    onPressed: _creating ? null : _handleCreateDeck,
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _creating ? null : () => Navigator.of(context).pop(),
-          child: Text(
-            'Hủy',
-            style: designText(
-              14,
-              weight: FontWeight.w600,
-              color: AppColors.grey700,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

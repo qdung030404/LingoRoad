@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import 'word_library.dart';
 
@@ -43,8 +45,8 @@ class VocabularySummary extends StatelessWidget {
       key: const Key('homeVocabularySummary'),
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: AppColors.grey100),
+        color: AppColors.white,
+        border: AppBorders.subtle,
         borderRadius: AppRadius.cardRadius,
         boxShadow: AppShadows.level1,
       ),
@@ -52,26 +54,26 @@ class VocabularySummary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+            padding: AppSpacing.fromLTRB(16, 18, 16, 14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: AppRadius.tagRadius,
                     onTap: onWords,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Từ của tôi', style: designHeading(24)),
-                        const SizedBox(height: 4),
+                        AppSpacing.gapH4,
                         Text(
                           subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: designText(
                             14,
-                            color: const Color(0xFF657482),
+                            color: AppColors.grey700,
                             height: 1.3,
                           ),
                         ),
@@ -79,7 +81,7 @@ class VocabularySummary extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                AppSpacing.gapW12,
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 164),
                   child: _buildReviewAction(total: total, due: due),
@@ -88,16 +90,16 @@ class VocabularySummary extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, decks == null ? 16 : 6),
+            padding: AppSpacing.fromLTRB(16, 0, 16, decks == null ? 16 : 6),
             child: Semantics(
               label:
                   '$totalLabel $total từ, đã nhớ $remembered, cần ôn $due',
               child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
+                padding: AppSpacing.fromLTRB(14, 18, 14, 14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7FAFC),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE8EEF5)),
+                  color: AppColors.slate25,
+                  borderRadius: AppRadius.cardLgRadius,
+                  border: AppBorders.solid(AppColors.slate85),
                 ),
                 child: Column(
                   children: [
@@ -132,10 +134,10 @@ class VocabularySummary extends StatelessWidget {
                                         style: designText(
                                           14,
                                           weight: FontWeight.w600,
-                                          color: const Color(0xFF657482),
+                                          color: AppColors.grey700,
                                         ),
                                       ),
-                                      const SizedBox(height: 3),
+                                      AppSpacing.gapH3,
                                       Text(
                                         '$total',
                                         key: const Key('homeTotalWords'),
@@ -156,16 +158,13 @@ class VocabularySummary extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    AppSpacing.gapH16,
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 13,
-                      ),
+                      padding: AppSpacing.symmetric(horizontal: 10, vertical: 13),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(15),
-                        border: Border.all(color: const Color(0xFFE6ECF2)),
+                        color: AppColors.white,
+                        borderRadius: AppRadius.sheetSmRadius,
+                        border: AppBorders.solid(AppColors.slate100),
                       ),
                       child: IntrinsicHeight(
                         child: Row(
@@ -175,20 +174,20 @@ class VocabularySummary extends StatelessWidget {
                                 label: 'Đã nhớ',
                                 count: remembered,
                                 countKey: 'homeRememberedWords',
-                                dotColor: const Color(0xFF2F854A),
+                                dotColor: AppColors.emeraldActive,
                               ),
                             ),
                             Container(
                               width: 1,
-                              margin: const EdgeInsets.symmetric(vertical: 2),
-                              color: const Color(0xFFE8EEF4),
+                              margin: AppSpacing.symmetric(vertical: 2),
+                              color: AppColors.slate90,
                             ),
                             Expanded(
                               child: _buildMinimalStatColumn(
                                 label: 'Cần ôn',
                                 count: due,
                                 countKey: 'homeDueWords',
-                                dotColor: const Color(0xFFCBD5E1),
+                                dotColor: AppColors.slate175,
                               ),
                             ),
                           ],
@@ -215,8 +214,8 @@ class VocabularySummary extends StatelessWidget {
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           minimumSize: const Size(0, 42),
           backgroundColor: AppColors.grey50,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          side: const BorderSide(color: AppColors.grey200),
+          padding: AppSpacing.screenPadding,
+          side: AppBorders.outlineSide,
           shape: const StadiumBorder(),
         ),
         child: Text(
@@ -239,10 +238,10 @@ class VocabularySummary extends StatelessWidget {
         style: FilledButton.styleFrom(
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           minimumSize: const Size(0, 42),
-          backgroundColor: const Color(0xFF1E713B),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primary700,
+          foregroundColor: AppColors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: AppSpacing.screenPadding,
           shape: const StadiumBorder(),
         ),
         child: Text(
@@ -252,7 +251,7 @@ class VocabularySummary extends StatelessWidget {
           style: designText(
             14,
             weight: FontWeight.w700,
-            color: Colors.white,
+            color: AppColors.white,
           ),
         ),
       );
@@ -264,10 +263,10 @@ class VocabularySummary extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         minimumSize: const Size(0, 42),
-        backgroundColor: const Color(0xFFECF9F0),
-        foregroundColor: const Color(0xFF1E713B),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        side: const BorderSide(color: Color(0xFFB7E4C7)),
+        backgroundColor: AppColors.mint90,
+        foregroundColor: AppColors.primary700,
+        padding: AppSpacing.screenPadding,
+        side: AppBorders.side(AppColors.mint235),
         shape: const StadiumBorder(),
       ),
       child: Text(
@@ -277,7 +276,7 @@ class VocabularySummary extends StatelessWidget {
         style: designText(
           14,
           weight: FontWeight.w700,
-          color: const Color(0xFF1E713B),
+          color: AppColors.primary700,
         ),
       ),
     );
@@ -290,7 +289,7 @@ class VocabularySummary extends StatelessWidget {
     required Color dotColor,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: AppSpacing.horizontalSm,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -306,7 +305,7 @@ class VocabularySummary extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 7),
+              AppSpacing.gapW7,
               Flexible(
                 child: Text(
                   label,
@@ -315,13 +314,13 @@ class VocabularySummary extends StatelessWidget {
                   style: designText(
                     14,
                     weight: FontWeight.w600,
-                    color: const Color(0xFF64748B),
+                    color: AppColors.slate500,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           Text(
             '$count',
             key: Key(countKey),
@@ -357,7 +356,7 @@ class _VocabularySemiCircleGauge extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = strokeWidth
-      ..color = const Color(0xFFDCEEE3);
+      ..color = AppColors.mint150;
     canvas.drawArc(rect, math.pi, math.pi, false, trackPaint);
 
     final clamped = fraction.clamp(0.0, 1.0);
@@ -366,7 +365,7 @@ class _VocabularySemiCircleGauge extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = strokeWidth
-        ..color = const Color(0xFF2F854A);
+        ..color = AppColors.emeraldActive;
       canvas.drawArc(rect, math.pi, math.pi * clamped, false, activePaint);
     }
   }

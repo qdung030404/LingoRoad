@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 
@@ -42,14 +44,14 @@ class PracticeItemCard extends StatelessWidget {
       color: AppColors.grey5,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.cardRadius,
-        side: const BorderSide(color: AppColors.grey100),
+        side: AppBorders.subtleSide,
       ),
       child: InkWell(
         key: inkKey,
         borderRadius: AppRadius.cardRadius,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          padding: AppSpacing.symmetric(horizontal: 16, vertical: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -61,11 +63,11 @@ class PracticeItemCard extends StatelessWidget {
                     width: 68,
                     height: 68,
                     cacheWidth: kPracticeThumbnailCacheWidth,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.cardSm,
                     semanticLabel: title,
                     fallbackIcon: fallbackIcon,
                   ),
-                  const SizedBox(width: 14),
+                  AppSpacing.gapW14,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +79,7 @@ class PracticeItemCard extends StatelessWidget {
                           style: designHeading(20, height: 1.2),
                         ),
                         if (hasDescription) ...[
-                          const SizedBox(height: 8),
+                          AppSpacing.gapH8,
                           Text(
                             description!,
                             maxLines: 2,
@@ -94,23 +96,20 @@ class PracticeItemCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              AppSpacing.gapH16,
               Row(
                 children: [
                   Expanded(
                     child: Wrap(spacing: 8, runSpacing: 8, children: pills),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   if (status == PracticeItemStatus.complete)
                     Container(
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.primary600,
-                          width: 2.4,
-                        ),
+                        border: AppBorders.solid(AppColors.primary600, width: 2.4),
                       ),
                       child: CustomPaint(painter: _PracticeBoldCheckPainter()),
                     )

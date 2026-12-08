@@ -2,6 +2,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
 import 'profile_constants.dart';
 
@@ -166,7 +170,12 @@ class CefrRoadChart extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+        padding: AppSpacing.fromLTRB(
+          AppSpacing.s6,
+          AppSpacing.s12,
+          AppSpacing.s6,
+          AppSpacing.s10,
+        ),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment(-0.7, -0.8),
@@ -178,8 +187,8 @@ class CefrRoadChart extends StatelessWidget {
             ],
             stops: [0.0, 0.52, 1.0],
           ),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: ProfilePalette.cefrChartBorder),
+          borderRadius: AppRadius.cardSm,
+          border: AppBorders.solid(ProfilePalette.cefrChartBorder),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -265,7 +274,7 @@ class _CefrStopFooter extends StatelessWidget {
           height: 26,
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
+              padding: AppSpacing.symmetric(horizontal: AppSpacing.xxs),
               child: labelWidget,
             ),
           ),
@@ -291,12 +300,12 @@ class _CefrStopFooter extends StatelessWidget {
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 3),
+                      AppSpacing.gapW3,
                       Text(
                         'Đầu vào',
                         maxLines: 1,
                         style: designText(
-                          12,
+                          AppTextSizes.sm,
                           weight: FontWeight.w700,
                           color: ProfilePalette.roleText,
                           height: 1.25,
@@ -305,7 +314,7 @@ class _CefrStopFooter extends StatelessWidget {
                     ],
                   ),
                 ),
-              if (isInput && isGoal) const SizedBox(height: 2),
+              if (isInput && isGoal) AppSpacing.gapH2,
               if (isGoal)
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -313,7 +322,7 @@ class _CefrStopFooter extends StatelessWidget {
                     'Mục tiêu',
                     maxLines: 1,
                     style: designText(
-                      12,
+                      AppTextSizes.sm,
                       weight: FontWeight.w700,
                       color: ProfilePalette.roleText,
                       height: 1.25,

@@ -1,9 +1,13 @@
 import React from 'react';
+import { GlobalPagination } from '@/components/admin/GlobalPagination';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
+import { useClientPagination } from '@/lib/use-client-pagination';
 import type { AdminGrammarTopic } from '@/types/admin';
 
 interface GrammarTopicsTableProps {
   topics: AdminGrammarTopic[];
   loading: boolean;
+  filterKey?: string;
   onTogglePublish: (topic: AdminGrammarTopic) => Promise<void>;
   onOpenPrereq: (topic: AdminGrammarTopic) => void;
   onEdit: (topic: AdminGrammarTopic) => void;
@@ -13,16 +17,27 @@ interface GrammarTopicsTableProps {
 export function GrammarTopicsTable({
   topics,
   loading,
+  filterKey = '',
   onTogglePublish,
   onOpenPrereq,
   onEdit,
   onDelete,
 }: GrammarTopicsTableProps): React.ReactElement {
+  const {
+    page,
+    limit,
+    total,
+    totalPages,
+    paginatedItems: visibleTopics,
+    setPage,
+    setLimit,
+  } = useClientPagination(topics, 20, filterKey);
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-slateDark-100 bg-white shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase text-slateDark-700">
+    <div className={ADMIN_TABLE_CLASSES.card}>
+      <div className={ADMIN_TABLE_CLASSES.scroll}>
+        <table className={ADMIN_TABLE_CLASSES.tableXs}>
+          <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
               <th className="px-5 py-3.5">Chủ điểm</th>
               <th className="px-4 py-3.5">Loại & CEFR</th>
@@ -31,22 +46,22 @@ export function GrammarTopicsTable({
               <th className="px-5 py-3.5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slateDark-100">
+          <tbody className={ADMIN_TABLE_CLASSES.tbody}>
             {loading ? (
               <tr>
                 <td colSpan={5} className="py-12 text-center text-slateDark-700">
                   Đang tải chủ điểm ngữ pháp...
                 </td>
               </tr>
-            ) : topics.length === 0 ? (
+            ) : visibleTopics.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-12 text-center text-slateDark-700">
                   Chưa có chủ điểm ngữ pháp nào khớp bộ lọc.
                 </td>
               </tr>
             ) : (
-              topics.map((topic) => (
-                <tr key={topic.id} className="hover:bg-slateDark-25">
+              visibleTopics.map((topic) => (
+                <tr key={topic.id} className={ADMIN_TABLE_CLASSES.row}>
                   <td className="px-5 py-3.5">
                     <div className={topic.isLeaf && topic.parentId ? 'pl-4' : ''}>
                       <p className="font-bold text-slateDark-900">
@@ -146,6 +161,14 @@ export function GrammarTopicsTable({
           </tbody>
         </table>
       </div>
+      <GlobalPagination
+        page={page}
+        limit={limit}
+        total={total}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        onLimitChange={setLimit}
+      />
     </div>
   );
 }

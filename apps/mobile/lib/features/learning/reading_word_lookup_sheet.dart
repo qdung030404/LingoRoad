@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../ai_tutor/ai_tutor_controller.dart';
@@ -14,6 +17,12 @@ import '../dictionary/offline_dictionary_controller.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import '../vocabulary/vocabulary_models.dart';
 import '../vocabulary/vocabulary_tts_helper.dart';
+
+part 'reading_word_lookup_actions.dart';
+part 'reading_word_lookup_views.dart';
+
+const _defaultDeckChoice = '__default__';
+
 
 Future<void> showReadingWordLookup({
   required BuildContext context,
@@ -74,7 +83,7 @@ Future<void> showContextualWordLookup({
         context: context,
         useRootNavigator: false,
         isScrollControlled: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         useSafeArea: true,
         builder: (sheetContext) => _ReadingWordLookupSheet(
           word: word,
@@ -274,7 +283,7 @@ class _ReadingWordLookupSheet extends StatefulWidget {
 }
 
 class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
-  static const _defaultDeckChoice = '__default__';
+  void _setState(VoidCallback fn) => setState(fn);
   final Map<String, String> _savedDeckByScopeAndKey = {};
 
   List<_ReadingWordEntry> _entries = const <_ReadingWordEntry>[];
@@ -380,368 +389,6 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
     }
   }
 
-  Future<void> _loadSaved(VocabularyController vocabulary) async {
-    try {
-      final result = await vocabulary.readingWords(source: widget.source);
-      if (!mounted || !vocabulary.active) return;
-      final deckName = _text((result['deck'] as Map?)?['name']);
-      final resolvedName = deckName.isEmpty ? _defaultDeckName : deckName;
-      final scopeKey = 'source:${widget.source}';
-      setState(() {
-        for (final item in (result['items'] as List? ?? []).whereType<Map>()) {
-          final key = readingWordSaveKey(
-            _text(item['english']),
-            _text(item['meaning']),
-          );
-          _savedDeckByScopeAndKey.putIfAbsent(
-            '$scopeKey::$key',
-            () => resolvedName,
-          );
-        }
-      });
-    } catch (_) {
-      // A failed status refresh still leaves server-side save available.
-    }
-  }
-
-  Future<void> _lookup() async {
-    if (_lookingUp) return;
-    final offlineDict = widget.offlineDictionary;
-    final vocabulary = widget.vocabulary;
-    final apiClient = widget.apiClient;
-    final canUseOffline = offlineDict != null && offlineDict.isInstalled;
-    final canUseVocab = vocabulary != null && vocabulary.active;
-    if (!canUseOffline && !canUseVocab && apiClient == null) return;
-
-    setState(() => _lookingUp = true);
-    Json? lookup;
-    if (canUseOffline) {
-      final detail = await offlineDict.lookupWord(
-        widget.word,
-        recordHistory: false,
-      );
-      if (detail != null && detail.senses.isNotEmpty) {
-        lookup = detail.toLookupJson();
-      }
-    }
-    if (lookup == null) {
-      if (canUseVocab) {
-        lookup = await vocabulary.lookupWord(
-          widget.word,
-          sentence: widget.sentence,
-        );
-      } else if (apiClient != null) {
-        lookup = await VocabularyController.lookupWordPublic(
-          apiClient,
-          widget.word,
-          sentence: widget.sentence,
-        );
-      }
-    }
-    if (!mounted) return;
-
-    final parsedEntries = <_ReadingWordEntry>[];
-    final posList = <String>[];
-    String lemma = '';
-    String phonetic = '';
-    var isWiktionary = false;
-
-    if (lookup != null) {
-      final rawWord = _text(lookup['word']);
-      final englishWord = rawWord.isEmpty ? widget.word : rawWord;
-      lemma = _text(lookup['lemma']);
-      if (lemma.isNotEmpty &&
-          _lookupWordKey(lemma) == _lookupWordKey(widget.word)) {
-        lemma = '';
-      }
-      phonetic = _text(lookup['phonetic']);
-      final rawSource = _text(lookup['source']);
-      isWiktionary = rawSource == 'wiktionary' || rawSource == 'offline';
-      final srcLabel = switch (rawSource) {
-        'curated' => 'Kho từ LingoRoad',
-        'wiktionary' => 'Wiktionary · CC BY-SA 4.0',
-        'offline' => 'Từ điển ngoại tuyến · Wiktionary',
-        'ai' => 'Dịch & Giải nghĩa AI',
-        _ => 'Nghĩa từ điển',
-      };
-
-      for (final item in (lookup['meanings'] as List? ?? []).whereType<Map>()) {
-        final meaning = _text(item['definition']);
-        if (meaning.isEmpty) continue;
-        final pos = _text(item['pos']);
-        final normalizedPos = pos.isEmpty ? 'Từ vựng' : pos;
-        if (!posList.contains(normalizedPos)) {
-          posList.add(normalizedPos);
-        }
-        parsedEntries.add(
-          _ReadingWordEntry(
-            english: englishWord,
-            meaning: meaning,
-            phonetic: phonetic,
-            partOfSpeech: pos,
-            example: _text(item['example']),
-            translation: _text(item['translation']),
-            sourceLabel: srcLabel,
-          ),
-        );
-      }
-
-      if (lookup['availablePos'] is List) {
-        for (final p in (lookup['availablePos'] as List).whereType<String>()) {
-          final cleanPos = p.trim();
-          if (cleanPos.isNotEmpty && !posList.contains(cleanPos)) {
-            posList.add(cleanPos);
-          }
-        }
-      }
-    }
-
-    setState(() {
-      if (_entries.isEmpty && parsedEntries.isNotEmpty) {
-        _entries = parsedEntries;
-        _availablePos = posList;
-        _selectedPos = posList.isNotEmpty ? posList.first : null;
-        _selectedMeaningIndex = 0;
-        _lemma = lemma.isNotEmpty ? lemma : null;
-        _phonetic = phonetic;
-        _isWiktionary = isWiktionary;
-      }
-      _lookingUp = false;
-    });
-  }
-
-  Future<void> _playPronunciation() async {
-    if (_isSpeakingAudio) return;
-    widget.onInteraction?.call();
-    final targetText = widget.word.trim();
-    if (targetText.isEmpty) return;
-    setState(() => _isSpeakingAudio = true);
-    try {
-      final spoken = await _tts.speak(targetText);
-      if (!spoken && mounted) {
-        ScaffoldMessenger.maybeOf(context)
-          ?..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(
-              content: Text(VocabularyTtsHelper.unavailableMessage),
-            ),
-          );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isSpeakingAudio = false);
-      }
-    }
-  }
-
-  Future<void> _saveToTarget(
-    _ReadingWordEntry entry, {
-    required String? deckId,
-    required String deckLabel,
-  }) async {
-    final vocabulary = widget.vocabulary;
-    if (vocabulary == null || !vocabulary.active || _saving) return;
-    final scopeKey = deckId ?? 'source:${widget.source}';
-    final compositeKey = '$scopeKey::${entry.key}';
-
-    setState(() {
-      _selectedDeckId = deckId;
-      _selectedDeckCustomName = deckId == null ? null : deckLabel;
-      _saveError = null;
-    });
-
-    if (_savedDeckByScopeAndKey.containsKey(compositeKey)) {
-      return;
-    }
-
-    setState(() => _saving = true);
-    try {
-      final result = deckId != null
-          ? await vocabulary.saveLookupWordToDeck(deckId, entry.toJson())
-          : await vocabulary.saveReadingWord(
-              entry.toJson(),
-              source: widget.source,
-            );
-      if (!vocabulary.active) {
-        throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
-      }
-      final deckName = _text((result['deck'] as Map?)?['name']);
-      final resolvedName = deckName.isNotEmpty ? deckName : deckLabel;
-      if (mounted) {
-        setState(() {
-          _savedDeckByScopeAndKey[compositeKey] = resolvedName;
-        });
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() => _saveError = vocabulary.message(error));
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  Future<void> _openSaveDeckDialog(_ReadingWordEntry entry) async {
-    final vocabulary = widget.vocabulary;
-    if (vocabulary == null || !vocabulary.active || _saving) return;
-    widget.onInteraction?.call();
-
-    if (vocabulary.decks.isEmpty && !_loadingDecks) {
-      await _preloadDecks(vocabulary);
-      if (!mounted) return;
-    }
-
-    final personalDecks = _personalDecks;
-    final defaultSaved = _savedDeckByScopeAndKey.containsKey(
-      'source:${widget.source}::${entry.key}',
-    );
-
-    final chosen = await showDialog<String>(
-      context: context,
-      useRootNavigator: false,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: AppColors.grey0,
-        surfaceTintColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Lưu vào bộ từ vựng',
-                            style: designHeading(18, color: AppColors.grey900),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Chọn nơi lưu “${widget.word}”',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: designText(13, color: AppColors.grey600),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 44,
-                    height: 44,
-                    child: IconButton(
-                      tooltip: 'Đóng chọn bộ từ',
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: AppColors.grey700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 320),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _SaveDeckPopupTile(
-                        title: _defaultDeckName,
-                        subtitle: defaultSaved
-                            ? 'Đã lưu trong bộ này'
-                            : 'Mặc định theo bài học',
-                        icon: Icons.auto_stories_outlined,
-                        highlighted: true,
-                        saved: defaultSaved,
-                        onTap: () => Navigator.of(
-                          dialogContext,
-                        ).pop(_defaultDeckChoice),
-                      ),
-                      if (personalDecks.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 4, bottom: 6),
-                          child: Text(
-                            'Bộ từ của bạn',
-                            style: designText(
-                              12,
-                              weight: FontWeight.w600,
-                              color: AppColors.grey600,
-                            ),
-                          ),
-                        ),
-                        for (final deck in personalDecks) ...[
-                          _SaveDeckPopupTile(
-                            title: deck.name,
-                            subtitle:
-                                _savedDeckByScopeAndKey.containsKey(
-                                  '${deck.id}::${entry.key}',
-                                )
-                                ? 'Đã lưu trong bộ này'
-                                : '${deck.totalWords} từ',
-                            icon: Icons.folder_outlined,
-                            highlighted: false,
-                            saved: _savedDeckByScopeAndKey.containsKey(
-                              '${deck.id}::${entry.key}',
-                            ),
-                            onTap: () =>
-                                Navigator.of(dialogContext).pop(deck.id),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    if (!mounted || chosen == null) return;
-    if (chosen == _defaultDeckChoice) {
-      await _saveToTarget(entry, deckId: null, deckLabel: _defaultDeckName);
-      return;
-    }
-    final matched = personalDecks.where((d) => d.id == chosen).toList();
-    if (matched.isNotEmpty) {
-      await _saveToTarget(
-        entry,
-        deckId: matched.first.id,
-        deckLabel: matched.first.name,
-      );
-    }
-  }
-
-  void _openAiChatbot() {
-    widget.onInteraction?.call();
-    Navigator.pop(
-      context,
-      _LookupOpenAiRequest(
-        selectedDeckId: _selectedDeckId,
-        selectedDeckLabel: _selectedDeckLabel,
-        phoneticFallback: _phonetic,
-        savedDeckByScopeAndKey: Map<String, String>.from(
-          _savedDeckByScopeAndKey,
-        ),
-      ),
-    );
-  }
 
   @override
   void dispose() {
@@ -753,8 +400,8 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
     final lower = pos.trim().toLowerCase();
     if (lower.contains('danh') || lower == 'noun' || lower == 'n') {
       return (
-        bg: selected ? const Color(0xFFDCEAFE) : const Color(0xFFF0F6FF),
-        text: const Color(0xFF1E3A8A),
+        bg: selected ? AppColors.blue175 : AppColors.blue50,
+        text: AppColors.blue900,
       );
     }
     if (lower.contains('động') || lower == 'verb' || lower == 'v') {
@@ -765,14 +412,14 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
     }
     if (lower.contains('tính') || lower.contains('adj')) {
       return (
-        bg: selected ? const Color(0xFFFEF0C7) : const Color(0xFFFFFAEB),
-        text: const Color(0xFF78350F),
+        bg: selected ? AppColors.amber70 : AppColors.amber20,
+        text: AppColors.amber950,
       );
     }
     if (lower.contains('trạng') || lower.contains('adv')) {
       return (
-        bg: selected ? const Color(0xFFEDE9FE) : const Color(0xFFF5F3FF),
-        text: const Color(0xFF4C1D95),
+        bg: selected ? AppColors.violet100 : AppColors.violet50,
+        text: AppColors.violet900,
       );
     }
     return (
@@ -787,239 +434,6 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
     return vocabulary.decks.where((d) => !d.isSystem).toList();
   }
 
-  Widget _buildMetaLine() {
-    final singlePos = _availablePos.length == 1 ? _availablePos.first : null;
-    final hasMeta =
-        singlePos != null || _phonetic.isNotEmpty || _lemma != null;
-    if (!hasMeta) return const SizedBox.shrink();
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 6,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if (singlePos != null)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: _posStyle(singlePos, false).bg,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                singlePos,
-                style: designText(
-                  12,
-                  weight: FontWeight.w600,
-                  color: _posStyle(singlePos, false).text,
-                ),
-              ),
-            ),
-          if (_phonetic.isNotEmpty)
-            Text(
-              _phonetic,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: AppColors.grey600,
-              ),
-            ),
-          if (_lemma case final String lemma)
-            Text(
-              'Từ gốc: $lemma',
-              style: designText(
-                13,
-                weight: FontWeight.w500,
-                color: AppColors.primary700,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPosSwitcher() {
-    if (_availablePos.length < 2) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final pos in _availablePos)
-            Builder(
-              builder: (_) {
-                final selected = pos == _selectedPos;
-                final palette = _posStyle(pos, selected);
-                return ChoiceChip(
-                  label: Text(
-                    pos,
-                    style: designText(
-                      12,
-                      weight: FontWeight.w600,
-                      color: palette.text,
-                    ),
-                  ),
-                  selected: selected,
-                  showCheckmark: false,
-                  backgroundColor: palette.bg,
-                  selectedColor: palette.bg,
-                  side: BorderSide(
-                    color: selected ? AppColors.primary500 : Colors.transparent,
-                    width: 1.2,
-                  ),
-                  shape: RoundedRectangleBorder(borderRadius: AppRadius.pill),
-                  onSelected: (_) {
-                    setState(() {
-                      _selectedPos = pos;
-                      _selectedMeaningIndex = 0;
-                      _meaningsExpanded = false;
-                    });
-                  },
-                );
-              },
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActions(_ReadingWordEntry? active) {
-    final canSave = active != null && widget.vocabulary?.active == true;
-    final canAskAi = widget.tutor?.active == true;
-    if (!canSave && !canAskAi) return const SizedBox.shrink();
-
-    final savedName = canSave
-        ? _savedDeckByScopeAndKey['$_targetScopeKey::${active.key}']
-        : null;
-
-    final aiButton = SizedBox(
-      height: 48,
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary800,
-          backgroundColor: AppColors.primary25,
-          side: const BorderSide(color: AppColors.primary200),
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadius.buttonRadius,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-        ),
-        onPressed: _saving ? null : _openAiChatbot,
-        icon: const Icon(
-          Icons.auto_awesome_rounded,
-          size: 18,
-          color: AppColors.primary700,
-        ),
-        label: Text(
-          'Hỏi AI',
-          style: designText(
-            15,
-            weight: FontWeight.w600,
-            color: AppColors.primary800,
-          ),
-        ),
-      ),
-    );
-
-    final saveButton = canSave
-        ? SizedBox(
-            height: 48,
-            child: savedName != null
-                ? OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.grey900,
-                      backgroundColor: AppColors.grey25,
-                      side: const BorderSide(color: AppColors.grey200),
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: AppRadius.buttonRadius,
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                    ),
-                    onPressed: _saving
-                        ? null
-                        : () => _openSaveDeckDialog(active),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.check_rounded,
-                          size: 17,
-                          color: AppColors.primary700,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            savedName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: designText(
-                              14,
-                              weight: FontWeight.w600,
-                              color: AppColors.grey900,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.grey900,
-                      foregroundColor: AppColors.grey0,
-                      elevation: 0,
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: AppRadius.buttonRadius,
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                    ),
-                    onPressed: _saving
-                        ? null
-                        : () => _openSaveDeckDialog(active),
-                    child: Text(
-                      _saving ? 'Đang lưu…' : 'Lưu từ',
-                      style: designText(
-                        15,
-                        weight: FontWeight.w600,
-                        color: AppColors.grey0,
-                      ),
-                    ),
-                  ),
-          )
-        : null;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 18),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final stackVertically =
-              canSave && canAskAi && constraints.maxWidth < 290;
-          if (stackVertically) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                saveButton!,
-                const SizedBox(height: 10),
-                aiButton,
-              ],
-            );
-          }
-          if (canSave && canAskAi) {
-            return Row(
-              children: [
-                Expanded(child: aiButton),
-                const SizedBox(width: 10),
-                Expanded(child: saveButton!),
-              ],
-            );
-          }
-          return saveButton ?? aiButton;
-        },
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1043,7 +457,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
             child: Listener(
               onPointerDown: (_) => widget.onInteraction?.call(),
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(20, 10, 20, 20 + bottomInset),
+                padding: AppSpacing.fromLTRB(20, 10, 20, 20 + bottomInset),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1058,7 +472,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    AppSpacing.gapH12,
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -1070,7 +484,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                             style: designHeading(22, color: AppColors.grey900),
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        AppSpacing.gapW4,
                         SizedBox(
                           width: 48,
                           height: 48,
@@ -1112,16 +526,16 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                     ),
                     _buildMetaLine(),
                     _buildPosSwitcher(),
-                    const SizedBox(height: 14),
+                    AppSpacing.gapH14,
                     if (active != null) ...[
                       Text(
                         active.meaning,
                         style: designHeading(20, color: AppColors.grey900),
                       ),
                       if (active.example.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        AppSpacing.gapH12,
                         Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: AppSpacing.all12,
                           decoration: const BoxDecoration(
                             color: AppColors.grey25,
                             borderRadius: AppRadius.cardSm,
@@ -1139,7 +553,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                                 ),
                               ),
                               if (active.translation.isNotEmpty) ...[
-                                const SizedBox(height: 4),
+                                AppSpacing.gapH4,
                                 Text(
                                   active.translation,
                                   style: designText(
@@ -1154,7 +568,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                         ),
                       ],
                       if (remainingCount > 0) ...[
-                        const SizedBox(height: 6),
+                        AppSpacing.gapH6,
                         AnimatedSize(
                           duration: reduceMotion
                               ? Duration.zero
@@ -1165,7 +579,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    const SizedBox(height: 6),
+                                    AppSpacing.gapH6,
                                     for (var i = 0; i < filtered.length; i++)
                                       if (i !=
                                           _selectedMeaningIndex.clamp(
@@ -1173,16 +587,14 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                                             filtered.length - 1,
                                           ))
                                         Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 8,
-                                          ),
+                                          padding: AppSpacing.bottom8,
                                           child: InkWell(
                                             borderRadius: AppRadius.cardSm,
                                             onTap: () => setState(
                                               () => _selectedMeaningIndex = i,
                                             ),
                                             child: Container(
-                                              padding: const EdgeInsets.all(10),
+                                              padding: AppSpacing.all10,
                                               decoration: const BoxDecoration(
                                                 color: AppColors.grey25,
                                                 borderRadius: AppRadius.cardSm,
@@ -1202,7 +614,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                                                   if (filtered[i]
                                                       .example
                                                       .isNotEmpty) ...[
-                                                    const SizedBox(height: 2),
+                                                    AppSpacing.gapH2,
                                                     Text(
                                                       filtered[i].example,
                                                       style: designText(
@@ -1226,9 +638,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                           child: TextButton(
                             style: TextButton.styleFrom(
                               minimumSize: const Size(48, 40),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
+                              padding: AppSpacing.symmetric(horizontal: 4),
                               foregroundColor: AppColors.primary700,
                             ),
                             onPressed: () => setState(
@@ -1243,7 +653,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                         ),
                       ],
                       if (_isWiktionary) ...[
-                        const SizedBox(height: 4),
+                        AppSpacing.gapH4,
                         Text(
                           'Wiktionary · CC BY-SA 4.0',
                           style: designText(11, color: AppColors.grey600),
@@ -1255,7 +665,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                           'Đang dịch và giải nghĩa…',
                           style: designText(13, color: AppColors.grey600),
                         ),
-                        const SizedBox(height: 8),
+                        AppSpacing.gapH8,
                       ],
                       const LinearProgressIndicator(
                         color: AppColors.primary500,
@@ -1282,7 +692,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                       ),
                     ],
                     if (_saveError case final String error) ...[
-                      const SizedBox(height: 8),
+                      AppSpacing.gapH8,
                       Text(
                         error,
                         style: designText(13, color: AppColors.error200),
@@ -1298,125 +708,4 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
       ),
     );
   }
-}
-
-class _SaveDeckPopupTile extends StatelessWidget {
-  const _SaveDeckPopupTile({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.highlighted,
-    required this.saved,
-    required this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final bool highlighted;
-  final bool saved;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: highlighted ? AppColors.primary25 : AppColors.grey25,
-      borderRadius: AppRadius.cardSm,
-      child: InkWell(
-        borderRadius: AppRadius.cardSm,
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.cardSm,
-            border: Border.all(
-              color: highlighted ? AppColors.primary200 : AppColors.grey100,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: highlighted ? AppColors.primary100 : AppColors.grey0,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  saved ? Icons.check_rounded : icon,
-                  size: 18,
-                  color: highlighted || saved
-                      ? AppColors.primary700
-                      : AppColors.grey700,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: designText(
-                        14,
-                        weight: FontWeight.w600,
-                        color: AppColors.grey900,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: designText(
-                        12,
-                        color: saved ? AppColors.primary700 : AppColors.grey600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                saved
-                    ? Icons.check_circle_rounded
-                    : Icons.chevron_right_rounded,
-                size: 20,
-                color: saved ? AppColors.primary600 : AppColors.grey500,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ReadingWordEntry {
-  const _ReadingWordEntry({
-    required this.english,
-    required this.meaning,
-    required this.sourceLabel,
-    this.phonetic = '',
-    this.partOfSpeech = '',
-    this.example = '',
-    this.translation = '',
-  });
-
-  final String english, meaning, sourceLabel;
-  final String phonetic, partOfSpeech, example, translation;
-  String get key => readingWordSaveKey(english, meaning);
-
-  Json toJson() => {
-    'english': english,
-    'meaning': meaning,
-    if (phonetic.isNotEmpty) 'phonetic': phonetic,
-    if (partOfSpeech.isNotEmpty) 'partOfSpeech': partOfSpeech,
-    if (example.isNotEmpty) 'example': example,
-    if (translation.isNotEmpty) 'translation': translation,
-  };
 }

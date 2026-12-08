@@ -1,7 +1,10 @@
 import React from 'react';
 import { HardDrive, Loader2, Search, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
+import { GlobalPagination } from '@/components/admin/GlobalPagination';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
 import { formatBytesCompact } from '@/lib/admin-validation';
+import { useClientPagination } from '@/lib/use-client-pagination';
 import type { AdminOrphanMediaScanResult } from '@/types/admin';
 import {
   ORPHAN_GRACE_OPTIONS,
@@ -35,6 +38,20 @@ export function SystemOrphanMediaSection({
   onScanOrphans,
   onConfirmCleanup,
 }: SystemOrphanMediaSectionProps): React.ReactElement {
+  const {
+    page,
+    limit,
+    total,
+    totalPages,
+    paginatedItems: visibleOrphans,
+    setPage,
+    setLimit,
+  } = useClientPagination(
+    orphanScan?.orphans ?? [],
+    10,
+    orphanScan ? `${orphanScan.orphanCount}:${orphanScan.totalBlobs}` : 'none',
+  );
+
   return (
     <>
       <section className="rounded-2xl border border-slateDark-100 bg-white p-6 shadow-sm">
@@ -92,7 +109,7 @@ export function SystemOrphanMediaSection({
                 type="button"
                 disabled={scanningOrphans || cleaningOrphans}
                 onClick={() => setConfirmCleanupOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold !text-white shadow-sm transition hover:bg-red-700 hover:!text-white active:!text-white disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>
@@ -151,33 +168,43 @@ export function SystemOrphanMediaSection({
             </div>
 
             {orphanScan.orphans.length > 0 ? (
-              <div className="max-h-64 overflow-y-auto rounded-xl border border-slateDark-100">
-                <table className="min-w-full divide-y divide-slateDark-100 text-left text-xs">
-                  <thead className="bg-slateDark-25 text-[11px] font-bold uppercase tracking-wider text-slateDark-600">
-                    <tr>
-                      <th className="px-4 py-2.5">Khóa lưu trữ (Blob Key)</th>
-                      <th className="px-4 py-2.5">Dung lượng</th>
-                      <th className="px-4 py-2.5">Cập nhật lần cuối</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slateDark-100 bg-white">
-                    {orphanScan.orphans.slice(0, 100).map((item) => (
-                      <tr key={item.key}>
-                        <td className="px-4 py-2 font-mono text-[11px] text-slateDark-900">
-                          {item.key}
-                        </td>
-                        <td className="px-4 py-2 font-mono text-[11px] text-slateDark-700">
-                          {formatBytesCompact(item.size)}
-                        </td>
-                        <td className="px-4 py-2 font-mono text-[11px] text-slateDark-700">
-                          {item.lastModified
-                            ? formatDateTime(item.lastModified)
-                            : '—'}
-                        </td>
+              <div className={ADMIN_TABLE_CLASSES.card}>
+                <div className={ADMIN_TABLE_CLASSES.scroll}>
+                  <table className={ADMIN_TABLE_CLASSES.tableXs}>
+                    <thead className={ADMIN_TABLE_CLASSES.thead}>
+                      <tr>
+                        <th className="px-4 py-3.5">Khóa lưu trữ (Blob Key)</th>
+                        <th className="px-4 py-3.5">Dung lượng</th>
+                        <th className="px-4 py-3.5">Cập nhật lần cuối</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className={ADMIN_TABLE_CLASSES.tbody}>
+                      {visibleOrphans.map((item) => (
+                        <tr key={item.key} className={ADMIN_TABLE_CLASSES.row}>
+                          <td className="px-4 py-3 font-mono text-[11px] text-slateDark-900">
+                            {item.key}
+                          </td>
+                          <td className="px-4 py-3 font-mono text-[11px] text-slateDark-700">
+                            {formatBytesCompact(item.size)}
+                          </td>
+                          <td className="px-4 py-3 font-mono text-[11px] text-slateDark-700">
+                            {item.lastModified
+                              ? formatDateTime(item.lastModified)
+                              : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <GlobalPagination
+                  page={page}
+                  limit={limit}
+                  total={total}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                  onLimitChange={setLimit}
+                />
               </div>
             ) : (
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-xs font-medium text-emerald-800">

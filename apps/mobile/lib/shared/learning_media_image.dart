@@ -6,6 +6,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/config/app_config.dart';
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_radius.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import 'network_media_disk_cache.dart';
 
 const Set<String> kBundledIllustrations = {
@@ -448,9 +451,9 @@ Future<void> showZoomableIllustrationDialog(
 }) => showDialog<void>(
   context: context,
   builder: (dialogContext) => Dialog(
-    backgroundColor: Colors.black87,
-    insetPadding: const EdgeInsets.all(16),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    backgroundColor: AppColors.black87,
+    insetPadding: AppSpacing.allMd,
+    shape: const RoundedRectangleBorder(borderRadius: AppRadius.lgRadius),
     clipBehavior: Clip.antiAlias,
     child: SafeArea(
       child: Column(
@@ -458,7 +461,12 @@ Future<void> showZoomableIllustrationDialog(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
+            padding: AppSpacing.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.s10,
+              AppSpacing.s6,
+              AppSpacing.s10,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -466,17 +474,17 @@ Future<void> showZoomableIllustrationDialog(
                     title ?? 'Quan sát tranh',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                    style: AppTextStyles.custom(
+                      color: AppColors.white,
+                      size: AppTextSizes.xl,
+                      weight: FontWeight.w600,
                     ),
                   ),
                 ),
                 IconButton(
                   tooltip: 'Đóng ảnh phóng to',
                   onPressed: () => Navigator.of(dialogContext).pop(),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white),
+                  icon: const Icon(Icons.close_rounded, color: AppColors.white),
                 ),
               ],
             ),
@@ -493,17 +501,25 @@ Future<void> showZoomableIllustrationDialog(
                 baseUrlResolver: baseUrlResolver,
                 width: double.infinity,
                 fit: BoxFit.contain,
-                backgroundColor: Colors.transparent,
+                backgroundColor: AppColors.transparent,
                 semanticLabel: title ?? 'Ảnh minh họa phóng to',
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+            padding: AppSpacing.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.s10,
+              AppSpacing.md,
+              AppSpacing.s14,
+            ),
             child: Text(
               caption ?? 'Chụm hoặc kéo để phóng to chi tiết trong tranh.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
+              style: AppTextStyles.custom(
+                color: AppColors.white70,
+                size: AppTextSizes.mdSm,
+              ),
             ),
           ),
         ],

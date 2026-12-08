@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 
@@ -30,19 +33,19 @@ class SpeakingContentFeedback extends StatelessWidget {
             children: [
               for (var index = 0; index < strengths.length; index++)
                 Padding(
-                  padding: EdgeInsets.only(top: index == 0 ? 0 : 10),
+                  padding: AppSpacing.only(top: index == 0 ? 0 : AppSpacing.s10),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Padding(
-                        padding: EdgeInsets.only(top: 3),
+                        padding: AppSpacing.top2,
                         child: Icon(
                           Icons.check_rounded,
                           size: 16,
                           color: AppColors.primary700,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      AppSpacing.gapW8,
                       Expanded(
                         child: ContextualLookupText.plain(
                           strengths[index],
@@ -55,7 +58,7 @@ class SpeakingContentFeedback extends StatelessWidget {
             ],
           ),
         if (strengths.isNotEmpty && improvements.isNotEmpty)
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
         if (improvements.isNotEmpty)
           _FeedbackSection(
             id: 'improvements',
@@ -68,7 +71,7 @@ class SpeakingContentFeedback extends StatelessWidget {
               for (var index = 0; index < improvements.length; index++) ...[
                 if (index > 0)
                   const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    padding: AppSpacing.vertical16,
                     child: Divider(height: 1, color: AppColors.grey100),
                   ),
                 Text(
@@ -79,28 +82,28 @@ class SpeakingContentFeedback extends StatelessWidget {
                     weight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
                 Text(
                   'Bạn đã nói',
                   style: designText(12, color: AppColors.grey800),
                 ),
-                const SizedBox(height: 4),
+                AppSpacing.gapH4,
                 ContextualLookupText.plain(
                   improvements[index]['quote']?.toString() ?? '',
                   style: designText(15, weight: FontWeight.w600, height: 1.5),
                 ),
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
                 ContextualLookupText.plain(
                   improvements[index]['explanationVi']?.toString() ?? '',
                   style: designText(14, color: AppColors.grey800, height: 1.5),
                 ),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
+                  padding: AppSpacing.all12,
+                  decoration: const BoxDecoration(
                     color: AppColors.primary25,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: AppRadius.tagRadius,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,7 +116,7 @@ class SpeakingContentFeedback extends StatelessWidget {
                           weight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      AppSpacing.gapH4,
                       ContextualLookupText.plain(
                         improvements[index]['suggestion']?.toString() ?? '',
                         style: designText(15, height: 1.5),
@@ -150,8 +153,8 @@ class _FeedbackSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(12)),
-      side: BorderSide.none,
+      borderRadius: AppRadius.cardSm,
+      side: AppBorders.none,
     );
     return Material(
       color: background,
@@ -165,8 +168,13 @@ class _FeedbackSection extends StatelessWidget {
         collapsedBackgroundColor: background,
         iconColor: color,
         collapsedIconColor: AppColors.grey800,
-        tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+        tilePadding: AppSpacing.horizontal12,
+        childrenPadding: AppSpacing.fromLTRB(
+          AppSpacing.s12,
+          0,
+          AppSpacing.s12,
+          AppSpacing.md,
+        ),
         minTileHeight: 56,
         leading: Icon(icon, color: color, size: 22),
         title: Row(
@@ -177,12 +185,15 @@ class _FeedbackSection extends StatelessWidget {
                 style: designText(15, weight: FontWeight.w600, height: 1.4),
               ),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(6),
+              padding: AppSpacing.symmetric(
+                horizontal: AppSpacing.s7,
+                vertical: AppSpacing.s3,
+              ),
+              decoration: const BoxDecoration(
+                color: AppColors.white,
+                borderRadius: AppRadius.xsRadius,
               ),
               child: Text(
                 '$count',

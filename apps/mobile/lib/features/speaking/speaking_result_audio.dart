@@ -4,7 +4,10 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 
 /// Slices an exact word clip from a 16 kHz PCM16 mono WAV buffer in memory,
@@ -424,11 +427,11 @@ class SpeakingResultAudioState extends State<SpeakingResultAudio>
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppColors.grey100),
+    padding: AppSpacing.tileSmPadding,
+    decoration: const BoxDecoration(
+      color: AppColors.white,
+      borderRadius: AppRadius.cardRadius,
+      border: AppBorders.subtle,
     ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -448,7 +451,7 @@ class SpeakingResultAudioState extends State<SpeakingResultAudio>
                 playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
               ),
             ),
-            const SizedBox(width: 12),
+            AppSpacing.gapW12,
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -457,7 +460,7 @@ class SpeakingResultAudioState extends State<SpeakingResultAudio>
                     'Nghe lại bản thu',
                     style: designText(14, weight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 2),
+                  AppSpacing.gapH2,
                   Text(
                     '${time(position)} / ${time(duration)}',
                     style: designText(12, color: AppColors.grey800),

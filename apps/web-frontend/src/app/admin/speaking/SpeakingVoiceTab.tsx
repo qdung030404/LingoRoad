@@ -4,6 +4,7 @@ import React from 'react';
 import { AlertTriangle, Clock, Eye, Lock, MessageSquare, RefreshCw, RotateCcw, Search, XCircle } from 'lucide-react';
 import { GlobalPagination } from '@/components/admin/GlobalPagination';
 import { LegacyStatCard } from '@/components/admin/LegacyStatCard';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
 import {
   formatDateTime,
   PAGE_LIMITS,
@@ -200,10 +201,10 @@ export function SpeakingVoiceTab({
     </div>
 
     {/* Bảng Hội thoại Voice AI */}
-    <div className="overflow-hidden rounded-2xl border border-slateDark-100 bg-white shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase text-slateDark-700">
+    <div className={ADMIN_TABLE_CLASSES.card}>
+      <div className={ADMIN_TABLE_CLASSES.scroll}>
+        <table className={ADMIN_TABLE_CLASSES.tableXs}>
+          <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
               <th className="px-5 py-3.5">Học viên</th>
               <th className="px-4 py-3.5">Chủ đề & Số lượt</th>
@@ -213,7 +214,7 @@ export function SpeakingVoiceTab({
               <th className="px-5 py-3.5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slateDark-100">
+          <tbody className={ADMIN_TABLE_CLASSES.tbody}>
             {voiceLoading ? (
               <tr>
                 <td
@@ -237,7 +238,7 @@ export function SpeakingVoiceTab({
                 <tr
                   key={vc.id}
                   onClick={() => void openVoiceDrawer(vc.id)}
-                  className="cursor-pointer transition hover:bg-slateDark-25"
+                  className={`cursor-pointer ${ADMIN_TABLE_CLASSES.row}`}
                 >
                   <td className="px-5 py-3.5">
                     <p className="font-bold text-slateDark-900">

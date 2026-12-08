@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
+import '../core/theme/app_spacing.dart';
 import '../core/theme/app_typography.dart';
 import 'figma_widgets.dart';
 
@@ -63,7 +65,7 @@ class _CustomAppTextFieldState extends State<CustomAppTextField> {
           Text(
             widget.label!,
             style: AppTextStyles.bodyStrong.copyWith(
-              fontSize: 14,
+              fontSize: AppTextSizes.base,
               fontWeight: FontWeight.w500,
               letterSpacing: -.42,
               color: isDark
@@ -71,7 +73,7 @@ class _CustomAppTextFieldState extends State<CustomAppTextField> {
                   : AppColors.textPrimaryLight,
             ),
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
         ],
         TextFormField(
           controller: widget.controller,
@@ -108,7 +110,7 @@ class _CustomAppTextFieldState extends State<CustomAppTextField> {
                 ? (isDark ? AppColors.surfaceDark : AppColors.grey50)
                 : (isDark ? AppColors.grey800 : AppColors.grey50),
             prefixIcon: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: AppSpacing.all12,
               child:
                   widget.prefixIcon ??
                   FigmaAsset(
@@ -138,29 +140,29 @@ class _CustomAppTextFieldState extends State<CustomAppTextField> {
                     },
                   )
                 : widget.suffixIcon,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
+            contentPadding: AppSpacing.symmetric(
+              horizontal: AppSpacing.s12,
+              vertical: AppSpacing.s14,
             ),
             border: OutlineInputBorder(
               borderRadius: AppRadius.inputRadius,
-              borderSide: BorderSide(color: Colors.transparent),
+              borderSide: AppBorders.side(AppColors.transparent),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: AppRadius.inputRadius,
-              borderSide: BorderSide(color: Colors.transparent),
+              borderSide: AppBorders.side(AppColors.transparent),
             ),
-            focusedBorder: const OutlineInputBorder(
+            focusedBorder: OutlineInputBorder(
               borderRadius: AppRadius.inputRadius,
-              borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+              borderSide: AppBorders.side(AppColors.primary, width: 1.5),
             ),
-            errorBorder: const OutlineInputBorder(
+            errorBorder: OutlineInputBorder(
               borderRadius: AppRadius.inputRadius,
-              borderSide: BorderSide(color: AppColors.error100, width: 1.0),
+              borderSide: AppBorders.side(AppColors.error100),
             ),
-            focusedErrorBorder: const OutlineInputBorder(
+            focusedErrorBorder: OutlineInputBorder(
               borderRadius: AppRadius.inputRadius,
-              borderSide: BorderSide(color: AppColors.error100, width: 1.5),
+              borderSide: AppBorders.side(AppColors.error100, width: 1.5),
             ),
           ),
         ),

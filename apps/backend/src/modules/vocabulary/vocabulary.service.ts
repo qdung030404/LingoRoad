@@ -5,61 +5,25 @@ import { PrismaService } from '../prisma/prisma.service';
 import { VocabularyCommandService } from './vocabulary-command.service';
 import { VocabularyBatchWordItemDto, VocabularyCreateBatchWordsDto, VocabularyCreateDeckDto, VocabularyCreateWordDto, VocabularyListQuery, VocabularyUpdateDeckDto, VocabularyUpdateWordDto, VocabularyVersionDto } from './vocabulary.dto';
 import { Db, vocabConflict, vocabInvalid, vocabMissing, wordView } from './vocabulary.types';
+import {
+  buildDeckViewHelper,
+  buildWordDataHelper,
+  canEditDeckCover,
+  findLessonVocabularyDeckHelper,
+  LessonVocabularySource,
+  RawDeckStatsRow,
+  saveLookupWordToDeckHelper,
+  saveReadingWordHelper,
+  wordDedupeKey,
+} from './vocabulary-lesson-save.helper';
 
-export enum LessonVocabularySource {
-  Reading = 'reading',
-  Listening = 'listening',
-  Speaking = 'speaking',
-  Grammar = 'grammar',
-  Writing = 'writing',
-  AiTutor = 'ai_tutor',
-  General = 'general',
-}
-
-const LESSON_VOCABULARY_DECKS: Record<LessonVocabularySource, { key: string; name: string }> = {
-  [LessonVocabularySource.Reading]: { key: 'READING_WORDS', name: 'Từ vựng Bài đọc' },
-  [LessonVocabularySource.Listening]: { key: 'LISTENING_WORDS', name: 'Từ vựng Bài nghe' },
-  [LessonVocabularySource.Speaking]: { key: 'SPEAKING_WORDS', name: 'Từ vựng Bài nói' },
-  [LessonVocabularySource.Grammar]: { key: 'GRAMMAR_WORDS', name: 'Từ vựng Ngữ pháp' },
-  [LessonVocabularySource.Writing]: { key: 'WRITING_WORDS', name: 'Từ vựng Luyện viết' },
-  [LessonVocabularySource.AiTutor]: { key: 'AI_TUTOR_WORDS', name: 'Từ vựng Trợ lý AI' },
-  [LessonVocabularySource.General]: { key: 'SAVED_WORDS', name: 'Từ đã lưu' },
-};
-
-const wordDedupeKey = (english: string, partOfSpeech: string): string =>
-  JSON.stringify([english.trim().toLowerCase(), partOfSpeech.trim().toLowerCase()]);
-
-const canEditDeckCover = (deck: Pick<VocabularyDeck, 'sourceTopicId' | 'systemKey'>): boolean =>
-  deck.sourceTopicId == null && deck.systemKey == null;
-
-type RawDeckStatsRow = {
-  id: string;
-  name: string;
-  systemKey?: string | null;
-  coverImageUrl: string | null;
-  version: number;
-  deletedAt: Date | string | null;
-  createdAt: Date | string;
-  totalWords: number;
-  rememberedWords: number;
-  reviewedWords: number;
-  activeAttemptId: string | null;
-};
+export { LessonVocabularySource };
 
 @Injectable()
 export class VocabularyService {
   constructor(private readonly prisma: PrismaService, private readonly commands: VocabularyCommandService) {}
-  private async findLessonVocabularyDeck(db: Db, userId: string, source: LessonVocabularySource) {
-    const { key, name } = LESSON_VOCABULARY_DECKS[source];
-    const deck = await db.vocabularyDeck.findFirst({
-      where: { userId, systemKey: key, deletedAt: null },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    });
-    if (deck || source !== LessonVocabularySource.Reading) return deck;
-    return db.vocabularyDeck.findFirst({
-      where: { userId, deletedAt: null, name: { equals: name, mode: 'insensitive' } },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    });
+  private findLessonVocabularyDeck(db: Db, userId: string, source: LessonVocabularySource) {
+    return findLessonVocabularyDeckHelper(db, userId, source);
   }
   async ownedDeck(db: Db, userId: string, id: string, includeDeleted = false) {
     const deck = await db.vocabularyDeck.findFirst({ where: { id, userId, ...(!includeDeleted ? { deletedAt: null } : {}) } });
@@ -97,39 +61,8 @@ export class VocabularyService {
     const statsByDeck = new Map(wordStats.map(row => [row.deckId, row]));
     const activeByDeck = new Map(activeAttempts.map(row => [row.deckId, row.id]));
     return decks.map(deck =>
-      this.buildDeckView(deck, statsByDeck.get(deck.id), activeByDeck.get(deck.id) ?? null),
+      buildDeckViewHelper(deck, statsByDeck.get(deck.id), activeByDeck.get(deck.id) ?? null),
     );
-  }
-  private buildDeckView(
-    deck: {
-      id: string;
-      name: string;
-      systemKey?: string | null;
-      coverImageUrl: string | null;
-      version: number;
-      deletedAt: Date | string | null;
-      createdAt: Date | string;
-    },
-    stats?: { totalWords?: number; rememberedWords?: number; reviewedWords?: number },
-    activeAttemptId: string | null = null,
-  ) {
-    const totalWords = Number(stats?.totalWords ?? 0);
-    const rememberedWords = Number(stats?.rememberedWords ?? 0);
-    const reviewedWords = Number(stats?.reviewedWords ?? 0);
-    return {
-      id: deck.id,
-      name: deck.name,
-      systemKey: deck.systemKey ?? null,
-      coverImageUrl: deck.coverImageUrl ?? null,
-      version: Number(deck.version),
-      deletedAt: deck.deletedAt ? new Date(deck.deletedAt) : null,
-      createdAt: new Date(deck.createdAt),
-      totalWords,
-      rememberedWords,
-      needsReviewWords: totalWords - rememberedWords,
-      reviewedWords,
-      activeAttemptId,
-    };
   }
   private async deckView(db: Db, deck: VocabularyDeck) {
     return (await this.deckViews(db, deck.userId, [deck]))[0];
@@ -258,7 +191,7 @@ export class VocabularyService {
     `;
     if (cursor && !row?.cursorValid) vocabMissing();
     const deckRows = Array.isArray(row?.decks) ? row.decks : [];
-    const items = deckRows.map(deck => this.buildDeckView(deck, deck, deck.activeAttemptId ?? null));
+    const items = deckRows.map(deck => buildDeckViewHelper(deck, deck, deck.activeAttemptId ?? null));
     return {
       items,
       nextCursor: row?.hasMore && items.length > 0 ? items[items.length - 1].id : null,
@@ -324,16 +257,7 @@ export class VocabularyService {
     return this.updateDeck(userId, id, dto, true);
   }
   private wordData(dto: VocabularyCreateWordDto | VocabularyBatchWordItemDto, old?: VocabularyWord) {
-    const english = dto.english.trim(), meaning = dto.meaning.trim();
-    if (!english || !meaning) vocabInvalid('Nhập từ tiếng Anh và nghĩa.');
-    const aliases = dto.acceptedAnswers ?? old?.acceptedAnswers.filter(a => a !== old.english) ?? [];
-    if (aliases.some(a => !a.trim())) vocabInvalid('Đáp án thay thế không được rỗng.');
-    const alternatives = [...new Set(aliases.map(a => a.trim()).filter(a => a !== english))];
-    if (alternatives.length > 10) vocabInvalid('Chỉ thêm tối đa 10 đáp án thay thế.');
-    return { english, meaning, phonetic: dto.phonetic ?? old?.phonetic ?? '', partOfSpeech: dto.partOfSpeech ?? old?.partOfSpeech ?? '',
-      example: dto.example ?? old?.example ?? '', translation: dto.translation ?? old?.translation ?? '',
-      imageUrl: dto.imageUrl === undefined ? old?.imageUrl ?? null : dto.imageUrl,
-      acceptedAnswers: [english, ...alternatives] };
+    return buildWordDataHelper(dto, old);
   }
   async createWord(userId: string, deckId: string, dto: VocabularyCreateWordDto) {
     const receipt = await this.commands.execute(userId, dto.commandId, 'CREATE_WORD', deckId, dto, async db => {
@@ -589,7 +513,7 @@ export class VocabularyService {
         reviewedWords,
         completedReviewCount,
       },
-      decks: deckRows.map(deck => this.buildDeckView(deck, deck, deck.activeAttemptId ?? null)),
+      decks: deckRows.map(deck => buildDeckViewHelper(deck, deck, deck.activeAttemptId ?? null)),
       hasMoreDecks: Boolean(row?.hasMoreDecks),
       curatedDecks: row?.curatedDecks ?? {},
     };
@@ -608,126 +532,29 @@ export class VocabularyService {
     };
   }
 
-  async saveReadingWord(userId: string, dto: VocabularyCreateWordDto, source = LessonVocabularySource.Reading) {
-    const normalized = this.wordData(dto);
-    const { key, name } = LESSON_VOCABULARY_DECKS[source];
-    const action = `SAVE_${source.toUpperCase()}_WORD`;
-    const receipt = await this.commands.execute(userId, dto.commandId, action, `${source}-deck`, dto, async db => {
-      let deck = await this.findLessonVocabularyDeck(db, userId, source);
-      if (!deck) {
-        deck = await db.vocabularyDeck.create({
-          data: { userId, name, systemKey: key },
-        });
-      } else if (deck.systemKey !== key) {
-        deck = await db.vocabularyDeck.update({
-          where: { id: deck.id },
-          data: { systemKey: key },
-        });
-      }
-      const existing = await db.vocabularyWord.findFirst({
-        where: {
-          deckId: deck.id,
-          deletedAt: null,
-          english: { equals: normalized.english, mode: 'insensitive' },
-          meaning: { equals: normalized.meaning, mode: 'insensitive' },
-        },
-        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-      });
-      if (existing) {
-        const needsImage = !existing.imageUrl && Boolean(normalized.imageUrl);
-        const needsPos = !existing.partOfSpeech && Boolean(normalized.partOfSpeech);
-        if (needsImage || needsPos) {
-          const updated = await db.vocabularyWord.update({
-            where: { id: existing.id },
-            data: {
-              ...(needsImage ? { imageUrl: normalized.imageUrl } : {}),
-              ...(needsPos ? { partOfSpeech: normalized.partOfSpeech } : {}),
-              version: { increment: 1 },
-            },
-          });
-          return {
-            targetId: updated.id,
-            appliedVersion: updated.version,
-            result: { deckId: deck.id, wordId: updated.id, alreadyExisted: true },
-          };
-        }
-        return {
-          targetId: existing.id,
-          appliedVersion: existing.version,
-          result: { deckId: deck.id, wordId: existing.id, alreadyExisted: true },
-        };
-      }
-      const word = await db.vocabularyWord.create({ data: { deckId: deck.id, ...normalized } });
-      return {
-        targetId: word.id,
-        appliedVersion: word.version,
-        result: { deckId: deck.id, wordId: word.id, alreadyExisted: false },
-      };
+  saveReadingWord(userId: string, dto: VocabularyCreateWordDto, source = LessonVocabularySource.Reading) {
+    return saveReadingWordHelper({
+      prisma: this.prisma,
+      commands: this.commands,
+      userId,
+      dto,
+      source,
+      ownedDeck: (db, uid, id, includeDeleted) => this.ownedDeck(db, uid, id, includeDeleted),
+      deckView: (db, deck) => this.deckView(db, deck),
+      readWord: (uid, id) => this.readWord(uid, id),
     });
-    const result = receipt.result as { deckId: string; alreadyExisted?: boolean };
-    const deck = await this.ownedDeck(this.prisma, userId, result.deckId, true);
-    return {
-      receipt: this.commands.view(receipt),
-      deck: await this.deckView(this.prisma, deck),
-      word: await this.readWord(userId, receipt.targetId),
-      alreadyExisted: Boolean(result.alreadyExisted),
-    };
   }
 
-  async saveLookupWordToDeck(userId: string, deckId: string, dto: VocabularyCreateWordDto) {
-    const normalized = this.wordData(dto);
-    const receipt = await this.commands.execute(userId, dto.commandId, 'SAVE_LOOKUP_WORD_TO_DECK', deckId, dto, async db => {
-      await this.ownedDeck(db, userId, deckId);
-      const existing = await db.vocabularyWord.findFirst({
-        where: {
-          deckId,
-          deletedAt: null,
-          english: { equals: normalized.english, mode: 'insensitive' },
-          OR: [
-            { meaning: { equals: normalized.meaning, mode: 'insensitive' } },
-            { partOfSpeech: { equals: normalized.partOfSpeech, mode: 'insensitive' } },
-          ],
-        },
-        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-      });
-      if (existing) {
-        const needsImage = !existing.imageUrl && Boolean(normalized.imageUrl);
-        const needsPos = !existing.partOfSpeech && Boolean(normalized.partOfSpeech);
-        if (needsImage || needsPos) {
-          const updated = await db.vocabularyWord.update({
-            where: { id: existing.id },
-            data: {
-              ...(needsImage ? { imageUrl: normalized.imageUrl } : {}),
-              ...(needsPos ? { partOfSpeech: normalized.partOfSpeech } : {}),
-              version: { increment: 1 },
-            },
-          });
-          return {
-            targetId: updated.id,
-            appliedVersion: updated.version,
-            result: { deckId, wordId: updated.id, alreadyExisted: true },
-          };
-        }
-        return {
-          targetId: existing.id,
-          appliedVersion: existing.version,
-          result: { deckId, wordId: existing.id, alreadyExisted: true },
-        };
-      }
-      const word = await db.vocabularyWord.create({ data: { deckId, ...normalized } });
-      return {
-        targetId: word.id,
-        appliedVersion: word.version,
-        result: { deckId, wordId: word.id, alreadyExisted: false },
-      };
+  saveLookupWordToDeck(userId: string, deckId: string, dto: VocabularyCreateWordDto) {
+    return saveLookupWordToDeckHelper({
+      prisma: this.prisma,
+      commands: this.commands,
+      userId,
+      deckId,
+      dto,
+      ownedDeck: (db, uid, id, includeDeleted) => this.ownedDeck(db, uid, id, includeDeleted),
+      deckView: (db, deck) => this.deckView(db, deck),
+      readWord: (uid, id) => this.readWord(uid, id),
     });
-    const result = receipt.result as { deckId: string; alreadyExisted?: boolean };
-    const deck = await this.ownedDeck(this.prisma, userId, result.deckId, true);
-    return {
-      receipt: this.commands.view(receipt),
-      deck: await this.deckView(this.prisma, deck),
-      word: await this.readWord(userId, receipt.targetId),
-      alreadyExisted: Boolean(result.alreadyExisted),
-    };
   }
 }

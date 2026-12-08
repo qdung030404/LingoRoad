@@ -2,13 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
-import 'dictionary_theme.dart';
 import 'offline_dictionary_models.dart';
 import 'offline_sentence_translator.dart';
+part 'dictionary_word_detail_view.dart';
 
 class DictionaryEmptyWelcomeView extends StatelessWidget {
   const DictionaryEmptyWelcomeView({
@@ -29,14 +32,19 @@ class DictionaryEmptyWelcomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.s14,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       children: [
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpacing.cardPadding,
           decoration: BoxDecoration(
             color: AppColors.grey0,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: DictionaryPalette.petrolBorder),
+            borderRadius: AppRadius.cardLgRadius,
+            border: AppBorders.solid(AppColors.petrolBorder),
             boxShadow: AppShadows.level1,
           ),
           child: Column(
@@ -47,22 +55,22 @@ class DictionaryEmptyWelcomeView extends StatelessWidget {
                   Container(
                     width: 34,
                     height: 34,
-                    decoration: BoxDecoration(
-                      color: DictionaryPalette.petrolIconBg,
-                      borderRadius: BorderRadius.circular(10),
+                    decoration: const BoxDecoration(
+                      color: AppColors.petrolIconBg,
+                      borderRadius: AppRadius.smRadius,
                     ),
                     child: const Icon(
                       Icons.auto_stories_rounded,
                       size: 18,
-                      color: DictionaryPalette.petrolInk,
+                      color: AppColors.petrolInk,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   Expanded(
                     child: Text(
                       'Tra 126.000+ từ & dịch cả câu ngoại tuyến',
                       style: designText(
-                        14,
+                        AppTextSizes.base,
                         weight: FontWeight.w700,
                         color: AppColors.grey900,
                       ),
@@ -70,51 +78,51 @@ class DictionaryEmptyWelcomeView extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
               Text(
                 'Gõ từ tiếng Anh, tiếng Việt có/không dấu để xem IPA & ví dụ, hoặc chuyển sang tab Dịch câu để dịch nguyên đoạn.',
                 style: designText(
-                  12.5,
+                  AppTextSizes.smPlus,
                   color: AppColors.grey700,
                   height: 1.45,
                 ),
               ),
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
               InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.cardSm,
                 onTap: onOpenTranslateMode,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 9,
+                  padding: AppSpacing.symmetric(
+                    horizontal: AppSpacing.s12,
+                    vertical: AppSpacing.s9,
                   ),
                   decoration: BoxDecoration(
-                    color: DictionaryPalette.petrolBg,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: DictionaryPalette.petrolBorder),
+                    color: AppColors.petrolBg,
+                    borderRadius: AppRadius.cardSm,
+                    border: AppBorders.solid(AppColors.petrolBorder),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.translate_rounded,
                         size: 17,
-                        color: DictionaryPalette.petrolInk,
+                        color: AppColors.petrolInk,
                       ),
-                      const SizedBox(width: 8),
+                      AppSpacing.gapW8,
                       Expanded(
                         child: Text(
                           'Muốn dịch cả câu dài? Mở chế độ Dịch câu',
                           style: designText(
-                            12.5,
+                            AppTextSizes.smPlus,
                             weight: FontWeight.w600,
-                            color: DictionaryPalette.petrolInk,
+                            color: AppColors.petrolInk,
                           ),
                         ),
                       ),
                       const Icon(
                         Icons.chevron_right_rounded,
                         size: 18,
-                        color: DictionaryPalette.petrolInk,
+                        color: AppColors.petrolInk,
                       ),
                     ],
                   ),
@@ -124,21 +132,21 @@ class DictionaryEmptyWelcomeView extends StatelessWidget {
           ),
         ),
         if (history.isNotEmpty) ...[
-          const SizedBox(height: 18),
+          AppSpacing.gapH18,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Tra gần đây',
                 style: designText(
-                  13,
+                  AppTextSizes.mdSm,
                   weight: FontWeight.w700,
                   color: AppColors.grey700,
                 ),
               ),
               TextButton(
                 style: TextButton.styleFrom(
-                  foregroundColor: DictionaryPalette.petrolInk,
+                  foregroundColor: AppColors.petrolInk,
                   visualDensity: VisualDensity.compact,
                 ),
                 onPressed: onClearHistory,
@@ -146,7 +154,7 @@ class DictionaryEmptyWelcomeView extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -156,13 +164,13 @@ class DictionaryEmptyWelcomeView extends StatelessWidget {
                   label: Text(
                     w,
                     style: designText(
-                      13,
+                      AppTextSizes.mdSm,
                       weight: FontWeight.w500,
                       color: AppColors.grey900,
                     ),
                   ),
                   backgroundColor: AppColors.grey0,
-                  side: const BorderSide(color: AppColors.grey200),
+                  side: AppBorders.outlineSide,
                   shape: const StadiumBorder(),
                   onPressed: () => onTapHistory(w),
                   onDeleted: () => onDeleteHistory(w),
@@ -189,11 +197,11 @@ class DictionaryInlineSentenceBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final inline = inlineResult;
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: AppSpacing.all14,
       decoration: BoxDecoration(
-        color: DictionaryPalette.petrolBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: DictionaryPalette.petrolBorder),
+        color: AppColors.petrolBg,
+        borderRadius: AppRadius.cardRadius,
+        border: AppBorders.solid(AppColors.petrolBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,37 +211,37 @@ class DictionaryInlineSentenceBanner extends StatelessWidget {
               const Icon(
                 Icons.translate_rounded,
                 size: 16,
-                color: DictionaryPalette.petrolInk,
+                color: AppColors.petrolInk,
               ),
-              const SizedBox(width: 6),
+              AppSpacing.gapW6,
               Text(
                 'Bản dịch cả câu (ngoại tuyến)',
                 style: designText(
-                  12,
+                  AppTextSizes.sm,
                   weight: FontWeight.w700,
-                  color: DictionaryPalette.petrolInk,
+                  color: AppColors.petrolInk,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           if (inline != null && inline.translatedText.isNotEmpty) ...[
             Text(
               inline.translatedText,
               style: designText(
-                15,
+                AppTextSizes.lg,
                 weight: FontWeight.w600,
                 color: AppColors.grey900,
                 height: 1.45,
               ),
             ),
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
           ],
           InkWell(
             borderRadius: AppRadius.pill,
             onTap: onOpenTranslateTab,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
+              padding: AppSpacing.symmetric(vertical: AppSpacing.xxs),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -242,16 +250,16 @@ class DictionaryInlineSentenceBanner extends StatelessWidget {
                         ? 'Mở chế độ Dịch câu & tách từ vựng'
                         : 'Dịch cả câu này ngoại tuyến',
                     style: designText(
-                      12.5,
+                      AppTextSizes.smPlus,
                       weight: FontWeight.w700,
-                      color: DictionaryPalette.petrol,
+                      color: AppColors.petrol,
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  AppSpacing.gapW4,
                   const Icon(
                     Icons.arrow_forward_rounded,
                     size: 15,
-                    color: DictionaryPalette.petrol,
+                    color: AppColors.petrol,
                   ),
                 ],
               ),
@@ -281,15 +289,20 @@ class DictionaryWordHitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.grey0,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: AppRadius.cardRadius,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.cardRadius,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+          padding: AppSpacing.fromLTRB(
+            AppSpacing.s14,
+            AppSpacing.s12,
+            AppSpacing.sm,
+            AppSpacing.s12,
+          ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.grey100),
+            borderRadius: AppRadius.cardRadius,
+            border: AppBorders.subtle,
             boxShadow: AppShadows.level1,
           ),
           child: Row(
@@ -307,7 +320,7 @@ class DictionaryWordHitCard extends StatelessWidget {
                         Text(
                           hit.word,
                           style: designText(
-                            16,
+                            AppTextSizes.xl,
                             weight: FontWeight.w700,
                             color: AppColors.grey900,
                           ),
@@ -315,45 +328,37 @@ class DictionaryWordHitCard extends StatelessWidget {
                         if (hit.phonetic.isNotEmpty)
                           Text(
                             hit.phonetic,
-                            style: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 12.5,
-                              color: AppColors.grey600,
+                            style: AppTextStyles.ipa(
+                              fontSize: AppTextSizes.smPlus,
                             ),
                           ),
                         if (hit.partOfSpeech.isNotEmpty)
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: DictionaryPalette.petrolIconBg,
-                              borderRadius: BorderRadius.circular(6),
+                            padding: AppSpacing.pillXsPadding,
+                            decoration: const BoxDecoration(
+                              color: AppColors.petrolIconBg,
+                              borderRadius: AppRadius.xsRadius,
                             ),
                             child: Text(
                               hit.partOfSpeech,
                               style: designText(
-                                11,
+                                AppTextSizes.xs,
                                 weight: FontWeight.w600,
-                                color: DictionaryPalette.petrolInk,
+                                color: AppColors.petrolInk,
                               ),
                             ),
                           ),
                         if (hit.matchDirection == DictionaryDirection.viToEn)
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: DictionaryPalette.petrol,
-                              borderRadius: BorderRadius.circular(6),
+                            padding: AppSpacing.pillXsPadding,
+                            decoration: const BoxDecoration(
+                              color: AppColors.petrol,
+                              borderRadius: AppRadius.xsRadius,
                             ),
                             child: Text(
                               'Việt → Anh',
                               style: designText(
-                                10.5,
+                                AppTextSizes.xsPlus,
                                 weight: FontWeight.w700,
                                 color: AppColors.grey0,
                               ),
@@ -362,24 +367,24 @@ class DictionaryWordHitCard extends StatelessWidget {
                       ],
                     ),
                     if (hit.lemma != null && hit.lemma!.isNotEmpty) ...[
-                      const SizedBox(height: 3),
+                      AppSpacing.gapH3,
                       Text(
                         'Từ gốc: ${hit.lemma}',
                         style: designText(
-                          12,
+                          AppTextSizes.sm,
                           weight: FontWeight.w600,
-                          color: DictionaryPalette.petrolInk,
+                          color: AppColors.petrolInk,
                         ),
                       ),
                     ],
                     if (hit.shortMeaning.isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                      AppSpacing.gapH4,
                       Text(
                         hit.shortMeaning,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: designText(
-                          13.5,
+                          AppTextSizes.md,
                           color: AppColors.grey800,
                           height: 1.38,
                         ),
@@ -397,7 +402,7 @@ class DictionaryWordHitCard extends StatelessWidget {
                   width: 34,
                   height: 34,
                   decoration: const BoxDecoration(
-                    color: DictionaryPalette.petrolBg,
+                    color: AppColors.petrolBg,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -405,7 +410,7 @@ class DictionaryWordHitCard extends StatelessWidget {
                         ? Icons.volume_up_rounded
                         : Icons.volume_up_outlined,
                     size: 18,
-                    color: DictionaryPalette.petrolInk,
+                    color: AppColors.petrolInk,
                   ),
                 ),
               ),
@@ -413,347 +418,6 @@ class DictionaryWordHitCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class DictionaryWordDetailView extends StatelessWidget {
-  const DictionaryWordDetailView({
-    super.key,
-    required this.detail,
-    required this.selectedPos,
-    required this.onSelectPos,
-    required this.returnToTranslate,
-    required this.onBack,
-    required this.speakingWord,
-    required this.onSpeak,
-    required this.canSave,
-    required this.saving,
-    required this.savedDeckName,
-    required this.saveFeedback,
-    required this.onSave,
-    this.onAskAiWord,
-  });
-
-  final DictionaryWordDetail detail;
-  final String? selectedPos;
-  final ValueChanged<String> onSelectPos;
-  final bool returnToTranslate;
-  final VoidCallback onBack;
-  final String? speakingWord;
-  final Future<void> Function(String word) onSpeak;
-  final bool canSave;
-  final bool saving;
-  final String? savedDeckName;
-  final String? saveFeedback;
-  final VoidCallback onSave;
-  final VoidCallback? onAskAiWord;
-
-  @override
-  Widget build(BuildContext context) {
-    final senses = detail.sensesForPos(selectedPos);
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            style: TextButton.styleFrom(
-              foregroundColor: DictionaryPalette.petrolInk,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              visualDensity: VisualDensity.compact,
-            ),
-            onPressed: onBack,
-            icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: Text(
-              returnToTranslate
-                  ? 'Quay lại bản dịch câu'
-                  : 'Quay lại danh sách',
-              style: designText(
-                13,
-                weight: FontWeight.w600,
-                color: DictionaryPalette.petrolInk,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.grey0,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: DictionaryPalette.petrolBorder),
-            boxShadow: AppShadows.level1,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          detail.word,
-                          style: designHeading(24, color: AppColors.grey900),
-                        ),
-                        if (detail.phonetic.isNotEmpty ||
-                            (detail.lemma != null && detail.lemma!.isNotEmpty))
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Wrap(
-                              spacing: 10,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                if (detail.phonetic.isNotEmpty)
-                                  Text(
-                                    detail.phonetic,
-                                    style: const TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: 15,
-                                      color: AppColors.grey600,
-                                    ),
-                                  ),
-                                if (detail.lemma != null &&
-                                    detail.lemma!.isNotEmpty)
-                                  Text(
-                                    'Từ gốc: ${detail.lemma}',
-                                    style: designText(
-                                      13,
-                                      weight: FontWeight.w600,
-                                      color: DictionaryPalette.petrolInk,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Nghe phát âm',
-                    onPressed: speakingWord != null
-                        ? null
-                        : () => unawaited(onSpeak(detail.word)),
-                    icon: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: const BoxDecoration(
-                        color: DictionaryPalette.petrolIconBg,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        speakingWord == detail.word
-                            ? Icons.volume_up_rounded
-                            : Icons.volume_up_outlined,
-                        color: DictionaryPalette.petrolInk,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (detail.availablePos.length >= 2) ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    for (final pos in detail.availablePos)
-                      ChoiceChip(
-                        label: Text(
-                          pos,
-                          style: designText(
-                            12.5,
-                            weight: FontWeight.w600,
-                            color: pos == selectedPos
-                                ? AppColors.grey0
-                                : AppColors.grey800,
-                          ),
-                        ),
-                        selected: pos == selectedPos,
-                        showCheckmark: false,
-                        backgroundColor: AppColors.grey25,
-                        selectedColor: DictionaryPalette.petrol,
-                        side: BorderSide(
-                          color: pos == selectedPos
-                              ? DictionaryPalette.petrol
-                              : AppColors.grey200,
-                        ),
-                        shape: const StadiumBorder(),
-                        onSelected: (_) => onSelectPos(pos),
-                      ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        for (var i = 0; i < senses.length; i++)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.grey0,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.grey100),
-              boxShadow: AppShadows.level1,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (senses[i].pos.isNotEmpty)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2.5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: DictionaryPalette.petrolIconBg,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      senses[i].pos,
-                      style: designText(
-                        11.5,
-                        weight: FontWeight.w700,
-                        color: DictionaryPalette.petrolInk,
-                      ),
-                    ),
-                  ),
-                if (senses[i].pos.isNotEmpty) const SizedBox(height: 8),
-                Text(
-                  '${i + 1}. ${senses[i].definition}',
-                  style: designText(
-                    15,
-                    weight: FontWeight.w600,
-                    color: AppColors.grey900,
-                    height: 1.45,
-                  ),
-                ),
-                if (senses[i].exampleEn.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                    decoration: BoxDecoration(
-                      color: DictionaryPalette.petrolBg,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          senses[i].exampleEn,
-                          style: designText(
-                            13.5,
-                            color: AppColors.grey900,
-                            height: 1.4,
-                          ),
-                        ),
-                        if (senses[i].exampleVi.isNotEmpty) ...[
-                          const SizedBox(height: 3),
-                          Text(
-                            senses[i].exampleVi,
-                            style: designText(
-                              12.5,
-                              color: AppColors.grey700,
-                              height: 1.35,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        if (detail.isWiktionaryAttribution)
-          Padding(
-            padding: const EdgeInsets.only(top: 2, bottom: 12),
-            child: Text(
-              'Nguồn: Wiktionary · CC BY-SA 4.0',
-              style: designText(11.5, color: AppColors.grey600),
-            ),
-          ),
-        if (saveFeedback != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              saveFeedback!,
-              style: designText(
-                13,
-                weight: FontWeight.w600,
-                color: DictionaryPalette.petrolInk,
-              ),
-            ),
-          ),
-        if (onAskAiWord != null) ...[
-          SizedBox(
-            height: 44,
-            child: OutlinedButton.icon(
-              key: const Key('dictionaryAskAiWordButton'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary800,
-                backgroundColor: AppColors.primary25,
-                side: const BorderSide(color: AppColors.primary300),
-                shape: const StadiumBorder(),
-              ),
-              onPressed: onAskAiWord,
-              icon: const Icon(
-                Icons.auto_awesome_rounded,
-                size: 17,
-                color: AppColors.primary700,
-              ),
-              label: Text(
-                'Hỏi AI cách dùng & từ đồng nghĩa',
-                style: designText(
-                  13.5,
-                  weight: FontWeight.w700,
-                  color: AppColors.primary800,
-                ),
-              ),
-            ),
-          ),
-          if (canSave) const SizedBox(height: 10),
-        ],
-        if (canSave)
-          SizedBox(
-            height: 48,
-            child: ElevatedButton.icon(
-              key: const Key('offlineDictionarySaveWordButton'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: DictionaryPalette.petrol,
-                foregroundColor: AppColors.grey0,
-                elevation: 0,
-                shape: const StadiumBorder(),
-              ),
-              onPressed: saving ? null : onSave,
-              icon: Icon(
-                savedDeckName != null
-                    ? Icons.check_rounded
-                    : Icons.bookmark_add_outlined,
-                size: 18,
-              ),
-              label: Text(
-                saving
-                    ? 'Đang lưu…'
-                    : (savedDeckName != null
-                          ? 'Đã lưu ($savedDeckName)'
-                          : 'Lưu vào bộ từ'),
-                style: designText(
-                  14.5,
-                  weight: FontWeight.w700,
-                  color: AppColors.grey0,
-                ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }
@@ -776,11 +440,11 @@ class DictionarySlidingModeSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 44,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
+      padding: AppSpacing.allXs,
+      decoration: const BoxDecoration(
         color: AppColors.grey50,
         borderRadius: AppRadius.pill,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -796,15 +460,13 @@ class DictionarySlidingModeSwitcher extends StatelessWidget {
                 width: halfWidth,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: DictionaryPalette.petrol,
+                    color: AppColors.petrol,
                     borderRadius: AppRadius.pill,
-                    boxShadow: [
-                      BoxShadow(
-                        color: DictionaryPalette.petrol.withValues(alpha: 0.22),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    boxShadow: AppShadows.single(
+                      color: AppColors.petrol.withValues(alpha: 0.22),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
                   ),
                 ),
               ),
@@ -845,7 +507,7 @@ class DictionarySlidingModeSwitcher extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: Colors.transparent,
+      color: AppColors.transparent,
       shape: const StadiumBorder(),
       child: InkWell(
         key: key,
@@ -860,12 +522,12 @@ class DictionarySlidingModeSwitcher extends StatelessWidget {
                 size: 16,
                 color: selected ? AppColors.grey0 : AppColors.grey700,
               ),
-              const SizedBox(width: 6),
+              AppSpacing.gapW6,
               AnimatedDefaultTextStyle(
                 duration: duration,
                 curve: Curves.easeOutCubic,
                 style: designText(
-                  13,
+                  AppTextSizes.mdSm,
                   weight: selected ? FontWeight.w700 : FontWeight.w600,
                   color: selected ? AppColors.grey0 : AppColors.grey700,
                 ),

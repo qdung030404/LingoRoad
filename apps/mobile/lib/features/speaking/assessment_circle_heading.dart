@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../shared/figma_widgets.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../shared/figma_widgets.dart';
 import 'assessment_details.dart';
 
 class AssessmentCircleHeading extends StatelessWidget {
@@ -21,7 +22,7 @@ class AssessmentCircleHeading extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: designHeading(22)),
-        const SizedBox(height: 6),
+        AppSpacing.gapH6,
         Text(
           'Điểm tổng toàn bộ câu trả lời',
           style: designText(12, color: AppColors.grey800, height: 1.5),
@@ -48,7 +49,7 @@ class AssessmentCircleHeading extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(14),
+              padding: AppSpacing.all14,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Column(
@@ -58,7 +59,7 @@ class AssessmentCircleHeading extends StatelessWidget {
                       score?.toStringAsFixed(1) ?? '—',
                       style: designHeading(30, color: scoreColor(score)),
                     ),
-                    const SizedBox(height: 2),
+                    AppSpacing.gapH2,
                     Text(
                       '/ 100',
                       style: designText(12, color: AppColors.grey800),
@@ -74,12 +75,12 @@ class AssessmentCircleHeading extends StatelessWidget {
     return MediaQuery.textScalerOf(context).scale(14) > 21
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [heading, const SizedBox(height: 16), circle],
+            children: [heading, AppSpacing.gapH16, circle],
           )
         : Row(
             children: [
               Expanded(child: heading),
-              const SizedBox(width: 16),
+              AppSpacing.gapW16,
               circle,
             ],
           );

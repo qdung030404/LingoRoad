@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_feedback.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -18,6 +20,7 @@ import 'curated_vocabulary_photos.dart';
 import 'vocabulary_controller.dart';
 import 'vocabulary_tts_helper.dart';
 import 'vocabulary_word_card.dart';
+part 'curated_topic_save_sheet.dart';
 
 String _normalizePosGroup(String? raw) {
   final String clean = raw?.trim().toLowerCase() ?? '';
@@ -70,14 +73,14 @@ class CuratedTopicDetailPage extends StatefulWidget {
 class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
   static final SystemUiOverlayStyle _lightOverlay = SystemUiOverlayStyle.light
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.surfaceLight,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
 
   static final SystemUiOverlayStyle _darkOverlay = SystemUiOverlayStyle.dark
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.surfaceLight,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
@@ -300,7 +303,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
       context: context,
       useRootNavigator: false,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadius.bottomSheetRadius,
       ),
@@ -436,13 +439,13 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                               titleVi: titleVi,
                               description: description,
                             ),
-                            const SizedBox(height: 14),
+                            AppSpacing.gapH14,
                           ],
                         ),
                       ],
                     ),
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: hPad),
+                      padding: AppSpacing.symmetric(horizontal: hPad),
                       child: ValueListenableBuilder<TextEditingValue>(
                         valueListenable: _searchController,
                         builder:
@@ -468,7 +471,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
             if (_loading)
               const SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
+                  padding: AppSpacing.vertical48,
                   child: Center(
                     child: CircularProgressIndicator(
                       color: AppColors.primary500,
@@ -479,7 +482,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
             else if (_error != null)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.all(hPad),
+                  padding: AppSpacing.all(hPad),
                   child: LearningError(_error!, retry: _loadWords),
                 ),
               )
@@ -487,7 +490,12 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
               if (_words.isNotEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 8),
+                    padding: AppSpacing.fromLTRB(
+                      hPad,
+                      AppSpacing.s12,
+                      hPad,
+                      AppSpacing.sm,
+                    ),
                     child: CuratedTopicMetaBar(
                       totalLoadedCount: _words.length,
                       visibleCount: filtered.length,
@@ -503,18 +511,23 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
               if (filtered.isEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(hPad, 4, hPad, AppSpacing.md),
+                    padding: AppSpacing.fromLTRB(
+                      hPad,
+                      AppSpacing.xs,
+                      hPad,
+                      AppSpacing.md,
+                    ),
                     child: FilterRevealBox(
                       filterKey: filterKey,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 28,
+                        padding: AppSpacing.symmetric(
+                          horizontal: AppSpacing.s18,
+                          vertical: AppSpacing.s28,
                         ),
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: AppColors.surfaceLight,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: AppColors.grey100),
+                          borderRadius: AppRadius.cardLgRadius,
+                          border: AppBorders.subtle,
                         ),
                         child: Column(
                           children: <Widget>[
@@ -522,14 +535,17 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                               hasFilter
                                   ? 'Không tìm thấy từ phù hợp'
                                   : 'Chưa có từ nào trong chủ đề này.',
-                              style: designHeading(15),
+                              style: designHeading(AppTextSizes.lg),
                               textAlign: TextAlign.center,
                             ),
                             if (hasFilter) ...<Widget>[
-                              const SizedBox(height: 6),
+                              AppSpacing.gapH6,
                               Text(
                                 'Thử từ khóa khác hoặc chuyển về bộ lọc "Tất cả".',
-                                style: designText(13, color: AppColors.grey600),
+                                style: designText(
+                                  AppTextSizes.mdSm,
+                                  color: AppColors.grey600,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -547,7 +563,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                         BuildContext context,
                         Animation<double> reveal,
                       ) => SliverPadding(
-                        padding: EdgeInsets.fromLTRB(
+                        padding: AppSpacing.fromLTRB(
                           hPad,
                           0,
                           hPad,
@@ -567,7 +583,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                                 !_revealedWordIds.contains(wordId);
 
                             final Widget card = Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
+                              padding: AppSpacing.bottom12,
                               child: ValueListenableBuilder<bool>(
                                 valueListenable: _audioTracker.listen(wordId),
                                 builder:
@@ -665,271 +681,6 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
         );
       },
       ),
-      ),
-    );
-  }
-}
-
-class _SaveWordToDeckSheet extends StatefulWidget {
-  const _SaveWordToDeckSheet({
-    required this.controller,
-    required this.word,
-    required this.onSaved,
-  });
-
-  final VocabularyController controller;
-  final Map<String, dynamic> word;
-  final void Function(String deckId, String deckName) onSaved;
-
-  @override
-  State<_SaveWordToDeckSheet> createState() => _SaveWordToDeckSheetState();
-}
-
-class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
-  String? _savingDeckId;
-  String? _error;
-
-  Future<void> _saveToDeck(String deckId, String deckName) async {
-    if (_savingDeckId != null) return;
-    setState(() {
-      _savingDeckId = deckId;
-      _error = null;
-    });
-
-    final Map<String, dynamic> w = widget.word;
-    final String eng = w['word']?.toString() ?? '';
-    final String meaning = w['meaningVi']?.toString() ?? '';
-    final String? phonetic = w['phonetic']?.toString();
-    final String? pos = w['partOfSpeech']?.toString();
-    final String? example = w['exampleEn']?.toString();
-    final String? translation = w['exampleVi']?.toString();
-    final String? imageUrl = w['imageUrl']?.toString();
-
-    try {
-      await widget.controller.createWord(deckId, <String, dynamic>{
-        'english': eng,
-        'meaning': meaning,
-        if (phonetic != null && phonetic.isNotEmpty) 'phonetic': phonetic,
-        if (pos != null && pos.isNotEmpty) 'partOfSpeech': pos,
-        if (example != null && example.isNotEmpty) 'example': example,
-        if (translation != null && translation.isNotEmpty)
-          'translation': translation,
-        if (imageUrl != null && imageUrl.isNotEmpty) 'imageUrl': imageUrl,
-        'acceptedAnswers': <String>[eng.toLowerCase()],
-      });
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      widget.onSaved(deckId, deckName);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = widget.controller.message(e);
-          _savingDeckId = null;
-        });
-      }
-    }
-  }
-
-  Future<void> _createNewDeck() async {
-    final TextEditingController nameCtrl = TextEditingController();
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Tạo bộ từ mới'),
-        content: TextField(
-          controller: nameCtrl,
-          autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'Nhập tên bộ từ (ví dụ: Từ cần nhớ)',
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Hủy'),
-          ),
-          TextButton(
-            onPressed: () {
-              if (nameCtrl.text.trim().isNotEmpty) {
-                Navigator.of(ctx).pop(true);
-              }
-            },
-            child: const Text('Tạo và lưu'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && nameCtrl.text.trim().isNotEmpty && mounted) {
-      final String name = nameCtrl.text.trim();
-      try {
-        final Map<String, dynamic> res = await widget.controller.createDeck(
-          name,
-        );
-        final String? deckId =
-            res['deck']?['id']?.toString() ??
-            res['receipt']?['commandId']?.toString();
-        await widget.controller.loadDecks();
-        final found = widget.controller.decks
-            .where((d) => d.name == name)
-            .firstOrNull;
-        final String? targetId = found?.id ?? deckId;
-        if (targetId != null) {
-          await _saveToDeck(targetId, name);
-        }
-      } catch (e) {
-        if (mounted) setState(() => _error = widget.controller.message(e));
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final String eng = widget.word['word']?.toString() ?? '';
-    final decks = widget.controller.decks;
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: AppColors.grey200,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text('Lưu từ vào bộ từ', style: designHeading(18)),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Lưu "$eng" vào kho từ vựng cá nhân của bạn',
-                        style: designText(13, color: AppColors.grey600),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  _error!,
-                  style: designText(13, color: AppColors.error100),
-                ),
-              ),
-            if (decks.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Center(
-                  child: Column(
-                    children: <Widget>[
-                      Text(
-                        'Bạn chưa có bộ từ nào.',
-                        style: designText(14, color: AppColors.grey600),
-                      ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.add),
-                        label: const Text('Tạo bộ từ đầu tiên'),
-                        onPressed: _createNewDeck,
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            else
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.4,
-                ),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: decks.length,
-                  separatorBuilder: (_, _) =>
-                      const Divider(height: 1, color: AppColors.grey100),
-                  itemBuilder: (BuildContext context, int i) {
-                    final d = decks[i];
-                    final bool isSavingThis = _savingDeckId == d.id;
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 2,
-                      ),
-                      leading: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary25,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(
-                          Icons.folder_outlined,
-                          color: AppColors.primary700,
-                          size: 22,
-                        ),
-                      ),
-                      title: Text(
-                        d.name,
-                        style: designText(15, weight: FontWeight.w600),
-                      ),
-                      subtitle: Text(
-                        '${d.totalWords} từ',
-                        style: designText(13, color: AppColors.grey600),
-                      ),
-                      trailing: isSavingThis
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.primary600,
-                              ),
-                            )
-                          : const Icon(
-                              Icons.bookmark_add_outlined,
-                              color: AppColors.primary600,
-                            ),
-                      onTap: _savingDeckId != null
-                          ? null
-                          : () => _saveToDeck(d.id, d.name),
-                    );
-                  },
-                ),
-              ),
-            const SizedBox(height: 12),
-            if (decks.isNotEmpty)
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(44),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppRadius.buttonRadius,
-                  ),
-                ),
-                icon: const Icon(Icons.add),
-                label: const Text('Tạo bộ từ mới'),
-                onPressed: _savingDeckId != null ? null : _createNewDeck,
-              ),
-          ],
-        ),
       ),
     );
   }

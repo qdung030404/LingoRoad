@@ -169,7 +169,7 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
   }) {
     final controller = widget.controller;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: AppSpacing.bottom12,
       child: isListening || isReading
           ? _practiceLessonCard(lesson, isReading: isReading)
           : LearningCard(
@@ -316,7 +316,7 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
       ],
       if ((controller.catalogueLoading || controller.loading) &&
           controller.lessons.isEmpty &&
@@ -328,7 +328,7 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
     final bottomChildren = <Widget>[
       if (hasMore)
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: AppSpacing.bottom12,
           child: Center(
             child: TextButton(
               key: const ValueKey('practice-catalogue-load-more'),
@@ -416,7 +416,7 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
             ListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.zero,
+              padding: AppSpacing.zero,
               itemCount: displayed.length,
               itemBuilder: (context, index) => _buildLessonItem(
                 displayed[index],
@@ -484,7 +484,7 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
             'Đang học',
             small: true,
             fill: AppColors.warning0,
-            color: Color(0xFFE28A00),
+            color: AppColors.amber550,
           ),
         LearningPill(
           '${lesson.minutes} phút',
@@ -515,7 +515,7 @@ class LearningError extends StatelessWidget {
   final VoidCallback retry;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
+    padding: AppSpacing.symmetric(vertical: 8),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

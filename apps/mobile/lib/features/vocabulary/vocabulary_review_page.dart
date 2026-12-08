@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_spacing.dart';
+import 'package:mobile/core/theme/app_typography.dart';
 import 'package:mobile/shared/app_button.dart';
 import 'package:mobile/shared/contextual_lookup_text.dart';
 import 'package:mobile/shared/figma_widgets.dart';
@@ -335,7 +336,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
                 ],
               )
             : ListView(
-                padding: EdgeInsets.symmetric(
+                padding: AppSpacing.symmetric(
                   horizontal: AppSpacing.horizontal(context),
                   vertical: AppSpacing.sm,
                 ),
@@ -384,10 +385,13 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
                   ] else ...[
                     // Tiến trình ôn tập
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                      padding: AppSpacing.symmetric(vertical: AppSpacing.xs),
                       child: Text(
                         '${attempt.count('reviewedCount')}/${attempt.count('totalCount')} từ đã ôn',
-                        style: designText(14, color: AppColors.grey600),
+                        style: designText(
+                          AppTextSizes.base,
+                          color: AppColors.grey600,
+                        ),
                       ),
                     ),
                     AppSpacing.gapSm,

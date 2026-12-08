@@ -3,18 +3,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import '../vocabulary/vocabulary_tts_helper.dart';
-import 'dictionary_theme.dart';
 import 'dictionary_translate_pane.dart';
 import 'dictionary_word_widgets.dart';
 import 'offline_dictionary_controller.dart';
 import 'offline_dictionary_models.dart';
 import 'offline_sentence_translator.dart';
+part 'dictionary_search_sheet_views.dart';
 
 enum _DictionarySheetMode { lookup, translate }
 
@@ -29,7 +32,7 @@ Future<DictionaryAiHandoff?> showOfflineDictionarySheet({
     context: context,
     useRootNavigator: false,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+    backgroundColor: AppColors.transparent,
     barrierColor: AppColors.grey900.withValues(alpha: 0.36),
     useSafeArea: true,
     sheetAnimationStyle: reduceMotion
@@ -65,6 +68,7 @@ class _OfflineDictionarySheet extends StatefulWidget {
 }
 
 class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
+  void _setState(VoidCallback fn) => setState(fn);
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
   final VocabularyTtsHelper _tts = VocabularyTtsHelper();
@@ -247,7 +251,7 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
       useRootNavigator: false,
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: AppColors.grey0,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: AppColors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.dialogRadius,
         ),
@@ -262,10 +266,10 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  contentPadding: EdgeInsets.zero,
+                  contentPadding: AppSpacing.zero,
                   leading: const Icon(
                     Icons.bookmark_added_outlined,
-                    color: DictionaryPalette.petrolInk,
+                    color: AppColors.petrolInk,
                   ),
                   title: const Text('Từ đã lưu'),
                   subtitle: const Text('Bộ từ mặc định'),
@@ -273,7 +277,7 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                 ),
                 for (final deck in personalDecks)
                   ListTile(
-                    contentPadding: EdgeInsets.zero,
+                    contentPadding: AppSpacing.zero,
                     leading: const Icon(
                       Icons.folder_outlined,
                       color: AppColors.grey700,
@@ -348,7 +352,7 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
 
     return LookupScope.disabled(
       child: Padding(
-        padding: EdgeInsets.only(bottom: bottomInset),
+        padding: AppSpacing.only(bottom: bottomInset),
         child: Container(
           height: maxHeight,
           decoration: const BoxDecoration(
@@ -367,19 +371,24 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: 10),
+                      AppSpacing.gapH10,
                       Center(
                         child: Container(
                           width: 36,
                           height: 4,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppColors.grey300,
                             borderRadius: AppRadius.pill,
                           ),
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 8, 10),
+                        padding: AppSpacing.fromLTRB(
+                          AppSpacing.md,
+                          AppSpacing.sm,
+                          AppSpacing.sm,
+                          AppSpacing.s10,
+                        ),
                         child: Row(
                           children: [
                             Stack(
@@ -388,14 +397,14 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                 Container(
                                   width: 40,
                                   height: 40,
-                                  decoration: BoxDecoration(
-                                    color: DictionaryPalette.petrolIconBg,
-                                    borderRadius: BorderRadius.circular(12),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.petrolIconBg,
+                                    borderRadius: AppRadius.cardSm,
                                   ),
                                   child: const Icon(
                                     Icons.menu_book_rounded,
                                     size: 21,
-                                    color: DictionaryPalette.petrolInk,
+                                    color: AppColors.petrolInk,
                                   ),
                                 ),
                                 Positioned(
@@ -405,10 +414,10 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                     width: 12,
                                     height: 12,
                                     decoration: BoxDecoration(
-                                      color: DictionaryPalette.petrol,
+                                      color: AppColors.petrol,
                                       shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: AppColors.grey0,
+                                      border: AppBorders.solid(
+                                        AppColors.grey0,
                                         width: 2,
                                       ),
                                     ),
@@ -416,7 +425,7 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                 ),
                               ],
                             ),
-                            const SizedBox(width: 11),
+                            AppSpacing.gapW11,
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -430,13 +439,13 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                       color: AppColors.grey900,
                                     ),
                                   ),
-                                  const SizedBox(height: 1),
+                                  AppSpacing.gapH1,
                                   Text(
                                     'Anh ↔ Việt · Ngoại tuyến, không cần AI',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: designText(
-                                      12,
+                                      AppTextSizes.sm,
                                       color: AppColors.grey600,
                                     ),
                                   ),
@@ -459,7 +468,12 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
 
                       // Thanh chuyển chế độ Tra từ / Dịch câu với thanh trượt mượt
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        padding: AppSpacing.fromLTRB(
+                          AppSpacing.md,
+                          0,
+                          AppSpacing.md,
+                          AppSpacing.s12,
+                        ),
                         child: DictionarySlidingModeSwitcher(
                           isTranslate: _mode == _DictionarySheetMode.translate,
                           duration: reduceMotion
@@ -488,16 +502,14 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                       CrossAxisAlignment.stretch,
                                   children: [
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                      ),
+                                      padding: AppSpacing.screenPadding,
                                       child: TextField(
                                         key: const Key(
                                           'offlineDictionarySearchField',
                                         ),
                                         controller: _searchController,
                                         focusNode: _searchFocus,
-                                        cursorColor: DictionaryPalette.petrol,
+                                        cursorColor: AppColors.petrol,
                                         textInputAction: TextInputAction.search,
                                         onChanged: _onQueryChanged,
                                         onSubmitted: (val) {
@@ -527,13 +539,13 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                           hintText:
                                               'Tra từ tiếng Anh, tiếng Việt hoặc câu…',
                                           hintStyle: designText(
-                                            14,
+                                            AppTextSizes.base,
                                             color: AppColors.grey500,
                                           ),
                                           prefixIcon: const Icon(
                                             Icons.search_rounded,
                                             size: 20,
-                                            color: DictionaryPalette.petrolInk,
+                                            color: AppColors.petrolInk,
                                           ),
                                           suffixIcon:
                                               ValueListenableBuilder<
@@ -565,45 +577,35 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                           fillColor: AppColors.grey25,
                                           isDense: true,
                                           contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                horizontal: 16,
-                                                vertical: 12,
+                                              AppSpacing.symmetric(
+                                                horizontal: AppSpacing.md,
+                                                vertical: AppSpacing.s12,
                                               ),
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              24,
-                                            ),
-                                            borderSide: const BorderSide(
-                                              color: AppColors.grey200,
-                                            ),
+                                          border: const OutlineInputBorder(
+                                            borderRadius: AppRadius.xlRadius,
+                                            borderSide: AppBorders.outlineSide,
                                           ),
-                                          enabledBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              24,
-                                            ),
-                                            borderSide: const BorderSide(
-                                              color: AppColors.grey200,
-                                            ),
+                                          enabledBorder: const OutlineInputBorder(
+                                            borderRadius: AppRadius.xlRadius,
+                                            borderSide: AppBorders.outlineSide,
                                           ),
                                           focusedBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              24,
-                                            ),
-                                            borderSide: const BorderSide(
-                                              color: DictionaryPalette.petrol,
+                                            borderRadius: AppRadius.xlRadius,
+                                            borderSide: AppBorders.side(
+                                              AppColors.petrol,
                                               width: 1.5,
                                             ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(height: 10),
+                                    AppSpacing.gapH10,
                                     Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        16,
+                                      padding: AppSpacing.fromLTRB(
+                                        AppSpacing.md,
                                         0,
-                                        16,
-                                        10,
+                                        AppSpacing.md,
+                                        AppSpacing.s10,
                                       ),
                                       child: SingleChildScrollView(
                                         scrollDirection: Axis.horizontal,
@@ -615,14 +617,14 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                               const Key('dictDirAuto'),
                                               switchDuration,
                                             ),
-                                            const SizedBox(width: 6),
+                                            AppSpacing.gapW6,
                                             _dirPill(
                                               'Anh → Việt',
                                               DictionaryDirection.enToVi,
                                               const Key('dictDirEnVi'),
                                               switchDuration,
                                             ),
-                                            const SizedBox(width: 6),
+                                            AppSpacing.gapW6,
                                             _dirPill(
                                               'Việt → Anh',
                                               DictionaryDirection.viToEn,
@@ -683,7 +685,7 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                           ? const Center(
                               key: ValueKey('dictLoadingDetail'),
                               child: CircularProgressIndicator(
-                                color: DictionaryPalette.petrol,
+                                color: AppColors.petrol,
                               ),
                             )
                           : (_detail != null
@@ -700,201 +702,4 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
     );
   }
 
-  Widget _dirPill(
-    String label,
-    DictionaryDirection dir,
-    Key key,
-    Duration duration,
-  ) {
-    final selected = _direction == dir;
-    return Material(
-      color: Colors.transparent,
-      shape: const StadiumBorder(),
-      child: InkWell(
-        key: key,
-        customBorder: const StadiumBorder(),
-        onTap: () => _changeDirection(dir),
-        child: AnimatedContainer(
-          duration: duration,
-          curve: Curves.easeOutCubic,
-          constraints: const BoxConstraints(minHeight: 34),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-          decoration: ShapeDecoration(
-            color: selected ? DictionaryPalette.petrol : AppColors.grey0,
-            shape: StadiumBorder(
-              side: BorderSide(
-                color: selected ? DictionaryPalette.petrol : AppColors.grey200,
-              ),
-            ),
-          ),
-          child: Text(
-            label,
-            style: designText(
-              12.5,
-              weight: selected ? FontWeight.w700 : FontWeight.w600,
-              color: selected ? AppColors.grey0 : AppColors.grey800,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSearchBody() {
-    final query = _searchController.text.trim();
-    if (query.isEmpty) {
-      return ListenableBuilder(
-        key: const ValueKey('dictEmptyHome'),
-        listenable: widget.controller,
-        builder: (context, _) => DictionaryEmptyWelcomeView(
-          history: widget.controller.recentWords,
-          onOpenTranslateMode: () =>
-              _switchMode(_DictionarySheetMode.translate),
-          onTapHistory: (w) {
-            _searchController.text = w;
-            unawaited(_openWordDetail(w));
-          },
-          onDeleteHistory: (w) =>
-              unawaited(widget.controller.removeHistoryItem(w)),
-          onClearHistory: widget.controller.clearHistory,
-        ),
-      );
-    }
-
-    if (_searching) {
-      return const Center(
-        key: ValueKey('dictSearching'),
-        child: CircularProgressIndicator(color: DictionaryPalette.petrol),
-      );
-    }
-
-    final isSentence = looksLikeSentenceQuery(query);
-    if (_hits.isEmpty && !isSentence) {
-      return Center(
-        key: const ValueKey('dictNoResult'),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: DictionaryPalette.petrolIconBg,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.search_off_rounded,
-                  size: 26,
-                  color: DictionaryPalette.petrolInk,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Không tìm thấy “$query” trong từ điển đơn.',
-                textAlign: TextAlign.center,
-                style: designText(
-                  14.5,
-                  weight: FontWeight.w600,
-                  color: AppColors.grey900,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Thử kiểm tra chính tả hoặc chuyển sang Dịch câu để dịch cụm từ này.',
-                textAlign: TextAlign.center,
-                style: designText(13, color: AppColors.grey600),
-              ),
-              const SizedBox(height: 14),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: DictionaryPalette.petrol,
-                  foregroundColor: AppColors.grey0,
-                  elevation: 0,
-                  minimumSize: const Size(0, 42),
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  shape: const StadiumBorder(),
-                ),
-                onPressed: () => _switchMode(
-                  _DictionarySheetMode.translate,
-                  seedText: query,
-                ),
-                icon: const Icon(Icons.translate_rounded, size: 17),
-                label: const Text('Dịch cụm từ này'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return ListView(
-      key: const ValueKey('dictSearchResults'),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [
-        if (isSentence)
-          DictionaryInlineSentenceBanner(
-            inlineResult: _inlineSentenceResult,
-            onOpenTranslateTab: () => _switchMode(
-              _DictionarySheetMode.translate,
-              seedText: query,
-            ),
-          ),
-        for (var i = 0; i < _hits.length; i++) ...[
-          if (i > 0 || isSentence) const SizedBox(height: 8),
-          DictionaryWordHitCard(
-            hit: _hits[i],
-            speakingWord: _speakingWord,
-            onTap: () => unawaited(_openWordDetail(_hits[i].word)),
-            onSpeak: _speak,
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildDetailView(DictionaryWordDetail detail) {
-    final senses = detail.sensesForPos(_selectedPos);
-    final canSave = widget.vocabulary != null && widget.vocabulary!.active;
-    final firstPos = senses.isNotEmpty ? senses.first.pos : detail.partOfSpeech;
-    final saveKey = '${detail.word.toLowerCase()}::${firstPos.toLowerCase()}';
-    return DictionaryWordDetailView(
-      key: ValueKey('dictDetail_${detail.word}'),
-      detail: detail,
-      selectedPos: _selectedPos,
-      onSelectPos: (pos) => setState(() => _selectedPos = pos),
-      returnToTranslate: _returnToTranslateOnBack,
-      onBack: () => setState(() {
-        final backToTranslate = _returnToTranslateOnBack;
-        _detail = null;
-        _returnToTranslateOnBack = false;
-        _saveFeedback = null;
-        if (backToTranslate) {
-          _mode = _DictionarySheetMode.translate;
-        }
-      }),
-      speakingWord: _speakingWord,
-      onSpeak: _speak,
-      canSave: canSave,
-      saving: _saving,
-      savedDeckName: _savedDeckByKey[saveKey],
-      saveFeedback: _saveFeedback,
-      onSave: () => unawaited(_saveCurrentWord(detail)),
-      onAskAiWord: !widget.canAskAi
-          ? null
-          : () {
-              final primaryMeaning = senses.isNotEmpty
-                  ? senses.first.definition
-                  : '';
-              Navigator.of(context).pop(
-                DictionaryAiHandoff.explainWord(
-                  word: detail.word,
-                  meaningVi: primaryMeaning,
-                  phonetic: detail.phonetic,
-                ),
-              );
-            },
-    );
-  }
 }

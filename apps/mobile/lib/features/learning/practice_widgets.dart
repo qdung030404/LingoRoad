@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -28,18 +31,12 @@ class PracticeLessonFacts extends StatelessWidget {
         : 'Audio ${(duration / 1000).ceil()} giây · Nghe lại không giới hạn';
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.allMd,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.grey900.withValues(alpha: 0.06),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: AppBorders.subtle,
+        boxShadow: AppShadows.cardElevated,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +68,7 @@ class PracticeLessonFacts extends StatelessWidget {
         ),
         child: FigmaAsset('$intro/imgVuesaxBulk$icon', size: 20),
       ),
-      const SizedBox(width: 12),
+      AppSpacing.gapW12,
       Expanded(
         child: Text(
           text,
@@ -184,11 +181,9 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                 style: IconButton.styleFrom(
                   backgroundColor: AppColors.grey0,
                   disabledBackgroundColor: AppColors.grey25,
-                  side: BorderSide(
-                    color: _position == 0
+                  side: AppBorders.side(_position == 0
                         ? AppColors.grey100
-                        : AppColors.grey200,
-                  ),
+                        : AppColors.grey200),
                   shape: const RoundedRectangleBorder(
                     borderRadius: AppRadius.tagRadius,
                   ),
@@ -202,7 +197,7 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             Expanded(
               child: CustomAppButton(
                 text: last
@@ -220,26 +215,21 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
         ),
         child: ListView(
           controller: _scroll,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: AppSpacing.fromLTRB(16, 8, 16, 8),
           children: [
             Wrap(
               spacing: 8,
               children: [
                 ChoiceChip(
                   label: const Text('Tất cả'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
+                  padding: AppSpacing.tileSmPadding,
                   shape: const StadiumBorder(),
                   showCheckmark: false,
                   backgroundColor: AppColors.grey0,
                   selectedColor: AppColors.primary25,
-                  side: BorderSide(
-                    color: !_wrongOnly
+                  side: AppBorders.side(!_wrongOnly
                         ? AppColors.primary500
-                        : AppColors.grey200,
-                  ),
+                        : AppColors.grey200),
                   labelStyle: designText(
                     14,
                     weight: FontWeight.w500,
@@ -254,19 +244,14 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                 ),
                 ChoiceChip(
                   label: Text('Câu sai (${incorrect.length})'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
+                  padding: AppSpacing.tileSmPadding,
                   shape: const StadiumBorder(),
                   showCheckmark: false,
                   backgroundColor: AppColors.grey0,
                   selectedColor: AppColors.primary25,
-                  side: BorderSide(
-                    color: _wrongOnly
+                  side: AppBorders.side(_wrongOnly
                         ? AppColors.primary500
-                        : AppColors.grey200,
-                  ),
+                        : AppColors.grey200),
                   labelStyle: designText(
                     14,
                     weight: FontWeight.w500,
@@ -286,7 +271,7 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
               ],
             ),
             if (hasPassage) ...[
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
               PassageCard(
                 passage: passage,
                 highlightText: answer?['evidence'] as String?,
@@ -295,9 +280,9 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
               ),
             ],
             if (evidence.isNotEmpty && audio != null) ...[
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
               FigmaCard(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.allMd,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 10,
@@ -308,7 +293,7 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                           'practice/imgVuesaxLinearHeadphone',
                           size: 18,
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.gapW8,
                         Expanded(
                           child: learningHeading('Đoạn dẫn chứng', size: 16),
                         ),
@@ -317,14 +302,11 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                     for (final segment in evidence)
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
+                        padding: AppSpacing.tilePadding,
                         decoration: BoxDecoration(
                           color: AppColors.primary25,
                           borderRadius: AppRadius.cardSm,
-                          border: Border.all(color: AppColors.primary100),
+                          border: AppBorders.primarySoft,
                         ),
                         child: IntrinsicHeight(
                           child: Row(
@@ -335,11 +317,11 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                                 decoration: const BoxDecoration(
                                   color: AppColors.primary500,
                                   borderRadius: BorderRadius.all(
-                                    Radius.circular(AppRadius.xxs / 2),
+                                    AppRadius.microPoint,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              AppSpacing.gapW10,
                               Align(
                                 alignment: Alignment.topCenter,
                                 child: LearningMediaImage(
@@ -350,10 +332,10 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                                   ),
                                   width: 24,
                                   height: 24,
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: AppRadius.cardSm,
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              AppSpacing.gapW8,
                               Expanded(
                                 child: ContextualLookupText.plain(
                                   '${segment['speaker']} · ${segment['text']}',
@@ -385,19 +367,14 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                               : () => audio.playSegments(evidence),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary800,
-                            side: BorderSide(
-                              color: playing
+                            side: AppBorders.side(playing
                                   ? AppColors.primary500
-                                  : AppColors.grey200,
-                            ),
+                                  : AppColors.grey200),
                             backgroundColor: playing
                                 ? AppColors.primary25
                                 : AppColors.grey0,
                             minimumSize: const Size(0, 48),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 10,
-                            ),
+                            padding: AppSpacing.listTileSmPadding,
                             shape: const StadiumBorder(),
                           ),
                           icon: Icon(
@@ -423,19 +400,19 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                 builder: (context, _) => audio.error == null
                     ? const SizedBox.shrink()
                     : Padding(
-                        padding: const EdgeInsets.only(top: 8),
+                        padding: AppSpacing.top8,
                         child: Text(
                           audio.error!,
                           style: designText(13, color: AppColors.error200),
                         ),
                       ),
               ),
-            const SizedBox(height: 20),
+            AppSpacing.gapH20,
             ContextualLookupText.plain(
               question['prompt'] as String,
               style: designHeading(18, height: 1.35),
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             if (hasVisualImageOptions(learningItems(question['options']))) ...[
               PracticeImageAnswerGrid(
                 options: learningItems(question['options']),
@@ -445,7 +422,7 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                 keyPrefix: 'review-option-',
                 showReviewLabels: true,
               ),
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
             ] else
               for (final (optionIndex, option) in learningItems(
                 question['options'],
@@ -468,11 +445,11 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                     _ => null,
                   },
                 ),
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
               ],
             if (explanation.isNotEmpty)
               FigmaCard(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.allMd,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 6,
@@ -493,7 +470,7 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                 attempt.completed &&
                 answer?['checked'] == true &&
                 controller != null) ...[
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
               ListenableBuilder(
                 listenable: controller,
                 builder: (context, _) => PracticeAiExplainCard(
@@ -511,7 +488,7 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                 learningItems(
                   attempt.content['transcriptSegments'],
                 ).isNotEmpty) ...[
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
               CustomAppButton(
                 text: 'Bản chép lời',
                 isSecondary: true,

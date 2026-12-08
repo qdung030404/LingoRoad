@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import { GlobalPagination } from '@/components/admin/GlobalPagination';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
 import { formatDate, getAvatarLetters } from './users-admin.helpers';
 import type { UsersAdminState } from './useUsersAdminState';
 
@@ -22,10 +23,10 @@ export function renderUsersTable(
   } = state;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slateDark-100 bg-white shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase tracking-wider text-slateDark-700">
+    <div className={ADMIN_TABLE_CLASSES.card}>
+      <div className={ADMIN_TABLE_CLASSES.scroll}>
+        <table className={ADMIN_TABLE_CLASSES.tableSm}>
+          <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
               <th className="px-6 py-3.5">Người dùng</th>
               <th className="px-4 py-3.5">Vai trò</th>
@@ -35,7 +36,7 @@ export function renderUsersTable(
               <th className="px-6 py-3.5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slateDark-100">
+          <tbody className={ADMIN_TABLE_CLASSES.tbody}>
             {loading ? (
               <tr>
                 <td
@@ -58,7 +59,7 @@ export function renderUsersTable(
               users.map((user) => {
                 const isSelf = user.id === currentAdminId;
                 return (
-                  <tr key={user.id} className="hover:bg-slateDark-25">
+                  <tr key={user.id} className={ADMIN_TABLE_CLASSES.row}>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">

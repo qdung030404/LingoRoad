@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../level_up/level_up_milestone_banner.dart';
@@ -72,14 +75,14 @@ class _HomeDashboardState extends State<HomeDashboard> {
   static final SystemUiOverlayStyle _lightStatusOverlay = SystemUiOverlayStyle
       .light
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.grey25,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
   static final SystemUiOverlayStyle _darkStatusOverlay = SystemUiOverlayStyle
       .dark
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.grey25,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
@@ -154,17 +157,15 @@ class _HomeDashboardState extends State<HomeDashboard> {
     return Container(
       width: 68,
       height: 68,
-      padding: const EdgeInsets.all(2.5),
+      padding: AppSpacing.all2_5,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
+        color: AppColors.white.withValues(alpha: 0.94),
         shape: BoxShape.circle,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x33081E11),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
+        boxShadow: AppShadows.single(
+          color: AppColors.emeraldMist20,
+          blurRadius: 10,
+          offset: const Offset(0, 3),
+        ),
       ),
       child: ClipOval(
         child: trimmed.isNotEmpty
@@ -199,16 +200,11 @@ class _HomeDashboardState extends State<HomeDashboard> {
             key: const PageStorageKey('preview-content-0'),
             controller: scroll,
             primary: false,
-            padding: EdgeInsets.fromLTRB(
-              8,
-              (MediaQuery.paddingOf(context).top).clamp(60, double.infinity) +
-                  12,
-              8,
-              120,
-            ),
+            padding: AppSpacing.fromLTRB(8, (MediaQuery.paddingOf(context).top).clamp(60, double.infinity) +
+                  12, 8, 120),
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: AppSpacing.horizontalSm,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -222,7 +218,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                         child: _buildHeaderAvatar(),
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    AppSpacing.gapW14,
                     Expanded(
                       child: Column(
                         key: const Key('homeGreeting'),
@@ -236,11 +232,11 @@ class _HomeDashboardState extends State<HomeDashboard> {
                             style: designText(
                               18,
                               weight: FontWeight.w600,
-                              color: Colors.white.withValues(alpha: 0.94),
+                              color: AppColors.white.withValues(alpha: 0.94),
                               height: 1.2,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          AppSpacing.gapH3,
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
@@ -254,11 +250,11 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                   maxLines: 1,
                                   style: designHeading(
                                     34,
-                                    color: Colors.white,
+                                    color: AppColors.white,
                                     height: 1.12,
                                   ).copyWith(fontWeight: FontWeight.w800),
                                 ),
-                                const SizedBox(width: 8),
+                                AppSpacing.gapW8,
                                 ExcludeSemantics(
                                   child: Image.asset(
                                     'assets/illustrations/roleplay-friend.png',
@@ -275,7 +271,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    AppSpacing.gapW12,
                     Semantics(
                       button: true,
                       label: widget.unreadNotificationCount > 0
@@ -296,9 +292,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                   alpha: .13,
                                 ),
                                 foregroundColor: AppColors.grey0,
-                                side: BorderSide(
-                                  color: AppColors.grey0.withValues(alpha: .3),
-                                ),
+                                side: AppBorders.side(AppColors.grey0.withValues(alpha: .3)),
                               ),
                               icon: const Icon(
                                 Icons.notifications_none_rounded,
@@ -317,17 +311,12 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                         minWidth: 18,
                                         minHeight: 18,
                                       ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 4,
-                                      ),
+                                      padding: AppSpacing.symmetric(horizontal: 4),
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
                                         color: AppColors.error200,
                                         borderRadius: AppRadius.pill,
-                                        border: Border.all(
-                                          color: AppColors.primary900,
-                                          width: 1.5,
-                                        ),
+                                        border: AppBorders.solid(AppColors.primary900, width: 1.5),
                                       ),
                                       child: Text(
                                         widget.unreadNotificationCount > 9
@@ -336,7 +325,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                         style: designText(
                                           10,
                                           weight: FontWeight.w700,
-                                          color: Colors.white,
+                                          color: AppColors.white,
                                           height: 1.1,
                                         ),
                                       ),
@@ -351,9 +340,9 @@ class _HomeDashboardState extends State<HomeDashboard> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              AppSpacing.gapH20,
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: AppSpacing.allSm,
                 decoration: BoxDecoration(
                   color: AppColors.grey25,
                   borderRadius: AppRadius.dialogRadius,
@@ -362,7 +351,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                   children: [
                     DashboardCard(
                       key: const Key('homeWeeklyCard'),
-                      padding: const EdgeInsets.all(16),
+                      padding: AppSpacing.allMd,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -370,13 +359,13 @@ class _HomeDashboardState extends State<HomeDashboard> {
                             DailyStudyMinutesStrip(
                               daily: widget.learning!.daily!,
                             ),
-                            const SizedBox(height: 12),
+                            AppSpacing.gapH12,
                           ] else if (widget.learning != null) ...[
                             learningBody(
                               'Kết quả bài học theo tài khoản; thời gian hoạt động được ghi nhận riêng.',
                               size: 12,
                             ),
-                            const SizedBox(height: 12),
+                            AppSpacing.gapH12,
                           ],
                           Row(
                             children: [
@@ -389,7 +378,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                   'imgVuesaxBulkNote2',
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              AppSpacing.gapW8,
                               Expanded(
                                 child: WordStatistic(
                                   'Bài học',
@@ -399,7 +388,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                   'imgVuesaxBulkBook',
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              AppSpacing.gapW8,
                               Expanded(
                                 child: WordStatistic(
                                   widget.learning == null
@@ -416,7 +405,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    AppSpacing.gapH24,
                     if (widget.learning != null) ...[
                       if (widget.learning!.daily != null)
                         DailyPlanCard(
@@ -430,7 +419,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                       if (widget.levelUpBanner != null &&
                           widget.onOpenLevelUp != null) ...[
                         if (widget.learning!.daily != null)
-                          const SizedBox(height: 24),
+                          AppSpacing.gapH24,
                         LevelUpHomeCard(
                           banner: widget.levelUpBanner!,
                           onOpenHub: widget.onOpenLevelUp!,
@@ -440,14 +429,14 @@ class _HomeDashboardState extends State<HomeDashboard> {
                       if (widget.learning!.daily == null) ...[
                         if (widget.levelUpBanner != null &&
                             widget.onOpenLevelUp != null)
-                          const SizedBox(height: 24),
+                          AppSpacing.gapH24,
                         DashboardCard(
-                          padding: const EdgeInsets.all(16),
+                          padding: AppSpacing.allMd,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               learningHeading('Tiếp tục học', size: 24),
-                              const SizedBox(height: 16),
+                              AppSpacing.gapH16,
                               if (widget.learning!.loading &&
                                   widget.learning!.lessons.isEmpty)
                                 const Center(
@@ -471,12 +460,12 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                         ? 'Đang tải bài tiếp theo'
                                         : 'Chưa có bài học tiếp theo'),
                               ),
-                              const SizedBox(height: 8),
+                              AppSpacing.gapH8,
                               learningBody(
                                 widget.learning!.continueLesson?.description ??
                                     'Bạn có thể chọn thêm bài học để luyện tập.',
                               ),
-                              const SizedBox(height: 16),
+                              AppSpacing.gapH16,
                               CustomAppButton(
                                 key: const Key('learningContinue'),
                                 text: widget.learning!.continueLesson == null
@@ -494,7 +483,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                           children: [
                             _header('Tiếp tục học'),
                             Padding(
-                              padding: const EdgeInsets.all(16),
+                              padding: AppSpacing.allMd,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -502,9 +491,9 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                     'Greetings and introductions',
                                     size: 24,
                                   ),
-                                  const SizedBox(height: 6),
+                                  AppSpacing.gapH6,
                                   learningBody('Chào hỏi và giới thiệu'),
-                                  const SizedBox(height: 12),
+                                  AppSpacing.gapH12,
                                   const Wrap(
                                     spacing: 8,
                                     runSpacing: 8,
@@ -527,13 +516,13 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 24),
+                                  AppSpacing.gapH24,
                                   _progress(
                                     model.completed.contains('vocabulary')
                                         ? 1
                                         : .32,
                                   ),
-                                  const SizedBox(height: 24),
+                                  AppSpacing.gapH24,
                                   CustomAppButton(
                                     text: 'Tiếp tục học',
                                     onPressed: onLesson,
@@ -544,22 +533,17 @@ class _HomeDashboardState extends State<HomeDashboard> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      AppSpacing.gapH24,
                       DashboardCard(
                         child: Column(
                           children: [
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                16,
-                                24,
-                                16,
-                                12,
-                              ),
+                              padding: AppSpacing.fromLTRB(16, 24, 16, 12),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   learningHeading('Kế hoạch hôm nay', size: 24),
-                                  const SizedBox(height: 10),
+                                  AppSpacing.gapH10,
                                   _progress(
                                     model.completed.isEmpty
                                         ? .32
@@ -573,7 +557,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                             ),
                             const Divider(height: 1, color: AppColors.grey100),
                             Padding(
-                              padding: const EdgeInsets.all(16),
+                              padding: AppSpacing.allMd,
                               child: Column(
                                 children: [
                                   for (var i = 0; i < 3; i++) ...[
@@ -596,7 +580,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                                 ),
                                             size: 20,
                                           ),
-                                          const SizedBox(width: 8),
+                                          AppSpacing.gapW8,
                                           Expanded(
                                             child: Column(
                                               crossAxisAlignment:
@@ -610,7 +594,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                                   ][i],
                                                   size: 18,
                                                 ),
-                                                const SizedBox(height: 4),
+                                                AppSpacing.gapH4,
                                                 learningBody(
                                                   '${i == 0 ? 'Từ vựng' : 'Ngữ pháp'} · 10 phút',
                                                 ),
@@ -631,9 +615,9 @@ class _HomeDashboardState extends State<HomeDashboard> {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              AppSpacing.gapH24,
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: AppSpacing.horizontalSm,
                 child:
                     widget.vocabularySection ??
                     VocabularySummary(
@@ -644,7 +628,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                         key: const Key('homeWordDecks'),
                         width: double.infinity,
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                          padding: AppSpacing.fromLTRB(16, 12, 16, 16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -660,31 +644,28 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                   ),
                                   InkWell(
                                     key: const Key('homeAllWordDecks'),
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: AppRadius.tagRadius,
                                     onTap: onWords,
                                     child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 6,
-                                      ),
+                                      padding: AppSpacing.symmetric(horizontal: 6, vertical: 6),
                                       child: Text(
                                         'Xem tất cả →',
                                         style: designText(
                                           14.5,
                                           weight: FontWeight.w700,
-                                          color: const Color(0xFF1E713B),
+                                          color: AppColors.primary700,
                                         ),
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 12),
+                              AppSpacing.gapH12,
                               if (library.decks.isEmpty)
                                 learningBody('Chưa có bộ từ vựng.'),
                               for (final (idx, deck)
                                   in library.decks.take(2).indexed) ...[
-                                if (idx > 0) const SizedBox(height: 10),
+                                if (idx > 0) AppSpacing.gapH10,
                                 WordDeckCard(
                                   key: ValueKey('home-deck-${deck.id}'),
                                   deck: deck,
@@ -708,9 +689,9 @@ class _HomeDashboardState extends State<HomeDashboard> {
 
   Widget _header(String text) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+    padding: AppSpacing.fromLTRB(16, 24, 16, 12),
     decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: AppColors.grey100)),
+      border: Border(bottom: AppBorders.subtleSide),
     ),
     child: learningHeading(text, size: 24),
   );
@@ -726,7 +707,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
           backgroundColor: AppColors.grey100,
         ),
       ),
-      const SizedBox(width: 8),
+      AppSpacing.gapW8,
       Text(
         '${(value * 100).round()}%',
         style: designText(12, color: AppColors.grey800),
@@ -749,19 +730,17 @@ class PreviewCheck extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: checked ? AppColors.primary500 : Colors.white,
+      color: checked ? AppColors.primary500 : AppColors.white,
       borderRadius: size == 24 ? AppRadius.xsRadius : AppRadius.xxsRadius,
-      border: Border.all(
-        color: checked || focused ? AppColors.primary500 : AppColors.grey200,
-      ),
+      border: AppBorders.solid(checked || focused ? AppColors.primary500 : AppColors.grey200),
     ),
     child: checked
         ? Padding(
-            padding: EdgeInsets.all(size * .2),
+            padding: AppSpacing.all(size * .2),
             child: const FigmaAsset(
               'reading/imgCheck',
               size: 12,
-              colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(AppColors.white, BlendMode.srcIn),
             ),
           )
         : null,

@@ -1,8 +1,10 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/figma_dropdown.dart';
 import '../../shared/learning_media_image.dart';
@@ -72,10 +74,13 @@ class _ConversationSettingsDialogState
       canPop: !applying,
       child: Dialog(
         backgroundColor: AppColors.grey0,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: AppColors.transparent,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardSm),
         clipBehavior: Clip.antiAlias,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        insetPadding: AppSpacing.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.lg,
+        ),
         constraints: const BoxConstraints(maxWidth: 420),
         child: SingleChildScrollView(
           child: Column(
@@ -83,7 +88,12 @@ class _ConversationSettingsDialogState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 5, 4, 5),
+                padding: AppSpacing.fromLTRB(
+                  AppSpacing.s12,
+                  AppSpacing.s5,
+                  AppSpacing.xs,
+                  AppSpacing.s5,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -104,19 +114,21 @@ class _ConversationSettingsDialogState
               ),
               const Divider(height: 1, color: AppColors.grey100),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+                padding: AppSpacing.fromLTRB(
+                  AppSpacing.s12,
+                  AppSpacing.s14,
+                  AppSpacing.s12,
+                  AppSpacing.s12,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
+                      padding: AppSpacing.tilePadding,
+                      decoration: const BoxDecoration(
                         color: AppColors.primary25,
                         borderRadius: AppRadius.cardSm,
-                        border: Border.all(color: AppColors.primary100),
+                        border: AppBorders.primarySoft,
                       ),
                       child: Row(
                         children: [
@@ -125,14 +137,14 @@ class _ConversationSettingsDialogState
                             imageUrl: personaAvatarAsset(voice.name),
                             width: 44,
                             height: 44,
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: AppRadius.sheetMdRadius,
                             semanticLabel: switch (voice) {
                               ConversationVoice.ava => 'Nhân vật Ava',
                               ConversationVoice.brian => 'Nhân vật Brian',
                               ConversationVoice.standard => 'Nhân vật Lingo',
                             },
                           ),
-                          const SizedBox(width: 12),
+                          AppSpacing.gapW12,
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,7 +161,7 @@ class _ConversationSettingsDialogState
                                     color: AppColors.grey900,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
+                                AppSpacing.gapH2,
                                 Text(
                                   switch (voice) {
                                     ConversationVoice.ava => 'Thân thiện, khích lệ và phản hồi tự nhiên.',
@@ -167,7 +179,7 @@ class _ConversationSettingsDialogState
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    AppSpacing.gapH12,
                     Tooltip(
                       message: live
                           ? 'Chỉ đổi giọng trước khi bắt đầu hội thoại'
@@ -185,7 +197,7 @@ class _ConversationSettingsDialogState
                             : (value) => setState(() => voice = value),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    AppSpacing.gapH24,
                     _setting<ConversationSpeechRate>(
                       label: 'Tốc độ nói',
                       value: speechRate,
@@ -198,7 +210,7 @@ class _ConversationSettingsDialogState
                           ? null
                           : (value) => speechRate = value,
                     ),
-                    const SizedBox(height: 24),
+                    AppSpacing.gapH24,
                     _setting<ConversationTurnPause>(
                       label: 'Chờ bạn nói tiếp',
                       value: turnPause,
@@ -209,7 +221,7 @@ class _ConversationSettingsDialogState
                       onChanged: applying ? null : (value) => turnPause = value,
                     ),
                     if (error != null) ...[
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH12,
                       Semantics(
                         liveRegion: true,
                         child: Text(
@@ -218,7 +230,7 @@ class _ConversationSettingsDialogState
                         ),
                       ),
                     ],
-                    const SizedBox(height: 24),
+                    AppSpacing.gapH24,
                     FilledButton(
                       style: conversationPrimaryAction(16),
                       onPressed: applying ? null : confirm,

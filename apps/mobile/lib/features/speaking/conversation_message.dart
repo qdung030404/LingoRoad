@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
@@ -77,7 +79,7 @@ class _ConversationMessageState extends State<ConversationMessage> {
               imageUrl: personaAvatarAsset(widget.voiceName),
               width: 36,
               height: 36,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: AppRadius.cardLgRadius,
             );
       final canLookup = LookupScope.maybeOf(context)?.canLookup == true;
       final textStyle = _messageStyle(
@@ -99,12 +101,12 @@ class _ConversationMessageState extends State<ConversationMessage> {
           constraints: BoxConstraints(
             maxWidth: constraints.maxWidth * (user ? .65 : .95),
           ),
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(11),
+          margin: AppSpacing.bottom12,
+          padding: AppSpacing.all11,
           decoration: BoxDecoration(
             color: user ? AppColors.primary25 : AppColors.grey0,
-            border: Border.all(
-              color: user ? AppColors.primary500 : AppColors.grey100,
+            border: AppBorders.solid(
+              user ? AppColors.primary500 : AppColors.grey100,
             ),
             borderRadius: AppRadius.cardRadius,
           ),
@@ -116,7 +118,7 @@ class _ConversationMessageState extends State<ConversationMessage> {
                 Row(
                   children: [
                     avatar,
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     Expanded(
                       child: Text(
                         'Bạn',
@@ -128,7 +130,7 @@ class _ConversationMessageState extends State<ConversationMessage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 message,
               ] else ...[
                 Semantics(
@@ -137,7 +139,7 @@ class _ConversationMessageState extends State<ConversationMessage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       avatar,
-                      const SizedBox(width: 12),
+                      AppSpacing.gapW12,
                       Expanded(child: message),
                     ],
                   ),
@@ -145,7 +147,7 @@ class _ConversationMessageState extends State<ConversationMessage> {
                 if (widget.onTranslate != null || widget.translationVi != null)
                   TextButton.icon(
                     style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
+                      padding: AppSpacing.zero,
                       minimumSize: const Size(48, 40),
                       alignment: Alignment.centerLeft,
                       foregroundColor: AppColors.primary700,
@@ -176,9 +178,9 @@ class _ConversationMessageState extends State<ConversationMessage> {
                 if (visible)
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.only(top: 12),
+                    padding: AppSpacing.top12,
                     decoration: const BoxDecoration(
-                      border: Border(top: BorderSide(color: AppColors.grey100)),
+                      border: Border(top: AppBorders.subtleSide),
                     ),
                     child: SelectableText(
                       translated ?? widget.translationVi ?? '',

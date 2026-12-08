@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -254,18 +255,18 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
     final textColor = busy ? AppColors.grey500 : AppColors.grey900;
     return Material(
       color: _speaking ? AppColors.primary25 : AppColors.grey0,
-      shape: const StadiumBorder(side: BorderSide(color: AppColors.grey200)),
+      shape: const StadiumBorder(side: AppBorders.outlineSide),
       child: InkWell(
         key: const Key('readAloudListenSampleButton'),
         customBorder: const StadiumBorder(),
         onTap: busy ? null : () => _playAudio(widget.card.promptEn),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          padding: AppSpacing.symmetric(horizontal: AppSpacing.s11, vertical: AppSpacing.s7),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.volume_up_rounded, size: 16, color: iconColor),
-              const SizedBox(width: 5),
+              AppSpacing.gapW5,
               Text(
                 'Nghe mẫu',
                 style: designText(13, weight: FontWeight.w600, color: textColor),
@@ -278,18 +279,13 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
   }
 
   Widget _buildPromptCard(bool busy) {
-    final promptStyle = designText(
-      16,
-      weight: FontWeight.w500,
-      color: AppColors.grey900,
-      height: 1.6,
-    );
+    final promptStyle = designText(16, weight: FontWeight.w500, color: AppColors.grey900, height: 1.6);
     return Container(
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -307,14 +303,14 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
               _buildSampleButton(busy),
             ],
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
+            padding: AppSpacing.all14,
+            decoration: const BoxDecoration(
               color: AppColors.grey25,
               borderRadius: AppRadius.cardSm,
-              border: Border.all(color: AppColors.grey100),
+              border: AppBorders.subtle,
             ),
             child: ContextualLookupText.plain(
               widget.card.promptEn,
@@ -325,7 +321,7 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
             AppSpacing.gapMd,
             for (final hint in widget.card.hintsVi)
               Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                padding: AppSpacing.bottom4,
                 child: Text(
                   '• $hint',
                   style: designText(13, color: AppColors.grey700, height: 1.4),
@@ -348,7 +344,7 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -359,18 +355,14 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
             style: designHeading(17, color: AppColors.grey900),
           ),
           if (acc != null || flu != null || comp != null) ...[
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             _metricsRow(acc, flu, comp),
           ],
           if (words.isNotEmpty) ...[
             AppSpacing.gapMd,
             Text(
               'Chi tiết từng từ (chạm để nghe mẫu)',
-              style: designText(
-                12.5,
-                weight: FontWeight.w600,
-                color: AppColors.grey700,
-              ),
+              style: designText(12.5, weight: FontWeight.w600, color: AppColors.grey700),
             ),
             AppSpacing.gapSm,
             Wrap(
@@ -388,7 +380,7 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
               ],
             ),
           ],
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           Text(
             'Kết quả tóm tắt đã được gửi về khung chat Trợ lý AI để bạn hỏi thêm cách sửa phát âm.',
             style: designText(13, color: AppColors.grey700, height: 1.45),
@@ -421,7 +413,7 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
         color: AppColors.grey25,
         minimumTopInset: 20,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: AppSpacing.allMd,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -474,31 +466,27 @@ Widget _metricsRow(int? acc, int? flu, int? comp) => Row(
     ),
     AppSpacing.gapSm,
     Expanded(
-      child: _metricTile(
-        const Key('readAloudMetricCompleteness'),
-        'Đầy đủ',
-        comp,
-      ),
+      child: _metricTile(const Key('readAloudMetricCompleteness'), 'Đầy đủ', comp),
     ),
   ],
 );
 
 Widget _scoringBanner() => Container(
   key: const ValueKey('ai-tutor-scoring'),
-  margin: const EdgeInsets.only(bottom: AppSpacing.md),
+  margin: AppSpacing.bottom16,
   padding: AppSpacing.cardPadding,
   decoration: BoxDecoration(
     color: AppColors.grey0,
     borderRadius: AppRadius.cardRadius,
-    border: Border.all(color: AppColors.grey100),
+    border: AppBorders.subtle,
     boxShadow: AppShadows.level1,
   ),
   child: Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      const SizedBox(
-        width: 20,
-        height: 20,
+      SizedBox(
+        width: AppSpacing.s20,
+        height: AppSpacing.s20,
         child: CircularProgressIndicator(
           strokeWidth: 2.5,
           color: AppColors.primary600,
@@ -524,11 +512,11 @@ Widget _metricTile(Key tileKey, String label, int? score) {
   };
   return Container(
     key: tileKey,
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-    decoration: BoxDecoration(
+    padding: AppSpacing.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.s10),
+    decoration: const BoxDecoration(
       color: AppColors.grey25,
       borderRadius: AppRadius.cardSm,
-      border: Border.all(color: AppColors.grey100),
+      border: AppBorders.subtle,
     ),
     child: Column(
       children: [
@@ -536,7 +524,7 @@ Widget _metricTile(Key tileKey, String label, int? score) {
           score != null ? '$score' : '--',
           style: designHeading(18, color: scoreColor),
         ),
-        const SizedBox(height: 3),
+        AppSpacing.gapH3,
         Text(
           label,
           maxLines: 1,
@@ -569,24 +557,20 @@ Widget _wordChip(Key chipKey, String word, int score, VoidCallback onTap) {
       borderRadius: AppRadius.tagRadius,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        padding: AppSpacing.chipMdPadding,
         decoration: BoxDecoration(
           borderRadius: AppRadius.tagRadius,
-          border: Border.all(color: border),
+          border: AppBorders.solid(border),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               word,
-              style: designText(
-                13.5,
-                weight: isWeak ? FontWeight.w700 : FontWeight.w600,
-                color: fg,
-              ),
+              style: designText(13.5, weight: isWeak ? FontWeight.w700 : FontWeight.w600, color: fg),
             ),
             if (isWeak) ...[
-              const SizedBox(width: 4),
+              AppSpacing.gapW4,
               Icon(Icons.volume_up_rounded, size: 13, color: fg),
             ],
           ],
@@ -602,8 +586,8 @@ Widget _pulseMicIcon(Animation<double> pulse) => AnimatedBuilder(
     final scale = 1.0 + pulse.value * 0.28;
     final alpha = 0.28 * (1.0 - pulse.value * 0.55);
     return SizedBox(
-      width: 40,
-      height: 40,
+      width: AppSpacing.lg + AppSpacing.md,
+      height: AppSpacing.lg + AppSpacing.md,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -639,12 +623,12 @@ Widget _liveRecordingBanner(
   Stream<double> amplitudes,
 ) => Container(
   key: const ValueKey('ai-tutor-live-recording'),
-  margin: const EdgeInsets.only(bottom: AppSpacing.md),
+  margin: AppSpacing.bottom16,
   padding: AppSpacing.cardPadding,
   decoration: BoxDecoration(
     color: AppColors.grey0,
     borderRadius: AppRadius.cardRadius,
-    border: Border.all(color: AppColors.error100),
+    border: AppBorders.solid(AppColors.error100),
     boxShadow: AppShadows.level1,
   ),
   child: Column(
@@ -660,11 +644,7 @@ Widget _liveRecordingBanner(
               children: [
                 Text(
                   'Đang ghi âm...',
-                  style: designText(
-                    14,
-                    weight: FontWeight.w700,
-                    color: AppColors.error200,
-                  ),
+                  style: designText(14, weight: FontWeight.w700, color: AppColors.error200),
                 ),
                 Text(
                   'Hãy đọc to và rõ đoạn văn phía trên',
@@ -675,18 +655,14 @@ Widget _liveRecordingBanner(
           ),
           AppSpacing.gapSm,
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: AppSpacing.chipSmPadding,
             decoration: const BoxDecoration(
               color: AppColors.error0,
               borderRadius: AppRadius.tagRadius,
             ),
             child: Text(
               elapsedLabel,
-              style: designText(
-                12,
-                weight: FontWeight.w700,
-                color: AppColors.error200,
-              ),
+              style: designText(12, weight: FontWeight.w700, color: AppColors.error200),
             ),
           ),
         ],

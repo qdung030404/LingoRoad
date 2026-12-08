@@ -18,11 +18,11 @@ class _ProfileLevelUpAction extends StatelessWidget {
     if (nextCefr == null || overview?.reasonCode == 'MAX_LEVEL') {
       return Container(
         key: const Key('profileLevelUpMaxBadge'),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: AppSpacing.cardCompactSymPadding,
         decoration: BoxDecoration(
           color: ProfilePalette.cefrGapBg,
           borderRadius: AppRadius.cardSm,
-          border: Border.all(color: ProfilePalette.cefrGapBorder),
+          border: AppBorders.solid(ProfilePalette.cefrGapBorder),
         ),
         child: Row(
           children: [
@@ -36,7 +36,7 @@ class _ProfileLevelUpAction extends StatelessWidget {
               child: Text(
                 'Đã đạt bậc CEFR cao nhất ($normalizedCefr)',
                 style: designText(
-                  14,
+                  AppTextSizes.base,
                   weight: FontWeight.w600,
                   color: ProfilePalette.accent,
                   height: 1.25,
@@ -117,13 +117,11 @@ class _ProfileLevelUpAction extends StatelessWidget {
                       minimumSize: const Size(double.infinity, 48),
                       backgroundColor: ProfilePalette.paper,
                       foregroundColor: ProfilePalette.ink,
-                      side: const BorderSide(
-                        color: ProfilePalette.retakeButtonBorder,
-                      ),
+                      side: AppBorders.side(ProfilePalette.retakeButtonBorder),
                       shape: const StadiumBorder(),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
+                      padding: AppSpacing.symmetric(
+                        horizontal: AppSpacing.s20,
+                        vertical: AppSpacing.s12,
                       ),
                     ),
                     onPressed: onOpenLevelUp,
@@ -146,9 +144,9 @@ class _ProfileLevelUpAction extends StatelessWidget {
                       foregroundColor: AppColors.grey0,
                       elevation: 0,
                       shape: const StadiumBorder(),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
+                      padding: AppSpacing.symmetric(
+                        horizontal: AppSpacing.s20,
+                        vertical: AppSpacing.s12,
                       ),
                     ),
                     onPressed: onOpenLevelUp,

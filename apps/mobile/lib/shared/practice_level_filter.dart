@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_radius.dart';
+import '../core/theme/app_spacing.dart';
 import '../core/theme/app_typography.dart';
 import 'soft_botanical_header.dart';
 
 double practiceFilterControlHeight(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(13.5) > 22 ? 52.0 : 44.0;
+    MediaQuery.textScalerOf(context).scale(AppTextSizes.md) > 22 ? 52.0 : 44.0;
 
 class PracticeLevelDropdown extends StatefulWidget {
   const PracticeLevelDropdown({
@@ -91,26 +93,26 @@ class _PracticeLevelDropdownState extends State<PracticeLevelDropdown> {
           height: controlHeight,
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary700 : AppColors.grey0,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.smRadius,
           ),
           child: Material(
             type: MaterialType.transparency,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.smRadius,
             child: InkWell(
               key: widget.triggerKey,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadius.smRadius,
               onTap: _toggleMenu,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: isSelected
-                        ? AppColors.primary700
-                        : AppColors.grey200,
+                  borderRadius: AppRadius.smRadius,
+                  border: AppBorders.solid(
+                    isSelected ? AppColors.primary700 : AppColors.grey200,
                   ),
                 ),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: compact ? 11 : 13),
+                  padding: AppSpacing.symmetric(
+                    horizontal: compact ? AppSpacing.s11 : AppSpacing.s13,
+                  ),
                   child: AnimatedSize(
                     duration: animDuration,
                     curve: Curves.easeOutCubic,
@@ -129,24 +131,23 @@ class _PracticeLevelDropdownState extends State<PracticeLevelDropdown> {
                               size: 16,
                               color: resolvedFg,
                             ),
-                            const SizedBox(width: 7),
+                            AppSpacing.gapW7,
                             Flexible(
                               child: Text(
                                 buttonLabel,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: AppTextStyles.fontFamily,
-                                  fontFamilyFallback:
-                                      AppTextStyles.fontFallback,
-                                  fontSize: compact ? 12.5 : 13.5,
-                                  fontWeight: FontWeight.w600,
+                                style: AppTextStyles.custom(
+                                  size: compact
+                                      ? AppTextSizes.smPlus
+                                      : AppTextSizes.md,
+                                  weight: FontWeight.w600,
                                   height: 1.15,
                                   color: resolvedFg,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            AppSpacing.gapW6,
                             AnimatedRotation(
                               turns: _menuController.isShowing ? 0.5 : 0,
                               duration: animDuration,
@@ -192,18 +193,18 @@ class _PracticeLevelDropdownState extends State<PracticeLevelDropdown> {
       },
       child: Material(
         elevation: 8,
-        shadowColor: const Color(0x281A2029),
+        shadowColor: AppColors.grey900Alpha16,
         color: AppColors.grey0,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.mdRadius,
         child: Container(
           constraints: const BoxConstraints(
             minWidth: 236,
             maxWidth: 272,
             maxHeight: 400,
           ),
-          padding: const EdgeInsets.all(6),
+          padding: AppSpacing.all6,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.mdRadius,
             border: AppBorders.hairline(),
           ),
           child: SingleChildScrollView(
@@ -257,37 +258,33 @@ class _PracticeLevelOptionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.primary25 : Colors.transparent,
-      borderRadius: BorderRadius.circular(9),
+      color: selected ? AppColors.primary25 : AppColors.transparent,
+      borderRadius: AppRadius.controlSmRadius,
       child: InkWell(
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: AppRadius.controlSmRadius,
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 40),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: AppSpacing.chipCompactPadding,
           child: Row(
             children: <Widget>[
               Expanded(
                 child: Text(
                   label,
-                  style: TextStyle(
-                    fontFamily: AppTextStyles.fontFamily,
-                    fontFamilyFallback: AppTextStyles.fontFallback,
-                    fontSize: 13.5,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  style: AppTextStyles.custom(
+                    size: AppTextSizes.md,
+                    weight: selected ? FontWeight.w700 : FontWeight.w500,
                     color: selected ? AppColors.primary700 : AppColors.grey900,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Text(
                 '$count',
-                style: const TextStyle(
-                  fontFamily: AppTextStyles.fontFamily,
-                  fontFamilyFallback: AppTextStyles.fontFallback,
-                  fontSize: 12,
+                style: AppTextStyles.tabular(
+                  size: AppTextSizes.sm,
+                  weight: FontWeight.w400,
                   color: AppColors.grey600,
-                  fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -368,20 +365,20 @@ class PracticeFilterIconButton extends StatelessWidget {
       child: Container(
         width: controlHeight,
         height: controlHeight,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: AppColors.primary25,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: AppRadius.smRadius,
         ),
         child: Material(
           type: MaterialType.transparency,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: AppRadius.smRadius,
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.smRadius,
             onTap: onPressed,
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.primary100),
+              decoration: const BoxDecoration(
+                borderRadius: AppRadius.smRadius,
+                border: AppBorders.primarySoft,
               ),
               child: Center(
                 child: Icon(icon, size: 20, color: AppColors.primary800),

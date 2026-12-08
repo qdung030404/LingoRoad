@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_borders.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_radius.dart';
 import 'package:mobile/core/theme/app_spacing.dart';
+import 'package:mobile/core/theme/app_typography.dart';
 import 'package:mobile/shared/figma_widgets.dart';
 
 class VocabularySrsRatingBar extends StatelessWidget {
@@ -38,15 +40,12 @@ class VocabularySrsRatingBar extends StatelessWidget {
             key: Key('vocabularyRate$ratingKey'),
             onPressed: enabled ? onTap : null,
             style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xs,
-                vertical: AppSpacing.xs,
-              ),
+              padding: AppSpacing.allXs,
               backgroundColor: selected ? activeColor : bgColor,
               foregroundColor: selected ? AppColors.grey0 : activeColor,
               disabledForegroundColor: activeColor,
-              side: BorderSide(
-                color: activeColor,
+              side: AppBorders.side(
+                activeColor,
                 width: selected ? 2 : 1,
               ),
               shape: const RoundedRectangleBorder(
@@ -59,7 +58,7 @@ class VocabularySrsRatingBar extends StatelessWidget {
               textAlign: TextAlign.center,
               overflow: TextOverflow.visible,
               style: designText(
-                15,
+                AppTextSizes.lg,
                 weight: selected ? FontWeight.w700 : FontWeight.w600,
                 color: selected ? AppColors.grey0 : activeColor,
               ),
@@ -81,7 +80,7 @@ class VocabularySrsRatingBar extends StatelessWidget {
           bgColor: AppColors.success0,
           onTap: onRateEasy,
         ),
-        const SizedBox(width: AppSpacing.sm),
+        AppSpacing.gapW8,
         _button(
           label: 'Trung bình',
           ratingKey: 'MEDIUM',
@@ -89,7 +88,7 @@ class VocabularySrsRatingBar extends StatelessWidget {
           bgColor: AppColors.warning0,
           onTap: onRateMedium,
         ),
-        const SizedBox(width: AppSpacing.sm),
+        AppSpacing.gapW8,
         _button(
           label: 'Khó',
           ratingKey: 'HARD',

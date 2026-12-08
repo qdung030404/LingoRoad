@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_feedback.dart';
 import '../../shared/figma_widgets.dart';
 import 'vocabulary_controller.dart';
@@ -257,7 +260,12 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
         title: const Text('Cập nhật nghĩa theo loại từ?'),
         content: Text(
           'Bạn vừa chọn "$pos". Bạn có muốn cập nhật định nghĩa và ví dụ từ từ điển cho loại từ này không?',
-          style: const TextStyle(fontSize: 14, color: AppColors.grey700),
+          style: AppTextStyles.custom(
+            fontFamilyName: null,
+            fallback: null,
+            size: AppTextSizes.base,
+            color: AppColors.grey700,
+          ),
         ),
         actions: [
           TextButton(
@@ -291,22 +299,22 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
     showModalBottomSheet<String>(
       context: context,
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.bottomSheetRadius),
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          padding: AppSpacing.vertical16,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(
+                padding: AppSpacing.symmetric(
                   horizontal: AppSpacing.lg,
                   vertical: AppSpacing.xs,
                 ),
                 child: Text(
                   'Chọn loại từ',
-                  style: designHeading(18, color: AppColors.grey900),
+                  style: designHeading(AppTextSizes.title, color: AppColors.grey900),
                 ),
               ),
               const Divider(),
@@ -318,9 +326,11 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                     return ListTile(
                       title: Text(
                         pos,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                        style: AppTextStyles.custom(
+                          fontFamilyName: null,
+                          fallback: null,
+                          size: AppTextSizes.lg,
+                          weight: isSelected ? FontWeight.w600 : FontWeight.w400,
                           color: isSelected ? AppColors.primary700 : AppColors.grey900,
                         ),
                       ),
@@ -417,14 +427,19 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      insetPadding: AppSpacing.sheetPadding,
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.dialogRadius),
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          padding: AppSpacing.fromLTRB(
+            AppSpacing.s20,
+            AppSpacing.md,
+            AppSpacing.s20,
+            AppSpacing.s20,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -435,17 +450,17 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                 children: [
                   Text(
                     widget.word == null ? 'Thêm từ' : 'Chỉnh sửa',
-                    style: designHeading(20, color: AppColors.grey900),
+                    style: designHeading(AppTextSizes.headline, color: AppColors.grey900),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, color: AppColors.grey600),
-                    padding: EdgeInsets.zero,
+                    padding: AppSpacing.zero,
                     constraints: const BoxConstraints(),
                     onPressed: _busy ? null : () => Navigator.pop(context, false),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              AppSpacing.gapH16,
 
               // Từ tiếng anh
               _buildFieldLabel('Từ tiếng anh'),
@@ -453,28 +468,38 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                 controller: _englishController,
                 focusNode: _englishFocusNode,
                 enabled: !_busy,
-                style: const TextStyle(fontSize: 15, color: AppColors.grey900),
+                style: AppTextStyles.custom(
+                  fontFamilyName: null,
+                  fallback: null,
+                  size: AppTextSizes.lg,
+                  color: AppColors.grey900,
+                ),
                 decoration: InputDecoration(
                   hintText: 'Nhập từ tiếng Anh...',
-                  hintStyle: const TextStyle(fontSize: 14, color: AppColors.grey500),
-                  filled: true,
-                  fillColor: const Color(0xFFF1F4F8),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
+                  hintStyle: AppTextStyles.custom(
+                    fontFamilyName: null,
+                    fallback: null,
+                    size: AppTextSizes.base,
+                    color: AppColors.grey500,
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
+                  filled: true,
+                  fillColor: AppColors.slate45,
+                  contentPadding: AppSpacing.inputPadding,
+                  border: const OutlineInputBorder(
+                    borderRadius: AppRadius.mdRadius,
+                    borderSide: AppBorders.none,
+                  ),
+                  enabledBorder: const OutlineInputBorder(
+                    borderRadius: AppRadius.mdRadius,
+                    borderSide: AppBorders.none,
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.primary500, width: 1.2),
+                    borderRadius: AppRadius.mdRadius,
+                    borderSide: AppBorders.side(AppColors.primary500, width: 1.2),
                   ),
                   suffixIcon: _isSearching
                       ? const Padding(
-                          padding: EdgeInsets.all(12),
+                          padding: AppSpacing.all12,
                           child: SizedBox(
                             width: 16,
                             height: 16,
@@ -503,7 +528,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
               if (_showSuggestions && _suggestions.isNotEmpty)
                 _buildSuggestionsList(),
 
-              const SizedBox(height: 14),
+              AppSpacing.gapH14,
 
               // Nghĩa tiếng việt
               _buildFieldLabel('Nghĩa tiếng việt'),
@@ -512,28 +537,38 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                 enabled: !_busy,
                 minLines: 1,
                 maxLines: 3,
-                style: const TextStyle(fontSize: 15, color: AppColors.grey900),
+                style: AppTextStyles.custom(
+                  fontFamilyName: null,
+                  fallback: null,
+                  size: AppTextSizes.lg,
+                  color: AppColors.grey900,
+                ),
                 decoration: InputDecoration(
                   hintText: 'Nhập nghĩa tiếng Việt...',
-                  hintStyle: const TextStyle(fontSize: 14, color: AppColors.grey500),
-                  filled: true,
-                  fillColor: const Color(0xFFF1F4F8),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
+                  hintStyle: AppTextStyles.custom(
+                    fontFamilyName: null,
+                    fallback: null,
+                    size: AppTextSizes.base,
+                    color: AppColors.grey500,
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
+                  filled: true,
+                  fillColor: AppColors.slate45,
+                  contentPadding: AppSpacing.inputPadding,
+                  border: const OutlineInputBorder(
+                    borderRadius: AppRadius.mdRadius,
+                    borderSide: AppBorders.none,
+                  ),
+                  enabledBorder: const OutlineInputBorder(
+                    borderRadius: AppRadius.mdRadius,
+                    borderSide: AppBorders.none,
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.primary500, width: 1.2),
+                    borderRadius: AppRadius.mdRadius,
+                    borderSide: AppBorders.side(AppColors.primary500, width: 1.2),
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              AppSpacing.gapH14,
 
               // Ví dụ ( không bắt buộc )
               _buildFieldLabel('Ví dụ ( không bắt buộc )'),
@@ -542,40 +577,50 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                 enabled: !_busy,
                 minLines: 1,
                 maxLines: 3,
-                style: const TextStyle(fontSize: 15, color: AppColors.grey900),
+                style: AppTextStyles.custom(
+                  fontFamilyName: null,
+                  fallback: null,
+                  size: AppTextSizes.lg,
+                  color: AppColors.grey900,
+                ),
                 decoration: InputDecoration(
                   hintText: 'Nhập câu ví dụ minh họa...',
-                  hintStyle: const TextStyle(fontSize: 14, color: AppColors.grey500),
-                  filled: true,
-                  fillColor: const Color(0xFFF1F4F8),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
+                  hintStyle: AppTextStyles.custom(
+                    fontFamilyName: null,
+                    fallback: null,
+                    size: AppTextSizes.base,
+                    color: AppColors.grey500,
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
+                  filled: true,
+                  fillColor: AppColors.slate45,
+                  contentPadding: AppSpacing.inputPadding,
+                  border: const OutlineInputBorder(
+                    borderRadius: AppRadius.mdRadius,
+                    borderSide: AppBorders.none,
+                  ),
+                  enabledBorder: const OutlineInputBorder(
+                    borderRadius: AppRadius.mdRadius,
+                    borderSide: AppBorders.none,
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.primary500, width: 1.2),
+                    borderRadius: AppRadius.mdRadius,
+                    borderSide: AppBorders.side(AppColors.primary500, width: 1.2),
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              AppSpacing.gapH14,
 
               // Loại từ
               _buildFieldLabel('Loại từ'),
               InkWell(
                 onTap: (_busy || _isLoadingDict || _isSearching) ? null : _openPosPicker,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.mdRadius,
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F4F8),
-                    borderRadius: BorderRadius.circular(14),
+                  padding: AppSpacing.inputPadding,
+                  decoration: const BoxDecoration(
+                    color: AppColors.slate45,
+                    borderRadius: AppRadius.mdRadius,
                   ),
                   child: Row(
                     children: [
@@ -586,8 +631,10 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                               : (_selectedPos != null && _selectedPos!.trim().isNotEmpty
                                   ? _selectedPos!.trim()
                                   : 'Chọn loại từ'),
-                          style: TextStyle(
-                            fontSize: 15,
+                          style: AppTextStyles.custom(
+                            fontFamilyName: null,
+                            fallback: null,
+                            size: AppTextSizes.lg,
                             color: (_selectedPos != null &&
                                     _selectedPos!.trim().isNotEmpty &&
                                     !_isLoadingDict &&
@@ -616,7 +663,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              AppSpacing.gapH14,
 
               // Ảnh ( không bắt buộc )
               _buildFieldLabel('Ảnh ( không bắt buộc )'),
@@ -629,7 +676,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
               ),
 
 
-              const SizedBox(height: 20),
+              AppSpacing.gapH20,
 
               // Nút Lưu từ
               SizedBox(
@@ -638,7 +685,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.grey900,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.white,
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppRadius.buttonRadius,
                     ),
@@ -651,15 +698,17 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: AppColors.white,
                           ),
                         )
-                      : const Text(
+                      : Text(
                           'Lưu từ',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                          style: AppTextStyles.custom(
+                            fontFamilyName: null,
+                            fallback: null,
+                            size: AppTextSizes.lg,
+                            weight: FontWeight.w600,
+                            color: AppColors.white,
                           ),
                         ),
                 ),

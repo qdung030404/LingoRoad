@@ -157,10 +157,7 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
         nextLabel: index == 1 ? 'Nộp bài' : 'Tiếp theo',
       ),
       child: ListView(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.horizontal(context),
-          vertical: AppSpacing.md,
-        ),
+        padding: AppSpacing.symmetric(horizontal: AppSpacing.horizontal(context), vertical: AppSpacing.md),
         children: [
           PreviewProgress(
             index: index,
@@ -171,7 +168,7 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
             padding: AppSpacing.cardPadding,
             child: learningHeading(items[index % items.length].prompt, size: 20),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           LearningCard(
             children: [
               InkWell(
@@ -203,7 +200,7 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
               ],
             ],
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           SizedBox(
             height: 160,
             child: TextField(
@@ -214,7 +211,7 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
               onChanged: (_) => setState(() {}),
             ),
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           Wrap(
             spacing: 12,
             runSpacing: 8,

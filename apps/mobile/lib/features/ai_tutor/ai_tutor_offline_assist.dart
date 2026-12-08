@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -169,7 +170,12 @@ class _AiTutorInputOfflineAssistBarState
         key: const Key('aiTutorVocabAutocompleteStrip'),
         width: double.infinity,
         color: AppColors.grey0,
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 6, AppSpacing.md, 4),
+        padding: AppSpacing.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.s6,
+          AppSpacing.md,
+          AppSpacing.xs,
+        ),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -179,13 +185,13 @@ class _AiTutorInputOfflineAssistBarState
                 size: 14,
                 color: DictionaryPalette.petrolInk,
               ),
-              const SizedBox(width: 6),
+              AppSpacing.gapW6,
               for (var i = 0; i < _hits.length; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
+                if (i > 0) AppSpacing.gapW6,
                 Material(
                   color: DictionaryPalette.petrolBg,
-                  shape: const StadiumBorder(
-                    side: BorderSide(color: DictionaryPalette.petrolBorder),
+                  shape: StadiumBorder(
+                    side: AppBorders.side(DictionaryPalette.petrolBorder),
                   ),
                   child: InkWell(
                     key: ValueKey('aiTutorAutocompleteHit_${_hits[i].word}'),
@@ -196,9 +202,9 @@ class _AiTutorInputOfflineAssistBarState
                       widget.onPickVocabWord(picked);
                     },
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
+                      padding: AppSpacing.symmetric(
+                        horizontal: AppSpacing.s10,
+                        vertical: AppSpacing.s5,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -212,7 +218,7 @@ class _AiTutorInputOfflineAssistBarState
                             ),
                           ),
                           if (_hits[i].shortMeaning.isNotEmpty) ...[
-                            const SizedBox(width: 5),
+                            AppSpacing.gapW5,
                             ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 110),
                               child: Text(
@@ -253,7 +259,12 @@ class _AiTutorInputOfflineAssistBarState
       key: const Key('aiTutorRoleplayDraftHelper'),
       width: double.infinity,
       color: DictionaryPalette.petrolBg,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 7, AppSpacing.md, 7),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.s7,
+        AppSpacing.md,
+        AppSpacing.s7,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -265,7 +276,7 @@ class _AiTutorInputOfflineAssistBarState
                 size: 15,
                 color: DictionaryPalette.petrolInk,
               ),
-              const SizedBox(width: 6),
+              AppSpacing.gapW6,
               Expanded(
                 child: Text(
                   'Đang gõ tiếng Việt trong lượt Roleplay',
@@ -276,7 +287,7 @@ class _AiTutorInputOfflineAssistBarState
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Material(
                 color: DictionaryPalette.petrol,
                 shape: const StadiumBorder(),
@@ -287,10 +298,7 @@ class _AiTutorInputOfflineAssistBarState
                       ? null
                       : () => unawaited(_translateRoleplayDraft()),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 5,
-                    ),
+                    padding: AppSpacing.pillMdPadding,
                     child: Text(
                       _translatingDraft
                           ? 'Đang dịch…'
@@ -309,7 +317,7 @@ class _AiTutorInputOfflineAssistBarState
             ],
           ),
           if (_draftError != null) ...[
-            const SizedBox(height: 4),
+            AppSpacing.gapH4,
             Text(
               _draftError!,
               style: designText(11.5, color: AppColors.error200),
@@ -394,7 +402,7 @@ class _AiTutorOfflineKeywordStripState
     if (dict == null) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: AppSpacing.top8,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -406,7 +414,7 @@ class _AiTutorOfflineKeywordStripState
               color: DictionaryPalette.petrolInk,
             ),
           ),
-          const SizedBox(height: 5),
+          AppSpacing.gapH5,
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -414,8 +422,8 @@ class _AiTutorOfflineKeywordStripState
               for (final word in _verifiedWords)
                 Material(
                   color: DictionaryPalette.petrolBg,
-                  shape: const StadiumBorder(
-                    side: BorderSide(color: DictionaryPalette.petrolBorder),
+                  shape: StadiumBorder(
+                    side: AppBorders.side(DictionaryPalette.petrolBorder),
                   ),
                   child: InkWell(
                     key: ValueKey('aiTutorKeywordChip_$word'),
@@ -434,10 +442,7 @@ class _AiTutorOfflineKeywordStripState
                       ),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
+                      padding: AppSpacing.chipMdPadding,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -449,7 +454,7 @@ class _AiTutorOfflineKeywordStripState
                               color: DictionaryPalette.petrolDarkInk,
                             ),
                           ),
-                          const SizedBox(width: 3),
+                          AppSpacing.gapW3,
                           const Icon(
                             Icons.arrow_outward_rounded,
                             size: 11,
@@ -530,7 +535,7 @@ class _AiTutorInlineOfflineTranslateToggleState
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 6),
+            AppSpacing.gapH6,
             InkWell(
               key: const Key('aiTutorInlineOfflineTranslateBtn'),
               borderRadius: AppRadius.pill,
@@ -549,7 +554,7 @@ class _AiTutorInlineOfflineTranslateToggleState
               ),
             ),
             if (_visible && _translated != null) ...[
-              const SizedBox(height: 4),
+              AppSpacing.gapH4,
               Text(
                 _translated!,
                 style: designText(13, color: AppColors.grey700, height: 1.4),

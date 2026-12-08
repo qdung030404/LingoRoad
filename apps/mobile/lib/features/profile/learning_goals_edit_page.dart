@@ -3,8 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/notched_step_slider.dart';
@@ -319,27 +322,39 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
       barrierColor: AppColors.overlayPopup,
       builder: (dialogContext) => Dialog(
         backgroundColor: ProfilePalette.paper,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+        insetPadding: AppSpacing.screenPadding,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.dialogRadius,
-          side: const BorderSide(color: ProfilePalette.goalsBorder),
+          side: AppBorders.side(ProfilePalette.goalsBorder),
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          padding: AppSpacing.fromLTRB(
+            AppSpacing.s20,
+            AppSpacing.lg,
+            AppSpacing.s20,
+            AppSpacing.s20,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 'Chưa lưu thay đổi',
-                style: designHeading(20, color: ProfilePalette.ink),
+                style: designHeading(
+                  AppTextSizes.headline,
+                  color: ProfilePalette.ink,
+                ),
               ),
-              const SizedBox(height: 10),
+              AppSpacing.gapH10,
               Text(
                 'Bạn có thay đổi mục tiêu học tập chưa lưu.',
-                style: designText(14, color: ProfilePalette.muted, height: 1.5),
+                style: designText(
+                  AppTextSizes.base,
+                  color: ProfilePalette.muted,
+                  height: 1.5,
+                ),
               ),
-              const SizedBox(height: 20),
+              AppSpacing.gapH20,
               SizedBox(
                 height: 48,
                 width: double.infinity,
@@ -347,7 +362,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
                   key: const Key('leaveDialogContinueButton'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ProfilePalette.ink,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.white,
                     elevation: 0,
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppRadius.buttonRadius,
@@ -358,14 +373,14 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
                   child: Text(
                     'Tiếp tục chỉnh sửa',
                     style: designText(
-                      15,
+                      AppTextSizes.lg,
                       weight: FontWeight.w700,
-                      color: Colors.white,
+                      color: AppColors.white,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              AppSpacing.gapH10,
               CustomAppButton(
                 key: const Key('leaveDialogSaveAndLeaveButton'),
                 text: 'Lưu và đóng',
@@ -374,7 +389,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
                   dialogContext,
                 ).pop(_LeaveDecision.saveAndLeave),
               ),
-              const SizedBox(height: 10),
+              AppSpacing.gapH10,
               SizedBox(
                 height: 48,
                 width: double.infinity,
@@ -383,7 +398,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
                   style: OutlinedButton.styleFrom(
                     backgroundColor: AppColors.error0,
                     foregroundColor: ProfilePalette.danger,
-                    side: const BorderSide(color: AppColors.error25),
+                    side: AppBorders.side(AppColors.error25),
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppRadius.buttonRadius,
                     ),
@@ -393,7 +408,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
                   child: Text(
                     'Bỏ thay đổi',
                     style: designText(
-                      15,
+                      AppTextSizes.lg,
                       weight: FontWeight.w600,
                       color: ProfilePalette.danger,
                     ),
@@ -451,16 +466,16 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
                 height: 18,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.2,
-                  color: Colors.white,
+                  color: AppColors.white,
                 ),
               ),
-              const SizedBox(width: 10),
+              AppSpacing.gapW10,
               Text(
                 'Đang lưu...',
                 style: designText(
-                  16,
+                  AppTextSizes.xl,
                   weight: FontWeight.w700,
-                  color: Colors.white,
+                  color: AppColors.white,
                 ),
               ),
             ],
@@ -476,7 +491,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
         key: const Key('goalsSaveButton'),
         style: ElevatedButton.styleFrom(
           backgroundColor: ProfilePalette.ink,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.white,
           disabledBackgroundColor: AppColors.grey50,
           disabledForegroundColor: AppColors.grey500,
           elevation: 0,
@@ -488,9 +503,9 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
         child: Text(
           buttonLabel,
           style: designText(
-            16,
+            AppTextSizes.xl,
             weight: FontWeight.w700,
-            color: canSubmit ? Colors.white : AppColors.grey500,
+            color: canSubmit ? AppColors.white : AppColors.grey500,
           ),
         ),
       ),
@@ -505,7 +520,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < entries.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
+            if (i > 0) AppSpacing.gapH8,
             _PurposeOptionCard(
               key: ValueKey('purpose-chip-${entries[i].key}'),
               glyph: learningPurposeGlyph(entries[i].key),
@@ -527,7 +542,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
     for (var i = 0; i < entries.length; i += 2) {
       final left = entries[i];
       final right = i + 1 < entries.length ? entries[i + 1] : null;
-      if (rows.isNotEmpty) rows.add(const SizedBox(height: 8));
+      if (rows.isNotEmpty) rows.add(AppSpacing.gapH8);
       rows.add(
         IntrinsicHeight(
           child: Row(
@@ -547,7 +562,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
                         }),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Expanded(
                 child: right == null
                     ? const SizedBox.shrink()

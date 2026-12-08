@@ -2,8 +2,11 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../common.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
 
 class AudioControls extends StatefulWidget {
@@ -96,7 +99,7 @@ class _AudioControlsState extends State<AudioControls>
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       FigmaCard(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         child: Row(
           children: [
             SizedBox(
@@ -105,8 +108,8 @@ class _AudioControlsState extends State<AudioControls>
               child: IconButton(
                 tooltip: playing ? 'Tạm dừng' : 'Nghe audio',
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: AppColors.grey200),
+                  backgroundColor: AppColors.white,
+                  side: AppBorders.outlineSide,
                 ),
                 onPressed: loading ? null : play,
                 icon: loading
@@ -123,7 +126,7 @@ class _AudioControlsState extends State<AudioControls>
                       ),
               ),
             ),
-            const SizedBox(width: 12),
+            AppSpacing.gapW12,
             Expanded(
               child: Column(
                 children: [
@@ -142,17 +145,23 @@ class _AudioControlsState extends State<AudioControls>
                           'Tiến độ audio, ${_time(position)} trên ${_time(duration)}',
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  AppSpacing.gapH8,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         _time(position),
-                        style: designText(12, color: AppColors.grey600),
+                        style: designText(
+                          AppTextSizes.sm,
+                          color: AppColors.grey600,
+                        ),
                       ),
                       Text(
                         _time(duration),
-                        style: designText(12, color: AppColors.grey600),
+                        style: designText(
+                          AppTextSizes.sm,
+                          color: AppColors.grey600,
+                        ),
                       ),
                     ],
                   ),

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import 'assessment_details.dart';
 import 'speaking_repository.dart';
+part 'speaking_word_sound_widgets.dart';
 
 void showSpeakingScoringPolicyDialog(
   BuildContext context, {
@@ -26,7 +29,7 @@ void showSpeakingScoringPolicyDialog(
                   ? 'Điểm phát âm tổng hợp theo tỷ lệ ba tiêu chí bên dưới.'
                   : 'Điểm tổng lingoRoad là tổng điểm của bốn tiêu chí nhân với trọng số bên dưới.',
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             for (final entry
                 in const {
                   'accuracy': 'Độ chính xác',
@@ -37,18 +40,18 @@ void showSpeakingScoringPolicyDialog(
                   (entry) => !isTopic || entry.key != 'completeness',
                 ))
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: AppSpacing.symmetric(vertical: AppSpacing.s6),
                 child: Row(
                   children: [
                     Expanded(child: Text(entry.value)),
-                    const SizedBox(width: 12),
+                    AppSpacing.gapW12,
                     Text(
                       '${isTopic ? ((weights[entry.key] as num? ?? 0) / 90 * 100).toStringAsFixed(1) : weights[entry.key]}%',
                     ),
                   ],
                 ),
               ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             Text(
               isTopic
                   ? 'Điểm tổng sẵn sàng khi có đủ ba tiêu chí.'
@@ -118,8 +121,8 @@ void showCompactWordSheet(
     style: OutlinedButton.styleFrom(
       textStyle: playbackStyle,
       minimumSize: const Size(0, 40),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      side: const BorderSide(color: AppColors.grey100),
+      padding: AppSpacing.horizontalSm,
+      side: AppBorders.subtleSide,
     ),
   );
   final sampleButton = FilledButton.icon(
@@ -129,9 +132,9 @@ void showCompactWordSheet(
     style: FilledButton.styleFrom(
       textStyle: playbackStyle,
       backgroundColor: AppColors.grey900,
-      foregroundColor: Colors.white,
+      foregroundColor: AppColors.white,
       minimumSize: const Size(0, 40),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: AppSpacing.horizontalSm,
     ),
   );
   showModalBottomSheet<void>(
@@ -139,12 +142,12 @@ void showCompactWordSheet(
     useRootNavigator: false,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.transparent,
+    backgroundColor: AppColors.transparent,
     barrierColor: AppColors.grey900.withValues(alpha: 0.4),
     builder: (context) => SafeArea(
       top: false,
       child: Container(
-        margin: const EdgeInsets.all(8),
+        margin: AppSpacing.allSm,
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * .8,
         ),
@@ -153,7 +156,12 @@ void showCompactWordSheet(
           borderRadius: AppRadius.dialogRadius,
           clipBehavior: Clip.antiAlias,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: AppSpacing.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              AppSpacing.xl,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,7 +187,7 @@ void showCompactWordSheet(
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     Text(
                       wordScore?.toStringAsFixed(1) ?? '—',
                       style: designText(
@@ -209,7 +217,7 @@ void showCompactWordSheet(
                     style: designText(13, color: AppColors.grey800),
                   ),
                 if (showPlayback) ...[
-                  const SizedBox(height: 18),
+                  AppSpacing.gapH18,
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final canFit =
@@ -219,7 +227,7 @@ void showCompactWordSheet(
                         return Row(
                           children: [
                             Expanded(child: sampleButton),
-                            const SizedBox(width: 8),
+                            AppSpacing.gapW8,
                             Expanded(child: learnerButton),
                           ],
                         );
@@ -236,7 +244,7 @@ void showCompactWordSheet(
                   ),
                   if (!canPlayWord)
                     Padding(
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: AppSpacing.top4,
                       child: Text(
                         learner == null
                             ? 'Phiên này không còn bản thu để nghe lại.'
@@ -285,209 +293,3 @@ void showLegacyWordSheet(
       ? null
       : (start, length) => onPlaySegment(start.toDouble(), length.toDouble()),
 );
-
-class _ConversationWordSounds extends StatelessWidget {
-  const _ConversationWordSounds({
-    required this.word,
-    required this.syllables,
-    required this.phonemes,
-    required this.issues,
-    required this.isIpa,
-  });
-
-  final Json word;
-  final List<Json> syllables;
-  final List<Json> phonemes;
-  final Set<String> issues;
-  final bool isIpa;
-
-  @override
-  Widget build(BuildContext context) {
-    final sounds = groupWordPhonemes(syllables, phonemes);
-    final timing = spokenTiming(word);
-    final prosody = word['prosody'];
-    final prosodyIssues = issues.intersection({
-      'UnexpectedBreak',
-      'MissingBreak',
-      'Monotone',
-    });
-    final hasProsody =
-        prosody is Map && prosody.values.any((value) => value != null);
-    final showProsody =
-        timing != null || hasProsody || prosodyIssues.isNotEmpty;
-    final prosodyText = prosodyIssues.isNotEmpty
-        ? prosodyIssues.map((issue) => speakingIssueLabels[issue]).join(' · ')
-        : hasProsody
-        ? 'Chưa ghi nhận lỗi ngữ điệu'
-        : 'Chưa có dữ liệu ngữ điệu';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (syllables.isNotEmpty || phonemes.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          Text(
-            'Âm tiết & âm vị',
-            style: designText(18, weight: FontWeight.w500),
-          ),
-          const SizedBox(height: 12),
-          for (final (index, syllable) in syllables.indexed) ...[
-            _WordSoundBar(unit: syllable, isIpa: isIpa, syllable: true),
-            if (sounds.groups[index].isNotEmpty)
-              Container(
-                margin: const EdgeInsets.only(left: 14, bottom: 4),
-                padding: const EdgeInsets.only(left: 16),
-                decoration: const BoxDecoration(
-                  border: Border(left: BorderSide(color: AppColors.grey200)),
-                ),
-                child: Column(
-                  children: [
-                    for (final phoneme in sounds.groups[index])
-                      _WordSoundBar(unit: phoneme, isIpa: isIpa),
-                  ],
-                ),
-              ),
-          ],
-          if (sounds.unassigned.isNotEmpty) ...[
-            if (syllables.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  'Âm vị',
-                  style: designText(14, color: AppColors.grey800),
-                ),
-              ),
-            for (final phoneme in sounds.unassigned)
-              _WordSoundBar(unit: phoneme, isIpa: isIpa),
-          ],
-        ],
-        if (showProsody) ...[
-          const SizedBox(height: 20),
-          Text('Ngữ điệu', style: designText(18, weight: FontWeight.w500)),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(
-              color: AppColors.grey50,
-              borderRadius: AppRadius.cardRadius,
-            ),
-            child: Row(
-              spacing: 8,
-              children: [
-                const Icon(
-                  Icons.timer_outlined,
-                  size: 32,
-                  color: AppColors.primary600,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 4,
-                    children: [
-                      Text(
-                        prosodyText,
-                        style: designText(16, weight: FontWeight.w500),
-                      ),
-                      if (timing != null)
-                        Text(
-                          '${(timing.start / 1000).toStringAsFixed(2)} – ${(timing.end / 1000).toStringAsFixed(2)} giây',
-                          style: designText(14, color: AppColors.grey800),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _WordSoundBar extends StatelessWidget {
-  const _WordSoundBar({
-    required this.unit,
-    required this.isIpa,
-    this.syllable = false,
-  });
-  final Json unit;
-  final bool isIpa;
-  final bool syllable;
-
-  @override
-  Widget build(BuildContext context) {
-    final symbol = unit[syllable ? 'syllable' : 'phoneme']?.toString() ?? '';
-    final label = symbol.isEmpty
-        ? '—'
-        : isIpa
-        ? '/$symbol/'
-        : symbol;
-    final score = assessmentScore(unit['accuracy']);
-    final barColor = score == null
-        ? AppColors.grey300
-        : score >= 80
-        ? AppColors.primary600
-        : score >= 60
-        ? const Color(0xFFCA8A04)
-        : scoreColor(score);
-    final scoreColorForText = score == null
-        ? AppColors.grey800
-        : score >= 60 && score < 80
-        ? const Color(0xFF955800)
-        : scoreColor(score);
-    final size = syllable ? 16.0 : 14.0;
-    final scaler = MediaQuery.textScalerOf(context);
-    return Semantics(
-      excludeSemantics: true,
-      label:
-          '${syllable ? 'Âm tiết' : 'Âm vị'} $label, ${score == null ? 'chưa có điểm' : '${score.toStringAsFixed(1)} trên 100'}',
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(
-          spacing: 8,
-          children: [
-            SizedBox(
-              width: scaler.scale(syllable ? 48 : 40),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: designText(
-                    syllable ? 18 : 16,
-                    weight: syllable ? FontWeight.w500 : FontWeight.w400,
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: LinearProgressIndicator(
-                value: (score ?? 0) / 100,
-                minHeight: 6,
-                borderRadius: AppRadius.xsRadius,
-                color: barColor,
-                backgroundColor: AppColors.grey100,
-              ),
-            ),
-            SizedBox(
-              width: scaler.scale(30),
-              child: Text(
-                score?.round().toString() ?? '—',
-                textAlign: TextAlign.right,
-                style: designText(
-                  size,
-                  weight: FontWeight.w500,
-                  color: scoreColorForText,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-

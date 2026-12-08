@@ -8,9 +8,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_text_field.dart';
 import '../../shared/figma_dropdown.dart';
 import '../../shared/figma_widgets.dart';
@@ -33,6 +36,8 @@ part 'profile_page_hero.dart';
 part 'profile_page_level_up.dart';
 part 'profile_page_skills.dart';
 part 'profile_page_password.dart';
+part 'profile_page_overview.dart';
+part 'profile_page_goals.dart';
 
 
 class ProfilePage extends StatefulWidget {
@@ -282,7 +287,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       useSafeArea: true,
       enableDrag: false,
       isDismissible: false,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
       barrierColor: AppColors.overlayPopup,
       builder: (_) => LearningGoalsEditDialog(
         session: widget.session,
@@ -367,7 +372,12 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
           backgroundColor: isError ? ProfilePalette.danger : ProfilePalette.ink,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(milliseconds: 2500),
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          margin: AppSpacing.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.s12,
+          ),
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.cardRadius,
           ),
@@ -402,23 +412,26 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            padding: AppSpacing.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.s12,
+              AppSpacing.md,
+              AppSpacing.lg,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: AppSpacing.allMd,
                   decoration: BoxDecoration(
                     color: ProfilePalette.paper,
                     borderRadius: AppRadius.cardRadius,
-                    border: Border.all(color: ProfilePalette.heroBorder),
-                    boxShadow: [
-                      BoxShadow(
-                        color: ProfilePalette.heroShadow,
-                        blurRadius: 12,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
+                    border: AppBorders.solid(ProfilePalette.heroBorder),
+                    boxShadow: AppShadows.single(
+                      color: ProfilePalette.heroShadow,
+                      blurRadius: 12,
+                      offset: const Offset(0, 3),
+                    ),
                   ),
                   child: const BrandHeading(
                     title: 'Học theo cách của bạn',
@@ -426,20 +439,18 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                         'Một vài thông tin để bắt đầu hành trình phù hợp.',
                   ),
                 ),
-                const SizedBox(height: 14),
+                AppSpacing.gapH14,
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: AppSpacing.allMd,
                   decoration: BoxDecoration(
                     color: ProfilePalette.paper,
                     borderRadius: AppRadius.cardRadius,
-                    border: Border.all(color: ProfilePalette.heroBorder),
-                    boxShadow: [
-                      BoxShadow(
-                        color: ProfilePalette.heroShadow,
-                        blurRadius: 12,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
+                    border: AppBorders.solid(ProfilePalette.heroBorder),
+                    boxShadow: AppShadows.single(
+                      color: ProfilePalette.heroShadow,
+                      blurRadius: 12,
+                      offset: const Offset(0, 3),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -450,7 +461,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                         validator: requiredName,
                         enabled: !_onboardingBusy,
                       ),
-                      const SizedBox(height: 14),
+                      AppSpacing.gapH14,
                       FigmaDropdown(
                         key: const Key('learningPurpose'),
                         label: 'Bạn học tiếng Anh để làm gì?',
@@ -463,16 +474,16 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                         validator: (value) =>
                             value == null ? 'Chọn mục đích học.' : null,
                       ),
-                      const SizedBox(height: 14),
+                      AppSpacing.gapH14,
                       Text(
                         'Thời gian học mỗi ngày',
                         style: designText(
-                          14,
+                          AppTextSizes.base,
                           weight: FontWeight.w600,
                           color: ProfilePalette.ink,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      AppSpacing.gapH8,
                       Wrap(
                         spacing: 10,
                         runSpacing: 8,
@@ -490,7 +501,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 14),
+                      AppSpacing.gapH14,
                       FigmaDropdown(
                         label: 'Trình độ tự đánh giá',
                         value: _onboardingLevel,
@@ -507,24 +518,24 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                   ),
                 ),
                 if (_onboardingError != null) ...[
-                  const SizedBox(height: 12),
+                  AppSpacing.gapH12,
                   ErrorNotice(_onboardingError!),
                 ],
                 if (_onboardingNotice != null) ...[
-                  const SizedBox(height: 12),
+                  AppSpacing.gapH12,
                   Text(_onboardingNotice!, semanticsLabel: _onboardingNotice),
                 ],
-                const SizedBox(height: 16),
+                AppSpacing.gapH16,
                 SizedBox(
                   height: 48,
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: ProfilePalette.ink,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.white,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(9),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadius.controlSmRadius,
                       ),
                     ),
                     onPressed: _onboardingBusy ? null : _saveOnboarding,
@@ -534,15 +545,15 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppColors.white,
                             ),
                           )
                         : Text(
                             'Lưu và tiếp tục',
                             style: designText(
-                              15,
+                              AppTextSizes.lg,
                               weight: FontWeight.w700,
-                              color: Colors.white,
+                              color: AppColors.white,
                             ),
                           ),
                   ),
@@ -555,254 +566,4 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
     ),
   );
 
-  Widget _buildOverviewScaffold(BuildContext context) {
-    final user = widget.session.user ?? const {};
-    final profile = widget.session.profile;
-    final snap = _preferencesSnapshot;
-    final displayName = (user['name'] as String? ?? '').trim();
-    final email = user['email'] as String? ?? '';
-    final avatarUrl = user['avatarUrl'] as String?;
-    final isGoogle = user['provider'] == 'GOOGLE';
-
-    final hasPlacement =
-        widget.session.hasCompletedPlacement &&
-        widget.session.currentCefr != null;
-    final placementCefr = widget.session.currentCefr;
-    final placementSkills =
-        ((widget.session.placementResult?['skills'] ??
-                    widget.session.placement['skillResults'])
-                as Map?)
-            ?.cast<String, dynamic>();
-    final placementSessionId =
-        (widget.session.placement['completedSessionId'] ??
-                (widget.session.placement['status'] == 'COMPLETED'
-                    ? widget.session.placement['currentSessionId']
-                    : null) ??
-                widget.session.placementResult?['sessionId'])
-            as String?;
-
-    final readingSnap =
-        (snap?['readingLevel'] as Map?)?.cast<String, dynamic>();
-    final targetCefr =
-        (snap?['targetCefr'] as String?) ??
-        (profile['targetCefr'] as String?) ??
-        'B1';
-    final learningPurpose =
-        (snap?['learningPurpose'] as String?) ??
-        (profile['learningPurpose'] as String?);
-    final dailyMinutes =
-        (snap?['dailyGoalMinutes'] as num?)?.toInt() ??
-        (profile['dailyGoalMinutes'] as num?)?.toInt() ??
-        10;
-    final preferredKinds =
-        ((snap?['preferredKinds'] as List?) ??
-                (profile['preferredKinds'] as List?) ??
-                allPreferredLearningKinds)
-            .cast<String>();
-
-    final showStatsStrip =
-        widget.rememberedWords != null && widget.completedLessonCount != null;
-    final topInset = MediaQuery.paddingOf(context).top;
-    final bottomInset = math.max(28.0, MediaQuery.paddingOf(context).bottom + 20);
-    final canPop = Navigator.of(context).canPop();
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isNarrow = constraints.maxWidth < 340;
-        final heroBackdropHeight =
-            topInset +
-            (showStatsStrip
-                ? (isNarrow ? 398.0 : 416.0)
-                : (isNarrow ? 346.0 : 362.0));
-        final lightStatusThreshold = math.max(
-          48.0,
-          heroBackdropHeight - topInset - 28.0,
-        );
-
-        return ValueListenableBuilder<double>(
-          valueListenable: _overviewScrollOffset,
-          builder: (context, scrollOffset, scrollChild) {
-            final pastHero = scrollOffset >= lightStatusThreshold;
-            final showHeroScrim = !pastHero && scrollOffset > 4.0;
-            final overlayStyle =
-                (pastHero
-                        ? SystemUiOverlayStyle.dark
-                        : SystemUiOverlayStyle.light)
-                    .copyWith(
-                      statusBarColor: Colors.transparent,
-                      systemNavigationBarColor: ProfilePalette.background,
-                      systemNavigationBarIconBrightness: Brightness.dark,
-                    );
-
-            return AnnotatedRegion<SystemUiOverlayStyle>(
-              value: overlayStyle,
-              child: Scaffold(
-                backgroundColor: ProfilePalette.background,
-                body: Stack(
-                  children: [
-                    scrollChild!,
-                    if (topInset > 0 && (pastHero || showHeroScrim))
-                      Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        height: topInset,
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            key: const Key('profileStatusBarScrim'),
-                            decoration: pastHero
-                                ? const BoxDecoration(
-                                    color: ProfilePalette.background,
-                                    border: Border(
-                                      bottom: BorderSide(
-                                        color: Color(0xFFE2E8F0),
-                                        width: 0.5,
-                                      ),
-                                    ),
-                                  )
-                                : const BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Color(0xE614532D),
-                                        Color(0xA614532D),
-                                      ],
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            );
-          },
-          child: SingleChildScrollView(
-            controller: _overviewScrollController,
-            child: Stack(
-              children: [
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: heroBackdropHeight,
-                  child: const _ProfileHeroBackdrop(),
-                ),
-                SafeArea(
-                  bottom: false,
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _HeroTopBar(
-                            canPop: canPop,
-                            onBack: () => Navigator.of(context).pop(),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                            child: _CenteredIdentityHero(
-                              displayName: displayName,
-                              email: email,
-                              avatarUrl: avatarUrl,
-                              isGoogle: isGoogle,
-                              isNarrow: isNarrow,
-                              savingAvatar: _savingAvatar,
-                              onChangeAvatar: _changeAvatar,
-                              onStartEdit: () => _openNameEditor(displayName),
-                            ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              16,
-                              0,
-                              16,
-                              bottomInset,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (showStatsStrip) ...[
-                                  _ProfileStatsStrip(
-                                      rememberedWords: widget.rememberedWords!,
-                                      completedLessons:
-                                          widget.completedLessonCount!,
-                                      dailyMinutes: dailyMinutes,
-                                      isNarrow: isNarrow,
-                                    ),
-                                    const SizedBox(height: 22),
-                                  ],
-                                  _CefrOverviewCard(
-                                    hasPlacement: hasPlacement,
-                                    placementCefr: placementCefr,
-                                    placementSkills: placementSkills,
-                                    readingSnap: readingSnap,
-                                    targetCefr: targetCefr,
-                                    isNarrow: isNarrow,
-                                    levelUpOverview:
-                                        widget.levelUpController?.overview,
-                                    onOpenLevelUp: widget.onOpenLevelUp,
-                                    onViewPlacement: placementSessionId == null
-                                        ? null
-                                        : () => Navigator.of(context).push<void>(
-                                            MaterialPageRoute<void>(
-                                              builder: (_) => ResultPage(
-                                                session: widget.session,
-                                                sessionId: placementSessionId,
-                                              ),
-                                            ),
-                                          ),
-                                    onStartPlacement: _openPlacementAssessment,
-                                  ),
-                                  const SizedBox(height: 22),
-                                  _GoalsSummaryCard(
-                                    purpose: learningPurpose,
-                                    dailyMinutes: dailyMinutes,
-                                    preferredKinds: preferredKinds,
-                                    isNarrow: isNarrow,
-                                    onEditGoals: _openGoalsEditor,
-                                  ),
-                                  const SizedBox(height: 22),
-                                  ProfileSettingsSection(
-                                    session: widget.session,
-                                    reminderCoordinator: _reminderCoordinator!,
-                                    isGoogle: isGoogle,
-                                    hasFirebaseIdentity:
-                                        widget.session.api.identity != null,
-                                    onPickTime: (ctx) => _pickReminderTime(
-                                      ctx,
-                                      _reminderCoordinator!,
-                                    ),
-                                    onOpenChangePassword: () =>
-                                        Navigator.of(context).push<void>(
-                                          MaterialPageRoute<void>(
-                                            builder: (_) => ChangePasswordPage(
-                                              session: widget.session,
-                                            ),
-                                          ),
-                                        ),
-                                    aiTutorBubbleEnabled:
-                                        widget.aiTutorBubbleEnabled,
-                                    onToggleAiTutorBubble:
-                                        widget.onToggleAiTutorBubble,
-                                    offlineDictionary: widget.offlineDictionary,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      );
-  }
 }

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -17,6 +18,7 @@ import 'ai_tutor_controller.dart';
 import 'ai_tutor_drill_cards.dart';
 import 'ai_tutor_models.dart';
 import 'ai_tutor_rich_text.dart';
+part 'ai_tutor_sheet_input_widgets.dart';
 
 class AiTutorQuickActionChips extends StatelessWidget {
   const AiTutorQuickActionChips({
@@ -35,7 +37,12 @@ class AiTutorQuickActionChips extends StatelessWidget {
     return SingleChildScrollView(
       key: const Key('aiTutorQuickActionChips'),
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 2, AppSpacing.md, 8),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xxs,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
       child: Row(
         children: [
           for (int i = 0; i < suggestions.length; i++) ...[
@@ -44,13 +51,18 @@ class AiTutorQuickActionChips extends StatelessWidget {
               color: AppColors.grey0,
               shape: const RoundedRectangleBorder(
                 borderRadius: AppRadius.pill,
-                side: BorderSide(color: AppColors.grey200),
+                side: AppBorders.outlineSide,
               ),
               child: InkWell(
                 borderRadius: AppRadius.pill,
                 onTap: enabled ? () => onTapChip(suggestions[i]) : null,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
+                  padding: AppSpacing.fromLTRB(
+                    AppSpacing.s6,
+                    AppSpacing.s5,
+                    AppSpacing.s12,
+                    AppSpacing.s5,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -67,7 +79,7 @@ class AiTutorQuickActionChips extends StatelessWidget {
                           color: AppColors.primary700,
                         ),
                       ),
-                      const SizedBox(width: 7),
+                      AppSpacing.gapW7,
                       Text(
                         suggestions[i].label,
                         style: designText(
@@ -152,11 +164,14 @@ class AiTutorMessageBubble extends StatelessWidget {
     if (message.isUser) {
       return Container(
         key: ValueKey('aiTutorUserBubble_${message.id}'),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
+        padding: AppSpacing.symmetric(
+          horizontal: AppSpacing.s14,
+          vertical: AppSpacing.s11,
+        ),
+        decoration: const BoxDecoration(
           color: AppColors.primary25,
           borderRadius: AppRadius.cardRadius,
-          border: Border.all(color: AppColors.primary500),
+          border: Border.fromBorderSide(AppBorders.primarySide),
         ),
         child: Text(
           message.text,
@@ -168,11 +183,14 @@ class AiTutorMessageBubble extends StatelessWidget {
     if (message.isRefused) {
       return Container(
         key: ValueKey('aiTutorRefusedBubble_${message.id}'),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
+        padding: AppSpacing.symmetric(
+          horizontal: AppSpacing.s14,
+          vertical: AppSpacing.s12,
+        ),
+        decoration: const BoxDecoration(
           color: AppColors.warning0,
           borderRadius: AppRadius.cardRadius,
-          border: Border.all(color: AppColors.warning25),
+          border: AppBorders.warningSoft,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +204,7 @@ class AiTutorMessageBubble extends StatelessWidget {
                   size: 15,
                   color: AppColors.warning300,
                 ),
-                const SizedBox(width: 6),
+                AppSpacing.gapW6,
                 Flexible(
                   child: Text(
                     'Ngoài phạm vi hỗ trợ học tập',
@@ -199,7 +217,7 @@ class AiTutorMessageBubble extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            AppSpacing.gapH6,
             Text(
               message.text,
               style: designText(14, color: AppColors.grey900, height: 1.5),
@@ -220,11 +238,14 @@ class AiTutorMessageBubble extends StatelessWidget {
         message.text.trim().isNotEmpty;
     return Container(
       key: ValueKey('aiTutorAiBubble_${message.id}'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: AppSpacing.symmetric(
+        horizontal: AppSpacing.s14,
+        vertical: AppSpacing.s12,
+      ),
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -234,12 +255,12 @@ class AiTutorMessageBubble extends StatelessWidget {
           if (message.isOfflineAnswer) ...[
             Container(
               key: ValueKey('aiTutorOfflineBadge_${message.id}'),
-              margin: const EdgeInsets.only(bottom: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              margin: AppSpacing.bottom6,
+              padding: AppSpacing.pillSmPadding,
               decoration: BoxDecoration(
                 color: DictionaryPalette.petrolBg,
                 borderRadius: AppRadius.pill,
-                border: Border.all(color: DictionaryPalette.petrolBorder),
+                border: AppBorders.solid(DictionaryPalette.petrolBorder),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -249,7 +270,7 @@ class AiTutorMessageBubble extends StatelessWidget {
                     size: 13,
                     color: DictionaryPalette.petrolInk,
                   ),
-                  const SizedBox(width: 4),
+                  AppSpacing.gapW4,
                   Flexible(
                     child: Text(
                       'Từ điển ngoại tuyến · 0 lượt AI',
@@ -266,7 +287,7 @@ class AiTutorMessageBubble extends StatelessWidget {
           ],
           AiTutorRichMessageBody(text: message.text, baseStyle: aiBaseStyle),
           if (showCopy || showPin) ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -276,7 +297,7 @@ class AiTutorMessageBubble extends StatelessWidget {
                     isPinned: isBookmarked,
                     onTap: onToggleBookmark!,
                   ),
-                if (showPin && showCopy) const SizedBox(width: 6),
+                if (showPin && showCopy) AppSpacing.gapW6,
                 if (showCopy) _AiMessageCopyButton(text: message.text),
               ],
             ),
@@ -307,20 +328,20 @@ class AiTutorMessageBubble extends StatelessWidget {
             message.deepAiFollowUpWord != null &&
             message.deepAiFollowUpWord!.trim().isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            padding: AppSpacing.top4,
             child: Material(
               color: AppColors.primary25,
-              shape: const StadiumBorder(
-                side: BorderSide(color: AppColors.primary300),
+              shape: StadiumBorder(
+                side: AppBorders.side(AppColors.primary300),
               ),
               child: InkWell(
                 key: ValueKey('aiTutorAskDeepAiButton_${message.id}'),
                 customBorder: const StadiumBorder(),
                 onTap: onAskDeepAi,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 7,
+                  padding: AppSpacing.symmetric(
+                    horizontal: AppSpacing.s12,
+                    vertical: AppSpacing.s7,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -330,7 +351,7 @@ class AiTutorMessageBubble extends StatelessWidget {
                         size: 14,
                         color: AppColors.primary700,
                       ),
-                      const SizedBox(width: 6),
+                      AppSpacing.gapW6,
                       Flexible(
                         child: Text(
                           'Phân tích sâu bằng AI (cách dùng & đồng nghĩa)',
@@ -349,7 +370,7 @@ class AiTutorMessageBubble extends StatelessWidget {
           ),
         if (wordSaveError case final String error)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: AppSpacing.top6,
             child: Text(error, style: designText(12, color: AppColors.error200)),
           ),
         if (message.lessonCard != null)
@@ -440,22 +461,22 @@ class AiTutorMessageBubble extends StatelessWidget {
             maxWidth: MediaQuery.sizeOf(context).width * 0.82,
           ),
           child: Container(
-            margin: const EdgeInsets.only(bottom: AppSpacing.md),
+            margin: AppSpacing.bottom16,
             child: contentColumn,
           ),
         ),
       );
     } else {
       bubble = Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.md),
+        margin: AppSpacing.bottom16,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Padding(
-              padding: EdgeInsets.only(top: 2),
+              padding: AppSpacing.top2,
               child: AiTutorBrandAvatar(size: 32),
             ),
-            const SizedBox(width: 10),
+            AppSpacing.gapW10,
             Expanded(child: contentColumn),
           ],
         ),
@@ -514,7 +535,7 @@ class _AiMessagePinButton extends StatelessWidget {
           borderRadius: AppRadius.pill,
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: AppSpacing.badgePadding,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -525,7 +546,7 @@ class _AiMessagePinButton extends StatelessWidget {
                   size: 13,
                   color: fg,
                 ),
-                const SizedBox(width: 4),
+                AppSpacing.gapW4,
                 Text(
                   isPinned ? 'Đã ghim' : 'Ghim',
                   style: designText(11.5, weight: FontWeight.w600, color: fg),
@@ -588,7 +609,7 @@ class _AiMessageCopyButtonState extends State<_AiMessageCopyButton> {
           borderRadius: AppRadius.pill,
           onTap: _handleCopy,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: AppSpacing.badgePadding,
             child: AnimatedSwitcher(
               duration: dur,
               switchInCurve: Curves.easeOutCubic,
@@ -602,7 +623,7 @@ class _AiMessageCopyButtonState extends State<_AiMessageCopyButton> {
                     size: 13,
                     color: fg,
                   ),
-                  const SizedBox(width: 4),
+                  AppSpacing.gapW4,
                   Text(
                     _copied ? 'Đã chép' : 'Sao chép',
                     style: designText(11.5, weight: FontWeight.w600, color: fg),
@@ -612,272 +633,6 @@ class _AiMessageCopyButtonState extends State<_AiMessageCopyButton> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class AiTutorTypingIndicator extends StatefulWidget {
-  const AiTutorTypingIndicator({super.key, this.label, this.secondaryLabel});
-  final String? label;
-  final String? secondaryLabel;
-
-  @override
-  State<AiTutorTypingIndicator> createState() => _AiTutorTypingIndicatorState();
-}
-
-class _AiTutorTypingIndicatorState extends State<AiTutorTypingIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _waveController;
-  Timer? _stepTimer;
-  bool _isSecondStep = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _waveController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    );
-    _stepTimer = Timer(const Duration(milliseconds: 2500), () {
-      if (mounted) setState(() => _isSecondStep = true);
-    });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (reduceMotion) {
-      if (_waveController.isAnimating) _waveController.stop();
-    } else if (!_waveController.isAnimating) {
-      _waveController.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _stepTimer?.cancel();
-    _waveController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final statusText = _isSecondStep
-        ? (widget.secondaryLabel ?? 'Đang soạn lời giải theo trình độ của bạn…')
-        : (widget.label ?? 'LingoRoad đang phân tích câu hỏi…');
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const AiTutorBrandAvatar(size: 30),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              decoration: BoxDecoration(
-                color: AppColors.grey0,
-                borderRadius: AppRadius.cardRadius,
-                border: Border.all(color: AppColors.grey100),
-                boxShadow: AppShadows.level1,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedBuilder(
-                    animation: _waveController,
-                    builder: (context, _) => Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(3, (index) {
-                        final phase =
-                            (_waveController.value * 2 * math.pi) -
-                            (index * 0.9);
-                        final dy = reduceMotion
-                            ? 0.0
-                            : -2.6 * math.max(0.0, math.sin(phase));
-                        final opacity = reduceMotion
-                            ? 0.85
-                            : (0.45 + 0.55 * (0.5 + 0.5 * math.sin(phase)))
-                                  .clamp(0.35, 1.0);
-                        return Padding(
-                          padding: EdgeInsets.only(right: index < 2 ? 4 : 0),
-                          child: Transform.translate(
-                            offset: Offset(0, dy),
-                            child: Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: AppColors.primary600.withValues(
-                                  alpha: opacity,
-                                ),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: AnimatedSwitcher(
-                      duration: reduceMotion
-                          ? Duration.zero
-                          : const Duration(milliseconds: 200),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      child: Text(
-                        statusText,
-                        key: ValueKey(statusText),
-                        style: designText(
-                          13,
-                          weight: FontWeight.w500,
-                          color: AppColors.grey700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class AiTutorChatInputBar extends StatelessWidget {
-  const AiTutorChatInputBar({
-    super.key,
-    required this.controller,
-    required this.isSending,
-    required this.onSend,
-    this.maxLength = AiTutorController.maxInputChars,
-    this.hint,
-  });
-
-  final TextEditingController controller;
-  final bool isSending;
-  final VoidCallback onSend;
-  final int maxLength;
-  final String? hint;
-
-  static final OutlineInputBorder _enabledBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(24),
-    borderSide: const BorderSide(color: AppColors.grey200),
-  );
-
-  static final OutlineInputBorder _focusedBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(24),
-    borderSide: const BorderSide(color: AppColors.primary500, width: 1.5),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 10, AppSpacing.md, 10),
-      decoration: const BoxDecoration(
-        color: AppColors.grey0,
-        border: Border(top: BorderSide(color: AppColors.grey100)),
-      ),
-      child: ValueListenableBuilder<TextEditingValue>(
-        valueListenable: controller,
-        builder: (context, value, _) {
-          final charCount = value.text.length;
-          final isActive = !isSending && value.text.trim().isNotEmpty;
-          final counterColor = charCount >= maxLength
-              ? AppColors.error200
-              : (charCount >= 460 ? AppColors.warning300 : AppColors.grey600);
-
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: controller,
-                      maxLength: maxLength,
-                      maxLines: 4,
-                      minLines: 1,
-                      style: designText(14, color: AppColors.grey900, height: 1.4),
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => onSend(),
-                      decoration: InputDecoration(
-                        hintText: hint ?? 'Hỏi từ vựng, ngữ pháp hoặc ôn bài…',
-                        hintStyle: designText(14, color: AppColors.grey500),
-                        counterText: '',
-                        isDense: true,
-                        filled: true,
-                        fillColor: AppColors.grey25,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        border: _enabledBorder,
-                        enabledBorder: _enabledBorder,
-                        focusedBorder: _focusedBorder,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  AnimatedScale(
-                    scale: isActive ? 1.0 : 0.94,
-                    duration: (MediaQuery.maybeDisableAnimationsOf(context) ??
-                            false)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 160),
-                    curve: Curves.easeOutBack,
-                    child: SizedBox(
-                      width: 42,
-                      height: 42,
-                      child: IconButton(
-                        key: const Key('aiTutorSendButton'),
-                        tooltip: 'Gửi cho LingoRoad',
-                        onPressed: isSending ? null : onSend,
-                        style: IconButton.styleFrom(
-                          backgroundColor: isActive
-                              ? AppColors.grey900
-                              : AppColors.grey100,
-                          foregroundColor: isActive
-                              ? AppColors.grey0
-                              : AppColors.grey500,
-                          disabledBackgroundColor: AppColors.grey100,
-                          disabledForegroundColor: AppColors.grey500,
-                          elevation: 0,
-                          padding: EdgeInsets.zero,
-                          shape: const CircleBorder(),
-                          animationDuration: const Duration(milliseconds: 180),
-                        ),
-                        icon: const Icon(Icons.send_rounded, size: 19),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (charCount >= 350)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4, right: 52),
-                  child: Text(
-                    '$charCount/$maxLength',
-                    key: const Key('aiTutorCharCounter'),
-                    style: designText(
-                      11.5,
-                      weight: FontWeight.w600,
-                      color: counterColor,
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
       ),
     );
   }

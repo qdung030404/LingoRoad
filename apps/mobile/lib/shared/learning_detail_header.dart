@@ -2,19 +2,26 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import 'figma_widgets.dart' show designText;
 
 TextStyle learningDetailTitleStyle(BuildContext context) =>
     designText(
-      MediaQuery.sizeOf(context).width < 360 ? 24 : 26,
-      color: Colors.white,
+      MediaQuery.sizeOf(context).width < 360 ? AppTextSizes.display : 26,
+      color: AppColors.white,
       weight: FontWeight.w800,
       height: 1.2,
     ).copyWith(
       shadows: const <Shadow>[
-        Shadow(color: Color(0x470A1C10), blurRadius: 8, offset: Offset(0, 1)),
+        Shadow(
+          color: AppColors.emeraldBannerShadow28,
+          blurRadius: 8,
+          offset: Offset(0, 1),
+        ),
       ],
     );
 
@@ -40,14 +47,14 @@ class LearningDetailTopBar extends StatelessWidget {
 
   static TextStyle titleStyleOf(BuildContext context, Color color) =>
       designText(
-        MediaQuery.sizeOf(context).width < 360 ? 20 : 22,
+        MediaQuery.sizeOf(context).width < 360 ? AppTextSizes.headline : 22,
         color: color,
         weight: FontWeight.w700,
         height: _titleLineHeight,
       );
 
   static double toolbarHeightOf(BuildContext context) {
-    final double titleSize = titleStyleOf(context, Colors.white).fontSize!;
+    final double titleSize = titleStyleOf(context, AppColors.white).fontSize!;
     final double scaledSize = MediaQuery.textScalerOf(context).scale(titleSize);
     return math.max(56, scaledSize * _titleLineHeight * _titleLines + 8);
   }
@@ -65,7 +72,7 @@ class LearningDetailTopBar extends StatelessWidget {
       curve: Curves.easeOut,
       builder: (BuildContext context, double t, Widget? child) {
         final Color foreground = Color.lerp(
-          Colors.white,
+          AppColors.white,
           AppColors.grey900,
           t,
         )!;
@@ -74,7 +81,7 @@ class LearningDetailTopBar extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surfaceLight.withValues(alpha: t),
             border: Border(
-              bottom: BorderSide(color: AppColors.grey100.withValues(alpha: t)),
+              bottom: AppBorders.side(AppColors.grey100.withValues(alpha: t)),
             ),
           ),
           child: SafeArea(
@@ -82,7 +89,9 @@ class LearningDetailTopBar extends StatelessWidget {
             child: SizedBox(
               height: toolbarHeightOf(context),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: isNarrow ? 10 : 12),
+                padding: isNarrow
+                    ? AppSpacing.horizontal10
+                    : AppSpacing.horizontal12,
                 child: NavigationToolbar(
                   middleSpacing: 6,
                   leading: SizedBox(
@@ -92,21 +101,21 @@ class LearningDetailTopBar extends StatelessWidget {
                         ? null
                         : IconButton(
                             tooltip: 'Quay lại',
-                            padding: EdgeInsets.zero,
+                            padding: AppSpacing.zero,
                             onPressed: onBack,
                             icon: Container(
                               width: 38,
                               height: 38,
                               decoration: BoxDecoration(
                                 color: Color.lerp(
-                                  const Color(0x29FFFFFF),
+                                  AppColors.white16,
                                   AppColors.grey50,
                                   t,
                                 ),
                                 shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Color.lerp(
-                                    const Color(0x4DFFFFFF),
+                                border: AppBorders.solid(
+                                  Color.lerp(
+                                    AppColors.white30,
                                     AppColors.grey100,
                                     t,
                                   )!,
@@ -131,20 +140,20 @@ class LearningDetailTopBar extends StatelessWidget {
                     ),
                   ),
                   trailing: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 5,
+                    padding: AppSpacing.symmetric(
+                      horizontal: AppSpacing.s9,
+                      vertical: AppSpacing.s5,
                     ),
                     decoration: BoxDecoration(
                       color: Color.lerp(
-                        const Color(0x38FFFFFF),
+                        AppColors.white22,
                         badgeColors.$1,
                         t,
                       ),
                       borderRadius: AppRadius.tagRadius,
-                      border: Border.all(
-                        color: Color.lerp(
-                          const Color(0x57FFFFFF),
+                      border: AppBorders.solid(
+                        Color.lerp(
+                          AppColors.white34,
                           badgeColors.$2.withValues(alpha: 0.25),
                           t,
                         )!,
@@ -153,9 +162,9 @@ class LearningDetailTopBar extends StatelessWidget {
                     child: Text(
                       badgeLabel,
                       style: designText(
-                        13,
+                        AppTextSizes.mdSm,
                         weight: FontWeight.w700,
-                        color: Color.lerp(Colors.white, badgeColors.$2, t)!,
+                        color: Color.lerp(AppColors.white, badgeColors.$2, t)!,
                         height: 1.15,
                       ),
                     ),

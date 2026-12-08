@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -37,12 +38,12 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
     final card = widget.card;
     return Container(
       key: const Key('tutorClozeStoryCard'),
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: AppSpacing.top8,
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -51,7 +52,7 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
           Row(
             children: [
               _drillPill('Truyện ngắn ôn từ', AppColors.primary25, AppColors.primary700),
-              const SizedBox(width: 6),
+              AppSpacing.gapW6,
               _drillPill('CEFR ${card.cefr}', AppColors.grey25, AppColors.grey800, AppColors.grey200),
             ],
           ),
@@ -60,11 +61,11 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
           AppSpacing.gapSm,
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
+            padding: AppSpacing.all12,
+            decoration: const BoxDecoration(
               color: AppColors.grey25,
               borderRadius: AppRadius.cardSm,
-              border: Border.all(color: AppColors.grey100),
+              border: AppBorders.subtle,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,7 +75,7 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
                   style: designText(14, color: AppColors.grey900, height: 1.5),
                 ),
                 if (card.storyVi.trim().isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  AppSpacing.gapH6,
                   InkWell(
                     onTap: () => setState(() => _showVi = !_showVi),
                     child: Text(
@@ -83,7 +84,7 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
                     ),
                   ),
                   if (_showVi) ...[
-                    const SizedBox(height: 6),
+                    AppSpacing.gapH6,
                     Text(card.storyVi, style: designText(13, color: AppColors.grey700, height: 1.4)),
                   ],
                 ] else
@@ -111,7 +112,7 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
           'Chỗ trống [${index + 1}]',
           style: designText(12.5, weight: FontWeight.w700, color: AppColors.grey800),
         ),
-        const SizedBox(height: 6),
+        AppSpacing.gapH6,
         Wrap(
           spacing: 6,
           runSpacing: 6,
@@ -121,7 +122,7 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
           ],
         ),
         if (isAnswered && blank.explanationVi.trim().isNotEmpty) ...[
-          const SizedBox(height: 4),
+          AppSpacing.gapH4,
           Text(
             '${isRight ? 'Chính xác' : 'Đáp án: ${blank.options[blank.correctIndex]}'} · ${blank.explanationVi}',
             style: designText(
@@ -152,12 +153,12 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
     }
     return Material(
       color: bg,
-      shape: StadiumBorder(side: BorderSide(color: border)),
+      shape: StadiumBorder(side: AppBorders.side(border)),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: chosen != null ? null : () => widget.onSelectBlank(blankIdx, optIdx),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+          padding: AppSpacing.pillLgPadding,
           child: Text(label, style: designText(13, weight: FontWeight.w600, color: fg)),
         ),
       ),
@@ -179,12 +180,12 @@ class TutorTranslationCardView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       key: const Key('tutorTranslationCard'),
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: AppSpacing.top8,
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -197,7 +198,7 @@ class TutorTranslationCardView extends StatelessWidget {
           ),
           AppSpacing.gapSm,
           Text('Câu gốc:', style: designText(12, weight: FontWeight.w600, color: AppColors.grey600)),
-          const SizedBox(height: 2),
+          AppSpacing.gapH2,
           Text(card.sourceText, style: designText(14.5, weight: FontWeight.w700, color: AppColors.grey900)),
           if (!card.isEvaluated && card.hintsEn.isNotEmpty) ...[
             AppSpacing.gapSm,
@@ -219,11 +220,11 @@ class TutorTranslationCardView extends StatelessWidget {
               AppSpacing.gapSm,
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
+                padding: AppSpacing.all11,
+                decoration: const BoxDecoration(
                   color: AppColors.primary25,
                   borderRadius: AppRadius.cardSm,
-                  border: Border.all(color: AppColors.primary200),
+                  border: AppBorders.primaryLight,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,13 +233,13 @@ class TutorTranslationCardView extends StatelessWidget {
                       'Cách nói tự nhiên:',
                       style: designText(11.5, weight: FontWeight.w700, color: AppColors.primary800),
                     ),
-                    const SizedBox(height: 3),
+                    AppSpacing.gapH3,
                     ContextualLookupText.plain(
                       card.naturalEn,
                       style: designText(14, weight: FontWeight.w700, color: AppColors.primary900),
                     ),
                     if (card.upgradeEn.trim().isNotEmpty) ...[
-                      const SizedBox(height: 6),
+                      AppSpacing.gapH6,
                       ContextualLookupText.plain(
                         'Nâng cấp: ${card.upgradeEn}',
                         style: designText(13, color: AppColors.grey800),
@@ -252,18 +253,18 @@ class TutorTranslationCardView extends StatelessWidget {
               ),
             ],
             for (final fix in card.fixesVi) ...[
-              const SizedBox(height: 5),
+              AppSpacing.gapH5,
               Text('• $fix', style: designText(13, color: AppColors.grey800)),
             ],
             if (card.nextSourceText.trim().isNotEmpty) ...[
               AppSpacing.gapSm,
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
+                padding: AppSpacing.all10,
+                decoration: const BoxDecoration(
                   color: AppColors.grey25,
                   borderRadius: AppRadius.cardSm,
-                  border: Border.all(color: AppColors.grey200),
+                  border: AppBorders.outline,
                 ),
                 child: Text(
                   'Dịch tiếp câu sau vào ô chat:\n"${card.nextSourceText}"',
@@ -290,11 +291,11 @@ class TutorTranslationCardView extends StatelessWidget {
 
 Widget _drillPill(String text, Color bg, Color fg, [Color? border]) =>
     Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: AppSpacing.pillSmPadding,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: AppRadius.pill,
-        border: border == null ? null : Border.all(color: border),
+        border: border == null ? null : AppBorders.solid(border),
       ),
       child: Text(text, style: designText(12, weight: FontWeight.w600, color: fg)),
     );

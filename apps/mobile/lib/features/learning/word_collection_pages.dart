@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/soft_botanical_header.dart';
@@ -143,11 +147,11 @@ class WordStatistic extends StatelessWidget {
   final String label, value, icon;
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    padding: AppSpacing.symmetric(horizontal: 10, vertical: 10),
     decoration: BoxDecoration(
       color: AppColors.grey25,
-      border: Border.all(color: AppColors.grey100),
-      borderRadius: BorderRadius.circular(12),
+      border: AppBorders.subtle,
+      borderRadius: AppRadius.cardSm,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,7 +159,7 @@ class WordStatistic extends StatelessWidget {
         Row(
           children: [
             FigmaAsset('home-v2/$icon', size: 18),
-            const SizedBox(width: 5),
+            AppSpacing.gapW5,
             Expanded(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -173,7 +177,7 @@ class WordStatistic extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        AppSpacing.gapH6,
         FittedBox(
           alignment: Alignment.centerLeft,
           fit: BoxFit.scaleDown,
@@ -210,33 +214,33 @@ class WordDeckCard extends StatelessWidget {
       final remembered = library.remembered(deck).clamp(0, total);
       final ratio = total > 0 ? (remembered / total).clamp(0.0, 1.0) : 0.0;
       return Material(
-        color: Colors.white,
+        color: AppColors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFFE6ECF2)),
+          borderRadius: AppRadius.cardRadius,
+          side: AppBorders.side(AppColors.slate100),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            padding: AppSpacing.symmetric(horizontal: 14, vertical: 14),
             child: Row(
               children: [
                 Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF8F2),
-                    borderRadius: BorderRadius.circular(13),
+                    color: AppColors.mint75,
+                    borderRadius: AppRadius.cardCompactRadius,
                   ),
                   alignment: Alignment.center,
                   child: const Icon(
                     Icons.style_rounded,
                     size: 22,
-                    color: Color(0xFF1E713B),
+                    color: AppColors.primary700,
                   ),
                 ),
-                const SizedBox(width: 12),
+                AppSpacing.gapW12,
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,49 +255,46 @@ class WordDeckCard extends StatelessWidget {
                               style: designHeading(16.5),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          AppSpacing.gapW8,
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 3.5,
-                            ),
+                            padding: AppSpacing.symmetric(horizontal: 10, vertical: 3.5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFECF9F0),
-                              borderRadius: BorderRadius.circular(999),
+                              color: AppColors.mint90,
+                              borderRadius: AppRadius.pill,
                             ),
                             child: Text(
                               'Tiếp tục học',
                               style: designText(
                                 12,
                                 weight: FontWeight.w700,
-                                color: const Color(0xFF1E713B),
+                                color: AppColors.primary700,
                               ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      AppSpacing.gapH8,
                       Row(
                         children: [
                           Expanded(
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: AppRadius.pill,
                               child: LinearProgressIndicator(
                                 value: ratio,
                                 minHeight: 6.5,
-                                backgroundColor: const Color(0xFFEAEFF5),
-                                color: const Color(0xFF48A860),
+                                backgroundColor: AppColors.slate75,
+                                color: AppColors.emeraldMid,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          AppSpacing.gapW10,
                           Text(
                             '$remembered/$total từ',
                             style:
                                 designText(
                                   13,
                                   weight: FontWeight.w500,
-                                  color: const Color(0xFF657482),
+                                  color: AppColors.grey700,
                                 ).copyWith(
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
@@ -305,11 +306,11 @@ class WordDeckCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                AppSpacing.gapW8,
                 const Icon(
                   Icons.chevron_right_rounded,
                   size: 22,
-                  color: Color(0xFF94A3B8),
+                  color: AppColors.slate400,
                 ),
               ],
             ),
@@ -368,13 +369,13 @@ class WordListPage extends StatelessWidget {
                   ),
           ),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.allMd,
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(child: learningHeading(deck.name, size: 32)),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Text.rich(
                     TextSpan(
                       style: designText(16, weight: FontWeight.w500),
@@ -382,7 +383,9 @@ class WordListPage extends StatelessWidget {
                         const TextSpan(text: 'List có '),
                         TextSpan(
                           text: '${deck.words.length}',
-                          style: const TextStyle(color: AppColors.primary600),
+                          style: AppTextStyles.custom(
+                            color: AppColors.primary600,
+                          ),
                         ),
                         const TextSpan(text: ' từ'),
                       ],
@@ -390,14 +393,14 @@ class WordListPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              AppSpacing.gapH24,
               if (deck.words.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 48),
+                  padding: AppSpacing.vertical48,
                   child: Column(
                     children: [
                       learningBody('Bộ từ chưa có từ vựng.'),
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH12,
                       TextButton(
                         onPressed: () => _addWord(context),
                         child: const Text('Thêm từ đầu tiên'),
@@ -407,7 +410,7 @@ class WordListPage extends StatelessWidget {
                 ),
               for (final word in deck.words) ...[
                 _WordCard(word: word),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
               ],
             ],
           ),
@@ -438,7 +441,7 @@ class WordListPage extends StatelessWidget {
                       ? 'Nhập từ tiếng Anh'
                       : null,
                 ),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 TextFormField(
                   onChanged: (value) => meaning = value,
                   maxLength: 120,
@@ -508,8 +511,8 @@ class _WordCard extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
+          color: AppColors.white,
+          borderRadius: AppRadius.tagRadius,
         ),
         child: const Center(
           child: FigmaAsset('word-list/imgVuesaxOutlineMore', size: 18),

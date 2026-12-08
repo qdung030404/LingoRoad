@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../learning/learning_widgets.dart';
 import 'speaking_controller.dart';
@@ -149,30 +150,30 @@ class _VoiceConversationsPageState extends State<VoiceConversationsPage> {
       }
       final data = snapshot.data!;
       return ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         children: [
           learningHeading('Bạn muốn trò chuyện về điều gì?', size: 24),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           learningBody(
             'Chọn chủ đề để xem hướng dẫn và chuẩn bị trước khi trò chuyện.',
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           if (data['enabled'] != true)
             const Text('Hội thoại AI đang tạm dừng. Bạn vẫn xem được lịch sử.'),
           for (final item in speakingItems(data['items']))
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: AppSpacing.bottom12,
               child: FigmaCard(
-                padding: EdgeInsets.zero,
+                padding: AppSpacing.zero,
                 child: Material(
-                  color: Colors.transparent,
+                  color: AppColors.transparent,
                   borderRadius: AppRadius.cardRadius,
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
                     key: ValueKey('conversation-topic-${item['id']}'),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+                    contentPadding: AppSpacing.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
                     ),
                     title: Text(
                       item['title']?.toString() ?? item['text'].toString(),
@@ -293,13 +294,13 @@ class _ConversationHistoryDetailState extends State<ConversationHistoryDetail> {
             fullPage: true,
             resultHeader: header,
             resultFooter: Padding(
-              padding: const EdgeInsets.only(top: 24),
+              padding: AppSpacing.only(top: AppSpacing.lg),
               child: chat,
             ),
           );
         }
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpacing.allMd,
           children: [
             header,
             if (['CREATED', 'CONNECTING', 'ACTIVE'].contains(row['status']))

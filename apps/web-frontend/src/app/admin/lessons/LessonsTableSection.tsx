@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, Copy } from 'lucide-react';
 import { GlobalPagination } from '@/components/admin/GlobalPagination';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
 import { MAX_BULK_SELECTION } from './lessons-admin.helpers';
 import type { LessonsAdminState } from './useLessonsAdminState';
 
@@ -47,7 +48,7 @@ export function LessonsTableSection({
               type="button"
               disabled={bulkBusy}
               onClick={() => void handleBulkPublish(true)}
-              className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+              className="btn-primary rounded-xl px-3.5 py-1.5 text-xs font-semibold !text-white hover:!text-white active:!text-white disabled:opacity-50"
             >
               {bulkBusy ? 'Đang xử lý...' : 'Xuất bản hàng loạt'}
             </button>
@@ -55,7 +56,7 @@ export function LessonsTableSection({
               type="button"
               disabled={bulkBusy}
               onClick={() => void handleBulkPublish(false)}
-              className="rounded-xl bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-50"
+              className="rounded-xl bg-amber-700 px-3.5 py-1.5 text-xs font-semibold !text-white transition hover:bg-amber-800 hover:!text-white active:!text-white disabled:opacity-50"
             >
               {bulkBusy ? 'Đang xử lý...' : 'Chuyển nháp hàng loạt'}
             </button>
@@ -71,10 +72,10 @@ export function LessonsTableSection({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slateDark-100 bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase tracking-wider text-slateDark-700">
+      <div className={ADMIN_TABLE_CLASSES.card}>
+        <div className={ADMIN_TABLE_CLASSES.scroll}>
+          <table className={ADMIN_TABLE_CLASSES.tableSm}>
+            <thead className={ADMIN_TABLE_CLASSES.thead}>
               <tr>
                 <th className="w-10 px-4 py-3.5">
                   <input
@@ -94,7 +95,7 @@ export function LessonsTableSection({
                 <th className="px-6 py-3.5 text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slateDark-100">
+            <tbody className={ADMIN_TABLE_CLASSES.tbody}>
               {loading ? (
                 <tr>
                   <td
@@ -122,8 +123,8 @@ export function LessonsTableSection({
                       key={lesson.id}
                       className={
                         isSelected
-                          ? 'bg-brand-25/40 hover:bg-brand-25/70'
-                          : 'hover:bg-slateDark-25'
+                          ? 'bg-brand-25/40 transition-colors hover:bg-brand-25/70'
+                          : ADMIN_TABLE_CLASSES.row
                       }
                     >
                       <td className="px-4 py-4">

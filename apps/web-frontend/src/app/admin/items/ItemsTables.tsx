@@ -1,6 +1,7 @@
 import React from 'react';
 import { Copy } from 'lucide-react';
 import { GlobalPagination } from '@/components/admin/GlobalPagination';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
 import { formatShortType } from './items-admin.helpers';
 import type { ItemsAdminState } from './useItemsAdminState';
 
@@ -19,10 +20,10 @@ export function renderItemsTable(state: ItemsAdminState): React.ReactElement {
   } = state;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slateDark-100 bg-white shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase tracking-wider text-slateDark-700">
+    <div className={ADMIN_TABLE_CLASSES.card}>
+      <div className={ADMIN_TABLE_CLASSES.scroll}>
+        <table className={ADMIN_TABLE_CLASSES.tableSm}>
+          <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
               <th className="px-6 py-3.5">Stable ID</th>
               <th className="px-4 py-3.5">Câu hỏi</th>
@@ -32,7 +33,7 @@ export function renderItemsTable(state: ItemsAdminState): React.ReactElement {
               <th className="px-6 py-3.5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slateDark-100">
+          <tbody className={ADMIN_TABLE_CLASSES.tbody}>
             {loading ? (
               <tr>
                 <td
@@ -53,7 +54,7 @@ export function renderItemsTable(state: ItemsAdminState): React.ReactElement {
               </tr>
             ) : (
               items.map((item) => (
-                <tr key={item.id} className="hover:bg-slateDark-25">
+                <tr key={item.id} className={ADMIN_TABLE_CLASSES.row}>
                   <td className="px-6 py-4 font-mono text-xs font-medium text-brand-700">
                     {item.externalId || item.id.slice(0, 12)}
                   </td>
@@ -160,10 +161,10 @@ export function renderGroupsTable(state: ItemsAdminState): React.ReactElement {
   } = state;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slateDark-100 bg-white shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase tracking-wider text-slateDark-700">
+    <div className={ADMIN_TABLE_CLASSES.card}>
+      <div className={ADMIN_TABLE_CLASSES.scroll}>
+        <table className={ADMIN_TABLE_CLASSES.tableSm}>
+          <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
               <th className="px-6 py-3.5">Nhóm / Part</th>
               <th className="px-4 py-3.5">Kỹ năng & CEFR</th>
@@ -172,7 +173,7 @@ export function renderGroupsTable(state: ItemsAdminState): React.ReactElement {
               <th className="px-6 py-3.5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slateDark-100">
+          <tbody className={ADMIN_TABLE_CLASSES.tbody}>
             {groupsLoading ? (
               <tr>
                 <td
@@ -193,7 +194,7 @@ export function renderGroupsTable(state: ItemsAdminState): React.ReactElement {
               </tr>
             ) : (
               groups.map((grp) => (
-                <tr key={grp.id} className="hover:bg-slateDark-25">
+                <tr key={grp.id} className={ADMIN_TABLE_CLASSES.row}>
                   <td className="max-w-md px-6 py-4">
                     <p className="font-semibold text-slateDark-900">
                       Part {grp.partNumber}: {grp.title || '(Chưa đặt tên)'}
@@ -309,7 +310,7 @@ export function renderDeleteItemModal(
             type="button"
             disabled={deleting || (needsForceDelete && !forceDelete)}
             onClick={() => void handleConfirmDelete()}
-            className="rounded-xl bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-40"
+            className="rounded-xl bg-red-600 px-5 py-2 text-sm font-semibold !text-white hover:bg-red-700 hover:!text-white active:!text-white disabled:opacity-40"
           >
             {deleting ? 'Đang xoá...' : 'Xoá câu hỏi'}
           </button>

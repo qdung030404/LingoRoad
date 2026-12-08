@@ -4,7 +4,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, Download, Layers, Plus, Search } from 'lucide-react';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { NOOP_ADMIN_TOAST, useAdminToast, type AdminToastApi } from '@/components/admin/AdminToast';
+import { GlobalPagination } from '@/components/admin/GlobalPagination';
 import { LegacyStatCard } from '@/components/admin/LegacyStatCard';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
+import { useClientPagination } from '@/lib/use-client-pagination';
 import {
   createLearningUnit,
   deleteLearningUnit,
@@ -85,6 +88,16 @@ export default function AdminUnitsPage(): React.ReactElement {
       );
     });
   }, [units, search, cefrFilter]);
+
+  const {
+    page: unitPage,
+    limit: unitLimit,
+    total: unitTotal,
+    totalPages: unitTotalPages,
+    paginatedItems: visibleUnits,
+    setPage: setUnitPage,
+    setLimit: setUnitLimit,
+  } = useClientPagination(filteredUnits, 10, `${cefrFilter}|${search}`);
 
   const totalLessonsLinked = useMemo(
     () => units.reduce((sum, u) => sum + u.lessonsCount, 0),
@@ -317,10 +330,10 @@ export default function AdminUnitsPage(): React.ReactElement {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-slateDark-100 bg-white shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase tracking-wider text-slateDark-700">
+          <div className={ADMIN_TABLE_CLASSES.card}>
+            <div className={ADMIN_TABLE_CLASSES.scroll}>
+              <table className={ADMIN_TABLE_CLASSES.tableSm}>
+                <thead className={ADMIN_TABLE_CLASSES.thead}>
                   <tr>
                     <th className="px-6 py-3.5">Bậc & Thứ tự</th>
                     <th className="px-4 py-3.5">Mã chương</th>
@@ -329,7 +342,7 @@ export default function AdminUnitsPage(): React.ReactElement {
                     <th className="px-6 py-3.5 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slateDark-100">
+                <tbody className={ADMIN_TABLE_CLASSES.tbody}>
                   {loading ? (
                     <tr>
                       <td
@@ -339,7 +352,7 @@ export default function AdminUnitsPage(): React.ReactElement {
                         Đang tải danh sách chương học...
                       </td>
                     </tr>
-                  ) : filteredUnits.length === 0 ? (
+                  ) : visibleUnits.length === 0 ? (
                     <tr>
                       <td
                         colSpan={5}
@@ -349,8 +362,8 @@ export default function AdminUnitsPage(): React.ReactElement {
                       </td>
                     </tr>
                   ) : (
-                    filteredUnits.map((unit) => (
-                      <tr key={unit.id} className="hover:bg-slateDark-25">
+                    visibleUnits.map((unit) => (
+                      <tr key={unit.id} className={ADMIN_TABLE_CLASSES.row}>
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-2">
                             <span className="inline-flex h-6 items-center justify-center rounded-full bg-brand-50 px-2.5 text-xs font-bold text-brand-800">
@@ -404,6 +417,14 @@ export default function AdminUnitsPage(): React.ReactElement {
                 </tbody>
               </table>
             </div>
+            <GlobalPagination
+              page={unitPage}
+              limit={unitLimit}
+              total={unitTotal}
+              totalPages={unitTotalPages}
+              onPageChange={setUnitPage}
+              onLimitChange={setUnitLimit}
+            />
           </div>
 
           <UnitFormModal

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -52,22 +55,22 @@ String _formatPartOfSpeech(String? pos) {
   if (lower.contains('danh')) {
     return const (
       bg: AppColors.primary25,
-      border: Color(0xFFC5E8D0),
+      border: AppColors.mint215,
       fg: AppColors.primary800,
     );
   }
   if (lower.contains('động')) {
     return const (
-      bg: Color(0xFFEFF6FF),
-      border: Color(0xFFCFE2FE),
-      fg: Color(0xFF1E4EA8),
+      bg: AppColors.blue60,
+      border: AppColors.blue225,
+      fg: AppColors.blue700,
     );
   }
   if (lower.contains('tính')) {
     return const (
-      bg: Color(0xFFFFF7EA),
-      border: Color(0xFFFBE0AC),
-      fg: Color(0xFF9A5506),
+      bg: AppColors.warning0,
+      border: AppColors.amber100,
+      fg: AppColors.amber820,
     );
   }
   return const (
@@ -158,26 +161,24 @@ class VocabularyWordCard extends StatelessWidget {
 
     final Widget card = Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isPlaying ? AppColors.primary500 : AppColors.grey100,
-        ),
+        color: AppColors.white,
+        borderRadius: AppRadius.cardLgRadius,
+        border: isPlaying
+            ? AppBorders.solid(AppColors.primary500)
+            : AppBorders.subtle,
         boxShadow: isPlaying
-            ? const <BoxShadow>[
-                BoxShadow(
-                  color: Color(0x1E1E713B),
-                  blurRadius: 18,
-                  offset: Offset(0, 6),
-                ),
-              ]
+            ? AppShadows.single(
+                color: AppColors.primary700Alpha12,
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              )
             : AppShadows.level1,
       ),
-      padding: EdgeInsets.fromLTRB(
-        isNarrow ? 12 : (hasCustomMedia ? 12 : 14),
-        isNarrow ? 12 : (hasCustomMedia ? 12 : 14),
-        isNarrow ? 12 : (hasCustomMedia ? 12 : 14),
-        isNarrow ? 14 : (hasCustomMedia ? 16 : 15),
+      padding: AppSpacing.fromLTRB(
+        isNarrow ? AppSpacing.s12 : (hasCustomMedia ? AppSpacing.s12 : AppSpacing.s14),
+        isNarrow ? AppSpacing.s12 : (hasCustomMedia ? AppSpacing.s12 : AppSpacing.s14),
+        isNarrow ? AppSpacing.s12 : (hasCustomMedia ? AppSpacing.s12 : AppSpacing.s14),
+        isNarrow ? AppSpacing.s14 : (hasCustomMedia ? AppSpacing.md : AppSpacing.s15),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,11 +187,11 @@ class VocabularyWordCard extends StatelessWidget {
             // 1. Khung ảnh minh họa với nút hành động nổi ở góc trên bên phải
             Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE5ECF3)),
+                borderRadius: AppRadius.cardSm,
+                border: AppBorders.solid(AppColors.slate105),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: AppRadius.controlRadius,
                 child: SizedBox(
                   width: double.infinity,
                   height: mediaHeight,
@@ -210,8 +211,8 @@ class VocabularyWordCard extends StatelessWidget {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: <Color>[
-                                  Color(0x291A2029),
-                                  Colors.transparent,
+                                  AppColors.grey900Alpha165,
+                                  AppColors.transparent,
                                 ],
                               ),
                             ),
@@ -229,12 +230,12 @@ class VocabularyWordCard extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(height: isNarrow ? 12 : 14),
+            AppSpacing.gapH(isNarrow ? AppSpacing.s12 : AppSpacing.s14),
           ],
 
           // 2. Từ vựng, phiên âm/từ loại và cụm thao tác gọn bên phải
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
+            padding: AppSpacing.symmetric(horizontal: AppSpacing.xxs),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -245,14 +246,16 @@ class VocabularyWordCard extends StatelessWidget {
                       ContextualLookupText.plain(
                         english,
                         style: designHeading(
-                          isNarrow ? 20 : (hasCustomMedia ? 22 : 20.5),
+                          isNarrow
+                              ? AppTextSizes.headline
+                              : (hasCustomMedia ? 22 : 20.5),
                           color: AppColors.grey900,
                         ).copyWith(height: 1.2, letterSpacing: -0.4),
                       ),
                       if (phoneticText.isNotEmpty ||
                           posLabel.isNotEmpty ||
                           learningState != null) ...<Widget>[
-                        const SizedBox(height: 6),
+                        AppSpacing.gapH6,
                         Wrap(
                           spacing: 8,
                           runSpacing: 5,
@@ -261,11 +264,8 @@ class VocabularyWordCard extends StatelessWidget {
                             if (phoneticText.isNotEmpty)
                               Text(
                                 phoneticText,
-                                style: const TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontFamilyFallback:
-                                      AppTextStyles.fontFallback,
-                                  fontSize: 13.5,
+                                style: AppTextStyles.ipa(
+                                  fontSize: AppTextSizes.md,
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.grey700,
                                 ),
@@ -279,10 +279,10 @@ class VocabularyWordCard extends StatelessWidget {
                                 small: true,
                                 fill: learningState == 'REMEMBERED'
                                     ? AppColors.primary50
-                                    : const Color(0xFFFFF7EA),
+                                    : AppColors.warning0,
                                 color: learningState == 'REMEMBERED'
-                                    ? const Color(0xFF1F452A)
-                                    : const Color(0xFFE28A00),
+                                    ? AppColors.heroGradientStart
+                                    : AppColors.amber550,
                               ),
                           ],
                         ),
@@ -292,7 +292,7 @@ class VocabularyWordCard extends StatelessWidget {
                 ),
                 if (onPlayAudio != null ||
                     (!hasCustomMedia && headerTrailingAction != null)) ...<Widget>[
-                  const SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
@@ -306,7 +306,7 @@ class VocabularyWordCard extends StatelessWidget {
                         ),
                       if (!hasCustomMedia &&
                           headerTrailingAction != null) ...<Widget>[
-                        if (onPlayAudio != null) const SizedBox(width: 8),
+                        if (onPlayAudio != null) AppSpacing.gapW8,
                         headerTrailingAction,
                       ],
                     ],
@@ -318,21 +318,26 @@ class VocabularyWordCard extends StatelessWidget {
 
           // 3. Định nghĩa (hỗ trợ ẩn nghĩa để tự kiểm tra trí nhớ)
           Padding(
-            padding: const EdgeInsets.fromLTRB(2, 10, 2, 0),
+            padding: AppSpacing.fromLTRB(
+              AppSpacing.xxs,
+              AppSpacing.s10,
+              AppSpacing.xxs,
+              0,
+            ),
             child: hideMeaning
                 ? _RevealMeaningButton(onTap: onRevealMeaning)
                 : Text.rich(
                     TextSpan(
                       style: designText(
-                        isNarrow ? 14 : 15,
+                        isNarrow ? AppTextSizes.base : AppTextSizes.lg,
                         height: 1.52,
-                        color: const Color(0xFF24303B),
+                        color: AppColors.petrolCharcoal,
                       ),
                       children: <InlineSpan>[
                         TextSpan(
                           text: 'Định nghĩa: ',
                           style: designText(
-                            isNarrow ? 14 : 15,
+                            isNarrow ? AppTextSizes.base : AppTextSizes.lg,
                             height: 1.52,
                             weight: FontWeight.w700,
                             color: AppColors.grey900,
@@ -348,10 +353,15 @@ class VocabularyWordCard extends StatelessWidget {
           if (ex.isNotEmpty) ...<Widget>[
             Container(
               width: double.infinity,
-              margin: const EdgeInsets.fromLTRB(2, 12, 2, 0),
-              padding: const EdgeInsets.only(top: 11),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: Color(0xFFEDF1F6))),
+              margin: AppSpacing.fromLTRB(
+                AppSpacing.xxs,
+                AppSpacing.s12,
+                AppSpacing.xxs,
+                0,
+              ),
+              padding: AppSpacing.only(top: AppSpacing.s11),
+              decoration: BoxDecoration(
+                border: Border(top: AppBorders.side(AppColors.grey50)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,12 +379,14 @@ class VocabularyWordCard extends StatelessWidget {
                         if (target.isNotEmpty)
                           TextSpan(
                             text: target,
-                            style: const TextStyle(
+                            style: AppTextStyles.custom(
+                              fontFamilyName: null,
+                              fallback: null,
                               color: AppColors.primary700,
                               decoration: TextDecoration.underline,
                               decorationColor: AppColors.primary700,
                               decorationThickness: 1.6,
-                              fontWeight: FontWeight.w700,
+                              weight: FontWeight.w700,
                             ),
                           ),
                         if (suffix.isNotEmpty) TextSpan(text: suffix),
@@ -383,7 +395,7 @@ class VocabularyWordCard extends StatelessWidget {
                   ),
                   if (translation != null &&
                       translation!.trim().isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 4),
+                    AppSpacing.gapH4,
                     Text(
                       translation!.trim(),
                       style: designText(
@@ -444,19 +456,20 @@ class _PosChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = _posColors(label);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+      padding: AppSpacing.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 2.5,
+      ),
       decoration: BoxDecoration(
         color: palette.bg,
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: palette.border),
+        borderRadius: AppRadius.chipSmRadius,
+        border: AppBorders.solid(palette.border),
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontFamily: AppTextStyles.fontFamily,
-          fontFamilyFallback: AppTextStyles.fontFallback,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+        style: AppTextStyles.custom(
+          size: AppTextSizes.xs,
+          weight: FontWeight.w700,
           height: 1.2,
           color: palette.fg,
         ),
@@ -487,15 +500,13 @@ class _CircleSpeakerButton extends StatelessWidget {
       decoration: BoxDecoration(
         color: isPlaying ? AppColors.primary700 : AppColors.grey900,
         shape: BoxShape.circle,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: isPlaying
-                ? const Color(0x471E713B)
-                : const Color(0x281A2029),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: AppShadows.single(
+          color: isPlaying
+              ? AppColors.primary700Alpha28
+              : AppColors.grey900Alpha16,
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -512,7 +523,7 @@ class _CircleSpeakerButton extends StatelessWidget {
                       height: 19,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.2,
-                        color: Colors.white,
+                        color: AppColors.white,
                       ),
                     )
                   : const FigmaAsset(
@@ -536,33 +547,31 @@ class _RevealMeaningButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(11),
+      borderRadius: AppRadius.controlRadius,
       child: Container(
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 40),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: AppSpacing.tileSmPadding,
         decoration: BoxDecoration(
-          color: const Color(0xFFF4FAF6),
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFF96CFA9)),
+          color: AppColors.mint35,
+          borderRadius: AppRadius.controlRadius,
+          border: AppBorders.solid(AppColors.emeraldMint260),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Icon(
+            const Icon(
               Icons.visibility_outlined,
               size: 15,
               color: AppColors.primary800,
             ),
-            SizedBox(width: 6),
+            AppSpacing.gapW6,
             Flexible(
               child: Text(
                 'Chạm để xem nghĩa tiếng Việt',
-                style: TextStyle(
-                  fontFamily: AppTextStyles.fontFamily,
-                  fontFamilyFallback: AppTextStyles.fontFallback,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                style: AppTextStyles.custom(
+                  size: AppTextSizes.mdSm,
+                  weight: FontWeight.w600,
                   color: AppColors.primary800,
                 ),
               ),
@@ -584,7 +593,7 @@ class _FallbackWordLandscape extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: <Color>[Color(0xFFDCE9F2), Color(0xFFE7F2EC)],
+          colors: <Color>[AppColors.slate130, AppColors.mint105],
         ),
       ),
       child: CustomPaint(painter: _FallbackLandscapePainter()),
@@ -598,7 +607,7 @@ class _FallbackLandscapePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Paint sunPaint = Paint()
-      ..color = const Color(0xEBFFFFFF)
+      ..color = AppColors.white92
       ..style = PaintingStyle.fill;
     canvas.drawCircle(
       Offset(size.width * 0.28, size.height * 0.36),
@@ -635,7 +644,7 @@ class _FallbackLandscapePainter extends CustomPainter {
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
-    canvas.drawPath(backHill, Paint()..color = const Color(0xC7FFFFFF));
+    canvas.drawPath(backHill, Paint()..color = AppColors.white78);
 
     final Path frontHill = Path()
       ..moveTo(0, size.height * 0.84)
@@ -658,7 +667,7 @@ class _FallbackLandscapePainter extends CustomPainter {
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
-    canvas.drawPath(frontHill, Paint()..color = const Color(0xEBF4F9F6));
+    canvas.drawPath(frontHill, Paint()..color = AppColors.mintSurface92);
   }
 
   @override
@@ -682,20 +691,20 @@ class _WordCardBookmarkButton extends StatelessWidget {
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: isBookmarked ? AppColors.primary25 : const Color(0xF5FFFFFF),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isBookmarked
-              ? const Color(0xFF9DD6B0)
-              : const Color(0xE6E4E9F0),
+        color: isBookmarked ? AppColors.primary25 : AppColors.white96,
+        borderRadius: AppRadius.smRadius,
+        border: AppBorders.solid(
+          isBookmarked
+              ? AppColors.emeraldMint220
+              : AppColors.grey100Alpha90,
         ),
         boxShadow: AppShadows.level1,
       ),
       child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.transparent,
+        borderRadius: AppRadius.smRadius,
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: AppRadius.smRadius,
           onTap: isLoading ? null : onTap,
           child: Center(
             child: isLoading

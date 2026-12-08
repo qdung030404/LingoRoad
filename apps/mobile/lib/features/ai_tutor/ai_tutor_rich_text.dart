@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 
@@ -350,7 +352,7 @@ class AiTutorBulletRow extends StatelessWidget {
       children: [
         if (orderedMarker != null)
           Padding(
-            padding: const EdgeInsets.only(right: 8, top: 1),
+            padding: AppSpacing.only(right: AppSpacing.sm, top: AppSpacing.s1),
             child: Text(
               orderedMarker!,
               style: style.copyWith(
@@ -363,7 +365,11 @@ class AiTutorBulletRow extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            margin: const EdgeInsets.only(top: 8, right: 9, left: 2),
+            margin: AppSpacing.only(
+              top: AppSpacing.sm,
+              right: AppSpacing.s9,
+              left: AppSpacing.xxs,
+            ),
             decoration: const BoxDecoration(
               color: AppColors.primary600,
               shape: BoxShape.circle,
@@ -398,10 +404,10 @@ class AiTutorFormulaBox extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColors.grey25,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
       ),
       clipBehavior: Clip.antiAlias,
       child: IntrinsicHeight(
@@ -414,9 +420,9 @@ class AiTutorFormulaBox extends StatelessWidget {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
+                padding: AppSpacing.symmetric(
+                  horizontal: AppSpacing.s12,
+                  vertical: AppSpacing.s9,
                 ),
                 child: ContextualLookupText.rich(
                   AiTutorRichMessageBody.buildFormulaSpan(
