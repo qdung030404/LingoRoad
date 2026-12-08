@@ -8,7 +8,7 @@ import { AzureBlobStorageService } from './azure-storage.service';
 import { CuratedVocabularyService } from './curated-vocabulary.service';
 import { LessonVocabularySource, VocabularyService } from './vocabulary.service';
 import { VocabularyReviewService } from './vocabulary-review.service';
-import { CuratedTopicWordsQueryDto, LookupOnlineQueryDto, VocabularyBatchSubmitDto, VocabularyCreateBatchWordsDto, VocabularyCreateDeckDto, VocabularyCreateWordDto, VocabularyListQuery, VocabularyReviewCommandDto, VocabularyStartDto, VocabularySuggestQueryDto, VocabularyUpdateDeckDto, VocabularyUpdateWordDto, VocabularyVersionDto } from './vocabulary.dto';
+import { CuratedTopicWordsQueryDto, LookupOnlineQueryDto, VocabularyBatchSubmitDto, VocabularyCreateBatchWordsDto, VocabularyCreateDeckDto, VocabularyCreateWordDto, VocabularyListQuery, VocabularyPronounceDto, VocabularyReviewCommandDto, VocabularyStartDto, VocabularySuggestQueryDto, VocabularyUpdateDeckDto, VocabularyUpdateWordDto, VocabularyVersionDto } from './vocabulary.dto';
 const response = (data: unknown) => ({ success: true, data });
 @Controller('vocabulary')
 @UseGuards(JwtAuthGuard)
@@ -59,6 +59,15 @@ export class VocabularyController {
   @Get('lookup')
   async lookupOnline(@Query() q: LookupOnlineQueryDto) {
     return response(await this.curated.lookupOnline(q.word, q.sentence, !q.noAi));
+  }
+
+  @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 45, ttl: 60000 } })
+  @Post('pronounce')
+  @HttpCode(200)
+  async pronounce(@Body() body: VocabularyPronounceDto) {
+    return response(await this.curated.pronounce(body.text));
   }
 
   @UseGuards(ThrottlerGuard)

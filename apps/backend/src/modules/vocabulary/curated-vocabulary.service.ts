@@ -5,6 +5,7 @@ import {
   NotFoundException,
   OnModuleDestroy,
   Optional,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import axios from 'axios';
 import { PrismaService } from '../prisma/prisma.service';
@@ -102,11 +103,14 @@ export class CuratedVocabularyService implements OnModuleDestroy {
   private readonly logger = new Logger(CuratedVocabularyService.name);
   private readonly lookupCache = new Map<string, LookupCacheEntry>();
   private readonly suggestCache = new Map<string, SuggestCacheEntry>();
+  private readonly pronounceCache = new Map<string, { audioBase64: string; cachedAt: number }>();
   private retryDictionaryAfter = 0;
   private topicsCache: { topics: CuratedTopicItem[]; cachedAt: number } | null = null;
   private static readonly CACHE_TTL_MS = 60 * 60 * 1000; // 1 giờ
   private static readonly TOPICS_CACHE_TTL_MS = 5 * 60 * 1000; // 5 phút cache cho danh sách chủ đề
   private static readonly MAX_CACHE_SIZE = 1000;
+  private static readonly PRONOUNCE_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 giờ
+  private static readonly MAX_PRONOUNCE_CACHE_SIZE = 400;
   private static readonly DICT_BASE_URL = process.env.DICTIONARY_API_URL?.replace(/\/+$/, '') || 'https://dict.minhqnd.com/api/v1';
 
   constructor(
@@ -772,6 +776,69 @@ export class CuratedVocabularyService implements OnModuleDestroy {
     }
 
     return collected;
+  }
+
+  /**
+   * Tổng hợp giọng đọc Neural TTS (Azure JennyNeural MP3 base64) cho từ vựng / cụm từ / câu ngắn (tối đa 300 ký tự).
+   * Tích hợp bộ nhớ đệm LRU trong RAM (tối đa 400 mục, TTL 24 giờ) để phản hồi tức thì (<1 ms) cho các từ tra cứu lặp lại.
+   */
+  async pronounce(rawText: string): Promise<{ audioBase64: string }> {
+    const clean = (typeof rawText === 'string' ? rawText : '').replace(/\s+/g, ' ').trim();
+    if (!clean || clean.length > 300) {
+      throw new BadRequestException('Văn bản cần phát âm không hợp lệ.');
+    }
+
+    const cacheKey = clean.toLowerCase();
+    const hit = this.pronounceCache.get(cacheKey);
+    if (hit) {
+      if (Date.now() - hit.cachedAt < CuratedVocabularyService.PRONOUNCE_CACHE_TTL_MS) {
+        this.pronounceCache.delete(cacheKey);
+        this.pronounceCache.set(cacheKey, hit);
+        return { audioBase64: hit.audioBase64 };
+      }
+      this.pronounceCache.delete(cacheKey);
+    }
+
+    if (!this.mlClient) {
+      throw new ServiceUnavailableException({
+        code: 'pronounce_unavailable',
+        message: 'Chưa phát được âm thanh. Hãy thử lại.',
+      });
+    }
+
+    try {
+      const audio = await this.mlClient.synthesizeConversationSample(clean);
+      if (!audio || audio.length === 0) {
+        throw new Error('Empty pronunciation audio buffer');
+      }
+      const audioBase64 = audio.toString('base64');
+      if (!audioBase64) {
+        throw new Error('Empty pronunciation base64 payload');
+      }
+      this.cachePronounce(cacheKey, audioBase64);
+      return { audioBase64 };
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error);
+      this.logger.warn(`Neural pronunciation synthesis failed for "${clean}": ${msg}`);
+      throw new ServiceUnavailableException({
+        code: 'pronounce_unavailable',
+        message: 'Chưa phát được âm thanh. Hãy thử lại.',
+      });
+    }
+  }
+
+  private cachePronounce(key: string, audioBase64: string): void {
+    if (this.pronounceCache.has(key)) {
+      this.pronounceCache.delete(key);
+    }
+    while (this.pronounceCache.size >= CuratedVocabularyService.MAX_PRONOUNCE_CACHE_SIZE) {
+      const oldestKey = this.pronounceCache.keys().next().value;
+      if (oldestKey === undefined) {
+        break;
+      }
+      this.pronounceCache.delete(oldestKey);
+    }
+    this.pronounceCache.set(key, { audioBase64, cachedAt: Date.now() });
   }
 
   private cacheSuggest(query: string, result: SuggestionItem[]): void {

@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, isURL, Max, MaxLength, Min, MinLength, Validate, ValidateNested, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, isURL, Matches, Max, MaxLength, Min, MinLength, Validate, ValidateNested, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
 
 const trim = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
 const BUNDLED_IMAGE_PATH = /^(?:\/media\/learning\/v1\/images|assets\/(?:illustrations|vocabulary\/photos))\/[a-z0-9-]+\.(?:png|webp|jpg|jpeg)$/i;
@@ -126,6 +126,13 @@ export class VocabularySuggestQueryDto {
   @MinLength(1)
   @MaxLength(60)
   query!: string;
+}
+
+export class VocabularyPronounceDto {
+  @IsString()
+  @MaxLength(300)
+  @Matches(/\S/)
+  text!: string;
 }
 
 
