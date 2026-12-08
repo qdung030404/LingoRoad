@@ -1,5 +1,10 @@
+import * as dns from 'node:dns';
 import 'class-validator';
 import 'class-transformer';
+
+// Prefer IPv4 on dual-stack hosts to avoid flaky ISP IPv6 stalls (e.g. Google JWKS cert fetch),
+// while keeping IPv6 fallback intact for IPv6-only endpoints.
+dns.setDefaultResultOrder('ipv4first');
 import helmet from 'helmet';
 import { NextFunction, Request, Response } from 'express';
 import { NestFactory } from '@nestjs/core';

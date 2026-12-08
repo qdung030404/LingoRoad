@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional, ServiceUnavailableException } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
 import { CefrLevel, LearningAttempt, LearningAttemptAnswer, LearningLesson, Prisma } from '@prisma/client';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,15 +36,117 @@ export function learningMediaRoot(): string {
     : join(process.cwd(), 'apps/backend/media/learning');
 }
 
+const CATALOGUE_CACHE_TTL_MS = 5 * 60_000;
+const CATALOGUE_CACHE_MAX_ENTRIES = 32;
+
 /** All learner mutations use an attempt version; answer locks are permanent. */
 @Injectable()
 export class LearningService {
+  private readonly catalogueCache = new Map<
+    string,
+    { rows: CatalogueLessonRow[]; expiresAt: number }
+  >();
+  private readonly catalogueInFlight = new Map<
+    string,
+    Promise<CatalogueLessonRow[]>
+  >();
+
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly planning?: PlanningService,
     @Optional() private readonly ml?: MlClientService,
     @Optional() private readonly mediaStorage?: MediaStorageService,
   ) { }
+
+  @OnEvent('admin.data.mutated')
+  invalidateCatalogueCache(): void {
+    this.catalogueCache.clear();
+    this.catalogueInFlight.clear();
+  }
+
+  private getCatalogueLessons(
+    kind?: LearningLesson['kind'],
+    cefrLevel?: CefrLevel,
+    grammarTopicCode?: string,
+  ): Promise<CatalogueLessonRow[]> {
+    const cacheKey = `${kind ?? '*'}|${cefrLevel ?? '*'}|${grammarTopicCode ?? '*'}`;
+    const nowMs = Date.now();
+    const cached = this.catalogueCache.get(cacheKey);
+    if (cached && cached.expiresAt > nowMs) {
+      this.catalogueCache.delete(cacheKey);
+      this.catalogueCache.set(cacheKey, cached);
+      return Promise.resolve(cached.rows);
+    }
+    if (cached) {
+      this.catalogueCache.delete(cacheKey);
+    }
+    const existing = this.catalogueInFlight.get(cacheKey);
+    if (existing) {
+      return existing;
+    }
+
+    const kindClause = kind ? Prisma.sql`AND l.kind = ${kind}::"LearningKind"` : Prisma.empty;
+    const cefrClause = cefrLevel ? Prisma.sql`AND u.cefr_level = ${cefrLevel}::"CefrLevel"` : Prisma.empty;
+    const grammarJoin = grammarTopicCode
+      ? Prisma.sql`INNER JOIN grammar_topics gt ON gt.id = l.grammar_topic_id AND gt.code = ${grammarTopicCode} AND gt.published = true`
+      : Prisma.empty;
+
+    const work = this.prisma.$queryRaw<CatalogueLessonRow[]>`
+        SELECT
+          l.id,
+          l.code,
+          l.kind::text AS kind,
+          l.title,
+          l.description,
+          l.estimated_minutes AS "estimatedMinutes",
+          l.content_version AS "contentVersion",
+          CASE
+            WHEN jsonb_typeof(l.content -> 'questions') = 'array'
+              THEN jsonb_array_length(l.content -> 'questions')
+            ELSE 5
+          END AS "questionCount",
+          CASE
+            WHEN jsonb_typeof(l.content -> 'audioDurationMs') = 'number'
+              THEN (l.content ->> 'audioDurationMs')::double precision
+            ELSE NULL
+          END AS "audioDurationMs",
+          u.cefr_level::text AS "cefrLevel",
+          l.content ->> 'coverImageUrl' AS "coverImageUrl",
+          COALESCE(
+            gt_link.code,
+            CASE WHEN l.code = 'grammar-pronouns-to-be' THEN 'grammar.pronouns' ELSE NULL END
+          ) AS "grammarTopicCode"
+        FROM learning_lessons l
+        LEFT JOIN learning_units u ON u.id = l.unit_id
+        LEFT JOIN grammar_topics gt_link ON gt_link.id = l.grammar_topic_id AND gt_link.published = true
+        ${grammarJoin}
+        WHERE l.published = true
+          ${kindClause}
+          ${cefrClause}
+        ORDER BY l.sort_order ASC, l.code ASC
+      `
+      .then((rows) => {
+        if (this.catalogueCache.size >= CATALOGUE_CACHE_MAX_ENTRIES) {
+          const oldestKey = this.catalogueCache.keys().next().value;
+          if (oldestKey !== undefined) {
+            this.catalogueCache.delete(oldestKey);
+          }
+        }
+        this.catalogueCache.set(cacheKey, {
+          rows,
+          expiresAt: Date.now() + CATALOGUE_CACHE_TTL_MS,
+        });
+        return rows;
+      })
+      .finally(() => {
+        if (this.catalogueInFlight.get(cacheKey) === work) {
+          this.catalogueInFlight.delete(cacheKey);
+        }
+      });
+
+    this.catalogueInFlight.set(cacheKey, work);
+    return work;
+  }
 
   private conflict(): never {
     throw new ConflictException({ code: 'LEARNING_STATE_CONFLICT', message: 'Bài học đã thay đổi trên thiết bị khác. Vui lòng tải lại.' });
@@ -103,57 +206,39 @@ export class LearningService {
     cefrLevel?: CefrLevel,
     grammarTopicCode?: string,
   ) {
-    const kindClause = kind ? Prisma.sql`AND l.kind = ${kind}::"LearningKind"` : Prisma.empty;
-    const cefrClause = cefrLevel ? Prisma.sql`AND u.cefr_level = ${cefrLevel}::"CefrLevel"` : Prisma.empty;
-    const grammarJoin = grammarTopicCode
-      ? Prisma.sql`INNER JOIN grammar_topics gt ON gt.id = l.grammar_topic_id AND gt.code = ${grammarTopicCode} AND gt.published = true`
-      : Prisma.empty;
     const [lessons, attempts] = await Promise.all([
-      this.prisma.$queryRaw<CatalogueLessonRow[]>`
-        SELECT
-          l.id,
-          l.code,
-          l.kind::text AS kind,
-          l.title,
-          l.description,
-          l.estimated_minutes AS "estimatedMinutes",
-          l.content_version AS "contentVersion",
-          CASE
-            WHEN jsonb_typeof(l.content -> 'questions') = 'array'
-              THEN jsonb_array_length(l.content -> 'questions')
-            ELSE 5
-          END AS "questionCount",
-          CASE
-            WHEN jsonb_typeof(l.content -> 'audioDurationMs') = 'number'
-              THEN (l.content ->> 'audioDurationMs')::double precision
-            ELSE NULL
-          END AS "audioDurationMs",
-          u.cefr_level::text AS "cefrLevel",
-          l.content ->> 'coverImageUrl' AS "coverImageUrl",
-          COALESCE(
-            gt_link.code,
-            CASE WHEN l.code = 'grammar-pronouns-to-be' THEN 'grammar.pronouns' ELSE NULL END
-          ) AS "grammarTopicCode"
-        FROM learning_lessons l
-        LEFT JOIN learning_units u ON u.id = l.unit_id
-        LEFT JOIN grammar_topics gt_link ON gt_link.id = l.grammar_topic_id AND gt_link.published = true
-        ${grammarJoin}
-        WHERE l.published = true
-          ${kindClause}
-          ${cefrClause}
-        ORDER BY l.sort_order ASC, l.code ASC
-      `,
+      this.getCatalogueLessons(kind, cefrLevel, grammarTopicCode),
       this.prisma.learningAttempt.findMany({
-        where: { userId },
+        where: { userId, status: 'COMPLETED' },
         select: { lessonId: true, status: true, correctCount: true, totalQuestions: true, historyHiddenAt: true },
         orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
       }),
     ]);
+
+    const statsByLessonId = new Map<
+      string,
+      {
+        completed: boolean;
+        latestVisible: (typeof attempts)[number] | null;
+      }
+    >();
+    for (const attempt of attempts) {
+      if (attempt.status !== 'COMPLETED') continue;
+      let entry = statsByLessonId.get(attempt.lessonId);
+      if (!entry) {
+        entry = {
+          completed: true,
+          latestVisible: attempt.historyHiddenAt == null ? attempt : null,
+        };
+        statsByLessonId.set(attempt.lessonId, entry);
+      } else if (entry.latestVisible === null && attempt.historyHiddenAt == null) {
+        entry.latestVisible = attempt;
+      }
+    }
+
     return {
       items: lessons.map((lesson) => {
-        const records = attempts.filter((attempt) => attempt.lessonId === lesson.id);
-        const completed = records.filter((attempt) => attempt.status === 'COMPLETED');
-        const latest = completed.find((attempt) => attempt.historyHiddenAt == null);
+        const stats = statsByLessonId.get(lesson.id);
         return {
           ...buildLessonSnapshot(
             lesson,
@@ -163,11 +248,11 @@ export class LearningService {
             lesson.coverImageUrl,
             lesson.grammarTopicCode,
           ),
-          state: completed.length ? 'COMPLETED' : 'NOT_STARTED',
+          state: stats?.completed ? 'COMPLETED' : 'NOT_STARTED',
           activeAttemptId: null,
-          latestResult: latest ? this.result(latest) : null,
+          latestResult: stats?.latestVisible ? this.result(stats.latestVisible) : null,
         };
-      })
+      }),
     };
   }
 

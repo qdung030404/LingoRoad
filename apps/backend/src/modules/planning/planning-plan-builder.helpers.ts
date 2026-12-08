@@ -294,10 +294,30 @@ export async function computeDailyPlanItemsHelper(params: {
   );
 }
 
+export type BuildPlanDtoPrefetched = {
+  todayCompletedAttempts?: {
+    id: string;
+    lessonId: string;
+    status: LearningAttempt['status'];
+    submittedAt: Date | null;
+    historyHiddenAt: Date | null;
+  }[];
+  lessonMetaById?: ReadonlyMap<
+    string,
+    {
+      id: string;
+      code: string;
+      kind: LearningKind;
+      grammarTopic: { code: string } | null;
+    }
+  >;
+};
+
 export async function buildPlanDtoHelper(
   prisma: PrismaService,
   plan: LearningDayPlan,
   isLessonKind: (value: string) => value is LearningKind,
+  prefetched?: BuildPlanDtoPrefetched,
 ) {
   const planItems = plan.items as unknown as PlanItem[];
   const start = learningDayStart(plan.date);
@@ -305,12 +325,30 @@ export async function buildPlanDtoHelper(
   const lessonItemIds = planItems
     .filter((i) => isLessonKind(i.kind))
     .map((i) => i.lessonId);
+  const lessonItemIdSet = new Set(lessonItemIds);
   const speakingItemIds = planItems
     .filter((i) => i.kind === 'SPEAKING')
     .map((i) => i.lessonId);
   const hasWritingItems = planItems.some((i) => i.kind === 'WRITING');
 
-  const [attempts, speakingSubs, voiceConvs, writingHistory, lessonMeta] =
+  const cachedMetaRows: {
+    id: string;
+    code: string;
+    kind: LearningKind;
+    grammarTopic: { code: string } | null;
+  }[] = [];
+  const missingMetaLessonIds: string[] = [];
+  if (prefetched?.lessonMetaById && lessonItemIds.length > 0) {
+    for (const id of lessonItemIdSet) {
+      const hit = prefetched.lessonMetaById.get(id);
+      if (hit) cachedMetaRows.push(hit);
+      else missingMetaLessonIds.push(id);
+    }
+  } else {
+    missingMetaLessonIds.push(...lessonItemIdSet);
+  }
+
+  const [attempts, speakingSubs, voiceConvs, writingHistory, fetchedLessonMeta] =
     await Promise.all([
       lessonItemIds.length === 0
         ? Promise.resolve(
@@ -322,22 +360,28 @@ export async function buildPlanDtoHelper(
               historyHiddenAt: Date | null;
             }[],
           )
-        : prisma.learningAttempt.findMany({
-            where: {
-              userId: plan.userId,
-              lessonId: { in: lessonItemIds },
-              status: 'COMPLETED',
-              submittedAt: { gte: start, lt: end },
-            },
-            select: {
-              id: true,
-              lessonId: true,
-              status: true,
-              submittedAt: true,
-              historyHiddenAt: true,
-            },
-            orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-          }),
+        : prefetched?.todayCompletedAttempts !== undefined
+          ? Promise.resolve(
+              prefetched.todayCompletedAttempts.filter((a) =>
+                lessonItemIdSet.has(a.lessonId),
+              ),
+            )
+          : prisma.learningAttempt.findMany({
+              where: {
+                userId: plan.userId,
+                lessonId: { in: lessonItemIds },
+                status: 'COMPLETED',
+                submittedAt: { gte: start, lt: end },
+              },
+              select: {
+                id: true,
+                lessonId: true,
+                status: true,
+                submittedAt: true,
+                historyHiddenAt: true,
+              },
+              orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+            }),
       speakingItemIds.length === 0 || !prisma.speakingSubmission?.findMany
         ? Promise.resolve([] as { promptId: string }[])
         : prisma.speakingSubmission.findMany({
@@ -365,7 +409,7 @@ export async function buildPlanDtoHelper(
       hasWritingItems
         ? readWritingHistoryForUser(prisma, plan.userId)
         : Promise.resolve({} as Record<string, string>),
-      lessonItemIds.length === 0 || !prisma.learningLesson?.findMany
+      missingMetaLessonIds.length === 0 || !prisma.learningLesson?.findMany
         ? Promise.resolve(
             [] as {
               id: string;
@@ -375,7 +419,7 @@ export async function buildPlanDtoHelper(
             }[],
           )
         : prisma.learningLesson.findMany({
-            where: { id: { in: lessonItemIds } },
+            where: { id: { in: missingMetaLessonIds } },
             select: {
               id: true,
               code: true,
@@ -384,6 +428,11 @@ export async function buildPlanDtoHelper(
             },
           }),
     ]);
+
+  const lessonMeta =
+    cachedMetaRows.length > 0
+      ? [...cachedMetaRows, ...fetchedLessonMeta]
+      : fetchedLessonMeta;
 
   return assemblePlanDto({
     plan,

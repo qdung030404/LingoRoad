@@ -1,8 +1,8 @@
-import { CefrLevel, LearningDayPlan, LearningKind, LearningSkillLevel, Prisma, UserProfile } from '@prisma/client';
+import { CefrLevel, LearningAttempt, LearningDayPlan, LearningKind, LearningSkillLevel, Prisma, UserProfile } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { queryHomeActiveSeconds } from './planning-activity.helpers';
-import type { buildPlanDtoHelper } from './planning-plan-builder.helpers';
+import type { BuildPlanDtoPrefetched, buildPlanDtoHelper } from './planning-plan-builder.helpers';
 import type { PreferredSkill } from './planning.dto';
 import {
   buildCefrMilestones,
@@ -19,8 +19,135 @@ import {
   PlanItem,
   resolveGrammarTopicCode,
 } from './planning.helpers';
-import { readPreferredSkillsForUser } from './planning-receipts.helpers';
+import {
+  buildProgressExtendedHelper,
+  ProgressExtendedResponse,
+} from './planning-progress-extended.helper';
+import {
+  readStoredPreferredSkillsForUser,
+  readWritingHistoryForUser,
+  resolvePreferredSkillsWithFallback,
+} from './planning-receipts.helpers';
 import { initialReadingLevel } from './skill-level.policy';
+
+export type CachedPublishedLesson = MilestoneLessonInput & {
+  code?: string;
+  title?: string;
+  description?: string | null;
+  estimatedMinutes?: number;
+  sortOrder?: number;
+  grammarTopic?: { code?: string; cefrLevel: CefrLevel } | null;
+  unit?: { cefrLevel: CefrLevel } | null;
+};
+
+export type CachedLearningUnit = {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  cefrLevel: CefrLevel;
+  orderIndex: number;
+};
+
+export type StaticCurriculumData = {
+  lessons: CachedPublishedLesson[];
+  units: CachedLearningUnit[];
+};
+
+type LevelUpSessionRow = {
+  id: string;
+  activeUserId?: string | null;
+  fromCefr: CefrLevel;
+  toCefr: CefrLevel;
+  expiresAt: Date;
+  cooldownUntil?: Date | null;
+  triggerType?: string | null;
+  cooldownWaived?: boolean | null;
+  completedAt?: Date | null;
+  stages: ReadonlyArray<{ status: string }>;
+};
+
+async function fetchLevelUpSessionsForBanner(
+  prisma: PrismaService,
+  userId: string,
+  now: Date,
+): Promise<{
+  merged: boolean;
+  activeSession: LevelUpSessionRow | null;
+  cooldownRows: LevelUpSessionRow[];
+}> {
+  if (prisma.levelUpSession?.findMany) {
+    const rows = (await prisma.levelUpSession.findMany({
+      where: {
+        userId,
+        OR: [{ activeUserId: userId }, { cooldownUntil: { gt: now } }],
+      },
+      orderBy: { completedAt: 'desc' },
+      select: {
+        id: true,
+        activeUserId: true,
+        fromCefr: true,
+        toCefr: true,
+        expiresAt: true,
+        cooldownUntil: true,
+        triggerType: true,
+        cooldownWaived: true,
+        completedAt: true,
+        stages: { select: { status: true } },
+      },
+    })) as LevelUpSessionRow[];
+    const activeSession = rows.find((r) => r.activeUserId === userId) ?? null;
+    const cooldownRows = rows.filter(
+      (r) => r.cooldownUntil != null && r.cooldownUntil > now,
+    );
+    return { merged: true, activeSession, cooldownRows };
+  }
+  if (prisma.levelUpSession?.findFirst) {
+    const activeSession = (await prisma.levelUpSession.findFirst({
+      where: { userId, activeUserId: userId },
+      select: {
+        id: true,
+        fromCefr: true,
+        toCefr: true,
+        expiresAt: true,
+        stages: { select: { status: true } },
+      },
+    })) as LevelUpSessionRow | null;
+    return { merged: false, activeSession, cooldownRows: [] };
+  }
+  return { merged: true, activeSession: null, cooldownRows: [] };
+}
+
+async function resolveActiveCooldownForCefr(
+  prisma: PrismaService,
+  userId: string,
+  cooldownCefr: CefrLevel,
+  now: Date,
+  prefetched: { merged: boolean; cooldownRows: LevelUpSessionRow[] },
+): Promise<{ cooldownUntil: Date | null; triggerType?: string | null; cooldownWaived?: boolean | null } | null> {
+  if (prefetched.merged) {
+    const match = prefetched.cooldownRows.find(
+      (r) => r.fromCefr === cooldownCefr && r.cooldownUntil != null && r.cooldownUntil > now,
+    );
+    return match
+      ? {
+          cooldownUntil: match.cooldownUntil ?? null,
+          triggerType: match.triggerType,
+          cooldownWaived: match.cooldownWaived,
+        }
+      : null;
+  }
+  if (!prisma.levelUpSession?.findFirst) return null;
+  return prisma.levelUpSession.findFirst({
+    where: {
+      userId,
+      fromCefr: cooldownCefr,
+      cooldownUntil: { gt: now },
+    },
+    orderBy: { completedAt: 'desc' },
+    select: { cooldownUntil: true, triggerType: true, cooldownWaived: true },
+  });
+}
 
 function resolveLevelUpBannerHelper(
   effectiveCefr: CefrLevel | null,
@@ -72,10 +199,60 @@ export async function fetchHomeLessonHelper(
   lessonId: string | null,
   useFallback = false,
   minimumCefr?: CefrLevel | null,
+  cached?: {
+    lessons: readonly CachedPublishedLesson[];
+    completedLessonIds?: ReadonlySet<string>;
+  },
 ) {
   if (!lessonId && !useFallback) return null;
   const minRank = minimumCefr ? MILESTONE_CEFR_ORDER.indexOf(minimumCefr) : -1;
   const allowedLevels = minRank > 0 ? MILESTONE_CEFR_ORDER.slice(minRank) : null;
+
+  if (cached && cached.lessons.length > 0) {
+    const sample = cached.lessons[0];
+    const hasRichMetadata =
+      typeof sample.code === 'string' && typeof sample.title === 'string';
+    if (hasRichMetadata) {
+      let matched: CachedPublishedLesson | undefined;
+      if (lessonId) {
+        matched = cached.lessons.find((l) => l.id === lessonId);
+      } else if (cached.completedLessonIds) {
+        const allowedSet = allowedLevels ? new Set<CefrLevel>(allowedLevels) : null;
+        matched = cached.lessons.find((l) => {
+          if (cached.completedLessonIds!.has(l.id)) return false;
+          if (!allowedSet) return true;
+          if (l.grammarTopic?.cefrLevel && allowedSet.has(l.grammarTopic.cefrLevel)) {
+            return true;
+          }
+          return (
+            l.grammarTopicId == null &&
+            l.unit?.cefrLevel != null &&
+            allowedSet.has(l.unit.cefrLevel)
+          );
+        });
+      }
+      if (matched) {
+        const grammarTopicCode = resolveGrammarTopicCode(
+          matched.kind,
+          matched.code!,
+          matched.grammarTopic?.code,
+        );
+        return {
+          id: matched.id,
+          code: matched.code!,
+          kind: matched.kind,
+          title: matched.title!,
+          description: matched.description ?? null,
+          estimatedMinutes: matched.estimatedMinutes ?? 5,
+          ...(grammarTopicCode ? { grammarTopicCode } : {}),
+        };
+      }
+      if (lessonId || cached.completedLessonIds) {
+        return null;
+      }
+    }
+  }
+
   const row = await prisma.learningLesson.findFirst({
     where: {
       published: true,
@@ -133,7 +310,10 @@ export async function buildHomeResponseHelper(params: {
     existing: Pick<LearningSkillLevel, 'source' | 'changedAt'>,
     init: ReturnType<typeof initialReadingLevel>,
   ) => boolean;
-  planDto: (plan: LearningDayPlan) => ReturnType<typeof buildPlanDtoHelper>;
+  planDto: (
+    plan: LearningDayPlan,
+    prefetched?: BuildPlanDtoPrefetched,
+  ) => ReturnType<typeof buildPlanDtoHelper>;
   preferenceDto: (
     profile: UserProfile,
     storedSkills?: PreferredSkill[] | null,
@@ -144,6 +324,7 @@ export async function buildHomeResponseHelper(params: {
     preferredKinds: PreferredSkill[];
     version: number;
   };
+  getStaticCurriculum?: () => Promise<StaticCurriculumData>;
 }) {
   const {
     prisma,
@@ -153,37 +334,50 @@ export async function buildHomeResponseHelper(params: {
     shouldUpgradeFromPlacement,
     planDto,
     preferenceDto,
+    getStaticCurriculum,
   } = params;
   const now = new Date();
   const date = learningDate(now);
   const week = buildLearningWeekWindows(now, date);
+  const hasReceiptStore = Boolean(prisma.vocabularyCommandReceipt?.findUnique);
 
   const [
     profile,
     plans,
-    attempts,
-    completedLessons,
+    completedAttemptRows,
     first,
     placement,
     skill,
     seconds,
     unreadNotificationCount,
-    milestoneLessons,
-    milestoneUnits,
-    completedAttemptRows,
-    activeLevelUpSession,
+    curriculum,
+    levelUpResult,
+    rawStoredSkills,
   ] = await Promise.all([
     getProfile(prisma, userId),
     prisma.learningDayPlan.findMany({
       where: { userId, date: { gte: week[0].date, lte: date } },
     }),
-    prisma.learningAttempt.findMany({
-      where: { userId, status: 'COMPLETED', submittedAt: { gte: week[0].from, lte: now } },
-      select: { lessonId: true, submittedAt: true },
-    }),
-    prisma.learningLesson.count({
-      where: { published: true, attempts: { some: { userId, status: 'COMPLETED' } } },
-    }),
+    prisma.learningAttempt?.findMany?.({
+      where: { userId, status: 'COMPLETED' },
+      select: {
+        id: true,
+        lessonId: true,
+        status: true,
+        submittedAt: true,
+        historyHiddenAt: true,
+      },
+      orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
+    }) ??
+      Promise.resolve(
+        [] as {
+          id?: string;
+          lessonId: string;
+          status?: LearningAttempt['status'];
+          submittedAt?: Date | null;
+          historyHiddenAt?: Date | null;
+        }[],
+      ),
     prisma.learningActivitySession.findFirst({
       where: { userId },
       orderBy: { anchorAt: 'asc' },
@@ -207,42 +401,80 @@ export async function buildHomeResponseHelper(params: {
         return 0;
       }
     })(),
-    prisma.learningLesson?.findMany?.({
-      where: { published: true },
-      select: {
-        id: true,
-        unitId: true,
-        kind: true,
-        grammarTopicId: true,
-        grammarTopic: { select: { cefrLevel: true } },
-      },
-    }) ?? Promise.resolve([] as MilestoneLessonInput[]),
-    prisma.learningUnit?.findMany?.({
-      orderBy: [{ cefrLevel: 'asc' }, { orderIndex: 'asc' }],
-      select: { id: true, cefrLevel: true },
-    }) ?? Promise.resolve([] as { id: string; cefrLevel: CefrLevel }[]),
-    prisma.learningAttempt?.findMany?.({
-      where: { userId, status: 'COMPLETED' },
-      select: { lessonId: true, submittedAt: true },
-      orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
-    }) ?? Promise.resolve([] as { lessonId: string; submittedAt?: Date | null }[]),
-    prisma.levelUpSession?.findFirst?.({
-      where: { userId, activeUserId: userId },
-      select: {
-        id: true,
-        fromCefr: true,
-        toCefr: true,
-        expiresAt: true,
-        stages: { select: { status: true } },
-      },
-    }) ?? Promise.resolve(null),
+    getStaticCurriculum
+      ? getStaticCurriculum()
+      : Promise.all([
+          prisma.learningLesson?.findMany?.({
+            where: { published: true },
+            select: {
+              id: true,
+              code: true,
+              kind: true,
+              title: true,
+              description: true,
+              estimatedMinutes: true,
+              sortOrder: true,
+              unitId: true,
+              grammarTopicId: true,
+              grammarTopic: { select: { code: true, cefrLevel: true } },
+              unit: { select: { cefrLevel: true } },
+            },
+            orderBy: [{ sortOrder: 'asc' }, { code: 'asc' }],
+          }) ?? Promise.resolve([] as CachedPublishedLesson[]),
+          prisma.learningUnit?.findMany?.({
+            orderBy: [{ cefrLevel: 'asc' }, { orderIndex: 'asc' }],
+            select: {
+              id: true,
+              code: true,
+              title: true,
+              description: true,
+              cefrLevel: true,
+              orderIndex: true,
+            },
+          }) ?? Promise.resolve([] as CachedLearningUnit[]),
+        ]).then(([lessons, units]) => ({ lessons, units })),
+    fetchLevelUpSessionsForBanner(prisma, userId, now),
+    hasReceiptStore
+      ? readStoredPreferredSkillsForUser(prisma, userId)
+      : Promise.resolve(null),
   ]);
 
-  const storedSkills = await readPreferredSkillsForUser(
-    prisma,
-    userId,
+  const milestoneLessons = curriculum.lessons;
+  const milestoneUnits = curriculum.units;
+  const storedSkills = resolvePreferredSkillsWithFallback(
+    rawStoredSkills,
     profile.preferredKinds,
+    hasReceiptStore,
   );
+  const weekFromMs = week[0].from.getTime();
+  const nowMs = now.getTime();
+  const attempts = completedAttemptRows
+    .filter(
+      (row) =>
+        row.submittedAt != null &&
+        row.submittedAt.getTime() >= weekFromMs &&
+        row.submittedAt.getTime() <= nowMs,
+    )
+    .map((row) => ({ lessonId: row.lessonId, submittedAt: row.submittedAt! }));
+  const completedMilestoneIds = new Set(
+    completedAttemptRows.map((row) => row.lessonId),
+  );
+  const publishedLessonIdSet = new Set(milestoneLessons.map((l) => l.id));
+  let completedLessons: number;
+  if (milestoneLessons.length > 0) {
+    let count = 0;
+    for (const id of completedMilestoneIds) {
+      if (publishedLessonIdSet.has(id)) count += 1;
+    }
+    completedLessons = count;
+  } else if (prisma.learningLesson?.count) {
+    completedLessons = await prisma.learningLesson.count({
+      where: { published: true, attempts: { some: { userId, status: 'COMPLETED' } } },
+    });
+  } else {
+    completedLessons = 0;
+  }
+
   const byDate = new Map(plans.map((plan) => [plan.date, plan]));
   const goalByDate = new Map(plans.map((plan) => [plan.date, plan.dailyGoalMinutes]));
   const current = byDate.get(date);
@@ -262,7 +494,56 @@ export async function buildHomeResponseHelper(params: {
       (skill != null && shouldUpgradeFromPlacement(skill, initial))
       ? 'stale'
       : 'ready';
-  const plan = current && planStatus === 'ready' ? await planDto(current) : null;
+
+  let plan: Awaited<ReturnType<typeof buildPlanDtoHelper>> | null = null;
+  if (current && planStatus === 'ready') {
+    const dayStartMs = learningDayStart(current.date).getTime();
+    const dayEndMs = dayStartMs + DAY_MS;
+    const hasAttemptIds = completedAttemptRows.every(
+      (row) => typeof row.id === 'string',
+    );
+    const todayCompletedAttempts = hasAttemptIds
+      ? completedAttemptRows
+          .filter(
+            (row) =>
+              row.submittedAt != null &&
+              row.submittedAt.getTime() >= dayStartMs &&
+              row.submittedAt.getTime() < dayEndMs,
+          )
+          .map((row) => ({
+            id: row.id!,
+            lessonId: row.lessonId,
+            status: row.status ?? ('COMPLETED' as LearningAttempt['status']),
+            submittedAt: row.submittedAt ?? null,
+            historyHiddenAt: row.historyHiddenAt ?? null,
+          }))
+      : undefined;
+    const lessonMetaById = new Map<
+      string,
+      {
+        id: string;
+        code: string;
+        kind: LearningKind;
+        grammarTopic: { code: string } | null;
+      }
+    >();
+    for (const l of milestoneLessons) {
+      if (typeof l.code === 'string' && typeof l.kind === 'string') {
+        lessonMetaById.set(l.id, {
+          id: l.id,
+          code: l.code,
+          kind: l.kind,
+          grammarTopic:
+            l.grammarTopic?.code != null ? { code: l.grammarTopic.code } : null,
+        });
+      }
+    }
+    plan = await planDto(current, {
+      todayCompletedAttempts,
+      lessonMetaById: lessonMetaById.size > 0 ? lessonMetaById : undefined,
+    });
+  }
+
   const days = buildWeekDaySummaries(
     week,
     date,
@@ -274,9 +555,6 @@ export async function buildHomeResponseHelper(params: {
   );
   const placementCefr = placement?.estimatedCefr ?? null;
   const effectiveCefr = profile.currentCefr ?? placementCefr;
-  const completedMilestoneIds = new Set(
-    completedAttemptRows.map((row) => row.lessonId),
-  );
   const hasAttemptTimestamps = completedAttemptRows.some(
     (row) => 'submittedAt' in row,
   );
@@ -302,17 +580,13 @@ export async function buildHomeResponseHelper(params: {
     latestCompletedAtByLessonId,
   );
   const cooldownCefr = effectiveCefr ?? 'A1';
-  const activeCooldown = prisma.levelUpSession?.findFirst
-    ? await prisma.levelUpSession.findFirst({
-        where: {
-          userId,
-          fromCefr: cooldownCefr,
-          cooldownUntil: { gt: now },
-        },
-        orderBy: { completedAt: 'desc' },
-        select: { cooldownUntil: true, triggerType: true, cooldownWaived: true },
-      })
-    : null;
+  const activeCooldown = await resolveActiveCooldownForCefr(
+    prisma,
+    userId,
+    cooldownCefr,
+    now,
+    levelUpResult,
+  );
   const effectiveCooldown =
     activeCooldown?.triggerType === 'FAST_TRACK' && !activeCooldown.cooldownWaived
       ? null
@@ -320,7 +594,7 @@ export async function buildHomeResponseHelper(params: {
   const levelUpBanner = resolveLevelUpBannerHelper(
     effectiveCefr,
     milestones,
-    activeLevelUpSession,
+    levelUpResult.activeSession,
     effectiveCooldown,
     now,
   );
@@ -342,6 +616,10 @@ export async function buildHomeResponseHelper(params: {
       plan?.continueLessonId ?? null,
       plan == null,
       effectiveCefr,
+      {
+        lessons: milestoneLessons,
+        completedLessonIds: completedMilestoneIds,
+      },
     ),
     unreadNotificationCount,
     placementCefr,
@@ -559,6 +837,20 @@ async function progressAttemptSummaryHelper(
   return row;
 }
 
+export type ProgressSharedInputs = {
+  profile?: UserProfile;
+  plans?: { date: string; dailyGoalMinutes: number }[];
+  first?: { anchorAt: Date } | null;
+  placement?: {
+    estimatedCefr: CefrLevel | null;
+    skillResults: unknown;
+    completedAt: Date | null;
+  } | null;
+  skillLevel?: LearningSkillLevel | null;
+  seconds?: Map<number, number>;
+  curriculum?: StaticCurriculumData;
+};
+
 export async function buildProgressResponseHelper(params: {
   prisma: PrismaService;
   userId: string;
@@ -573,6 +865,8 @@ export async function buildProgressResponseHelper(params: {
     today: string,
     placement: { skillResults: unknown; completedAt: Date | null } | null,
   ) => Promise<LearningSkillLevel>;
+  getStaticCurriculum?: () => Promise<StaticCurriculumData>;
+  shared?: ProgressSharedInputs;
 }) {
   const {
     prisma,
@@ -581,6 +875,8 @@ export async function buildProgressResponseHelper(params: {
     getProfile,
     shouldUpgradeFromPlacement,
     syncPlacementSkillLevel,
+    getStaticCurriculum,
+    shared,
   } = params;
   const today = learningDate(now);
   const start = learningDayStart(today);
@@ -593,19 +889,22 @@ export async function buildProgressResponseHelper(params: {
     profile,
     plans,
     attemptStats,
-    totalLessons,
-    units,
+    curriculum,
     first,
     placement,
     skillLevel,
     seconds,
-    activeLevelUpSession,
+    levelUpResult,
   ] = await Promise.all([
-    getProfile(prisma, userId),
-    prisma.learningDayPlan.findMany({
-      where: { userId, date: { gte: week[0].date, lte: today } },
-      select: { date: true, dailyGoalMinutes: true },
-    }),
+    shared?.profile !== undefined
+      ? Promise.resolve(shared.profile)
+      : getProfile(prisma, userId),
+    shared?.plans !== undefined
+      ? Promise.resolve(shared.plans)
+      : prisma.learningDayPlan.findMany({
+          where: { userId, date: { gte: week[0].date, lte: today } },
+          select: { date: true, dailyGoalMinutes: true },
+        }),
     progressAttemptSummaryHelper(
       prisma,
       userId,
@@ -615,44 +914,55 @@ export async function buildProgressResponseHelper(params: {
       previousWeekStart,
       now,
     ),
-    prisma.learningLesson.findMany({
-      where: { published: true },
-      select: {
-        id: true,
-        unitId: true,
-        kind: true,
-        grammarTopicId: true,
-        grammarTopic: { select: { cefrLevel: true } },
-      },
-    }),
-    prisma.learningUnit.findMany({
-      orderBy: [{ cefrLevel: 'asc' }, { orderIndex: 'asc' }],
-    }),
-    prisma.learningActivitySession.findFirst({
-      where: { userId },
-      orderBy: { anchorAt: 'asc' },
-      select: { anchorAt: true },
-    }),
-    prisma.placementSession.findFirst({
-      where: { userId, status: 'COMPLETED' },
-      orderBy: [{ completedAt: 'desc' }, { id: 'desc' }],
-      select: { estimatedCefr: true, skillResults: true, completedAt: true },
-    }),
-    prisma.learningSkillLevel?.findUnique({
-      where: { userId_kind: { userId, kind: 'READING' } },
-    }) ?? Promise.resolve(null),
-    queryHomeActiveSeconds(prisma, userId, [...week, { from: new Date(0), to: now }]),
-    prisma.levelUpSession?.findFirst?.({
-      where: { userId, activeUserId: userId },
-      select: {
-        id: true,
-        fromCefr: true,
-        toCefr: true,
-        expiresAt: true,
-        stages: { select: { status: true } },
-      },
-    }) ?? Promise.resolve(null),
+    shared?.curriculum !== undefined
+      ? Promise.resolve(shared.curriculum)
+      : getStaticCurriculum
+        ? getStaticCurriculum()
+        : Promise.all([
+            prisma.learningLesson.findMany({
+              where: { published: true },
+              select: {
+                id: true,
+                unitId: true,
+                kind: true,
+                grammarTopicId: true,
+                grammarTopic: { select: { cefrLevel: true } },
+              },
+            }),
+            prisma.learningUnit.findMany({
+              orderBy: [{ cefrLevel: 'asc' }, { orderIndex: 'asc' }],
+            }),
+          ]).then(([lessons, units]) => ({
+            lessons: lessons as CachedPublishedLesson[],
+            units: units as CachedLearningUnit[],
+          })),
+    shared?.first !== undefined
+      ? Promise.resolve(shared.first)
+      : prisma.learningActivitySession.findFirst({
+          where: { userId },
+          orderBy: { anchorAt: 'asc' },
+          select: { anchorAt: true },
+        }),
+    shared?.placement !== undefined
+      ? Promise.resolve(shared.placement)
+      : prisma.placementSession?.findFirst?.({
+          where: { userId, status: 'COMPLETED' },
+          orderBy: [{ completedAt: 'desc' }, { id: 'desc' }],
+          select: { estimatedCefr: true, skillResults: true, completedAt: true },
+        }) ?? Promise.resolve(null),
+    shared?.skillLevel !== undefined
+      ? Promise.resolve(shared.skillLevel)
+      : prisma.learningSkillLevel?.findUnique({
+          where: { userId_kind: { userId, kind: 'READING' } },
+        }) ?? Promise.resolve(null),
+    shared?.seconds !== undefined
+      ? Promise.resolve(shared.seconds)
+      : queryHomeActiveSeconds(prisma, userId, [...week, { from: new Date(0), to: now }]),
+    fetchLevelUpSessionsForBanner(prisma, userId, now),
   ]);
+
+  const totalLessons = curriculum.lessons;
+  const units = curriculum.units;
 
   const goalByDate = new Map(plans.map((p) => [p.date, p.dailyGoalMinutes]));
   const dailyByDate = new Map(
@@ -772,17 +1082,13 @@ export async function buildProgressResponseHelper(params: {
     latestCompletedAtByLessonId,
   );
   const cooldownCefr = effectiveCefr ?? 'A1';
-  const activeCooldown = prisma.levelUpSession?.findFirst
-    ? await prisma.levelUpSession.findFirst({
-        where: {
-          userId,
-          fromCefr: cooldownCefr,
-          cooldownUntil: { gt: now },
-        },
-        orderBy: { completedAt: 'desc' },
-        select: { cooldownUntil: true, triggerType: true, cooldownWaived: true },
-      })
-    : null;
+  const activeCooldown = await resolveActiveCooldownForCefr(
+    prisma,
+    userId,
+    cooldownCefr,
+    now,
+    levelUpResult,
+  );
   const effectiveCooldown =
     activeCooldown?.triggerType === 'FAST_TRACK' && !activeCooldown.cooldownWaived
       ? null
@@ -790,7 +1096,7 @@ export async function buildProgressResponseHelper(params: {
   const levelUpBanner = resolveLevelUpBannerHelper(
     effectiveCefr,
     progressMilestones,
-    activeLevelUpSession,
+    levelUpResult.activeSession,
     effectiveCooldown,
     now,
   );
@@ -817,5 +1123,143 @@ export async function buildProgressResponseHelper(params: {
     levelUpBanner,
     recommendedLevels: { reading: readingLevel },
     trackingStartedAt: first?.anchorAt ?? null,
+  };
+}
+
+export async function buildProgressWithExtendedHelper(params: {
+  prisma: PrismaService;
+  userId: string;
+  now?: Date;
+  getProfile: (db: Prisma.TransactionClient | PrismaService, uid: string) => Promise<UserProfile>;
+  shouldUpgradeFromPlacement: (
+    existing: Pick<LearningSkillLevel, 'source' | 'changedAt'>,
+    init: ReturnType<typeof initialReadingLevel>,
+  ) => boolean;
+  syncPlacementSkillLevel: (
+    userId: string,
+    today: string,
+    placement: { skillResults: unknown; completedAt: Date | null } | null,
+  ) => Promise<LearningSkillLevel>;
+  getStaticCurriculum: () => Promise<StaticCurriculumData>;
+}): Promise<
+  Awaited<ReturnType<typeof buildProgressResponseHelper>> & {
+    extended: ProgressExtendedResponse;
+  }
+> {
+  const {
+    prisma,
+    userId,
+    now = new Date(),
+    getProfile,
+    shouldUpgradeFromPlacement,
+    syncPlacementSkillLevel,
+    getStaticCurriculum,
+  } = params;
+
+  const today = learningDate(now);
+  const todayStart = learningDayStart(today);
+  const days28Windows = Array.from({ length: 28 }, (_, i) => {
+    const from = new Date(todayStart.getTime() - (27 - i) * DAY_MS);
+    return {
+      date: learningDate(from),
+      from,
+      to: new Date(Math.min(from.getTime() + DAY_MS, now.getTime())),
+    };
+  });
+
+  const [
+    profile,
+    plans28,
+    first,
+    placement,
+    skillLevel,
+    secondsAll,
+    curriculum,
+    writingHistory,
+  ] = await Promise.all([
+    getProfile(prisma, userId),
+    prisma.learningDayPlan?.findMany?.({
+      where: { userId, date: { gte: days28Windows[0].date, lte: today } },
+      select: { date: true, dailyGoalMinutes: true },
+    }) ?? Promise.resolve([] as { date: string; dailyGoalMinutes: number }[]),
+    prisma.learningActivitySession?.findFirst?.({
+      where: { userId },
+      orderBy: { anchorAt: 'asc' },
+      select: { anchorAt: true },
+    }) ?? Promise.resolve(null),
+    prisma.placementSession?.findFirst?.({
+      where: { userId, status: 'COMPLETED' },
+      orderBy: [{ completedAt: 'desc' }, { id: 'desc' }],
+      select: { estimatedCefr: true, skillResults: true, completedAt: true },
+    }) ?? Promise.resolve(null),
+    prisma.learningSkillLevel?.findUnique?.({
+      where: { userId_kind: { userId, kind: 'READING' } },
+    }) ?? Promise.resolve(null),
+    typeof prisma.$queryRaw === 'function'
+      ? queryHomeActiveSeconds(prisma, userId, [
+          ...days28Windows,
+          { from: new Date(0), to: now },
+        ])
+      : Promise.resolve(new Map<number, number>()),
+    getStaticCurriculum(),
+    readWritingHistoryForUser(prisma, userId),
+  ]);
+
+  const weekStartDate = days28Windows[21].date;
+  const plans7 = plans28.filter((p) => p.date >= weekStartDate);
+  const secondsWeekAndAll = new Map<number, number>();
+  for (let i = 0; i < 7; i += 1) {
+    const sec = secondsAll.get(21 + i);
+    if (sec !== undefined) secondsWeekAndAll.set(i, sec);
+  }
+  const totalSec = secondsAll.get(28);
+  if (totalSec !== undefined) secondsWeekAndAll.set(7, totalSec);
+
+  const publishedLessonsForExtended = curriculum.lessons.map((l) => ({
+    ...l,
+    title: l.title ?? 'Bài học',
+  }));
+
+  const [progress, extended] = await Promise.all([
+    buildProgressResponseHelper({
+      prisma,
+      userId,
+      now,
+      getProfile,
+      shouldUpgradeFromPlacement,
+      syncPlacementSkillLevel,
+      getStaticCurriculum,
+      shared: {
+        profile,
+        plans: plans7,
+        first,
+        placement,
+        skillLevel,
+        seconds: secondsWeekAndAll,
+        curriculum,
+      },
+    }),
+    buildProgressExtendedHelper({
+      prisma,
+      userId,
+      now,
+      getProfile,
+      shared: {
+        profile,
+        plans: plans28,
+        firstSession: first,
+        activeSecondsMap: secondsAll,
+        publishedLessons: publishedLessonsForExtended,
+        units: curriculum.units,
+        placement,
+        readingSkillLevel: skillLevel,
+        writingHistory,
+      },
+    }),
+  ]);
+
+  return {
+    ...progress,
+    extended,
   };
 }

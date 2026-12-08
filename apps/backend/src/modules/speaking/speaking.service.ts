@@ -1,5 +1,6 @@
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { OnEvent } from '@nestjs/event-emitter';
 import { Prisma, SpeakingMode } from '@prisma/client';
 import { createHash } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -7,14 +8,38 @@ import { MlClientService } from '../ml/ml-client.service';
 import { CreateSpeakingDto, ReadAloudResult } from './speaking.dto';
 import { validateSpeakingWav } from './wav';
 
+const SAMPLE_TTS_CACHE_TTL_MS = 24 * 60 * 60_000;
+const SAMPLE_TTS_CACHE_MAX_ENTRIES = 300;
+const SPEAKING_PROMPTS_CACHE_TTL_MS = 5 * 60_000;
+
 @Injectable()
 export class SpeakingService {
   private readonly logger = new Logger(SpeakingService.name);
+  private readonly sampleCache = new Map<
+    string,
+    { audioBase64: string; expiresAt: number }
+  >();
+  private readonly sampleInFlight = new Map<string, Promise<string>>();
+  private readonly promptsCache = new Map<
+    SpeakingMode,
+    { items: Array<Omit<Prisma.SpeakingPromptGetPayload<Record<string, never>>, 'visualContext'>>; expiresAt: number }
+  >();
+  private readonly promptsInFlight = new Map<
+    SpeakingMode,
+    Promise<Array<Omit<Prisma.SpeakingPromptGetPayload<Record<string, never>>, 'visualContext'>>>
+  >();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly ml: MlClientService,
     private readonly config: ConfigService,
   ) {}
+
+  @OnEvent('admin.data.mutated')
+  invalidatePromptCache(): void {
+    this.promptsCache.clear();
+    this.promptsInFlight.clear();
+  }
 
   private enabled() { return String(this.config.get('SPEAKING_ENABLED', 'false')).toLowerCase() === 'true'; }
   modeEnabled(mode: SpeakingMode) {
@@ -31,29 +56,117 @@ export class SpeakingService {
   private missing(): never { throw new HttpException({ code: 'speaking_not_found', message: 'Không tìm thấy bài nói.' }, 404); }
   async sample(text: string): Promise<{ audioBase64: string }> {
     this.requireEnabled();
-    try {
-      const audio = await this.ml.synthesizeConversationSample(text);
-      return { audioBase64: audio.toString('base64') };
-    } catch {
-      throw new HttpException({ code: 'sample_unavailable', message: 'Chưa phát được giọng mẫu. Hãy thử lại.' }, 503);
+    const cacheKey = text.trim();
+    const nowMs = Date.now();
+    const cached = this.sampleCache.get(cacheKey);
+    if (cached && cached.expiresAt > nowMs) {
+      this.sampleCache.delete(cacheKey);
+      this.sampleCache.set(cacheKey, cached);
+      return { audioBase64: cached.audioBase64 };
     }
+    if (cached) {
+      this.sampleCache.delete(cacheKey);
+    }
+    const inFlight = this.sampleInFlight.get(cacheKey);
+    if (inFlight) {
+      return { audioBase64: await inFlight };
+    }
+    const work = (async () => {
+      try {
+        const audio = await this.ml.synthesizeConversationSample(text);
+        const audioBase64 = audio.toString('base64');
+        if (this.sampleCache.size >= SAMPLE_TTS_CACHE_MAX_ENTRIES) {
+          const oldestKey = this.sampleCache.keys().next().value;
+          if (oldestKey !== undefined) {
+            this.sampleCache.delete(oldestKey);
+          }
+        }
+        this.sampleCache.set(cacheKey, {
+          audioBase64,
+          expiresAt: Date.now() + SAMPLE_TTS_CACHE_TTL_MS,
+        });
+        return audioBase64;
+      } catch {
+        throw new HttpException({ code: 'sample_unavailable', message: 'Chưa phát được giọng mẫu. Hãy thử lại.' }, 503);
+      }
+    })().finally(() => {
+      if (this.sampleInFlight.get(cacheKey) === work) {
+        this.sampleInFlight.delete(cacheKey);
+      }
+    });
+    this.sampleInFlight.set(cacheKey, work);
+    return { audioBase64: await work };
   }
   async prompts(mode: SpeakingMode = SpeakingMode.READ_ALOUD, codes?: readonly string[]) {
-    const rows = await this.prisma.speakingPrompt.findMany({
-      where: {
-        published: true, mode, ...(codes ? { code: { in: [...codes] } } :
-          mode === SpeakingMode.READ_ALOUD ? { NOT: { code: { startsWith: 'topic-read-aloud-' } } } :
-          mode === SpeakingMode.TOPIC ? { NOT: { code: { startsWith: 'roleplay-' } } } : {})
-      }, orderBy: { sortOrder: 'asc' }
-    });
+    if (codes) {
+      const rows = await this.prisma.speakingPrompt.findMany({
+        where: {
+          published: true,
+          mode,
+          code: { in: [...codes] },
+        },
+        orderBy: { sortOrder: 'asc' },
+      });
+      return {
+        enabled: this.modeEnabled(mode),
+        assessmentProfile: this.ml.speakingProfile ?? 'read-aloud-v1',
+        items: rows.map((row) => {
+          const { visualContext, ...item } = row;
+          void visualContext;
+          return item;
+        }),
+      };
+    }
+
+    const nowMs = Date.now();
+    const cached = this.promptsCache.get(mode);
+    if (cached && cached.expiresAt > nowMs) {
+      return {
+        enabled: this.modeEnabled(mode),
+        assessmentProfile: this.ml.speakingProfile ?? 'read-aloud-v1',
+        items: cached.items,
+      };
+    }
+
+    let work = this.promptsInFlight.get(mode);
+    if (!work) {
+      work = this.prisma.speakingPrompt
+        .findMany({
+          where: {
+            published: true,
+            mode,
+            ...(mode === SpeakingMode.READ_ALOUD
+              ? { NOT: { code: { startsWith: 'topic-read-aloud-' } } }
+              : mode === SpeakingMode.TOPIC
+                ? { NOT: { code: { startsWith: 'roleplay-' } } }
+                : {}),
+          },
+          orderBy: { sortOrder: 'asc' },
+        })
+        .then((rows) => {
+          const items = rows.map((row) => {
+            const { visualContext, ...item } = row;
+            void visualContext;
+            return item;
+          });
+          this.promptsCache.set(mode, {
+            items,
+            expiresAt: Date.now() + SPEAKING_PROMPTS_CACHE_TTL_MS,
+          });
+          return items;
+        })
+        .finally(() => {
+          if (this.promptsInFlight.get(mode) === work) {
+            this.promptsInFlight.delete(mode);
+          }
+        });
+      this.promptsInFlight.set(mode, work);
+    }
+
     return {
       enabled: this.modeEnabled(mode),
       assessmentProfile: this.ml.speakingProfile ?? 'read-aloud-v1',
-      items: rows.map((row) => {
-        const { visualContext, ...item } = row;
-        void visualContext;
-        return item;
-      }),
+      items: await work,
     };
   }
   async create(userId: string, dto: CreateSpeakingDto) {

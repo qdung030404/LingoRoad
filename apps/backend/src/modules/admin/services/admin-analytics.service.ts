@@ -85,23 +85,150 @@ export class AdminAnalyticsService {
     const attemptDateWhere = sinceDate ? { startedAt: { gte: sinceDate } } : {};
     const placementDateWhere = sinceDate ? { startedAt: { gte: sinceDate } } : {};
 
+    type AnalyticsCountsSqlRow = {
+      __analyticsCounts?: boolean;
+      totalUsers: number;
+      learnerUsers: number;
+      adminUsers: number;
+      activeUsers: number;
+      suspendedUsers: number;
+      lessonsTotal: number;
+      lessonsPublished: number;
+      unitsTotal: number;
+      assessmentItemsTotal: number;
+      speakingPromptsTotal: number;
+      curatedTopicsTotal: number;
+      grammarTopicsTotal: number;
+      learningAttemptsTotal: number;
+      learningAttemptsCompleted: number;
+      placementSessionsTotal: number;
+    };
+
+    const loadGroupedCounts = async (): Promise<AnalyticsCountsSqlRow> => {
+      if (typeof this.prisma.$queryRaw === 'function') {
+        try {
+          const rows = await this.prisma.$queryRaw<AnalyticsCountsSqlRow[]>(
+            sinceDate
+              ? Prisma.sql`
+                  SELECT
+                    TRUE AS "__analyticsCounts",
+                    (SELECT COUNT(*)::int FROM users) AS "totalUsers",
+                    (SELECT COUNT(*) FILTER (WHERE role = 'LEARNER')::int FROM users) AS "learnerUsers",
+                    (SELECT COUNT(*) FILTER (WHERE role = 'ADMIN')::int FROM users) AS "adminUsers",
+                    (SELECT COUNT(*) FILTER (WHERE status = 'ACTIVE')::int FROM users) AS "activeUsers",
+                    (SELECT COUNT(*) FILTER (WHERE status = 'SUSPENDED')::int FROM users) AS "suspendedUsers",
+                    (SELECT COUNT(*)::int FROM learning_lessons) AS "lessonsTotal",
+                    (SELECT COUNT(*) FILTER (WHERE published = true)::int FROM learning_lessons) AS "lessonsPublished",
+                    (SELECT COUNT(*)::int FROM learning_units) AS "unitsTotal",
+                    (SELECT COUNT(*)::int FROM assessment_items) AS "assessmentItemsTotal",
+                    (SELECT COUNT(*)::int FROM speaking_prompts) AS "speakingPromptsTotal",
+                    (SELECT COUNT(*)::int FROM vocabulary_topics) AS "curatedTopicsTotal",
+                    (SELECT COUNT(*)::int FROM grammar_topics) AS "grammarTopicsTotal",
+                    (SELECT COUNT(*)::int FROM learning_attempts WHERE started_at >= ${sinceDate}) AS "learningAttemptsTotal",
+                    (SELECT COUNT(*) FILTER (WHERE status = 'COMPLETED')::int FROM learning_attempts WHERE started_at >= ${sinceDate}) AS "learningAttemptsCompleted",
+                    (SELECT COUNT(*)::int FROM placement_sessions WHERE started_at >= ${sinceDate}) AS "placementSessionsTotal"
+                `
+              : Prisma.sql`
+                  SELECT
+                    TRUE AS "__analyticsCounts",
+                    (SELECT COUNT(*)::int FROM users) AS "totalUsers",
+                    (SELECT COUNT(*) FILTER (WHERE role = 'LEARNER')::int FROM users) AS "learnerUsers",
+                    (SELECT COUNT(*) FILTER (WHERE role = 'ADMIN')::int FROM users) AS "adminUsers",
+                    (SELECT COUNT(*) FILTER (WHERE status = 'ACTIVE')::int FROM users) AS "activeUsers",
+                    (SELECT COUNT(*) FILTER (WHERE status = 'SUSPENDED')::int FROM users) AS "suspendedUsers",
+                    (SELECT COUNT(*)::int FROM learning_lessons) AS "lessonsTotal",
+                    (SELECT COUNT(*) FILTER (WHERE published = true)::int FROM learning_lessons) AS "lessonsPublished",
+                    (SELECT COUNT(*)::int FROM learning_units) AS "unitsTotal",
+                    (SELECT COUNT(*)::int FROM assessment_items) AS "assessmentItemsTotal",
+                    (SELECT COUNT(*)::int FROM speaking_prompts) AS "speakingPromptsTotal",
+                    (SELECT COUNT(*)::int FROM vocabulary_topics) AS "curatedTopicsTotal",
+                    (SELECT COUNT(*)::int FROM grammar_topics) AS "grammarTopicsTotal",
+                    (SELECT COUNT(*)::int FROM learning_attempts) AS "learningAttemptsTotal",
+                    (SELECT COUNT(*) FILTER (WHERE status = 'COMPLETED')::int FROM learning_attempts) AS "learningAttemptsCompleted",
+                    (SELECT COUNT(*)::int FROM placement_sessions) AS "placementSessionsTotal"
+                `,
+          );
+          if (Array.isArray(rows) && rows[0]?.__analyticsCounts === true) {
+            return {
+              totalUsers: Number(rows[0].totalUsers ?? 0),
+              learnerUsers: Number(rows[0].learnerUsers ?? 0),
+              adminUsers: Number(rows[0].adminUsers ?? 0),
+              activeUsers: Number(rows[0].activeUsers ?? 0),
+              suspendedUsers: Number(rows[0].suspendedUsers ?? 0),
+              lessonsTotal: Number(rows[0].lessonsTotal ?? 0),
+              lessonsPublished: Number(rows[0].lessonsPublished ?? 0),
+              unitsTotal: Number(rows[0].unitsTotal ?? 0),
+              assessmentItemsTotal: Number(rows[0].assessmentItemsTotal ?? 0),
+              speakingPromptsTotal: Number(rows[0].speakingPromptsTotal ?? 0),
+              curatedTopicsTotal: Number(rows[0].curatedTopicsTotal ?? 0),
+              grammarTopicsTotal: Number(rows[0].grammarTopicsTotal ?? 0),
+              learningAttemptsTotal: Number(rows[0].learningAttemptsTotal ?? 0),
+              learningAttemptsCompleted: Number(rows[0].learningAttemptsCompleted ?? 0),
+              placementSessionsTotal: Number(rows[0].placementSessionsTotal ?? 0),
+            };
+          }
+        } catch {
+          // Fall back to Prisma count delegates when running against partial mocks.
+        }
+      }
+
+      const [
+        totalUsers,
+        learnerUsers,
+        adminUsers,
+        activeUsers,
+        suspendedUsers,
+        lessonsTotal,
+        lessonsPublished,
+        unitsTotal,
+        assessmentItemsTotal,
+        speakingPromptsTotal,
+        curatedTopicsTotal,
+        grammarTopicsTotal,
+        learningAttemptsTotal,
+        learningAttemptsCompleted,
+        placementSessionsTotal,
+      ] = await Promise.all([
+        this.prisma.user.count(),
+        this.prisma.user.count({ where: { role: UserRole.LEARNER } }),
+        this.prisma.user.count({ where: { role: UserRole.ADMIN } }),
+        this.prisma.user.count({ where: { status: UserStatus.ACTIVE } }),
+        this.prisma.user.count({ where: { status: UserStatus.SUSPENDED } }),
+        this.prisma.learningLesson.count(),
+        this.prisma.learningLesson.count({ where: { published: true } }),
+        this.prisma.learningUnit.count(),
+        this.prisma.assessmentItem.count(),
+        this.prisma.speakingPrompt.count(),
+        this.prisma.curatedTopic.count(),
+        this.prisma.grammarTopic.count(),
+        this.prisma.learningAttempt.count({ where: attemptDateWhere }),
+        this.prisma.learningAttempt.count({
+          where: { ...attemptDateWhere, status: 'COMPLETED' },
+        }),
+        this.prisma.placementSession.count({ where: placementDateWhere }),
+      ]);
+      return {
+        totalUsers,
+        learnerUsers,
+        adminUsers,
+        activeUsers,
+        suspendedUsers,
+        lessonsTotal,
+        lessonsPublished,
+        unitsTotal,
+        assessmentItemsTotal,
+        speakingPromptsTotal,
+        curatedTopicsTotal,
+        grammarTopicsTotal,
+        learningAttemptsTotal,
+        learningAttemptsCompleted,
+        placementSessionsTotal,
+      };
+    };
+
     const [
-      totalUsers,
-      learnerUsers,
-      adminUsers,
-      activeUsers,
-      suspendedUsers,
+      counts,
       active30dCount,
-      lessonsTotal,
-      lessonsPublished,
-      unitsTotal,
-      assessmentItemsTotal,
-      speakingPromptsTotal,
-      curatedTopicsTotal,
-      grammarTopicsTotal,
-      learningAttemptsTotal,
-      learningAttemptsCompleted,
-      placementSessionsTotal,
       lessonsByKindRaw,
       distinctItemSkillCodes,
       lessonMasteryRows,
@@ -114,11 +241,7 @@ export class AdminAnalyticsService {
       recentCompletedAttempts,
       recentCompletedPlacements,
     ] = await Promise.all([
-      this.prisma.user.count(),
-      this.prisma.user.count({ where: { role: UserRole.LEARNER } }),
-      this.prisma.user.count({ where: { role: UserRole.ADMIN } }),
-      this.prisma.user.count({ where: { status: UserStatus.ACTIVE } }),
-      this.prisma.user.count({ where: { status: UserStatus.SUSPENDED } }),
+      loadGroupedCounts(),
       this.prisma.user.count({
         where: {
           role: UserRole.LEARNER,
@@ -131,18 +254,6 @@ export class AdminAnalyticsService {
           ],
         },
       }),
-      this.prisma.learningLesson.count(),
-      this.prisma.learningLesson.count({ where: { published: true } }),
-      this.prisma.learningUnit.count(),
-      this.prisma.assessmentItem.count(),
-      this.prisma.speakingPrompt.count(),
-      this.prisma.curatedTopic.count(),
-      this.prisma.grammarTopic.count(),
-      this.prisma.learningAttempt.count({ where: attemptDateWhere }),
-      this.prisma.learningAttempt.count({
-        where: { ...attemptDateWhere, status: 'COMPLETED' },
-      }),
-      this.prisma.placementSession.count({ where: placementDateWhere }),
       this.prisma.learningLesson.groupBy({
         by: ['kind'],
         _count: { id: true },
@@ -339,6 +450,24 @@ export class AdminAnalyticsService {
         },
       }),
     ]);
+
+    const {
+      totalUsers,
+      learnerUsers,
+      adminUsers,
+      activeUsers,
+      suspendedUsers,
+      lessonsTotal,
+      lessonsPublished,
+      unitsTotal,
+      assessmentItemsTotal,
+      speakingPromptsTotal,
+      curatedTopicsTotal,
+      grammarTopicsTotal,
+      learningAttemptsTotal,
+      learningAttemptsCompleted,
+      placementSessionsTotal,
+    } = counts;
 
     const skillSet = new Set<string>([
       ...CEFR_CAN_DO_DESCRIPTORS.map((d) => d.skillCode),

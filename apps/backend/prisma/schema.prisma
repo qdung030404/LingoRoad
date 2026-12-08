@@ -115,6 +115,7 @@ model VoiceConversation {
   turns VoiceConversationTurn[]
   @@unique([userId, clientRequestId])
   @@index([userId, createdAt, id])
+  @@index([userId, endedAt])
   @@index([historyStatus, endedAt])
   @@index([status, createdAt])
   @@map("voice_conversations")
@@ -193,6 +194,7 @@ model SpeakingSubmission {
   prompt SpeakingPrompt @relation(fields: [promptId], references: [id], onDelete: Restrict)
   @@unique([userId, clientRequestId])
   @@index([userId, createdAt, id])
+  @@index([userId, status, completedAt])
   @@index([status, processingAt])
   @@map("speaking_submissions")
 }
@@ -233,7 +235,6 @@ model RefreshSession {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRevoked])
-  @@index([tokenHash])
   @@index([expiresAt])
   @@map("refresh_sessions")
 }
@@ -282,7 +283,7 @@ model PlacementSession {
   user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   currentItem AssessmentItem? @relation(fields: [currentItemId], references: [id], onDelete: Restrict)
 
-  @@index([userId, status])
+  @@index([userId, status, completedAt])
   @@map("placement_sessions")
 }
 
@@ -484,8 +485,10 @@ model LearningAttempt {
   levelChangeEvent     LearningSkillLevelEvent?
 
   @@index([userId, status, updatedAt])
+  @@index([userId, status, submittedAt])
   @@index([userId, lessonId])
   @@index([userId, submittedAt, id])
+  @@index([status, startedAt])
   @@map("learning_attempts")
 }
 
@@ -815,6 +818,7 @@ model LevelUpSession {
 
   @@index([userId, status])
   @@index([userId, fromCefr, toCefr, startedAt])
+  @@index([userId, fromCefr, cooldownUntil])
   @@map("level_up_sessions")
 }
 
@@ -881,6 +885,8 @@ model UserNotification {
   @@unique([userId, dedupeKey])
   @@index([userId, createdAt, id])
   @@index([userId, readAt])
+  @@index([userId, hiddenAt, readAt])
+  @@index([userId, hiddenAt, createdAt, id])
   @@map("user_notifications")
 }
 

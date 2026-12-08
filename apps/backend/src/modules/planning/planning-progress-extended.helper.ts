@@ -107,6 +107,237 @@ const WEEK_KEYS: readonly ('W1' | 'W2' | 'W3' | 'W4')[] = ['W1', 'W2', 'W3', 'W4
 const LEARNING_KIND_SET = new Set<string>(Object.values(LearningKind));
 const MAX_TREND_ITEMS = 6;
 const MAX_RECENT_ACTIVITIES = 25;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type ExtendedFastPathRow = {
+  __extendedSql?: boolean;
+  activeSessionDates?: string[] | null;
+  completedAttempts?: Array<{
+    id: string;
+    lessonId: string;
+    correctCount: number | null;
+    totalQuestions: number;
+    submittedAtIso: string | null;
+    historyHiddenAtIso: string | null;
+    snapKind: string | null;
+    snapTitle: string | null;
+    snapCefr: string | null;
+  }> | null;
+  vocabTotalWords?: number | null;
+  vocabRememberedWords?: number | null;
+  vocabReviews?: Array<{
+    id: string;
+    submittedAtIso: string | null;
+    updatedAtIso: string;
+    deckName: string | null;
+    reviewedCount: number;
+    rememberedCount: number;
+  }> | null;
+  speakingSubmissions?: Array<{
+    id: string;
+    snapTitle: string | null;
+    snapText: string | null;
+    snapCefr: string | null;
+    resOverall: number | null;
+    resPronunciation: number | null;
+    resAccuracy: number | null;
+    resContentStatus: string | null;
+    resContentOverall: number | null;
+    completedAtIso: string | null;
+    createdAtIso: string;
+    historyHiddenAtIso: string | null;
+  }> | null;
+  voiceConversations?: Array<{
+    id: string;
+    snapTitle: string | null;
+    snapText: string | null;
+    snapCefr: string | null;
+    asOverall: number | null;
+    asPronOverall: number | null;
+    asPronPron: number | null;
+    asPronAcc: number | null;
+    asContentStatus: string | null;
+    asContentOverall: number | null;
+    endedAtIso: string;
+    historyHiddenAtIso: string | null;
+  }> | null;
+};
+
+export type ProgressExtendedSharedInputs = {
+  profile?: UserProfile;
+  plans?: { date: string; dailyGoalMinutes: number }[];
+  firstSession?: { anchorAt: Date } | null;
+  activeSecondsMap?: Map<number, number>;
+  publishedLessons?: PublishedLessonMeta[];
+  units?: { id: string; cefrLevel: CefrLevel }[];
+  placement?: { estimatedCefr: CefrLevel | null } | null;
+  readingSkillLevel?: { cefrLevel: CefrLevel } | null;
+  writingHistory?: Record<string, string>;
+};
+
+async function tryQueryExtendedFastPath(
+  prisma: PrismaService,
+  userId: string,
+): Promise<ExtendedFastPathRow | null> {
+  if (typeof prisma.$queryRaw !== 'function') return null;
+  try {
+    const rows = await prisma.$queryRaw<ExtendedFastPathRow[]>`
+      WITH vocab_word_counts AS (
+        SELECT
+          COUNT(*)::int AS total_words,
+          COUNT(*) FILTER (WHERE w.learning_state = 'REMEMBERED')::int AS remembered_words
+        FROM vocabulary_words w
+        INNER JOIN vocabulary_decks d ON d.id = w.deck_id
+        WHERE d.user_id = ${userId}::uuid
+          AND d.deleted_at IS NULL
+          AND w.deleted_at IS NULL
+      ),
+      vocab_review_stats AS (
+        SELECT
+          i.attempt_id,
+          COUNT(*) FILTER (WHERE i.state = 'REVIEWED')::int AS reviewed_count,
+          COUNT(*) FILTER (
+            WHERE i.state = 'REVIEWED' AND (i.rating = 'EASY' OR i.is_correct = true)
+          )::int AS remembered_count
+        FROM vocabulary_review_items i
+        INNER JOIN vocabulary_review_attempts r2 ON r2.id = i.attempt_id
+        WHERE r2.user_id = ${userId}::uuid
+          AND r2.status = 'COMPLETED'
+        GROUP BY i.attempt_id
+      )
+      SELECT
+        TRUE AS "__extendedSql",
+        COALESCE(
+          ARRAY(
+            SELECT DISTINCT to_char(s.anchor_at + interval '7 hours', 'YYYY-MM-DD')
+            FROM learning_activity_sessions s
+            WHERE s.user_id = ${userId}::uuid
+              AND EXISTS (
+                SELECT 1
+                FROM learning_activity_segments seg
+                WHERE seg.session_id = s.id AND seg.start_at IS NOT NULL
+              )
+          ),
+          ARRAY[]::text[]
+        ) AS "activeSessionDates",
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'id', a.id::text,
+                'lessonId', a.lesson_id::text,
+                'correctCount', a.correct_count,
+                'totalQuestions', a.total_questions,
+                'submittedAtIso', CASE
+                  WHEN a.submitted_at IS NULL THEN NULL
+                  ELSE to_char(a.submitted_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+                END,
+                'historyHiddenAtIso', CASE
+                  WHEN a.history_hidden_at IS NULL THEN NULL
+                  ELSE to_char(a.history_hidden_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+                END,
+                'snapKind', a.lesson_snapshot ->> 'kind',
+                'snapTitle', a.lesson_snapshot ->> 'title',
+                'snapCefr', a.lesson_snapshot ->> 'cefrLevel'
+              )
+              ORDER BY a.submitted_at DESC NULLS LAST, a.id DESC
+            )
+            FROM learning_attempts a
+            WHERE a.user_id = ${userId}::uuid AND a.status = 'COMPLETED'
+          ),
+          '[]'::json
+        ) AS "completedAttempts",
+        vwc.total_words AS "vocabTotalWords",
+        vwc.remembered_words AS "vocabRememberedWords",
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'id', r.id::text,
+                'submittedAtIso', CASE
+                  WHEN r.submitted_at IS NULL THEN NULL
+                  ELSE to_char(r.submitted_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+                END,
+                'updatedAtIso', to_char(r.updated_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+                'deckName', r.deck_snapshot ->> 'name',
+                'reviewedCount', COALESCE(vrs.reviewed_count, 0),
+                'rememberedCount', COALESCE(vrs.remembered_count, 0)
+              )
+              ORDER BY r.submitted_at DESC NULLS LAST, r.id DESC
+            )
+            FROM vocabulary_review_attempts r
+            LEFT JOIN vocab_review_stats vrs ON vrs.attempt_id = r.id
+            WHERE r.user_id = ${userId}::uuid AND r.status = 'COMPLETED'
+          ),
+          '[]'::json
+        ) AS "vocabReviews",
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'id', sub.id::text,
+                'snapTitle', sub.prompt_snapshot ->> 'title',
+                'snapText', sub.prompt_snapshot ->> 'text',
+                'snapCefr', sub.prompt_snapshot ->> 'cefrLevel',
+                'resOverall', CASE WHEN jsonb_typeof(sub.result -> 'overall') = 'number' THEN (sub.result ->> 'overall')::double precision ELSE NULL END,
+                'resPronunciation', CASE WHEN jsonb_typeof(sub.result -> 'pronunciation') = 'number' THEN (sub.result ->> 'pronunciation')::double precision ELSE NULL END,
+                'resAccuracy', CASE WHEN jsonb_typeof(sub.result -> 'accuracy') = 'number' THEN (sub.result ->> 'accuracy')::double precision ELSE NULL END,
+                'resContentStatus', sub.result -> 'content' ->> 'status',
+                'resContentOverall', CASE WHEN jsonb_typeof(sub.result -> 'content' -> 'overall') = 'number' THEN (sub.result -> 'content' ->> 'overall')::double precision ELSE NULL END,
+                'completedAtIso', CASE
+                  WHEN sub.completed_at IS NULL THEN NULL
+                  ELSE to_char(sub.completed_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+                END,
+                'createdAtIso', to_char(sub.created_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+                'historyHiddenAtIso', CASE
+                  WHEN sub.history_hidden_at IS NULL THEN NULL
+                  ELSE to_char(sub.history_hidden_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+                END
+              )
+              ORDER BY sub.completed_at DESC NULLS LAST, sub.created_at DESC, sub.id DESC
+            )
+            FROM speaking_submissions sub
+            WHERE sub.user_id = ${userId}::uuid AND sub.status = 'SUCCEEDED'
+          ),
+          '[]'::json
+        ) AS "speakingSubmissions",
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'id', vc.id::text,
+                'snapTitle', vc.topic_snapshot ->> 'title',
+                'snapText', vc.topic_snapshot ->> 'text',
+                'snapCefr', vc.topic_snapshot ->> 'cefrLevel',
+                'asOverall', CASE WHEN jsonb_typeof(vc.assessment -> 'overall') = 'number' THEN (vc.assessment ->> 'overall')::double precision ELSE NULL END,
+                'asPronOverall', CASE WHEN jsonb_typeof(vc.assessment -> 'pronunciation' -> 'overall') = 'number' THEN (vc.assessment -> 'pronunciation' ->> 'overall')::double precision ELSE NULL END,
+                'asPronPron', CASE WHEN jsonb_typeof(vc.assessment -> 'pronunciation' -> 'pronunciation') = 'number' THEN (vc.assessment -> 'pronunciation' ->> 'pronunciation')::double precision ELSE NULL END,
+                'asPronAcc', CASE WHEN jsonb_typeof(vc.assessment -> 'pronunciation' -> 'accuracy') = 'number' THEN (vc.assessment -> 'pronunciation' ->> 'accuracy')::double precision ELSE NULL END,
+                'asContentStatus', vc.assessment -> 'content' ->> 'status',
+                'asContentOverall', CASE WHEN jsonb_typeof(vc.assessment -> 'content' -> 'overall') = 'number' THEN (vc.assessment -> 'content' ->> 'overall')::double precision ELSE NULL END,
+                'endedAtIso', to_char(vc.ended_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+                'historyHiddenAtIso', CASE
+                  WHEN vc.history_hidden_at IS NULL THEN NULL
+                  ELSE to_char(vc.history_hidden_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+                END
+              )
+              ORDER BY vc.ended_at DESC, vc.id DESC
+            )
+            FROM voice_conversations vc
+            WHERE vc.user_id = ${userId}::uuid
+              AND vc.ended_at IS NOT NULL
+              AND vc.history_status <> 'DISCARDED'
+          ),
+          '[]'::json
+        ) AS "voiceConversations"
+      FROM vocab_word_counts vwc
+    `;
+    const first = Array.isArray(rows) ? rows[0] : null;
+    return first && first.__extendedSql === true ? first : null;
+  } catch {
+    return null;
+  }
+}
 
 type LessonSnapshotShape = {
   kind?: string;
@@ -311,8 +542,13 @@ export async function buildProgressExtendedHelper(params: {
   userId: string;
   now?: Date;
   getProfile: (db: Prisma.TransactionClient | PrismaService, uid: string) => Promise<UserProfile>;
+  getStaticCurriculum?: () => Promise<{
+    lessons: PublishedLessonMeta[];
+    units: { id: string; cefrLevel: CefrLevel }[];
+  }>;
+  shared?: ProgressExtendedSharedInputs;
 }): Promise<ProgressExtendedResponse> {
-  const { prisma, userId, now = new Date(), getProfile } = params;
+  const { prisma, userId, now = new Date(), getProfile, getStaticCurriculum, shared } = params;
 
   const today = learningDate(now);
   const todayStart = learningDayStart(today);
@@ -329,118 +565,304 @@ export async function buildProgressExtendedHelper(params: {
     profile,
     plans,
     firstSession,
-    activeSessions,
     activeSecondsMap,
-    completedAttempts,
-    publishedLessons,
-    units,
+    curriculum,
     placement,
     readingSkillLevel,
-    vocabWords,
-    vocabReviewAttempts,
-    speakingSubmissions,
-    voiceConversations,
     writingHistory,
+    fastPath,
   ] = await Promise.all([
-    getProfile(prisma, userId),
-    prisma.learningDayPlan?.findMany?.({
-      where: { userId, date: { gte: days28Windows[0].date, lte: today } },
-      select: { date: true, dailyGoalMinutes: true },
-    }) ?? Promise.resolve([] as { date: string; dailyGoalMinutes: number }[]),
-    prisma.learningActivitySession?.findFirst?.({
-      where: { userId },
-      orderBy: { anchorAt: 'asc' },
-      select: { anchorAt: true },
-    }) ?? Promise.resolve(null as { anchorAt: Date } | null),
-    prisma.learningActivitySession?.findMany?.({
-      where: { userId, segments: { some: { startAt: { not: null } } } },
-      select: { anchorAt: true },
-    }) ?? Promise.resolve([] as { anchorAt: Date }[]),
-    typeof prisma.$queryRaw === 'function'
-      ? queryHomeActiveSeconds(prisma, userId, days28Windows)
-      : Promise.resolve(new Map<number, number>()),
-    prisma.learningAttempt?.findMany?.({
-      where: { userId, status: 'COMPLETED' },
-      select: {
-        id: true,
-        lessonId: true,
-        correctCount: true,
-        totalQuestions: true,
-        submittedAt: true,
-        historyHiddenAt: true,
-        lessonSnapshot: true,
-      },
-      orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
-    }) ?? Promise.resolve([] as CompletedAttemptRow[]),
-    prisma.learningLesson?.findMany?.({
-      where: { published: true },
-      select: {
-        id: true,
-        unitId: true,
-        kind: true,
-        title: true,
-        grammarTopicId: true,
-        grammarTopic: { select: { cefrLevel: true } },
-      },
-    }) ?? Promise.resolve([] as PublishedLessonMeta[]),
-    prisma.learningUnit?.findMany?.({
-      select: { id: true, cefrLevel: true },
-    }) ?? Promise.resolve([] as { id: string; cefrLevel: CefrLevel }[]),
-    prisma.placementSession?.findFirst?.({
-      where: { userId, status: 'COMPLETED' },
-      orderBy: [{ completedAt: 'desc' }, { id: 'desc' }],
-      select: { estimatedCefr: true },
-    }) ?? Promise.resolve(null as { estimatedCefr: CefrLevel | null } | null),
-    prisma.learningSkillLevel?.findUnique?.({
-      where: { userId_kind: { userId, kind: 'READING' } },
-      select: { cefrLevel: true },
-    }) ?? Promise.resolve(null as { cefrLevel: CefrLevel } | null),
-    prisma.vocabularyWord?.findMany?.({
-      where: { deletedAt: null, deck: { userId, deletedAt: null } },
-      select: { learningState: true },
-    }) ?? Promise.resolve([] as { learningState: string }[]),
-    prisma.vocabularyReviewAttempt?.findMany?.({
-      where: { userId, status: 'COMPLETED' },
-      select: {
-        id: true,
-        submittedAt: true,
-        updatedAt: true,
-        deckSnapshot: true,
-        items: { select: { state: true, rating: true, isCorrect: true } },
-      },
-      orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
-    }) ?? Promise.resolve([] as VocabReviewRow[]),
-    prisma.speakingSubmission?.findMany?.({
-      where: { userId, status: 'SUCCEEDED' },
-      select: {
-        id: true,
-        promptSnapshot: true,
-        result: true,
-        completedAt: true,
-        createdAt: true,
-        historyHiddenAt: true,
-      },
-      orderBy: [{ completedAt: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
-    }) ?? Promise.resolve([] as SpeakingSubmissionRow[]),
-    prisma.voiceConversation?.findMany?.({
-      where: { userId, endedAt: { not: null }, historyStatus: { not: 'DISCARDED' } },
-      select: {
-        id: true,
-        topicSnapshot: true,
-        assessment: true,
-        endedAt: true,
-        historyHiddenAt: true,
-        historyStatus: true,
-      },
-      orderBy: [{ endedAt: 'desc' }, { id: 'desc' }],
-    }) ?? Promise.resolve([] as VoiceConversationRow[]),
-    readWritingHistoryForUser(prisma, userId),
+    shared?.profile !== undefined
+      ? Promise.resolve(shared.profile)
+      : getProfile(prisma, userId),
+    shared?.plans !== undefined
+      ? Promise.resolve(shared.plans)
+      : prisma.learningDayPlan?.findMany?.({
+          where: { userId, date: { gte: days28Windows[0].date, lte: today } },
+          select: { date: true, dailyGoalMinutes: true },
+        }) ?? Promise.resolve([] as { date: string; dailyGoalMinutes: number }[]),
+    shared?.firstSession !== undefined
+      ? Promise.resolve(shared.firstSession)
+      : prisma.learningActivitySession?.findFirst?.({
+          where: { userId },
+          orderBy: { anchorAt: 'asc' },
+          select: { anchorAt: true },
+        }) ?? Promise.resolve(null as { anchorAt: Date } | null),
+    shared?.activeSecondsMap !== undefined
+      ? Promise.resolve(shared.activeSecondsMap)
+      : typeof prisma.$queryRaw === 'function'
+        ? queryHomeActiveSeconds(prisma, userId, days28Windows)
+        : Promise.resolve(new Map<number, number>()),
+    shared?.publishedLessons !== undefined && shared?.units !== undefined
+      ? Promise.resolve({ lessons: shared.publishedLessons, units: shared.units })
+      : getStaticCurriculum
+        ? getStaticCurriculum()
+        : Promise.all([
+            prisma.learningLesson?.findMany?.({
+              where: { published: true },
+              select: {
+                id: true,
+                unitId: true,
+                kind: true,
+                title: true,
+                grammarTopicId: true,
+                grammarTopic: { select: { cefrLevel: true } },
+              },
+            }) ?? Promise.resolve([] as PublishedLessonMeta[]),
+            prisma.learningUnit?.findMany?.({
+              select: { id: true, cefrLevel: true },
+            }) ?? Promise.resolve([] as { id: string; cefrLevel: CefrLevel }[]),
+          ]).then(([lessons, units]) => ({ lessons, units })),
+    shared?.placement !== undefined
+      ? Promise.resolve(shared.placement)
+      : prisma.placementSession?.findFirst?.({
+          where: { userId, status: 'COMPLETED' },
+          orderBy: [{ completedAt: 'desc' }, { id: 'desc' }],
+          select: { estimatedCefr: true },
+        }) ?? Promise.resolve(null as { estimatedCefr: CefrLevel | null } | null),
+    shared?.readingSkillLevel !== undefined
+      ? Promise.resolve(shared.readingSkillLevel)
+      : prisma.learningSkillLevel?.findUnique?.({
+          where: { userId_kind: { userId, kind: 'READING' } },
+          select: { cefrLevel: true },
+        }) ?? Promise.resolve(null as { cefrLevel: CefrLevel } | null),
+    shared?.writingHistory !== undefined
+      ? Promise.resolve(shared.writingHistory)
+      : readWritingHistoryForUser(prisma, userId),
+    tryQueryExtendedFastPath(prisma, userId),
   ]);
 
+  const publishedLessons = curriculum.lessons;
+  const units = curriculum.units;
+
+  let activeSessionDates: string[];
+  let completedAttempts: CompletedAttemptRow[];
+  let totalWords: number;
+  let rememberedWords: number;
+  let normalizedVocabReviews: Array<{
+    id: string;
+    title: string;
+    submittedAt: Date;
+    reviewedCount: number;
+    rememberedCount: number;
+    score: number | null;
+  }>;
+  let speakingSubmissions: SpeakingSubmissionRow[];
+  let voiceConversations: VoiceConversationRow[];
+
+  if (fastPath) {
+    activeSessionDates = fastPath.activeSessionDates ?? [];
+    completedAttempts = (fastPath.completedAttempts ?? []).map((row) => ({
+      id: row.id,
+      lessonId: row.lessonId,
+      correctCount: row.correctCount,
+      totalQuestions: row.totalQuestions,
+      submittedAt: row.submittedAtIso ? new Date(row.submittedAtIso) : null,
+      historyHiddenAt: row.historyHiddenAtIso ? new Date(row.historyHiddenAtIso) : null,
+      lessonSnapshot: {
+        ...(row.snapKind != null ? { kind: row.snapKind } : {}),
+        ...(row.snapTitle != null ? { title: row.snapTitle } : {}),
+        ...(row.snapCefr != null ? { cefrLevel: row.snapCefr } : {}),
+      },
+    }));
+    totalWords = Number(fastPath.vocabTotalWords ?? 0);
+    rememberedWords = Number(fastPath.vocabRememberedWords ?? 0);
+    normalizedVocabReviews = (fastPath.vocabReviews ?? [])
+      .map((row) => {
+        const submittedAt = row.submittedAtIso
+          ? new Date(row.submittedAtIso)
+          : new Date(row.updatedAtIso);
+        const reviewedCount = Number(row.reviewedCount ?? 0);
+        const rememberedCount = Number(row.rememberedCount ?? 0);
+        const deckName =
+          typeof row.deckName === 'string' && row.deckName.trim()
+            ? row.deckName.trim()
+            : 'Ôn tập từ vựng';
+        return {
+          id: row.id,
+          title: deckName,
+          submittedAt,
+          reviewedCount,
+          rememberedCount,
+          score:
+            reviewedCount > 0
+              ? Math.round((rememberedCount / reviewedCount) * 100)
+              : null,
+        };
+      })
+      .sort(
+        (a, b) => b.submittedAt.getTime() - a.submittedAt.getTime() || b.id.localeCompare(a.id),
+      );
+    speakingSubmissions = (fastPath.speakingSubmissions ?? []).map((row) => ({
+      id: row.id,
+      promptSnapshot: {
+        ...(row.snapTitle != null ? { title: row.snapTitle } : {}),
+        ...(row.snapText != null ? { text: row.snapText } : {}),
+        ...(row.snapCefr != null ? { cefrLevel: row.snapCefr } : {}),
+      },
+      result: {
+        ...(row.resOverall != null ? { overall: row.resOverall } : {}),
+        ...(row.resPronunciation != null ? { pronunciation: row.resPronunciation } : {}),
+        ...(row.resAccuracy != null ? { accuracy: row.resAccuracy } : {}),
+        ...(row.resContentStatus != null || row.resContentOverall != null
+          ? {
+              content: {
+                ...(row.resContentStatus != null ? { status: row.resContentStatus } : {}),
+                ...(row.resContentOverall != null ? { overall: row.resContentOverall } : {}),
+              },
+            }
+          : {}),
+      },
+      completedAt: row.completedAtIso ? new Date(row.completedAtIso) : null,
+      createdAt: new Date(row.createdAtIso),
+      historyHiddenAt: row.historyHiddenAtIso ? new Date(row.historyHiddenAtIso) : null,
+    }));
+    voiceConversations = (fastPath.voiceConversations ?? []).map((row) => ({
+      id: row.id,
+      topicSnapshot: {
+        ...(row.snapTitle != null ? { title: row.snapTitle } : {}),
+        ...(row.snapText != null ? { text: row.snapText } : {}),
+        ...(row.snapCefr != null ? { cefrLevel: row.snapCefr } : {}),
+      },
+      assessment: {
+        ...(row.asOverall != null ? { overall: row.asOverall } : {}),
+        ...(row.asPronOverall != null || row.asPronPron != null || row.asPronAcc != null
+          ? {
+              pronunciation: {
+                ...(row.asPronOverall != null ? { overall: row.asPronOverall } : {}),
+                ...(row.asPronPron != null ? { pronunciation: row.asPronPron } : {}),
+                ...(row.asPronAcc != null ? { accuracy: row.asPronAcc } : {}),
+              },
+            }
+          : {}),
+        ...(row.asContentStatus != null || row.asContentOverall != null
+          ? {
+              content: {
+                ...(row.asContentStatus != null ? { status: row.asContentStatus } : {}),
+                ...(row.asContentOverall != null ? { overall: row.asContentOverall } : {}),
+              },
+            }
+          : {}),
+      },
+      endedAt: new Date(row.endedAtIso),
+      historyHiddenAt: row.historyHiddenAtIso ? new Date(row.historyHiddenAtIso) : null,
+      historyStatus: 'SAVED',
+    }));
+  } else {
+    const [
+      activeSessions,
+      delegateCompletedAttempts,
+      vocabWords,
+      vocabReviewAttempts,
+      delegateSpeakingSubmissions,
+      delegateVoiceConversations,
+    ] = await Promise.all([
+      prisma.learningActivitySession?.findMany?.({
+        where: { userId, segments: { some: { startAt: { not: null } } } },
+        select: { anchorAt: true },
+      }) ?? Promise.resolve([] as { anchorAt: Date }[]),
+      prisma.learningAttempt?.findMany?.({
+        where: { userId, status: 'COMPLETED' },
+        select: {
+          id: true,
+          lessonId: true,
+          correctCount: true,
+          totalQuestions: true,
+          submittedAt: true,
+          historyHiddenAt: true,
+          lessonSnapshot: true,
+        },
+        orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
+      }) ?? Promise.resolve([] as CompletedAttemptRow[]),
+      prisma.vocabularyWord?.findMany?.({
+        where: { deletedAt: null, deck: { userId, deletedAt: null } },
+        select: { learningState: true },
+      }) ?? Promise.resolve([] as { learningState: string }[]),
+      prisma.vocabularyReviewAttempt?.findMany?.({
+        where: { userId, status: 'COMPLETED' },
+        select: {
+          id: true,
+          submittedAt: true,
+          updatedAt: true,
+          deckSnapshot: true,
+          items: { select: { state: true, rating: true, isCorrect: true } },
+        },
+        orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
+      }) ?? Promise.resolve([] as VocabReviewRow[]),
+      prisma.speakingSubmission?.findMany?.({
+        where: { userId, status: 'SUCCEEDED' },
+        select: {
+          id: true,
+          promptSnapshot: true,
+          result: true,
+          completedAt: true,
+          createdAt: true,
+          historyHiddenAt: true,
+        },
+        orderBy: [{ completedAt: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
+      }) ?? Promise.resolve([] as SpeakingSubmissionRow[]),
+      prisma.voiceConversation?.findMany?.({
+        where: { userId, endedAt: { not: null }, historyStatus: { not: 'DISCARDED' } },
+        select: {
+          id: true,
+          topicSnapshot: true,
+          assessment: true,
+          endedAt: true,
+          historyHiddenAt: true,
+          historyStatus: true,
+        },
+        orderBy: [{ endedAt: 'desc' }, { id: 'desc' }],
+      }) ?? Promise.resolve([] as VoiceConversationRow[]),
+    ]);
+
+    activeSessionDates = activeSessions.map((session) => learningDate(session.anchorAt));
+    completedAttempts = delegateCompletedAttempts;
+    totalWords = vocabWords.length;
+    rememberedWords = vocabWords.filter((w) => w.learningState === 'REMEMBERED').length;
+    normalizedVocabReviews = vocabReviewAttempts
+      .map((review) => {
+        const submittedAt = review.submittedAt ?? review.updatedAt;
+        const items = Array.isArray(review.items) ? review.items : [];
+        const reviewedItems = items.filter((item) => item.state === 'REVIEWED');
+        const rememberedCount = reviewedItems.filter(
+          (item) => item.rating === 'EASY' || item.isCorrect === true,
+        ).length;
+        const deckSnap = asRecord(review.deckSnapshot);
+        const deckName =
+          typeof deckSnap?.name === 'string' && deckSnap.name.trim()
+            ? deckSnap.name.trim()
+            : 'Ôn tập từ vựng';
+        return {
+          id: review.id,
+          title: deckName,
+          submittedAt,
+          reviewedCount: reviewedItems.length,
+          rememberedCount,
+          score:
+            reviewedItems.length > 0
+              ? Math.round((rememberedCount / reviewedItems.length) * 100)
+              : null,
+        };
+      })
+      .sort(
+        (a, b) => b.submittedAt.getTime() - a.submittedAt.getTime() || b.id.localeCompare(a.id),
+      );
+    speakingSubmissions = delegateSpeakingSubmissions;
+    voiceConversations = delegateVoiceConversations;
+  }
+
+  const writingKeys = Object.keys(writingHistory);
+  const writingUuidKeys = writingKeys.filter((k) => UUID_RE.test(k));
   const rawWritingItems: RawWritingRow[] =
-    Object.keys(writingHistory).length > 0 && prisma.assessmentItem?.findMany
+    writingKeys.length > 0 && prisma.assessmentItem?.findMany
       ? await prisma.assessmentItem.findMany({
-          where: { skill: 'WRITING' },
+          where: {
+            skill: 'WRITING',
+            OR: [
+              ...(writingUuidKeys.length > 0 ? [{ id: { in: writingUuidKeys } }] : []),
+              { externalId: { in: writingKeys } },
+            ],
+          },
           select: {
             id: true,
             externalId: true,
@@ -551,36 +973,6 @@ export async function buildProgressExtendedHelper(params: {
     (a, b) => b.submittedAt.getTime() - a.submittedAt.getTime() || b.id.localeCompare(a.id),
   );
 
-  // Normalize vocabulary review attempts
-  const normalizedVocabReviews = vocabReviewAttempts
-    .map((review) => {
-      const submittedAt = review.submittedAt ?? review.updatedAt;
-      const items = Array.isArray(review.items) ? review.items : [];
-      const reviewedItems = items.filter((item) => item.state === 'REVIEWED');
-      const rememberedCount = reviewedItems.filter(
-        (item) => item.rating === 'EASY' || item.isCorrect === true,
-      ).length;
-      const deckSnap = asRecord(review.deckSnapshot);
-      const deckName =
-        typeof deckSnap?.name === 'string' && deckSnap.name.trim()
-          ? deckSnap.name.trim()
-          : 'Ôn tập từ vựng';
-      return {
-        id: review.id,
-        title: deckName,
-        submittedAt,
-        reviewedCount: reviewedItems.length,
-        rememberedCount,
-        score:
-          reviewedItems.length > 0
-            ? Math.round((rememberedCount / reviewedItems.length) * 100)
-            : null,
-      };
-    })
-    .sort(
-      (a, b) => b.submittedAt.getTime() - a.submittedAt.getTime() || b.id.localeCompare(a.id),
-    );
-
   // Collect extra non-attempt activity dates for days28 & all-time streak
   const extraActivityDates = new Set<string>();
   for (const entry of speakingEntries) {
@@ -678,8 +1070,8 @@ export async function buildProgressExtendedHelper(params: {
   for (const day of days28) {
     if (day.hasActivity) allActiveDates.add(day.date);
   }
-  for (const session of activeSessions) {
-    allActiveDates.add(learningDate(session.anchorAt));
+  for (const dateKey of activeSessionDates) {
+    allActiveDates.add(dateKey);
   }
   for (const dateKey of attemptsByDate.keys()) {
     allActiveDates.add(dateKey);
@@ -759,10 +1151,6 @@ export async function buildProgressExtendedHelper(params: {
 
   // VOCABULARY skillStat
   const vocabLessonRows = attemptsByKind.VOCABULARY;
-  const totalWords = vocabWords.length;
-  const rememberedWords = vocabWords.filter(
-    (w) => w.learningState === 'REMEMBERED',
-  ).length;
   const vocabAttemptsCount = normalizedVocabReviews.length + vocabLessonRows.length;
   let vocabAverageScore: number | null = null;
   if (vocabAttemptsCount > 0) {

@@ -1012,4 +1012,183 @@ describe('PlanningService.progressExtended() & GET /learning/progress/extended',
       missingProfileService.progressExtended('missing-user', fixedNow),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
+
+  it('uses PostgreSQL SQL projection fast-path in progressExtended without scanning 6 delegate tables', async () => {
+    const prisma = createMockPrisma({
+      publishedLessons: [
+        {
+          id: 'l-read-1',
+          unitId: 'u-b1',
+          kind: LearningKind.READING,
+          title: 'Workplace Notice',
+          grammarTopicId: null,
+          grammarTopic: null,
+        },
+      ],
+      units: [{ id: 'u-b1', cefrLevel: CefrLevel.B1 }],
+    });
+    (prisma.$queryRaw as jest.Mock).mockImplementation(async (strings: TemplateStringsArray) => {
+      const sql = Array.isArray(strings) ? strings.join('?') : String(strings);
+      if (sql.includes('__extendedSql')) {
+        return [
+          {
+            __extendedSql: true,
+            activeSessionDates: ['2026-12-02', '2026-12-03'],
+            completedAttempts: [
+              {
+                id: 'att-sql-1',
+                lessonId: 'l-read-1',
+                correctCount: 4,
+                totalQuestions: 5,
+                submittedAtIso: '2026-12-03T04:00:00.000Z',
+                historyHiddenAtIso: null,
+                snapKind: 'READING',
+                snapTitle: 'Workplace Notice',
+                snapCefr: 'B1',
+              },
+            ],
+            vocabTotalWords: 10,
+            vocabRememberedWords: 7,
+            vocabReviews: [
+              {
+                id: 'vr-sql-1',
+                submittedAtIso: '2026-12-03T05:00:00.000Z',
+                updatedAtIso: '2026-12-03T05:00:00.000Z',
+                deckName: 'Office Deck',
+                reviewedCount: 4,
+                rememberedCount: 3,
+              },
+            ],
+            speakingSubmissions: [
+              {
+                id: 'spk-sql-1',
+                snapTitle: 'Daily Routine',
+                snapText: null,
+                snapCefr: 'B1',
+                resOverall: 84,
+                resPronunciation: null,
+                resAccuracy: null,
+                resContentStatus: null,
+                resContentOverall: null,
+                completedAtIso: '2026-12-03T06:00:00.000Z',
+                createdAtIso: '2026-12-03T05:55:00.000Z',
+                historyHiddenAtIso: null,
+              },
+            ],
+            voiceConversations: [],
+          },
+        ];
+      }
+      return [{ idx: 27, seconds: 600 }];
+    });
+
+    const service = new PlanningService(prisma);
+    const res = await service.progressExtended('user-1', fixedNow);
+
+    expect(prisma.learningAttempt.findMany).not.toHaveBeenCalled();
+    expect(prisma.vocabularyWord.findMany).not.toHaveBeenCalled();
+    expect(prisma.vocabularyReviewAttempt.findMany).not.toHaveBeenCalled();
+    expect(prisma.speakingSubmission.findMany).not.toHaveBeenCalled();
+    expect(prisma.voiceConversation.findMany).not.toHaveBeenCalled();
+    expect(prisma.learningActivitySession.findMany).not.toHaveBeenCalled();
+
+    expect(res.streak).toEqual({ currentDays: 2, longestDays: 2 });
+    expect(res.skillStats.READING).toEqual({
+      attemptsCount: 1,
+      averageScore: 80,
+      latestCefr: 'B1',
+    });
+    expect(res.skillStats.VOCABULARY).toEqual({
+      attemptsCount: 1,
+      averageScore: 70,
+      latestCefr: null,
+    });
+    expect(res.skillStats.SPEAKING).toEqual({
+      attemptsCount: 1,
+      averageScore: 84,
+      latestCefr: 'B1',
+    });
+    expect(res.recentActivities[0]).toMatchObject({
+      id: 'spk-sql-1',
+      skillKey: 'SPEAKING',
+      scoreText: '84%',
+    });
+  });
+
+  it('merges base + extended in GET /learning/progress?includeExtended=true while deduplicating shared reads and caching static curriculum', async () => {
+    const prisma = createMockPrisma({
+      publishedLessons: [
+        {
+          id: 'l-1',
+          unitId: 'u-1',
+          kind: LearningKind.READING,
+          title: 'Intro Reading',
+          grammarTopicId: null,
+          grammarTopic: null,
+        },
+      ],
+      units: [
+        {
+          id: 'u-1',
+          code: 'a1-u1',
+          title: 'Unit 1',
+          description: 'Desc',
+          cefrLevel: CefrLevel.A1,
+          orderIndex: 1,
+        } as { id: string; cefrLevel: CefrLevel },
+      ],
+    });
+    (prisma.$queryRaw as jest.Mock).mockImplementation(async (strings: TemplateStringsArray) => {
+      const sql = Array.isArray(strings) ? strings.join('?') : String(strings);
+      if (sql.includes('WITH user_attempts AS')) {
+        return [
+          {
+            completedAttemptCount: 1,
+            activeAttemptCount: 0,
+            completedPublishedIds: ['l-1'],
+            validScoreCount: 1,
+            allScoreSum: 90,
+            currentWeekCount: 1,
+            currentWeekSum: 90,
+            previousWeekCount: 0,
+            previousWeekSum: null,
+            dailyCounts: [],
+            latestByKind: [],
+          },
+        ];
+      }
+      return [{ idx: 27, seconds: 300 }, { idx: 28, seconds: 1200 }];
+    });
+
+    const service = new PlanningService(prisma);
+    const controller = new PlanningController(service);
+
+    const wrapped = (await controller.progress('user-1', 'true')) as unknown as {
+      success: boolean;
+      data: {
+        totals: { completedLessonCount: number; activeSeconds: number };
+        extended: ProgressExtendedResponse;
+      };
+    };
+
+    expect(wrapped.success).toBe(true);
+    expect(wrapped.data.totals.completedLessonCount).toBe(1);
+    expect(wrapped.data.totals.activeSeconds).toBe(1200);
+    expect(wrapped.data.extended.days28).toHaveLength(28);
+    expect(prisma.userProfile.findUnique).toHaveBeenCalledTimes(1);
+    expect(prisma.learningDayPlan.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.learningLesson.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.learningUnit.findMany).toHaveBeenCalledTimes(1);
+
+    // Second call reuses 5-min static curriculum cache
+    await service.progress('user-1', fixedNow);
+    expect(prisma.learningLesson.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.learningUnit.findMany).toHaveBeenCalledTimes(1);
+
+    // Admin mutation invalidates curriculum cache
+    service.invalidateCurriculumCache();
+    await service.progress('user-1', fixedNow);
+    expect(prisma.learningLesson.findMany).toHaveBeenCalledTimes(2);
+    expect(prisma.learningUnit.findMany).toHaveBeenCalledTimes(2);
+  });
 });

@@ -1,4 +1,5 @@
 import { Body, Controller, DefaultValuePipe, Delete, Get, HttpCode, HttpException, Param, ParseBoolPipe, ParseUUIDPipe, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { IsBoolean, IsIn, IsJSON, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
@@ -42,19 +43,72 @@ class CreateCustomRoleplayDto {
   @IsOptional() @IsIn(Object.keys(conversationVoices)) defaultVoice?: keyof typeof conversationVoices;
 }
 
+const VOICE_TOPICS_CACHE_TTL_MS = 5 * 60_000;
+
 @Controller('speaking/conversations')
 @UseGuards(JwtAuthGuard)
 export class VoiceConversationsController {
+  private topicsCache: {
+    items: Array<{
+      id: string;
+      code: string;
+      title: string;
+      text: string;
+      hints: unknown;
+      imageUrl: string | null;
+      contentVersion: number;
+    }>;
+    expiresAt: number;
+  } | null = null;
+  private topicsInFlight: Promise<
+    Array<{
+      id: string;
+      code: string;
+      title: string;
+      text: string;
+      hints: unknown;
+      imageUrl: string | null;
+      contentVersion: number;
+    }>
+  > | null = null;
+
   constructor(private readonly prisma: PrismaService, private readonly voice: VoiceLiveConfig,
     private readonly conversations: VoiceConversationsService, private readonly speaking: SpeakingService) { }
 
+  @OnEvent('admin.data.mutated')
+  invalidateTopicsCache(): void {
+    this.topicsCache = null;
+    this.topicsInFlight = null;
+  }
+
   @Get('topics')
   async topics() {
-    const items = await this.prisma.speakingPrompt.findMany({
-      where: { published: true, mode: 'TOPIC', NOT: { code: { startsWith: 'roleplay-' } } },
-      orderBy: { sortOrder: 'asc' },
-      select: { id: true, code: true, title: true, text: true, hints: true, imageUrl: true, contentVersion: true },
-    });
+    const nowMs = Date.now();
+    if (this.topicsCache && this.topicsCache.expiresAt > nowMs) {
+      return { success: true, data: { ...this.voice.readiness(), items: this.topicsCache.items } };
+    }
+    if (!this.topicsInFlight) {
+      const work = this.prisma.speakingPrompt
+        .findMany({
+          where: { published: true, mode: 'TOPIC', NOT: { code: { startsWith: 'roleplay-' } } },
+          orderBy: { sortOrder: 'asc' },
+          select: { id: true, code: true, title: true, text: true, hints: true, imageUrl: true, contentVersion: true },
+        })
+        .then((items) => {
+          this.topicsCache = {
+            items,
+            expiresAt: Date.now() + VOICE_TOPICS_CACHE_TTL_MS,
+          };
+          return items;
+        })
+        .finally(() => {
+          if (this.topicsInFlight === work) {
+            this.topicsInFlight = null;
+          }
+        });
+      this.topicsInFlight = work;
+    }
+    const items = await this.topicsInFlight;
     return { success: true, data: { ...this.voice.readiness(), items } };
   }
 
