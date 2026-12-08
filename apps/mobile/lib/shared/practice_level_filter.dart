@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_typography.dart';
+import 'soft_botanical_header.dart';
 
 double practiceFilterControlHeight(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(13.5) > 22 ? 52.0 : 44.0;
@@ -303,14 +304,64 @@ class PracticeFilterIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.headerStyle = false,
+    this.size,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
+  final bool headerStyle;
+  final double? size;
 
   @override
   Widget build(BuildContext context) {
+    if (headerStyle) {
+      final double resolvedSize = size ?? 44;
+      final double radius = resolvedSize <= 38 ? 11 : 14;
+      final BorderRadius borderRadius = BorderRadius.circular(radius);
+      return BotanicalPressScale(
+        child: Tooltip(
+          message: tooltip,
+          child: Semantics(
+            button: true,
+            label: tooltip,
+            child: Container(
+              width: resolvedSize,
+              height: resolvedSize,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLight,
+                borderRadius: borderRadius,
+                border: Border.all(color: AppColors.grey200),
+                boxShadow: const <BoxShadow>[
+                  BoxShadow(
+                    color: Color(0x0D183A23),
+                    offset: Offset(0, 2),
+                    blurRadius: 6,
+                  ),
+                ],
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                borderRadius: borderRadius,
+                child: InkWell(
+                  borderRadius: borderRadius,
+                  onTap: onPressed,
+                  child: Center(
+                    child: Icon(
+                      icon,
+                      size: resolvedSize <= 38 ? 18 : 21,
+                      color: AppColors.grey900,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final double controlHeight = practiceFilterControlHeight(context);
     return Tooltip(
       message: tooltip,

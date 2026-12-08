@@ -8,6 +8,7 @@ import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../shared/figma_widgets.dart';
+import '../../shared/soft_botanical_header.dart' show softBotanicalTopPadding;
 import '../grammar/grammar_controller.dart';
 import '../level_up/level_up_models.dart';
 import '../speaking/speaking_controller.dart';
@@ -153,7 +154,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     super.initState();
     scroll.addListener(_onScroll);
     _attachControllers(widget);
-    if (!_isSample) {
+    if (!_isSample && widget.isPageActive) {
       unawaited(_hydrateClientFallbackData());
     }
   }
@@ -163,6 +164,9 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     super.didUpdateWidget(oldWidget);
     if (!oldWidget.isPageActive && widget.isPageActive) {
       _entranceEpoch++;
+      if (!_isSample && widget.daily?.loading != true) {
+        unawaited(_hydrateClientFallbackData());
+      }
     }
     if (oldWidget.model != widget.model ||
         oldWidget.daily != widget.daily ||
@@ -205,11 +209,11 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   }
 
   void _onExternalChanged() {
-    if (!mounted) return;
+    if (!mounted || !widget.isPageActive) return;
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() {});
+        if (mounted && widget.isPageActive) setState(() {});
       });
     } else {
       setState(() {});
@@ -331,7 +335,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   }
 
   void _onScroll() {
-    final bool next = scroll.hasClients && scroll.offset > 130;
+    final bool next = scroll.hasClients && scroll.offset > 118;
     if (mounted && next != _darkStatusBar.value) {
       _darkStatusBar.value = next;
     }
@@ -2977,8 +2981,13 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
     }
 
     final double hPad = narrow ? 12 : 16;
-    final double topPad =
-        math.max(MediaQuery.paddingOf(context).top, 60.0) + 14.0;
+    // _buildTopBar is 52px tall (52x52 avatar vs 44px action buttons on other tabs),
+    // so -4px centers the 30px title & 44x44 history button and lands the 48px pill
+    // bar (y=114..162) + body (y=178) on the exact same rails as Học/Từ của tôi/Luyện tập.
+    final double topPad = math.max(
+      softBotanicalTopPadding(context) - 4.0,
+      MediaQuery.paddingOf(context).top + 10.0,
+    );
 
     return ValueListenableBuilder<bool>(
       valueListenable: _darkStatusBar,
@@ -2999,13 +3008,13 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
             padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, 120),
             children: [
               _buildTopBar(narrow: narrow, onOpenHistory: openHistoryModal),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               _ProgressThreeTabBar(
                 activeTab: _activeTab,
                 reduceMotion: reduceMotion,
                 onSelected: _selectTab,
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               if (widget.learning?.error != null) ...[
                 LearningError(
                   widget.learning!.error!,
@@ -3132,11 +3141,12 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
           child: Text(
             'Tiến độ',
             maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: designHeading(
-              narrow ? 30 : 36,
+              narrow ? 28 : 30,
               color: Colors.white,
-              height: 1.08,
-            ).copyWith(fontWeight: FontWeight.w700),
+              height: 1.14,
+            ).copyWith(fontWeight: FontWeight.w800),
           ),
         ),
         const SizedBox(width: 8),

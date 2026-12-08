@@ -8,6 +8,7 @@ import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart'
     show FigmaAsset, designHeading, designText;
+import '../../shared/soft_botanical_header.dart' show kBotanicalSpringCurve;
 import '../learning/learning_controller.dart';
 import '../learning/learning_pages.dart' show LearningError;
 import '../learning/learning_widgets.dart' show LearningPill, previewPush;
@@ -129,6 +130,7 @@ class GrammarCatalogueView extends StatefulWidget {
     this.showPreviousLevels = false,
     this.onTogglePreviousLevels,
     this.asSliver = false,
+    this.externalSearchOpen,
   });
 
   final GrammarController controller;
@@ -137,6 +139,7 @@ class GrammarCatalogueView extends StatefulWidget {
   final bool showPreviousLevels;
   final VoidCallback? onTogglePreviousLevels;
   final bool asSliver;
+  final ValueNotifier<bool>? externalSearchOpen;
 
   @override
   State<GrammarCatalogueView> createState() => _GrammarCatalogueViewState();
@@ -225,12 +228,25 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
   void initState() {
     super.initState();
     _syncMinimumVisibleCefr();
+    if (widget.externalSearchOpen case final ValueNotifier<bool> ext) {
+      _showSearch = ext.value;
+      ext.addListener(_onExternalSearchChanged);
+    }
     widget.controller.load();
   }
 
   @override
   void didUpdateWidget(covariant GrammarCatalogueView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.externalSearchOpen != widget.externalSearchOpen) {
+      oldWidget.externalSearchOpen?.removeListener(_onExternalSearchChanged);
+      if (widget.externalSearchOpen case final ValueNotifier<bool> ext) {
+        ext.addListener(_onExternalSearchChanged);
+        if (_showSearch != ext.value) {
+          _applySearchOpen(ext.value);
+        }
+      }
+    }
     if (oldWidget.controller != widget.controller) {
       _syncMinimumVisibleCefr();
       widget.controller.load();
@@ -242,12 +258,31 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
 
   @override
   void dispose() {
+    widget.externalSearchOpen?.removeListener(_onExternalSearchChanged);
     for (final AnimationController animation in _expansionControllers.values) {
       animation.dispose();
     }
     _searchTextController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  void _onExternalSearchChanged() {
+    final bool next = widget.externalSearchOpen?.value ?? false;
+    if (!mounted || next == _showSearch) return;
+    _applySearchOpen(next);
+  }
+
+  void _applySearchOpen(bool open) {
+    setState(() => _showSearch = open);
+    if (open) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocusNode.requestFocus();
+      });
+    } else {
+      _searchTextController.clear();
+      widget.controller.setSearchQuery('');
+    }
   }
 
   void _toggleGroup(GrammarController ctrl, String code) {
@@ -513,14 +548,33 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
       (int sum, GrammarFilteredGroup g) => sum + g.topics.length,
     );
 
+    final Duration animDuration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         _buildFilterRow(ctrl),
-        if (_showSearch) ...<Widget>[
-          const SizedBox(height: 10),
-          _buildSearchInput(ctrl),
-        ],
+        AnimatedSize(
+          duration: animDuration,
+          curve: kBotanicalSpringCurve,
+          alignment: Alignment.topCenter,
+          child: AnimatedSwitcher(
+            duration: animDuration,
+            switchInCurve: kBotanicalSpringCurve,
+            switchOutCurve: Curves.easeOut,
+            child: _showSearch
+                ? Padding(
+                    key: const ValueKey<String>('grammar-search-box-open'),
+                    padding: const EdgeInsets.only(top: 10),
+                    child: _buildSearchInput(ctrl),
+                  )
+                : const SizedBox.shrink(
+                    key: ValueKey<String>('grammar-search-box-closed'),
+                  ),
+          ),
+        ),
         if (_hidingPreviousLevels) ...<Widget>[
           const SizedBox(height: 10),
           _buildResultBar(groups.length, filteredLeafCount),
@@ -661,42 +715,44 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
             ),
           ),
         ),
-        AnimatedContainer(
-          duration: animDuration,
-          curve: Curves.easeOutCubic,
-          width: controlHeight,
-          height: controlHeight,
-          decoration: BoxDecoration(
-            color: _showSearch ? AppColors.primary700 : AppColors.primary25,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            borderRadius: BorderRadius.circular(10),
-            child: InkWell(
-              key: const ValueKey<String>('grammar-search-toggle'),
+        if (widget.externalSearchOpen == null)
+          AnimatedContainer(
+            duration: animDuration,
+            curve: Curves.easeOutCubic,
+            width: controlHeight,
+            height: controlHeight,
+            decoration: BoxDecoration(
+              color: _showSearch ? AppColors.primary700 : AppColors.primary25,
               borderRadius: BorderRadius.circular(10),
-              onTap: () => _toggleSearch(ctrl),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: _showSearch
-                        ? AppColors.primary700
-                        : AppColors.primary100,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                key: const ValueKey<String>('grammar-search-toggle'),
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => _toggleSearch(ctrl),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: _showSearch
+                          ? AppColors.primary700
+                          : AppColors.primary100,
+                    ),
                   ),
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.search_rounded,
-                    size: 20,
-                    color: _showSearch ? AppColors.grey0 : AppColors.primary800,
+                  child: Center(
+                    child: Icon(
+                      Icons.search_rounded,
+                      size: 20,
+                      color:
+                          _showSearch ? AppColors.grey0 : AppColors.primary800,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -851,6 +907,9 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
   }
 
   Widget _buildSearchInput(GrammarController ctrl) {
+    final BorderRadius fieldRadius = widget.externalSearchOpen != null
+        ? AppRadius.pill
+        : BorderRadius.circular(12);
     return TextField(
       key: const ValueKey<String>('grammar-search-input'),
       controller: _searchTextController,
@@ -865,8 +924,8 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
         ),
         prefixIcon: const Icon(
           Icons.search_rounded,
-          color: AppColors.grey500,
-          size: 18,
+          color: AppColors.primary600,
+          size: 19,
         ),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: _searchTextController,
@@ -897,20 +956,20 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
         filled: true,
         fillColor: AppColors.surfaceLight,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: 10,
+          horizontal: AppSpacing.md,
+          vertical: 11,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: fieldRadius,
           borderSide: const BorderSide(color: AppColors.grey200),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: fieldRadius,
           borderSide: const BorderSide(color: AppColors.grey200),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary500),
+          borderRadius: fieldRadius,
+          borderSide: const BorderSide(color: AppColors.primary500, width: 1.4),
         ),
       ),
     );
@@ -2072,6 +2131,7 @@ class GrammarRoadSection extends StatelessWidget {
     this.showPreviousLevels = false,
     this.onTogglePreviousLevels,
     this.asSliver = false,
+    this.externalSearchOpen,
   });
 
   final GrammarController grammarController;
@@ -2080,6 +2140,7 @@ class GrammarRoadSection extends StatelessWidget {
   final bool showPreviousLevels;
   final VoidCallback? onTogglePreviousLevels;
   final bool asSliver;
+  final ValueNotifier<bool>? externalSearchOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -2090,6 +2151,7 @@ class GrammarRoadSection extends StatelessWidget {
       showPreviousLevels: showPreviousLevels,
       onTogglePreviousLevels: onTogglePreviousLevels,
       asSliver: asSliver,
+      externalSearchOpen: externalSearchOpen,
     );
   }
 }

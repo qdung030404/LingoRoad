@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
+import '../../shared/soft_botanical_header.dart';
 import '../vocabulary/vocabulary_word_card.dart';
 import '../vocabulary/word_collection_widgets.dart';
 import 'learning_widgets.dart';
@@ -18,11 +20,13 @@ class MyWordsTab extends StatefulWidget {
 }
 
 class _MyWordsTabState extends State<MyWordsTab> {
+  final ScrollController _scroll = ScrollController();
   final _searchController = TextEditingController();
   String search = '';
 
   @override
   void dispose() {
+    _scroll.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -36,42 +40,60 @@ class _MyWordsTabState extends State<MyWordsTab> {
             (d) => d.name.toLowerCase().contains(search.trim().toLowerCase()),
           )
           .toList();
-      return FigmaPage(
-        titleStyle: designHeading(18),
-        child: ListView(
-          key: const PageStorageKey('preview-content-words'),
-          primary: false,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
-          children: [
-            WordCollectionHeader(
-              addKey: const Key('addWordDeck'),
-              onAdd: () => _addDeck(context),
-            ),
-            const SizedBox(height: 16),
-            WordCollectionSearch(
-              fieldKey: const Key('wordDeckSearch'),
-              controller: _searchController,
-              onChanged: (value) => setState(() => search = value),
-            ),
-            const SizedBox(height: 16),
-            if (decks.isEmpty)
-              WordCollectionEmpty(searching: search.trim().isNotEmpty),
-            for (final deck in decks) ...[
-              WordDeckCard(
-                deck: deck,
-                library: widget.library,
-                onTap: () => previewPush(
-                  context,
-                  WordListPage(
-                    library: widget.library,
-                    deckId: deck.id,
-                    onNavigate: widget.onNavigate,
-                  ),
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+          systemNavigationBarColor: AppColors.grey25,
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
+        child: Scaffold(
+          backgroundColor: AppColors.grey25,
+          body: Stack(
+            children: [
+              SoftBotanicalBackdrop(scroll: _scroll),
+              ListView(
+                key: const PageStorageKey('preview-content-words'),
+                controller: _scroll,
+                primary: false,
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  softBotanicalTopPadding(context),
+                  16,
+                  120,
                 ),
+                children: [
+                  WordCollectionHeader(
+                    addKey: const Key('addWordDeck'),
+                    onAdd: () => _addDeck(context),
+                  ),
+                  const SizedBox(height: 14),
+                  WordCollectionSearch(
+                    fieldKey: const Key('wordDeckSearch'),
+                    controller: _searchController,
+                    onChanged: (value) => setState(() => search = value),
+                  ),
+                  const SizedBox(height: 16),
+                  if (decks.isEmpty)
+                    WordCollectionEmpty(searching: search.trim().isNotEmpty),
+                  for (final deck in decks) ...[
+                    WordDeckCard(
+                      deck: deck,
+                      library: widget.library,
+                      onTap: () => previewPush(
+                        context,
+                        WordListPage(
+                          library: widget.library,
+                          deckId: deck.id,
+                          onNavigate: widget.onNavigate,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ],
               ),
-              const SizedBox(height: 12),
             ],
-          ],
+          ),
         ),
       );
     },

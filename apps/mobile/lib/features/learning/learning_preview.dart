@@ -9,6 +9,8 @@ import '../../core/theme/app_colors.dart';
 import '../../shared/app_feedback.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
+import '../../shared/practice_level_filter.dart' show PracticeFilterIconButton;
+import '../../shared/soft_botanical_header.dart';
 import '../ai_tutor/ai_tutor_controller.dart';
 import '../ai_tutor/ai_tutor_models.dart';
 import '../ai_tutor/ai_tutor_overlay_host.dart';
@@ -36,6 +38,7 @@ import '../profile/app_update_dialog.dart';
 import '../profile/profile_page.dart';
 import '../profile/reminder_coordinator.dart';
 import '../speaking/speaking_controller.dart';
+import '../speaking/speaking_pages.dart' show SpeakingHistoryPage;
 import '../speaking/speaking_recorder.dart';
 import '../speaking/speaking_repository.dart';
 import '../speaking/speaking_topic_catalogue.dart';
@@ -109,7 +112,10 @@ class _LearningPreviewState extends State<LearningPreview>
     if (account == null || _accountId == null) return false;
     if (!account.hasAuthenticatedContext) return false;
     final liveId = account.user?['id'] as String?;
-    return liveId == null || liveId == _accountId;
+    if (liveId == null || liveId == _accountId) return true;
+    final firebaseUid = account.currentFirebaseUid;
+    return _accountId == 'swr' ||
+        (firebaseUid != null && _accountId == firebaseUid);
   }
 
   late final ReminderNotificationPlatform _reminderPlatform =
@@ -237,8 +243,15 @@ class _LearningPreviewState extends State<LearningPreview>
   bool _hadInitialCachedHome = false;
   String? _initialLivePlanStatus;
   final selectedTab = ValueNotifier<int>(0);
+  final ValueNotifier<bool> _isProgressTabActive = ValueNotifier<bool>(false);
   final ValueNotifier<bool> showPreviousLevels = ValueNotifier<bool>(false);
   final ValueNotifier<int?> _rememberedWordsCount = ValueNotifier<int?>(null);
+  LookupScopeData? _lastSyncedLookupScope;
+  late final List<Listenable> _tabListenables = List<Listenable>.generate(
+    5,
+    _buildTabListenable,
+    growable: false,
+  );
   List<WritingPracticeItem>? _cachedWritingItems;
   String? _preferredPracticeLevel;
   int _preferredPracticeLevelEpoch = 0;
@@ -296,6 +309,11 @@ class _LearningPreviewState extends State<LearningPreview>
               _isSessionAccountCurrent() && learning?.accountId == _accountId,
         );
   final tabs = PageController();
+  final ScrollController _roadScroll = ScrollController();
+  final ScrollController _practiceScroll = ScrollController();
+  final ValueNotifier<bool> _grammarSearchOpen = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> _vocabSearchOpen = ValueNotifier<bool>(false);
+  final ValueNotifier<int> _writingHistoryTrigger = ValueNotifier<int>(0);
   final SubTabSwipeController roadSwipe = SubTabSwipeController();
   final SubTabSwipeController practiceSwipe = SubTabSwipeController();
   int? _jumpingToTab;
@@ -315,6 +333,7 @@ class _LearningPreviewState extends State<LearningPreview>
       }
       if (selectedTab.value != index) {
         selectedTab.value = index;
+        _syncProgressTabActive(index);
         _loadTab(index);
       }
     } else {
@@ -461,10 +480,19 @@ class _LearningPreviewState extends State<LearningPreview>
     defaultSource: 'general',
   );
 
+  void _syncProgressTabActive(int index) {
+    final next = index == 4;
+    if (_isProgressTabActive.value != next) {
+      _isProgressTabActive.value = next;
+    }
+  }
+
   void _syncLookupScopeHost() {
     final host = LookupScopeHost.maybeNotifierOf(context);
     if (host == null) return;
     final data = _previewLookupScopeData();
+    if (host.value == data || _lastSyncedLookupScope == data) return;
+    _lastSyncedLookupScope = data;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         host.update(data);
@@ -486,8 +514,30 @@ class _LearningPreviewState extends State<LearningPreview>
     _attachAiTutorOverlayHost();
   }
 
+  void _toggleRoadSearch(ValueNotifier<bool> notifier) {
+    final bool opening = !notifier.value;
+    notifier.value = opening;
+    if (opening && _roadScroll.hasClients && _roadScroll.offset > 24) {
+      final bool reduce = MediaQuery.disableAnimationsOf(context);
+      if (reduce) {
+        _roadScroll.jumpTo(0);
+      } else {
+        _roadScroll.animateTo(
+          0,
+          duration: const Duration(milliseconds: 280),
+          curve: kBotanicalSpringCurve,
+        );
+      }
+    }
+  }
+
   @override
   void dispose() {
+    _roadScroll.dispose();
+    _practiceScroll.dispose();
+    _grammarSearchOpen.dispose();
+    _vocabSearchOpen.dispose();
+    _writingHistoryTrigger.dispose();
     _learningDayTimer?.cancel();
     _aiTutorOverlayHost?.setBinding(_aiTutorBindingToken, null);
     _aiTutorOverlayHost?.setDictionaryBinding(_dictionaryBindingToken, null);
@@ -512,6 +562,7 @@ class _LearningPreviewState extends State<LearningPreview>
     practiceSwipe.dispose();
     tabs.dispose();
     selectedTab.dispose();
+    _isProgressTabActive.dispose();
     showPreviousLevels.dispose();
     if (widget.model == null) model.dispose();
     super.dispose();

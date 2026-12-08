@@ -10,6 +10,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/practice_level_filter.dart';
+import '../../shared/soft_botanical_header.dart' show BotanicalPressScale;
 import 'learning_widgets.dart';
 import 'practice_item_card.dart';
 import 'preview_model.dart';
@@ -24,7 +25,7 @@ export 'writing_task_page.dart';
 const _cefrOrder = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const _writingFilterOptions = <(String id, String label)>[
-  ('ALL', 'Tất cả'),
+  ('ALL', 'Tất cả dạng'),
   (WritingPracticeItem.categoryMessageNote, 'Tin nhắn & Ghi chú'),
   (WritingPracticeItem.categoryLetterEmail, 'Thư & Email'),
   (WritingPracticeItem.categoryStoryDiary, 'Nhật ký & Kể chuyện'),
@@ -510,6 +511,8 @@ class WritingPracticeSection extends StatefulWidget {
     this.cachedItems,
     this.onItemsLoaded,
     this.asSliver = false,
+    this.showInlineHistory = true,
+    this.externalHistoryTrigger,
   });
 
   final PreviewModel model;
@@ -517,6 +520,8 @@ class WritingPracticeSection extends StatefulWidget {
   final List<WritingPracticeItem>? cachedItems;
   final ValueChanged<List<WritingPracticeItem>>? onItemsLoaded;
   final bool asSliver;
+  final bool showInlineHistory;
+  final ValueNotifier<int>? externalHistoryTrigger;
 
   @override
   State<WritingPracticeSection> createState() => _WritingPracticeSectionState();
@@ -539,6 +544,7 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
   void initState() {
     super.initState();
     widget.model.addListener(_onModelChanged);
+    widget.externalHistoryTrigger?.addListener(_onExternalHistoryTrigger);
     final initialCached = widget.cachedItems;
     if (initialCached != null) {
       items = _mergeWithCuratedItems(initialCached);
@@ -565,14 +571,26 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
       oldWidget.model.removeListener(_onModelChanged);
       widget.model.addListener(_onModelChanged);
     }
+    if (oldWidget.externalHistoryTrigger != widget.externalHistoryTrigger) {
+      oldWidget.externalHistoryTrigger?.removeListener(
+        _onExternalHistoryTrigger,
+      );
+      widget.externalHistoryTrigger?.addListener(_onExternalHistoryTrigger);
+    }
   }
 
   @override
   void dispose() {
+    widget.externalHistoryTrigger?.removeListener(_onExternalHistoryTrigger);
     widget.model.removeListener(_onModelChanged);
     _attachedScrollPosition?.removeListener(_onScrollChanged);
     _attachedScrollPosition = null;
     super.dispose();
+  }
+
+  void _onExternalHistoryTrigger() {
+    if (!mounted) return;
+    unawaited(_openHistory());
   }
 
   void _onModelChanged() {
@@ -908,33 +926,46 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
     final hasMore = !isLoading && displayedItems.length < visibleItems.length;
 
     final topChildren = <Widget>[
+      _WritingCustomPromptBanner(
+        key: const ValueKey('writing-custom-prompt'),
+        title: 'Tự tạo đề viết riêng',
+        detail: 'Nhập chủ đề bất kỳ & nhận chấm điểm AI',
+        onTap: () => _openCustomPromptSheet(effectiveLevel),
+      ),
+      const SizedBox(height: 14),
       Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        spacing: 8,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Flexible(
-            child: PracticeLevelDropdown(
-              triggerKey: const ValueKey('writing-level-dropdown'),
-              levels: levels,
-              selected: effectiveLevel,
-              counts: levelCounts,
-              totalCount: categoryMatchedItems.length,
-              onSelected: (value) => setState(() {
-                selectedLevel = value;
-                _visibleCount = kPracticePageSize;
-              }),
+          PracticeLevelDropdown(
+            triggerKey: const ValueKey('writing-level-dropdown'),
+            levels: levels,
+            selected: effectiveLevel,
+            counts: levelCounts,
+            totalCount: categoryMatchedItems.length,
+            onSelected: (value) => setState(() {
+              selectedLevel = value;
+              _visibleCount = kPracticePageSize;
+            }),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 1,
+            height: 22,
+            color: AppColors.grey200,
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: _buildFilterChips()),
+          if (widget.showInlineHistory) ...[
+            const SizedBox(width: 8),
+            PracticeFilterIconButton(
+              key: const ValueKey('writing-history'),
+              icon: Icons.history_rounded,
+              tooltip: 'Lịch sử làm bài',
+              onPressed: _openHistory,
             ),
-          ),
-          PracticeFilterIconButton(
-            key: const ValueKey('writing-history'),
-            icon: Icons.history_rounded,
-            tooltip: 'Lịch sử làm bài',
-            onPressed: _openHistory,
-          ),
+          ],
         ],
       ),
-      const SizedBox(height: 12),
-      _buildFilterChips(),
       const SizedBox(height: 12),
       if (isLoading)
         const Center(
@@ -966,16 +997,6 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
             ),
           ),
         ),
-      const SizedBox(height: 10),
-      learningHeading('Luyện thêm', size: 18),
-      const SizedBox(height: 8),
-      _WritingExtraRow(
-        key: const ValueKey('writing-custom-prompt'),
-        title: 'Tự tạo đề viết riêng',
-        detail: 'Nhập chủ đề bất kỳ và nhận chấm điểm AI',
-        icon: Icons.edit_note_rounded,
-        onTap: () => _openCustomPromptSheet(effectiveLevel),
-      ),
     ];
 
     if (widget.asSliver) {
@@ -1022,73 +1043,160 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
   }
 }
 
-class _WritingExtraRow extends StatelessWidget {
-  const _WritingExtraRow({
+class _WritingCustomPromptBanner extends StatelessWidget {
+  const _WritingCustomPromptBanner({
     super.key,
     required this.title,
     required this.detail,
-    required this.icon,
     required this.onTap,
   });
 
   final String title;
   final String detail;
-  final IconData icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return FigmaCard(
-      padding: EdgeInsets.zero,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: AppRadius.cardRadius,
-        clipBehavior: Clip.antiAlias,
-        child: Semantics(
-          button: true,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: AppRadius.cardRadius,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary25,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, size: 22, color: AppColors.primary700),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: designHeading(16)),
-                        const SizedBox(height: 4),
-                        Text(
-                          detail,
-                          style: designText(
-                            13,
-                            color: AppColors.grey800,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    size: 20,
-                    color: AppColors.grey800,
-                  ),
-                ],
-              ),
+    final bool compact = MediaQuery.sizeOf(context).width < 360;
+
+    return BotanicalPressScale(
+      pressedScale: 0.975,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: AppRadius.cardRadius,
+          gradient: const LinearGradient(
+            begin: Alignment(-1.0, -0.5),
+            end: Alignment(1.0, 0.8),
+            colors: [
+              Color(0xFFFFFFFF),
+              Color(0xFFF3FAF5),
+              Color(0xFFE3F4EA),
+            ],
+            stops: [0.0, 0.56, 1.0],
+          ),
+          border: Border.all(color: const Color(0xFFB5DFC4)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0F183A23),
+              blurRadius: 12,
+              offset: Offset(0, 4),
             ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: AppRadius.cardRadius,
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: Alignment(0.95, -0.80),
+                        radius: 0.95,
+                        colors: [Color(0x409DE8B8), Color(0x00EFF9F3)],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Material(
+                color: Colors.transparent,
+                child: Semantics(
+                  button: true,
+                  child: InkWell(
+                    onTap: onTap,
+                    splashColor: AppColors.primary100.withValues(alpha: 0.35),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 14 : 18,
+                        vertical: compact ? 13 : 15,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: designHeading(
+                                    compact ? 16 : 17.5,
+                                    color: AppColors.primary900,
+                                    height: 1.22,
+                                  ).copyWith(fontWeight: FontWeight.w700),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  detail,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: designText(
+                                    compact ? 12 : 12.5,
+                                    color: const Color(0xFF4E6757),
+                                    height: 1.32,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: compact ? 10 : 12),
+                          if (compact)
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary600,
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 16,
+                                color: Colors.white,
+                              ),
+                            )
+                          else
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary600,
+                                borderRadius: AppRadius.pill,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Tạo đề',
+                                    style: designText(
+                                      12.5,
+                                      weight: FontWeight.w700,
+                                      color: Colors.white,
+                                      height: 1.1,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 14,
+                                    color: Colors.white,
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
