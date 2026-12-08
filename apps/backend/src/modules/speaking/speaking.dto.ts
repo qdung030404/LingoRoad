@@ -1,5 +1,5 @@
 import { SpeakingMode } from '@prisma/client';
-import { ArrayMaxSize, ArrayNotEmpty, ArrayUnique, IsArray, IsEnum, IsOptional, IsUUID } from 'class-validator';
+import { ArrayMaxSize, ArrayNotEmpty, ArrayUnique, IsArray, IsEnum, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 export class CreateSpeakingDto {
   @IsUUID() promptId!: string;
   @IsUUID() clientRequestId!: string;
@@ -11,6 +11,12 @@ export class HideSpeakingHistoryDto {
   @ArrayUnique((id: unknown) => typeof id === 'string' ? id.toLowerCase() : id)
   @IsUUID(undefined, { each: true })
   ids!: string[];
+}
+export class SpeakingSampleDto {
+  @IsString()
+  @MaxLength(300)
+  @Matches(/\S/)
+  text!: string;
 }
 
 export interface ReadAloudResult {

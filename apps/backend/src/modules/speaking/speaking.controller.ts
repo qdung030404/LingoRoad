@@ -1,9 +1,10 @@
 import { Controller, Get, Post, Put, Body, HttpCode, Param, Query, UploadedFile, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { SpeakingService } from './speaking.service';
-import { CreateSpeakingDto, HideSpeakingHistoryDto, SpeakingHistoryQuery, SpeakingPromptsQuery } from './speaking.dto';
+import { CreateSpeakingDto, HideSpeakingHistoryDto, SpeakingHistoryQuery, SpeakingPromptsQuery, SpeakingSampleDto } from './speaking.dto';
 import { MAX_SPEAKING_BYTES } from './wav';
 
 @Controller('speaking')
@@ -12,6 +13,12 @@ export class SpeakingController {
   constructor(private readonly speaking: SpeakingService) {}
   @Get('prompts') async prompts(@Query() query: SpeakingPromptsQuery) { return { success: true, data: await this.speaking.prompts(query.mode) }; }
   @Get('game/progress') async gameProgress(@CurrentUser('sub') userId: string) { return { success: true, data: await this.speaking.gameProgress(userId) }; }
+  @Post('sample')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  async sample(@Body() body: SpeakingSampleDto) {
+    return { success: true, data: await this.speaking.sample(body.text.trim()) };
+  }
   @Post('submissions') async create(@CurrentUser('sub') userId: string, @Body() dto: CreateSpeakingDto) {
     return { success: true, data: await this.speaking.create(userId, dto) };
   }
