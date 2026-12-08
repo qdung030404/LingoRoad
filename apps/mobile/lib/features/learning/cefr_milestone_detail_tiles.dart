@@ -397,25 +397,25 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
         Container(
           decoration: const BoxDecoration(
             color: AppColors.grey0,
-            border: Border(bottom: BorderSide(color: AppColors.grey100)),
+            border: Border(bottom: AppBorders.subtleSide),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const SizedBox(height: 10),
+              AppSpacing.gapH10,
               Center(
                 child: Container(
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCBD6DF),
-                    borderRadius: BorderRadius.circular(999),
+                    color: AppColors.slate170,
+                    borderRadius: AppRadius.pill,
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              AppSpacing.gapH10,
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: hPad),
+                padding: AppSpacing.symmetric(horizontal: hPad),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: <Widget>[
@@ -424,7 +424,7 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
                       height: 32,
                       decoration: const BoxDecoration(
                         color: AppColors.primary25,
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
+                        borderRadius: AppRadius.smRadius,
                       ),
                       alignment: Alignment.center,
                       child: const Icon(
@@ -433,7 +433,7 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
                         color: AppColors.primary700,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    AppSpacing.gapW10,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,11 +454,11 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              AppSpacing.gapW8,
                               _CefrMilestoneBadge(level: _normalizedCefr),
                             ],
                           ),
-                          const SizedBox(height: 3),
+                          AppSpacing.gapH3,
                           Text(
                             headerSubtitle,
                             key: const Key('milestoneScopeSubtitle'),
@@ -473,16 +473,16 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    AppSpacing.gapW10,
                     Semantics(
                       button: true,
                       label: 'Đóng chi tiết mốc',
                       child: Material(
                         color: AppColors.grey50,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppRadius.cardSm,
                         child: InkWell(
                           key: const Key('milestoneSheetClose'),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: AppRadius.cardSm,
                           onTap: () => Navigator.of(context).maybePop(),
                           child: const SizedBox(
                             width: 40,
@@ -499,10 +499,10 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 12),
+                padding: AppSpacing.fromLTRB(hPad, 0, hPad, 12),
                 child: Row(
                   children: <Widget>[
                     for (final (
@@ -510,7 +510,7 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
                           (_MilestoneFilter f, Key k, String label),
                         )
                         in tabs.indexed) ...<Widget>[
-                      if (idx > 0) const SizedBox(width: 8),
+                      if (idx > 0) AppSpacing.gapW8,
                       KeyedSubtree(
                         key: _chipKeys[f],
                         child: _FilterChipButton(
@@ -529,28 +529,28 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
         ),
         if (widget.isMilestoneLocked)
           Padding(
-            padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 0),
+            padding: AppSpacing.fromLTRB(hPad, 10, hPad, 0),
             child: Container(
               key: const Key('milestoneLockedBanner'),
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: AppSpacing.tilePadding,
               decoration: BoxDecoration(
                 color: AppColors.grey50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.grey200),
+                borderRadius: AppRadius.cardSm,
+                border: AppBorders.outline,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   const Padding(
-                    padding: EdgeInsets.only(top: 1),
+                    padding: AppSpacing.top1,
                     child: Icon(
                       Icons.lock_outline_rounded,
                       size: 17,
                       color: AppColors.grey800,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Expanded(
                     child: Text(
                       'Mốc $_normalizedCefr đang khóa · Hoàn thành mốc ${(widget.unlockRequirementCefr ?? '').trim().isNotEmpty ? widget.unlockRequirementCefr!.trim() : 'hiện tại'} trước để mở khóa làm bài.',
@@ -568,7 +568,7 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
           ),
         if (showLevelUpBanner && !widget.isMilestoneLocked)
           Padding(
-            padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 0),
+            padding: AppSpacing.fromLTRB(hPad, 12, hPad, 0),
             child: LevelUpMilestoneBanner(
               milestoneCefr: widget.milestoneCefr,
               completedCount: completedCoreCount,
@@ -579,7 +579,7 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
           ),
         if (gc?.error != null)
           Padding(
-            padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 0),
+            padding: AppSpacing.fromLTRB(hPad, 10, hPad, 0),
             child: LearningError(
               gc!.error!,
               retry: () => gc.load(force: true),
@@ -587,7 +587,7 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
           ),
         if (lc?.catalogueError != null)
           Padding(
-            padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 0),
+            padding: AppSpacing.fromLTRB(hPad, 10, hPad, 0),
             child: LearningError(lc!.catalogueError!, retry: lc.loadCatalogue),
           ),
         Expanded(
@@ -636,7 +636,7 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
     if (section.tiles.isEmpty) {
       return ListView(
         key: PageStorageKey<String>('milestone-page-${section.filter.name}'),
-        padding: EdgeInsets.fromLTRB(hPad, 14, hPad, bottomPadding),
+        padding: AppSpacing.fromLTRB(hPad, 14, hPad, bottomPadding),
         children: <Widget>[
           _EmptySkillCard(
             visual: _skillVisuals[section.filter]!,
@@ -647,9 +647,9 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
     }
     return ListView.separated(
       key: PageStorageKey<String>('milestone-page-${section.filter.name}'),
-      padding: EdgeInsets.fromLTRB(hPad, 14, hPad, bottomPadding),
+      padding: AppSpacing.fromLTRB(hPad, 14, hPad, bottomPadding),
       itemCount: section.tiles.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      separatorBuilder: (_, _) => AppSpacing.gapH10,
       itemBuilder: (_, int index) {
         final Widget tile = section.tiles[index];
         if (index >= 8) return tile;

@@ -120,7 +120,12 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: AppSpacing.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.lg,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,10 +134,10 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
               child: Container(
                 width: 40,
                 height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
+                margin: AppSpacing.bottom16,
+                decoration: const BoxDecoration(
                   color: AppColors.grey200,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: AppRadius.microRadius,
                 ),
               ),
             ),
@@ -142,11 +147,17 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text('Lưu từ vào bộ từ', style: designHeading(18)),
-                      const SizedBox(height: 2),
+                      Text(
+                        'Lưu từ vào bộ từ',
+                        style: designHeading(AppTextSizes.title),
+                      ),
+                      AppSpacing.gapH2,
                       Text(
                         'Lưu "$eng" vào kho từ vựng cá nhân của bạn',
-                        style: designText(13, color: AppColors.grey600),
+                        style: designText(
+                          AppTextSizes.mdSm,
+                          color: AppColors.grey600,
+                        ),
                       ),
                     ],
                   ),
@@ -157,26 +168,32 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             if (_error != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: AppSpacing.bottom12,
                 child: Text(
                   _error!,
-                  style: designText(13, color: AppColors.error100),
+                  style: designText(
+                    AppTextSizes.mdSm,
+                    color: AppColors.error100,
+                  ),
                 ),
               ),
             if (decks.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
+                padding: AppSpacing.symmetric(vertical: AppSpacing.lg),
                 child: Center(
                   child: Column(
                     children: <Widget>[
                       Text(
                         'Bạn chưa có bộ từ nào.',
-                        style: designText(14, color: AppColors.grey600),
+                        style: designText(
+                          AppTextSizes.base,
+                          color: AppColors.grey600,
+                        ),
                       ),
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH12,
                       OutlinedButton.icon(
                         icon: const Icon(Icons.add),
                         label: const Text('Tạo bộ từ đầu tiên'),
@@ -200,16 +217,16 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                     final d = decks[i];
                     final bool isSavingThis = _savingDeckId == d.id;
                     return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 2,
+                      contentPadding: AppSpacing.symmetric(
+                        horizontal: AppSpacing.xs,
+                        vertical: AppSpacing.xxs,
                       ),
                       leading: Container(
                         width: 40,
                         height: 40,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: AppColors.primary25,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: AppRadius.smRadius,
                         ),
                         child: const Icon(
                           Icons.folder_outlined,
@@ -219,11 +236,17 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                       ),
                       title: Text(
                         d.name,
-                        style: designText(15, weight: FontWeight.w600),
+                        style: designText(
+                          AppTextSizes.lg,
+                          weight: FontWeight.w600,
+                        ),
                       ),
                       subtitle: Text(
                         '${d.totalWords} từ',
-                        style: designText(13, color: AppColors.grey600),
+                        style: designText(
+                          AppTextSizes.mdSm,
+                          color: AppColors.grey600,
+                        ),
                       ),
                       trailing: isSavingThis
                           ? const SizedBox(
@@ -245,7 +268,7 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                   },
                 ),
               ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             if (decks.isNotEmpty)
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(

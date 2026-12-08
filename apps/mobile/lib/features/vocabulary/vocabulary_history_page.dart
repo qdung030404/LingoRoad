@@ -75,7 +75,7 @@ class _VocabularyHistoryPageState extends State<VocabularyHistoryPage> {
     child: FigmaPage(
       title: 'Lịch sử ôn từ',
     child: ListView(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.cardPadding,
       children: [
         if (widget.controller.stale)
           const Text('Dữ liệu đã lưu · chưa đồng bộ'),
@@ -117,7 +117,7 @@ class _VocabularyHistoryPageState extends State<VocabularyHistoryPage> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
         ],
         if (cursor != null)
           TextButton(

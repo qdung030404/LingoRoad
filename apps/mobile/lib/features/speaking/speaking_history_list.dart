@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/history_controls.dart';
 import '../learning/learning_widgets.dart';
@@ -167,7 +169,7 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
                     .clamp(0, double.infinity)
                     .toDouble() *
                 2,
-        headerPadding: const EdgeInsets.symmetric(horizontal: 12),
+        headerPadding: AppSpacing.horizontal12,
         leading: IconButton(
           tooltip: 'Quay lại',
           icon: const HistoryIcon(HistoryIcon.back),
@@ -204,7 +206,12 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
               !_selecting && !_hiding && event.depth == 0,
           onRefresh: _load,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            padding: AppSpacing.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.s12,
+            ),
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
               if (widget.filter case final filter?)
@@ -222,7 +229,7 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
                 learningBody(widget.emptyMessage),
               for (final entry in _entries)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: AppSpacing.bottom10,
                   child: _card(entry, duration),
                 ),
               if (_loading) const Center(child: CircularProgressIndicator()),
@@ -254,8 +261,8 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
       decoration: BoxDecoration(
         color: selected ? AppColors.primary25 : AppColors.grey5,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(
-          color: selected ? AppColors.primary200 : AppColors.grey100,
+        border: AppBorders.solid(
+          selected ? AppColors.primary200 : AppColors.grey100,
         ),
       ),
       child: Material(
@@ -276,7 +283,7 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
                   if (mounted) await _load();
                 },
           child: Padding(
-            padding: const EdgeInsets.all(15),
+            padding: AppSpacing.all15,
             child: Row(
               children: [
                 Expanded(
@@ -289,7 +296,7 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
                         if (date.isNotEmpty) date,
                       ])
                         Padding(
-                          padding: const EdgeInsets.only(top: 4),
+                          padding: AppSpacing.top4,
                           child: Text(
                             detail,
                             style: historyText(12, color: AppColors.grey800),
@@ -298,7 +305,7 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                AppSpacing.gapW12,
                 SizedBox.square(
                   dimension: 24,
                   child: _selecting

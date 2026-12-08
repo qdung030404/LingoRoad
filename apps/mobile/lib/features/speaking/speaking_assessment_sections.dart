@@ -84,7 +84,9 @@ class SpeakingContentAssessment extends StatelessWidget {
             'topic': 'Đúng chủ đề',
           }.entries)
             Padding(
-              padding: EdgeInsets.symmetric(vertical: showOverall ? 8 : 4),
+              padding: AppSpacing.symmetric(
+                vertical: showOverall ? AppSpacing.sm : AppSpacing.xs,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -94,7 +96,7 @@ class SpeakingContentAssessment extends StatelessWidget {
                       Text(assessmentScoreText(data[entry.key])),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  AppSpacing.gapH8,
                   LinearProgressIndicator(
                     value: (assessmentScore(data[entry.key]) ?? 0) / 100,
                     minHeight: 6,

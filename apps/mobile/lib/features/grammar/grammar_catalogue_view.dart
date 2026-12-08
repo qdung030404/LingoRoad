@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
@@ -21,8 +22,8 @@ part 'grammar_catalogue_filters.dart';
 part 'grammar_catalogue_tree.dart';
 
 
-const Color _kTreeLineColor = Color(0xFFD5DCE6);
-const Color _kExpandedCardBorder = Color(0xFFD2DAE6);
+const Color _kTreeLineColor = AppColors.slate155;
+const Color _kExpandedCardBorder = AppColors.slate165;
 const Duration _kGroupTransitionDuration = Duration(milliseconds: 240);
 const Curve _kGroupTransitionCurve = Curves.easeInOutCubic;
 
@@ -463,7 +464,7 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
         :final inProgressCount,
       ) =>
         Padding(
-          padding: EdgeInsets.only(top: topGap),
+          padding: AppSpacing.only(top: topGap),
           child: _GrammarGroupHeaderBox(
             metrics: metrics,
             filteredGroup: filteredGroup,
@@ -523,14 +524,14 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
       children: <Widget>[
         _buildFilterRow(ctrl),
         if (_showSearch) ...<Widget>[
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           _buildSearchInput(ctrl),
         ],
         if (_hidingPreviousLevels) ...<Widget>[
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           _buildResultBar(groups.length, filteredLeafCount),
         ],
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
       ],
     );
   }
@@ -678,7 +679,7 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
                 child: ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  padding: EdgeInsets.zero,
+                  padding: AppSpacing.zero,
                   itemCount: entries.length,
                   findChildIndexCallback: entryIndex,
                   itemBuilder: buildEntry,

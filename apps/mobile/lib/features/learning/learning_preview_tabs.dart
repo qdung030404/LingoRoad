@@ -40,7 +40,7 @@ extension _LearningPreviewTabs on _LearningPreviewState {
   List<Widget> roadSlivers() => [
     SliverToBoxAdapter(
       child: Padding(
-        padding: EdgeInsets.only(bottom: learning == null ? 24 : 16),
+        padding: AppSpacing.only(bottom: learning == null ? 24 : 16),
         child: learningSegments(['Ngữ pháp', 'Từ vựng'], vocabulary ? 1 : 0, (
           i,
         ) {
@@ -137,7 +137,7 @@ extension _LearningPreviewTabs on _LearningPreviewState {
               'imgVuesaxLinearMicrophone2',
             ],
           ),
-          const SizedBox(height: 24),
+          AppSpacing.gapH24,
         ],
       ),
     );

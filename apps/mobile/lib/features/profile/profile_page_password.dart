@@ -59,20 +59,23 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            padding: AppSpacing.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.s12,
+              AppSpacing.md,
+              AppSpacing.lg,
+            ),
             child: Container(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.allMd,
               decoration: BoxDecoration(
                 color: ProfilePalette.paper,
                 borderRadius: AppRadius.cardRadius,
-                border: Border.all(color: ProfilePalette.heroBorder),
-                boxShadow: [
-                  BoxShadow(
-                    color: ProfilePalette.heroShadow,
-                    blurRadius: 12,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
+                border: AppBorders.solid(ProfilePalette.heroBorder),
+                boxShadow: AppShadows.single(
+                  color: ProfilePalette.heroShadow,
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,9 +86,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                       Container(
                         width: 34,
                         height: 34,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: ProfilePalette.skillAdaptiveBg,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          borderRadius: AppRadius.smRadius,
                         ),
                         alignment: Alignment.center,
                         child: const ConceptSvgIcon(
@@ -94,20 +97,23 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                           color: ProfilePalette.accent,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      AppSpacing.gapW12,
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Cập nhật mật khẩu',
-                              style: designHeading(16, color: ProfilePalette.ink),
+                              style: designHeading(
+                                AppTextSizes.xl,
+                                color: ProfilePalette.ink,
+                              ),
                             ),
-                            const SizedBox(height: 4),
+                            AppSpacing.gapH4,
                             Text(
                               'Sau khi đổi mật khẩu, hãy đăng nhập lại bằng mật khẩu mới.',
                               style: designText(
-                                13.5,
+                                AppTextSizes.md,
                                 color: ProfilePalette.muted,
                                 height: 1.4,
                               ),
@@ -117,7 +123,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.gapH16,
                   CustomAppTextField(
                     label: 'Mật khẩu hiện tại',
                     controller: oldPassword,
@@ -127,7 +133,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                         ? 'Nhập mật khẩu hiện tại.'
                         : null,
                   ),
-                  const SizedBox(height: 14),
+                  AppSpacing.gapH14,
                   CustomAppTextField(
                     label: 'Mật khẩu mới',
                     controller: newPassword,
@@ -136,20 +142,20 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                     validator: validPassword,
                   ),
                   if (error != null) ...[
-                    const SizedBox(height: 12),
+                    AppSpacing.gapH12,
                     ErrorNotice(error!),
                   ],
-                  const SizedBox(height: 16),
+                  AppSpacing.gapH16,
                   SizedBox(
                     height: 48,
                     width: double.infinity,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: ProfilePalette.ink,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.white,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(9),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: AppRadius.controlSmRadius,
                         ),
                       ),
                       onPressed: busy ? null : submit,
@@ -159,15 +165,15 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: AppColors.white,
                               ),
                             )
                           : Text(
                               'Đổi mật khẩu',
                               style: designText(
-                                15,
+                                AppTextSizes.lg,
                                 weight: FontWeight.w700,
-                                color: Colors.white,
+                                color: AppColors.white,
                               ),
                             ),
                     ),

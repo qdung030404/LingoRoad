@@ -15,7 +15,7 @@ Future<void> showRoleplaySupportSheet(
   useSafeArea: true,
   backgroundColor: AppColors.grey25,
   shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    borderRadius: AppRadius.topLg,
   ),
   builder: (sheetContext) {
     final fallbackFuture = preparation.isEmpty && loadTopicFallback != null
@@ -34,7 +34,12 @@ Future<void> showRoleplaySupportSheet(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 10),
+              padding: AppSpacing.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.s12,
+                AppSpacing.sm,
+                AppSpacing.s10,
+              ),
               child: Row(
                 children: [
                   Container(
@@ -51,7 +56,7 @@ Future<void> showRoleplaySupportSheet(
                       color: AppColors.primary700,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   Expanded(
                     child: Text(
                       'Hỗ trợ · $title',
@@ -73,7 +78,12 @@ Future<void> showRoleplaySupportSheet(
               child: fallbackFuture == null
                   ? ListView(
                       controller: scrollController,
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                      padding: AppSpacing.fromLTRB(
+                        AppSpacing.md,
+                        AppSpacing.md,
+                        AppSpacing.md,
+                        AppSpacing.lg,
+                      ),
                       children: [
                         ConversationStudyMaterials(
                           controller: controller,
@@ -107,7 +117,12 @@ Future<void> showRoleplaySupportSheet(
                             : (loaded['hints'] as List? ?? const []);
                         return ListView(
                           controller: scrollController,
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                          padding: AppSpacing.fromLTRB(
+                            AppSpacing.md,
+                            AppSpacing.md,
+                            AppSpacing.md,
+                            AppSpacing.lg,
+                          ),
                           children: [
                             ConversationStudyMaterials(
                               controller: controller,
@@ -142,14 +157,19 @@ Future<void> showRoleplayTasksSheet(
   useSafeArea: true,
   backgroundColor: AppColors.grey25,
   shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    borderRadius: AppRadius.topLg,
   ),
   builder: (sheetContext) => ConstrainedBox(
     constraints: BoxConstraints(
       maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.82,
     ),
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.s12,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,7 +181,7 @@ Future<void> showRoleplayTasksSheet(
                 size: 20,
                 color: AppColors.primary700,
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Expanded(
                 child: Text(
                   'Nhiệm vụ trong cuộc gọi (${completedIds.length}/${tasks.length})',
@@ -175,11 +195,11 @@ Future<void> showRoleplayTasksSheet(
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           Flexible(
             child: SingleChildScrollView(
               child: FigmaCard(
-                padding: EdgeInsets.zero,
+                padding: AppSpacing.zero,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -240,7 +260,7 @@ Future<Json?> showCustomRoleplayCreatorSheet(
   useSafeArea: true,
   backgroundColor: AppColors.grey25,
   shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    borderRadius: AppRadius.topXl,
   ),
   builder: (sheetContext) =>
       _CustomRoleplayCreatorSheet(controller: controller),
@@ -314,18 +334,18 @@ class _CustomRoleplayCreatorSheetState
     hintStyle: designText(13.5, color: AppColors.grey600, height: 1.4),
     filled: true,
     fillColor: AppColors.grey0,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.grey200),
+    contentPadding: AppSpacing.cardCompactSymPadding,
+    border: const OutlineInputBorder(
+      borderRadius: AppRadius.mdRadius,
+      borderSide: AppBorders.outlineSide,
     ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.grey200),
+    enabledBorder: const OutlineInputBorder(
+      borderRadius: AppRadius.mdRadius,
+      borderSide: AppBorders.outlineSide,
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.primary500, width: 1.5),
+      borderRadius: AppRadius.mdRadius,
+      borderSide: AppBorders.side(AppColors.primary500, width: 1.5),
     ),
   );
 
@@ -333,7 +353,7 @@ class _CustomRoleplayCreatorSheetState
   Widget build(BuildContext context) {
     final keyboardBottom = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.only(bottom: keyboardBottom),
+      padding: AppSpacing.only(bottom: keyboardBottom),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.90,
@@ -343,7 +363,12 @@ class _CustomRoleplayCreatorSheetState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 10),
+              padding: AppSpacing.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.s12,
+                AppSpacing.sm,
+                AppSpacing.s10,
+              ),
               child: Row(
                 children: [
                   Image.asset(
@@ -353,7 +378,7 @@ class _CustomRoleplayCreatorSheetState
                     fit: BoxFit.contain,
                     cacheWidth: 128,
                   ),
-                  const SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -382,7 +407,12 @@ class _CustomRoleplayCreatorSheetState
             const Divider(height: 1, color: AppColors.grey100),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                padding: AppSpacing.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.s14,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -394,7 +424,7 @@ class _CustomRoleplayCreatorSheetState
                         color: AppColors.grey800,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -402,7 +432,7 @@ class _CustomRoleplayCreatorSheetState
                         for (final preset in _kCustomRoleplayPresets)
                           ActionChip(
                             backgroundColor: AppColors.grey0,
-                            side: const BorderSide(color: AppColors.grey200),
+                            side: AppBorders.outlineSide,
                             label: Text(
                               preset.label,
                               style: designText(
@@ -421,7 +451,7 @@ class _CustomRoleplayCreatorSheetState
                           ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    AppSpacing.gapH14,
                     Text(
                       'Mô tả tình huống bạn muốn hóa thân *',
                       style: designText(
@@ -430,7 +460,7 @@ class _CustomRoleplayCreatorSheetState
                         color: AppColors.grey900,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    AppSpacing.gapH6,
                     TextField(
                       key: const ValueKey('custom-roleplay-prompt-input'),
                       controller: _promptController,
@@ -443,7 +473,7 @@ class _CustomRoleplayCreatorSheetState
                         'VD: Hỏi đường đến ga tàu điện ngầm ở Tokyo, hoặc thương lượng gia hạn deadline với khách hàng...',
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                     Row(
                       children: [
                         Expanded(
@@ -458,7 +488,7 @@ class _CustomRoleplayCreatorSheetState
                                   color: AppColors.grey800,
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              AppSpacing.gapH6,
                               TextField(
                                 key: const ValueKey(
                                   'custom-roleplay-learner-input',
@@ -471,7 +501,7 @@ class _CustomRoleplayCreatorSheetState
                             ],
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        AppSpacing.gapW10,
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -484,7 +514,7 @@ class _CustomRoleplayCreatorSheetState
                                   color: AppColors.grey800,
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              AppSpacing.gapH6,
                               TextField(
                                 key: const ValueKey('custom-roleplay-ai-input'),
                                 controller: _aiController,
@@ -499,7 +529,7 @@ class _CustomRoleplayCreatorSheetState
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    AppSpacing.gapH14,
                     Text(
                       'Cấp độ ngôn ngữ (CEFR)',
                       style: designText(
@@ -508,7 +538,7 @@ class _CustomRoleplayCreatorSheetState
                         color: AppColors.grey900,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -520,9 +550,9 @@ class _CustomRoleplayCreatorSheetState
                             selected: _cefr == lvl,
                             selectedColor: AppColors.primary700,
                             backgroundColor: AppColors.grey0,
-                            checkmarkColor: Colors.white,
-                            side: BorderSide(
-                              color: _cefr == lvl
+                            checkmarkColor: AppColors.white,
+                            side: AppBorders.side(
+                              _cefr == lvl
                                   ? AppColors.primary700
                                   : AppColors.grey200,
                             ),
@@ -530,7 +560,7 @@ class _CustomRoleplayCreatorSheetState
                               13,
                               weight: FontWeight.w700,
                               color: _cefr == lvl
-                                  ? Colors.white
+                                  ? AppColors.white
                                   : AppColors.grey800,
                             ),
                             onSelected: _submitting
@@ -539,7 +569,7 @@ class _CustomRoleplayCreatorSheetState
                           ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    AppSpacing.gapH14,
                     Text(
                       'Giọng nhân vật AI',
                       style: designText(
@@ -548,7 +578,7 @@ class _CustomRoleplayCreatorSheetState
                         color: AppColors.grey900,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                     Row(
                       children: [
                         Expanded(
@@ -564,8 +594,8 @@ class _CustomRoleplayCreatorSheetState
                             selectedColor: AppColors.primary25,
                             backgroundColor: AppColors.grey0,
                             checkmarkColor: AppColors.primary700,
-                            side: BorderSide(
-                              color: _voice == 'ava'
+                            side: AppBorders.side(
+                              _voice == 'ava'
                                   ? AppColors.primary500
                                   : AppColors.grey200,
                             ),
@@ -581,7 +611,7 @@ class _CustomRoleplayCreatorSheetState
                                 : (_) => setState(() => _voice = 'ava'),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        AppSpacing.gapW10,
                         Expanded(
                           child: ChoiceChip(
                             label: const SizedBox(
@@ -595,8 +625,8 @@ class _CustomRoleplayCreatorSheetState
                             selectedColor: AppColors.primary25,
                             backgroundColor: AppColors.grey0,
                             checkmarkColor: AppColors.primary700,
-                            side: BorderSide(
-                              color: _voice == 'brian'
+                            side: AppBorders.side(
+                              _voice == 'brian'
                                   ? AppColors.primary500
                                   : AppColors.grey200,
                             ),
@@ -615,7 +645,7 @@ class _CustomRoleplayCreatorSheetState
                       ],
                     ),
                     if (_error != null) ...[
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH12,
                       Text(
                         _error!,
                         style: designText(
@@ -630,29 +660,34 @@ class _CustomRoleplayCreatorSheetState
               ),
             ),
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              padding: AppSpacing.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.s12,
+                AppSpacing.md,
+                AppSpacing.md,
+              ),
               decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.grey100)),
+                color: AppColors.white,
+                border: Border(top: AppBorders.subtleSide),
               ),
               child: FilledButton.icon(
                 key: const ValueKey('custom-roleplay-submit-button'),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.grey900,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.white,
                   minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.cardRadius,
                   ),
                 ),
                 onPressed: _submitting ? null : _submit,
                 icon: _submitting
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
+                    ? SizedBox(
+                        width: AppSpacing.s18,
+                        height: AppSpacing.s18,
+                        child: const CircularProgressIndicator(
                           strokeWidth: 2.2,
-                          color: Colors.white,
+                          color: AppColors.white,
                         ),
                       )
                     : const Icon(Icons.auto_awesome_rounded, size: 19),

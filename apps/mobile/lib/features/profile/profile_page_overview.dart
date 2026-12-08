@@ -75,7 +75,7 @@ extension _ProfilePageOverview on _ProfilePageState {
                         ? SystemUiOverlayStyle.dark
                         : SystemUiOverlayStyle.light)
                     .copyWith(
-                      statusBarColor: Colors.transparent,
+                      statusBarColor: AppColors.transparent,
                       systemNavigationBarColor: ProfilePalette.background,
                       systemNavigationBarIconBrightness: Brightness.dark,
                     );
@@ -97,11 +97,11 @@ extension _ProfilePageOverview on _ProfilePageState {
                           child: DecoratedBox(
                             key: const Key('profileStatusBarScrim'),
                             decoration: pastHero
-                                ? const BoxDecoration(
+                                ? BoxDecoration(
                                     color: ProfilePalette.background,
                                     border: Border(
-                                      bottom: BorderSide(
-                                        color: Color(0xFFE2E8F0),
+                                      bottom: AppBorders.side(
+                                        AppColors.slate115,
                                         width: 0.5,
                                       ),
                                     ),
@@ -111,8 +111,8 @@ extension _ProfilePageOverview on _ProfilePageState {
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
                                       colors: [
-                                        Color(0xE614532D),
-                                        Color(0xA614532D),
+                                        AppColors.emeraldOverlay90,
+                                        AppColors.emeraldOverlay65,
                                       ],
                                     ),
                                   ),
@@ -149,7 +149,12 @@ extension _ProfilePageOverview on _ProfilePageState {
                             onBack: () => Navigator.of(context).pop(),
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                            padding: AppSpacing.fromLTRB(
+                              AppSpacing.md,
+                              AppSpacing.xs,
+                              AppSpacing.md,
+                              AppSpacing.s20,
+                            ),
                             child: _CenteredIdentityHero(
                               displayName: displayName,
                               email: email,
@@ -162,10 +167,10 @@ extension _ProfilePageOverview on _ProfilePageState {
                             ),
                           ),
                           Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              16,
+                            padding: AppSpacing.fromLTRB(
+                              AppSpacing.md,
                               0,
-                              16,
+                              AppSpacing.md,
                               bottomInset,
                             ),
                             child: Column(
@@ -179,7 +184,7 @@ extension _ProfilePageOverview on _ProfilePageState {
                                       dailyMinutes: dailyMinutes,
                                       isNarrow: isNarrow,
                                     ),
-                                    const SizedBox(height: 22),
+                                    AppSpacing.gapH22,
                                   ],
                                   _CefrOverviewCard(
                                     hasPlacement: hasPlacement,
@@ -203,7 +208,7 @@ extension _ProfilePageOverview on _ProfilePageState {
                                           ),
                                     onStartPlacement: _openPlacementAssessment,
                                   ),
-                                  const SizedBox(height: 22),
+                                  AppSpacing.gapH22,
                                   _GoalsSummaryCard(
                                     purpose: learningPurpose,
                                     dailyMinutes: dailyMinutes,
@@ -211,7 +216,7 @@ extension _ProfilePageOverview on _ProfilePageState {
                                     isNarrow: isNarrow,
                                     onEditGoals: _openGoalsEditor,
                                   ),
-                                  const SizedBox(height: 22),
+                                  AppSpacing.gapH22,
                                   ProfileSettingsSection(
                                     session: widget.session,
                                     reminderCoordinator: _reminderCoordinator!,

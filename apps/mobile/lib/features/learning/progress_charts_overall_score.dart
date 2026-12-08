@@ -106,7 +106,7 @@ class ProgressOverallScoreCard extends StatelessWidget {
 
     return ProgressSurfaceCard(
       key: const Key('progressOverallScoreCard'),
-      padding: EdgeInsets.symmetric(horizontal: narrow ? 14 : 18, vertical: 16),
+      padding: AppSpacing.symmetric(horizontal: narrow ? 14 : 18, vertical: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -121,15 +121,15 @@ class ProgressOverallScoreCard extends StatelessWidget {
                 : headerTheme.accent,
             trailing: deltaPill,
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           if (statTiles.isEmpty)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              padding: AppSpacing.tileTallPadding,
               decoration: BoxDecoration(
                 color: ProgressPalette.slate25,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: ProgressPalette.slate100),
+                borderRadius: AppRadius.cardSm,
+                border: AppBorders.solid(ProgressPalette.slate100),
               ),
               child: Row(
                 children: [
@@ -146,7 +146,7 @@ class ProgressOverallScoreCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Text(
                     '—',
                     maxLines: 1,
@@ -165,7 +165,7 @@ class ProgressOverallScoreCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < statTiles.length; i++) ...[
-                    if (i > 0) SizedBox(width: narrow ? 6 : 8),
+                    if (i > 0) AppSpacing.gapW(narrow ? 6 : 8),
                     Expanded(child: statTiles[i]),
                   ],
                 ],
@@ -195,11 +195,11 @@ class _OverallScoreStatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: narrow ? 9 : 11, vertical: 10),
+      padding: AppSpacing.symmetric(horizontal: narrow ? 9 : 11, vertical: 10),
       decoration: BoxDecoration(
         color: ProgressPalette.slate25,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ProgressPalette.slate100),
+        borderRadius: AppRadius.cardSm,
+        border: AppBorders.solid(ProgressPalette.slate100),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,7 +220,7 @@ class _OverallScoreStatTile extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -240,7 +240,7 @@ class _OverallScoreStatTile extends StatelessWidget {
                   ),
             ),
           ),
-          const SizedBox(height: 3),
+          AppSpacing.gapH3,
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -280,16 +280,16 @@ class _TrendStatBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: narrow ? 10 : 12, vertical: 10),
+      padding: AppSpacing.symmetric(horizontal: narrow ? 10 : 12, vertical: 10),
       decoration: BoxDecoration(
         color: ProgressPalette.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: borderColor, width: 1.2),
+        borderRadius: AppRadius.cardCompactRadius,
+        border: AppBorders.solid(borderColor, width: 1.2),
         boxShadow: [
-          BoxShadow(color: borderColor, offset: const Offset(0, 2.5)),
-          const BoxShadow(
-            color: Color(0x0D1A2029),
-            offset: Offset(0, 4),
+          AppShadows.box(color: borderColor, offset: const Offset(0, 2.5)),
+          AppShadows.box(
+            color: AppColors.grey900Alpha05,
+            offset: const Offset(0, 4),
             blurRadius: 8,
           ),
         ],
@@ -313,7 +313,7 @@ class _TrendStatBlock extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,

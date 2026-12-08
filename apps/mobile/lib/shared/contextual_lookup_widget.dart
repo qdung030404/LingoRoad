@@ -118,9 +118,13 @@ class _ContextualLookupTextState extends State<ContextualLookupText> {
           childrenOut.add(
             TextSpan(
               text: rawText.substring(interStart, interEnd),
-              style: (node.style ?? const TextStyle()).copyWith(
-                backgroundColor: AppColors.primary200,
-              ),
+              style: node.style != null
+                  ? node.style!.copyWith(backgroundColor: AppColors.primary200)
+                  : AppTextStyles.custom(
+                      backgroundColor: AppColors.primary200,
+                      fontFamilyName: null,
+                      fallback: null,
+                    ),
               recognizer: node.recognizer,
               semanticsLabel: node.semanticsLabel,
               locale: node.locale,

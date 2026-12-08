@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
 import '../profile/profile_constants.dart';
 import 'dictionary_download_dialog.dart';
-import 'dictionary_theme.dart';
 import 'offline_dictionary_controller.dart';
 import 'offline_dictionary_models.dart';
 
@@ -38,7 +40,7 @@ class DictionarySettingsTile extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.grey0,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: AppColors.transparent,
         title: const Text('Xóa gói từ điển ngoại tuyến?'),
         content: Text(
           'Hành động này sẽ giải phóng $sizeLabel bộ nhớ (gồm dữ liệu tra từ & dịch câu) và tắt nút từ điển nổi. Bạn có thể tải lại bất cứ lúc nào.',
@@ -91,27 +93,24 @@ class DictionarySettingsTile extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 64),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
+                padding: AppSpacing.inputPadding,
                 child: Row(
                   children: [
                     Container(
                       width: 40,
                       height: 40,
-                      decoration: BoxDecoration(
-                        color: DictionaryPalette.petrolIconBg,
-                        borderRadius: BorderRadius.circular(12),
+                      decoration: const BoxDecoration(
+                        color: AppColors.petrolIconBg,
+                        borderRadius: AppRadius.cardSm,
                       ),
                       alignment: Alignment.center,
                       child: const Icon(
                         Icons.menu_book_rounded,
                         size: 20,
-                        color: DictionaryPalette.petrolInk,
+                        color: AppColors.petrolInk,
                       ),
                     ),
-                    const SizedBox(width: 13),
+                    AppSpacing.gapW13,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,7 +126,7 @@ class DictionarySettingsTile extends StatelessWidget {
                               color: ProfilePalette.ink,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          AppSpacing.gapH3,
                           Row(
                             children: [
                               Flexible(
@@ -136,7 +135,7 @@ class DictionarySettingsTile extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: designText(
-                                    14,
+                                    AppTextSizes.base,
                                     color:
                                         controller.state ==
                                             DictionaryPackState.error
@@ -147,7 +146,7 @@ class DictionarySettingsTile extends StatelessWidget {
                               ),
                               if (installed && !busy && controller.hasUpdate)
                                 Padding(
-                                  padding: const EdgeInsets.only(left: 8),
+                                  padding: AppSpacing.left8,
                                   child: GestureDetector(
                                     onTap: () => unawaited(
                                       showDictionaryDownloadDialog(
@@ -156,20 +155,17 @@ class DictionarySettingsTile extends StatelessWidget {
                                       ),
                                     ),
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 7,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: DictionaryPalette.petrolIconBg,
-                                        borderRadius: BorderRadius.circular(6),
+                                      padding: AppSpacing.pillXsPadding,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.petrolIconBg,
+                                        borderRadius: AppRadius.xsRadius,
                                       ),
                                       child: Text(
                                         'Cập nhật',
                                         style: designText(
-                                          11.5,
+                                          AppTextSizes.xsLg,
                                           weight: FontWeight.w700,
-                                          color: DictionaryPalette.petrolInk,
+                                          color: AppColors.petrolInk,
                                         ),
                                       ),
                                     ),
@@ -181,15 +177,15 @@ class DictionarySettingsTile extends StatelessWidget {
                       ),
                     ),
                     if (installed && !busy) ...[
-                      const SizedBox(width: 6),
+                      AppSpacing.gapW6,
                       Tooltip(
                         message: 'Xóa gói từ điển',
                         child: Material(
                           color: AppColors.grey50,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: AppRadius.smRadius,
                           child: InkWell(
                             key: const Key('dictionaryDeletePackButton'),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: AppRadius.smRadius,
                             onTap: () => unawaited(_confirmDeletePack(context)),
                             child: const SizedBox(
                               width: 34,
@@ -204,13 +200,13 @@ class DictionarySettingsTile extends StatelessWidget {
                         ),
                       ),
                     ],
-                    const SizedBox(width: 10),
+                    AppSpacing.gapW10,
                     if (busy)
                       const SizedBox.square(
                         dimension: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: DictionaryPalette.petrol,
+                          color: AppColors.petrol,
                         ),
                       )
                     else

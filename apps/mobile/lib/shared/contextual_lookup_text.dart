@@ -7,9 +7,11 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 
 import '../core/api/api_client.dart';
+import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
 import '../core/theme/app_shadows.dart';
+import '../core/theme/app_spacing.dart';
 import '../core/theme/app_typography.dart';
 import '../features/ai_tutor/ai_tutor_controller.dart';
 import '../features/dictionary/offline_dictionary_controller.dart';
@@ -511,14 +513,19 @@ class ContextualSelectionController {
             child: Align(
               alignment: Alignment(normalizedX, 0),
               child: Material(
-                color: Colors.transparent,
+                color: AppColors.transparent,
                 child: Container(
-                  constraints: BoxConstraints(maxWidth: math.max(120, screenWidth - 24)),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  constraints: BoxConstraints(
+                    maxWidth: math.max(120, screenWidth - 24),
+                  ),
+                  padding: AppSpacing.symmetric(
+                    horizontal: AppSpacing.s14,
+                    vertical: AppSpacing.sm,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.grey900,
                     borderRadius: AppRadius.pill,
-                    border: Border.all(color: AppColors.primary500, width: 1.2),
+                    border: AppBorders.solid(AppColors.primary500, width: 1.2),
                     boxShadow: AppShadows.level2,
                   ),
                   child: Row(
@@ -529,17 +536,15 @@ class ContextualSelectionController {
                         size: 16,
                         color: AppColors.primary300,
                       ),
-                      const SizedBox(width: 6),
+                      AppSpacing.gapW6,
                       Flexible(
                         child: Text(
                           _overlayLabel,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: AppTextStyles.fontFamily,
-                            fontFamilyFallback: AppTextStyles.fontFallback,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                          style: AppTextStyles.custom(
+                            size: AppTextSizes.mdSm,
+                            weight: FontWeight.w600,
                             color: AppColors.grey0,
                             height: 1.2,
                           ),

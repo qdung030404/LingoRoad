@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -26,7 +27,7 @@ class TutorRoleplayScenarioChoiceCard extends StatelessWidget {
       ('OFFICE_MEETING', 'Trao đổi đồng nghiệp', Icons.groups_outlined),
     ];
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: AppSpacing.top8,
       child: Wrap(
         spacing: AppSpacing.sm,
         runSpacing: AppSpacing.sm,
@@ -35,13 +36,18 @@ class TutorRoleplayScenarioChoiceCard extends StatelessWidget {
             Material(
               color: AppColors.grey0,
               shape: const StadiumBorder(
-                side: BorderSide(color: AppColors.grey200),
+                side: AppBorders.outlineSide,
               ),
               child: InkWell(
                 customBorder: const StadiumBorder(),
                 onTap: () => onChooseScenario(code, label),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
+                  padding: AppSpacing.fromLTRB(
+                    AppSpacing.sm,
+                    AppSpacing.s6,
+                    AppSpacing.s12,
+                    AppSpacing.s6,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -54,7 +60,7 @@ class TutorRoleplayScenarioChoiceCard extends StatelessWidget {
                         ),
                         child: Icon(icon, size: 14, color: AppColors.primary700),
                       ),
-                      const SizedBox(width: 7),
+                      AppSpacing.gapW7,
                       Text(
                         label,
                         style: designText(
@@ -96,12 +102,12 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
     final card = widget.card;
     return Container(
       key: const Key('tutorRoleplayCard'),
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: AppSpacing.top8,
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -125,11 +131,11 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
             AppSpacing.gapSm,
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
+              padding: AppSpacing.all10,
+              decoration: const BoxDecoration(
                 color: AppColors.warning0,
                 borderRadius: AppRadius.cardSm,
-                border: Border.all(color: AppColors.warning25),
+                border: AppBorders.warningSoft,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,11 +161,11 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
           AppSpacing.gapSm,
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
+            padding: AppSpacing.all12,
+            decoration: const BoxDecoration(
               color: AppColors.grey25,
               borderRadius: AppRadius.cardSm,
-              border: Border.all(color: AppColors.grey100),
+              border: AppBorders.subtle,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,7 +178,7 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
                     color: AppColors.primary700,
                   ),
                 ),
-                const SizedBox(height: 3),
+                AppSpacing.gapH3,
                 ContextualLookupText.plain(
                   card.aiReplyEn,
                   style: designText(
@@ -183,7 +189,7 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
                   ),
                 ),
                 if (card.aiReplyVi.trim().isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  AppSpacing.gapH6,
                   InkWell(
                     onTap: () =>
                         setState(() => _showTranslation = !_showTranslation),
@@ -197,7 +203,7 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
                     ),
                   ),
                   if (_showTranslation) ...[
-                    const SizedBox(height: 4),
+                    AppSpacing.gapH4,
                     Text(
                       card.aiReplyVi,
                       style: designText(13, color: AppColors.grey700),
@@ -220,7 +226,7 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
               'Gợi ý đáp lại nhanh (hoặc tự gõ vào ô chat):',
               style: designText(12, color: AppColors.grey600),
             ),
-            const SizedBox(height: 6),
+            AppSpacing.gapH6,
             Wrap(
               spacing: 6,
               runSpacing: 6,
@@ -229,16 +235,13 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
                   Material(
                     color: AppColors.grey0,
                     shape: const StadiumBorder(
-                      side: BorderSide(color: AppColors.primary200),
+                      side: AppBorders.primaryLightSide,
                     ),
                     child: InkWell(
                       customBorder: const StadiumBorder(),
                       onTap: () => widget.onSendReply!(sample),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 6,
-                        ),
+                        padding: AppSpacing.pillLgPadding,
                         child: Text(
                           sample,
                           style: designText(
@@ -260,11 +263,11 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
 }
 
 Widget _rpPill(String text, Color bg, Color fg, [Color? border]) => Container(
-  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+  padding: AppSpacing.pillSmPadding,
   decoration: BoxDecoration(
     color: bg,
     borderRadius: AppRadius.pill,
-    border: border == null ? null : Border.all(color: border),
+    border: border == null ? null : AppBorders.solid(border),
   ),
   child: Text(text, style: designText(12, weight: FontWeight.w600, color: fg)),
 );

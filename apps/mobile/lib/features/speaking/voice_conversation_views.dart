@@ -150,7 +150,12 @@ extension _VoiceConversationViews on _VoiceConversationPageState {
             ),
             if (ended)
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                padding: AppSpacing.fromLTRB(
+                  AppSpacing.s12,
+                  AppSpacing.s12,
+                  AppSpacing.s12,
+                  AppSpacing.xs,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,

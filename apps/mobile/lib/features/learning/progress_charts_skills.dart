@@ -110,8 +110,8 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
               color: _showRadarInfo
                   ? ProgressPalette.petrol
                   : ProgressPalette.petrolBg,
-              shape: const StadiumBorder(
-                side: BorderSide(color: ProgressPalette.petrolBorder),
+              shape: StadiumBorder(
+                side: AppBorders.side(ProgressPalette.petrolBorder),
               ),
               child: InkWell(
                 key: const Key('progressRadarInfoBtn'),
@@ -120,10 +120,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 40),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
+                    padding: AppSpacing.tileSmPadding,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -134,7 +131,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                               ? ProgressPalette.white
                               : ProgressPalette.petrolInk,
                         ),
-                        const SizedBox(width: 5),
+                        AppSpacing.gapW5,
                         Text(
                           'Giải thích',
                           maxLines: 1,
@@ -171,7 +168,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
             trailing: headerTrailing,
           ),
           if (allFiveReady && sel != null) ...[
-            const SizedBox(height: 10),
+            AppSpacing.gapH10,
             Wrap(
               spacing: 14,
               runSpacing: 6,
@@ -188,7 +185,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                         borderRadius: AppRadius.pill,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    AppSpacing.gapW6,
                     Text(
                       'Hiện tại',
                       style: designText(
@@ -212,7 +209,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                         ),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    AppSpacing.gapW6,
                     Text(
                       'Mục tiêu ${scoredSkills.first.targetScore}%',
                       style: designText(
@@ -230,17 +227,15 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
               duration: const Duration(milliseconds: 200),
               child: _showRadarInfo
                   ? Padding(
-                      padding: const EdgeInsets.only(top: 10),
+                      padding: AppSpacing.top10,
                       child: Container(
                         key: const Key('progressRadarInfoBox'),
                         width: double.infinity,
-                        padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+                        padding: AppSpacing.fromLTRB(12, 10, 6, 10),
                         decoration: BoxDecoration(
                           color: ProgressPalette.petrolBg,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: ProgressPalette.petrolBorder,
-                          ),
+                          borderRadius: AppRadius.cardSm,
+                          border: AppBorders.solid(ProgressPalette.petrolBorder),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,7 +255,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                               button: true,
                               label: 'Đóng giải thích biểu đồ',
                               child: Material(
-                                color: Colors.transparent,
+                                color: AppColors.transparent,
                                 shape: const CircleBorder(),
                                 child: InkWell(
                                   key: const Key('progressRadarInfoClose'),
@@ -285,23 +280,23 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                     )
                   : const SizedBox.shrink(),
             ),
-            const SizedBox(height: 10),
+            AppSpacing.gapH10,
             _SkillsRadarInteractiveChart(
               skills: scoredSkills,
               selectedIndex: selIdx,
               onSelect: _selectSkillIndex,
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             _buildCompactRadarDetailCard(sel),
           ] else if (sel != null) ...[
-            const SizedBox(height: 14),
+            AppSpacing.gapH14,
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: AppSpacing.tilePadding,
               decoration: BoxDecoration(
                 color: ProgressPalette.slate25,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: ProgressPalette.slate100),
+                borderRadius: AppRadius.smRadius,
+                border: AppBorders.solid(ProgressPalette.slate100),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -319,20 +314,20 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             for (var i = 0; i < scoredSkills.length; i++) ...[
-              if (i > 0) const SizedBox(height: 9),
+              if (i > 0) AppSpacing.gapH9,
               _buildHonestSkillRow(
                 scoredSkills[i],
                 i,
                 !_vocabSelected && i == selIdx,
               ),
             ],
-            const SizedBox(height: 14),
+            AppSpacing.gapH14,
             _buildCompactActionStrip(sel),
           ],
           if (vocabSkill != null) ...[
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             _buildVocabSeparatedSection(vocabSkill),
           ],
         ],

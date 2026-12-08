@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -91,7 +94,7 @@ class _ResultPageState extends State<ResultPage> {
                 );
               },
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             CustomAppButton(
               text: 'Xem lại bài làm',
               isSecondary: true,
@@ -107,7 +110,12 @@ class _ResultPageState extends State<ResultPage> {
           ],
         ),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          padding: AppSpacing.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,18 +123,18 @@ class _ResultPageState extends State<ResultPage> {
                 Expanded(
                   child: Text(
                     'Đây là điểm\nxuất phát của bạn',
-                    style: designHeading(28, height: 1),
+                    style: designHeading(AppTextSizes.hero, height: 1),
                   ),
                 ),
                 profileAction(context, widget.session),
               ],
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             Text(
               'Đây là đánh giá ban đầu về năng lực tiếng Anh của bạn dựa trên bài kiểm tra vừa rồi.',
-              style: designText(16, color: AppColors.grey800),
+              style: designText(AppTextSizes.xl, color: AppColors.grey800),
             ),
-            const SizedBox(height: 32),
+            AppSpacing.gapH32,
             for (final skill in {
               'reading': 'Đọc',
               'listening': 'Nghe',
@@ -134,7 +142,7 @@ class _ResultPageState extends State<ResultPage> {
               'writing': 'Viết',
             }.entries)
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: AppSpacing.bottom12,
                 child: _SkillCard(
                   name: skill.value,
                   data:
@@ -146,12 +154,12 @@ class _ResultPageState extends State<ResultPage> {
               ),
             Text(
               'CEFR ${result['estimatedCefr']} · ${result['correctCount']}/${result['totalItems']} câu đúng',
-              style: designText(12, color: AppColors.grey800),
+              style: designText(AppTextSizes.sm, color: AppColors.grey800),
             ),
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Text(
               'Kết quả sơ bộ theo tỷ lệ trả lời đúng; chưa phải chứng nhận CEFR.',
-              style: designText(12, color: AppColors.grey800),
+              style: designText(AppTextSizes.sm, color: AppColors.grey800),
             ),
           ],
         ),
@@ -178,7 +186,7 @@ class _SkillCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   name,
-                  style: designText(16, weight: FontWeight.w500),
+                  style: designText(AppTextSizes.xl, weight: FontWeight.w500),
                 ),
               ),
               if (assessed)
@@ -186,7 +194,10 @@ class _SkillCard extends StatelessWidget {
                   child: Text(
                     level,
                     textAlign: TextAlign.center,
-                    style: designHeading(20, color: AppColors.primary500),
+                    style: designHeading(
+                      AppTextSizes.headline,
+                      color: AppColors.primary500,
+                    ),
                   ),
                 ),
               Expanded(
@@ -194,14 +205,14 @@ class _SkillCard extends StatelessWidget {
                   assessed
                       ? 'Sơ bộ · ${data['correctCount']}/${data['totalItems']}'
                       : 'Chưa đánh giá',
-                  style: designText(12),
+                  style: designText(AppTextSizes.sm),
                   textAlign: TextAlign.right,
                 ),
               ),
             ],
           ),
           if (assessed) ...[
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -213,18 +224,16 @@ class _SkillCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: value == level
                           ? AppColors.primary25
-                          : Colors.white,
-                      border: Border.all(
-                        color: value == level
-                            ? AppColors.primary200
-                            : AppColors.grey200,
-                      ),
+                          : AppColors.white,
+                      border: value == level
+                          ? AppBorders.primaryLight
+                          : AppBorders.outline,
                       borderRadius: AppRadius.tagRadius,
                     ),
                     child: Text(
                       value,
                       style: designText(
-                        14,
+                        AppTextSizes.base,
                         weight: FontWeight.w500,
                         color: value == level
                             ? AppColors.primary500
@@ -235,11 +244,11 @@ class _SkillCard extends StatelessWidget {
               ],
             ),
           ] else ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Text(
               'Đánh giá kỹ năng $name →',
               style: designText(
-                14,
+                AppTextSizes.base,
                 color: AppColors.primary500,
               ).copyWith(decoration: TextDecoration.underline),
             ),
@@ -341,7 +350,7 @@ class _ReviewPageState extends State<ReviewPage> {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             Expanded(
               child: CustomAppButton(
                 key: const Key('nextReview'),
@@ -355,7 +364,12 @@ class _ReviewPageState extends State<ReviewPage> {
         ),
         child: ListView(
           key: ValueKey('review-${item['index']}'),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          padding: AppSpacing.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
           children: [
             Row(
               children: [
@@ -368,7 +382,7 @@ class _ReviewPageState extends State<ReviewPage> {
                   }),
                 ),
                 if (completed) ...[
-                  const SizedBox(width: 12),
+                  AppSpacing.gapW12,
                   _filter(
                     'Câu sai (${wrong.length})',
                     mistakesOnly,
@@ -380,7 +394,7 @@ class _ReviewPageState extends State<ReviewPage> {
                 ],
               ],
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             if (item['passage'] is String &&
                 (item['passage'] as String).isNotEmpty)
               PassageCard(passage: item['passage'] as String),
@@ -391,17 +405,17 @@ class _ReviewPageState extends State<ReviewPage> {
                   widget.session.api.config.apiBaseUrl,
                 ).resolve(item['mediaUrl'] as String).toString(),
               ),
-            const SizedBox(height: 32),
+            AppSpacing.gapH32,
             Text(
               item['prompt'] as String,
-              style: designText(18, weight: FontWeight.w600),
+              style: designText(AppTextSizes.title, weight: FontWeight.w600),
             ),
-            const SizedBox(height: 24),
+            AppSpacing.gapH24,
             for (var i = 0; i < options.length; i++)
               if (options[i] == item['selectedOption'] ||
                   completed && options[i] == item['correctOption'])
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: AppSpacing.bottom12,
                   child: AnswerOption(
                     index: i,
                     text: options[i],
@@ -414,20 +428,23 @@ class _ReviewPageState extends State<ReviewPage> {
                 ),
             if (completed && item['explanation'] != null)
               Padding(
-                padding: const EdgeInsets.only(top: 12),
+                padding: AppSpacing.top12,
                 child: FigmaCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Lời giải',
-                        style: designText(18, weight: FontWeight.w500),
+                        style: designText(
+                          AppTextSizes.title,
+                          weight: FontWeight.w500,
+                        ),
                       ),
-                      const SizedBox(height: 16),
+                      AppSpacing.gapH16,
                       Text(
                         item['explanation'] as String,
                         style: designText(
-                          14,
+                          AppTextSizes.base,
                           color: AppColors.grey800,
                           height: 1.5,
                         ),
@@ -436,12 +453,12 @@ class _ReviewPageState extends State<ReviewPage> {
                   ),
                 ),
               ),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             Text(
               completed
                   ? 'Đáp án đã nộp được khóa.'
                   : 'Các câu đã nộp được khóa. Đáp án và giải thích sẽ mở sau khi hoàn tất toàn bài.',
-              style: designText(12, color: AppColors.grey800),
+              style: designText(AppTextSizes.sm, color: AppColors.grey800),
             ),
           ],
         ),
@@ -454,17 +471,15 @@ class _ReviewPageState extends State<ReviewPage> {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 40),
           shape: const StadiumBorder(),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          backgroundColor: selected ? AppColors.primary25 : Colors.white,
-          side: BorderSide(
-            color: selected ? AppColors.primary500 : AppColors.grey200,
-          ),
+          padding: AppSpacing.horizontal20,
+          backgroundColor: selected ? AppColors.primary25 : AppColors.white,
+          side: selected ? AppBorders.primarySide : AppBorders.outlineSide,
         ),
         onPressed: onPressed,
         child: Text(
           text,
           style: designText(
-            14,
+            AppTextSizes.base,
             color: selected ? AppColors.primary500 : AppColors.grey900,
           ),
         ),

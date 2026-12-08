@@ -144,9 +144,9 @@ class _GrammarGroupTopicBox extends StatelessWidget {
     final double topPad = isFirst ? 5.0 : 3.5;
     final double bottomPad = isLast ? 13.0 : 3.5;
     final BorderRadius bottomRadius = isLast
-        ? const BorderRadius.vertical(bottom: Radius.circular(18))
+        ? AppRadius.bottom(AppRadius.r18)
         : BorderRadius.zero;
-    const BorderSide borderSide = BorderSide(color: _kExpandedCardBorder);
+    final BorderSide borderSide = AppBorders.side(_kExpandedCardBorder);
 
     return Container(
       decoration: BoxDecoration(
@@ -155,7 +155,7 @@ class _GrammarGroupTopicBox extends StatelessWidget {
         border: Border(
           left: borderSide,
           right: borderSide,
-          bottom: isLast ? borderSide : BorderSide.none,
+          bottom: isLast ? borderSide : AppBorders.none,
         ),
       ),
       child: CustomPaint(
@@ -167,7 +167,7 @@ class _GrammarGroupTopicBox extends StatelessWidget {
           isLast: isLast,
         ),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
+          padding: AppSpacing.fromLTRB(
             metrics.treeIndent,
             topPad,
             metrics.treeRight,
@@ -212,8 +212,8 @@ class _GrammarLeafTile extends StatelessWidget {
       Color lvlFg,
     ) = switch (status) {
       'COMPLETED' => (
-        const Color(0xFFFAFDFB),
-        const Color(0xFFD7E7DD),
+        AppColors.mint10,
+        AppColors.mint170,
         AppColors.primary25,
         AppColors.primary700,
       ),
@@ -221,7 +221,7 @@ class _GrammarLeafTile extends StatelessWidget {
         AppColors.warning0,
         AppColors.warning25,
         AppColors.warning25,
-        const Color(0xFF8A520F),
+        AppColors.amber900,
       ),
       'LOCKED' => (
         AppColors.grey50,
@@ -230,29 +230,29 @@ class _GrammarLeafTile extends StatelessWidget {
         AppColors.grey800,
       ),
       _ => (
-        const Color(0xFFEEF5FF),
-        const Color(0xFFC8DBFA),
-        const Color(0xFFDBE9FF),
-        const Color(0xFF315A8A),
+        AppColors.blue75,
+        AppColors.blue250,
+        AppColors.blue150,
+        AppColors.petrolSlate,
       ),
     };
 
     return Material(
       color: bgColor,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: AppRadius.smRadius,
       child: InkWell(
         key: ValueKey<String>('grammar-topic-${topic.code}'),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.smRadius,
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
-          padding: EdgeInsets.symmetric(
+          padding: AppSpacing.symmetric(
             horizontal: metrics.leafPadX,
-            vertical: 6,
+            vertical: AppSpacing.s6,
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: borderColor),
+            borderRadius: AppRadius.smRadius,
+            border: AppBorders.solid(borderColor),
           ),
           child: Row(
             children: <Widget>[
@@ -262,25 +262,23 @@ class _GrammarLeafTile extends StatelessWidget {
                     minWidth: metrics.leafLvlWidth,
                     minHeight: metrics.leafLvlHeight,
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: AppSpacing.symmetric(horizontal: AppSpacing.xs),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: lvlBg,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: AppRadius.xsRadius,
                   ),
                   child: Text(
                     topic.cefrLevel,
-                    style: TextStyle(
-                      fontFamily: AppTextStyles.fontFamily,
-                      fontFamilyFallback: AppTextStyles.fontFallback,
-                      fontSize: metrics.leafLvlFontSize,
-                      fontWeight: FontWeight.w700,
+                    style: AppTextStyles.custom(
+                      size: metrics.leafLvlFontSize,
+                      weight: FontWeight.w700,
                       height: 1.0,
                       color: lvlFg,
                     ),
                   ),
                 ),
-                SizedBox(width: metrics.leafGap),
+                AppSpacing.gapW(metrics.leafGap),
               ],
               Expanded(
                 child: Column(
@@ -289,37 +287,31 @@ class _GrammarLeafTile extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       topic.titleVi,
-                      style: TextStyle(
-                        fontFamily: AppTextStyles.fontFamily,
-                        fontFamilyFallback: AppTextStyles.fontFallback,
-                        fontSize: metrics.leafTitleSize,
-                        fontWeight: FontWeight.w600,
+                      style: AppTextStyles.custom(
+                        size: metrics.leafTitleSize,
+                        weight: FontWeight.w600,
                         height: 1.3,
                         color: isLocked ? AppColors.grey800 : AppColors.grey900,
                       ),
                     ),
                     if (isInProgress) ...<Widget>[
-                      const SizedBox(height: 2),
+                      AppSpacing.gapH2,
                       Text(
                         'Đang học',
-                        style: TextStyle(
-                          fontFamily: AppTextStyles.fontFamily,
-                          fontFamilyFallback: AppTextStyles.fontFallback,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                        style: AppTextStyles.custom(
+                          size: AppTextSizes.xs,
+                          weight: FontWeight.w600,
                           height: 1.2,
                           color: lvlFg,
                         ),
                       ),
                     ] else if (isLocked) ...<Widget>[
-                      const SizedBox(height: 2),
-                      const Text(
+                      AppSpacing.gapH2,
+                      Text(
                         'Cần học trước',
-                        style: TextStyle(
-                          fontFamily: AppTextStyles.fontFamily,
-                          fontFamilyFallback: AppTextStyles.fontFallback,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
+                        style: AppTextStyles.custom(
+                          size: AppTextSizes.xs,
+                          weight: FontWeight.w500,
                           height: 1.2,
                           color: AppColors.grey800,
                         ),
@@ -328,7 +320,7 @@ class _GrammarLeafTile extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(width: metrics.leafGap),
+              AppSpacing.gapW(metrics.leafGap),
               if (isDone)
                 Semantics(
                   label: 'Đã xong',
@@ -337,8 +329,8 @@ class _GrammarLeafTile extends StatelessWidget {
                     height: metrics.leafIndSize,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.primary600,
+                      border: AppBorders.solid(
+                        AppColors.primary600,
                         width: 1.8,
                       ),
                     ),

@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import 'progress_charts_widgets.dart';
 
@@ -65,10 +68,10 @@ class ProgressSectionCardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+    padding: AppSpacing.fromLTRB(16, 20, 16, 12),
     decoration: const BoxDecoration(
-      color: Colors.white,
-      border: Border(bottom: BorderSide(color: AppColors.grey100)),
+      color: AppColors.white,
+      border: Border(bottom: AppBorders.subtleSide),
     ),
     child: Row(
       children: [
@@ -78,12 +81,12 @@ class ProgressSectionCardHeader extends StatelessWidget {
             height: 32,
             decoration: const BoxDecoration(
               color: AppColors.primary25,
-              borderRadius: BorderRadius.all(Radius.circular(10)),
+              borderRadius: AppRadius.smRadius,
             ),
             alignment: Alignment.center,
             child: Icon(icon, size: 18, color: AppColors.primary700),
           ),
-          const SizedBox(width: 10),
+          AppSpacing.gapW10,
         ],
         Expanded(child: Text(title, style: designHeading(20))),
       ],
@@ -301,7 +304,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
 
     return ProgressSurfaceCard(
       key: const Key('progressRoadmapCard'),
-      padding: EdgeInsets.all(narrow ? 16 : 20),
+      padding: AppSpacing.all(narrow ? 16 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -309,11 +312,11 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
             title: 'Lộ trình CEFR',
             icon: Icons.route_rounded,
             trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: AppSpacing.badgePadding,
               decoration: BoxDecoration(
                 color: ProgressPalette.amberBg,
                 borderRadius: AppRadius.pill,
-                border: Border.all(color: ProgressPalette.amberBorder),
+                border: AppBorders.solid(ProgressPalette.amberBorder),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -323,7 +326,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                     size: 13,
                     color: ProgressPalette.amberAccent,
                   ),
-                  const SizedBox(width: 4),
+                  AppSpacing.gapW4,
                   Text(
                     'Mục tiêu $target',
                     maxLines: 1,
@@ -340,14 +343,14 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
             ),
           ),
           if (widget.loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 28),
+            Padding(
+              padding: AppSpacing.symmetric(vertical: 28),
               child: Center(
                 child: CircularProgressIndicator(color: AppColors.primary500),
               ),
             )
           else if (selected != null) ...[
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             LayoutBuilder(
               builder: (context, constraints) {
                 const double edgePad = 6.0;
@@ -368,10 +371,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                   key: const Key('progressRoadmapTrackScroll'),
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: edgePad,
-                    vertical: 6,
-                  ),
+                  padding: AppSpacing.symmetric(horizontal: edgePad, vertical: 6),
                   child: SizedBox(
                     width: trackWidth,
                     child: Stack(
@@ -462,7 +462,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
             ),
             if (widget.canTogglePreviousLevels &&
                 widget.onTogglePreviousLevels != null) ...[
-              const SizedBox(height: 10),
+              AppSpacing.gapH10,
               SizedBox(
                 width: double.infinity,
                 child: Material(
@@ -474,13 +474,10 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                     onTap: widget.onTogglePreviousLevels,
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 40),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
+                      padding: AppSpacing.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         borderRadius: AppRadius.pill,
-                        border: Border.all(color: ProgressPalette.slate200),
+                        border: AppBorders.solid(ProgressPalette.slate200),
                       ),
                       alignment: Alignment.center,
                       child: Text(

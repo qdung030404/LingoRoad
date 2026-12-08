@@ -213,7 +213,7 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
             : RefreshIndicator(
                 onRefresh: widget.controller.loadOverview,
                 child: ListView(
-                  padding: EdgeInsets.symmetric(
+                  padding: AppSpacing.symmetric(
                     horizontal: AppSpacing.horizontal(context),
                     vertical: AppSpacing.md,
                   ),
@@ -310,7 +310,7 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
             decoration: BoxDecoration(
               color: AppColors.error0,
               borderRadius: AppRadius.cardRadius,
-              border: Border.all(color: AppColors.error50),
+              border: AppBorders.solid(AppColors.error50),
             ),
             child: Text(
               'Bạn đang trong thời gian chờ 7 ngày. Mở khóa lại vào ${formatVietnamDateTime(cooldown)} (GMT+7).',
@@ -385,7 +385,7 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
           decoration: BoxDecoration(
             color: AppColors.primary25,
             borderRadius: AppRadius.cardRadius,
-            border: Border.all(color: AppColors.primary300),
+            border: AppBorders.solid(AppColors.primary300),
             boxShadow: AppShadows.level1,
           ),
           child: Column(
@@ -516,10 +516,7 @@ class _HubStageCard extends StatelessWidget {
               ),
               AppSpacing.gapSm,
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xs,
-                ),
+                padding: AppSpacing.chipSmPadding,
                 decoration: BoxDecoration(
                   color: badgeBg,
                   borderRadius: AppRadius.tagRadius,

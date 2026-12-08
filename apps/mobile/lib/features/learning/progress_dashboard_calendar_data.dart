@@ -62,17 +62,15 @@ extension _ProgressDashboardCalendarData on _ProgressDashboardState {
     return Container(
       width: 52,
       height: 52,
-      padding: const EdgeInsets.all(2),
+      padding: AppSpacing.all2,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
+        color: AppColors.white.withValues(alpha: 0.92),
         shape: BoxShape.circle,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x2E0D2616),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.single(
+          color: AppColors.emeraldMist18,
+          blurRadius: 8,
+          offset: const Offset(0, 2),
+        ),
       ),
       child: ClipOval(
         child: trimmed.isNotEmpty

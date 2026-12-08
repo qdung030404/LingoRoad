@@ -3,7 +3,7 @@ part of 'writing_task_page.dart';
 extension _WritingTaskCompose on _WritingTaskPageState {
   OutlineInputBorder _editorBorder(Color color) => OutlineInputBorder(
     borderRadius: AppRadius.tagRadius,
-    borderSide: BorderSide(color: color, width: 1.5),
+    borderSide: AppBorders.side(color, width: 1.5),
   );
 
   ({
@@ -93,7 +93,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildPromptCard(isNarrow: isNarrow, disableAnim: disableAnim),
-        const SizedBox(height: 14),
+        AppSpacing.gapH14,
         _buildComposerCard(
           wcLabel: wcLabel,
           wcColor: wcColor,
@@ -122,7 +122,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 10),
+                AppSpacing.gapH10,
                 ContextualLookupText.plain(
                   _currentItem.prompt,
                   lessonWords: _currentItem.promptVocabulary,
@@ -132,9 +132,9 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                     height: 1.56,
                   ),
                 ),
-                const SizedBox(height: 10),
+                AppSpacing.gapH10,
                 const Divider(height: 1, color: AppColors.grey50),
-                const SizedBox(height: 10),
+                AppSpacing.gapH10,
                 Text(
                   'Chạm hoặc nhấn giữ từ tiếng Anh để tra nghĩa',
                   style: designText(
@@ -146,7 +146,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
               ],
             )
           : Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: AppSpacing.top8,
               child: ContextualLookupText.plain(
                 _currentItem.prompt,
                 maxLines: 1,
@@ -161,7 +161,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
     );
 
     return _buildWhiteCard(
-      padding: EdgeInsets.all(isNarrow ? 14 : 16),
+      padding: AppSpacing.all(isNarrow ? 14 : 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -183,7 +183,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                         color: AppColors.primary700,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     Flexible(
                       child: Text(
                         'Đề bài yêu cầu',
@@ -198,7 +198,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Material(
                 color: AppColors.primary25,
                 borderRadius: AppRadius.tagRadius,
@@ -210,10 +210,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 34),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 5,
-                      ),
+                      padding: AppSpacing.symmetric(horizontal: 9, vertical: 5),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -226,7 +223,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                               height: 1.2,
                             ),
                           ),
-                          const SizedBox(width: 2),
+                          AppSpacing.gapW2,
                           AnimatedRotation(
                             turns: _promptExpanded ? 0.0 : 0.5,
                             duration: animDuration,
@@ -342,7 +339,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
         .clamp(_minEditorHeight, maxHeight);
 
     return _buildWhiteCard(
-      padding: EdgeInsets.all(isNarrow ? 14 : 16),
+      padding: AppSpacing.all(isNarrow ? 14 : 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -360,10 +357,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                 ),
                 AnimatedContainer(
                   duration: animDuration,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
+                  padding: AppSpacing.badgePadding,
                   decoration: BoxDecoration(
                     color: wcPillBg,
                     borderRadius: AppRadius.pill,
@@ -382,7 +376,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           ClipRRect(
             borderRadius: AppRadius.pill,
             child: Container(
@@ -410,7 +404,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           AnimatedContainer(
             duration: _resizingEditor ? Duration.zero : animDuration,
             curve: _springCurve,
@@ -439,7 +433,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                 ),
                 filled: true,
                 fillColor: AppColors.grey50,
-                contentPadding: const EdgeInsets.all(16),
+                contentPadding: AppSpacing.allMd,
                 border: _editorBorder(
                   hasError ? AppColors.error100 : AppColors.grey200,
                 ),
@@ -460,7 +454,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
             maxHeight: maxHeight,
           ),
           if (_validationError != null) ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Text(
               _validationError!,
               style: designText(
@@ -471,9 +465,9 @@ extension _WritingTaskCompose on _WritingTaskPageState {
               ),
             ),
           ],
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           const Divider(height: 1, color: AppColors.grey50),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           SizedBox(
             width: double.infinity,
             child: Wrap(
@@ -493,7 +487,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                         color: AppColors.primary500,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    AppSpacing.gapW6,
                     Flexible(
                       child: Text(
                         _autosaveStatus,

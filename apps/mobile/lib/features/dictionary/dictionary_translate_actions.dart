@@ -113,11 +113,11 @@ extension _DictionaryTranslateActions on _DictionaryTranslatePaneState {
 
   Widget _buildModelDownloadCard(OfflineDictionaryController ctrl) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: AppSpacing.all14,
       decoration: BoxDecoration(
-        color: DictionaryPalette.petrolBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: DictionaryPalette.petrolBorder),
+        color: AppColors.petrolBg,
+        borderRadius: AppRadius.cardRadius,
+        border: AppBorders.solid(AppColors.petrolBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,17 +128,17 @@ extension _DictionaryTranslateActions on _DictionaryTranslatePaneState {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(
-                  color: DictionaryPalette.petrolIconBg,
-                  borderRadius: BorderRadius.circular(10),
+                decoration: const BoxDecoration(
+                  color: AppColors.petrolIconBg,
+                  borderRadius: AppRadius.smRadius,
                 ),
                 child: const Icon(
                   Icons.translate_rounded,
                   size: 19,
-                  color: DictionaryPalette.petrolInk,
+                  color: AppColors.petrolInk,
                 ),
               ),
-              const SizedBox(width: 10),
+              AppSpacing.gapW10,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,16 +146,16 @@ extension _DictionaryTranslateActions on _DictionaryTranslatePaneState {
                     Text(
                       'Tải gói dịch câu ngoại tuyến (~30 MB)',
                       style: designText(
-                        13.5,
+                        AppTextSizes.md,
                         weight: FontWeight.w700,
-                        color: DictionaryPalette.petrolDarkInk,
+                        color: AppColors.petrolDarkInk,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    AppSpacing.gapH2,
                     Text(
                       'Tải một lần về máy để dịch cả câu Anh ↔ Việt tức thì, không cần AI hay Internet.',
                       style: designText(
-                        12.5,
+                        AppTextSizes.smPlus,
                         color: AppColors.grey700,
                         height: 1.4,
                       ),
@@ -166,19 +166,19 @@ extension _DictionaryTranslateActions on _DictionaryTranslatePaneState {
             ],
           ),
           if (ctrl.sentenceModelError != null) ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Text(
               ctrl.sentenceModelError!,
-              style: designText(12, color: AppColors.error200),
+              style: designText(AppTextSizes.sm, color: AppColors.error200),
             ),
           ],
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           SizedBox(
             height: 42,
             child: ElevatedButton.icon(
               key: const Key('downloadSentenceModelButton'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: DictionaryPalette.petrol,
+                backgroundColor: AppColors.petrol,
                 foregroundColor: AppColors.grey0,
                 elevation: 0,
                 minimumSize: const Size.fromHeight(42),
@@ -201,7 +201,7 @@ extension _DictionaryTranslateActions on _DictionaryTranslatePaneState {
                     ? 'Đang tải mô hình dịch câu…'
                     : 'Tải mô hình dịch câu ngay',
                 style: designText(
-                  13,
+                  AppTextSizes.mdSm,
                   weight: FontWeight.w600,
                   color: AppColors.grey0,
                 ),

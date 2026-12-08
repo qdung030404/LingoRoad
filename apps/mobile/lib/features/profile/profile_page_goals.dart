@@ -21,7 +21,7 @@ class _GoalsSummaryCard extends StatelessWidget {
     required String value,
     Key? valueKey,
   }) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+    padding: AppSpacing.all13,
     decoration: const BoxDecoration(
       color: ProfilePalette.bentoSurface,
       borderRadius: AppRadius.cardSm,
@@ -33,13 +33,13 @@ class _GoalsSummaryCard extends StatelessWidget {
           height: 40,
           decoration: BoxDecoration(
             color: ProfilePalette.paper,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: ProfilePalette.line),
+            borderRadius: AppRadius.cardSm,
+            border: AppBorders.solid(ProfilePalette.line),
           ),
           alignment: Alignment.center,
           child: ConceptSvgIcon(glyph, size: 19, color: ProfilePalette.accent),
         ),
-        const SizedBox(width: 11),
+        AppSpacing.gapW11,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,13 +48,13 @@ class _GoalsSummaryCard extends StatelessWidget {
               Text(
                 label,
                 style: designText(
-                  13,
+                  AppTextSizes.mdSm,
                   weight: FontWeight.w500,
                   color: ProfilePalette.muted,
                   height: 1.2,
                 ),
               ),
-              const SizedBox(height: 3),
+              AppSpacing.gapH3,
               Text(
                 value,
                 key: valueKey,
@@ -80,12 +80,12 @@ class _GoalsSummaryCard extends StatelessWidget {
     final isPrimary = rank == 1;
     return Container(
       key: ValueKey('goalSkillBadge-$kind'),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      padding: AppSpacing.tileTallPadding,
       decoration: BoxDecoration(
         color: isPrimary ? AppColors.primary25 : AppColors.grey5,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isPrimary ? AppColors.primary100 : ProfilePalette.line,
+        borderRadius: AppRadius.cardSm,
+        border: AppBorders.solid(
+          isPrimary ? AppColors.primary100 : ProfilePalette.line,
         ),
       ),
       child: Row(
@@ -101,20 +101,20 @@ class _GoalsSummaryCard extends StatelessWidget {
             child: Text(
               '#$rank',
               style: designText(
-                11,
+                AppTextSizes.xs,
                 weight: FontWeight.w800,
-                color: isPrimary ? Colors.white : ProfilePalette.accent,
+                color: isPrimary ? AppColors.white : ProfilePalette.accent,
                 height: 1.1,
               ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
           ),
-          const SizedBox(width: 8),
+          AppSpacing.gapW8,
           ConceptSvgIcon(
             learningKindGlyph(kind),
             size: 17,
             color: ProfilePalette.accent,
           ),
-          const SizedBox(width: 7),
+          AppSpacing.gapW7,
           Expanded(
             child: FittedBox(
               alignment: Alignment.centerLeft,
@@ -147,14 +147,14 @@ class _GoalsSummaryCard extends StatelessWidget {
     for (var i = 0; i < orderedKinds.length; i += 2) {
       final left = orderedKinds[i];
       final right = i + 1 < orderedKinds.length ? orderedKinds[i + 1] : null;
-      if (rows.isNotEmpty) rows.add(const SizedBox(height: 10));
+      if (rows.isNotEmpty) rows.add(AppSpacing.gapH10);
       rows.add(
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: _skillPillarBadge(left, i + 1)),
-              const SizedBox(width: 10),
+              AppSpacing.gapW10,
               Expanded(
                 child: right != null
                     ? _skillPillarBadge(right, i + 2)
@@ -202,19 +202,19 @@ class _GoalsSummaryCard extends StatelessWidget {
             onTap: onEditGoals,
             borderRadius: AppRadius.tagRadius,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              padding: AppSpacing.allXs,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'Chỉnh sửa',
                     style: designText(
-                      15,
+                      AppTextSizes.lg,
                       weight: FontWeight.w700,
                       color: ProfilePalette.accent,
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  AppSpacing.gapW4,
                   const ConceptSvgIcon(
                     ConceptGlyph.arrow,
                     size: 18,
@@ -225,23 +225,21 @@ class _GoalsSummaryCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
         Container(
           decoration: BoxDecoration(
             borderRadius: AppRadius.cardRadius,
-            boxShadow: [
-              BoxShadow(
-                color: ProfilePalette.heroShadow,
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: AppShadows.single(
+              color: ProfilePalette.heroShadow,
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
           ),
           child: Material(
             color: ProfilePalette.paper,
             shape: RoundedRectangleBorder(
               borderRadius: AppRadius.cardRadius,
-              side: const BorderSide(color: ProfilePalette.heroBorder),
+              side: AppBorders.side(ProfilePalette.heroBorder),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -249,13 +247,13 @@ class _GoalsSummaryCard extends StatelessWidget {
               hoverColor: ProfilePalette.hoverTint,
               onTap: onEditGoals,
               child: Padding(
-                padding: EdgeInsets.all(horizontalPad),
+                padding: AppSpacing.all(horizontalPad),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (isNarrow) ...[
                       purposeTile,
-                      const SizedBox(height: 10),
+                      AppSpacing.gapH10,
                       durationTile,
                     ] else
                       IntrinsicHeight(
@@ -263,18 +261,18 @@ class _GoalsSummaryCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Expanded(child: purposeTile),
-                            const SizedBox(width: 10),
+                            AppSpacing.gapW10,
                             Expanded(child: durationTile),
                           ],
                         ),
                       ),
-                    const SizedBox(height: 14),
+                    AppSpacing.gapH14,
                     const Divider(
                       height: 1,
                       thickness: 1,
                       color: ProfilePalette.line,
                     ),
-                    const SizedBox(height: 12),
+                    AppSpacing.gapH12,
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -282,18 +280,18 @@ class _GoalsSummaryCard extends StatelessWidget {
                           child: Text(
                             'Kỹ năng ưu tiên',
                             style: designText(
-                              14,
+                              AppTextSizes.base,
                               weight: FontWeight.w600,
                               color: ProfilePalette.muted,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.gapW8,
                         Text(
                           '${orderedKinds.length}/${allPreferredLearningKinds.length} đã chọn',
                           style:
                               designText(
-                                13.5,
+                                AppTextSizes.md,
                                 weight: FontWeight.w600,
                                 color: ProfilePalette.muted,
                               ).copyWith(
@@ -304,7 +302,7 @@ class _GoalsSummaryCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    AppSpacing.gapH10,
                     if (orderedKinds.isEmpty)
                       Text(
                         'Không đặt ưu tiên',

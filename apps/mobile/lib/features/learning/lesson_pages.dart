@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import 'learning_widgets.dart';
@@ -24,12 +26,12 @@ class GrammarLessonPage extends StatelessWidget {
         ),
       ),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         children: [
           learningHeading('Subject pronouns and\nverb to be', size: 28),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           learningBody('Đại từ chủ ngữ và động từ to be', size: 14),
-          const SizedBox(height: 24),
+          AppSpacing.gapH24,
           LearningCard(
             gap: 12,
             children: [
@@ -45,12 +47,12 @@ class GrammarLessonPage extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 24),
+          AppSpacing.gapH24,
           LearningCard(
             gap: 8,
             children: [
               learningHeading('Ví dụ mở đầu'),
-              const SizedBox(height: 4),
+              AppSpacing.gapH4,
               for (final parts in [
                 ['Hello! ', 'I am', ' Lan. ', 'I am', ' from Hanoi.'],
                 ['Lan ', 'is', ' a student.'],
@@ -65,7 +67,7 @@ class GrammarLessonPage extends StatelessWidget {
                         TextSpan(
                           text: parts[i],
                           style: i.isOdd
-                              ? const TextStyle(
+                              ? AppTextStyles.custom(
                                   color: AppColors.primary500,
                                   decoration: TextDecoration.underline,
                                 )
@@ -95,12 +97,12 @@ class VocabularyLessonPage extends StatelessWidget {
         onPressed: () => previewPush(context, VocabularyWordPage(model: model)),
       ),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         children: [
           learningHeading('Family and relationships', size: 28),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           learningBody('Gia đình và các mối quan hệ', size: 14),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           ClipRRect(
             borderRadius: AppRadius.cardRadius,
             child: const FigmaAsset(
@@ -110,7 +112,7 @@ class VocabularyLessonPage extends StatelessWidget {
               fit: BoxFit.cover,
             ),
           ),
-          const SizedBox(height: 24),
+          AppSpacing.gapH24,
           LearningCard(
             children: [
               learningHeading('Sau bài này bạn có thể'),
@@ -200,7 +202,7 @@ class _VocabularyWordPageState extends State<VocabularyWordPage> {
     showDragHandle: true,
     builder: (context) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: AppSpacing.allLg,
         child: Wrap(
           spacing: 12,
           runSpacing: 12,
@@ -243,7 +245,7 @@ class _VocabularyWordPageState extends State<VocabularyWordPage> {
           },
         ),
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpacing.allMd,
           children: [
             PreviewProgress(
               index: index,
@@ -252,7 +254,7 @@ class _VocabularyWordPageState extends State<VocabularyWordPage> {
               sections: true,
             ),
             FigmaCard(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.allMd,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -277,7 +279,7 @@ class _VocabularyWordPageState extends State<VocabularyWordPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.gapH16,
                   Row(
                     children: [
                       Expanded(
@@ -285,7 +287,7 @@ class _VocabularyWordPageState extends State<VocabularyWordPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             learningHeading(word[0], size: 36),
-                            const SizedBox(height: 8),
+                            AppSpacing.gapH8,
                             learningBody('${word[1]} · danh từ', size: 18),
                           ],
                         ),
@@ -299,7 +301,7 @@ class _VocabularyWordPageState extends State<VocabularyWordPage> {
                     ],
                   ),
                   const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    padding: AppSpacing.vertical16,
                     child: Divider(height: 1, color: AppColors.grey100),
                   ),
                   Text.rich(
@@ -308,7 +310,7 @@ class _VocabularyWordPageState extends State<VocabularyWordPage> {
                       children: [
                         TextSpan(
                           text: word[2].split(' ').take(2).join(' '),
-                          style: const TextStyle(
+                          style: AppTextStyles.custom(
                             color: AppColors.primary500,
                             decoration: TextDecoration.underline,
                           ),
@@ -319,7 +321,7 @@ class _VocabularyWordPageState extends State<VocabularyWordPage> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  AppSpacing.gapH8,
                   learningBody(word[3], size: 18),
                 ],
               ),

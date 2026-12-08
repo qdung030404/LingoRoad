@@ -35,12 +35,12 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
 
   OutlineInputBorder _singleLineBorder(Color color) => OutlineInputBorder(
     borderRadius: AppRadius.inputRadius,
-    borderSide: BorderSide(color: color, width: 1.5),
+    borderSide: AppBorders.side(color, width: 1.5),
   );
 
   OutlineInputBorder _multilineBorder(Color color) => OutlineInputBorder(
     borderRadius: AppRadius.tagRadius,
-    borderSide: BorderSide(color: color, width: 1.5),
+    borderSide: AppBorders.side(color, width: 1.5),
   );
 
   (int minWords, int maxWords) _wordRangeFor(String level) => switch (level) {
@@ -152,9 +152,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
       color: selected ? AppColors.primary25 : AppColors.grey0,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.tagRadius,
-        side: BorderSide(
-          color: selected ? AppColors.primary500 : AppColors.grey200,
-        ),
+        side: AppBorders.side(selected ? AppColors.primary500 : AppColors.grey200),
       ),
       child: InkWell(
         key: buttonKey,
@@ -163,7 +161,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: AppSpacing.chipCompactPadding,
             child: Center(
               child: Text(
                 label,
@@ -191,7 +189,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, bottomInset + 20),
+        padding: AppSpacing.fromLTRB(16, 0, 16, bottomInset + 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,17 +206,17 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            AppSpacing.gapH4,
             Text(
               'Nhập chủ đề bất kỳ để luyện tập và nhận đánh giá 4 tiêu chí CEFR từ AI.',
               style: designText(13, color: AppColors.grey800, height: 1.4),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             Text(
               'Chủ đề / Thể loại viết',
               style: designText(13, weight: FontWeight.w600),
             ),
-            const SizedBox(height: 6),
+            AppSpacing.gapH6,
             Column(
               spacing: 8,
               children: [
@@ -259,12 +257,12 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                   ),
               ],
             ),
-            const SizedBox(height: 14),
+            AppSpacing.gapH14,
             Text(
               'Cấp độ mục tiêu (CEFR)',
               style: designText(13, weight: FontWeight.w600),
             ),
-            const SizedBox(height: 6),
+            AppSpacing.gapH6,
             Column(
               spacing: 8,
               children: [
@@ -290,12 +288,12 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                   ),
               ],
             ),
-            const SizedBox(height: 14),
+            AppSpacing.gapH14,
             Text(
               'Tên chủ đề ngắn (tùy chọn)',
               style: designText(13, weight: FontWeight.w600),
             ),
-            const SizedBox(height: 6),
+            AppSpacing.gapH6,
             TextField(
               key: const Key('customWritingTitleInput'),
               controller: _titleController,
@@ -307,10 +305,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                 hintStyle: designText(14, color: AppColors.grey600),
                 filled: true,
                 fillColor: AppColors.grey50,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
+                contentPadding: AppSpacing.inputPadding,
                 border: _singleLineBorder(AppColors.grey200),
                 enabledBorder: _singleLineBorder(AppColors.grey200),
                 focusedBorder: _singleLineBorder(AppColors.primary500),
@@ -318,7 +313,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                 focusedErrorBorder: _singleLineBorder(AppColors.error100),
               ),
             ),
-            const SizedBox(height: 14),
+            AppSpacing.gapH14,
             Row(
               children: [
                 Expanded(
@@ -332,10 +327,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                   onPressed: _fillSamplePrompt,
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primary700,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
+                    padding: AppSpacing.chipSmPadding,
                     minimumSize: const Size(0, 36),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -343,7 +335,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            AppSpacing.gapH6,
             TextField(
               key: const Key('customWritingPromptInput'),
               controller: _promptController,
@@ -364,7 +356,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                 hintStyle: designText(14, color: AppColors.grey600),
                 filled: true,
                 fillColor: AppColors.grey50,
-                contentPadding: const EdgeInsets.all(16),
+                contentPadding: AppSpacing.allMd,
                 border: _multilineBorder(
                   hasError ? AppColors.error100 : AppColors.grey200,
                 ),
@@ -379,7 +371,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
               ),
             ),
             if (_validationError != null) ...[
-              const SizedBox(height: 6),
+              AppSpacing.gapH6,
               Text(
                 _validationError!,
                 style: designText(
@@ -389,7 +381,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                 ),
               ),
             ],
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             CustomAppButton(
               key: const Key('startCustomWritingPrompt'),
               text: 'Bắt đầu viết đề này',
@@ -553,14 +545,14 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
           title: 'Lịch sử luyện viết',
           titleStyle: designHeading(18),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            padding: AppSpacing.fromLTRB(16, 16, 16, 12),
             children: [
               if (entries.isEmpty)
                 learningBody('Chưa có lượt luyện viết nào trong lịch sử.')
               else
                 for (final entry in entries)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: AppSpacing.bottom10,
                     child: _buildHistoryCard(entry.$1, entry.$2, entry.$3),
                   ),
             ],
@@ -588,7 +580,7 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
       color: AppColors.grey5,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.cardRadius,
-        side: const BorderSide(color: AppColors.grey100),
+        side: AppBorders.subtleSide,
       ),
       child: InkWell(
         key: ValueKey('writing-history-item-${item.id}'),
@@ -597,7 +589,7 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 80),
           child: Padding(
-            padding: const EdgeInsets.all(15),
+            padding: AppSpacing.all15,
             child: Row(
               children: [
                 Expanded(
@@ -605,7 +597,7 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(item.displayTitle, style: designHeading(18)),
-                      const SizedBox(height: 6),
+                      AppSpacing.gapH6,
                       Text(
                         meta,
                         style: designText(12, color: AppColors.grey800),
@@ -613,7 +605,7 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                AppSpacing.gapW12,
                 const Icon(
                   Icons.chevron_right_rounded,
                   size: 24,

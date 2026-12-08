@@ -53,19 +53,22 @@ class _AiTutorTypingIndicatorState extends State<AiTutorTypingIndicator>
         : (widget.label ?? 'LingoRoad đang phân tích câu hỏi…');
 
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      margin: AppSpacing.bottom16,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const AiTutorBrandAvatar(size: 30),
-          const SizedBox(width: 10),
+          AppSpacing.gapW10,
           Flexible(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: AppSpacing.symmetric(
+                horizontal: AppSpacing.s14,
+                vertical: AppSpacing.s11,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.grey0,
                 borderRadius: AppRadius.cardRadius,
-                border: Border.all(color: AppColors.grey100),
+                border: AppBorders.subtle,
                 boxShadow: AppShadows.level1,
               ),
               child: Row(
@@ -87,7 +90,9 @@ class _AiTutorTypingIndicatorState extends State<AiTutorTypingIndicator>
                             : (0.45 + 0.55 * (0.5 + 0.5 * math.sin(phase)))
                                   .clamp(0.35, 1.0);
                         return Padding(
-                          padding: EdgeInsets.only(right: index < 2 ? 4 : 0),
+                          padding: AppSpacing.only(
+                            right: index < 2 ? AppSpacing.xs : 0,
+                          ),
                           child: Transform.translate(
                             offset: Offset(0, dy),
                             child: Container(
@@ -105,7 +110,7 @@ class _AiTutorTypingIndicatorState extends State<AiTutorTypingIndicator>
                       }),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   Flexible(
                     child: AnimatedSwitcher(
                       duration: reduceMotion
@@ -150,23 +155,26 @@ class AiTutorChatInputBar extends StatelessWidget {
   final int maxLength;
   final String? hint;
 
-  static final OutlineInputBorder _enabledBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(24),
-    borderSide: const BorderSide(color: AppColors.grey200),
+  static const OutlineInputBorder _enabledBorder = OutlineInputBorder(
+    borderRadius: AppRadius.dialogRadius,
+    borderSide: AppBorders.outlineSide,
   );
 
   static final OutlineInputBorder _focusedBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(24),
-    borderSide: const BorderSide(color: AppColors.primary500, width: 1.5),
+    borderRadius: AppRadius.dialogRadius,
+    borderSide: AppBorders.side(AppColors.primary500, width: 1.5),
   );
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 10, AppSpacing.md, 10),
-      decoration: const BoxDecoration(
+      padding: AppSpacing.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.s10,
+      ),
+      decoration: BoxDecoration(
         color: AppColors.grey0,
-        border: Border(top: BorderSide(color: AppColors.grey100)),
+        border: Border(top: AppBorders.subtleSide),
       ),
       child: ValueListenableBuilder<TextEditingValue>(
         valueListenable: controller,
@@ -200,9 +208,9 @@ class AiTutorChatInputBar extends StatelessWidget {
                         isDense: true,
                         filled: true,
                         fillColor: AppColors.grey25,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
+                        contentPadding: AppSpacing.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.s12,
                         ),
                         border: _enabledBorder,
                         enabledBorder: _enabledBorder,
@@ -210,7 +218,7 @@ class AiTutorChatInputBar extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   AnimatedScale(
                     scale: isActive ? 1.0 : 0.94,
                     duration: (MediaQuery.maybeDisableAnimationsOf(context) ??
@@ -219,8 +227,8 @@ class AiTutorChatInputBar extends StatelessWidget {
                         : const Duration(milliseconds: 160),
                     curve: Curves.easeOutBack,
                     child: SizedBox(
-                      width: 42,
-                      height: 42,
+                      width: AppSpacing.s22 + AppSpacing.s20,
+                      height: AppSpacing.s22 + AppSpacing.s20,
                       child: IconButton(
                         key: const Key('aiTutorSendButton'),
                         tooltip: 'Gửi cho LingoRoad',
@@ -235,7 +243,7 @@ class AiTutorChatInputBar extends StatelessWidget {
                           disabledBackgroundColor: AppColors.grey100,
                           disabledForegroundColor: AppColors.grey500,
                           elevation: 0,
-                          padding: EdgeInsets.zero,
+                          padding: AppSpacing.zero,
                           shape: const CircleBorder(),
                           animationDuration: const Duration(milliseconds: 180),
                         ),
@@ -247,7 +255,10 @@ class AiTutorChatInputBar extends StatelessWidget {
               ),
               if (charCount >= 350)
                 Padding(
-                  padding: const EdgeInsets.only(top: 4, right: 52),
+                  padding: AppSpacing.only(
+                    top: AppSpacing.xs,
+                    right: AppSpacing.s52,
+                  ),
                   child: Text(
                     '$charCount/$maxLength',
                     key: const Key('aiTutorCharCounter'),

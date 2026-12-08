@@ -321,31 +321,25 @@ class _SkillsRadarInteractiveChartState
                         duration: chipAnimDur,
                         curve: kProgressSpringCurve,
                         child: Material(
-                          color: Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
+                          color: AppColors.transparent,
+                          borderRadius: AppRadius.smRadius,
                           child: InkWell(
                             key: ValueKey('radarLabel_${skill.skillKey}'),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: AppRadius.smRadius,
                             onTap: () => widget.onSelect(i),
                             child: AnimatedContainer(
                               duration: chipAnimDur,
                               curve: Curves.easeOutCubic,
                               constraints: const BoxConstraints(minHeight: 38),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 4,
-                              ),
+                              padding: AppSpacing.symmetric(horizontal: 6, vertical: 4),
                               decoration: BoxDecoration(
                                 color: isSel
                                     ? pal.cardTint
                                     : ProgressPalette.white,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: isSel
+                                borderRadius: AppRadius.smRadius,
+                                border: AppBorders.solid(isSel
                                       ? pal.stripe
-                                      : ProgressPalette.slate200,
-                                  width: isSel ? 1.4 : 1.0,
-                                ),
+                                      : ProgressPalette.slate200, width: isSel ? 1.4 : 1.0),
                               ),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -371,7 +365,7 @@ class _SkillsRadarInteractiveChartState
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 1.5),
+                                  AppSpacing.gapH1_5,
                                   FittedBox(
                                     fit: BoxFit.scaleDown,
                                     child: Row(
@@ -385,7 +379,7 @@ class _SkillsRadarInteractiveChartState
                                             shape: BoxShape.circle,
                                           ),
                                         ),
-                                        const SizedBox(width: 4),
+                                        AppSpacing.gapW4,
                                         Text(
                                           '$score%',
                                           maxLines: 1,
@@ -487,7 +481,7 @@ class _SkillsRadarPainter extends CustomPainter {
     const rings = [
       (1.0, ProgressPalette.slate25, ProgressPalette.slate200, 1.2),
       (0.75, ProgressPalette.white, ProgressPalette.slate200, 1.0),
-      (0.50, Color(0xFFFAFCFE), ProgressPalette.slate100, 1.0),
+      (0.50, AppColors.slate10, ProgressPalette.slate100, 1.0),
       (0.25, ProgressPalette.white, ProgressPalette.slate100, 1.0),
     ];
     for (final (ratio, fill, stroke, sw) in rings) {
@@ -585,8 +579,8 @@ class _SkillsRadarPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            const Color(0x4D59B070).withValues(alpha: 0.30 * revealT),
-            const Color(0x241E713B).withValues(alpha: 0.14 * revealT),
+            AppColors.primary500Alpha30.withValues(alpha: 0.30 * revealT),
+            AppColors.primary700Alpha14.withValues(alpha: 0.14 * revealT),
           ],
         ).createShader(Rect.fromCircle(center: center, radius: radius)),
     );

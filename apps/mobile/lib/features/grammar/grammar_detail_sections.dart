@@ -57,17 +57,20 @@ class GrammarUsageSection extends StatelessWidget {
       elevated: elevated,
       children: <Widget>[
         for (int i = 0; i < notes.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: 10),
+          if (i > 0) AppSpacing.gapH10,
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Container(
                 constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                margin: const EdgeInsets.only(top: 1),
-                decoration: BoxDecoration(
+                padding: AppSpacing.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.xxs,
+                ),
+                margin: AppSpacing.top1,
+                decoration: const BoxDecoration(
                   color: AppColors.primary25,
-                  borderRadius: BorderRadius.circular(7),
+                  borderRadius: AppRadius.chipSmRadius,
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -80,7 +83,7 @@ class GrammarUsageSection extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 9),
+              AppSpacing.gapW9,
               Expanded(
                 child: Text(
                   notes[i].useCaseVi,
@@ -94,14 +97,14 @@ class GrammarUsageSection extends StatelessWidget {
             ],
           ),
           if (notes[i].signalWords.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 9),
+            AppSpacing.gapH9,
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
+              padding: AppSpacing.tileSmPadding,
+              decoration: const BoxDecoration(
                 color: AppColors.grey25,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.grey100),
+                borderRadius: AppRadius.cardSm,
+                border: AppBorders.subtle,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,21 +118,18 @@ class GrammarUsageSection extends StatelessWidget {
                       height: 1.3,
                     ),
                   ),
-                  const SizedBox(height: 7),
+                  AppSpacing.gapH7,
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
                     children: <Widget>[
                       for (final String word in notes[i].signalWords)
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
+                          padding: AppSpacing.chipMdPadding,
                           decoration: BoxDecoration(
                             color: AppColors.surfaceLight,
                             borderRadius: AppRadius.tagRadius,
-                            border: Border.all(color: const Color(0xFFC6E8D1)),
+                            border: AppBorders.solid(AppColors.mint210),
                           ),
                           child: ContextualLookupText.plain(
                             word,
@@ -148,14 +148,17 @@ class GrammarUsageSection extends StatelessWidget {
             ),
           ],
           if (notes[i].commonMistakeVi != null) ...<Widget>[
-            const SizedBox(height: 9),
+            AppSpacing.gapH9,
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
-              decoration: BoxDecoration(
+              padding: AppSpacing.symmetric(
+                horizontal: AppSpacing.s11,
+                vertical: AppSpacing.s10,
+              ),
+              decoration: const BoxDecoration(
                 color: AppColors.warning0,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.warning25),
+                borderRadius: AppRadius.cardSm,
+                border: AppBorders.warningSoft,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,7 +166,7 @@ class GrammarUsageSection extends StatelessWidget {
                   Container(
                     width: 26,
                     height: 26,
-                    margin: const EdgeInsets.only(top: 1),
+                    margin: AppSpacing.top1,
                     decoration: BoxDecoration(
                       color: AppColors.warning200.withValues(alpha: 0.14),
                       borderRadius: AppRadius.tagRadius,
@@ -175,7 +178,7 @@ class GrammarUsageSection extends StatelessWidget {
                       color: AppColors.warning300,
                     ),
                   ),
-                  const SizedBox(width: 9),
+                  AppSpacing.gapW9,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,12 +192,12 @@ class GrammarUsageSection extends StatelessWidget {
                             height: 1.35,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        AppSpacing.gapH2,
                         ContextualLookupText.plain(
                           notes[i].commonMistakeVi!,
                           style: designText(
                             _detailBodySize,
-                            color: const Color(0xFF5E3A03),
+                            color: AppColors.amber980,
                             height: 1.5,
                           ),
                         ),
@@ -238,18 +241,18 @@ class GrammarExamplesSection extends StatelessWidget {
       elevated: elevated,
       children: <Widget>[
         for (int i = 0; i < examples.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: 9),
+          if (i > 0) AppSpacing.gapH9,
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            padding: AppSpacing.tileTallPadding,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: <Color>[Color(0xFFF6FCF8), Color(0xFFFBFEFC)],
+                colors: <Color>[AppColors.mint25, AppColors.mint5],
               ),
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: const Color(0xFFD3EEDC)),
+              borderRadius: AppRadius.cardCompactRadius,
+              border: AppBorders.solid(AppColors.mint180),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,12 +266,12 @@ class GrammarExamplesSection extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
+                AppSpacing.gapH6,
                 Container(
                   height: 1,
                   color: AppColors.primary700.withValues(alpha: 0.12),
                 ),
-                const SizedBox(height: 6),
+                AppSpacing.gapH6,
                 Text(
                   examples[i].translationVi,
                   style: designText(
@@ -317,20 +320,20 @@ class GrammarRelatedRoadmapSection extends StatelessWidget {
       children: <Widget>[
         if (prerequisites.isNotEmpty) ...<Widget>[
           _buildSubsectionHeader('Kiến thức cần nắm trước'),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           _buildGroupedRows(prerequisites),
         ],
         if (prerequisites.isNotEmpty && dependents.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           Container(height: 1, color: AppColors.grey100),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
         ],
         if (dependents.isNotEmpty) ...<Widget>[
           _buildSubsectionHeader(
             'Cấu trúc mở rộng tiếp theo',
             countLabel: '${dependents.length} cấu trúc',
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           _buildGroupedRows(dependents),
         ],
       ],
@@ -368,11 +371,11 @@ class GrammarRelatedRoadmapSection extends StatelessWidget {
 
   Widget _buildGroupedRows(List<GrammarRelatedTopic> items) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: AppRadius.cardCompactRadius,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.grey5,
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: AppRadius.cardCompactRadius,
           border: AppBorders.hairline(),
         ),
         child: Column(
@@ -380,21 +383,21 @@ class GrammarRelatedRoadmapSection extends StatelessWidget {
             for (int i = 0; i < items.length; i++) ...<Widget>[
               if (i > 0) Container(height: 1, color: AppColors.grey100),
               Material(
-                color: Colors.transparent,
+                color: AppColors.transparent,
                 child: InkWell(
                   key: ValueKey<String>('grammar-related-${items[i].code}'),
                   onTap: () => onTapTopic(items[i]),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 50),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 8,
+                      padding: AppSpacing.symmetric(
+                        horizontal: AppSpacing.s11,
+                        vertical: AppSpacing.sm,
                       ),
                       child: Row(
                         children: <Widget>[
                           badgeBuilder(items[i].cefrLevel),
-                          const SizedBox(width: 9),
+                          AppSpacing.gapW9,
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -409,7 +412,7 @@ class GrammarRelatedRoadmapSection extends StatelessWidget {
                                 if (items[i].titleEn
                                     .trim()
                                     .isNotEmpty) ...<Widget>[
-                                  const SizedBox(height: 1),
+                                  AppSpacing.gapH1,
                                   Text(
                                     items[i].titleEn,
                                     maxLines: 1,
@@ -423,7 +426,7 @@ class GrammarRelatedRoadmapSection extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          AppSpacing.gapW6,
                           if (items[i].learnerStatus == 'COMPLETED')
                             Semantics(
                               label: 'Đã hoàn thành',
@@ -439,7 +442,7 @@ class GrammarRelatedRoadmapSection extends StatelessWidget {
                               size: 15,
                               color: AppColors.grey500,
                             ),
-                          const SizedBox(width: 2),
+                          AppSpacing.gapW2,
                           const Icon(
                             Icons.chevron_right_rounded,
                             size: 18,
@@ -487,23 +490,17 @@ class GrammarPracticeDock extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surfaceLight.withValues(alpha: 0.96),
-        border: const Border(top: BorderSide(color: AppColors.grey100)),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: AppColors.grey900.withValues(alpha: 0.06),
-            offset: const Offset(0, -4),
-            blurRadius: 18,
-          ),
-        ],
+        border: const Border(top: AppBorders.subtleSide),
+        boxShadow: AppShadows.bottomBar,
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
+          padding: AppSpacing.fromLTRB(
             horizontalPadding,
-            8,
+            AppSpacing.sm,
             horizontalPadding,
-            10,
+            AppSpacing.s10,
           ),
           child: SizedBox(
             width: double.infinity,
@@ -513,13 +510,13 @@ class GrammarPracticeDock extends StatelessWidget {
                 backgroundColor: isDone
                     ? AppColors.primary700
                     : AppColors.grey900,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.white,
                 elevation: 0,
                 minimumSize: Size.fromHeight(isNarrow ? 44 : 46),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+                padding: AppSpacing.symmetric(
+                  horizontal: AppSpacing.s14,
+                  vertical: AppSpacing.sm,
                 ),
                 shape: const RoundedRectangleBorder(
                   borderRadius: AppRadius.pill,
@@ -534,14 +531,14 @@ class GrammarPracticeDock extends StatelessWidget {
                     isDone ? Icons.check_rounded : Icons.play_arrow_rounded,
                     size: 18,
                   ),
-                  const SizedBox(width: 7),
+                  AppSpacing.gapW7,
                   Flexible(
                     child: Text(
                       label,
                       textAlign: TextAlign.center,
                       style: AppTextStyles.button.copyWith(
                         fontSize: _detailBodySize,
-                        color: Colors.white,
+                        color: AppColors.white,
                       ),
                     ),
                   ),

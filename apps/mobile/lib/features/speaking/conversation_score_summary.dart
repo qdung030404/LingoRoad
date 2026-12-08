@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import 'assessment_details.dart';
 
@@ -87,7 +89,7 @@ class SpeakingScoreSummary extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: AppSpacing.all12,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Column(
@@ -117,7 +119,10 @@ class SpeakingScoreSummary extends StatelessWidget {
       children: [
         if (score case final value?) ...[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding: AppSpacing.pillMdPadding.copyWith(
+              left: AppSpacing.s10,
+              right: AppSpacing.s10,
+            ),
             decoration: BoxDecoration(
               color: color.withValues(alpha: .10),
               borderRadius: AppRadius.tagRadius,
@@ -134,7 +139,7 @@ class SpeakingScoreSummary extends StatelessWidget {
           ),
         ],
         if (description case final text?) ...[
-          if (score != null) const SizedBox(height: 8),
+          if (score != null) AppSpacing.gapH8,
           Text(text, style: designHeading(18)),
         ],
       ],
@@ -145,11 +150,11 @@ class SpeakingScoreSummary extends StatelessWidget {
     ];
     final hasNote = score != null || description != null;
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.grey100),
+      padding: AppSpacing.allMd,
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        borderRadius: AppRadius.lgRadius,
+        border: AppBorders.subtle,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,17 +177,17 @@ class SpeakingScoreSummary extends StatelessWidget {
           const Divider(height: 24, color: AppColors.grey100),
           if (large) ...[
             Align(alignment: Alignment.centerLeft, child: ring),
-            if (hasNote) ...[const SizedBox(height: 12), note],
+            if (hasNote) ...[AppSpacing.gapH12, note],
           ] else
             Row(
               children: [
                 ring,
-                const SizedBox(width: 20),
+                AppSpacing.gapW20,
                 Expanded(child: note),
               ],
             ),
           if (cards.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             if (large || cards.length == 1)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -200,7 +205,7 @@ class SpeakingScoreSummary extends StatelessWidget {
           ],
           if (partial)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: AppSpacing.top8,
               child: Text(
                 'Đánh giá chưa đầy đủ',
                 style: designText(13, color: AppColors.grey800),
@@ -225,10 +230,10 @@ class _Metric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      border: Border.all(color: AppColors.grey100),
-      borderRadius: BorderRadius.circular(10),
+    padding: AppSpacing.all10,
+    decoration: const BoxDecoration(
+      border: AppBorders.subtle,
+      borderRadius: AppRadius.smRadius,
     ),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -238,7 +243,7 @@ class _Metric extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title, style: designText(18, weight: FontWeight.w500)),
-            const SizedBox(height: 6),
+            AppSpacing.gapH6,
             Text(
               value?.toStringAsFixed(1) ?? '—',
               style: designHeading(24, color: scoreColor(value)),
@@ -251,7 +256,7 @@ class _Metric extends StatelessWidget {
                 color: AppColors.grey800,
               ),
             ),
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
           ],
         ),
         LinearProgressIndicator(

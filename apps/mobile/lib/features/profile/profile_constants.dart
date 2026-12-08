@@ -15,14 +15,14 @@ class ProfilePalette {
   static const Color line = AppColors.grey100;
 
   // Emerald Hero đồng bộ LearningGradientBackdrop (Home & Tiến độ)
-  static const Color heroGradientStart = Color(0xFF1F452A);
-  static const Color heroGradientMid = Color(0xFF2B6A3F);
-  static const Color heroGradientEnd = Color(0xFF4FA767);
-  static const Color heroGlow = Color(0x479DE8B8);
+  static const Color heroGradientStart = AppColors.heroGradientStart;
+  static const Color heroGradientMid = AppColors.heroGradientMid;
+  static const Color heroGradientEnd = AppColors.heroGradientEnd;
+  static const Color heroGlow = AppColors.heroGlow47;
   static const Color heroTextPrimary = AppColors.grey0;
-  static const Color heroTextMuted = Color(0xD9FFFFFF);
-  static const Color heroGlassBg = Color(0x2EFFFFFF);
-  static const Color heroGlassBorder = Color(0x3DFFFFFF);
+  static const Color heroTextMuted = AppColors.heroTextMuted;
+  static const Color heroGlassBg = AppColors.heroGlassBg;
+  static const Color heroGlassBorder = AppColors.heroGlassBorder;
   static const Color heroWarningDot = AppColors.warning50;
 
   static const Color heroBorder = AppColors.grey100;
@@ -48,8 +48,8 @@ class ProfilePalette {
   static const Color toggleOff = AppColors.grey300;
 
   // CEFR Road Chart 3 chặng
-  static const Color cefrChartStart = Color(0xFFECF8F0);
-  static const Color cefrChartMid = Color(0xFFF7FCF9);
+  static const Color cefrChartStart = AppColors.mint85;
+  static const Color cefrChartMid = AppColors.mint20;
   static const Color cefrChartEnd = AppColors.grey5;
   static const Color cefrChartBorder = AppColors.primary50;
   static const Color routeGuide = AppColors.grey200;
@@ -60,14 +60,14 @@ class ProfilePalette {
   static const Color routeJourneyEnd = AppColors.primary;
   static const Color routePassed = AppColors.primary200;
   static const Color routeFuture = AppColors.grey300;
-  static const Color routeAreaTop = Color(0x3859B070);
-  static const Color routeAreaBottom = Color(0x0359B070);
+  static const Color routeAreaTop = AppColors.primary500Alpha22;
+  static const Color routeAreaBottom = AppColors.primary500Alpha01;
   static const Color dotStroke = AppColors.grey500;
   static const Color dotFill = AppColors.grey0;
-  static const Color dotHalo = Color(0xB3FFFFFF);
+  static const Color dotHalo = AppColors.white70Glass;
   static const Color inputDotFill = AppColors.primaryDark;
   static const Color inputDotBorder = AppColors.grey0;
-  static const Color inputDotHalo = Color(0x8C9DE8B8);
+  static const Color inputDotHalo = AppColors.heroHalo55;
   static const Color goalDotStroke = AppColors.primaryDark;
   static const Color goalDotCore = AppColors.primary;
   static const Color goalDotHalo = AppColors.primary50;
@@ -80,13 +80,13 @@ class ProfilePalette {
   static const Color skillIconFg = AppColors.grey800;
   static const Color skillAdaptiveBg = AppColors.primary50;
   static const Color skillAdaptiveFg = AppColors.primaryDark;
-  static const Color skillAdaptiveSurface = Color(0xFFF2FBF5);
-  static const Color skillAdaptiveCardBorder = Color(0xFFB9E8C8);
+  static const Color skillAdaptiveSurface = AppColors.mint50;
+  static const Color skillAdaptiveCardBorder = AppColors.mint230;
   static const Color skillRowAdaptiveColor = AppColors.primary600;
   static const Color skillRowAdaptiveBg = AppColors.primary25;
   static const Color skillRowInactiveIconColor = AppColors.grey600;
   static const Color skillRowInactiveIconBg = AppColors.grey50;
-  static const Color skillSegmentFuture = Color(0xFFD3DBE6);
+  static const Color skillSegmentFuture = AppColors.slate160;
   static const Color retakeButtonBorder = AppColors.grey200;
   static const Color logoutBorder = AppColors.grey100;
   static const Color badgeBg = AppColors.grey5;
@@ -154,57 +154,57 @@ class SkillPillarPalette {
 SkillPillarPalette skillPillarPalette(String kind) => switch (kind) {
   // Đọc hiểu — Emerald / Forest
   'READING' => const SkillPillarPalette(
-    accent: Color(0xFF1B7239),
-    stripe: Color(0xFF38A160),
-    iconBg: Color(0xFFE5F6EC),
-    badgeBg: Color(0xFFEEFAF2),
-    badgeBorder: Color(0xFFBBE7C9),
-    cardTint: Color(0xFFF5FBF7),
+    accent: AppColors.emeraldRich,
+    stripe: AppColors.emeraldFern,
+    iconBg: AppColors.mint110,
+    badgeBg: AppColors.mint70,
+    badgeBorder: AppColors.mint225,
+    cardTint: AppColors.mint30,
   ),
   // Nghe hiểu — Ocean Blue
   'LISTENING' => const SkillPillarPalette(
-    accent: Color(0xFF1D5BD6),
-    stripe: Color(0xFF3B82F6),
-    iconBg: Color(0xFFE7F1FF),
-    badgeBg: Color(0xFFF0F6FF),
-    badgeBorder: Color(0xFFC3DBFF),
-    cardTint: Color(0xFFF6FAFF),
+    accent: AppColors.blue600,
+    stripe: AppColors.blue500,
+    iconBg: AppColors.blue100,
+    badgeBg: AppColors.blue50,
+    badgeBorder: AppColors.blue300,
+    cardTint: AppColors.blue25,
   ),
   // Ngữ pháp — Royal Violet / Indigo
   'GRAMMAR' => const SkillPillarPalette(
-    accent: Color(0xFF5B3FD6),
-    stripe: Color(0xFF7C5CFA),
-    iconBg: Color(0xFFEEE9FF),
-    badgeBg: Color(0xFFF5F2FF),
-    badgeBorder: Color(0xFFD5CAFF),
-    cardTint: Color(0xFFF9F7FF),
+    accent: AppColors.violet600,
+    stripe: AppColors.violet400,
+    iconBg: AppColors.violet125,
+    badgeBg: AppColors.violet75,
+    badgeBorder: AppColors.violet250,
+    cardTint: AppColors.violet25,
   ),
   // Từ vựng — Warm Amber
   'VOCABULARY' => const SkillPillarPalette(
-    accent: Color(0xFFB45309),
-    stripe: Color(0xFFE88B14),
-    iconBg: Color(0xFFFFF1DC),
-    badgeBg: Color(0xFFFFF8EB),
-    badgeBorder: Color(0xFFF8D69D),
-    cardTint: Color(0xFFFFFCF5),
+    accent: AppColors.amber750,
+    stripe: AppColors.amber500,
+    iconBg: AppColors.amber60,
+    badgeBg: AppColors.amber30,
+    badgeBorder: AppColors.amber110,
+    cardTint: AppColors.amber10,
   ),
   // Luyện nói — Deep Teal
   'SPEAKING' => const SkillPillarPalette(
-    accent: Color(0xFF0F766E),
-    stripe: Color(0xFF14B8A6),
-    iconBg: Color(0xFFCCFBF1),
-    badgeBg: Color(0xFFF0FDFA),
-    badgeBorder: Color(0xFF99F6E4),
-    cardTint: Color(0xFFF5FFFD),
+    accent: AppColors.teal700,
+    stripe: AppColors.teal500,
+    iconBg: AppColors.teal100,
+    badgeBg: AppColors.teal50,
+    badgeBorder: AppColors.teal200,
+    cardTint: AppColors.teal25,
   ),
   // Luyện viết — Berry Rose
   'WRITING' => const SkillPillarPalette(
-    accent: Color(0xFFBE185D),
-    stripe: Color(0xFFEC4899),
-    iconBg: Color(0xFFFCE7F3),
-    badgeBg: Color(0xFFFDF2F8),
-    badgeBorder: Color(0xFFFBCFE8),
-    cardTint: Color(0xFFFFF7FB),
+    accent: AppColors.rose700,
+    stripe: AppColors.rose500,
+    iconBg: AppColors.rose100,
+    badgeBg: AppColors.rose50,
+    badgeBorder: AppColors.rose200,
+    cardTint: AppColors.rose25,
   ),
   _ => const SkillPillarPalette(
     accent: AppColors.primaryDark,
@@ -212,7 +212,7 @@ SkillPillarPalette skillPillarPalette(String kind) => switch (kind) {
     iconBg: AppColors.primary50,
     badgeBg: AppColors.primary25,
     badgeBorder: AppColors.primary100,
-    cardTint: Color(0xFFF5FBF7),
+    cardTint: AppColors.mint30,
   ),
 };
 

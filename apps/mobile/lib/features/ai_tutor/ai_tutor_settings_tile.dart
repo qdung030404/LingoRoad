@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../profile/profile_constants.dart';
 
@@ -29,20 +31,20 @@ class AiTutorSettingsTile extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 64),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              padding: AppSpacing.inputPadding,
               child: Row(
                 children: [
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: AppColors.primary25,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.cardSm,
                     ),
                     alignment: Alignment.center,
                     child: const FigmaAsset('brand/logo', size: 26),
                   ),
-                  const SizedBox(width: 13),
+                  AppSpacing.gapW13,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,7 +60,7 @@ class AiTutorSettingsTile extends StatelessWidget {
                             color: ProfilePalette.ink,
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        AppSpacing.gapH3,
                         Text(
                           'Bong bóng hỏi đáp trên màn hình học',
                           maxLines: 1,
@@ -68,7 +70,7 @@ class AiTutorSettingsTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   switchBuilder(enabled),
                 ],
               ),

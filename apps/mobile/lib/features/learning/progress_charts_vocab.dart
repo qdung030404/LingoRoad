@@ -178,7 +178,7 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
             icon: Icons.style_outlined,
             trailing: ProgressTonePill(label: '${data.masteryPercent}% thuộc'),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           LayoutBuilder(
             builder: (context, constraints) {
               final bool stackVertical =
@@ -215,7 +215,7 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
               final Widget legend = Column(
                 children: [
                   for (var i = 0; i < segs.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 9),
+                    if (i > 0) AppSpacing.gapH9,
                     _buildLegendRow(segs[i], total),
                   ],
                 ],
@@ -224,25 +224,25 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
               if (stackVertical) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [donut, const SizedBox(height: 14), legend],
+                  children: [donut, AppSpacing.gapH14, legend],
                 );
               }
               return Row(
                 children: [
                   donut,
-                  const SizedBox(width: 16),
+                  AppSpacing.gapW16,
                   Expanded(child: legend),
                 ],
               );
             },
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           const Divider(
             height: 1,
             thickness: 1,
             color: ProgressPalette.slate50,
           ),
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           Row(
             children: [
               Expanded(
@@ -259,7 +259,7 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               ProgressActionPillButton(
                 key: const Key('progressVocabReviewBtn'),
                 label: ctaText,
@@ -284,7 +284,7 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
       duration: animDur,
       curve: kProgressSpringCurve,
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         borderRadius: AppRadius.pill,
         child: InkWell(
           key: ValueKey('vocabDonut_${seg.key}'),
@@ -294,14 +294,11 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
             duration: animDur,
             curve: Curves.easeOutCubic,
             constraints: const BoxConstraints(minHeight: 42),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: AppSpacing.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
               color: active ? ProgressPalette.slate25 : ProgressPalette.white,
               borderRadius: AppRadius.pill,
-              border: Border.all(
-                color: active ? seg.fillColor : ProgressPalette.slate100,
-                width: active ? 1.3 : 1.0,
-              ),
+              border: AppBorders.solid(active ? seg.fillColor : ProgressPalette.slate100, width: active ? 1.3 : 1.0),
             ),
             child: Row(
               children: [
@@ -313,7 +310,7 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 7),
+                AppSpacing.gapW7,
                 Expanded(
                   child: Text(
                     seg.label,
@@ -328,7 +325,7 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
                     ),
                   ),
                 ),
-                const SizedBox(width: 6),
+                AppSpacing.gapW6,
                 Text.rich(
                   TextSpan(
                     children: [

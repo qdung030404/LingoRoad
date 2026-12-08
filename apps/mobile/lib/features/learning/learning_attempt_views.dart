@@ -44,21 +44,19 @@ extension _LearningAttemptPageViews on _LearningAttemptPageState {
       color: correct
           ? AppColors.primary25
           : wrong
-          ? const Color(0xFFFFEEEE)
+          ? AppColors.error10
           : selected
           ? AppColors.grey50
-          : Colors.white,
+          : AppColors.white,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.cardSm,
-        side: BorderSide(
-          color: correct
+        side: AppBorders.side(correct
               ? AppColors.primary500
               : wrong
-              ? Colors.redAccent
+              ? AppColors.materialRedAccent
               : selected
               ? AppColors.grey900
-              : AppColors.grey200,
-        ),
+              : AppColors.grey200),
       ),
       child: InkWell(
         key: ValueKey('learning-option-${option['id']}'),
@@ -67,7 +65,7 @@ extension _LearningAttemptPageViews on _LearningAttemptPageState {
             ? null
             : () => controller.select(questionId, option['id'] as String),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpacing.allMd,
           child: Row(
             children: [
               Icon(
@@ -78,7 +76,7 @@ extension _LearningAttemptPageViews on _LearningAttemptPageState {
                     : Icons.radio_button_unchecked,
                 color: correct ? AppColors.primary500 : AppColors.grey800,
               ),
-              const SizedBox(width: 12),
+              AppSpacing.gapW12,
               Expanded(
                 child: ContextualLookupText.plain(
                   option['text'] as String,

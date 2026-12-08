@@ -33,10 +33,7 @@ class ProgressRecentActivitiesCard extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 40),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 8,
-                    ),
+                    padding: AppSpacing.symmetric(horizontal: 4, vertical: 8),
                     child: Center(
                       widthFactor: 1,
                       child: Text(
@@ -55,15 +52,15 @@ class ProgressRecentActivitiesCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           if (visible.isEmpty)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+              padding: AppSpacing.symmetric(horizontal: 14, vertical: 16),
               decoration: BoxDecoration(
                 color: ProgressPalette.slate25,
                 borderRadius: AppRadius.cardSm,
-                border: Border.all(color: ProgressPalette.slate100),
+                border: AppBorders.solid(ProgressPalette.slate100),
               ),
               child: Text(
                 'Chưa có hoạt động học tập gần đây',
@@ -77,7 +74,7 @@ class ProgressRecentActivitiesCard extends StatelessWidget {
             )
           else
             for (var i = 0; i < visible.length; i++) ...[
-              if (i > 0) const SizedBox(height: 10),
+              if (i > 0) AppSpacing.gapH10,
               ProgressStaggerEntrance(
                 index: i,
                 duration: const Duration(milliseconds: 280),
@@ -144,11 +141,11 @@ class ProgressActivityRow extends StatelessWidget {
         : '${pal.label} · ${item.dateShort}';
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: AppSpacing.all12,
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: ProgressPalette.slate100),
+        border: AppBorders.solid(ProgressPalette.slate100),
       ),
       child: Row(
         children: [
@@ -157,12 +154,12 @@ class ProgressActivityRow extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               color: pal.iconBg,
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: AppRadius.controlSmRadius,
             ),
             alignment: Alignment.center,
             child: Icon(pal.icon, size: 17, color: pal.accent),
           ),
-          const SizedBox(width: 9),
+          AppSpacing.gapW9,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,7 +176,7 @@ class ProgressActivityRow extends StatelessWidget {
                     height: 1.3,
                   ),
                 ),
-                const SizedBox(height: 2),
+                AppSpacing.gapH2,
                 Text(
                   meta,
                   maxLines: 1,
@@ -195,13 +192,13 @@ class ProgressActivityRow extends StatelessWidget {
             ),
           ),
           if (item.scoreText.isNotEmpty) ...[
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+              padding: AppSpacing.symmetric(horizontal: 8, vertical: 3.5),
               decoration: BoxDecoration(
                 color: pal.badgeBg,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: pal.badgeBorder),
+                borderRadius: AppRadius.tagRadius,
+                border: AppBorders.solid(pal.badgeBorder),
               ),
               child: Text(
                 item.scoreText,
@@ -230,7 +227,7 @@ Future<void> showProgressHistorySheet({
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.transparent,
+    backgroundColor: AppColors.transparent,
     builder: (sheetCtx) => _ProgressHistorySheet(
       activities: activities,
       onOpenHistory: onOpenHistory,
@@ -285,25 +282,25 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
         child: Container(
           decoration: const BoxDecoration(
             color: ProgressPalette.slate25,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: AppRadius.topXl,
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
               Container(
                 color: ProgressPalette.white,
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                padding: AppSpacing.fromLTRB(14, 10, 14, 12),
                 child: Column(
                   children: [
                     Container(
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFCBD6DF),
+                        color: AppColors.slate170,
                         borderRadius: AppRadius.pill,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    AppSpacing.gapH10,
                     Row(
                       children: [
                         Container(
@@ -311,7 +308,7 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                           height: 38,
                           decoration: const BoxDecoration(
                             color: AppColors.primary25,
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
+                            borderRadius: AppRadius.cardSm,
                           ),
                           alignment: Alignment.center,
                           child: const Icon(
@@ -320,7 +317,7 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                             color: AppColors.primary700,
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        AppSpacing.gapW10,
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,7 +331,7 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                                   height: 1.2,
                                 ).copyWith(fontWeight: FontWeight.w700),
                               ),
-                              const SizedBox(height: 2),
+                              AppSpacing.gapH2,
                               Text(
                                 '${widget.activities.length} hoạt động gần đây',
                                 maxLines: 1,
@@ -347,16 +344,16 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        AppSpacing.gapW10,
                         Semantics(
                           button: true,
                           label: 'Đóng bảng lịch sử',
                           child: Material(
                             color: ProgressPalette.slate50,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: AppRadius.cardSm,
                             child: InkWell(
                               key: const Key('progressHistorySheetClose'),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: AppRadius.cardSm,
                               onTap: () => Navigator.of(context).pop(),
                               child: const SizedBox(
                                 width: 44,
@@ -372,13 +369,13 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    AppSpacing.gapH10,
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
                           for (var i = 0; i < _filters.length; i++) ...[
-                            if (i > 0) const SizedBox(width: 6),
+                            if (i > 0) AppSpacing.gapW6,
                             _buildFilterChip(_filters[i].$1, _filters[i].$2),
                           ],
                         ],
@@ -403,7 +400,7 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                       ? Center(
                           key: ValueKey('historyEmpty_$_selectedFilter'),
                           child: Padding(
-                            padding: const EdgeInsets.all(20),
+                            padding: AppSpacing.all20,
                             child: ProgressSurfaceCard(
                               child: Text(
                                 'Chưa có bài $activeFilterLabel',
@@ -418,9 +415,9 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                         )
                       : ListView.separated(
                           key: ValueKey('historyList_$_selectedFilter'),
-                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
+                          padding: AppSpacing.fromLTRB(14, 12, 14, 20),
                           itemCount: filtered.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 9),
+                          separatorBuilder: (_, _) => AppSpacing.gapH9,
                           itemBuilder: (_, index) => ProgressActivityRow(
                             item: filtered[index],
                             backgroundColor: ProgressPalette.white,
@@ -433,11 +430,11 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                   top: false,
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-                    decoration: const BoxDecoration(
+                    padding: AppSpacing.fromLTRB(14, 10, 14, 12),
+                    decoration: BoxDecoration(
                       color: ProgressPalette.white,
                       border: Border(
-                        top: BorderSide(color: ProgressPalette.slate100),
+                        top: AppBorders.side(ProgressPalette.slate100),
                       ),
                     ),
                     child: Align(
@@ -471,7 +468,7 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
       button: true,
       selected: selected,
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         shape: const StadiumBorder(),
         child: InkWell(
           key: ValueKey('historyFilter_$key'),
@@ -481,17 +478,15 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
             duration: chipDur,
             curve: Curves.easeOutCubic,
             constraints: const BoxConstraints(minHeight: 36),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: AppSpacing.symmetric(horizontal: 12, vertical: 6),
             decoration: ShapeDecoration(
               color: selected
                   ? ProgressPalette.emerald700
                   : ProgressPalette.white,
               shape: StadiumBorder(
-                side: BorderSide(
-                  color: selected
+                side: AppBorders.side(selected
                       ? ProgressPalette.emerald700
-                      : ProgressPalette.slate200,
-                ),
+                      : ProgressPalette.slate200),
               ),
             ),
             child: Center(

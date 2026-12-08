@@ -51,27 +51,25 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
                 height: controlHeight,
                 decoration: BoxDecoration(
                   color: selected ? AppColors.primary700 : AppColors.grey0,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: AppRadius.smRadius,
                 ),
                 child: Material(
                   type: MaterialType.transparency,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: AppRadius.smRadius,
                   child: InkWell(
                     key: const ValueKey<String>('grammar-cefr-dropdown'),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadius.smRadius,
                     onTap: _toggleMenu,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: selected
-                              ? AppColors.primary700
-                              : AppColors.grey200,
+                        borderRadius: AppRadius.smRadius,
+                        border: AppBorders.solid(
+                          selected ? AppColors.primary700 : AppColors.grey200,
                         ),
                       ),
                       child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: compact ? 11 : 13,
+                        padding: AppSpacing.symmetric(
+                          horizontal: compact ? AppSpacing.s11 : AppSpacing.s13,
                         ),
                         child: AnimatedSize(
                           duration: animDuration,
@@ -91,24 +89,23 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
                                     size: 16,
                                     color: resolvedFg,
                                   ),
-                                  const SizedBox(width: 7),
+                                  AppSpacing.gapW7,
                                   Flexible(
                                     child: _FilterFadeGlideText(
                                       text: buttonLabel,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontFamily: AppTextStyles.fontFamily,
-                                        fontFamilyFallback:
-                                            AppTextStyles.fontFallback,
-                                        fontSize: compact ? 12.5 : 13.5,
-                                        fontWeight: FontWeight.w600,
+                                      style: AppTextStyles.custom(
+                                        size: compact
+                                            ? AppTextSizes.smPlus
+                                            : AppTextSizes.md,
+                                        weight: FontWeight.w600,
                                         height: 1.15,
                                         color: resolvedFg,
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
+                                  AppSpacing.gapW6,
                                   AnimatedRotation(
                                     turns: _menuController.isShowing ? 0.5 : 0,
                                     duration: animDuration,
@@ -139,22 +136,20 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
           height: controlHeight,
           decoration: BoxDecoration(
             color: _showSearch ? AppColors.primary700 : AppColors.primary25,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.smRadius,
           ),
           child: Material(
             type: MaterialType.transparency,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.smRadius,
             child: InkWell(
               key: const ValueKey<String>('grammar-search-toggle'),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadius.smRadius,
               onTap: () => _toggleSearch(ctrl),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: _showSearch
-                        ? AppColors.primary700
-                        : AppColors.primary100,
+                  borderRadius: AppRadius.smRadius,
+                  border: AppBorders.solid(
+                    _showSearch ? AppColors.primary700 : AppColors.primary100,
                   ),
                 ),
                 child: Center(
@@ -210,18 +205,18 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
       },
       child: Material(
         elevation: 8,
-        shadowColor: const Color(0x281A2029),
+        shadowColor: AppColors.grey900Alpha16,
         color: AppColors.grey0,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.mdRadius,
         child: Container(
           constraints: const BoxConstraints(
             minWidth: 236,
             maxWidth: 272,
             maxHeight: 400,
           ),
-          padding: const EdgeInsets.all(6),
+          padding: AppSpacing.all6,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.mdRadius,
             border: AppBorders.hairline(),
           ),
           child: SingleChildScrollView(
@@ -255,16 +250,16 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
                     widget.onTogglePreviousLevels != null) ...[
                   const Divider(height: 10, color: AppColors.grey100),
                   Material(
-                    color: const Color(0xFFF4FAF6),
-                    borderRadius: BorderRadius.circular(9),
+                    color: AppColors.mint35,
+                    borderRadius: AppRadius.controlSmRadius,
                     child: InkWell(
                       key: const Key('grammarTogglePreviousLevels'),
-                      borderRadius: BorderRadius.circular(9),
+                      borderRadius: AppRadius.controlSmRadius,
                       onTap: widget.onTogglePreviousLevels,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 9,
+                        padding: AppSpacing.symmetric(
+                          horizontal: AppSpacing.s10,
+                          vertical: AppSpacing.s9,
                         ),
                         child: Row(
                           children: <Widget>[
@@ -273,27 +268,24 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
                                 widget.showPreviousLevels
                                     ? 'Ẩn ${_previousRangeLabel()} ($prevCount)'
                                     : 'Hiện ${_previousRangeLabel()} ($prevCount)',
-                                style: const TextStyle(
-                                  fontFamily: AppTextStyles.fontFamily,
-                                  fontFamilyFallback:
-                                      AppTextStyles.fontFallback,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
+                                style: AppTextStyles.custom(
+                                  size: AppTextSizes.mdSm,
+                                  weight: FontWeight.w600,
                                   color: AppColors.primary800,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            AppSpacing.gapW8,
                             AnimatedContainer(
                               duration: const Duration(milliseconds: 150),
                               width: 34,
                             height: 20,
-                            padding: const EdgeInsets.all(2),
+                            padding: AppSpacing.all2,
                             decoration: BoxDecoration(
                               color: widget.showPreviousLevels
                                   ? AppColors.primary600
-                                  : const Color(0xFFCBD5E1),
-                              borderRadius: BorderRadius.circular(99),
+                                  : AppColors.slate175,
+                              borderRadius: AppRadius.buttonRadius,
                             ),
                             alignment: widget.showPreviousLevels
                                 ? Alignment.centerRight
@@ -367,21 +359,21 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
         ),
         filled: true,
         fillColor: AppColors.surfaceLight,
-        contentPadding: const EdgeInsets.symmetric(
+        contentPadding: AppSpacing.symmetric(
           horizontal: AppSpacing.sm,
-          vertical: 10,
+          vertical: AppSpacing.s10,
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.grey200),
+        border: const OutlineInputBorder(
+          borderRadius: AppRadius.cardSm,
+          borderSide: AppBorders.outlineSide,
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.grey200),
+        enabledBorder: const OutlineInputBorder(
+          borderRadius: AppRadius.cardSm,
+          borderSide: AppBorders.outlineSide,
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary500),
+        focusedBorder: const OutlineInputBorder(
+          borderRadius: AppRadius.cardSm,
+          borderSide: AppBorders.primarySide,
         ),
       ),
     );
@@ -392,10 +384,8 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
       alignment: Alignment.centerRight,
       child: Text(
         'Đang ẩn ${_previousRangeLabel()}',
-        style: const TextStyle(
-          fontFamily: AppTextStyles.fontFamily,
-          fontFamilyFallback: AppTextStyles.fontFallback,
-          fontSize: 12,
+        style: AppTextStyles.custom(
+          size: AppTextSizes.sm,
           color: AppColors.grey600,
         ),
       ),

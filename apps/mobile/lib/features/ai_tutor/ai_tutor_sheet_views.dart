@@ -187,11 +187,16 @@ class _SheetHeader extends StatelessWidget {
     final isWordChat = focusedWord != null && focusedWord!.trim().isNotEmpty;
     final actionColor = isSending ? AppColors.grey400 : AppColors.grey800;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 6, AppSpacing.xs, 8),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.s6,
+        AppSpacing.xs,
+        AppSpacing.sm,
+      ),
       child: Row(
         children: [
           const AiTutorBrandAvatar(size: 38, showOnlineDot: true),
-          const SizedBox(width: 10),
+          AppSpacing.gapW10,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +207,7 @@ class _SheetHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: designHeading(17, color: AppColors.grey900),
                 ),
-                const SizedBox(height: 2),
+                AppSpacing.gapH2,
                 Text(
                   'Trình độ $cefr · Còn $remainingQuota/$dailyLimit lượt hôm nay',
                   maxLines: 1,

@@ -115,25 +115,19 @@ class _RoleplayActivitiesCard extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: AppSpacing.all14,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.grey900.withValues(alpha: 0.06),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: AppBorders.subtle,
+        boxShadow: AppShadows.cardElevated,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (situationVi.isNotEmpty || goalVi.isNotEmpty) ...[
             FigmaCard(
-              padding: const EdgeInsets.all(14),
+              padding: AppSpacing.all14,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -143,9 +137,9 @@ class _RoleplayActivitiesCard extends StatelessWidget {
                         Container(
                           width: 34,
                           height: 34,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppColors.primary25,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: AppRadius.smRadius,
                           ),
                           child: const Icon(
                             Icons.auto_stories_outlined,
@@ -153,11 +147,11 @@ class _RoleplayActivitiesCard extends StatelessWidget {
                             color: AppColors.primary700,
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        AppSpacing.gapW10,
                         Text('Tình huống', style: designHeading(16)),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    AppSpacing.gapH10,
                     Text(
                       situationVi,
                       style: designText(
@@ -169,9 +163,9 @@ class _RoleplayActivitiesCard extends StatelessWidget {
                   ],
                   if (goalVi.isNotEmpty) ...[
                     if (situationVi.isNotEmpty) ...[
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH12,
                       const Divider(height: 1, color: AppColors.grey100),
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH12,
                     ],
                     Text(
                       'Mục tiêu',
@@ -181,7 +175,7 @@ class _RoleplayActivitiesCard extends StatelessWidget {
                         color: AppColors.primary700,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    AppSpacing.gapH4,
                     Text(
                       goalVi,
                       style: designText(
@@ -192,7 +186,7 @@ class _RoleplayActivitiesCard extends StatelessWidget {
                       ),
                     ),
                     if (goalEn.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                      AppSpacing.gapH2,
                       Text(
                         goalEn,
                         style: designText(
@@ -206,24 +200,29 @@ class _RoleplayActivitiesCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (tasks.isNotEmpty) const SizedBox(height: 10),
+            if (tasks.isNotEmpty) AppSpacing.gapH10,
           ],
           if (tasks.isNotEmpty)
             FigmaCard(
-              padding: EdgeInsets.zero,
+              padding: AppSpacing.zero,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                    padding: AppSpacing.fromLTRB(
+                      AppSpacing.s14,
+                      AppSpacing.s12,
+                      AppSpacing.s14,
+                      AppSpacing.sm,
+                    ),
                     child: Row(
                       children: [
                         Container(
                           width: 34,
                           height: 34,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppColors.primary25,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: AppRadius.smRadius,
                           ),
                           child: const Icon(
                             Icons.task_alt_rounded,
@@ -231,14 +230,14 @@ class _RoleplayActivitiesCard extends StatelessWidget {
                             color: AppColors.primary700,
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        AppSpacing.gapW10,
                         Expanded(
                           child: Text('Nhiệm vụ', style: designHeading(16)),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 3,
+                          padding: AppSpacing.symmetric(
+                            horizontal: AppSpacing.s9,
+                            vertical: AppSpacing.s3,
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.primary25,
@@ -305,16 +304,21 @@ class _RoleplayBottomActionSheet extends StatelessWidget {
       return Container(
         key: const ValueKey('roleplay-bottom-action-sheet'),
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          border: Border(top: BorderSide(color: AppColors.grey100)),
+        padding: AppSpacing.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.s12,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: AppRadius.topLg,
+          border: const Border(top: AppBorders.subtleSide),
           boxShadow: [
-            BoxShadow(
-              color: Color(0x12132C1C),
+            AppShadows.box(
+              color: AppColors.emeraldShadow07,
               blurRadius: 16,
-              offset: Offset(0, -4),
+              offset: const Offset(0, -4),
             ),
           ],
         ),
@@ -329,22 +333,19 @@ class _RoleplayBottomActionSheet extends StatelessWidget {
                   style: designText(12, color: AppColors.grey800),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 10),
+                AppSpacing.gapH10,
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
                     key: const ValueKey('roleplay-start-button'),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.grey900,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.white,
                       minimumSize: const Size.fromHeight(52),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadius.cardRadius,
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
+                      padding: AppSpacing.inputPadding,
                     ),
                     onPressed: canCall ? onStart : null,
                     icon: const Icon(Icons.mic_rounded),
@@ -375,14 +376,14 @@ class RoleplayTaskTile extends StatelessWidget {
     final titleVi = task['titleVi']?.toString() ?? '';
     final titleEn = task['titleEn']?.toString() ?? '';
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: AppSpacing.cardCompactSymPadding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: 24,
             height: 24,
-            margin: const EdgeInsets.only(top: 2),
+            margin: AppSpacing.top2,
             decoration: BoxDecoration(
               color: completed ? AppColors.primary500 : AppColors.grey100,
               shape: BoxShape.circle,
@@ -391,10 +392,10 @@ class RoleplayTaskTile extends StatelessWidget {
             child: Icon(
               Icons.check_rounded,
               size: 15,
-              color: completed ? Colors.white : AppColors.grey700,
+              color: completed ? AppColors.white : AppColors.grey700,
             ),
           ),
-          const SizedBox(width: 12),
+          AppSpacing.gapW12,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -409,7 +410,7 @@ class RoleplayTaskTile extends StatelessWidget {
                   ),
                 ),
                 if (titleEn.isNotEmpty) ...[
-                  const SizedBox(height: 3),
+                  AppSpacing.gapH3,
                   Text(
                     titleEn,
                     style: designText(

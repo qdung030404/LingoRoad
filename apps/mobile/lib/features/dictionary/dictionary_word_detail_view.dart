@@ -37,14 +37,19 @@ class DictionaryWordDetailView extends StatelessWidget {
     final senses = detail.sensesForPos(selectedPos);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.s10,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       children: [
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             style: TextButton.styleFrom(
-              foregroundColor: DictionaryPalette.petrolInk,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
+              foregroundColor: AppColors.petrolInk,
+              padding: AppSpacing.symmetric(horizontal: AppSpacing.s6),
               visualDensity: VisualDensity.compact,
             ),
             onPressed: onBack,
@@ -54,20 +59,20 @@ class DictionaryWordDetailView extends StatelessWidget {
                   ? 'Quay lại bản dịch câu'
                   : 'Quay lại danh sách',
               style: designText(
-                13,
+                AppTextSizes.mdSm,
                 weight: FontWeight.w600,
-                color: DictionaryPalette.petrolInk,
+                color: AppColors.petrolInk,
               ),
             ),
           ),
         ),
-        const SizedBox(height: 6),
+        AppSpacing.gapH6,
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpacing.cardPadding,
           decoration: BoxDecoration(
             color: AppColors.grey0,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: DictionaryPalette.petrolBorder),
+            borderRadius: AppRadius.cardLgRadius,
+            border: AppBorders.solid(AppColors.petrolBorder),
             boxShadow: AppShadows.level1,
           ),
           child: Column(
@@ -82,12 +87,15 @@ class DictionaryWordDetailView extends StatelessWidget {
                       children: [
                         Text(
                           detail.word,
-                          style: designHeading(24, color: AppColors.grey900),
+                          style: designHeading(
+                            AppTextSizes.display,
+                            color: AppColors.grey900,
+                          ),
                         ),
                         if (detail.phonetic.isNotEmpty ||
                             (detail.lemma != null && detail.lemma!.isNotEmpty))
                           Padding(
-                            padding: const EdgeInsets.only(top: 4),
+                            padding: AppSpacing.top4,
                             child: Wrap(
                               spacing: 10,
                               crossAxisAlignment: WrapCrossAlignment.center,
@@ -95,10 +103,8 @@ class DictionaryWordDetailView extends StatelessWidget {
                                 if (detail.phonetic.isNotEmpty)
                                   Text(
                                     detail.phonetic,
-                                    style: const TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: 15,
-                                      color: AppColors.grey600,
+                                    style: AppTextStyles.ipa(
+                                      fontSize: AppTextSizes.lg,
                                     ),
                                   ),
                                 if (detail.lemma != null &&
@@ -106,9 +112,9 @@ class DictionaryWordDetailView extends StatelessWidget {
                                   Text(
                                     'Từ gốc: ${detail.lemma}',
                                     style: designText(
-                                      13,
+                                      AppTextSizes.mdSm,
                                       weight: FontWeight.w600,
-                                      color: DictionaryPalette.petrolInk,
+                                      color: AppColors.petrolInk,
                                     ),
                                   ),
                               ],
@@ -126,21 +132,21 @@ class DictionaryWordDetailView extends StatelessWidget {
                       width: 42,
                       height: 42,
                       decoration: const BoxDecoration(
-                        color: DictionaryPalette.petrolIconBg,
+                        color: AppColors.petrolIconBg,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         speakingWord == detail.word
                             ? Icons.volume_up_rounded
                             : Icons.volume_up_outlined,
-                        color: DictionaryPalette.petrolInk,
+                        color: AppColors.petrolInk,
                       ),
                     ),
                   ),
                 ],
               ),
               if (detail.availablePos.length >= 2) ...[
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 Wrap(
                   spacing: 8,
                   runSpacing: 6,
@@ -150,7 +156,7 @@ class DictionaryWordDetailView extends StatelessWidget {
                         label: Text(
                           pos,
                           style: designText(
-                            12.5,
+                            AppTextSizes.smPlus,
                             weight: FontWeight.w600,
                             color: pos == selectedPos
                                 ? AppColors.grey0
@@ -160,10 +166,10 @@ class DictionaryWordDetailView extends StatelessWidget {
                         selected: pos == selectedPos,
                         showCheckmark: false,
                         backgroundColor: AppColors.grey25,
-                        selectedColor: DictionaryPalette.petrol,
-                        side: BorderSide(
-                          color: pos == selectedPos
-                              ? DictionaryPalette.petrol
+                        selectedColor: AppColors.petrol,
+                        side: AppBorders.side(
+                          pos == selectedPos
+                              ? AppColors.petrol
                               : AppColors.grey200,
                         ),
                         shape: const StadiumBorder(),
@@ -175,15 +181,15 @@ class DictionaryWordDetailView extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
         for (var i = 0; i < senses.length; i++)
           Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
+            margin: AppSpacing.bottom10,
+            padding: AppSpacing.all14,
             decoration: BoxDecoration(
               color: AppColors.grey0,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.grey100),
+              borderRadius: AppRadius.cardRadius,
+              border: AppBorders.subtle,
               boxShadow: AppShadows.level1,
             ),
             child: Column(
@@ -191,40 +197,43 @@ class DictionaryWordDetailView extends StatelessWidget {
               children: [
                 if (senses[i].pos.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
+                    padding: AppSpacing.symmetric(
+                      horizontal: AppSpacing.sm,
                       vertical: 2.5,
                     ),
-                    decoration: BoxDecoration(
-                      color: DictionaryPalette.petrolIconBg,
-                      borderRadius: BorderRadius.circular(6),
+                    decoration: const BoxDecoration(
+                      color: AppColors.petrolIconBg,
+                      borderRadius: AppRadius.xsRadius,
                     ),
                     child: Text(
                       senses[i].pos,
                       style: designText(
-                        11.5,
+                        AppTextSizes.xsLg,
                         weight: FontWeight.w700,
-                        color: DictionaryPalette.petrolInk,
+                        color: AppColors.petrolInk,
                       ),
                     ),
                   ),
-                if (senses[i].pos.isNotEmpty) const SizedBox(height: 8),
+                if (senses[i].pos.isNotEmpty) AppSpacing.gapH8,
                 Text(
                   '${i + 1}. ${senses[i].definition}',
                   style: designText(
-                    15,
+                    AppTextSizes.lg,
                     weight: FontWeight.w600,
                     color: AppColors.grey900,
                     height: 1.45,
                   ),
                 ),
                 if (senses[i].exampleEn.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  AppSpacing.gapH8,
                   Container(
-                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                    decoration: BoxDecoration(
-                      color: DictionaryPalette.petrolBg,
-                      borderRadius: BorderRadius.circular(10),
+                    padding: AppSpacing.symmetric(
+                      horizontal: AppSpacing.s10,
+                      vertical: AppSpacing.sm,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: AppColors.petrolBg,
+                      borderRadius: AppRadius.smRadius,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,17 +241,17 @@ class DictionaryWordDetailView extends StatelessWidget {
                         Text(
                           senses[i].exampleEn,
                           style: designText(
-                            13.5,
+                            AppTextSizes.md,
                             color: AppColors.grey900,
                             height: 1.4,
                           ),
                         ),
                         if (senses[i].exampleVi.isNotEmpty) ...[
-                          const SizedBox(height: 3),
+                          AppSpacing.gapH3,
                           Text(
                             senses[i].exampleVi,
                             style: designText(
-                              12.5,
+                              AppTextSizes.smPlus,
                               color: AppColors.grey700,
                               height: 1.35,
                             ),
@@ -257,21 +266,24 @@ class DictionaryWordDetailView extends StatelessWidget {
           ),
         if (detail.isWiktionaryAttribution)
           Padding(
-            padding: const EdgeInsets.only(top: 2, bottom: 12),
+            padding: AppSpacing.only(
+              top: AppSpacing.xxs,
+              bottom: AppSpacing.s12,
+            ),
             child: Text(
               'Nguồn: Wiktionary · CC BY-SA 4.0',
-              style: designText(11.5, color: AppColors.grey600),
+              style: designText(AppTextSizes.xsLg, color: AppColors.grey600),
             ),
           ),
         if (saveFeedback != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: AppSpacing.bottom8,
             child: Text(
               saveFeedback!,
               style: designText(
-                13,
+                AppTextSizes.mdSm,
                 weight: FontWeight.w600,
-                color: DictionaryPalette.petrolInk,
+                color: AppColors.petrolInk,
               ),
             ),
           ),
@@ -283,7 +295,7 @@ class DictionaryWordDetailView extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary800,
                 backgroundColor: AppColors.primary25,
-                side: const BorderSide(color: AppColors.primary300),
+                side: AppBorders.side(AppColors.primary300),
                 shape: const StadiumBorder(),
               ),
               onPressed: onAskAiWord,
@@ -295,14 +307,14 @@ class DictionaryWordDetailView extends StatelessWidget {
               label: Text(
                 'Hỏi AI cách dùng & từ đồng nghĩa',
                 style: designText(
-                  13.5,
+                  AppTextSizes.md,
                   weight: FontWeight.w700,
                   color: AppColors.primary800,
                 ),
               ),
             ),
           ),
-          if (canSave) const SizedBox(height: 10),
+          if (canSave) AppSpacing.gapH10,
         ],
         if (canSave)
           SizedBox(
@@ -310,7 +322,7 @@ class DictionaryWordDetailView extends StatelessWidget {
             child: ElevatedButton.icon(
               key: const Key('offlineDictionarySaveWordButton'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: DictionaryPalette.petrol,
+                backgroundColor: AppColors.petrol,
                 foregroundColor: AppColors.grey0,
                 elevation: 0,
                 shape: const StadiumBorder(),

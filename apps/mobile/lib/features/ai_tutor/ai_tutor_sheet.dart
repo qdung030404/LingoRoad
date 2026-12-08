@@ -43,7 +43,7 @@ Future<void> showAiTutorSheet({
     context: context,
     useRootNavigator: false,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+    backgroundColor: AppColors.transparent,
     barrierColor: AppColors.grey900.withValues(alpha: 0.36),
     sheetAnimationStyle: reduceMotion
         ? AnimationStyle.noAnimation
@@ -252,7 +252,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
           ? Duration.zero
           : const Duration(milliseconds: 180),
       curve: Curves.easeOutCubic,
-      padding: EdgeInsets.only(bottom: bottomInset),
+      padding: AppSpacing.only(bottom: bottomInset),
       child: DraggableScrollableSheet(
         initialChildSize: 0.84,
         minChildSize: 0.5,
@@ -324,13 +324,16 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                   activeBody = Column(
                     key: const ValueKey('aiTutorChatPane'),
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 10, bottom: 2),
-                        child: Center(
+                      Padding(
+                        padding: AppSpacing.only(
+                          top: AppSpacing.s10,
+                          bottom: AppSpacing.xxs,
+                        ),
+                        child: const Center(
                           child: SizedBox(
                             key: Key('aiTutorSheetDragHandle'),
-                            width: 36,
-                            height: 4,
+                            width: AppSpacing.s20 + AppSpacing.md,
+                            height: AppSpacing.xs,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 color: AppColors.grey300,
@@ -417,7 +420,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                   physics: const BouncingScrollPhysics(
                                     parent: AlwaysScrollableScrollPhysics(),
                                   ),
-                                  padding: const EdgeInsets.all(AppSpacing.md),
+                                  padding: AppSpacing.allMd,
                                   itemCount:
                                       ctrl.messages.length +
                                       (ctrl.isSending && !ctrl.isStreamingReply
@@ -585,7 +588,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                         curve: Curves.easeOutCubic,
                         child: ctrl.errorMessage != null
                             ? Padding(
-                                padding: const EdgeInsets.symmetric(
+                                padding: AppSpacing.symmetric(
                                   horizontal: AppSpacing.md,
                                   vertical: AppSpacing.xs,
                                 ),

@@ -9,7 +9,7 @@ extension _OfflineDictionarySheetViews on _OfflineDictionarySheetState {
   ) {
     final selected = _direction == dir;
     return Material(
-      color: Colors.transparent,
+      color: AppColors.transparent,
       shape: const StadiumBorder(),
       child: InkWell(
         key: key,
@@ -19,19 +19,22 @@ extension _OfflineDictionarySheetViews on _OfflineDictionarySheetState {
           duration: duration,
           curve: Curves.easeOutCubic,
           constraints: const BoxConstraints(minHeight: 34),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+          padding: AppSpacing.symmetric(
+            horizontal: AppSpacing.s13,
+            vertical: AppSpacing.s6,
+          ),
           decoration: ShapeDecoration(
-            color: selected ? DictionaryPalette.petrol : AppColors.grey0,
+            color: selected ? AppColors.petrol : AppColors.grey0,
             shape: StadiumBorder(
-              side: BorderSide(
-                color: selected ? DictionaryPalette.petrol : AppColors.grey200,
+              side: AppBorders.side(
+                selected ? AppColors.petrol : AppColors.grey200,
               ),
             ),
           ),
           child: Text(
             label,
             style: designText(
-              12.5,
+              AppTextSizes.smPlus,
               weight: selected ? FontWeight.w700 : FontWeight.w600,
               color: selected ? AppColors.grey0 : AppColors.grey800,
             ),
@@ -65,7 +68,7 @@ extension _OfflineDictionarySheetViews on _OfflineDictionarySheetState {
     if (_searching) {
       return const Center(
         key: ValueKey('dictSearching'),
-        child: CircularProgressIndicator(color: DictionaryPalette.petrol),
+        child: CircularProgressIndicator(color: AppColors.petrol),
       );
     }
 
@@ -74,24 +77,24 @@ extension _OfflineDictionarySheetViews on _OfflineDictionarySheetState {
       return Center(
         key: const ValueKey('dictNoResult'),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: AppSpacing.dialogPadding,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(
-                  color: DictionaryPalette.petrolIconBg,
-                  borderRadius: BorderRadius.circular(14),
+                decoration: const BoxDecoration(
+                  color: AppColors.petrolIconBg,
+                  borderRadius: AppRadius.mdRadius,
                 ),
                 child: const Icon(
                   Icons.search_off_rounded,
                   size: 26,
-                  color: DictionaryPalette.petrolInk,
+                  color: AppColors.petrolInk,
                 ),
               ),
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
               Text(
                 'Không tìm thấy “$query” trong từ điển đơn.',
                 textAlign: TextAlign.center,
@@ -101,20 +104,20 @@ extension _OfflineDictionarySheetViews on _OfflineDictionarySheetState {
                   color: AppColors.grey900,
                 ),
               ),
-              const SizedBox(height: 6),
+              AppSpacing.gapH6,
               Text(
                 'Thử kiểm tra chính tả hoặc chuyển sang Dịch câu để dịch cụm từ này.',
                 textAlign: TextAlign.center,
-                style: designText(13, color: AppColors.grey600),
+                style: designText(AppTextSizes.mdSm, color: AppColors.grey600),
               ),
-              const SizedBox(height: 14),
+              AppSpacing.gapH14,
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: DictionaryPalette.petrol,
+                  backgroundColor: AppColors.petrol,
                   foregroundColor: AppColors.grey0,
                   elevation: 0,
                   minimumSize: const Size(0, 42),
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  padding: AppSpacing.horizontal18,
                   shape: const StadiumBorder(),
                 ),
                 onPressed: () => _switchMode(
@@ -132,7 +135,12 @@ extension _OfflineDictionarySheetViews on _OfflineDictionarySheetState {
 
     return ListView(
       key: const ValueKey('dictSearchResults'),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.s12,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       children: [
         if (isSentence)
           DictionaryInlineSentenceBanner(
@@ -143,7 +151,7 @@ extension _OfflineDictionarySheetViews on _OfflineDictionarySheetState {
             ),
           ),
         for (var i = 0; i < _hits.length; i++) ...[
-          if (i > 0 || isSentence) const SizedBox(height: 8),
+          if (i > 0 || isSentence) AppSpacing.gapH8,
           DictionaryWordHitCard(
             hit: _hits[i],
             speakingWord: _speakingWord,

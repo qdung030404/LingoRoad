@@ -24,17 +24,11 @@ class _RhythmCompactStatCell extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: ProgressPalette.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ProgressPalette.slate200, width: 1.1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A1A2029),
-            offset: Offset(0, 3),
-            blurRadius: 8,
-          ),
-        ],
+        borderRadius: AppRadius.mdRadius,
+        border: AppBorders.solid(ProgressPalette.slate200, width: 1.1),
+        boxShadow: AppShadows.chartCard,
       ),
-      padding: EdgeInsets.symmetric(horizontal: narrow ? 10 : 12, vertical: 13),
+      padding: AppSpacing.symmetric(horizontal: narrow ? 10 : 12, vertical: 13),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -57,7 +51,7 @@ class _RhythmCompactStatCell extends StatelessWidget {
                   ),
                 ),
                 if (showFlameIcon) ...[
-                  const SizedBox(width: 3),
+                  AppSpacing.gapW3,
                   Icon(
                     Icons.local_fire_department_rounded,
                     size: 14,
@@ -69,7 +63,7 @@ class _RhythmCompactStatCell extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -83,7 +77,7 @@ class _RhythmCompactStatCell extends StatelessWidget {
             ),
           ),
           if (sublabel != null && sublabel!.isNotEmpty) ...[
-            const SizedBox(height: 5),
+            AppSpacing.gapH5,
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -129,10 +123,10 @@ class _MiniSlidingTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 40,
-      padding: const EdgeInsets.all(3),
+      padding: AppSpacing.all3,
       decoration: BoxDecoration(
         color: ProgressPalette.slate50,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.smRadius,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -151,14 +145,8 @@ class _MiniSlidingTabs extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: ProgressPalette.white,
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x171A2029),
-                        blurRadius: 5,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
+                    borderRadius: AppRadius.tagRadius,
+                    boxShadow: AppShadows.chipActive,
                   ),
                 ),
               ),
@@ -270,13 +258,13 @@ class _LegendSwatch extends StatelessWidget {
           height: 9,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: AppRadius.hairlineRadius,
             border: borderColor == null
                 ? null
-                : Border.all(color: borderColor!),
+                : AppBorders.solid(borderColor!),
           ),
         ),
-        const SizedBox(width: 4),
+        AppSpacing.gapW4,
         Text(
           label,
           maxLines: 1,
@@ -475,7 +463,7 @@ class _RhythmBarPainter extends CustomPainter {
       if (b.isToday && b.minutes > 0) {
         final halo = RRect.fromRectAndRadius(
           Rect.fromLTWH(x - 3, y - 3, barW + 6, h + 3),
-          const Radius.circular(8),
+          AppRadius.tagPoint,
         );
         canvas.drawRRect(
           halo,
@@ -488,8 +476,8 @@ class _RhythmBarPainter extends CustomPainter {
 
       final barRRect = RRect.fromRectAndCorners(
         Rect.fromLTWH(x, y, barW, h),
-        topLeft: Radius.circular(radius),
-        topRight: Radius.circular(radius),
+        topLeft: AppRadius.point(radius),
+        topRight: AppRadius.point(radius),
       );
 
       final Paint fillPaint = Paint();
@@ -569,7 +557,7 @@ class _RhythmBarPainter extends CustomPainter {
             ProgressPalette.ink;
       } else if (hasAct && b.measured) {
         valLabel = '<1p';
-        valColor = isSel ? ProgressPalette.emerald700 : const Color(0xFF52735D);
+        valColor = isSel ? ProgressPalette.emerald700 : AppColors.emeraldMuted;
       } else if (isSel) {
         if (hasAct) {
           valLabel = '•';

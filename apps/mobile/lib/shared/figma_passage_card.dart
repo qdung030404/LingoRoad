@@ -28,7 +28,7 @@ class PassageCard extends StatelessWidget {
   }
 
   Color get _highlightColor =>
-      evidencePreview ? AppColors.primary100 : const Color(0xFFFFF3C4);
+      evidencePreview ? AppColors.primary100 : AppColors.amber50;
 
   Widget _buildPassageText(
     BuildContext context,
@@ -118,11 +118,13 @@ class PassageCard extends StatelessWidget {
           return TextSpan(
             text: passage.substring(start, cuts[i + 1]),
             style: evidence || selected
-                ? TextStyle(
+                ? AppTextStyles.custom(
                     backgroundColor: selected
                         ? AppColors.primary200
                         : _highlightColor,
-                    fontWeight: evidence ? FontWeight.w600 : null,
+                    weight: evidence ? FontWeight.w600 : null,
+                    fontFamilyName: null,
+                    fallback: null,
                   )
                 : null,
           );
@@ -135,7 +137,11 @@ class PassageCard extends StatelessWidget {
   }
 
   Widget _buildPreview(BuildContext context) {
-    final style = designText(14, color: AppColors.grey800, height: 1.45);
+    final style = designText(
+      AppTextSizes.base,
+      color: AppColors.grey800,
+      height: 1.45,
+    );
     final start = evidencePreview ? _evidenceStart : -1;
     if (start < 0) {
       return _buildPassageText(
@@ -151,11 +157,11 @@ class PassageCard extends StatelessWidget {
     );
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
+      padding: AppSpacing.tilePadding,
+      decoration: const BoxDecoration(
         color: AppColors.primary25,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: AppColors.primary100),
+        border: AppBorders.primarySoft,
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -163,12 +169,12 @@ class PassageCard extends StatelessWidget {
           children: [
             Container(
               width: 3,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.primary500,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: AppRadius.microRadius,
               ),
             ),
-            const SizedBox(width: 10),
+            AppSpacing.gapW10,
             Expanded(
               child: ContextualLookupText.plain(
                 passage.substring(start, end),
@@ -177,7 +183,7 @@ class PassageCard extends StatelessWidget {
                   TextRange(start: start, end: end),
                 ),
                 style: designText(
-                  14,
+                  AppTextSizes.base,
                   weight: FontWeight.w500,
                   color: AppColors.grey900,
                   height: 1.45,
@@ -192,13 +198,18 @@ class PassageCard extends StatelessWidget {
 
   Widget _readingSheet(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      padding: AppSpacing.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.s14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(child: Text('Đoạn văn', style: designHeading(20))),
+              Expanded(
+                child: Text(
+                  'Đoạn văn',
+                  style: designHeading(AppTextSizes.headline),
+                ),
+              ),
               IconButton(
                 tooltip: 'Đóng đoạn văn',
                 icon: const Icon(Icons.close),
@@ -210,10 +221,10 @@ class PassageCard extends StatelessWidget {
             child: Scrollbar(
               child: SingleChildScrollView(
                 primary: true,
-                padding: const EdgeInsets.fromLTRB(0, 6, 8, 16),
+                padding: AppSpacing.fromLTRB(0, AppSpacing.s6, AppSpacing.sm, AppSpacing.md),
                 child: _buildPassageText(
                   context,
-                  designText(16, height: 1.6),
+                  designText(AppTextSizes.xl, height: 1.6),
                 ),
               ),
             ),
@@ -262,15 +273,18 @@ class PassageCard extends StatelessWidget {
                 child: practice
                     ? _readingSheet(sheetContext)
                     : SingleChildScrollView(
-                        padding: const EdgeInsets.all(24),
+                        padding: AppSpacing.allLg,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Đoạn văn', style: designHeading(20)),
-                            const SizedBox(height: 24),
+                            Text(
+                              'Đoạn văn',
+                              style: designHeading(AppTextSizes.headline),
+                            ),
+                            AppSpacing.gapH24,
                             _buildPassageText(
                               sheetContext,
-                              designText(16, height: 1.6),
+                              designText(AppTextSizes.xl, height: 1.6),
                             ),
                           ],
                         ),
@@ -297,7 +311,7 @@ class PassageCard extends StatelessWidget {
     final hasLookup =
         onLookupWord != null || (scope != null && scope.canLookup);
     return FigmaCard(
-      padding: EdgeInsets.all(practice ? 12 : AppSpacing.lg),
+      padding: practice ? AppSpacing.all12 : AppSpacing.allLg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -307,51 +321,51 @@ class PassageCard extends StatelessWidget {
                 child: Text(
                   'Đoạn văn',
                   style: practice
-                      ? designHeading(18, height: 1.2)
-                      : designText(18, weight: FontWeight.w500),
+                      ? designHeading(AppTextSizes.title, height: 1.2)
+                      : designText(AppTextSizes.title, weight: FontWeight.w500),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               if (practice)
                 PracticeCountBadge('$wordsCount từ', accent: false)
               else
                 Text(
                   '$wordsCount từ',
-                  style: designText(12, color: AppColors.grey600),
+                  style: designText(AppTextSizes.sm, color: AppColors.grey600),
                 ),
             ],
           ),
-          SizedBox(height: practice ? 8 : 24),
+          practice ? AppSpacing.gapH8 : AppSpacing.gapH24,
           _buildPreview(context),
           if (hasLookup && passage.trim().isNotEmpty) ...[
-            SizedBox(height: practice ? 4 : 8),
+            practice ? AppSpacing.gapH4 : AppSpacing.gapH8,
             Text(
               'Nhấn giữ từ hoặc kéo chọn cụm để tra nghĩa',
-              style: designText(12, color: AppColors.grey700),
+              style: designText(AppTextSizes.sm, color: AppColors.grey700),
             ),
           ],
           if (evidencePreview && _evidenceStart >= 0) ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Text(
               'Dẫn chứng trong bài',
               style: designText(
-                12,
+                AppTextSizes.sm,
                 weight: FontWeight.w500,
                 color: AppColors.primary700,
               ),
             ),
           ],
           if (practice) ...[
-            const SizedBox(height: 2),
+            AppSpacing.gapH2,
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: () => _expand(context),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.primary800,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
+                  padding: AppSpacing.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: AppSpacing.xxs,
                   ),
                   minimumSize: const Size(0, 30),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -364,7 +378,7 @@ class PassageCard extends StatelessWidget {
               ),
             ),
           ] else ...[
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             InkWell(
               onTap: () => _expand(context),
               child: Row(
@@ -374,11 +388,11 @@ class PassageCard extends StatelessWidget {
                     'reading/imgVuesaxLinearMaximize4',
                     size: 16,
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Text(
                     'Xem toàn bộ',
                     style: designText(
-                      14,
+                      AppTextSizes.base,
                       weight: FontWeight.w500,
                       color: AppColors.primary500,
                     ),

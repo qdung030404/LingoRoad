@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
-import 'dictionary_theme.dart';
 import 'offline_dictionary_controller.dart';
 import 'offline_dictionary_models.dart';
 
@@ -91,7 +93,7 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
 
         return AlertDialog(
           backgroundColor: AppColors.grey0,
-          surfaceTintColor: Colors.transparent,
+          surfaceTintColor: AppColors.transparent,
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.dialogRadius,
           ),
@@ -100,17 +102,17 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(
-                  color: DictionaryPalette.petrolIconBg,
-                  borderRadius: BorderRadius.circular(12),
+                decoration: const BoxDecoration(
+                  color: AppColors.petrolIconBg,
+                  borderRadius: AppRadius.cardSm,
                 ),
                 child: const Icon(
                   Icons.menu_book_rounded,
                   size: 20,
-                  color: DictionaryPalette.petrolInk,
+                  color: AppColors.petrolInk,
                 ),
               ),
-              const SizedBox(width: 10),
+              AppSpacing.gapW10,
               Expanded(
                 child: Text(
                   'Tải gói Từ điển ngoại tuyến',
@@ -125,12 +127,16 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
             children: [
               Text(
                 'Tải gói từ điển song chiều Anh ↔ Việt về máy để tra từ đơn và dịch cả câu tức thì không cần hỏi AI hay Internet.',
-                style: designText(13.5, color: AppColors.grey700, height: 1.45),
+                style: designText(
+                  AppTextSizes.md,
+                  color: AppColors.grey700,
+                  height: 1.45,
+                ),
               ),
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
               if (_loadingManifest)
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
+                  padding: AppSpacing.vertical12,
                   child: Center(
                     child: SizedBox.square(
                       dimension: 22,
@@ -140,11 +146,11 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
                 )
               else if (manifest != null)
                 Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
+                  padding: AppSpacing.all12,
+                  decoration: const BoxDecoration(
                     color: AppColors.grey25,
                     borderRadius: AppRadius.cardSm,
-                    border: Border.all(color: AppColors.grey100),
+                    border: AppBorders.subtle,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,13 +159,13 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
                         'Dung lượng tải',
                         formatDictionaryBytes(manifest.compressedBytes),
                       ),
-                      const SizedBox(height: 4),
+                      AppSpacing.gapH4,
                       _infoRow(
                         'Bộ nhớ sau giải nén',
                         formatDictionaryBytes(manifest.uncompressedBytes),
                       ),
                       if (manifest.wordCount > 0) ...[
-                        const SizedBox(height: 4),
+                        AppSpacing.gapH4,
                         _infoRow(
                           'Kho dữ liệu',
                           '${manifest.wordCount} từ · Anh ↔ Việt',
@@ -169,16 +175,16 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
                   ),
                 ),
               if (busy && stageLabel != null) ...[
-                const SizedBox(height: 14),
+                AppSpacing.gapH14,
                 Text(
                   stageLabel,
                   style: designText(
-                    13,
+                    AppTextSizes.mdSm,
                     weight: FontWeight.w600,
-                    color: DictionaryPalette.petrolInk,
+                    color: AppColors.petrolInk,
                   ),
                 ),
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
                 ClipRRect(
                   borderRadius: AppRadius.pill,
                   child: LinearProgressIndicator(
@@ -188,25 +194,32 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
                               ? ctrl.downloadProgress
                               : null)
                         : null,
-                    backgroundColor: DictionaryPalette.petrolTrack,
-                    color: DictionaryPalette.petrol,
+                    backgroundColor: AppColors.petrolTrack,
+                    color: AppColors.petrol,
                   ),
                 ),
                 if (ctrl.state == DictionaryPackState.downloading &&
                     ctrl.totalBytes > 0) ...[
-                  const SizedBox(height: 6),
+                  AppSpacing.gapH6,
                   Text(
                     '${formatDictionaryBytes(ctrl.downloadedBytes)} / ${formatDictionaryBytes(ctrl.totalBytes)}',
-                    style: designText(12, color: AppColors.grey600),
+                    style: designText(
+                      AppTextSizes.sm,
+                      color: AppColors.grey600,
+                    ),
                   ),
                 ],
               ],
               if (!busy &&
                   (_manifestError != null || ctrl.errorMessage != null)) ...[
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 Text(
                   ctrl.errorMessage ?? _manifestError!,
-                  style: designText(13, color: AppColors.error200, height: 1.4),
+                  style: designText(
+                    AppTextSizes.mdSm,
+                    color: AppColors.error200,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ],
@@ -227,7 +240,7 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
               FilledButton(
                 key: const Key('dictionaryConfirmDownloadButton'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: DictionaryPalette.petrol,
+                  backgroundColor: AppColors.petrol,
                   foregroundColor: AppColors.grey0,
                 ),
                 onPressed: _loadingManifest
@@ -252,11 +265,14 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: designText(12.5, color: AppColors.grey600)),
+        Text(
+          label,
+          style: designText(AppTextSizes.smPlus, color: AppColors.grey600),
+        ),
         Text(
           value,
           style: designText(
-            12.5,
+            AppTextSizes.smPlus,
             weight: FontWeight.w700,
             color: AppColors.grey900,
           ),

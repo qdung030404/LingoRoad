@@ -243,7 +243,7 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
       showDragHandle: true,
       backgroundColor: AppColors.grey0,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: AppRadius.topXl,
       ),
       builder: (sheetContext) => _CustomWritingPromptSheet(
         initialCefr: initialLevel,
@@ -274,14 +274,12 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
     return ChoiceChip(
       key: ValueKey('writing-filter-$id'),
       label: Text(label),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: AppSpacing.tileSmPadding,
       shape: const StadiumBorder(),
       showCheckmark: false,
       backgroundColor: AppColors.grey0,
       selectedColor: AppColors.primary25,
-      side: BorderSide(
-        color: selected ? AppColors.primary500 : AppColors.grey200,
-      ),
+      side: AppBorders.side(selected ? AppColors.primary500 : AppColors.grey200),
       labelStyle: designText(
         13,
         weight: selected ? FontWeight.w600 : FontWeight.w500,
@@ -306,7 +304,7 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
     final inProgress = progress.inProgress;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: AppSpacing.bottom12,
       child: PracticeItemCard(
         inkKey: ValueKey('writing-item-${item.id}'),
         title: item.displayTitle,
@@ -353,16 +351,16 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
         'Thử đặt lại bộ lọc để xem toàn bộ ngân hàng đề hoặc tự tạo đề viết riêng bên dưới.';
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: AppSpacing.bottom12,
       child: FigmaCard(
-        padding: const EdgeInsets.all(20),
+        padding: AppSpacing.all20,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             learningHeading(heading, size: 16),
-            const SizedBox(height: 6),
+            AppSpacing.gapH6,
             learningBody(detail, size: 14),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             CustomAppButton(
               key: const ValueKey('writing-reset-filters'),
               text: 'Đặt lại bộ lọc',
@@ -431,13 +429,13 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
           ),
         ],
       ),
-      const SizedBox(height: 12),
+      AppSpacing.gapH12,
       _buildFilterChips(),
-      const SizedBox(height: 12),
+      AppSpacing.gapH12,
       if (isLoading)
-        const Center(
+        Center(
           child: Padding(
-            padding: EdgeInsets.all(AppSpacing.xl),
+            padding: AppSpacing.all(AppSpacing.xl),
             child: CircularProgressIndicator(color: AppColors.primary500),
           ),
         )
@@ -448,7 +446,7 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
     final bottomChildren = <Widget>[
       if (hasMore)
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: AppSpacing.bottom8,
           child: Center(
             child: TextButton(
               key: const ValueKey('writing-practice-load-more'),
@@ -464,9 +462,9 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
             ),
           ),
         ),
-      const SizedBox(height: 10),
+      AppSpacing.gapH10,
       learningHeading('Luyện thêm', size: 18),
-      const SizedBox(height: 8),
+      AppSpacing.gapH8,
       _WritingExtraRow(
         key: const ValueKey('writing-custom-prompt'),
         title: 'Tự tạo đề viết riêng',
@@ -509,7 +507,7 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
+            padding: AppSpacing.zero,
             itemCount: displayedItems.length,
             itemBuilder: (context, index) =>
                 _buildTaskCard(displayedItems[index]),
@@ -537,9 +535,9 @@ class _WritingExtraRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FigmaCard(
-      padding: EdgeInsets.zero,
+      padding: AppSpacing.zero,
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         borderRadius: AppRadius.cardRadius,
         clipBehavior: Clip.antiAlias,
         child: Semantics(
@@ -548,7 +546,7 @@ class _WritingExtraRow extends StatelessWidget {
             onTap: onTap,
             borderRadius: AppRadius.cardRadius,
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: AppSpacing.all12,
               child: Row(
                 children: [
                   Container(
@@ -556,17 +554,17 @@ class _WritingExtraRow extends StatelessWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       color: AppColors.primary25,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.cardSm,
                     ),
                     child: Icon(icon, size: 22, color: AppColors.primary700),
                   ),
-                  const SizedBox(width: 12),
+                  AppSpacing.gapW12,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title, style: designHeading(16)),
-                        const SizedBox(height: 4),
+                        AppSpacing.gapH4,
                         Text(
                           detail,
                           style: designText(
@@ -578,7 +576,7 @@ class _WritingExtraRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   const Icon(
                     Icons.chevron_right_rounded,
                     size: 20,

@@ -23,11 +23,11 @@ class _CefrMilestoneBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    padding: AppSpacing.badgePadding,
     decoration: BoxDecoration(
       color: AppColors.primary25,
-      borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: AppColors.primary50),
+      borderRadius: AppRadius.pill,
+      border: AppBorders.solid(AppColors.primary50),
     ),
     child: Text(
       level,
@@ -60,23 +60,21 @@ class _FilterChipButton extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(999),
+        color: AppColors.transparent,
+        borderRadius: AppRadius.pill,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: AppRadius.pill,
           onTap: onTap,
           child: AnimatedContainer(
             duration: disableAnim
                 ? Duration.zero
                 : const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+            padding: AppSpacing.symmetric(horizontal: 13, vertical: 8),
             decoration: BoxDecoration(
               color: selected ? AppColors.primary700 : AppColors.grey25,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: selected ? AppColors.primary700 : AppColors.grey100,
-              ),
+              borderRadius: AppRadius.pill,
+              border: AppBorders.solid(selected ? AppColors.primary700 : AppColors.grey100),
             ),
             child: Text(
               label,
@@ -104,11 +102,11 @@ class _EmptySkillCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.all(14),
+    padding: AppSpacing.all14,
     decoration: BoxDecoration(
       color: AppColors.grey0,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: AppColors.grey100),
+      borderRadius: AppRadius.mdRadius,
+      border: AppBorders.subtle,
     ),
     child: Row(
       children: <Widget>[
@@ -117,12 +115,12 @@ class _EmptySkillCard extends StatelessWidget {
           height: 36,
           decoration: BoxDecoration(
             color: AppColors.grey50,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.smRadius,
           ),
           alignment: Alignment.center,
           child: Icon(visual.icon, size: 18, color: AppColors.grey700),
         ),
-        const SizedBox(width: 10),
+        AppSpacing.gapW10,
         Expanded(
           child: Text(
             message,
@@ -166,7 +164,7 @@ class _MilestoneItemTile extends StatelessWidget {
     _MilestoneStatusTone.active => (
       AppColors.warning0,
       AppColors.warning25,
-      const Color(0xFF9A5500),
+      AppColors.amber850,
     ),
     _MilestoneStatusTone.muted => (
       AppColors.grey50,
@@ -190,16 +188,16 @@ class _MilestoneItemTile extends StatelessWidget {
         child: Material(
           color: AppColors.grey0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: AppColors.grey100),
+            borderRadius: AppRadius.mdRadius,
+            side: AppBorders.subtleSide,
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: tileKey,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.mdRadius,
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: AppSpacing.all12,
               child: Row(
               children: <Widget>[
                 Container(
@@ -207,7 +205,7 @@ class _MilestoneItemTile extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: locked ? AppColors.grey50 : visual.iconBg,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadius.smRadius,
                   ),
                   alignment: Alignment.center,
                   child: Icon(
@@ -216,7 +214,7 @@ class _MilestoneItemTile extends StatelessWidget {
                     color: locked ? AppColors.grey700 : visual.iconFg,
                   ),
                 ),
-                const SizedBox(width: 10),
+                AppSpacing.gapW10,
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,7 +232,7 @@ class _MilestoneItemTile extends StatelessWidget {
                         ),
                       ),
                       if (subtitle.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: 2),
+                        AppSpacing.gapH2,
                         Text(
                           subtitle,
                           maxLines: 1,
@@ -250,18 +248,15 @@ class _MilestoneItemTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                AppSpacing.gapW8,
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 104),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
+                    padding: AppSpacing.chipSmPadding,
                     decoration: BoxDecoration(
                       color: pillBg,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: pillBorder),
+                      borderRadius: AppRadius.pill,
+                      border: AppBorders.solid(pillBorder),
                     ),
                     child: Text(
                       status.label,
@@ -276,7 +271,7 @@ class _MilestoneItemTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
+                AppSpacing.gapW4,
                 Icon(
                   locked
                       ? Icons.lock_outline_rounded

@@ -1,7 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import 'speaking_controller.dart';
 import 'speaking_assessment.dart';
 import 'speaking_repository.dart';
@@ -272,13 +276,13 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
                   ),
                 ),
         ),
-        const SizedBox(height: 24),
+        AppSpacing.gapH24,
         Text(
           failed ? 'Chưa tải được kết quả' : 'Đang chấm hội thoại',
           style: designHeading(24),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 8),
+        AppSpacing.gapH8,
         Text(
           failed
               ? 'App sẽ tự kiểm tra lại nếu kết nối bị gián đoạn. Bạn cũng có thể kiểm tra ngay.'
@@ -289,7 +293,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
           style: designText(15, color: AppColors.grey800, height: 1.45),
         ),
         if (failed) ...[
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           OutlinedButton(
             onPressed: refresh,
             style: OutlinedButton.styleFrom(
@@ -301,13 +305,13 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
       ],
     );
     if (!widget.fullPage) {
-      return Padding(padding: const EdgeInsets.all(24), child: child);
+      return Padding(padding: AppSpacing.allLg, child: child);
     }
     return SafeArea(
       top: false,
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: AppSpacing.allLg,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
             child: child,
@@ -414,14 +418,14 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
             widget.audioPath == null
                 ? 'Bản thu của phiên này đã được dọn. Bạn có thể chấm nội dung từ lời thoại đã lưu.'
                 : 'Nhận điểm phát âm và phản hồi nội dung từ phần bạn đã nói.',
-            style: const TextStyle(color: Color(0xFF5B6574), height: 1.5),
+            style: AppTextStyles.custom(color: AppColors.grey800, height: 1.5),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           FilledButton.icon(
             onPressed: busy || !widget.controller.active ? null : assess,
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF1A2029),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.grey900,
+              foregroundColor: AppColors.white,
               minimumSize: const Size.fromHeight(48),
             ),
             icon: const Icon(Icons.fact_check_outlined),
@@ -440,10 +444,10 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
             pronunciation: pronunciation,
           ),
           if (taskResults.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             FigmaCard(
               key: const ValueKey('roleplay-task-results-card'),
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.allMd,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -451,7 +455,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
                     'Nhiệm vụ tình huống (${taskResults.where((t) => t['completed'] == true).length}/${taskResults.length})',
                     style: designHeading(18),
                   ),
-                  const SizedBox(height: 14),
+                  AppSpacing.gapH14,
                   for (var i = 0; i < taskResults.length; i++) ...[
                     if (i > 0)
                       const Divider(height: 20, color: AppColors.grey100),
@@ -461,13 +465,13 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
               ),
             ),
           ],
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           ConversationScoreDetails(
             pronunciation: pronunciation,
             content: content,
           ),
           if (!processing && content['status'] != 'succeeded') ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             OutlinedButton.icon(
               onPressed: busy ? null : retryContent,
               icon: const Icon(Icons.refresh_rounded),
@@ -477,7 +481,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           if (pronunciation == null)
             const Text('Chưa có điểm phát âm cho phiên này.')
           else if (row['assessmentStatus'] == 'PARTIAL' &&
@@ -518,7 +522,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
         ] else if (!unassessed && !processing)
           const Text('Lần chấm bị gián đoạn.'),
         if (canRetryPronunciation) ...[
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           OutlinedButton.icon(
             onPressed: refreshing ? null : retryPronunciation,
             icon: const Icon(Icons.refresh_rounded),
@@ -526,8 +530,8 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
           ),
         ],
         if (error != null) ...[
-          const SizedBox(height: 12),
-          Text(error!, style: const TextStyle(color: Color(0xFFB34B29))),
+          AppSpacing.gapH12,
+          Text(error!, style: AppTextStyles.custom(color: AppColors.terracotta600)),
           if (!unassessed)
             TextButton(
               onPressed: refresh,
@@ -538,7 +542,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
     );
     if (!widget.fullPage) return results;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.allMd,
       children: [
         if (widget.resultHeader != null) widget.resultHeader!,
         results,

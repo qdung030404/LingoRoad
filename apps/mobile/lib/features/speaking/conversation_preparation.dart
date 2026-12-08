@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
@@ -115,7 +117,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                 ? const Center(child: CircularProgressIndicator())
                 : Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: AppSpacing.allLg,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -164,11 +166,11 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                         ? SystemUiOverlayStyle.dark
                         : SystemUiOverlayStyle.light)
                     .copyWith(
-                      statusBarColor: Colors.transparent,
+                      statusBarColor: AppColors.transparent,
                       systemNavigationBarColor:
                           (widget.activities == null ||
                               widget.bottomBarBuilder != null)
-                          ? Colors.white
+                          ? AppColors.white
                           : AppColors.grey25,
                       systemNavigationBarIconBrightness: Brightness.dark,
                     ),
@@ -202,10 +204,10 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                       end:
                                                           Alignment.bottomCenter,
                                                       colors: [
-                                                        Color(0xFF102C1B),
-                                                        Color(0xFF184329),
-                                                        Color(0xFF205434),
-                                                        Color(0xFF245E3A),
+                                                        AppColors.emeraldDeep950,
+                                                        AppColors.emeraldDeep750,
+                                                        AppColors.emeraldDeep650,
+                                                        AppColors.emeraldDeep550,
                                                       ],
                                                       stops: [
                                                         0.0,
@@ -236,12 +238,12 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                           end: Alignment
                                                               .bottomCenter,
                                                           colors: [
-                                                            Color(0x7A0C2215),
-                                                            Color(0x0D0C2215),
-                                                            Color(0x45133620),
-                                                            Color(0xC21B4B2E),
-                                                            Color(0xF5215937),
-                                                            Color(0xFF245E3A),
+                                                            AppColors.forestInk48,
+                                                            AppColors.forestInk05,
+                                                            AppColors.emeraldGlass27,
+                                                            AppColors.emeraldGlass76,
+                                                            AppColors.emeraldGlass96,
+                                                            AppColors.emeraldDeep550,
                                                           ],
                                                           stops: [
                                                             0.0,
@@ -269,10 +271,10 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.stretch,
                                                 children: [
-                                                  const SizedBox(height: 52),
+                                                  AppSpacing.gapH52,
                                                   if (widget.heroCartoonAsset !=
                                                       null) ...[
-                                                    const SizedBox(height: 12),
+                                                    AppSpacing.gapH12,
                                                     Center(
                                                       child: Container(
                                                         width: isNarrow
@@ -281,20 +283,13 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                         height: isNarrow
                                                             ? 82
                                                             : 92,
-                                                        padding:
-                                                            const EdgeInsets.all(
-                                                              10,
-                                                            ),
+                                                        padding: AppSpacing.all10,
                                                         decoration: BoxDecoration(
-                                                          color: const Color(
-                                                            0x24FFFFFF,
-                                                          ),
+                                                          color: AppColors.white14,
                                                           shape:
                                                               BoxShape.circle,
-                                                          border: Border.all(
-                                                            color: const Color(
-                                                              0x40FFFFFF,
-                                                            ),
+                                                          border: AppBorders.solid(
+                                                            AppColors.white25,
                                                           ),
                                                         ),
                                                         child: Image.asset(
@@ -305,43 +300,31 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                         ),
                                                       ),
                                                     ),
-                                                    const SizedBox(height: 12),
+                                                    AppSpacing.gapH12,
                                                   ] else
-                                                    SizedBox(
-                                                      height: isNarrow
-                                                          ? 96
-                                                          : 116,
+                                                    AppSpacing.gapH(
+                                                      isNarrow ? 96 : 116,
                                                     ),
                                                   Padding(
-                                                    padding:
-                                                        const EdgeInsets.fromLTRB(
-                                                          20,
-                                                          0,
-                                                          20,
-                                                          4,
-                                                        ),
+                                                    padding: AppSpacing.fromLTRB(
+                                                      AppSpacing.s20,
+                                                      0,
+                                                      AppSpacing.s20,
+                                                      AppSpacing.xs,
+                                                    ),
                                                     child: Column(
                                                       crossAxisAlignment:
                                                           CrossAxisAlignment
                                                               .center,
                                                       children: [
                                                         Container(
-                                                          padding:
-                                                              const EdgeInsets.symmetric(
-                                                                horizontal: 10,
-                                                                vertical: 4,
-                                                              ),
+                                                          padding: AppSpacing.badgePadding,
                                                           decoration: BoxDecoration(
-                                                            color: const Color(
-                                                              0x2BFFFFFF,
-                                                            ),
+                                                            color: AppColors.white17,
                                                             borderRadius:
                                                                 AppRadius.pill,
-                                                            border: Border.all(
-                                                              color:
-                                                                  const Color(
-                                                                    0x47FFFFFF,
-                                                                  ),
+                                                            border: AppBorders.solid(
+                                                              AppColors.white28,
                                                             ),
                                                           ),
                                                           child: Row(
@@ -357,12 +340,9 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                                     : Icons
                                                                           .forum_outlined,
                                                                 size: 13.5,
-                                                                color: Colors
-                                                                    .white,
+                                                                color: AppColors.white,
                                                               ),
-                                                              const SizedBox(
-                                                                width: 5,
-                                                              ),
+                                                              AppSpacing.gapW5,
                                                               Flexible(
                                                                 child: Text(
                                                                   widget.heroBadgeLabel ??
@@ -375,8 +355,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                                     weight:
                                                                         FontWeight
                                                                             .w700,
-                                                                    color: Colors
-                                                                        .white,
+                                                                    color: AppColors.white,
                                                                     height: 1.2,
                                                                   ),
                                                                 ),
@@ -384,9 +363,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                             ],
                                                           ),
                                                         ),
-                                                        const SizedBox(
-                                                          height: 10,
-                                                        ),
+                                                        AppSpacing.gapH10,
                                                         Text(
                                                           topicTitle,
                                                           textAlign:
@@ -396,8 +373,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                                 isNarrow
                                                                     ? 22
                                                                     : 25,
-                                                                color: Colors
-                                                                    .white,
+                                                                color: AppColors.white,
                                                                 height: 1.25,
                                                               ).copyWith(
                                                                 fontWeight:
@@ -405,9 +381,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                                         .w700,
                                                                 shadows: const [
                                                                   Shadow(
-                                                                    color: Color(
-                                                                      0x3D091A10,
-                                                                    ),
+                                                                    color: AppColors.forestCanopy24,
                                                                     blurRadius:
                                                                         10,
                                                                     offset:
@@ -419,9 +393,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                                 ],
                                                               ),
                                                         ),
-                                                        const SizedBox(
-                                                          height: 8,
-                                                        ),
+                                                        AppSpacing.gapH8,
                                                         Text(
                                                           goalText,
                                                           textAlign:
@@ -430,29 +402,18 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                             14.5,
                                                             weight:
                                                                 FontWeight.w500,
-                                                            color: const Color(
-                                                              0xECFFFFFF,
-                                                            ),
+                                                            color: AppColors.white93,
                                                             height: 1.45,
                                                           ),
                                                         ),
                                                         if (widget.activities ==
                                                             null) ...[
-                                                          const SizedBox(
-                                                            height: 12,
-                                                          ),
+                                                          AppSpacing.gapH12,
                                                           Container(
-                                                            padding:
-                                                                const EdgeInsets.symmetric(
-                                                                  horizontal:
-                                                                      11,
-                                                                  vertical: 5,
-                                                                ),
+                                                            padding: AppSpacing.pillMdPadding,
                                                             decoration:
-                                                                BoxDecoration(
-                                                                  color: const Color(
-                                                                    0x24FFFFFF,
-                                                                  ),
+                                                                const BoxDecoration(
+                                                                  color: AppColors.white14,
                                                                   borderRadius:
                                                                       AppRadius
                                                                           .pill,
@@ -466,12 +427,9 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                                   Icons
                                                                       .schedule_rounded,
                                                                   size: 16,
-                                                                  color: Colors
-                                                                      .white,
+                                                                  color: AppColors.white,
                                                                 ),
-                                                                const SizedBox(
-                                                                  width: 6,
-                                                                ),
+                                                                AppSpacing.gapW6,
                                                                 Flexible(
                                                                   child: Text(
                                                                     'Tối đa 3 phút · Hỏi đáp bằng tiếng Anh',
@@ -479,8 +437,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                                       12.5,
                                                                       weight: FontWeight
                                                                           .w600,
-                                                                      color: Colors
-                                                                          .white,
+                                                                      color: AppColors.white,
                                                                     ),
                                                                   ),
                                                                 ),
@@ -513,12 +470,12 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                 begin: Alignment.topCenter,
                                                 end: Alignment.bottomCenter,
                                                 colors: [
-                                                  Color(0xFF245E3A),
-                                                  Color(0xFF337A4B),
-                                                  Color(0xFF53A46B),
-                                                  Color(0xFF8CC89E),
-                                                  Color(0xFFC7E6D1),
-                                                  Color(0xFFE7F3ED),
+                                                  AppColors.emeraldDeep550,
+                                                  AppColors.emeraldDeep350,
+                                                  AppColors.emeraldSoft500,
+                                                  AppColors.emeraldMint350,
+                                                  AppColors.mint200,
+                                                  AppColors.mint100,
                                                   AppColors.grey25,
                                                 ],
                                                 stops: [
@@ -541,13 +498,12 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                               maxWidth: 560,
                                             ),
                                             child: Padding(
-                                              padding:
-                                                  const EdgeInsets.fromLTRB(
-                                                    16,
-                                                    16,
-                                                    16,
-                                                    24,
-                                                  ),
+                                              padding: AppSpacing.fromLTRB(
+                                                AppSpacing.md,
+                                                AppSpacing.md,
+                                                AppSpacing.md,
+                                                AppSpacing.lg,
+                                              ),
                                               child: Column(
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.stretch,
@@ -555,12 +511,12 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                   if (widget.activities !=
                                                       null) ...[
                                                     widget.activities!(data),
-                                                    const SizedBox(height: 20),
+                                                    AppSpacing.gapH20,
                                                     learningHeading(
                                                       'Học liệu chủ đề',
                                                       size: 18,
                                                     ),
-                                                    const SizedBox(height: 12),
+                                                    AppSpacing.gapH12,
                                                   ],
                                                   ConversationStudyMaterials(
                                                     controller:
@@ -620,11 +576,11 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                     else if (widget.activities == null)
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(16),
+                        padding: AppSpacing.allMd,
                         decoration: const BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.white,
                           border: Border(
-                            top: BorderSide(color: AppColors.grey100),
+                            top: AppBorders.subtleSide,
                           ),
                         ),
                         child: Column(
@@ -637,18 +593,15 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                               style: designText(12, color: AppColors.grey800),
                               textAlign: TextAlign.center,
                             ),
-                            const SizedBox(height: 10),
+                            AppSpacing.gapH10,
                             SizedBox(
                               width: double.infinity,
                               child: FilledButton.icon(
                                 style: FilledButton.styleFrom(
                                   backgroundColor: AppColors.grey900,
-                                  foregroundColor: Colors.white,
+                                  foregroundColor: AppColors.white,
                                   minimumSize: const Size.fromHeight(52),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 14,
-                                  ),
+                                  padding: AppSpacing.inputPadding,
                                 ),
                                 onPressed:
                                     data['enabled'] == true &&

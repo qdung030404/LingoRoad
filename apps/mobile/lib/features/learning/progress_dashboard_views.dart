@@ -13,12 +13,12 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
             maxLines: 1,
             style: designHeading(
               narrow ? 30 : 36,
-              color: Colors.white,
+              color: AppColors.white,
               height: 1.08,
             ).copyWith(fontWeight: FontWeight.w700),
           ),
         ),
-        const SizedBox(width: 8),
+        AppSpacing.gapW8,
         Semantics(
           button: true,
           label: 'Mở lịch sử học tập',
@@ -26,9 +26,9 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
             message: 'Lịch sử học tập',
             child: ProgressPressScale(
               child: Material(
-                color: Colors.white.withValues(alpha: 0.18),
+                color: AppColors.white.withValues(alpha: 0.18),
                 shape: CircleBorder(
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.34)),
+                  side: AppBorders.side(AppColors.white.withValues(alpha: 0.34)),
                 ),
                 child: InkWell(
                   key: const Key('progressHistoryBtn'),
@@ -40,7 +40,7 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
                     child: Icon(
                       Icons.history_rounded,
                       size: 22,
-                      color: Colors.white,
+                      color: AppColors.white,
                     ),
                   ),
                 ),
@@ -48,7 +48,7 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        AppSpacing.gapW8,
         Semantics(
           button: true,
           label: 'Tài khoản',
@@ -135,7 +135,7 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
                       ?.toInt(),
             ),
           ),
-          SizedBox(height: cardGap),
+          AppSpacing.gapH(cardGap),
           ProgressStaggerEntrance(
             index: 1,
             child: ProgressHeatmapCard(
@@ -147,7 +147,7 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
               firstTrackedDateShort: daysData.firstTrackedDateShort,
             ),
           ),
-          SizedBox(height: cardGap),
+          AppSpacing.gapH(cardGap),
           ProgressStaggerEntrance(
             index: 2,
             child: ProgressRecentActivitiesCard(
@@ -182,7 +182,7 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
               },
             ),
           ),
-          SizedBox(height: cardGap),
+          AppSpacing.gapH(cardGap),
           ProgressStaggerEntrance(
             index: 1,
             child: ProgressOverallScoreCard(
@@ -192,7 +192,7 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
               deltaPercent: deltaPercent,
             ),
           ),
-          SizedBox(height: cardGap),
+          AppSpacing.gapH(cardGap),
           ProgressStaggerEntrance(
             index: 2,
             child: ProgressScoreTrendCard(
@@ -204,7 +204,7 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
               },
             ),
           ),
-          SizedBox(height: cardGap),
+          AppSpacing.gapH(cardGap),
           ProgressStaggerEntrance(
             index: 3,
             child: ProgressVocabSrsCard(
@@ -287,7 +287,7 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
           ),
         ),
         if (!roadmapLoading) ...[
-          SizedBox(height: cardGap),
+          AppSpacing.gapH(cardGap),
           ProgressStaggerEntrance(
             index: 1,
             child: ProgressCurriculumSummaryCard(
@@ -439,15 +439,13 @@ class _ProgressThreeTabBar extends StatelessWidget {
 
     return DecoratedBox(
       key: const Key('progressThreeTabBar'),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         borderRadius: AppRadius.pill,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x260D2A18),
-            blurRadius: 18,
-            offset: Offset(0, 6),
-          ),
-        ],
+        boxShadow: AppShadows.single(
+          color: AppColors.emeraldMist15,
+          blurRadius: 18,
+          offset: const Offset(0, 6),
+        ),
       ),
       child: ClipRRect(
         borderRadius: AppRadius.pill,
@@ -455,18 +453,18 @@ class _ProgressThreeTabBar extends StatelessWidget {
           filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
           child: Container(
             height: 48,
-            padding: const EdgeInsets.all(4),
+            padding: AppSpacing.allXs,
             decoration: BoxDecoration(
               borderRadius: AppRadius.pill,
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withValues(alpha: 0.24),
-                  Colors.white.withValues(alpha: 0.13),
+                  AppColors.white.withValues(alpha: 0.24),
+                  AppColors.white.withValues(alpha: 0.13),
                 ],
               ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.38)),
+              border: AppBorders.solid(AppColors.white.withValues(alpha: 0.38)),
             ),
             child: Stack(
               children: [
@@ -480,16 +478,14 @@ class _ProgressThreeTabBar extends StatelessWidget {
                     child: IgnorePointer(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.96),
+                          color: AppColors.white.withValues(alpha: 0.96),
                           borderRadius: AppRadius.pill,
-                          border: Border.all(color: Colors.white),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x260D2B19),
-                              blurRadius: 10,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
+                          border: AppBorders.solid(AppColors.white),
+                          boxShadow: AppShadows.single(
+                            color: AppColors.emeraldMist15Alt,
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
                         ),
                       ),
                     ),
@@ -508,9 +504,7 @@ class _ProgressThreeTabBar extends StatelessWidget {
                             onTap: () => onSelected(i),
                             child: Center(
                               child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: narrow ? 4 : 6,
-                                ),
+                                padding: AppSpacing.symmetric(horizontal: narrow ? 4 : 6),
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: AnimatedDefaultTextStyle(
@@ -521,7 +515,7 @@ class _ProgressThreeTabBar extends StatelessWidget {
                                           narrow ? 13 : 14,
                                           color: i == activeTab
                                               ? ProgressPalette.emerald700
-                                              : Colors.white.withValues(
+                                              : AppColors.white.withValues(
                                                   alpha: 0.95,
                                                 ),
                                           height: 1.2,
@@ -533,7 +527,7 @@ class _ProgressThreeTabBar extends StatelessWidget {
                                               ? const []
                                               : const [
                                                   Shadow(
-                                                    color: Color(0x38082012),
+                                                    color: AppColors.emeraldMist22,
                                                     blurRadius: 4,
                                                     offset: Offset(0, 1),
                                                   ),

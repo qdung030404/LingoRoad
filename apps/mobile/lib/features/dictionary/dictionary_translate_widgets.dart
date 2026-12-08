@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
-import 'dictionary_theme.dart';
 import 'offline_dictionary_models.dart';
 import 'offline_sentence_translator.dart';
 
@@ -37,17 +39,17 @@ class DictionaryTranslateResultSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: AppSpacing.only(top: AppSpacing.s14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
             key: const Key('offlineDictionaryTranslationCard'),
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.cardPadding,
             decoration: BoxDecoration(
-              color: DictionaryPalette.petrolBg,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: DictionaryPalette.petrolBorder),
+              color: AppColors.petrolBg,
+              borderRadius: AppRadius.cardLgRadius,
+              border: AppBorders.solid(AppColors.petrolBorder),
               boxShadow: AppShadows.level1,
             ),
             child: Column(
@@ -56,12 +58,9 @@ class DictionaryTranslateResultSection extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: DictionaryPalette.petrol,
+                      padding: AppSpacing.chipMdPadding,
+                      decoration: const BoxDecoration(
+                        color: AppColors.petrol,
                         borderRadius: AppRadius.pill,
                       ),
                       child: Text(
@@ -69,34 +68,34 @@ class DictionaryTranslateResultSection extends StatelessWidget {
                             ? 'Việt → Anh'
                             : 'Anh → Việt',
                         style: designText(
-                          11.5,
+                          AppTextSizes.xsLg,
                           weight: FontWeight.w700,
                           color: AppColors.grey0,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     Text(
                       'Dịch ngoại tuyến',
                       style: designText(
-                        11.5,
+                        AppTextSizes.xsLg,
                         weight: FontWeight.w600,
-                        color: DictionaryPalette.petrolInk,
+                        color: AppColors.petrolInk,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 SelectableText(
                   result.translatedText,
                   style: designText(
-                    16,
+                    AppTextSizes.xl,
                     weight: FontWeight.w600,
                     color: AppColors.grey900,
                     height: 1.5,
                   ),
                 ),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 Wrap(
                   spacing: 8,
                   runSpacing: 6,
@@ -124,20 +123,20 @@ class DictionaryTranslateResultSection extends StatelessWidget {
                   ],
                 ),
                 if (onAskAiUpgrade != null) ...[
-                  const SizedBox(height: 10),
+                  AppSpacing.gapH10,
                   Material(
                     color: AppColors.primary25,
-                    shape: const StadiumBorder(
-                      side: BorderSide(color: AppColors.primary300),
+                    shape: StadiumBorder(
+                      side: AppBorders.side(AppColors.primary300),
                     ),
                     child: InkWell(
                       key: const Key('dictionaryAskAiUpgradeButton'),
                       customBorder: const StadiumBorder(),
                       onTap: onAskAiUpgrade,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 8,
+                        padding: AppSpacing.symmetric(
+                          horizontal: AppSpacing.s13,
+                          vertical: AppSpacing.sm,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -147,18 +146,18 @@ class DictionaryTranslateResultSection extends StatelessWidget {
                               size: 15,
                               color: AppColors.primary700,
                             ),
-                            const SizedBox(width: 6),
+                            AppSpacing.gapW6,
                             Flexible(
                               child: Text(
                                 'Nhờ AI nâng cấp & giải thích',
                                 style: designText(
-                                  12.5,
+                                  AppTextSizes.smPlus,
                                   weight: FontWeight.w700,
                                   color: AppColors.primary800,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 4),
+                            AppSpacing.gapW4,
                             const Icon(
                               Icons.arrow_forward_rounded,
                               size: 14,
@@ -174,16 +173,16 @@ class DictionaryTranslateResultSection extends StatelessWidget {
             ),
           ),
           if (lookupKeywords.isNotEmpty) ...[
-            const SizedBox(height: 14),
+            AppSpacing.gapH14,
             Text(
               'Tra nhanh từ trong câu',
               style: designText(
-                13,
+                AppTextSizes.mdSm,
                 weight: FontWeight.w700,
                 color: AppColors.grey700,
               ),
             ),
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -191,16 +190,16 @@ class DictionaryTranslateResultSection extends StatelessWidget {
                 for (final word in lookupKeywords)
                   Material(
                     color: AppColors.grey0,
-                    shape: const StadiumBorder(
-                      side: BorderSide(color: DictionaryPalette.petrolBorder),
+                    shape: StadiumBorder(
+                      side: AppBorders.side(AppColors.petrolBorder),
                     ),
                     child: InkWell(
                       customBorder: const StadiumBorder(),
                       onTap: () => onOpenWordDetail(word),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 7,
+                        padding: AppSpacing.symmetric(
+                          horizontal: AppSpacing.s12,
+                          vertical: AppSpacing.s7,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -208,16 +207,16 @@ class DictionaryTranslateResultSection extends StatelessWidget {
                             Text(
                               word,
                               style: designText(
-                                13,
+                                AppTextSizes.mdSm,
                                 weight: FontWeight.w600,
-                                color: DictionaryPalette.petrolInk,
+                                color: AppColors.petrolInk,
                               ),
                             ),
-                            const SizedBox(width: 4),
+                            AppSpacing.gapW4,
                             const Icon(
                               Icons.arrow_forward_ios_rounded,
                               size: 11,
-                              color: DictionaryPalette.petrol,
+                              color: AppColors.petrol,
                             ),
                           ],
                         ),
@@ -241,17 +240,18 @@ class DictionaryTranslateResultSection extends StatelessWidget {
     return Material(
       color: highlighted ? AppColors.primary25 : AppColors.grey0,
       shape: StadiumBorder(
-        side: BorderSide(
-          color: highlighted
-              ? AppColors.primary300
-              : DictionaryPalette.petrolBorder,
+        side: AppBorders.side(
+          highlighted ? AppColors.primary300 : AppColors.petrolBorder,
         ),
       ),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+          padding: AppSpacing.symmetric(
+            horizontal: AppSpacing.s11,
+            vertical: AppSpacing.s6,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -260,17 +260,17 @@ class DictionaryTranslateResultSection extends StatelessWidget {
                 size: 15,
                 color: highlighted
                     ? AppColors.primary700
-                    : DictionaryPalette.petrolInk,
+                    : AppColors.petrolInk,
               ),
-              const SizedBox(width: 5),
+              AppSpacing.gapW5,
               Text(
                 label,
                 style: designText(
-                  12,
+                  AppTextSizes.sm,
                   weight: FontWeight.w600,
                   color: highlighted
                       ? AppColors.primary700
-                      : DictionaryPalette.petrolInk,
+                      : AppColors.petrolInk,
                 ),
               ),
             ],
@@ -303,36 +303,33 @@ class DictionaryTranslateSamplesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 18),
+      padding: AppSpacing.only(top: AppSpacing.s18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'Thử dịch nhanh',
             style: designText(
-              13,
+              AppTextSizes.mdSm,
               weight: FontWeight.w700,
               color: AppColors.grey700,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           for (final sample in _sampleSentences)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: AppSpacing.bottom8,
               child: Material(
                 color: AppColors.grey0,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.mdRadius,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: AppRadius.mdRadius,
                   onTap: () => onSelectSample(sample.text),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.grey200),
+                    padding: AppSpacing.cardCompactSymPadding,
+                    decoration: const BoxDecoration(
+                      borderRadius: AppRadius.mdRadius,
+                      border: AppBorders.outline,
                     ),
                     child: Row(
                       children: [
@@ -340,28 +337,25 @@ class DictionaryTranslateSamplesSection extends StatelessWidget {
                           child: Text(
                             sample.text,
                             style: designText(
-                              13.5,
+                              AppTextSizes.md,
                               color: AppColors.grey800,
                               height: 1.35,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.gapW8,
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: DictionaryPalette.petrolIconBg,
+                          padding: AppSpacing.pillSmPadding,
+                          decoration: const BoxDecoration(
+                            color: AppColors.petrolIconBg,
                             borderRadius: AppRadius.pill,
                           ),
                           child: Text(
                             sample.badge,
                             style: designText(
-                              11,
+                              AppTextSizes.xs,
                               weight: FontWeight.w700,
-                              color: DictionaryPalette.petrolInk,
+                              color: AppColors.petrolInk,
                             ),
                           ),
                         ),

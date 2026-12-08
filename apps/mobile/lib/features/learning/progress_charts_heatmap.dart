@@ -165,7 +165,7 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
             ),
           ),
           if (hasPartialTrackedWindow) ...[
-            const SizedBox(height: 6),
+            AppSpacing.gapH6,
             Text(
               'Đã học ${widget.activeDays28} ngày · Có dữ liệu ${widget.trackedDays28} ngày',
               style: designText(
@@ -176,12 +176,12 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
               ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
           ],
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           ExcludeSemantics(
             child: Row(
               children: [
                 for (var i = 0; i < 7; i++) ...[
-                  if (i > 0) SizedBox(width: gap),
+                  if (i > 0) AppSpacing.gapW(gap),
                   Expanded(
                     child: Text(
                       weekdays[i],
@@ -199,19 +199,19 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           for (var r = 0; r < rowCount; r++) ...[
-            if (r > 0) SizedBox(height: gap),
+            if (r > 0) AppSpacing.gapH(gap),
             Row(
               children: [
                 for (var c = 0; c < 7; c++) ...[
-                  if (c > 0) SizedBox(width: gap),
+                  if (c > 0) AppSpacing.gapW(gap),
                   Expanded(child: _buildSlot(r * 7 + c, idx, narrow)),
                 ],
               ],
             ),
           ],
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           const SizedBox(
             width: double.infinity,
             child: FittedBox(
@@ -223,34 +223,34 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
                 children: [
                   _HeatmapLegendItem(
                     label: 'Chưa có dữ liệu',
-                    background: Color(0xFFF8FAFC),
+                    background: AppColors.slate20,
                     borderColor: ProgressPalette.slateDashed,
                     dashed: true,
                   ),
-                  SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   _HeatmapLegendItem(
                     label: 'Không học',
                     background: ProgressPalette.slate50,
-                    borderColor: Color(0xFFDCE3EC),
+                    borderColor: AppColors.slate145,
                   ),
-                  SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   _HeatmapLegendItem(
                     label: 'Có học',
                     background: ProgressPalette.emerald50,
                     borderColor: ProgressPalette.emerald200,
                   ),
-                  SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   _HeatmapLegendItem(
                     label: 'Đạt mục tiêu',
                     background: ProgressPalette.emerald700,
-                    borderColor: Color(0xFF175B2E),
+                    borderColor: AppColors.emeraldLeaf,
                   ),
                 ],
               ),
             ),
           ),
           if (sel != null) ...[
-            const SizedBox(height: 14),
+            AppSpacing.gapH14,
             ProgressReadoutStrip(
               title:
                   '${sel.weekdayLabel}, ${sel.dateShort}${sel.isToday ? ' · Hôm nay' : ''}',
@@ -267,7 +267,7 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
                       onPressed: () => _step(-1),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Expanded(
                     child: _HeatmapNavButton(
                       key: const Key('progressHeatmapNext'),
@@ -304,21 +304,21 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
         : studied
         ? ProgressPalette.emerald50
         : untracked
-        ? const Color(0xFFF8FAFC)
+        ? AppColors.slate20
         : ProgressPalette.slate50;
     final Color border = goalMet
-        ? const Color(0xFF175B2E)
+        ? AppColors.emeraldLeaf
         : studied
         ? ProgressPalette.emerald200
         : untracked
         ? ProgressPalette.slateDashed
-        : const Color(0xFFDCE3EC);
+        : AppColors.slate145;
     final Color fg = goalMet
         ? ProgressPalette.white
         : studied
         ? ProgressPalette.emerald700
         : untracked
-        ? const Color(0xFF94A3B8)
+        ? AppColors.slate400
         : ProgressPalette.inkSecondary;
 
     final String stateLabel = goalMet
@@ -345,8 +345,8 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(innerRadius),
-        border: untracked ? null : Border.all(color: border),
+        borderRadius: AppRadius.all(innerRadius),
+        border: untracked ? null : AppBorders.solid(border),
       ),
       child: Center(
         child: Transform.translate(
@@ -396,7 +396,7 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
           ? Duration.zero
           : const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
-      child: Padding(padding: EdgeInsets.all(cellInset), child: innerBox),
+      child: Padding(padding: AppSpacing.all(cellInset), child: innerBox),
       builder: (context, t, child) {
         final Color ring = Color.lerp(baseRing, ProgressPalette.ink, t)!;
         final double stroke = cell.isToday
@@ -476,7 +476,7 @@ class _HeatmapRingPainter extends CustomPainter {
     final double offset = ringGap + strokeWidth / 2;
     final RRect ringRRect = RRect.fromRectAndRadius(
       innerRect.inflate(offset),
-      Radius.circular(math.max(4.0, innerRadius + offset)),
+      AppRadius.point(math.max(4.0, innerRadius + offset)),
     );
     canvas.drawRRect(
       ringRRect,
@@ -517,8 +517,8 @@ class _HeatmapLegendItem extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(3.5),
-        border: dashed ? null : Border.all(color: borderColor),
+        borderRadius: AppRadius.tinyRadius,
+        border: dashed ? null : AppBorders.solid(borderColor),
       ),
     );
     if (dashed) {
@@ -536,7 +536,7 @@ class _HeatmapLegendItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         swatch,
-        const SizedBox(width: 4),
+        AppSpacing.gapW4,
         Text(
           label,
           maxLines: 1,
@@ -572,10 +572,10 @@ class _HeatmapNavButton extends StatelessWidget {
       enabled: enabled,
       child: Material(
         color: ProgressPalette.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.smRadius,
         child: InkWell(
           onTap: enabled ? onPressed : null,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: AppRadius.smRadius,
           child: AnimatedOpacity(
             duration: reduceMotion
                 ? Duration.zero
@@ -583,10 +583,10 @@ class _HeatmapNavButton extends StatelessWidget {
             opacity: enabled ? 1.0 : 0.45,
             child: Container(
               constraints: const BoxConstraints(minHeight: 40),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: AppSpacing.chipCompactPadding,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: ProgressPalette.slate200),
+                borderRadius: AppRadius.smRadius,
+                border: AppBorders.solid(ProgressPalette.slate200),
               ),
               alignment: Alignment.center,
               child: Text(

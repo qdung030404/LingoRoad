@@ -222,13 +222,13 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
       useRootNavigator: false,
       builder: (dialogContext) => Dialog(
         backgroundColor: AppColors.grey0,
-        surfaceTintColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        surfaceTintColor: AppColors.transparent,
+        insetPadding: AppSpacing.symmetric(horizontal: 20, vertical: 24),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: AppRadius.lgRadius,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 16, 20),
+          padding: AppSpacing.fromLTRB(20, 16, 16, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -238,7 +238,7 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
                 children: [
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: AppSpacing.top4,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -246,7 +246,7 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
                             'Lưu vào bộ từ vựng',
                             style: designHeading(18, color: AppColors.grey900),
                           ),
-                          const SizedBox(height: 2),
+                          AppSpacing.gapH2,
                           Text(
                             'Chọn nơi lưu “${widget.word}”',
                             maxLines: 1,
@@ -271,7 +271,7 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              AppSpacing.gapH14,
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 320),
                 child: SingleChildScrollView(
@@ -292,9 +292,9 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
                         ).pop(_defaultDeckChoice),
                       ),
                       if (personalDecks.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        AppSpacing.gapH12,
                         Padding(
-                          padding: const EdgeInsets.only(left: 4, bottom: 6),
+                          padding: AppSpacing.only(left: 4, bottom: 6),
                           child: Text(
                             'Bộ từ của bạn',
                             style: designText(
@@ -321,7 +321,7 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
                             onTap: () =>
                                 Navigator.of(dialogContext).pop(deck.id),
                           ),
-                          const SizedBox(height: 8),
+                          AppSpacing.gapH8,
                         ],
                       ],
                     ],

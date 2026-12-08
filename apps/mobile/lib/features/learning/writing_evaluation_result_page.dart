@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -315,7 +317,7 @@ class _WritingEvaluationResultPageState
           fbCount: fbCount,
           mergedSummary: mergedSummary,
         ),
-        const SizedBox(height: 14),
+        AppSpacing.gapH14,
         WritingSlidingSegmentedControl(
           selectedIndex: _selectedTab,
           onSelected: (index) {
@@ -340,7 +342,7 @@ class _WritingEvaluationResultPageState
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        AppSpacing.gapH14,
         WritingDirectionalTabSwitcher(
           index: _selectedTab,
           child: _buildSelectedTabPane(
@@ -381,7 +383,7 @@ class _WritingEvaluationResultPageState
   }) {
     final encouragement = result.levelEvaluation.encouragementVi.trim();
     return FigmaCard(
-      padding: EdgeInsets.all(isNarrow ? 15 : 18),
+      padding: AppSpacing.all(isNarrow ? 15 : 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -398,7 +400,7 @@ class _WritingEvaluationResultPageState
             disableAnim: disableAnim,
           ),
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
+            padding: AppSpacing.vertical12,
             child: Divider(height: 1, color: AppColors.grey100),
           ),
           Wrap(
@@ -419,7 +421,7 @@ class _WritingEvaluationResultPageState
             ],
           ),
           if (mergedSummary.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             Text(
               mergedSummary,
               style: designText(
@@ -430,7 +432,7 @@ class _WritingEvaluationResultPageState
             ),
           ],
           if (encouragement.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             _buildAccentCallout(
               child: Text(
                 encouragement,
@@ -470,7 +472,7 @@ class _WritingEvaluationResultPageState
             color: AppColors.grey800,
           ),
         ),
-        const SizedBox(height: 4),
+        AppSpacing.gapH4,
         Text(
           labelVi,
           style: designHeading(
@@ -480,7 +482,7 @@ class _WritingEvaluationResultPageState
           ),
         ),
         if (attemptNumber != null) ...[
-          const SizedBox(height: 4),
+          AppSpacing.gapH4,
           Text(
             'Lần nộp thứ $attemptNumber',
             style: designText(
@@ -519,7 +521,7 @@ class _WritingEvaluationResultPageState
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(10),
+                  padding: AppSpacing.all10,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Column(
@@ -533,7 +535,7 @@ class _WritingEvaluationResultPageState
                             height: 1.05,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        AppSpacing.gapH2,
                         Text(
                           '/ 10',
                           style: designText(
@@ -562,7 +564,7 @@ class _WritingEvaluationResultPageState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               headingCopy,
-              const SizedBox(height: 14),
+              AppSpacing.gapH14,
               circleGauge,
             ],
           );
@@ -570,7 +572,7 @@ class _WritingEvaluationResultPageState
         return Row(
           children: [
             Expanded(child: headingCopy),
-            const SizedBox(width: 14),
+            AppSpacing.gapW14,
             circleGauge,
           ],
         );
@@ -580,23 +582,23 @@ class _WritingEvaluationResultPageState
 
   Widget _buildQuickChip({required String label, required bool isOk}) {
     final bg = isOk ? AppColors.primary25 : AppColors.warning0;
-    final border = isOk ? AppColors.primary200 : const Color(0xFFF5DEC0);
+    final border = isOk ? AppColors.primary200 : AppColors.amber120;
     final ink = isOk ? AppColors.primary800 : AppColors.warning300;
     final icon =
         isOk ? Icons.check_circle_outline_rounded : Icons.info_outline_rounded;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: AppSpacing.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: AppRadius.tagRadius,
-        border: Border.all(color: border),
+        border: AppBorders.solid(border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 15, color: ink),
-          const SizedBox(width: 5),
+          AppSpacing.gapW5,
           Flexible(
             child: Text(
               label,

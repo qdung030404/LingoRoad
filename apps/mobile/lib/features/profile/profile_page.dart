@@ -8,9 +8,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_text_field.dart';
 import '../../shared/figma_dropdown.dart';
 import '../../shared/figma_widgets.dart';
@@ -284,7 +287,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       useSafeArea: true,
       enableDrag: false,
       isDismissible: false,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
       barrierColor: AppColors.overlayPopup,
       builder: (_) => LearningGoalsEditDialog(
         session: widget.session,
@@ -369,7 +372,12 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
           backgroundColor: isError ? ProfilePalette.danger : ProfilePalette.ink,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(milliseconds: 2500),
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          margin: AppSpacing.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.s12,
+          ),
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.cardRadius,
           ),
@@ -404,23 +412,26 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            padding: AppSpacing.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.s12,
+              AppSpacing.md,
+              AppSpacing.lg,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: AppSpacing.allMd,
                   decoration: BoxDecoration(
                     color: ProfilePalette.paper,
                     borderRadius: AppRadius.cardRadius,
-                    border: Border.all(color: ProfilePalette.heroBorder),
-                    boxShadow: [
-                      BoxShadow(
-                        color: ProfilePalette.heroShadow,
-                        blurRadius: 12,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
+                    border: AppBorders.solid(ProfilePalette.heroBorder),
+                    boxShadow: AppShadows.single(
+                      color: ProfilePalette.heroShadow,
+                      blurRadius: 12,
+                      offset: const Offset(0, 3),
+                    ),
                   ),
                   child: const BrandHeading(
                     title: 'Học theo cách của bạn',
@@ -428,20 +439,18 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                         'Một vài thông tin để bắt đầu hành trình phù hợp.',
                   ),
                 ),
-                const SizedBox(height: 14),
+                AppSpacing.gapH14,
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: AppSpacing.allMd,
                   decoration: BoxDecoration(
                     color: ProfilePalette.paper,
                     borderRadius: AppRadius.cardRadius,
-                    border: Border.all(color: ProfilePalette.heroBorder),
-                    boxShadow: [
-                      BoxShadow(
-                        color: ProfilePalette.heroShadow,
-                        blurRadius: 12,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
+                    border: AppBorders.solid(ProfilePalette.heroBorder),
+                    boxShadow: AppShadows.single(
+                      color: ProfilePalette.heroShadow,
+                      blurRadius: 12,
+                      offset: const Offset(0, 3),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -452,7 +461,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                         validator: requiredName,
                         enabled: !_onboardingBusy,
                       ),
-                      const SizedBox(height: 14),
+                      AppSpacing.gapH14,
                       FigmaDropdown(
                         key: const Key('learningPurpose'),
                         label: 'Bạn học tiếng Anh để làm gì?',
@@ -465,16 +474,16 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                         validator: (value) =>
                             value == null ? 'Chọn mục đích học.' : null,
                       ),
-                      const SizedBox(height: 14),
+                      AppSpacing.gapH14,
                       Text(
                         'Thời gian học mỗi ngày',
                         style: designText(
-                          14,
+                          AppTextSizes.base,
                           weight: FontWeight.w600,
                           color: ProfilePalette.ink,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      AppSpacing.gapH8,
                       Wrap(
                         spacing: 10,
                         runSpacing: 8,
@@ -492,7 +501,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 14),
+                      AppSpacing.gapH14,
                       FigmaDropdown(
                         label: 'Trình độ tự đánh giá',
                         value: _onboardingLevel,
@@ -509,24 +518,24 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                   ),
                 ),
                 if (_onboardingError != null) ...[
-                  const SizedBox(height: 12),
+                  AppSpacing.gapH12,
                   ErrorNotice(_onboardingError!),
                 ],
                 if (_onboardingNotice != null) ...[
-                  const SizedBox(height: 12),
+                  AppSpacing.gapH12,
                   Text(_onboardingNotice!, semanticsLabel: _onboardingNotice),
                 ],
-                const SizedBox(height: 16),
+                AppSpacing.gapH16,
                 SizedBox(
                   height: 48,
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: ProfilePalette.ink,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.white,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(9),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadius.controlSmRadius,
                       ),
                     ),
                     onPressed: _onboardingBusy ? null : _saveOnboarding,
@@ -536,15 +545,15 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppColors.white,
                             ),
                           )
                         : Text(
                             'Lưu và tiếp tục',
                             style: designText(
-                              15,
+                              AppTextSizes.lg,
                               weight: FontWeight.w700,
-                              color: Colors.white,
+                              color: AppColors.white,
                             ),
                           ),
                   ),

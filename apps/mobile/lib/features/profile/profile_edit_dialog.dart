@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
 import '../common.dart';
 import 'profile_constants.dart';
@@ -26,15 +30,20 @@ class ProfileEditDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Dialog(
     backgroundColor: ProfilePalette.paper,
-    surfaceTintColor: Colors.transparent,
-    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    surfaceTintColor: AppColors.transparent,
+    insetPadding: AppSpacing.allMd,
     constraints: const BoxConstraints(maxWidth: 400),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(22),
-      side: const BorderSide(color: AppColors.borderLight),
+      borderRadius: AppRadius.sheetMdRadius,
+      side: AppBorders.hairlineSide(),
     ),
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,7 +55,10 @@ class ProfileEditDialog extends StatelessWidget {
                   header: true,
                   child: Text(
                     title,
-                    style: designHeading(20, color: ProfilePalette.ink),
+                    style: designHeading(
+                      AppTextSizes.headline,
+                      color: ProfilePalette.ink,
+                    ),
                   ),
                 ),
               ),
@@ -64,7 +76,10 @@ class ProfileEditDialog extends StatelessWidget {
           Flexible(
             child: SingleChildScrollView(
               controller: scrollController,
-              padding: const EdgeInsets.only(top: 4, bottom: 12),
+              padding: AppSpacing.only(
+                top: AppSpacing.xs,
+                bottom: AppSpacing.s12,
+              ),
               child: body,
             ),
           ),
@@ -121,7 +136,7 @@ class _ProfileNameEditDialogState extends State<ProfileNameEditDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final border = OutlineInputBorder(borderRadius: BorderRadius.circular(9));
+    const border = OutlineInputBorder(borderRadius: AppRadius.controlSmRadius);
     return PopScope<void>(
       canPop: !_saving,
       child: ProfileEditDialog(
@@ -133,8 +148,11 @@ class _ProfileNameEditDialogState extends State<ProfileNameEditDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Họ và tên', style: designText(14, weight: FontWeight.w600)),
-              const SizedBox(height: 6),
+              Text(
+                'Họ và tên',
+                style: designText(AppTextSizes.base, weight: FontWeight.w600),
+              ),
+              AppSpacing.gapH6,
               TextFormField(
                 key: const Key('profileNameInput'),
                 controller: _controller,
@@ -150,22 +168,19 @@ class _ProfileNameEditDialogState extends State<ProfileNameEditDialog> {
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: AppColors.grey50,
-                  contentPadding: const EdgeInsets.all(12),
+                  contentPadding: AppSpacing.all12,
                   border: border,
                   enabledBorder: border.copyWith(
-                    borderSide: const BorderSide(color: AppColors.borderLight),
+                    borderSide: AppBorders.hairlineSide(),
                   ),
                   focusedBorder: border.copyWith(
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
+                    borderSide: AppBorders.side(AppColors.primary, width: 1.5),
                   ),
                   errorBorder: border.copyWith(
-                    borderSide: const BorderSide(color: AppColors.error200),
+                    borderSide: AppBorders.errorSide,
                   ),
                   focusedErrorBorder: border.copyWith(
-                    borderSide: const BorderSide(color: AppColors.error200),
+                    borderSide: AppBorders.errorSide,
                   ),
                   errorText: _error,
                   errorMaxLines: 3,
@@ -180,8 +195,8 @@ class _ProfileNameEditDialogState extends State<ProfileNameEditDialog> {
             backgroundColor: ProfilePalette.ink,
             foregroundColor: ProfilePalette.paper,
             minimumSize: const Size.fromHeight(48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(9),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.controlSmRadius,
             ),
           ),
           onPressed: _saving ? null : _save,

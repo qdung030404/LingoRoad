@@ -3,7 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_radius.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import 'figma_widgets.dart';
 
 class NotchedStepSlider<T> extends StatelessWidget {
@@ -37,11 +41,16 @@ class NotchedStepSlider<T> extends StatelessWidget {
     final maxVal = math.max(1, count - 1).toDouble();
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-      decoration: BoxDecoration(
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.s12,
+        AppSpacing.sm,
+        AppSpacing.sm,
+      ),
+      decoration: const BoxDecoration(
         color: AppColors.grey5,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.grey100),
+        borderRadius: AppRadius.cardRadius,
+        border: AppBorders.subtle,
       ),
       child: LayoutBuilder(
         builder: (context, box) {
@@ -89,7 +98,7 @@ class NotchedStepSlider<T> extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 2),
+              AppSpacing.gapH2,
               Row(
                 children: [
                   for (var i = 0; i < count; i++)
@@ -142,10 +151,10 @@ class _NotchStopButton extends StatelessWidget {
     selected: selected,
     label: semanticLabel,
     child: Material(
-      color: Colors.transparent,
+      color: AppColors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: AppRadius.tagRadius,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 38),
           child: Center(
@@ -153,13 +162,11 @@ class _NotchStopButton extends StatelessWidget {
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
                   : const Duration(milliseconds: 150),
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              padding: AppSpacing.allXs,
               decoration: BoxDecoration(
-                color: selected ? AppColors.primary50 : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
-                border: selected
-                    ? Border.all(color: AppColors.primary200)
-                    : null,
+                color: selected ? AppColors.primary50 : AppColors.transparent,
+                borderRadius: AppRadius.tagRadius,
+                border: selected ? AppBorders.primaryLight : null,
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -168,7 +175,7 @@ class _NotchStopButton extends StatelessWidget {
                   maxLines: 1,
                   style:
                       designText(
-                        13,
+                        AppTextSizes.mdSm,
                         weight: selected
                             ? FontWeight.w800
                             : passed
@@ -246,7 +253,7 @@ class _NotchedRulerTrackShape extends SliderTrackShape {
     if (trackRect.width <= 0) return;
 
     final canvas = context.canvas;
-    final radius = Radius.circular(trackRect.height / 2);
+    final radius = AppRadius.point(trackRect.height / 2);
 
     // Base inactive rail
     final inactivePaint = Paint()
@@ -290,10 +297,10 @@ class _NotchedRulerTrackShape extends SliderTrackShape {
       ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round;
     final passedDotPaint = Paint()
-      ..color = Colors.white
+      ..color = AppColors.white
       ..style = PaintingStyle.fill;
     final futureNodeFill = Paint()
-      ..color = Colors.white
+      ..color = AppColors.white
       ..style = PaintingStyle.fill;
     final futureNodeBorder = Paint()
       ..color = AppColors.grey300
@@ -353,7 +360,7 @@ class _NotchedRulerThumbShape extends SliderComponentShape {
       3,
       false,
     );
-    canvas.drawCircle(center, 10, Paint()..color = Colors.white);
+    canvas.drawCircle(center, 10, Paint()..color = AppColors.white);
     canvas.drawCircle(
       center,
       10,

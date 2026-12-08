@@ -8,7 +8,7 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
     if (!hasMeta) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: AppSpacing.top4,
       child: Wrap(
         spacing: 8,
         runSpacing: 6,
@@ -16,10 +16,10 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
         children: [
           if (singlePos != null)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              padding: AppSpacing.pillSmPadding,
               decoration: BoxDecoration(
                 color: _posStyle(singlePos, false).bg,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: AppRadius.xsRadius,
               ),
               child: Text(
                 singlePos,
@@ -33,9 +33,8 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
           if (_phonetic.isNotEmpty)
             Text(
               _phonetic,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14,
+              style: AppTextStyles.ipa(
+                fontSize: AppTextSizes.base,
                 fontWeight: FontWeight.w500,
                 color: AppColors.grey600,
               ),
@@ -57,7 +56,7 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
   Widget _buildPosSwitcher() {
     if (_availablePos.length < 2) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: AppSpacing.top12,
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -80,10 +79,7 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
                   showCheckmark: false,
                   backgroundColor: palette.bg,
                   selectedColor: palette.bg,
-                  side: BorderSide(
-                    color: selected ? AppColors.primary500 : Colors.transparent,
-                    width: 1.2,
-                  ),
+                  side: AppBorders.side(selected ? AppColors.primary500 : AppColors.transparent, width: 1.2),
                   shape: RoundedRectangleBorder(borderRadius: AppRadius.pill),
                   onSelected: (_) {
                     _setState(() {
@@ -115,11 +111,11 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary800,
           backgroundColor: AppColors.primary25,
-          side: const BorderSide(color: AppColors.primary200),
+          side: AppBorders.primaryLightSide,
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.buttonRadius,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: AppSpacing.horizontal14,
         ),
         onPressed: _saving ? null : _openAiChatbot,
         icon: const Icon(
@@ -146,11 +142,11 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.grey900,
                       backgroundColor: AppColors.grey25,
-                      side: const BorderSide(color: AppColors.grey200),
+                      side: AppBorders.outlineSide,
                       shape: const RoundedRectangleBorder(
                         borderRadius: AppRadius.buttonRadius,
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: AppSpacing.horizontal12,
                     ),
                     onPressed: _saving
                         ? null
@@ -163,7 +159,7 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
                           size: 17,
                           color: AppColors.primary700,
                         ),
-                        const SizedBox(width: 4),
+                        AppSpacing.gapW4,
                         Flexible(
                           child: Text(
                             savedName,
@@ -187,7 +183,7 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
                       shape: const RoundedRectangleBorder(
                         borderRadius: AppRadius.buttonRadius,
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      padding: AppSpacing.horizontal14,
                     ),
                     onPressed: _saving
                         ? null
@@ -205,7 +201,7 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
         : null;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 18),
+      padding: AppSpacing.only(top: 18),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final stackVertically =
@@ -215,7 +211,7 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 saveButton!,
-                const SizedBox(height: 10),
+                AppSpacing.gapH10,
                 aiButton,
               ],
             );
@@ -224,7 +220,7 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
             return Row(
               children: [
                 Expanded(child: aiButton),
-                const SizedBox(width: 10),
+                AppSpacing.gapW10,
                 Expanded(child: saveButton!),
               ],
             );
@@ -264,12 +260,10 @@ class _SaveDeckPopupTile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: AppSpacing.tilePadding,
           decoration: BoxDecoration(
             borderRadius: AppRadius.cardSm,
-            border: Border.all(
-              color: highlighted ? AppColors.primary200 : AppColors.grey100,
-            ),
+            border: AppBorders.solid(highlighted ? AppColors.primary200 : AppColors.grey100),
           ),
           child: Row(
             children: [
@@ -278,7 +272,7 @@ class _SaveDeckPopupTile extends StatelessWidget {
                 height: 36,
                 decoration: BoxDecoration(
                   color: highlighted ? AppColors.primary100 : AppColors.grey0,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: AppRadius.smRadius,
                 ),
                 child: Icon(
                   saved ? Icons.check_rounded : icon,
@@ -288,7 +282,7 @@ class _SaveDeckPopupTile extends StatelessWidget {
                       : AppColors.grey700,
                 ),
               ),
-              const SizedBox(width: 12),
+              AppSpacing.gapW12,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,7 +298,7 @@ class _SaveDeckPopupTile extends StatelessWidget {
                         color: AppColors.grey900,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    AppSpacing.gapH2,
                     Text(
                       subtitle,
                       maxLines: 1,
@@ -317,7 +311,7 @@ class _SaveDeckPopupTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Icon(
                 saved
                     ? Icons.check_circle_rounded

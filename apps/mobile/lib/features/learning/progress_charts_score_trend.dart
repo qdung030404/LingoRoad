@@ -193,14 +193,14 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
             iconColor: pal.accent,
             trailing: headerTrailing,
           ),
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             child: Row(
               children: [
                 for (var i = 0; i < _skills.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
+                  if (i > 0) AppSpacing.gapW6,
                   KeyedSubtree(
                     key: _chipKeys[_skills[i].$1],
                     child: _buildSkillChip(_skills[i].$1, _skills[i].$2),
@@ -209,7 +209,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           ProgressAnimatedSize(
             duration: const Duration(milliseconds: 240),
             child: pts.length >= 3
@@ -235,7 +235,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
       button: true,
       selected: selected,
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         shape: const StadiumBorder(),
         child: InkWell(
           key: ValueKey('progressTrendSkill_$skillKey'),
@@ -245,13 +245,11 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
             duration: chipDur,
             curve: Curves.easeOutCubic,
             constraints: const BoxConstraints(minHeight: 38),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: AppSpacing.pillPadding,
             decoration: ShapeDecoration(
               color: selected ? pal.stripe : ProgressPalette.white,
               shape: StadiumBorder(
-                side: BorderSide(
-                  color: selected ? pal.stripe : ProgressPalette.slate200,
-                ),
+                side: AppBorders.side(selected ? pal.stripe : ProgressPalette.slate200),
               ),
             ),
             child: Center(
@@ -304,7 +302,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
                   narrow: narrow,
                 ),
               ),
-              SizedBox(width: narrow ? 8 : 10),
+              AppSpacing.gapW(narrow ? 8 : 10),
               Expanded(
                 child: _TrendStatBlock(
                   label: 'TB ${pts.length} bài ${pal.label}',
@@ -317,7 +315,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
         SizedBox(
           height: 164,
           width: double.infinity,
@@ -373,7 +371,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
             },
           ),
         ),
-        const SizedBox(height: 14),
+        AppSpacing.gapH14,
         ProgressReadoutStrip(
           title: sel.title,
           subtitle:
@@ -404,7 +402,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
       ),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(11),
+        padding: AppSpacing.all11,
         decoration: BoxDecoration(
           color: ProgressPalette.slate25,
           borderRadius: AppRadius.cardSm,
@@ -428,7 +426,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                AppSpacing.gapW8,
                 Text(
                   'Cần đủ 3 bài',
                   maxLines: 1,
@@ -442,11 +440,11 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
                 ),
               ],
             ),
-            const SizedBox(height: 9),
+            AppSpacing.gapH9,
             Row(
               children: [
                 for (var s = 0; s < 3; s++) ...[
-                  if (s > 0) const SizedBox(width: 6),
+                  if (s > 0) AppSpacing.gapW6,
                   Expanded(
                     child: AnimatedContainer(
                       duration: MediaQuery.disableAnimationsOf(context)
@@ -457,7 +455,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
                       decoration: BoxDecoration(
                         color: s < pts.length
                             ? pal.stripe
-                            : const Color(0xFFDCE3EC),
+                            : AppColors.slate145,
                         borderRadius: AppRadius.pill,
                       ),
                     ),
@@ -466,17 +464,14 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
               ],
             ),
             for (final ep in pts) ...[
-              const SizedBox(height: 9),
+              AppSpacing.gapH9,
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 9,
-                ),
+                padding: AppSpacing.symmetric(horizontal: 10, vertical: 9),
                 decoration: BoxDecoration(
                   color: ProgressPalette.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: ProgressPalette.slate100),
+                  borderRadius: AppRadius.smRadius,
+                  border: AppBorders.solid(ProgressPalette.slate100),
                 ),
                 child: Row(
                   children: [
@@ -495,7 +490,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
                               height: 1.25,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          AppSpacing.gapH2,
                           Text(
                             '${pal.label} · ${ep.weekdayLabel} ${ep.dateShort}${ep.rawDisplay.isNotEmpty ? ' · ${ep.rawDisplay}' : ''}',
                             maxLines: 1,
@@ -509,7 +504,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     Text(
                       '${ep.score}%',
                       maxLines: 1,

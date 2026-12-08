@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/api/api_client.dart';
 import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import '../shared/app_button.dart';
 
 String errorMessage(Object error) =>
@@ -22,7 +23,7 @@ class PageBody extends StatelessWidget {
             children: [
               for (final child in children)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  padding: AppSpacing.bottom16,
                   child: child,
                 ),
             ],
@@ -45,7 +46,11 @@ class ErrorNotice extends StatelessWidget {
         liveRegion: true,
         child: Text(
           message,
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
+          style: AppTextStyles.custom(
+            color: Theme.of(context).colorScheme.error,
+            fontFamilyName: null,
+            fallback: null,
+          ),
         ),
       ),
       if (onRetry != null)
@@ -86,14 +91,14 @@ class BrandHeading extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Icon(icon, size: 60, color: Theme.of(context).colorScheme.primary),
-      const SizedBox(height: AppSpacing.lg),
+      AppSpacing.gapH24,
       Text(
         title,
         style: Theme.of(
           context,
         ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
       ),
-      const SizedBox(height: 12),
+      AppSpacing.gapH12,
       Text(description, style: Theme.of(context).textTheme.bodyLarge),
     ],
   );

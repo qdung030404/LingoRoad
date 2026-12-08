@@ -3,8 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
@@ -163,7 +166,7 @@ class _WritingHeroScaffoldState extends State<WritingHeroScaffold> {
     final overlayStyle =
         (_isScrolled ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light)
             .copyWith(
-              statusBarColor: Colors.transparent,
+              statusBarColor: AppColors.transparent,
               systemNavigationBarColor: AppColors.grey25,
               systemNavigationBarIconBrightness: Brightness.dark,
             );
@@ -207,14 +210,9 @@ class _WritingHeroScaffoldState extends State<WritingHeroScaffold> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  SizedBox(height: heroTopPadding),
+                                  AppSpacing.gapH(heroTopPadding),
                                   Padding(
-                                    padding: EdgeInsets.fromLTRB(
-                                      isNarrow ? 14 : 20,
-                                      0,
-                                      isNarrow ? 14 : 20,
-                                      14,
-                                    ),
+                                    padding: AppSpacing.fromLTRB(isNarrow ? 14 : 20, 0, isNarrow ? 14 : 20, 14),
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.center,
@@ -233,7 +231,7 @@ class _WritingHeroScaffoldState extends State<WritingHeroScaffold> {
                                                   ),
                                             ],
                                           ),
-                                          const SizedBox(height: 10),
+                                          AppSpacing.gapH10,
                                         ],
                                         ConstrainedBox(
                                           constraints: const BoxConstraints(
@@ -245,13 +243,13 @@ class _WritingHeroScaffoldState extends State<WritingHeroScaffold> {
                                             style:
                                                 designHeading(
                                                   isNarrow ? 19.5 : 22,
-                                                  color: Colors.white,
+                                                  color: AppColors.white,
                                                   height: 1.28,
                                                 ).copyWith(
                                                   fontWeight: FontWeight.w700,
                                                   shadows: const [
                                                     Shadow(
-                                                      color: Color(0x6B091A10),
+                                                      color: AppColors.forestCanopy42,
                                                       blurRadius: 12,
                                                       offset: Offset(0, 2),
                                                     ),
@@ -263,14 +261,9 @@ class _WritingHeroScaffoldState extends State<WritingHeroScaffold> {
                                     ),
                                   ),
                                   Padding(
-                                    padding: EdgeInsets.fromLTRB(
-                                      horizontalPadding,
-                                      2,
-                                      horizontalPadding,
-                                      widget.bottomBar == null
+                                    padding: AppSpacing.fromLTRB(horizontalPadding, 2, horizontalPadding, widget.bottomBar == null
                                           ? math.max(20.0, bottomInset + 16)
-                                          : 20,
-                                    ),
+                                          : 20),
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
@@ -307,7 +300,7 @@ class _WritingHeroScaffoldState extends State<WritingHeroScaffold> {
                 decoration: BoxDecoration(
                   color: AppColors.grey25.withValues(alpha: 0.96),
                   border: const Border(
-                    top: BorderSide(color: AppColors.grey100),
+                    top: AppBorders.subtleSide,
                   ),
                 ),
                 child: SafeArea(
@@ -318,12 +311,7 @@ class _WritingHeroScaffoldState extends State<WritingHeroScaffold> {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 560),
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          horizontalPadding,
-                          10,
-                          horizontalPadding,
-                          12,
-                        ),
+                        padding: AppSpacing.fromLTRB(horizontalPadding, 10, horizontalPadding, 12),
                         child: widget.bottomBar!,
                       ),
                     ),
@@ -365,7 +353,7 @@ class _WritingCoverHeroBackdrop extends StatelessWidget {
       height: photoHeight,
       fit: BoxFit.cover,
       semanticLabel: semanticLabel,
-      backgroundColor: const Color(0xFF1B3F26),
+      backgroundColor: AppColors.emeraldDeep700,
     );
 
     return IgnorePointer(
@@ -400,12 +388,12 @@ class _WritingCoverHeroBackdrop extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Color(0x7A0C2215),
-                          Color(0x0A0C2215),
-                          Color(0x3D133620),
-                          Color(0xBD1B4B2E),
-                          Color(0xF2215937),
-                          Color(0xFF245E3A),
+                          AppColors.forestInk48,
+                          AppColors.forestInk04,
+                          AppColors.emeraldGlass24,
+                          AppColors.emeraldGlass74Alt,
+                          AppColors.emeraldGlass95,
+                          AppColors.emeraldDeep550,
                         ],
                         stops: [0.0, 0.24, 0.48, 0.70, 0.88, 1.0],
                       ),
@@ -426,12 +414,12 @@ class _WritingCoverHeroBackdrop extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0xFF245E3A),
-                    Color(0xFF337A4B),
-                    Color(0xFF53A46B),
-                    Color(0xFF8CC89E),
-                    Color(0xFFC7E6D1),
-                    Color(0xFFE7F3ED),
+                    AppColors.emeraldDeep550,
+                    AppColors.emeraldDeep350,
+                    AppColors.emeraldSoft500,
+                    AppColors.emeraldMint350,
+                    AppColors.mint200,
+                    AppColors.mint100,
                     AppColors.grey25,
                   ],
                   stops: [0.0, 0.20, 0.40, 0.58, 0.75, 0.89, 1.0],
@@ -445,7 +433,7 @@ class _WritingCoverHeroBackdrop extends StatelessWidget {
                 gradient: RadialGradient(
                   center: Alignment(0.52, -0.72),
                   radius: 0.75,
-                  colors: [Color(0x3DA6F0C0), Color(0x00A6F0C0)],
+                  colors: [AppColors.heroGlowMint24, AppColors.heroGlowMint00],
                 ),
               ),
             ),
@@ -464,18 +452,18 @@ class _HeroGlassPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+      padding: AppSpacing.symmetric(horizontal: 11, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0x33FFFFFF),
+        color: AppColors.white20,
         borderRadius: AppRadius.pill,
-        border: Border.all(color: const Color(0x5CFFFFFF)),
+        border: AppBorders.solid(AppColors.white36),
       ),
       child: Text(
         label,
         style: designText(
           12,
           weight: FontWeight.w700,
-          color: Colors.white,
+          color: AppColors.white,
           height: 1.25,
         ),
       ),
@@ -518,21 +506,17 @@ class PracticeOverlayTopBar extends StatelessWidget {
       duration: duration,
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        color: scrolled ? AppColors.grey0 : Colors.transparent,
+        color: scrolled ? AppColors.grey0 : AppColors.transparent,
         borderRadius: scrolled
-            ? const BorderRadius.vertical(bottom: Radius.circular(16))
+            ? const BorderRadius.vertical(bottom: AppRadius.cardPoint)
             : BorderRadius.zero,
-        border: Border.all(
-          color: scrolled ? AppColors.grey100 : Colors.transparent,
-        ),
+        border: AppBorders.solid(scrolled ? AppColors.grey100 : AppColors.transparent),
         boxShadow: scrolled
-            ? const [
-                BoxShadow(
-                  color: Color(0x0F132C1C),
-                  blurRadius: 14,
-                  offset: Offset(0, 4),
-                ),
-              ]
+            ? AppShadows.single(
+                color: AppColors.emeraldShadow06,
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              )
             : const [],
       ),
       child: SafeArea(
@@ -540,7 +524,7 @@ class PracticeOverlayTopBar extends StatelessWidget {
         child: SizedBox(
           height: 52,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: AppSpacing.horizontal10,
             child: Row(
               children: [
                 SizedBox(
@@ -550,7 +534,7 @@ class PracticeOverlayTopBar extends StatelessWidget {
                       ? null
                       : IconButton(
                           tooltip: 'Quay lại',
-                          padding: EdgeInsets.zero,
+                          padding: AppSpacing.zero,
                           onPressed: onBack,
                           icon: AnimatedContainer(
                             duration: duration,
@@ -559,20 +543,18 @@ class PracticeOverlayTopBar extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: scrolled
                                   ? AppColors.grey50
-                                  : const Color(0x33FFFFFF),
+                                  : AppColors.white20,
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: scrolled
+                              border: AppBorders.solid(scrolled
                                     ? AppColors.grey100
-                                    : const Color(0x5CFFFFFF),
-                              ),
+                                    : AppColors.white36),
                             ),
                             alignment: Alignment.center,
                             child: Icon(
                               Icons.chevron_left_rounded,
                               color: scrolled
                                   ? AppColors.grey900
-                                  : Colors.white,
+                                  : AppColors.white,
                               size: 24,
                             ),
                           ),
@@ -607,13 +589,13 @@ class PracticeOverlayTopBar extends StatelessWidget {
                             style:
                                 designHeading(
                                   17.5,
-                                  color: Colors.white,
+                                  color: AppColors.white,
                                   height: 1.2,
                                 ).copyWith(
                                   fontWeight: FontWeight.w700,
                                   shadows: const [
                                     Shadow(
-                                      color: Color(0x52091A10),
+                                      color: AppColors.forestCanopy32,
                                       blurRadius: 6,
                                       offset: Offset(0, 1),
                                     ),
@@ -629,7 +611,7 @@ class PracticeOverlayTopBar extends StatelessWidget {
                     child: IconButton(
                       key: historyButtonKey,
                       tooltip: historyTooltip,
-                      padding: EdgeInsets.zero,
+                      padding: AppSpacing.zero,
                       onPressed: onOpenHistory,
                       icon: SizedBox(
                         width: 44,
@@ -645,20 +627,18 @@ class PracticeOverlayTopBar extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: scrolled
                                     ? AppColors.primary25
-                                    : const Color(0x33FFFFFF),
+                                    : AppColors.white20,
                                 shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: scrolled
+                                border: AppBorders.solid(scrolled
                                       ? AppColors.primary100
-                                      : const Color(0x5CFFFFFF),
-                                ),
+                                      : AppColors.white36),
                               ),
                               alignment: Alignment.center,
                               child: Icon(
                                 Icons.history_rounded,
                                 color: scrolled
                                     ? AppColors.primary700
-                                    : Colors.white,
+                                    : AppColors.white,
                                 size: 20,
                               ),
                             ),
@@ -678,13 +658,11 @@ class PracticeOverlayTopBar extends StatelessWidget {
                                   verticalPadding: 0,
                                   minWidth: 18,
                                   height: 18,
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x470F2A18),
-                                      blurRadius: 6,
-                                      offset: Offset(0, 2),
-                                    ),
-                                  ],
+                                  boxShadow: AppShadows.single(
+                                    color: AppColors.emeraldMist28,
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
                                 ),
                               ),
                           ],
@@ -693,7 +671,7 @@ class PracticeOverlayTopBar extends StatelessWidget {
                     ),
                   )
                 else
-                  const SizedBox(width: 48, height: 48),
+                  AppSpacing.gapXxl,
               ],
             ),
           ),

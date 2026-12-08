@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 
 /// One destination order and geometry for every preview navigation bar.
@@ -35,22 +38,20 @@ class PreviewNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: horizontalInset),
+    padding: AppSpacing.symmetric(horizontal: horizontalInset),
     child: Container(
       key: const Key('previewNavigationBar'),
       width: double.infinity,
       height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: AppSpacing.horizontalSm,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(44),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x40000000),
-            blurRadius: 6,
-            offset: Offset(0, 4),
-          ),
-        ],
+        color: AppColors.white,
+        borderRadius: AppRadius.orbSmRadius,
+        boxShadow: AppShadows.single(
+          color: AppColors.scrimLight,
+          blurRadius: 6,
+          offset: const Offset(0, 4),
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -70,7 +71,7 @@ class PreviewNavigationBar extends StatelessWidget {
                   child: InkWell(
                     key: Key('previewTab$i'),
                     onTap: () => onSelected(i),
-                    borderRadius: BorderRadius.circular(99),
+                    borderRadius: AppRadius.buttonRadius,
                     child: SizedBox(
                       height: 48,
                       child: Center(

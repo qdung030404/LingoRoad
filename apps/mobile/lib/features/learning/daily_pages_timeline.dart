@@ -23,11 +23,11 @@ class DailyStudyMinutesStrip extends StatelessWidget {
 
     return Container(
       key: const Key('dailyHomeMinutesStrip'),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
+      padding: AppSpacing.symmetric(horizontal: 13, vertical: 14),
       decoration: BoxDecoration(
         color: AppColors.grey25,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.grey100),
+        borderRadius: AppRadius.cardSm,
+        border: AppBorders.subtle,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,10 +50,10 @@ class DailyStudyMinutesStrip extends StatelessWidget {
                               : Icons.schedule_rounded,
                           size: 17,
                           color: goalMet
-                              ? const Color(0xFF1E713B)
-                              : const Color(0xFF2E7D4A),
+                              ? AppColors.primary700
+                              : AppColors.emerald650,
                         ),
-                        const SizedBox(width: 6),
+                        AppSpacing.gapW6,
                         Text(
                           goalMet
                               ? 'Đã đạt mục tiêu ngày'
@@ -65,13 +65,13 @@ class DailyStudyMinutesStrip extends StatelessWidget {
                             13.5,
                             weight: goalMet ? FontWeight.w700 : FontWeight.w600,
                             color: goalMet
-                                ? const Color(0xFF1E713B)
-                                : const Color(0xFF334155),
+                                ? AppColors.primary700
+                                : AppColors.slate700,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(width: 10),
+                    AppSpacing.gapW10,
                     Text(
                       formatCompactDailyStudyTime(seconds, goal),
                       key: const Key('dailyHomeStudyTime'),
@@ -82,7 +82,7 @@ class DailyStudyMinutesStrip extends StatelessWidget {
                           designText(
                             14,
                             weight: FontWeight.w800,
-                            color: const Color(0xFF1E713B),
+                            color: AppColors.primary700,
                           ).copyWith(
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
@@ -92,18 +92,18 @@ class DailyStudyMinutesStrip extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           ClipRRect(
             borderRadius: AppRadius.pill,
             child: LinearProgressIndicator(
               value: seconds > 0 ? ratio.clamp(0.06, 1.0) : 0.0,
               minHeight: 8,
-              backgroundColor: const Color(0xFFDCECE2),
-              color: const Color(0xFF48A860),
+              backgroundColor: AppColors.mint155,
+              color: AppColors.emeraldMid,
             ),
           ),
           if (hasCustomTodayGoal) ...[
-            const SizedBox(height: 6),
+            AppSpacing.gapH6,
             Text(
               'Mục tiêu riêng hôm nay · Mặc định hồ sơ: $defaultGoal phút/ngày',
               key: const Key('dailyGoalOverrideHint'),
@@ -112,7 +112,7 @@ class DailyStudyMinutesStrip extends StatelessWidget {
               style: designText(
                 11.5,
                 weight: FontWeight.w500,
-                color: const Color(0xFF64748B),
+                color: AppColors.slate500,
               ),
             ),
           ],
@@ -135,7 +135,7 @@ class _DailySkeletonStackRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const lineColor = Color(0xFFE4E9F0);
+    const lineColor = AppColors.grey100;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -156,25 +156,22 @@ class _DailySkeletonStackRow extends StatelessWidget {
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF4F7FA),
+                        color: AppColors.slate35,
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: const Color(0xFFCBD5E1),
-                          width: 1.5,
-                        ),
+                        border: AppBorders.solid(AppColors.slate175, width: 1.5),
                       ),
                       alignment: Alignment.center,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          padding: AppSpacing.symmetric(horizontal: 3),
                           child: Text(
                             '+$hiddenCount',
                             style:
                                 designText(
                                   12.5,
                                   weight: FontWeight.w800,
-                                  color: const Color(0xFF64748B),
+                                  color: AppColors.slate500,
                                   height: 1.1,
                                 ).copyWith(
                                   fontFeatures: const [
@@ -197,7 +194,7 @@ class _DailySkeletonStackRow extends StatelessWidget {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [lineColor, Color(0x00E4E9F0)],
+                          colors: [lineColor, AppColors.grey100Alpha00],
                         ),
                       ),
                     ),
@@ -206,7 +203,7 @@ class _DailySkeletonStackRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          AppSpacing.gapW12,
           Expanded(
             child: Semantics(
               button: true,
@@ -216,23 +213,17 @@ class _DailySkeletonStackRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Material(
-                    color: const Color(0xFFFBFCFE),
+                    color: AppColors.grey5,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: const BorderSide(
-                        color: Color(0xFFE2E8F0),
-                        width: 1.2,
-                      ),
+                      borderRadius: AppRadius.cardRadius,
+                      side: AppBorders.side(AppColors.slate115, width: 1.2),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       key: const Key('dailyExpandSkeleton'),
                       onTap: onExpand,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 14,
-                        ),
+                        padding: AppSpacing.symmetric(horizontal: 14, vertical: 14),
                         child: Row(
                           children: [
                             Expanded(
@@ -246,17 +237,17 @@ class _DailySkeletonStackRow extends StatelessWidget {
                                     child: Container(
                                       height: 11.5,
                                       decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(6),
+                                        borderRadius: AppRadius.xsRadius,
                                         gradient: const LinearGradient(
                                           colors: [
-                                            Color(0xFFDCE4EE),
-                                            Color(0xFFEDF2F7),
+                                            AppColors.slate140,
+                                            AppColors.slate60,
                                           ],
                                         ),
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
+                                  AppSpacing.gapH8,
                                   Row(
                                     children: [
                                       Flexible(
@@ -264,23 +255,19 @@ class _DailySkeletonStackRow extends StatelessWidget {
                                         child: Container(
                                           height: 8.5,
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFE6ECF3),
-                                            borderRadius: BorderRadius.circular(
-                                              5,
-                                            ),
+                                            color: AppColors.slate95,
+                                            borderRadius: AppRadius.badgeSmRadius,
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 6),
+                                      AppSpacing.gapW6,
                                       Flexible(
                                         flex: 3,
                                         child: Container(
                                           height: 8.5,
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFEEF3F8),
-                                            borderRadius: BorderRadius.circular(
-                                              5,
-                                            ),
+                                            color: AppColors.slate50,
+                                            borderRadius: AppRadius.badgeSmRadius,
                                           ),
                                         ),
                                       ),
@@ -290,15 +277,13 @@ class _DailySkeletonStackRow extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            AppSpacing.gapW10,
                             Container(
-                              padding: const EdgeInsets.fromLTRB(11, 6, 6, 6),
+                              padding: AppSpacing.fromLTRB(11, 6, 6, 6),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEEF8F1),
+                                color: AppColors.mint80,
                                 borderRadius: AppRadius.pill,
-                                border: Border.all(
-                                  color: const Color(0xFFC7E8D2),
-                                ),
+                                border: AppBorders.solid(AppColors.mint205),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -309,7 +294,7 @@ class _DailySkeletonStackRow extends StatelessWidget {
                                         designText(
                                           13,
                                           weight: FontWeight.w700,
-                                          color: const Color(0xFF1E713B),
+                                          color: AppColors.primary700,
                                           height: 1.15,
                                         ).copyWith(
                                           fontFeatures: const [
@@ -317,11 +302,11 @@ class _DailySkeletonStackRow extends StatelessWidget {
                                           ],
                                         ),
                                   ),
-                                  const SizedBox(width: 2),
+                                  AppSpacing.gapW2,
                                   const Icon(
                                     Icons.keyboard_arrow_down_rounded,
                                     size: 18,
-                                    color: Color(0xFF1E713B),
+                                    color: AppColors.primary700,
                                   ),
                                 ],
                               ),
@@ -333,36 +318,36 @@ class _DailySkeletonStackRow extends StatelessWidget {
                   ),
                   if (hiddenCount >= 2)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 9),
+                      padding: AppSpacing.symmetric(horizontal: 9),
                       child: Container(
                         height: 6,
                         decoration: const BoxDecoration(
-                          color: Color(0xFFF6F9FC),
+                          color: AppColors.slate30,
                           borderRadius: BorderRadius.vertical(
-                            bottom: Radius.circular(12),
+                            bottom: AppRadius.cardSmPoint,
                           ),
                           border: Border(
-                            left: BorderSide(color: Color(0xFFE4E9F0)),
-                            right: BorderSide(color: Color(0xFFE4E9F0)),
-                            bottom: BorderSide(color: Color(0xFFE4E9F0)),
+                            left: AppBorders.subtleSide,
+                            right: AppBorders.subtleSide,
+                            bottom: AppBorders.subtleSide,
                           ),
                         ),
                       ),
                     ),
                   if (hiddenCount >= 3)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      padding: AppSpacing.horizontal18,
                       child: Container(
                         height: 5,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFF9FBFD),
+                        decoration: BoxDecoration(
+                          color: AppColors.slate15,
                           borderRadius: BorderRadius.vertical(
-                            bottom: Radius.circular(10),
+                            bottom: AppRadius.smPoint,
                           ),
                           border: Border(
-                            left: BorderSide(color: Color(0xFFEAEEF4)),
-                            right: BorderSide(color: Color(0xFFEAEEF4)),
-                            bottom: BorderSide(color: Color(0xFFEAEEF4)),
+                            left: AppBorders.side(AppColors.slate70),
+                            right: AppBorders.side(AppColors.slate70),
+                            bottom: AppBorders.side(AppColors.slate70),
                           ),
                         ),
                       ),
@@ -394,7 +379,7 @@ class _DailyTimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const lineColor = Color(0xFFE4E9F0);
+    const lineColor = AppColors.grey100;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -429,10 +414,10 @@ class _DailyTimelineRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          AppSpacing.gapW12,
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
+              padding: AppSpacing.only(bottom: isLast ? 0 : 14),
               child: child,
             ),
           ),
@@ -448,18 +433,18 @@ class _DailyTimelineRow extends StatelessWidget {
           width: 32,
           height: 32,
           decoration: const BoxDecoration(
-            color: Color(0xFF59B070),
+            color: AppColors.primary500,
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
-          child: const Icon(Icons.check_rounded, size: 18, color: Colors.white),
+          child: const Icon(Icons.check_rounded, size: 18, color: AppColors.white),
         );
       case _TimelineStepState.active:
         return Container(
           width: 42,
           height: 42,
           decoration: const BoxDecoration(
-            color: Color(0xFFDCF1E0),
+            color: AppColors.primary50,
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
@@ -467,7 +452,7 @@ class _DailyTimelineRow extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: const BoxDecoration(
-              color: Color(0xFF1E713B),
+              color: AppColors.primary700,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
@@ -476,7 +461,7 @@ class _DailyTimelineRow extends StatelessWidget {
               style: designText(
                 14.5,
                 weight: FontWeight.w800,
-                color: Colors.white,
+                color: AppColors.white,
               ),
             ),
           ),
@@ -486,9 +471,9 @@ class _DailyTimelineRow extends StatelessWidget {
           width: 32,
           height: 32,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.white,
             shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFFCCD6E0), width: 1.7),
+            border: AppBorders.solid(AppColors.grey300, width: 1.7),
           ),
           alignment: Alignment.center,
           child: Text(
@@ -496,7 +481,7 @@ class _DailyTimelineRow extends StatelessWidget {
             style: designText(
               14.5,
               weight: FontWeight.w700,
-              color: const Color(0xFF657482),
+              color: AppColors.grey700,
             ),
           ),
         );
@@ -513,7 +498,7 @@ class DailyPlanPage extends StatelessWidget {
     builder: (context, _) => FigmaPage(
       title: 'Kế hoạch hôm nay',
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         children: [DailyPlanCard(learning: learning)],
       ),
     ),
@@ -566,7 +551,7 @@ class DailyProgressCard extends StatelessWidget {
                             : '—',
                         style: designText(12),
                       ),
-                      const SizedBox(height: 4),
+                      AppSpacing.gapH4,
                       Container(
                         width: 20,
                         height:
@@ -578,10 +563,10 @@ class DailyProgressCard extends StatelessWidget {
                           color: day['goalMet'] == true
                               ? AppColors.primary500
                               : AppColors.primary100,
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: AppRadius.xsRadius,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      AppSpacing.gapH8,
                       Text(
                         (day['date'] as String).substring(5),
                         style: designText(11),

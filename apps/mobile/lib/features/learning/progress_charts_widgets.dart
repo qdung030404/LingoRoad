@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import 'progress_roadmap_card.dart' show CefrMilestoneEntry;
 
@@ -25,33 +28,33 @@ part 'progress_charts_history.dart';
 class ProgressPalette {
   ProgressPalette._();
 
-  static const Color emerald700 = Color(0xFF1E713B);
-  static const Color emerald650 = Color(0xFF2E7D4A);
-  static const Color emerald600 = Color(0xFF418A54);
-  static const Color emerald500 = Color(0xFF59B070);
-  static const Color emerald200 = Color(0xFFBFE6CB);
-  static const Color emerald100 = Color(0xFFD5F0DD);
-  static const Color emerald50 = Color(0xFFE2F4E8);
-  static const Color emerald25 = Color(0xFFEDF8F1);
-  static const Color emeraldTint = Color(0xFFF4FBF6);
+  static const Color emerald700 = AppColors.primary700;
+  static const Color emerald650 = AppColors.emerald650;
+  static const Color emerald600 = AppColors.primary600;
+  static const Color emerald500 = AppColors.primary500;
+  static const Color emerald200 = AppColors.mint220;
+  static const Color emerald100 = AppColors.mint175;
+  static const Color emerald50 = AppColors.mint120;
+  static const Color emerald25 = AppColors.mint95;
+  static const Color emeraldTint = AppColors.mint40;
 
   // Editorial Amber / Warm Ochre accent tokens
-  static const Color amberAccent = Color(0xFFC16A01);
-  static const Color amberBright = Color(0xFFE28F01);
-  static const Color amberInk = Color(0xFF9A5500);
-  static const Color amberBg = Color(0xFFFFF7EA);
-  static const Color amberBorder = Color(0xFFF5DEC0);
-  static const Color amberSoft = Color(0xFFFFECC8);
+  static const Color amberAccent = AppColors.warning300;
+  static const Color amberBright = AppColors.warning200;
+  static const Color amberInk = AppColors.amber850;
+  static const Color amberBg = AppColors.warning0;
+  static const Color amberBorder = AppColors.amber120;
+  static const Color amberSoft = AppColors.amber80;
 
   // Deep Petrol / Slate Blue accent tokens
-  static const Color petrol = Color(0xFF2B5B84);
-  static const Color petrolDark = Color(0xFF36506B);
-  static const Color petrolInk = Color(0xFF234B6E);
-  static const Color petrolDarkInk = Color(0xFF293F54);
-  static const Color petrolBg = Color(0xFFF2F6FA);
-  static const Color petrolIconBg = Color(0xFFE2ECF5);
-  static const Color petrolBorder = Color(0xFFC3D6E8);
-  static const Color petrolTrack = Color(0xFFDCE7F2);
+  static const Color petrol = AppColors.petrol;
+  static const Color petrolDark = AppColors.petrolDark;
+  static const Color petrolInk = AppColors.petrolInk;
+  static const Color petrolDarkInk = AppColors.petrolDarkInk;
+  static const Color petrolBg = AppColors.petrolBg;
+  static const Color petrolIconBg = AppColors.petrolIconBg;
+  static const Color petrolBorder = AppColors.petrolBorder;
+  static const Color petrolTrack = AppColors.petrolTrack;
 
   static const Color white = AppColors.grey0;
   static const Color slate5 = AppColors.grey5;
@@ -60,7 +63,7 @@ class ProgressPalette {
   static const Color slate100 = AppColors.grey100;
   static const Color slate200 = AppColors.grey200;
   static const Color slate300 = AppColors.grey300;
-  static const Color slateDashed = Color(0xFFCBD5E1);
+  static const Color slateDashed = AppColors.slate175;
   static const Color ink = AppColors.grey900;
   static const Color inkSecondary = AppColors.grey800;
   static const Color inkTertiary = AppColors.grey700;
@@ -140,11 +143,11 @@ ProgressSkillTheme progressSkillThemeFor(
       fullName: meta.$3,
       accent: ProgressPalette.emerald700,
       stripe: ProgressPalette.emerald700,
-      iconBg: const Color(0xFFE7F6ED),
+      iconBg: AppColors.primary25,
       badgeBg: ProgressPalette.emerald25,
       badgeBorder: ProgressPalette.emerald200,
       cardTint: ProgressPalette.emeraldTint,
-      trackBg: const Color(0xFFDCF1E0),
+      trackBg: AppColors.primary50,
       icon: meta.$4,
     );
   }
@@ -361,18 +364,16 @@ class ProgressSurfaceCard extends StatelessWidget {
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
     return Container(
       width: double.infinity,
-      padding: padding ?? EdgeInsets.all(narrow ? 12 : 15),
+      padding: padding ?? AppSpacing.all(narrow ? 12 : 15),
       decoration: BoxDecoration(
         color: ProgressPalette.white,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: ProgressPalette.slate100),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D132C1C),
-            blurRadius: 12,
-            offset: Offset(0, 3),
-          ),
-        ],
+        border: AppBorders.solid(ProgressPalette.slate100),
+        boxShadow: AppShadows.single(
+          color: AppColors.emeraldShadow05,
+          blurRadius: 12,
+          offset: const Offset(0, 3),
+        ),
       ),
       child: child,
     );
@@ -407,7 +408,7 @@ class ProgressCardHeader extends StatelessWidget {
             height: badgeSize,
             decoration: BoxDecoration(
               color: iconBackgroundColor ?? ProgressPalette.emerald25,
-              borderRadius: const BorderRadius.all(Radius.circular(12)),
+              borderRadius: AppRadius.cardSm,
             ),
             alignment: Alignment.center,
             child: Icon(
@@ -416,7 +417,7 @@ class ProgressCardHeader extends StatelessWidget {
               color: iconColor ?? ProgressPalette.emerald700,
             ),
           ),
-          SizedBox(width: narrow ? 9 : 11),
+          AppSpacing.gapW(narrow ? 9 : 11),
         ],
         Expanded(
           child: Align(
@@ -437,7 +438,7 @@ class ProgressCardHeader extends StatelessWidget {
             ),
           ),
         ),
-        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+        if (trailing != null) ...[AppSpacing.gapW8, trailing!],
       ],
     );
   }

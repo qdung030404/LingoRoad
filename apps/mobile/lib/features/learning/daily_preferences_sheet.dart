@@ -8,7 +8,7 @@ Future<void> showDailyPreferencesSheet(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+    backgroundColor: AppColors.transparent,
     builder: (_) => DailyPreferencesSheet(learning: learning),
   );
 }
@@ -158,7 +158,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
+      padding: AppSpacing.only(bottom: bottomInset),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.90,
@@ -166,8 +166,8 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
         child: DecoratedBox(
           key: const Key('dailyPreferencesSheet'),
           decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            color: AppColors.white,
+            borderRadius: AppRadius.topSheetLg,
           ),
           child: SafeArea(
             top: false,
@@ -175,19 +175,19 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 Center(
                   child: Container(
                     width: 42,
                     height: 4.5,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD5DDE7),
+                      color: AppColors.slate150,
                       borderRadius: AppRadius.pill,
                     ),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 16, 14),
+                  padding: AppSpacing.fromLTRB(20, 16, 16, 14),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -199,21 +199,21 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                               'Điều chỉnh lộ trình ngày',
                               style: designHeading(22),
                             ),
-                            const SizedBox(height: 4),
+                            AppSpacing.gapH4,
                             Text(
                               'Chọn thời lượng và kỹ năng ưu tiên',
                               style: designText(
                                 14,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.slate500,
                                 height: 1.35,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      AppSpacing.gapW10,
                       Material(
-                        color: const Color(0xFFF1F5F9),
+                        color: AppColors.slate40,
                         shape: const CircleBorder(),
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
@@ -224,7 +224,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                             child: Icon(
                               Icons.close_rounded,
                               size: 20,
-                              color: Color(0xFF475569),
+                              color: AppColors.slate600,
                             ),
                           ),
                         ),
@@ -232,16 +232,16 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: Color(0xFFEEF2F6)),
+                const Divider(height: 1, color: AppColors.slate55),
                 Flexible(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                    padding: AppSpacing.fromLTRB(20, 18, 20, 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (date != null) ...[
                           _buildDurationSelector(),
-                          const SizedBox(height: 20),
+                          AppSpacing.gapH20,
                         ],
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -261,7 +261,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                                       designText(
                                         14,
                                         weight: FontWeight.w600,
-                                        color: const Color(0xFF64748B),
+                                        color: AppColors.slate500,
                                       ).copyWith(
                                         fontFeatures: const [
                                           FontFeature.tabularFigures(),
@@ -269,22 +269,19 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                                       ),
                                 ),
                                 if (kinds.isNotEmpty) ...[
-                                  const SizedBox(width: 10),
+                                  AppSpacing.gapW10,
                                   InkWell(
                                     key: const Key('dailyResetKindOrder'),
                                     onTap: busy ? null : _resetKinds,
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: AppRadius.tagRadius,
                                     child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 2,
-                                      ),
+                                      padding: AppSpacing.symmetric(horizontal: 6, vertical: 2),
                                       child: Text(
                                         'Đặt lại',
                                         style: designText(
                                           14,
                                           weight: FontWeight.w700,
-                                          color: const Color(0xFF1E713B),
+                                          color: AppColors.primary700,
                                         ),
                                       ),
                                     ),
@@ -294,7 +291,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        AppSpacing.gapH12,
                         LayoutBuilder(
                           builder: (context, constraints) {
                             if (constraints.maxWidth < 250) {
@@ -303,7 +300,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                                 children: [
                                   for (final (i, kind)
                                       in _skillOrder.indexed) ...[
-                                    if (i > 0) const SizedBox(height: 10),
+                                    if (i > 0) AppSpacing.gapH10,
                                     _buildKindTile(kind),
                                   ],
                                 ],
@@ -316,7 +313,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                                   ? _skillOrder[i + 1]
                                   : null;
                               if (rows.isNotEmpty) {
-                                rows.add(const SizedBox(height: 10));
+                                rows.add(AppSpacing.gapH10);
                               }
                               rows.add(
                                 IntrinsicHeight(
@@ -325,7 +322,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                                         CrossAxisAlignment.stretch,
                                     children: [
                                       Expanded(child: _buildKindTile(left)),
-                                      const SizedBox(width: 10),
+                                      AppSpacing.gapW10,
                                       Expanded(
                                         child: right != null
                                             ? _buildKindTile(right)
@@ -340,7 +337,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                           },
                         ),
                         if (error != null) ...[
-                          const SizedBox(height: 14),
+                          AppSpacing.gapH14,
                           LearningError(error!, retry: save),
                         ],
                       ],
@@ -348,7 +345,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
+                  padding: AppSpacing.fromLTRB(20, 4, 20, 18),
                   child: CustomAppButton(
                     key: const Key('dailySavePreferences'),
                     text: kinds.isEmpty
@@ -380,19 +377,19 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
             Expanded(
               child: Text('Thời lượng hôm nay', style: designHeading(17)),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             PracticeCountBadge(
               formatDailyDurationLabel(minutes),
               key: const Key('dailyDurationValue'),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        AppSpacing.gapH4,
         Text(
           'Chỉ áp dụng cho hôm nay.',
           style: designText(13, color: AppColors.grey700),
         ),
-        const SizedBox(height: 10),
+        AppSpacing.gapH10,
         NotchedStepSlider<int>(
           sliderKey: const Key('todayDurationSlider'),
           stops: stops,
@@ -417,36 +414,33 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
     return Material(
       key: ValueKey('daily-kind-$kind'),
       color: isPrimary
-          ? const Color(0xFFF1FAF4)
+          ? AppColors.mint55
           : selected
-          ? const Color(0xFFF8FCFA)
-          : Colors.white,
+          ? AppColors.mint15
+          : AppColors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: isPrimary
-              ? const Color(0xFF2F854A)
+        borderRadius: AppRadius.mdRadius,
+        side: AppBorders.side(isPrimary
+              ? AppColors.emeraldActive
               : selected
-              ? const Color(0xFF7BC494)
-              : const Color(0xFFE2E8F0),
-          width: isPrimary ? 1.6 : (selected ? 1.3 : 1.0),
-        ),
+              ? AppColors.emeraldMint400
+              : AppColors.slate115, width: isPrimary ? 1.6 : (selected ? 1.3 : 1.0)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: busy ? null : () => _toggleKind(kind),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: AppSpacing.symmetric(horizontal: 14, vertical: 14),
           child: Row(
             children: [
               Icon(
                 _kindIcon(kind),
                 size: 21,
                 color: selected
-                    ? const Color(0xFF1E713B)
-                    : const Color(0xFF64748B),
+                    ? AppColors.primary700
+                    : AppColors.slate500,
               ),
-              const SizedBox(width: 10),
+              AppSpacing.gapW10,
               Expanded(
                 child: Text(
                   learningKindLabel(kind),
@@ -456,30 +450,27 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                     15.5,
                     weight: selected ? FontWeight.w700 : FontWeight.w600,
                     color: selected
-                        ? const Color(0xFF1E713B)
+                        ? AppColors.primary700
                         : AppColors.grey900,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Container(
                 width: 26,
                 height: 26,
                 decoration: BoxDecoration(
                   color: isPrimary
-                      ? const Color(0xFF2F854A)
+                      ? AppColors.emeraldActive
                       : selected
-                      ? const Color(0xFFE2F4EA)
-                      : Colors.white,
+                      ? AppColors.mint125
+                      : AppColors.white,
                   shape: BoxShape.circle,
                   border: isPrimary
                       ? null
-                      : Border.all(
-                          color: selected
-                              ? const Color(0xFF2F854A)
-                              : const Color(0xFFCBD5E1),
-                          width: 1.5,
-                        ),
+                      : AppBorders.solid(selected
+                              ? AppColors.emeraldActive
+                              : AppColors.slate175, width: 1.5),
                 ),
                 alignment: Alignment.center,
                 child: selected
@@ -490,8 +481,8 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                               13.5,
                               weight: FontWeight.w800,
                               color: isPrimary
-                                  ? Colors.white
-                                  : const Color(0xFF1E713B),
+                                  ? AppColors.white
+                                  : AppColors.primary700,
                               height: 1.1,
                             ).copyWith(
                               fontFeatures: const [

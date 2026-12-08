@@ -6,6 +6,7 @@ import '../../core/api/api_client.dart';
 import '../../core/app_startup_timing.dart';
 import '../../core/config/app_config.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_feedback.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';

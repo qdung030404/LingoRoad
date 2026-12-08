@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -32,18 +33,18 @@ class AiTutorBrandAvatar extends StatelessWidget {
       avatarBody = Container(
         width: size,
         height: size,
-        padding: const EdgeInsets.all(4),
+        padding: AppSpacing.allXs,
         decoration: BoxDecoration(
           color: AppColors.grey0,
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.primary200, width: 2),
+          border: AppBorders.solid(AppColors.primary200, width: 2),
           boxShadow: AppShadows.level1,
         ),
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: AppColors.grey0,
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.primary100),
+            border: AppBorders.primarySoft,
           ),
           child: ClipOval(
             child: ColoredBox(
@@ -62,7 +63,7 @@ class AiTutorBrandAvatar extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.grey0,
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.primary200, width: 1.2),
+          border: AppBorders.solid(AppColors.primary200, width: 1.2),
         ),
         child: ClipOval(
           child: ColoredBox(
@@ -95,7 +96,7 @@ class AiTutorBrandAvatar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.primary600,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.grey0, width: 1.75),
+                border: AppBorders.solid(AppColors.grey0, width: 1.75),
               ),
             ),
           ),
@@ -160,7 +161,7 @@ class AiTutorWelcomeHeroBento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: AppSpacing.fromLTRB(
         AppSpacing.md,
         AppSpacing.lg,
         AppSpacing.md,
@@ -169,24 +170,24 @@ class AiTutorWelcomeHeroBento extends StatelessWidget {
       child: Column(
         children: [
           const AiTutorBrandAvatar(size: 68, showHeroRing: true),
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           Text(
             'Chào bạn! Mình là LingoRoad',
             textAlign: TextAlign.center,
             style: designHeading(18, color: AppColors.grey900),
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           Text(
             'Hỏi từ vựng, cấu trúc ngữ pháp hoặc chọn nhanh gợi ý phù hợp trình độ $cefr bên dưới để bắt đầu.',
             textAlign: TextAlign.center,
             style: designText(13.5, color: AppColors.grey700, height: 1.45),
           ),
-          const SizedBox(height: 20),
+          AppSpacing.gapH20,
           Column(
             key: const Key('aiTutorWelcomeBentoGrid'),
             children: [
               for (int i = 0; i < suggestions.length; i += 2) ...[
-                if (i > 0) const SizedBox(height: 10),
+                if (i > 0) AppSpacing.gapH10,
                 IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -198,7 +199,7 @@ class AiTutorWelcomeHeroBento extends StatelessWidget {
                         ),
                       ),
                       if (i + 1 < suggestions.length) ...[
-                        const SizedBox(width: 10),
+                        AppSpacing.gapW10,
                         Expanded(
                           child: _BentoSuggestionTile(
                             suggestion: suggestions[i + 1],
@@ -233,10 +234,10 @@ class _BentoSuggestionTile extends StatelessWidget {
         borderRadius: AppRadius.cardRadius,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(13),
+          padding: AppSpacing.all13,
           decoration: BoxDecoration(
             borderRadius: AppRadius.cardRadius,
-            border: Border.all(color: AppColors.grey200),
+            border: AppBorders.outline,
             boxShadow: AppShadows.level1,
           ),
           child: Column(
@@ -255,7 +256,7 @@ class _BentoSuggestionTile extends StatelessWidget {
                   color: AppColors.primary700,
                 ),
               ),
-              const SizedBox(height: 10),
+              AppSpacing.gapH10,
               Text(
                 suggestion.label,
                 style: designText(
@@ -265,7 +266,7 @@ class _BentoSuggestionTile extends StatelessWidget {
                   height: 1.25,
                 ),
               ),
-              const SizedBox(height: 4),
+              AppSpacing.gapH4,
               Text(
                 _subtitleForBentoSuggestion(suggestion),
                 maxLines: 2,
@@ -321,13 +322,13 @@ class AiTutorWordFocusQuoteBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final baseStyle = designText(13, color: AppColors.grey800, height: 1.45);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, 8),
+      padding: AppSpacing.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
       child: Container(
         key: const Key('aiTutorWordFocusQuoteBar'),
         decoration: BoxDecoration(
           color: AppColors.primary25.withValues(alpha: 0.6),
           borderRadius: AppRadius.cardSm,
-          border: Border.all(color: AppColors.primary50),
+          border: AppBorders.solid(AppColors.primary50),
         ),
         clipBehavior: Clip.antiAlias,
         child: IntrinsicHeight(
@@ -337,8 +338,10 @@ class AiTutorWordFocusQuoteBar extends StatelessWidget {
               Container(width: 3.5, color: AppColors.primary600),
               Expanded(
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  padding: AppSpacing.symmetric(
+                    horizontal: AppSpacing.s12,
+                    vertical: AppSpacing.s9,
+                  ),
                   child: Text.rich(
                     _buildHighlightedSentence(baseStyle),
                     maxLines: 3,
@@ -369,26 +372,26 @@ class AiTutorScreenContextBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, 8),
+      padding: AppSpacing.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
       child: Container(
         key: const Key('aiTutorScreenContextBanner'),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.grey0, Color(0xFFF3FBF6)],
+            colors: [AppColors.grey0, AppColors.mint45],
           ),
           borderRadius: AppRadius.cardRadius,
-          border: Border.all(color: AppColors.primary200),
+          border: AppBorders.primaryLight,
         ),
         child: Material(
-          color: Colors.transparent,
+          color: AppColors.transparent,
           borderRadius: AppRadius.cardRadius,
           child: InkWell(
             borderRadius: AppRadius.cardRadius,
             onTap: enabled ? onTap : null,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: AppSpacing.tilePadding,
               child: Row(
                 children: [
                   Container(
@@ -404,7 +407,7 @@ class AiTutorScreenContextBanner extends StatelessWidget {
                       color: AppColors.primary700,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,7 +422,7 @@ class AiTutorScreenContextBanner extends StatelessWidget {
                             color: AppColors.grey900,
                           ),
                         ),
-                        const SizedBox(height: 1),
+                        AppSpacing.gapH1,
                         Text(
                           'Chạm để hỏi nhanh chủ điểm này',
                           maxLines: 1,
@@ -433,7 +436,7 @@ class AiTutorScreenContextBanner extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   const Icon(
                     Icons.arrow_forward_rounded,
                     size: 18,

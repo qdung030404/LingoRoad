@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -376,13 +377,13 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const CircularProgressIndicator(color: AppColors.primary500),
-                const SizedBox(height: AppSpacing.md),
+                AppSpacing.gapH16,
                 Text(
                   'AI đang đánh giá bài viết...',
                   textAlign: TextAlign.center,
                   style: designHeading(17),
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                AppSpacing.gapH4,
                 Text(
                   'AI đang phân tích bài viết theo trình độ ${_currentItem.cefrLevel} và checklist ngữ pháp.',
                   textAlign: TextAlign.center,
@@ -570,7 +571,7 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  AppSpacing.gapH14,
                 ],
                 WritingDirectionalTabSwitcher(
                   index: effectiveTab,
@@ -606,11 +607,11 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
     required Widget child,
   }) {
     return FigmaCard(
-      padding: EdgeInsets.zero,
+      padding: AppSpacing.zero,
       child: DecoratedBox(
         decoration: const BoxDecoration(
           color: AppColors.grey0,
-          borderRadius: BorderRadius.all(Radius.circular(15)),
+          borderRadius: AppRadius.sheetSmRadius,
         ),
         child: Padding(padding: padding, child: child),
       ),

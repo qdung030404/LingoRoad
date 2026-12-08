@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../learning/learning_widgets.dart';
@@ -167,9 +171,9 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(
+            child: Text(
               'Xóa',
-              style: TextStyle(color: AppColors.error200),
+              style: AppTextStyles.custom(color: AppColors.error200),
             ),
           ),
         ],
@@ -204,8 +208,8 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
     color: selected ? AppColors.primary700 : AppColors.grey0,
     shape: RoundedRectangleBorder(
       borderRadius: AppRadius.pill,
-      side: BorderSide(
-        color: selected ? AppColors.primary700 : AppColors.grey200,
+      side: AppBorders.side(
+        selected ? AppColors.primary700 : AppColors.grey200,
       ),
     ),
     child: InkWell(
@@ -213,7 +217,10 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
       borderRadius: AppRadius.pill,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: AppSpacing.symmetric(
+          horizontal: AppSpacing.s12,
+          vertical: AppSpacing.s7,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -222,15 +229,18 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
               style: designText(
                 13,
                 weight: selected ? FontWeight.w700 : FontWeight.w600,
-                color: selected ? Colors.white : AppColors.grey800,
+                color: selected ? AppColors.white : AppColors.grey800,
               ),
             ),
-            const SizedBox(width: 5),
+            AppSpacing.gapW5,
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              padding: AppSpacing.symmetric(
+                horizontal: AppSpacing.s6,
+                vertical: AppSpacing.s1,
+              ),
               decoration: BoxDecoration(
                 color: selected
-                    ? Colors.white.withValues(alpha: 0.22)
+                    ? AppColors.white.withValues(alpha: 0.22)
                     : AppColors.grey50,
                 borderRadius: AppRadius.pill,
               ),
@@ -239,7 +249,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                 style: designText(
                   11.5,
                   weight: FontWeight.w700,
-                  color: selected ? Colors.white : AppColors.grey700,
+                  color: selected ? AppColors.white : AppColors.grey700,
                 ),
               ),
             ),
@@ -253,15 +263,15 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
     future: scenarios,
     builder: (context, snapshot) {
       if (!widget.controller.active) {
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 48),
-          child: Center(child: Text('Phiên đăng nhập đã thay đổi.')),
+        return Padding(
+          padding: AppSpacing.vertical48,
+          child: const Center(child: Text('Phiên đăng nhập đã thay đổi.')),
         );
       }
       if (snapshot.connectionState != ConnectionState.done) {
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 64),
-          child: Center(
+        return Padding(
+          padding: AppSpacing.symmetric(vertical: AppSpacing.xxl + AppSpacing.md),
+          child: const Center(
             child: CircularProgressIndicator(color: AppColors.primary600),
           ),
         );
@@ -269,9 +279,12 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
       final data = snapshot.data;
       if (data == null || data['loadError'] == true) {
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+          padding: AppSpacing.symmetric(
+            horizontal: AppSpacing.s20,
+            vertical: AppSpacing.s20 + AppSpacing.s20,
+          ),
           child: FigmaCard(
-            padding: const EdgeInsets.all(20),
+            padding: AppSpacing.all20,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -279,7 +292,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                   'Chưa tải được danh sách tình huống nhập vai.',
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
                 TextButton(onPressed: reload, child: const Text('Thử lại')),
               ],
             ),
@@ -322,11 +335,11 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _CustomRoleplayPromoCard(onTap: openCustomCreator),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           if (allItems.isNotEmpty) ...[
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 2),
+              padding: AppSpacing.symmetric(horizontal: AppSpacing.xxs),
               child: Row(
                 children: [
                   _buildFilterChip(
@@ -337,7 +350,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                     onTap: () => setState(() => _selectedFilter = null),
                   ),
                   if (customCount > 0) ...[
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     _buildFilterChip(
                       chipKey: const ValueKey('roleplay-filter-CUSTOM'),
                       label: 'Tự tạo',
@@ -351,7 +364,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                   ],
                   for (final lvl in kRoleplayCefrLevels)
                     if ((countsByLevel[lvl] ?? 0) > 0) ...[
-                      const SizedBox(width: 8),
+                      AppSpacing.gapW8,
                       _buildFilterChip(
                         chipKey: ValueKey('roleplay-filter-$lvl'),
                         label: lvl,
@@ -366,21 +379,21 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
           ],
           if (data['enabled'] != true) ...[
             FigmaCard(
-              padding: const EdgeInsets.all(12),
+              padding: AppSpacing.all12,
               child: Text(
                 'Nhập vai AI đang tạm dừng. Bạn vẫn xem được chi tiết tình huống, học liệu và lịch sử.',
                 style: designText(13.5, color: AppColors.grey800),
               ),
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
           ],
           if (items.isEmpty)
             FigmaCard(
-              padding: const EdgeInsets.all(20),
+              padding: AppSpacing.all20,
               child: learningBody(
                 effectiveFilter == null
                     ? 'Chưa có tình huống nhập vai được xuất bản.'
@@ -397,7 +410,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (var i = 0; i < items.length; i++) ...[
-                        if (i > 0) const SizedBox(height: 12),
+                        if (i > 0) AppSpacing.gapH12,
                         _RoleplayGridCard(
                           item: items[i],
                           compact: true,
@@ -415,7 +428,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                   final left = items[i];
                   final right = i + 1 < items.length ? items[i + 1] : null;
                   if (rows.isNotEmpty) {
-                    rows.add(const SizedBox(height: 12));
+                    rows.add(AppSpacing.gapH12);
                   }
                   rows.add(
                     IntrinsicHeight(
@@ -432,7 +445,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                                   : null,
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          AppSpacing.gapW12,
                           Expanded(
                             child: right != null
                                 ? _RoleplayGridCard(
@@ -470,7 +483,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: (_scrolled ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light)
           .copyWith(
-            statusBarColor: Colors.transparent,
+            statusBarColor: AppColors.transparent,
             systemNavigationBarColor: AppColors.grey25,
             systemNavigationBarIconBrightness: Brightness.dark,
           ),
@@ -497,10 +510,10 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    Color(0xFF102C1B),
-                                    Color(0xFF184329),
-                                    Color(0xFF205434),
-                                    Color(0xFF245E3A),
+                                    AppColors.emeraldDeep950,
+                                    AppColors.emeraldDeep750,
+                                    AppColors.emeraldDeep650,
+                                    AppColors.emeraldDeep550,
                                   ],
                                   stops: [0.0, 0.38, 0.74, 1.0],
                                 ),
@@ -514,8 +527,8 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                                   center: Alignment(0.64, -0.76),
                                   radius: 0.78,
                                   colors: [
-                                    Color(0x36A6F0C0),
-                                    Color(0x00A6F0C0),
+                                    AppColors.heroGlowMint21,
+                                    AppColors.heroGlowMint00,
                                   ],
                                 ),
                               ),
@@ -524,11 +537,11 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                           SafeArea(
                             bottom: false,
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                20,
-                                62,
-                                20,
-                                22,
+                              padding: AppSpacing.fromLTRB(
+                                AppSpacing.s20,
+                                AppSpacing.s52 + AppSpacing.s10,
+                                AppSpacing.s20,
+                                AppSpacing.s22,
                               ),
                               child: Center(
                                 child: ConstrainedBox(
@@ -539,15 +552,12 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 11,
-                                          vertical: 5,
-                                        ),
+                                        padding: AppSpacing.pillMdPadding,
                                         decoration: BoxDecoration(
-                                          color: const Color(0x29FFFFFF),
+                                          color: AppColors.white16,
                                           borderRadius: AppRadius.pill,
-                                          border: Border.all(
-                                            color: const Color(0x52FFFFFF),
+                                          border: AppBorders.solid(
+                                            AppColors.white32,
                                           ),
                                         ),
                                         child: Row(
@@ -556,16 +566,16 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                                             const Icon(
                                               Icons.theater_comedy_outlined,
                                               size: 14,
-                                              color: Colors.white,
+                                              color: AppColors.white,
                                             ),
-                                            const SizedBox(width: 5),
+                                            AppSpacing.gapW5,
                                             Flexible(
                                               child: Text(
                                                 'CHẾ ĐỘ NHẬP VAI AI',
                                                 style: designText(
                                                   11,
                                                   weight: FontWeight.w700,
-                                                  color: Colors.white,
+                                                  color: AppColors.white,
                                                   height: 1.2,
                                                 ),
                                               ),
@@ -573,34 +583,34 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                                           ],
                                         ),
                                       ),
-                                      const SizedBox(height: 10),
+                                      AppSpacing.gapH10,
                                       Text(
                                         'Chọn tình huống để hóa thân',
                                         textAlign: TextAlign.center,
                                         style:
                                             designHeading(
                                               isNarrow ? 22 : 25,
-                                              color: Colors.white,
+                                              color: AppColors.white,
                                               height: 1.25,
                                             ).copyWith(
                                               fontWeight: FontWeight.w700,
                                               shadows: const [
                                                 Shadow(
-                                                  color: Color(0x3D091A10),
+                                                  color: AppColors.forestCanopy24,
                                                   blurRadius: 10,
                                                   offset: Offset(0, 2),
                                                 ),
                                               ],
                                             ),
                                       ),
-                                      const SizedBox(height: 8),
+                                      AppSpacing.gapH8,
                                       Text(
                                         'Trò chuyện tự nhiên theo bối cảnh đời thực và chinh phục 3 nhiệm vụ giao tiếp.',
                                         textAlign: TextAlign.center,
                                         style: designText(
                                           14.5,
                                           weight: FontWeight.w500,
-                                          color: const Color(0xECFFFFFF),
+                                          color: AppColors.white93,
                                           height: 1.45,
                                         ),
                                       ),
@@ -627,12 +637,12 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    Color(0xFF245E3A),
-                                    Color(0xFF337A4B),
-                                    Color(0xFF53A46B),
-                                    Color(0xFF8CC89E),
-                                    Color(0xFFC7E6D1),
-                                    Color(0xFFE7F3ED),
+                                    AppColors.emeraldDeep550,
+                                    AppColors.emeraldDeep350,
+                                    AppColors.emeraldSoft500,
+                                    AppColors.emeraldMint350,
+                                    AppColors.mint200,
+                                    AppColors.mint100,
                                     AppColors.grey25,
                                   ],
                                   stops: [
@@ -653,17 +663,17 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 560),
                               child: Padding(
-                                padding: EdgeInsets.fromLTRB(
-                                  10,
+                                padding: AppSpacing.fromLTRB(
+                                  AppSpacing.s10,
                                   0,
-                                  10,
-                                  24 + bottomInset,
+                                  AppSpacing.s10,
+                                  AppSpacing.lg + bottomInset,
                                 ),
                                 child: Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
+                                  padding: AppSpacing.all10,
+                                  decoration: const BoxDecoration(
                                     color: AppColors.grey25,
-                                    borderRadius: BorderRadius.circular(24),
+                                    borderRadius: AppRadius.xlRadius,
                                   ),
                                   child: _buildScenarioBody(),
                                 ),

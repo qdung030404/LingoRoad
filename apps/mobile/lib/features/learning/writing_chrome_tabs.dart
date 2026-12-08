@@ -41,27 +41,25 @@ class WritingSlidingSegmentedControl extends StatelessWidget {
     final duration = disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 260);
-    final outerRadius = compact ? BorderRadius.circular(10) : AppRadius.pill;
-    final innerRadius = compact ? BorderRadius.circular(8) : AppRadius.pill;
+    final outerRadius = compact ? AppRadius.smRadius : AppRadius.pill;
+    final innerRadius = compact ? AppRadius.tagRadius : AppRadius.pill;
     final trackPadding = compact ? 3.0 : 4.0;
 
     return Container(
-      padding: EdgeInsets.all(trackPadding),
+      padding: AppSpacing.all(trackPadding),
       decoration: BoxDecoration(
-        color: compact ? AppColors.grey50 : const Color(0xF0E8EEF4),
+        color: compact ? AppColors.grey50 : AppColors.slateAlpha94,
         borderRadius: outerRadius,
         border: compact
             ? null
-            : Border.all(color: AppColors.grey0.withValues(alpha: 0.85)),
+            : AppBorders.solid(AppColors.grey0.withValues(alpha: 0.85)),
         boxShadow: compact
             ? null
-            : const [
-                BoxShadow(
-                  color: Color(0x14132C1C),
-                  blurRadius: 16,
-                  offset: Offset(0, 6),
-                ),
-              ],
+            : AppShadows.single(
+                color: AppColors.emeraldShadow08,
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -85,16 +83,14 @@ class WritingSlidingSegmentedControl extends StatelessWidget {
                       borderRadius: innerRadius,
                       border: compact
                           ? null
-                          : Border.all(color: const Color(0xFFE4EBE6)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: compact
-                              ? const Color(0x171A2029)
-                              : const Color(0x1A183020),
-                          blurRadius: compact ? 5 : 8,
-                          offset: Offset(0, compact ? 1 : 2),
-                        ),
-                      ],
+                          : AppBorders.solid(AppColors.mint115),
+                      boxShadow: AppShadows.single(
+                        color: compact
+                            ? AppColors.grey900Alpha09
+                            : AppColors.emeraldMist10,
+                        blurRadius: compact ? 5 : 8,
+                        offset: Offset(0, compact ? 1 : 2),
+                      ),
                     ),
                   ),
                 ),
@@ -137,7 +133,7 @@ class WritingSlidingSegmentedControl extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         child: InkWell(
           key: tab.key,
           borderRadius: radius,
@@ -145,17 +141,14 @@ class WritingSlidingSegmentedControl extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: compact ? 38 : 40),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isNarrow ? 4 : 8,
-                vertical: 6,
-              ),
+              padding: AppSpacing.symmetric(horizontal: isNarrow ? 4 : 8, vertical: 6),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (showIcon) ...[
                     Icon(tab.icon, size: isNarrow ? 14 : 16, color: labelColor),
-                    SizedBox(width: isNarrow ? 4 : 6),
+                    AppSpacing.gapW(isNarrow ? 4 : 6),
                   ],
                   Flexible(
                     child: Text(
@@ -172,13 +165,13 @@ class WritingSlidingSegmentedControl extends StatelessWidget {
                     ),
                   ),
                   if (hasBadge) ...[
-                    SizedBox(width: isNarrow ? 4 : 6),
+                    AppSpacing.gapW(isNarrow ? 4 : 6),
                     _BumpBadge(
                       key: tab.badgeKey,
                       text: tab.badgeText!.trim(),
                       backgroundColor: selected
                           ? AppColors.primary25
-                          : const Color(0x121A2029),
+                          : AppColors.grey900Alpha07,
                       textColor: selected
                           ? AppColors.primary700
                           : AppColors.grey800,
@@ -285,20 +278,14 @@ class _BumpBadgeState extends State<_BumpBadge>
           minHeight: widget.height ?? 0,
         ),
         height: widget.height,
-        padding: EdgeInsets.symmetric(
-          horizontal: widget.horizontalPadding,
-          vertical: widget.verticalPadding,
-        ),
+        padding: AppSpacing.symmetric(horizontal: widget.horizontalPadding, vertical: widget.verticalPadding),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: widget.backgroundColor,
           borderRadius: AppRadius.pill,
           border: widget.borderColor == null
               ? null
-              : Border.all(
-                  color: widget.borderColor!,
-                  width: widget.borderWidth,
-                ),
+              : AppBorders.solid(widget.borderColor!, width: widget.borderWidth),
           boxShadow: widget.boxShadow,
         ),
         child: Text(
@@ -412,21 +399,21 @@ class WritingGrammarFormulaCard extends StatelessWidget {
       case WritingGrammarCardTone.target:
       case WritingGrammarCardTone.mastered:
         return (
-          const Color(0xFFFAFDFB),
-          const Color(0xFFCFE9D8),
+          AppColors.mint10,
+          AppColors.mint190,
           AppColors.primary800,
           AppColors.primary500,
         );
       case WritingGrammarCardTone.warning:
         return (
-          const Color(0xFFFFFDF8),
-          const Color(0xFFF5DEC0),
-          const Color(0xFF9A5500),
+          AppColors.amber5,
+          AppColors.amber120,
+          AppColors.amber850,
           AppColors.warning200,
         );
       case WritingGrammarCardTone.neutral:
         return (
-          const Color(0xFFF9FBFD),
+          AppColors.slate15,
           AppColors.grey100,
           AppColors.grey900,
           AppColors.grey300,
@@ -438,7 +425,7 @@ class WritingGrammarFormulaCard extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 22),
       height: 22,
-      padding: const EdgeInsets.symmetric(horizontal: 5),
+      padding: AppSpacing.symmetric(horizontal: 5),
       alignment: Alignment.center,
       decoration: const BoxDecoration(
         color: AppColors.primary50,
@@ -471,11 +458,11 @@ class WritingGrammarFormulaCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+      padding: AppSpacing.tileMdPadding,
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: border),
+        borderRadius: AppRadius.mdRadius,
+        border: AppBorders.solid(border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,11 +473,11 @@ class WritingGrammarFormulaCard extends StatelessWidget {
               children: [
                 if (indexNumber != null) ...[
                   _buildIndexBadge(indexNumber!),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                 ],
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsets.only(top: indexNumber != null ? 1 : 0),
+                    padding: AppSpacing.only(top: indexNumber != null ? 1 : 0),
                     child: Text(title, style: titleStyle),
                   ),
                 ),
@@ -511,13 +498,11 @@ class WritingGrammarFormulaCard extends StatelessWidget {
                     children: [
                       if (indexNumber != null) ...[
                         _buildIndexBadge(indexNumber!),
-                        const SizedBox(width: 8),
+                        AppSpacing.gapW8,
                       ],
                       Flexible(
                         child: Padding(
-                          padding: EdgeInsets.only(
-                            top: indexNumber != null ? 1 : 0,
-                          ),
+                          padding: AppSpacing.only(top: indexNumber != null ? 1 : 0),
                           child: Text(title, style: titleStyle),
                         ),
                       ),
@@ -528,7 +513,7 @@ class WritingGrammarFormulaCard extends StatelessWidget {
               ),
             ),
           if (formula != null && formula.isNotEmpty) ...[
-            const SizedBox(height: 7),
+            AppSpacing.gapH7,
             ContextualLookupText.plain(
               formula,
               style: designText(
@@ -540,14 +525,14 @@ class WritingGrammarFormulaCard extends StatelessWidget {
             ),
           ],
           if (evidence.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: AppSpacing.chipCompactPadding,
               decoration: BoxDecoration(
                 color: AppColors.grey0,
                 borderRadius: AppRadius.tagRadius,
-                border: Border.all(color: AppColors.grey100),
+                border: AppBorders.subtle,
               ),
               child: IntrinsicHeight(
                 child: Row(
@@ -557,10 +542,10 @@ class WritingGrammarFormulaCard extends StatelessWidget {
                       width: 3,
                       decoration: BoxDecoration(
                         color: accentBar,
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: AppRadius.microRadius,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     Expanded(
                       child: ContextualLookupText.plain(
                         '“$evidence”',
@@ -577,7 +562,7 @@ class WritingGrammarFormulaCard extends StatelessWidget {
             ),
           ],
           if (feedback.isNotEmpty) ...[
-            const SizedBox(height: 7),
+            AppSpacing.gapH7,
             Text(
               feedback,
               style: designText(13.5, color: AppColors.grey800, height: 1.48),

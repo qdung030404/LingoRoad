@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_feedback.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -71,14 +73,14 @@ class CuratedTopicDetailPage extends StatefulWidget {
 class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
   static final SystemUiOverlayStyle _lightOverlay = SystemUiOverlayStyle.light
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.surfaceLight,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
 
   static final SystemUiOverlayStyle _darkOverlay = SystemUiOverlayStyle.dark
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.surfaceLight,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
@@ -301,7 +303,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
       context: context,
       useRootNavigator: false,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadius.bottomSheetRadius,
       ),
@@ -437,13 +439,13 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                               titleVi: titleVi,
                               description: description,
                             ),
-                            const SizedBox(height: 14),
+                            AppSpacing.gapH14,
                           ],
                         ),
                       ],
                     ),
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: hPad),
+                      padding: AppSpacing.symmetric(horizontal: hPad),
                       child: ValueListenableBuilder<TextEditingValue>(
                         valueListenable: _searchController,
                         builder:
@@ -469,7 +471,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
             if (_loading)
               const SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
+                  padding: AppSpacing.vertical48,
                   child: Center(
                     child: CircularProgressIndicator(
                       color: AppColors.primary500,
@@ -480,7 +482,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
             else if (_error != null)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.all(hPad),
+                  padding: AppSpacing.all(hPad),
                   child: LearningError(_error!, retry: _loadWords),
                 ),
               )
@@ -488,7 +490,12 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
               if (_words.isNotEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 8),
+                    padding: AppSpacing.fromLTRB(
+                      hPad,
+                      AppSpacing.s12,
+                      hPad,
+                      AppSpacing.sm,
+                    ),
                     child: CuratedTopicMetaBar(
                       totalLoadedCount: _words.length,
                       visibleCount: filtered.length,
@@ -504,18 +511,23 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
               if (filtered.isEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(hPad, 4, hPad, AppSpacing.md),
+                    padding: AppSpacing.fromLTRB(
+                      hPad,
+                      AppSpacing.xs,
+                      hPad,
+                      AppSpacing.md,
+                    ),
                     child: FilterRevealBox(
                       filterKey: filterKey,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 28,
+                        padding: AppSpacing.symmetric(
+                          horizontal: AppSpacing.s18,
+                          vertical: AppSpacing.s28,
                         ),
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: AppColors.surfaceLight,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: AppColors.grey100),
+                          borderRadius: AppRadius.cardLgRadius,
+                          border: AppBorders.subtle,
                         ),
                         child: Column(
                           children: <Widget>[
@@ -523,14 +535,17 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                               hasFilter
                                   ? 'Không tìm thấy từ phù hợp'
                                   : 'Chưa có từ nào trong chủ đề này.',
-                              style: designHeading(15),
+                              style: designHeading(AppTextSizes.lg),
                               textAlign: TextAlign.center,
                             ),
                             if (hasFilter) ...<Widget>[
-                              const SizedBox(height: 6),
+                              AppSpacing.gapH6,
                               Text(
                                 'Thử từ khóa khác hoặc chuyển về bộ lọc "Tất cả".',
-                                style: designText(13, color: AppColors.grey600),
+                                style: designText(
+                                  AppTextSizes.mdSm,
+                                  color: AppColors.grey600,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -548,7 +563,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                         BuildContext context,
                         Animation<double> reveal,
                       ) => SliverPadding(
-                        padding: EdgeInsets.fromLTRB(
+                        padding: AppSpacing.fromLTRB(
                           hPad,
                           0,
                           hPad,
@@ -568,7 +583,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                                 !_revealedWordIds.contains(wordId);
 
                             final Widget card = Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
+                              padding: AppSpacing.bottom12,
                               child: ValueListenableBuilder<bool>(
                                 valueListenable: _audioTracker.listen(wordId),
                                 builder:

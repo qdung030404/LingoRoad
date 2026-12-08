@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/history_controls.dart';
 import 'learning_controller.dart';
@@ -239,7 +241,7 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
       child: FigmaPage(
         title: title,
         titleStyle: historyHeading(20),
-        headerPadding: const EdgeInsets.symmetric(horizontal: 12),
+        headerPadding: AppSpacing.horizontal12,
         headerHeight:
             52 +
             (MediaQuery.textScalerOf(context).scale(20) - 20)
@@ -279,7 +281,7 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
               !_selecting && !_hiding && notification.depth == 0,
           onRefresh: () => load(reset: true),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            padding: AppSpacing.fromLTRB(16, 16, 16, 12),
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
               if (showFilters) ...[
@@ -288,7 +290,7 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
                   child: Row(
                     children: [
                       for (var i = 0; i < _skillFilters.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 6),
+                        if (i > 0) AppSpacing.gapW6,
                         ChoiceChip(
                           key: ValueKey('fullHistoryFilter_${_skillFilters[i].$1}'),
                           label: Text(_skillFilters[i].$2),
@@ -301,11 +303,9 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
                                 ),
                           selectedColor: AppColors.primary50,
                           backgroundColor: AppColors.grey5,
-                          side: BorderSide(
-                            color: _selectedSkill == _skillFilters[i].$1
+                          side: AppBorders.side(_selectedSkill == _skillFilters[i].$1
                                 ? AppColors.primary500
-                                : AppColors.grey200,
-                          ),
+                                : AppColors.grey200),
                           labelStyle: historyText(
                             12.5,
                             weight: _selectedSkill == _skillFilters[i].$1
@@ -321,12 +321,12 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
               ],
               if (error != null) LearningError(error!, retry: load),
               for (final entry in visibleEntries)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: AppSpacing.bottom10,
                   child: entry.lesson != null
                       ? _card(entry.lesson!, duration)
                       : ProgressActivityRow(
@@ -372,9 +372,7 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
       decoration: BoxDecoration(
         color: selected ? AppColors.primary25 : AppColors.grey5,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(
-          color: selected ? AppColors.primary200 : AppColors.grey100,
-        ),
+        border: AppBorders.solid(selected ? AppColors.primary200 : AppColors.grey100),
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -397,7 +395,7 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
                   if (mounted) await load(reset: true);
                 },
           child: Padding(
-            padding: const EdgeInsets.all(15),
+            padding: AppSpacing.all15,
             child: Row(
               children: [
                 Expanded(
@@ -405,7 +403,7 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title, style: historyHeading(18)),
-                      const SizedBox(height: 6),
+                      AppSpacing.gapH6,
                       Text(
                         '$score  ·  ${_historyDate(item)}',
                         style: historyText(12, color: AppColors.grey800),
@@ -413,7 +411,7 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                AppSpacing.gapW12,
                 SizedBox.square(
                   dimension: 24,
                   child: _selecting

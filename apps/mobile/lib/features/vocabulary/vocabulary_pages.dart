@@ -2,9 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/app_feedback.dart';
 import '../../shared/contextual_lookup_text.dart';
@@ -250,7 +253,7 @@ class VocabularyHomeSection extends StatelessWidget {
         children: [
           if (controller.stale)
             const Padding(
-              padding: EdgeInsets.only(bottom: 8),
+              padding: AppSpacing.bottom8,
               child: Text('Dữ liệu đã lưu · chưa đồng bộ'),
             ),
           if (controller.error != null)
@@ -262,7 +265,12 @@ class VocabularyHomeSection extends StatelessWidget {
             onWords: onWords,
             onReview: () => review(context),
             decks: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              padding: AppSpacing.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.s12,
+                AppSpacing.md,
+                AppSpacing.md,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -272,58 +280,52 @@ class VocabularyHomeSection extends StatelessWidget {
                       Expanded(
                         child: Text(
                           'Bộ từ gần đây',
-                          style: designHeading(18),
+                          style: designHeading(AppTextSizes.title),
                         ),
                       ),
                       InkWell(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: AppRadius.tagRadius,
                         onTap: onWords,
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 6,
-                          ),
+                          padding: AppSpacing.all6,
                           child: Text(
                             'Xem tất cả →',
                             style: designText(
                               14.5,
                               weight: FontWeight.w700,
-                              color: const Color(0xFF1E713B),
+                              color: AppColors.primary700,
                             ),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  AppSpacing.gapH12,
                   if (vocabularyItems(data['decks']).isEmpty)
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 16,
-                      ),
+                      padding: AppSpacing.cardPadding,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        color: AppColors.slate20,
+                        borderRadius: AppRadius.cardRadius,
+                        border: AppBorders.solid(AppColors.slate115),
                       ),
                       child: Column(
                         children: [
                           Text(
                             'Chưa có bộ từ nào',
                             style: designText(
-                              15,
+                              AppTextSizes.lg,
                               weight: FontWeight.w700,
-                              color: const Color(0xFF334155),
+                              color: AppColors.slate700,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          AppSpacing.gapH4,
                           Text(
                             'Bấm Xem tất cả để tạo bộ từ đầu tiên của bạn.',
                             textAlign: TextAlign.center,
                             style: designText(
-                              13.5,
-                              color: const Color(0xFF64748B),
+                              AppTextSizes.md,
+                              color: AppColors.slate500,
                             ),
                           ),
                         ],
@@ -331,7 +333,7 @@ class VocabularyHomeSection extends StatelessWidget {
                     ),
                   for (final (idx, row)
                       in vocabularyItems(data['decks']).take(3).indexed) ...[
-                    if (idx > 0) const SizedBox(height: 10),
+                    if (idx > 0) AppSpacing.gapH10,
                     _CompactHomeVocabularyDeckRow(
                       deck: VocabularyDeck(row),
                       onTap: () => onDeck(row['id'] as String),
@@ -365,17 +367,17 @@ class _CompactHomeVocabularyDeckRow extends StatelessWidget {
     final isActive = deck.activeAttemptId != null;
 
     return Material(
-      color: Colors.white,
+      color: AppColors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE6ECF2)),
+        borderRadius: AppRadius.cardRadius,
+        side: AppBorders.side(AppColors.slate100),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('home-vocabulary-deck-${deck.id}'),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: AppSpacing.all14,
           child: Row(
             children: [
               if (deck.coverImageUrl case final String cover)
@@ -383,7 +385,7 @@ class _CompactHomeVocabularyDeckRow extends StatelessWidget {
                   imageUrl: cover,
                   width: 44,
                   height: 44,
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: AppRadius.cardCompactRadius,
                   fallbackIcon: Icons.style_rounded,
                   cacheWidth: 144,
                 )
@@ -391,18 +393,18 @@ class _CompactHomeVocabularyDeckRow extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF8F2),
-                    borderRadius: BorderRadius.circular(13),
+                  decoration: const BoxDecoration(
+                    color: AppColors.mint75,
+                    borderRadius: AppRadius.cardCompactRadius,
                   ),
                   alignment: Alignment.center,
                   child: const Icon(
                     Icons.style_rounded,
                     size: 22,
-                    color: Color(0xFF1E713B),
+                    color: AppColors.primary700,
                   ),
                 ),
-              const SizedBox(width: 12),
+              AppSpacing.gapW12,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,23 +419,23 @@ class _CompactHomeVocabularyDeckRow extends StatelessWidget {
                             style: designHeading(16.5),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.gapW8,
                         if (isActive)
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
+                            padding: AppSpacing.symmetric(
+                              horizontal: AppSpacing.s10,
                               vertical: 3.5,
                             ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFECF9F0),
-                              borderRadius: BorderRadius.circular(999),
+                            decoration: const BoxDecoration(
+                              color: AppColors.mint90,
+                              borderRadius: AppRadius.pill,
                             ),
                             child: Text(
                               'Đang học',
                               style: designText(
-                                12,
+                                AppTextSizes.sm,
                                 weight: FontWeight.w700,
-                                color: const Color(0xFF1E713B),
+                                color: AppColors.primary700,
                               ),
                             ),
                           )
@@ -441,9 +443,9 @@ class _CompactHomeVocabularyDeckRow extends StatelessWidget {
                           Text(
                             '$due cần ôn',
                             style: designText(
-                              13,
+                              AppTextSizes.mdSm,
                               weight: FontWeight.w600,
-                              color: const Color(0xFF64748B),
+                              color: AppColors.slate500,
                             ).copyWith(
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
@@ -454,43 +456,43 @@ class _CompactHomeVocabularyDeckRow extends StatelessWidget {
                           Text(
                             'Đã thuộc ✓',
                             style: designText(
-                              13,
+                              AppTextSizes.mdSm,
                               weight: FontWeight.w700,
-                              color: const Color(0xFF1E713B),
+                              color: AppColors.primary700,
                             ),
                           )
                         else
                           Text(
                             '0 từ',
                             style: designText(
-                              13,
+                              AppTextSizes.mdSm,
                               weight: FontWeight.w600,
-                              color: const Color(0xFF64748B),
+                              color: AppColors.slate500,
                             ),
                           ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                     Row(
                       children: [
                         Expanded(
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: AppRadius.pill,
                             child: LinearProgressIndicator(
                               value: ratio,
                               minHeight: 6.5,
-                              backgroundColor: const Color(0xFFEAEFF5),
-                              color: const Color(0xFF48A860),
+                              backgroundColor: AppColors.slate75,
+                              color: AppColors.emeraldMid,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        AppSpacing.gapW10,
                         Text(
                           '$remembered/$total từ',
                           style: designText(
-                            13,
+                            AppTextSizes.mdSm,
                             weight: FontWeight.w500,
-                            color: const Color(0xFF657482),
+                            color: AppColors.grey700,
                           ).copyWith(
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
@@ -500,11 +502,11 @@ class _CompactHomeVocabularyDeckRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               const Icon(
                 Icons.chevron_right_rounded,
                 size: 22,
-                color: Color(0xFF94A3B8),
+                color: AppColors.slate400,
               ),
             ],
           ),

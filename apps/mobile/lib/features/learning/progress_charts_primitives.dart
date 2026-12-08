@@ -248,11 +248,11 @@ class ProgressTonePill extends StatelessWidget {
     return AnimatedContainer(
       duration: animDur,
       curve: Curves.easeOutCubic,
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+      padding: AppSpacing.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
         color: backgroundColor ?? bg,
         borderRadius: AppRadius.pill,
-        border: Border.all(color: borderColor ?? border),
+        border: AppBorders.solid(borderColor ?? border),
       ),
       child: AnimatedDefaultTextStyle(
         duration: animDur,
@@ -302,17 +302,14 @@ class ProgressActionPillButton extends StatelessWidget {
         ? ProgressPalette.emerald700
         : ProgressPalette.white;
     final BorderSide side = elevatedOutline
-        ? BorderSide(
-            color: onPressed == null
+        ? AppBorders.side(onPressed == null
                 ? ProgressPalette.slate200
-                : ProgressPalette.slate300,
-            width: 1.3,
-          )
+                : ProgressPalette.slate300, width: 1.3)
         : petrolSecondary
-        ? const BorderSide(color: ProgressPalette.petrolBorder)
+        ? AppBorders.side(ProgressPalette.petrolBorder)
         : secondary
-        ? const BorderSide(color: ProgressPalette.emerald200)
-        : BorderSide.none;
+        ? AppBorders.side(ProgressPalette.emerald200)
+        : AppBorders.none;
     Widget button = Material(
       color: onPressed == null ? ProgressPalette.slate100 : bg,
       shape: StadiumBorder(side: side),
@@ -322,7 +319,7 @@ class ProgressActionPillButton extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 40),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: AppSpacing.symmetric(horizontal: 14, vertical: 8),
             child: Center(
               widthFactor: 1,
               child: FittedBox(
@@ -346,13 +343,16 @@ class ProgressActionPillButton extends StatelessWidget {
     );
     if (elevatedOutline && onPressed != null) {
       button = DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           borderRadius: AppRadius.pill,
           boxShadow: [
-            BoxShadow(color: Color(0xFFCBD5E1), offset: Offset(0, 2.5)),
-            BoxShadow(
-              color: Color(0x141A2029),
-              offset: Offset(0, 4),
+            AppShadows.box(
+              color: AppColors.slate175,
+              offset: const Offset(0, 2.5),
+            ),
+            AppShadows.box(
+              color: AppColors.grey900Alpha08,
+              offset: const Offset(0, 4),
               blurRadius: 8,
             ),
           ],
@@ -544,7 +544,7 @@ class _ProgressReadoutStripState extends State<ProgressReadoutStrip>
                   height: 1.25,
                 ),
               ),
-              const SizedBox(height: 3),
+              AppSpacing.gapH3,
               Text(
                 widget.subtitle,
                 maxLines: 2,
@@ -559,7 +559,7 @@ class _ProgressReadoutStripState extends State<ProgressReadoutStrip>
             ],
           ),
         ),
-        const SizedBox(width: 10),
+        AppSpacing.gapW10,
         Flexible(
           flex: 0,
           child: ConstrainedBox(
@@ -581,11 +581,11 @@ class _ProgressReadoutStripState extends State<ProgressReadoutStrip>
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: AppSpacing.cardCompactSymPadding,
       decoration: BoxDecoration(
         color: ProgressPalette.slate25,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: ProgressPalette.slate100),
+        border: AppBorders.solid(ProgressPalette.slate100),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -608,13 +608,13 @@ class _ProgressReadoutStripState extends State<ProgressReadoutStrip>
               child: headerRow,
             ),
           if (widget.footer != null) ...[
-            const SizedBox(height: 10),
+            AppSpacing.gapH10,
             const Divider(
               height: 1,
               thickness: 1,
               color: ProgressPalette.slate100,
             ),
-            const SizedBox(height: 10),
+            AppSpacing.gapH10,
             widget.footer!,
           ],
         ],
@@ -642,7 +642,7 @@ class _DashedRRectPainter extends CustomPainter {
     final rect = Offset.zero & size;
     final rrect = RRect.fromRectAndRadius(
       rect.deflate(strokeWidth / 2),
-      Radius.circular(radius),
+      AppRadius.point(radius),
     );
     final path = Path()..addRRect(rrect);
     final paint = Paint()

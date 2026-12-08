@@ -321,7 +321,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           _MiniSlidingTabs(
             leftKey: const Key('progressRhythm7d'),
             rightKey: const Key('progressRhythm4w'),
@@ -331,7 +331,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
             reduceMotion: reduceMotion,
             onSelected: (i) => _switchMode(i == 0),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -347,7 +347,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                         : null,
                   ),
                 ),
-                SizedBox(width: narrow ? 8 : 10),
+                AppSpacing.gapW(narrow ? 8 : 10),
                 Expanded(
                   child: _RhythmCompactStatCell(
                     label: 'Ngày học',
@@ -359,7 +359,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                         : null,
                   ),
                 ),
-                SizedBox(width: narrow ? 8 : 10),
+                AppSpacing.gapW(narrow ? 8 : 10),
                 Expanded(
                   child: _RhythmCompactStatCell(
                     label: 'Chuỗi ngày',
@@ -375,7 +375,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           Builder(
             builder: (context) {
               final Widget goalBadge = Semantics(
@@ -384,8 +384,8 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                 label: '$goalLabel, xem cách tính mục tiêu',
                 child: Material(
                   color: ProgressPalette.amberBg,
-                  shape: const StadiumBorder(
-                    side: BorderSide(color: ProgressPalette.amberBorder),
+                  shape: StadiumBorder(
+                    side: AppBorders.side(ProgressPalette.amberBorder),
                   ),
                   child: InkWell(
                     key: const Key('progressGoalInfoBtn'),
@@ -394,10 +394,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 28),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4.5,
-                        ),
+                        padding: AppSpacing.symmetric(horizontal: 9, vertical: 4.5),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -410,7 +407,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 5),
+                            AppSpacing.gapW5,
                             Text(
                               goalLabel,
                               maxLines: 1,
@@ -422,7 +419,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                                 height: 1.15,
                               ),
                             ),
-                            const SizedBox(width: 4),
+                            AppSpacing.gapW4,
                             const Icon(
                               Icons.info_outline_rounded,
                               size: 13.5,
@@ -442,7 +439,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                     color: ProgressPalette.emerald700,
                     label: 'Đạt mục tiêu',
                   ),
-                  SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   _LegendSwatch(
                     color: ProgressPalette.emerald100,
                     borderColor: ProgressPalette.emerald200,
@@ -468,7 +465,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                       child: goalBadge,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   legendRow,
                 ],
               );
@@ -478,15 +475,15 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
             duration: const Duration(milliseconds: 200),
             child: _showGoalInfo
                 ? Padding(
-                    padding: const EdgeInsets.only(top: 10),
+                    padding: AppSpacing.top10,
                     child: Container(
                       key: const Key('progressGoalInfoBox'),
                       width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+                      padding: AppSpacing.fromLTRB(12, 10, 6, 10),
                       decoration: BoxDecoration(
                         color: ProgressPalette.petrolBg,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: ProgressPalette.petrolBorder),
+                        borderRadius: AppRadius.cardSm,
+                        border: AppBorders.solid(ProgressPalette.petrolBorder),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -506,7 +503,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                             button: true,
                             label: 'Đóng giải thích mục tiêu',
                             child: Material(
-                              color: Colors.transparent,
+                              color: AppColors.transparent,
                               shape: const CircleBorder(),
                               child: InkWell(
                                 key: const Key('progressGoalInfoClose'),
@@ -531,7 +528,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                   )
                 : const SizedBox.shrink(),
           ),
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           SizedBox(
             height: 156,
             width: double.infinity,
@@ -556,7 +553,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                 if (bars.isNotEmpty)
                   Positioned.fill(
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 34, right: 6),
+                      padding: AppSpacing.only(left: 34, right: 6),
                       child: Row(
                         children: [
                           for (var i = 0; i < bars.length; i++)
@@ -581,7 +578,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           ProgressReadoutStrip(
             title: detailTitle,
             subtitle: detailSub,

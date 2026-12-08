@@ -111,7 +111,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
           duration: nodeAnimDur,
           curve: Curves.easeOutCubic,
           constraints: const BoxConstraints(minHeight: 96),
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+          padding: AppSpacing.symmetric(horizontal: 2, vertical: 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -123,12 +123,10 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: haloColor,
-                            spreadRadius: 5.0,
-                          ),
-                        ]
+                      ? AppShadows.single(
+                          color: haloColor,
+                          spreadRadius: 5.0,
+                        )
                       : null,
                 ),
                 child: Stack(
@@ -171,10 +169,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                           decoration: BoxDecoration(
                             color: ProgressPalette.emerald700,
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: ProgressPalette.white,
-                              width: 2.0,
-                            ),
+                            border: AppBorders.solid(ProgressPalette.white, width: 2.0),
                           ),
                           alignment: Alignment.center,
                           child: const Icon(
@@ -194,10 +189,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                           decoration: BoxDecoration(
                             color: ProgressPalette.amberAccent,
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: ProgressPalette.white,
-                              width: 2.0,
-                            ),
+                            border: AppBorders.solid(ProgressPalette.white, width: 2.0),
                           ),
                           alignment: Alignment.center,
                           child: const Icon(
@@ -219,10 +211,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                                 ? ProgressPalette.amberBg
                                 : ProgressPalette.slate100,
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: ProgressPalette.white,
-                              width: 2.0,
-                            ),
+                            border: AppBorders.solid(ProgressPalette.white, width: 2.0),
                           ),
                           alignment: Alignment.center,
                           child: Icon(
@@ -240,7 +229,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
               if (!isLocked) ...[
                 SizedBox(
                   height: 17,
@@ -278,7 +267,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                   ),
                 ),
                 if (roleLabel != null) ...[
-                  const SizedBox(height: 2),
+                  AppSpacing.gapH2,
                   SizedBox(
                     height: 16,
                     child: Center(
@@ -397,7 +386,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             ProgressTonePill(
               label: '$displayedDone/${sel.totalLessons} bài',
               tone: countPillTone,
@@ -405,28 +394,28 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
           ],
         ),
         if (isLocked) ...[
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           Container(
             key: const Key('progressLockedMilestoneNotice'),
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: AppSpacing.tilePadding,
             decoration: BoxDecoration(
               color: ProgressPalette.slate25,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: ProgressPalette.slate200),
+              borderRadius: AppRadius.cardSm,
+              border: AppBorders.solid(ProgressPalette.slate200),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Padding(
-                  padding: EdgeInsets.only(top: 1),
+                  padding: AppSpacing.top1,
                   child: Icon(
                     Icons.lock_outline_rounded,
                     size: 16,
                     color: ProgressPalette.inkSecondary,
                   ),
                 ),
-                const SizedBox(width: 8),
+                AppSpacing.gapW8,
                 Expanded(
                   child: Text(
                     'Hoàn thành mốc ${widget.activeCefr}${remainActive > 0 ? ' (còn $remainActive bài)' : ''} để mở khóa tuần tự các mốc tiếp theo.',
@@ -442,7 +431,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
             ),
           ),
         ],
-        const SizedBox(height: 14),
+        AppSpacing.gapH14,
         if (hasSkillBreakdown) ...[
           Row(
             children: [
@@ -456,7 +445,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                   narrow: narrow,
                 ),
               ),
-              SizedBox(width: narrow ? 6 : 8),
+              AppSpacing.gapW(narrow ? 6 : 8),
               Expanded(
                 child: _buildSkillMiniCard(
                   skillKey: 'LISTENING',
@@ -467,7 +456,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                   narrow: narrow,
                 ),
               ),
-              SizedBox(width: narrow ? 6 : 8),
+              AppSpacing.gapW(narrow ? 6 : 8),
               Expanded(
                 child: _buildSkillMiniCard(
                   skillKey: 'READING',
@@ -491,7 +480,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                 ? ProgressPalette.emerald700
                 : ProgressPalette.petrol,
           ),
-          const SizedBox(height: 9),
+          AppSpacing.gapH9,
           Text(
             'Giáo trình cốt lõi (Ngữ pháp · Nghe · Đọc) · Chi tiết mốc gồm đủ 6 kỹ năng',
             style: designText(
@@ -502,7 +491,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
             ),
           ),
         ],
-        const SizedBox(height: 16),
+        AppSpacing.gapH16,
         SizedBox(
           width: double.infinity,
           child: ProgressActionPillButton(
@@ -531,25 +520,12 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
         ? (done / total).clamp(0.0, 1.0)
         : 0.0;
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: narrow ? 9 : 12,
-        vertical: 12,
-      ),
+      padding: AppSpacing.symmetric(horizontal: narrow ? 9 : 12, vertical: 12),
       decoration: BoxDecoration(
         color: isLocked ? ProgressPalette.slate25 : ProgressPalette.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(
-          color: isLocked ? ProgressPalette.slate100 : pal.badgeBorder,
-        ),
-        boxShadow: isLocked
-            ? null
-            : const [
-                BoxShadow(
-                  color: Color(0x0A1A2029),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+        borderRadius: AppRadius.cardCompactRadius,
+        border: AppBorders.solid(isLocked ? ProgressPalette.slate100 : pal.badgeBorder),
+        boxShadow: isLocked ? null : AppShadows.level1,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -569,7 +545,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -582,7 +558,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
               unitSize: 12.5,
             ),
           ),
-          const SizedBox(height: 9),
+          AppSpacing.gapH9,
           ProgressAnimatedBar(
             value: ratio,
             minHeight: 6,
@@ -648,7 +624,7 @@ class _CefrHorizontalTrackPainter extends CustomPainter {
         endX,
         y,
         Paint()
-          ..color = const Color(0xFFCBD5E1)
+          ..color = AppColors.slate175
           ..strokeWidth = 2.6
           ..strokeCap = StrokeCap.round,
         dash: 5.0,

@@ -4,12 +4,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
-import 'dictionary_theme.dart';
 import 'offline_dictionary_controller.dart';
 
 class DictionaryFloatingBubble extends StatefulWidget {
@@ -44,11 +45,11 @@ class DictionaryFloatingBubble extends StatefulWidget {
   static const double edgeParkStayThreshold = 14.0;
   static const double edgeParkFlingVelocityThreshold = 380.0;
 
-  static const Color accentColor = DictionaryPalette.petrol;
-  static const Color accentInk = DictionaryPalette.petrolInk;
-  static const Color accentSoft = DictionaryPalette.petrolBg;
-  static const Color accentIconBg = DictionaryPalette.petrolIconBg;
-  static const Color accentBorder = DictionaryPalette.petrolBorder;
+  static const Color accentColor = AppColors.petrol;
+  static const Color accentInk = AppColors.petrolInk;
+  static const Color accentSoft = AppColors.petrolBg;
+  static const Color accentIconBg = AppColors.petrolIconBg;
+  static const Color accentBorder = AppColors.petrolBorder;
 
   /// Tính vị trí Y không bị đè lên nút AI Chatbot khi cả 2 cùng nằm trên 1 cạnh.
   static double resolveNonOverlappingY({
@@ -273,9 +274,17 @@ class _DictionaryFloatingBubbleState extends State<DictionaryFloatingBubble>
 
         final EdgeInsets hitPadding = isEdgeDocked
             ? (isDockedRight
-                  ? const EdgeInsets.only(left: 8.0, top: 2.0, bottom: 2.0)
-                  : const EdgeInsets.only(right: 8.0, top: 2.0, bottom: 2.0))
-            : EdgeInsets.zero;
+                  ? AppSpacing.only(
+                      left: AppSpacing.sm,
+                      top: AppSpacing.xxs,
+                      bottom: AppSpacing.xxs,
+                    )
+                  : AppSpacing.only(
+                      right: AppSpacing.sm,
+                      top: AppSpacing.xxs,
+                      bottom: AppSpacing.xxs,
+                    ))
+            : AppSpacing.zero;
 
         final hideZoneTop = height - safePadding.bottom - 88.0;
         final showHideZone = _isDragging || !_hideZoneController.isDismissed;
@@ -312,7 +321,7 @@ class _DictionaryFloatingBubbleState extends State<DictionaryFloatingBubble>
                             duration: disableAnimations
                                 ? Duration.zero
                                 : const Duration(milliseconds: 160),
-                            padding: const EdgeInsets.symmetric(
+                            padding: AppSpacing.symmetric(
                               horizontal: AppSpacing.md,
                               vertical: AppSpacing.sm,
                             ),
@@ -335,7 +344,7 @@ class _DictionaryFloatingBubbleState extends State<DictionaryFloatingBubble>
                                 Text(
                                   'Kéo vào đây để ẩn từ điển',
                                   style: designText(
-                                    13,
+                                    AppTextSizes.mdSm,
                                     weight: FontWeight.w600,
                                     color: AppColors.grey0,
                                   ).copyWith(decoration: TextDecoration.none),
@@ -573,8 +582,8 @@ class _DictionaryBubbleVisual extends StatelessWidget {
 
     final BorderRadius borderRadius = isEdgeDocked
         ? (isDockedRight
-              ? const BorderRadius.horizontal(left: Radius.circular(99))
-              : const BorderRadius.horizontal(right: Radius.circular(99)))
+              ? const BorderRadius.horizontal(left: AppRadius.pillPoint)
+              : const BorderRadius.horizontal(right: AppRadius.pillPoint))
         : AppRadius.pill;
 
     final borderColor = hoveringHideZone
@@ -600,17 +609,12 @@ class _DictionaryBubbleVisual extends StatelessWidget {
               ? AppColors.grey0.withValues(alpha: 0.96)
               : AppColors.grey0,
           borderRadius: borderRadius,
-          border: Border.all(
-            color: borderColor,
+          border: AppBorders.solid(
+            borderColor,
             width: hoveringHideZone ? 2.2 : (isEdgeDocked ? 1.3 : 2.0),
           ),
           boxShadow: [
-            if (isDragging)
-              BoxShadow(
-                color: AppColors.grey900.withValues(alpha: 0.16),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
+            if (isDragging) ...AppShadows.floatingBubble,
             ...AppShadows.level2,
           ],
         ),
@@ -626,13 +630,13 @@ class _DictionaryBubbleVisual extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: const BoxDecoration(
-        color: DictionaryPalette.petrolIconBg,
+        color: AppColors.petrolIconBg,
         shape: BoxShape.circle,
       ),
       child: const Icon(
         Icons.menu_book_rounded,
         size: 24,
-        color: DictionaryPalette.petrolInk,
+        color: AppColors.petrolInk,
       ),
     );
   }
@@ -641,13 +645,13 @@ class _DictionaryBubbleVisual extends StatelessWidget {
     const icon = Icon(
       Icons.menu_book_rounded,
       size: 18,
-      color: DictionaryPalette.petrolInk,
+      color: AppColors.petrolInk,
     );
     final bar = Container(
       width: 3,
       height: 16,
       decoration: const BoxDecoration(
-        color: DictionaryPalette.petrol,
+        color: AppColors.petrol,
         borderRadius: AppRadius.pill,
       ),
     );
@@ -655,8 +659,8 @@ class _DictionaryBubbleVisual extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: isDockedRight
-          ? [icon, const SizedBox(width: 3), bar]
-          : [bar, const SizedBox(width: 3), icon],
+          ? [icon, AppSpacing.gapW3, bar]
+          : [bar, AppSpacing.gapW3, icon],
     );
   }
 }

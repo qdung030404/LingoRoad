@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../speaking/speaking_controller.dart';
@@ -85,19 +86,19 @@ class PracticeIntroPage extends StatelessWidget {
               },
       ),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         children: [
           learningHeading(
             speaking != null ? 'Luyện nói mỗi ngày' : skill.title,
             size: 28,
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           learningBody(
             speaking != null
                 ? 'Luyện đọc, nói theo chủ đề và vượt thử thách phát âm cùng lingoRoad.'
                 : skill.description,
           ),
-          const SizedBox(height: 32),
+          AppSpacing.gapH32,
           LearningCard(
             gap: 24,
             children: [
@@ -144,14 +145,14 @@ class PracticeIntroPage extends StatelessWidget {
   Widget _row(String icon, String text) => Row(
     children: [
       Container(
-        padding: const EdgeInsets.all(12),
+        padding: AppSpacing.all12,
         decoration: const BoxDecoration(
           color: AppColors.primary25,
           shape: BoxShape.circle,
         ),
         child: FigmaAsset(icon, size: 20),
       ),
-      const SizedBox(width: 12),
+      AppSpacing.gapW12,
       Expanded(
         child: Text(text, style: designText(14, weight: FontWeight.w500)),
       ),
@@ -335,7 +336,7 @@ class _PreviewQuizPageState extends State<PreviewQuizPage> {
               : 'Kiểm tra',
         ),
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpacing.allMd,
           children: [
             PreviewProgress(
               index: index,
@@ -353,7 +354,7 @@ class _PreviewQuizPageState extends State<PreviewQuizPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              AppSpacing.gapH24,
             ],
             if (widget.kind == 'reading') ...[
               LearningCard(
@@ -366,13 +367,13 @@ class _PreviewQuizPageState extends State<PreviewQuizPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              AppSpacing.gapH24,
             ],
             learningHeading(q[0] as String, size: 24),
-            const SizedBox(height: 24),
+            AppSpacing.gapH24,
             for (var i = 0; i < options.length; i++)
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: AppSpacing.bottom12,
                 child: AnswerOption(
                   key: ValueKey('previewOption$i'),
                   index: i,
@@ -426,7 +427,7 @@ class QuizSummaryPage extends StatelessWidget {
         ),
       ),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         children: [
           LearningCard(
             children: [

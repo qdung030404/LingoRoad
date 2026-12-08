@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -49,12 +50,12 @@ class _TutorDeckDraftCardViewState extends State<TutorDeckDraftCardView> {
 
     return Container(
       key: const Key('tutorDeckDraftCard'),
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: AppSpacing.top8,
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -63,7 +64,7 @@ class _TutorDeckDraftCardViewState extends State<TutorDeckDraftCardView> {
           Row(
             children: [
               _badge('Bộ từ gợi ý', AppColors.primary25, AppColors.primary700),
-              const SizedBox(width: 6),
+              AppSpacing.gapW6,
               _badge(
                 'CEFR ${widget.card.cefr}',
                 AppColors.grey25,
@@ -95,17 +96,14 @@ class _TutorDeckDraftCardViewState extends State<TutorDeckDraftCardView> {
               isDense: true,
               filled: true,
               fillColor: AppColors.grey25,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
+              contentPadding: AppSpacing.tilePadding,
               border: OutlineInputBorder(
                 borderRadius: AppRadius.cardSm,
-                borderSide: const BorderSide(color: AppColors.grey200),
+                borderSide: AppBorders.outlineSide,
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: AppRadius.cardSm,
-                borderSide: const BorderSide(color: AppColors.grey200),
+                borderSide: AppBorders.outlineSide,
               ),
             ),
           ),
@@ -126,13 +124,13 @@ class _TutorDeckDraftCardViewState extends State<TutorDeckDraftCardView> {
                       ? null
                       : () => widget.onToggleWord?.call(index),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    padding: AppSpacing.symmetric(vertical: AppSpacing.s7),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SizedBox(
-                          width: 22,
-                          height: 22,
+                          width: AppSpacing.s22,
+                          height: AppSpacing.s22,
                           child: Checkbox(
                             value: checked,
                             activeColor: AppColors.primary600,
@@ -141,7 +139,7 @@ class _TutorDeckDraftCardViewState extends State<TutorDeckDraftCardView> {
                                 : (_) => widget.onToggleWord?.call(index),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.gapW8,
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,7 +159,7 @@ class _TutorDeckDraftCardViewState extends State<TutorDeckDraftCardView> {
                                     ),
                                   ),
                                   if (w.partOfSpeech.isNotEmpty) ...[
-                                    const SizedBox(width: 6),
+                                    AppSpacing.gapW6,
                                     Text(
                                       '(${w.partOfSpeech})',
                                       style: designText(
@@ -264,12 +262,12 @@ class TutorScheduleActionCardView extends StatelessWidget {
 
     return Container(
       key: const Key('tutorScheduleActionCard'),
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: AppSpacing.top8,
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.primary200),
+        border: AppBorders.primaryLight,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -282,7 +280,7 @@ class TutorScheduleActionCardView extends StatelessWidget {
                 size: 18,
                 color: AppColors.primary700,
               ),
-              const SizedBox(width: 6),
+              AppSpacing.gapW6,
               Expanded(
                 child: Text(
                   'Đề xuất điều chỉnh lịch học',
@@ -341,16 +339,19 @@ class TutorWeeklyDigestCardView extends StatelessWidget {
 
   Widget _statBox(String value, String label) => Expanded(
     child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-      decoration: BoxDecoration(
+      padding: AppSpacing.symmetric(
+        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.s6,
+      ),
+      decoration: const BoxDecoration(
         color: AppColors.grey25,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
       ),
       child: Column(
         children: [
           Text(value, style: designHeading(16, color: AppColors.primary700)),
-          const SizedBox(height: 2),
+          AppSpacing.gapH2,
           Text(label, textAlign: TextAlign.center, style: designText(11.5, color: AppColors.grey700)),
         ],
       ),
@@ -361,12 +362,12 @@ class TutorWeeklyDigestCardView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       key: const Key('tutorWeeklyDigestCard'),
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: AppSpacing.top8,
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.primary200),
+        border: AppBorders.primaryLight,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -375,7 +376,7 @@ class TutorWeeklyDigestCardView extends StatelessWidget {
           Row(
             children: [
               _badge('Báo cáo tuần ${card.weekKey}', AppColors.primary25, AppColors.primary700),
-              const SizedBox(width: 6),
+              AppSpacing.gapW6,
               _badge('Miễn phí quota', AppColors.grey25, AppColors.grey700, AppColors.grey200),
             ],
           ),
@@ -383,9 +384,9 @@ class TutorWeeklyDigestCardView extends StatelessWidget {
           Row(
             children: [
               _statBox('${card.totalMinutes}p', '7 ngày qua'),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               _statBox('${card.completedLessons}', 'Bài học'),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               _statBox('${card.rememberedWords}', 'Từ đã nhớ'),
             ],
           ),
@@ -398,7 +399,7 @@ class TutorWeeklyDigestCardView extends StatelessWidget {
             AppSpacing.gapSm,
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(10),
+              padding: AppSpacing.all10,
               decoration: BoxDecoration(
                 color: AppColors.primary25,
                 borderRadius: AppRadius.cardSm,
@@ -428,11 +429,11 @@ class TutorWeeklyDigestCardView extends StatelessWidget {
 }
 
 Widget _badge(String text, Color bg, Color fg, [Color? border]) => Container(
-  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+  padding: AppSpacing.pillSmPadding,
   decoration: BoxDecoration(
     color: bg,
     borderRadius: AppRadius.pill,
-    border: border == null ? null : Border.all(color: border),
+    border: border == null ? null : AppBorders.solid(border),
   ),
   child: Text(text, style: designText(12, weight: FontWeight.w600, color: fg)),
 );

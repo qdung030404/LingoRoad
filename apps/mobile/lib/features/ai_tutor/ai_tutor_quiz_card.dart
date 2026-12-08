@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -72,12 +73,12 @@ class TutorMiniQuizView extends StatelessWidget {
     final allAnswered = answeredCount >= quizzes.length;
 
     return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: AppSpacing.top8,
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -89,7 +90,7 @@ class TutorMiniQuizView extends StatelessWidget {
               quizAnswers: quizAnswers,
               currentIndex: safeIndex,
             ),
-            const SizedBox(height: 10),
+            AppSpacing.gapH10,
           ],
           Row(
             children: [
@@ -107,14 +108,11 @@ class TutorMiniQuizView extends StatelessWidget {
               ),
               if (quizzes.length > 1)
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
+                  padding: AppSpacing.pillSmPadding,
+                  decoration: const BoxDecoration(
                     color: AppColors.grey25,
                     borderRadius: AppRadius.pill,
-                    border: Border.all(color: AppColors.grey200),
+                    border: AppBorders.outline,
                   ),
                   child: Text(
                     'Câu ${safeIndex + 1}/${quizzes.length}',
@@ -143,7 +141,7 @@ class TutorMiniQuizView extends StatelessWidget {
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 10),
+                AppSpacing.gapH10,
                 for (int i = 0; i < quiz.options.length; i++) ...[
                   _QuizOptionButton(
                     label: quiz.options[i],
@@ -170,12 +168,12 @@ class TutorMiniQuizView extends StatelessWidget {
                       AppSpacing.gapMd,
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(12),
+                        padding: AppSpacing.all12,
                         decoration: BoxDecoration(
                           color: isCorrect ? AppColors.success0 : AppColors.error0,
                           borderRadius: AppRadius.cardSm,
-                          border: Border.all(
-                            color: isCorrect ? AppColors.success100 : AppColors.error100,
+                          border: AppBorders.solid(
+                            isCorrect ? AppColors.success100 : AppColors.error100,
                           ),
                         ),
                         child: Column(
@@ -211,11 +209,11 @@ class TutorMiniQuizView extends StatelessWidget {
                         AppSpacing.gapMd,
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
+                          padding: AppSpacing.all12,
+                          decoration: const BoxDecoration(
                             color: AppColors.grey25,
                             borderRadius: AppRadius.cardSm,
-                            border: Border.all(color: AppColors.grey200),
+                            border: AppBorders.outline,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,7 +228,7 @@ class TutorMiniQuizView extends StatelessWidget {
                               ),
                               if (correctTotal < quizzes.length &&
                                   onAskFollowUp != null) ...[
-                                const SizedBox(height: 10),
+                                AppSpacing.gapH10,
                                 CustomAppButton(
                                   key: const Key('miniQuizExplainWrongButton'),
                                   text: 'Nhờ LingoRoad giải thích các câu sai',
@@ -283,11 +281,11 @@ class _SegmentedQuizProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       key: const Key('miniQuizSegmentedProgressBar'),
-      height: 6,
+      height: AppSpacing.s6,
       child: Row(
         children: [
           for (int i = 0; i < quizzes.length; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
+            if (i > 0) AppSpacing.gapW4,
             Expanded(
               child: AnimatedContainer(
                 key: Key('miniQuizSegment_$i'),
@@ -384,7 +382,7 @@ class _QuizOptionButton extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: border),
+        border: AppBorders.solid(border),
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -393,7 +391,7 @@ class _QuizOptionButton extends StatelessWidget {
           onTap: onTap,
           borderRadius: AppRadius.cardSm,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: AppSpacing.tilePadding,
             child: Row(
               children: [
                 AnimatedContainer(
@@ -406,14 +404,14 @@ class _QuizOptionButton extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: badgeBg,
                     shape: BoxShape.circle,
-                    border: Border.all(color: badgeBorder),
+                    border: AppBorders.solid(badgeBorder),
                   ),
                   child: Text(
                     badgeLetter,
                     style: designText(12, weight: FontWeight.w700, color: badgeTextColor, height: 1.0),
                   ),
                 ),
-                const SizedBox(width: 10),
+                AppSpacing.gapW10,
                 Expanded(
                   child: Text(
                     label,

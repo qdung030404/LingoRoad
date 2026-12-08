@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/app_feedback.dart';
 import '../../shared/figma_widgets.dart';
@@ -342,11 +345,11 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
         onPressed: () => Navigator.pop(context),
       ),
       trailing: Container(
-        margin: const EdgeInsets.only(right: AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: Colors.white,
+        margin: AppSpacing.only(right: AppSpacing.sm),
+        decoration: const BoxDecoration(
+          color: AppColors.white,
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.grey200),
+          border: AppBorders.outline,
         ),
         child: IconButton(
           icon: const Icon(Icons.add, size: 20, color: AppColors.grey900),
@@ -355,16 +358,19 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
         ),
       ),
       bottom: Container(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x0A000000),
-              offset: Offset(0, -4),
-              blurRadius: 12,
-            ),
-          ],
+        padding: AppSpacing.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          boxShadow: AppShadows.single(
+            color: AppColors.blackAlpha10,
+            offset: const Offset(0, -4),
+            blurRadius: 12,
+          ),
         ),
         child: CustomAppButton(
           text: saveLabel,
@@ -374,7 +380,7 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
       ),
       child: ListView.builder(
         controller: _scrollController,
-        padding: const EdgeInsets.fromLTRB(
+        padding: AppSpacing.fromLTRB(
           AppSpacing.md,
           AppSpacing.sm,
           AppSpacing.md,
@@ -394,23 +400,27 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
 
   Widget _buildAddCardButton() {
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+      padding: AppSpacing.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          side: const BorderSide(color: AppColors.grey300, width: 1.2),
+          padding: AppSpacing.symmetric(vertical: AppSpacing.s14),
+          side: AppBorders.side(AppColors.grey300, width: 1.2),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.white,
         ),
         onPressed: _isSaving ? null : () => _addNewCard(autoFocus: true),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(Icons.add_circle_outline, size: 20, color: AppColors.primary700),
-            const SizedBox(width: AppSpacing.sm),
+            AppSpacing.gapW8,
             Text(
               'Thêm từ tiếp theo',
-              style: designText(15, weight: FontWeight.w600, color: AppColors.primary700),
+              style: designText(
+                AppTextSizes.lg,
+                weight: FontWeight.w600,
+                color: AppColors.primary700,
+              ),
             ),
           ],
         ),
@@ -420,19 +430,17 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
 
   Widget _buildWordCard(WordCardData card, int index) {
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      padding: const EdgeInsets.all(AppSpacing.md),
+      margin: AppSpacing.bottom16,
+      padding: AppSpacing.allMd,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: const Color(0xFFE5E9F0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            offset: Offset(0, 2),
-            blurRadius: 8,
-          ),
-        ],
+        border: AppBorders.solid(AppColors.slate110),
+        boxShadow: AppShadows.single(
+          color: AppColors.blackAlpha06,
+          offset: const Offset(0, 2),
+          blurRadius: 8,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -442,19 +450,23 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
             children: [
               Text(
                 'Từ #${index + 1}',
-                style: designText(14, weight: FontWeight.w600, color: AppColors.grey500),
+                style: designText(
+                  AppTextSizes.base,
+                  weight: FontWeight.w600,
+                  color: AppColors.grey500,
+                ),
               ),
               if (_cards.length > 1)
                 IconButton(
                   tooltip: 'Xóa thẻ',
-                  padding: EdgeInsets.zero,
+                  padding: AppSpacing.zero,
                   constraints: const BoxConstraints(),
                   icon: const Icon(Icons.close, size: 20, color: AppColors.grey500),
                   onPressed: _imageActionsDisabled ? null : () => _removeCard(card),
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          AppSpacing.gapH8,
 
           // Từ tiếng anh
           _buildFieldLabel('Từ tiếng anh *'),
@@ -462,14 +474,14 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
             focusNode: card.englishFocusNode,
             controller: card.englishController,
             enabled: !_isSaving,
-            style: designText(15),
+            style: designText(AppTextSizes.lg),
             decoration: InputDecoration(
               hintText: 'Nhập từ tiếng Anh...',
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              contentPadding: AppSpacing.cardCompactSymPadding,
               border: const OutlineInputBorder(borderRadius: AppRadius.inputRadius),
               suffixIcon: card.isSearching
                   ? const Padding(
-                      padding: EdgeInsets.all(12),
+                      padding: AppSpacing.all12,
                       child: SizedBox(
                         width: 16,
                         height: 16,
@@ -495,7 +507,7 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
           if (card.showSuggestions && card.suggestions.isNotEmpty)
             _buildSuggestionsList(card),
 
-          const SizedBox(height: AppSpacing.md),
+          AppSpacing.gapH16,
 
           // Nghĩa tiếng việt
           _buildFieldLabel('Nghĩa tiếng việt *'),
@@ -504,14 +516,14 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
             enabled: !_isSaving,
             minLines: 1,
             maxLines: 3,
-            style: designText(15),
+            style: designText(AppTextSizes.lg),
             decoration: const InputDecoration(
               hintText: 'Nhập nghĩa tiếng Việt...',
-              contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              contentPadding: AppSpacing.cardCompactSymPadding,
               border: OutlineInputBorder(borderRadius: AppRadius.inputRadius),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          AppSpacing.gapH16,
 
           // Ví dụ (không bắt buộc)
           _buildFieldLabel('Ví dụ ( không bắt buộc )'),
@@ -520,20 +532,20 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
             enabled: !_isSaving,
             minLines: 1,
             maxLines: 3,
-            style: designText(15),
+            style: designText(AppTextSizes.lg),
             decoration: const InputDecoration(
               hintText: 'Ví dụ câu minh họa...',
-              contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              contentPadding: AppSpacing.cardCompactSymPadding,
               border: OutlineInputBorder(borderRadius: AppRadius.inputRadius),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          AppSpacing.gapH16,
 
           // Loại từ
           _buildFieldLabel('Loại từ'),
           _buildPosDropdown(card),
 
-          const SizedBox(height: AppSpacing.md),
+          AppSpacing.gapH16,
 
           // Ảnh (không bắt buộc)
           _buildFieldLabel('Ảnh ( không bắt buộc )'),
@@ -545,28 +557,26 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
 
   Widget _buildFieldLabel(String label) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: AppSpacing.bottom6,
       child: Text(
         label,
-        style: designText(13, weight: FontWeight.w500, color: AppColors.grey700),
+        style: designText(
+          AppTextSizes.mdSm,
+          weight: FontWeight.w500,
+          color: AppColors.grey700,
+        ),
       ),
     );
   }
 
   Widget _buildSuggestionsList(WordCardData card) {
     return Container(
-      margin: const EdgeInsets.only(top: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.grey200),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0F000000),
-            offset: Offset(0, 4),
-            blurRadius: 10,
-          ),
-        ],
+      margin: AppSpacing.top4,
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        borderRadius: AppRadius.smRadius,
+        border: AppBorders.outline,
+        boxShadow: AppShadows.modalSoft,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -575,29 +585,32 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
             InkWell(
               onTap: () => _selectSuggestion(card, suggestion['word'] ?? ''),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: AppSpacing.tileCompactPadding,
                 child: Row(
                   children: [
                     const Icon(Icons.search, size: 16, color: AppColors.grey500),
-                    const SizedBox(width: AppSpacing.sm),
+                    AppSpacing.gapW8,
                     Expanded(
                       child: Text(
                         suggestion['word'] ?? '',
-                        style: designText(14, weight: FontWeight.w500),
+                        style: designText(
+                          AppTextSizes.base,
+                          weight: FontWeight.w500,
+                        ),
                       ),
                     ),
                     if (suggestion['pos'] != null && suggestion['pos']!.isNotEmpty)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
+                        padding: AppSpacing.pillXsPadding,
+                        decoration: const BoxDecoration(
                           color: AppColors.primary25,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: AppColors.primary100),
+                          borderRadius: AppRadius.xsRadius,
+                          border: AppBorders.primarySoft,
                         ),
                         child: Text(
                           suggestion['pos']!,
                           style: designText(
-                            12,
+                            AppTextSizes.sm,
                             weight: FontWeight.w500,
                             color: AppColors.primary700,
                           ),
@@ -617,17 +630,17 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
     final currentPos = card.selectedPos ?? posOptions.first;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: AppSpacing.horizontal14,
       decoration: BoxDecoration(
         borderRadius: AppRadius.inputRadius,
-        border: Border.all(color: AppColors.grey300),
+        border: AppBorders.solid(AppColors.grey300),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: posOptions.contains(currentPos) ? currentPos : posOptions.first,
           isExpanded: true,
           icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.grey700),
-          style: designText(15),
+          style: designText(AppTextSizes.lg),
           items: posOptions.map((pos) {
             return DropdownMenuItem<String>(
               value: pos,

@@ -209,37 +209,32 @@ class _DropdownOptionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.primary25 : Colors.transparent,
-      borderRadius: BorderRadius.circular(9),
+      color: selected ? AppColors.primary25 : AppColors.transparent,
+      borderRadius: AppRadius.controlSmRadius,
       child: InkWell(
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: AppRadius.controlSmRadius,
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 40),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: AppSpacing.chipCompactPadding,
           child: Row(
             children: <Widget>[
               Expanded(
                 child: Text(
                   label,
-                  style: TextStyle(
-                    fontFamily: AppTextStyles.fontFamily,
-                    fontFamilyFallback: AppTextStyles.fontFallback,
-                    fontSize: 13.5,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  style: AppTextStyles.custom(
+                    size: AppTextSizes.md,
+                    weight: selected ? FontWeight.w700 : FontWeight.w500,
                     color: selected ? AppColors.primary700 : AppColors.grey900,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Text(
                 '$count',
-                style: const TextStyle(
-                  fontFamily: AppTextStyles.fontFamily,
-                  fontFamilyFallback: AppTextStyles.fontFallback,
-                  fontSize: 12,
-                  color: AppColors.grey600,
-                  fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                style: AppTextStyles.tabular(
+                  size: AppTextSizes.sm,
+                  weight: FontWeight.w400,
                 ),
               ),
             ],
@@ -280,10 +275,10 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
     final GrammarTreeNode group = filteredGroup.group;
     final List<GrammarTreeNode> topics = filteredGroup.topics;
     final BorderRadius cardRadius = branchesVisible
-        ? const BorderRadius.vertical(top: Radius.circular(18))
+        ? AppRadius.topCardLg
         : AppRadius.cardRadius;
-    final BorderSide borderSide = BorderSide(
-      color: branchesVisible ? _kExpandedCardBorder : AppColors.grey100,
+    final BorderSide borderSide = AppBorders.side(
+      branchesVisible ? _kExpandedCardBorder : AppColors.grey100,
     );
     final String countLabel = topics.length < totalInGroup
         ? '${topics.length}/$totalInGroup chủ điểm'
@@ -297,20 +292,12 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
           top: borderSide,
           left: borderSide,
           right: borderSide,
-          bottom: branchesVisible ? BorderSide.none : borderSide,
+          bottom: branchesVisible ? AppBorders.none : borderSide,
         ),
-        boxShadow: branchesVisible
-            ? const <BoxShadow>[
-                BoxShadow(
-                  color: Color(0x0F1A2029),
-                  blurRadius: 12,
-                  offset: Offset(0, 3),
-                ),
-              ]
-            : null,
+        boxShadow: branchesVisible ? AppShadows.filterBar : null,
       ),
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         borderRadius: cardRadius,
         child: InkWell(
           key: ValueKey<String>('grammar-group-${group.code}'),
@@ -324,11 +311,11 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
                   )
                 : null,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
+              padding: AppSpacing.fromLTRB(
                 metrics.cardPadX,
                 metrics.cardPadY,
                 metrics.cardPadX,
-                branchesVisible ? 9.0 : metrics.cardPadY,
+                branchesVisible ? AppSpacing.s9 : metrics.cardPadY,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,12 +323,12 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
                   Container(
                     width: metrics.iconSize,
                     height: metrics.iconSize,
-                    margin: const EdgeInsets.only(top: 1),
+                    margin: AppSpacing.top1,
                     decoration: BoxDecoration(
                       color: AppColors.primary25,
-                      borderRadius: BorderRadius.circular(metrics.iconRadius),
-                      border: Border.all(
-                        color: AppColors.primary100.withValues(alpha: 0.75),
+                      borderRadius: AppRadius.all(metrics.iconRadius),
+                      border: AppBorders.solid(
+                        AppColors.primary100.withValues(alpha: 0.75),
                       ),
                     ),
                     child: Icon(
@@ -350,7 +337,7 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
                       size: metrics.iconSvgSize,
                     ),
                   ),
-                  SizedBox(width: metrics.iconGap),
+                  AppSpacing.gapW(metrics.iconGap),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,18 +354,24 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: designHeading(
-                                      metrics.compact ? 17 : 20,
+                                      metrics.compact ? 17 : AppTextSizes.headline,
                                       height: 1.2,
                                     ),
                                   ),
                                   if (description.isNotEmpty) ...<Widget>[
-                                    SizedBox(height: metrics.compact ? 6 : 8),
+                                    AppSpacing.gapH(
+                                      metrics.compact
+                                          ? AppSpacing.s6
+                                          : AppSpacing.sm,
+                                    ),
                                     Text(
                                       description,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: designText(
-                                        metrics.compact ? 13.5 : 15,
+                                        metrics.compact
+                                            ? AppTextSizes.md
+                                            : AppTextSizes.lg,
                                         color: AppColors.grey800,
                                         height: 1.4,
                                       ),
@@ -387,15 +380,15 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            AppSpacing.gapW8,
                             Container(
                               width: metrics.chevronBoxSize,
                               height: metrics.chevronBoxSize,
-                              margin: const EdgeInsets.only(top: 3),
+                              margin: AppSpacing.only(top: AppSpacing.s3),
                               decoration: BoxDecoration(
                                 color: expanded
                                     ? AppColors.grey50
-                                    : Colors.transparent,
+                                    : AppColors.transparent,
                                 shape: BoxShape.circle,
                               ),
                               child: AnimatedRotation(
@@ -416,7 +409,9 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(height: metrics.compact ? 12 : 16),
+                        AppSpacing.gapH(
+                          metrics.compact ? AppSpacing.s12 : AppSpacing.md,
+                        ),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: <Widget>[
@@ -443,7 +438,7 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            AppSpacing.gapW8,
                             SizedBox(
                               width: metrics.chevronBoxSize,
                               child: Center(

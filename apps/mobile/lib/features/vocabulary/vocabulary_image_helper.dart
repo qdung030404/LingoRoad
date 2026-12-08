@@ -4,9 +4,11 @@ import 'package:image_picker_android/image_picker_android.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_feedback.dart';
 import '../../shared/learning_media_image.dart';
 import 'vocabulary_controller.dart';
@@ -79,21 +81,21 @@ class VocabularyImageField extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
+      padding: AppSpacing.allSm,
+      decoration: const BoxDecoration(
         color: AppColors.grey25,
-        border: Border.all(color: AppColors.grey200),
+        border: AppBorders.outline,
         borderRadius: AppRadius.cardRadius,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (hasImage) ...[
-            const Padding(
-              padding: EdgeInsets.only(bottom: AppSpacing.xs),
+            Padding(
+              padding: AppSpacing.bottom4,
               child: Text(
                 'Ảnh đã chọn',
-                style: TextStyle(color: AppColors.grey700),
+                style: AppTextStyles.custom(color: AppColors.grey700),
               ),
             ),
             LearningMediaImage(
@@ -106,7 +108,7 @@ class VocabularyImageField extends StatelessWidget {
             ),
           ] else
             const Padding(
-              padding: EdgeInsets.all(AppSpacing.sm),
+              padding: AppSpacing.allSm,
               child: Icon(
                 Icons.add_photo_alternate_outlined,
                 color: AppColors.grey600,
@@ -115,7 +117,7 @@ class VocabularyImageField extends StatelessWidget {
             ),
           if (isUploading)
             const Padding(
-              padding: EdgeInsets.all(AppSpacing.sm),
+              padding: AppSpacing.allSm,
               child: Text('Đang tải ảnh lên…'),
             )
           else

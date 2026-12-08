@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../grammar/grammar_controller.dart';
 import '../level_up/level_up_models.dart';
@@ -119,14 +122,14 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
   static final SystemUiOverlayStyle _lightStatusOverlay = SystemUiOverlayStyle
       .light
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.grey25,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
   static final SystemUiOverlayStyle _darkStatusOverlay = SystemUiOverlayStyle
       .dark
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.grey25,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
@@ -633,22 +636,22 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
             key: const PageStorageKey('preview-content-3'),
             controller: scroll,
             primary: false,
-            padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, 120),
+            padding: AppSpacing.fromLTRB(hPad, topPad, hPad, 120),
             children: [
               _buildTopBar(narrow: narrow, onOpenHistory: openHistoryModal),
-              const SizedBox(height: 16),
+              AppSpacing.gapH16,
               _ProgressThreeTabBar(
                 activeTab: _activeTab,
                 reduceMotion: reduceMotion,
                 onSelected: _selectTab,
               ),
-              const SizedBox(height: 18),
+              AppSpacing.gapH18,
               if (widget.learning?.error != null) ...[
                 LearningError(
                   widget.learning!.error!,
                   retry: widget.daily?.loadDetails ?? widget.learning!.refresh,
                 ),
-                const SizedBox(height: 14),
+                AppSpacing.gapH14,
               ],
               GestureDetector(
                 behavior: HitTestBehavior.translucent,
@@ -744,8 +747,8 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Color(0x00F4F7FB),
-                      Color(0xCCF4F7FB),
+                      AppColors.grey25Alpha00,
+                      AppColors.grey25Alpha80,
                       AppColors.grey25,
                     ],
                     stops: [0.0, 0.48, 0.85],

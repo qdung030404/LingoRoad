@@ -2,8 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../core/theme/figma_assets.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -79,7 +83,7 @@ class _WelcomePageState extends State<WelcomePage> {
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
     value: SystemUiOverlayStyle.light.copyWith(
-      statusBarColor: Colors.transparent,
+      statusBarColor: AppColors.transparent,
       systemNavigationBarColor: AppColors.grey25,
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
@@ -105,8 +109,8 @@ class _WelcomePageState extends State<WelcomePage> {
                                 end: Alignment(.5, 1),
                                 stops: [.14353, .45387, .70454],
                                 colors: [
-                                  Color(0xFF1F452A),
-                                  Color(0xFF53AC69),
+                                  AppColors.heroGradientStart,
+                                  AppColors.emeraldFresh,
                                   AppColors.grey5,
                                 ],
                               ),
@@ -135,7 +139,7 @@ class _WelcomePageState extends State<WelcomePage> {
                           child: TextButton(
                             key: const Key('openLearningPreview'),
                             style: TextButton.styleFrom(
-                              backgroundColor: Colors.white,
+                              backgroundColor: AppColors.white,
                               foregroundColor: AppColors.grey900,
                             ),
                             onPressed: () async {
@@ -188,22 +192,20 @@ class _WelcomePageState extends State<WelcomePage> {
                               );
                             },
                             child: Container(
-                              padding: const EdgeInsets.fromLTRB(
-                                16,
-                                32,
-                                16,
-                                16,
+                              padding: AppSpacing.fromLTRB(
+                                AppSpacing.md,
+                                AppSpacing.xl,
+                                AppSpacing.md,
+                                AppSpacing.md,
                               ),
                               decoration: BoxDecoration(
                                 color: AppColors.grey5,
                                 borderRadius: AppRadius.dialogRadius,
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x0F0D2249),
-                                    offset: Offset(0, 1),
-                                    blurRadius: 4,
-                                  ),
-                                ],
+                                boxShadow: AppShadows.single(
+                                  color: AppColors.navyShadow06,
+                                  offset: const Offset(0, 1),
+                                  blurRadius: 4,
+                                ),
                               ),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
@@ -213,7 +215,7 @@ class _WelcomePageState extends State<WelcomePage> {
                                     width: 72,
                                     height: 52,
                                   ),
-                                  const SizedBox(height: 24),
+                                  AppSpacing.gapH24,
                                   SizedBox(
                                     width: 300,
                                     child: Text(
@@ -222,20 +224,20 @@ class _WelcomePageState extends State<WelcomePage> {
                                       style: designHeading(32, height: 1),
                                     ),
                                   ),
-                                  const SizedBox(height: 12),
+                                  AppSpacing.gapH12,
                                   SizedBox(
                                     width: 270,
                                     child: Text(
                                       subtitles[page],
                                       textAlign: TextAlign.center,
                                       style: designText(
-                                        16,
+                                        AppTextSizes.xl,
                                         color: AppColors.grey800,
                                         height: 1.5,
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 20),
+                                  AppSpacing.gapH20,
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
@@ -250,8 +252,8 @@ class _WelcomePageState extends State<WelcomePage> {
                                             curve: Curves.easeOut,
                                           ),
                                           child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 3,
+                                            padding: AppSpacing.symmetric(
+                                              horizontal: AppSpacing.s3,
                                             ),
                                             child: Container(
                                               width: 6,
@@ -267,7 +269,7 @@ class _WelcomePageState extends State<WelcomePage> {
                                         ),
                                     ],
                                   ),
-                                  const SizedBox(height: 24),
+                                  AppSpacing.gapH24,
                                   _SocialButton(
                                     label: 'Tiếp tục với Apple',
                                     icon: 'apple/imgLogos',
@@ -276,7 +278,7 @@ class _WelcomePageState extends State<WelcomePage> {
                                         ? null
                                         : () => _emailNotice(context),
                                   ),
-                                  const SizedBox(height: 12),
+                                  AppSpacing.gapH12,
                                   _SocialButton(
                                     label: 'Tiếp tục với Google',
                                     icon: 'google/imgLogos',
@@ -286,7 +288,7 @@ class _WelcomePageState extends State<WelcomePage> {
                                         : widget.onGoogle ??
                                               () => _emailNotice(context),
                                   ),
-                                  const SizedBox(height: 12),
+                                  AppSpacing.gapH12,
                                   _SocialButton(
                                     label: 'Tiếp tục với Email',
                                     muted: true,
@@ -294,7 +296,7 @@ class _WelcomePageState extends State<WelcomePage> {
                                         ? null
                                         : widget.onEmail,
                                   ),
-                                  const SizedBox(height: 24),
+                                  AppSpacing.gapH24,
                                   const TermsCaption(),
                                 ],
                               ),
@@ -370,17 +372,19 @@ class TermsCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text.rich(
     TextSpan(
-      style: designText(12, color: AppColors.grey800),
-      children: const [
-        TextSpan(text: 'Tiếp tục đồng ý '),
+      style: designText(AppTextSizes.sm, color: AppColors.grey800),
+      children: [
+        const TextSpan(text: 'Tiếp tục đồng ý '),
         TextSpan(
           text: 'Điều khoản Sử dụng',
-          style: TextStyle(
+          style: AppTextStyles.custom(
             decoration: TextDecoration.underline,
-            fontWeight: FontWeight.w600,
+            weight: FontWeight.w600,
+            fontFamilyName: null,
+            fallback: null,
           ),
         ),
-        TextSpan(text: ' của LingoRoad'),
+        const TextSpan(text: ' của LingoRoad'),
       ],
     ),
     textAlign: TextAlign.center,
@@ -411,11 +415,9 @@ class _SocialButton extends StatelessWidget {
             ? AppColors.grey900
             : muted
             ? AppColors.grey25
-            : Colors.white,
-        foregroundColor: dark ? Colors.white : AppColors.grey900,
-        side: !dark && !muted
-            ? const BorderSide(color: AppColors.grey200)
-            : BorderSide.none,
+            : AppColors.white,
+        foregroundColor: dark ? AppColors.white : AppColors.grey900,
+        side: !dark && !muted ? AppBorders.outlineSide : AppBorders.none,
         shape: const StadiumBorder(),
       ),
       onPressed: isLoading ? null : onPressed,
@@ -428,20 +430,20 @@ class _SocialButton extends StatelessWidget {
               height: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: dark ? Colors.white : AppColors.primary,
+                color: dark ? AppColors.white : AppColors.primary,
               ),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
           ] else if (icon != null) ...[
             FigmaAsset(icon!, size: 20),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
           ],
           Text(
             label,
             style: designText(
-              14,
+              AppTextSizes.base,
               weight: FontWeight.w500,
-              color: dark ? Colors.white : AppColors.grey900,
+              color: dark ? AppColors.white : AppColors.grey900,
             ),
           ),
         ],
@@ -517,12 +519,16 @@ class _WelcomeArt extends StatelessWidget {
             ),
             child: Text.rich(
               TextSpan(
-                style: designText(18, weight: FontWeight.w500),
-                children: const [
-                  TextSpan(text: 'The weather is '),
+                style: designText(AppTextSizes.title, weight: FontWeight.w500),
+                children: [
+                  const TextSpan(text: 'The weather is '),
                   TextSpan(
                     text: 'good today',
-                    style: TextStyle(color: Color(0xFFF34737)),
+                    style: AppTextStyles.custom(
+                      color: AppColors.error80,
+                      fontFamilyName: null,
+                      fallback: null,
+                    ),
                   ),
                 ],
               ),
@@ -535,8 +541,8 @@ class _WelcomeArt extends StatelessWidget {
           child: Container(
             width: 294 * scale,
             height: 68 * scale,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
+            padding: AppSpacing.all12,
+            decoration: const BoxDecoration(
               color: AppColors.grey5,
               borderRadius: AppRadius.buttonRadius,
             ),
@@ -555,7 +561,7 @@ class _WelcomeArt extends StatelessWidget {
                     size: 24 * scale,
                   ),
                 ),
-                SizedBox(width: 12 * scale),
+                AppSpacing.gapW(AppSpacing.s12 * scale),
                 SizedBox(
                   width: 202 * scale,
                   height: 31 * scale,
@@ -589,8 +595,8 @@ class _WelcomeArt extends StatelessWidget {
           child: Container(
             width: 236 * scale,
             height: 68 * scale,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
+            padding: AppSpacing.all12,
+            decoration: const BoxDecoration(
               color: AppColors.grey5,
               borderRadius: AppRadius.buttonRadius,
             ),
@@ -608,7 +614,13 @@ class _WelcomeArt extends StatelessWidget {
                     alignment: Alignment.center,
                     child: FigmaAsset('welcome-path/imgVuesaxLinear$name'),
                   ),
-                Text('20+', style: designText(18, color: AppColors.primary500)),
+                Text(
+                  '20+',
+                  style: designText(
+                    AppTextSizes.title,
+                    color: AppColors.primary500,
+                  ),
+                ),
               ],
             ),
           ),
@@ -628,8 +640,8 @@ class _WelcomeArt extends StatelessWidget {
     child: Container(
       width: width * scale,
       height: 68 * scale,
-      padding: EdgeInsets.all(12 * scale),
-      decoration: BoxDecoration(
+      padding: AppSpacing.all(AppSpacing.s12 * scale),
+      decoration: const BoxDecoration(
         color: AppColors.grey5,
         borderRadius: AppRadius.buttonRadius,
       ),
@@ -645,7 +657,7 @@ class _WelcomeArt extends StatelessWidget {
             ),
             child: FigmaAsset(icon, size: 24 * scale),
           ),
-          SizedBox(width: 12 * scale),
+          AppSpacing.gapW(AppSpacing.s12 * scale),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -655,14 +667,20 @@ class _WelcomeArt extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: designText(14 * scale, weight: FontWeight.w600),
+                  style: designText(
+                    AppTextSizes.base * scale,
+                    weight: FontWeight.w600,
+                  ),
                 ),
-                SizedBox(height: 8 * scale),
+                AppSpacing.gapH(AppSpacing.sm * scale),
                 Text(
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: designText(12 * scale, color: AppColors.grey800),
+                  style: designText(
+                    AppTextSizes.sm * scale,
+                    color: AppColors.grey800,
+                  ),
                 ),
               ],
             ),

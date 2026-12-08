@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../ai_tutor/ai_tutor_controller.dart';
@@ -80,7 +83,7 @@ Future<void> showContextualWordLookup({
         context: context,
         useRootNavigator: false,
         isScrollControlled: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         useSafeArea: true,
         builder: (sheetContext) => _ReadingWordLookupSheet(
           word: word,
@@ -397,8 +400,8 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
     final lower = pos.trim().toLowerCase();
     if (lower.contains('danh') || lower == 'noun' || lower == 'n') {
       return (
-        bg: selected ? const Color(0xFFDCEAFE) : const Color(0xFFF0F6FF),
-        text: const Color(0xFF1E3A8A),
+        bg: selected ? AppColors.blue175 : AppColors.blue50,
+        text: AppColors.blue900,
       );
     }
     if (lower.contains('động') || lower == 'verb' || lower == 'v') {
@@ -409,14 +412,14 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
     }
     if (lower.contains('tính') || lower.contains('adj')) {
       return (
-        bg: selected ? const Color(0xFFFEF0C7) : const Color(0xFFFFFAEB),
-        text: const Color(0xFF78350F),
+        bg: selected ? AppColors.amber70 : AppColors.amber20,
+        text: AppColors.amber950,
       );
     }
     if (lower.contains('trạng') || lower.contains('adv')) {
       return (
-        bg: selected ? const Color(0xFFEDE9FE) : const Color(0xFFF5F3FF),
-        text: const Color(0xFF4C1D95),
+        bg: selected ? AppColors.violet100 : AppColors.violet50,
+        text: AppColors.violet900,
       );
     }
     return (
@@ -454,7 +457,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
             child: Listener(
               onPointerDown: (_) => widget.onInteraction?.call(),
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(20, 10, 20, 20 + bottomInset),
+                padding: AppSpacing.fromLTRB(20, 10, 20, 20 + bottomInset),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -469,7 +472,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    AppSpacing.gapH12,
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -481,7 +484,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                             style: designHeading(22, color: AppColors.grey900),
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        AppSpacing.gapW4,
                         SizedBox(
                           width: 48,
                           height: 48,
@@ -523,16 +526,16 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                     ),
                     _buildMetaLine(),
                     _buildPosSwitcher(),
-                    const SizedBox(height: 14),
+                    AppSpacing.gapH14,
                     if (active != null) ...[
                       Text(
                         active.meaning,
                         style: designHeading(20, color: AppColors.grey900),
                       ),
                       if (active.example.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        AppSpacing.gapH12,
                         Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: AppSpacing.all12,
                           decoration: const BoxDecoration(
                             color: AppColors.grey25,
                             borderRadius: AppRadius.cardSm,
@@ -550,7 +553,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                                 ),
                               ),
                               if (active.translation.isNotEmpty) ...[
-                                const SizedBox(height: 4),
+                                AppSpacing.gapH4,
                                 Text(
                                   active.translation,
                                   style: designText(
@@ -565,7 +568,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                         ),
                       ],
                       if (remainingCount > 0) ...[
-                        const SizedBox(height: 6),
+                        AppSpacing.gapH6,
                         AnimatedSize(
                           duration: reduceMotion
                               ? Duration.zero
@@ -576,7 +579,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    const SizedBox(height: 6),
+                                    AppSpacing.gapH6,
                                     for (var i = 0; i < filtered.length; i++)
                                       if (i !=
                                           _selectedMeaningIndex.clamp(
@@ -584,16 +587,14 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                                             filtered.length - 1,
                                           ))
                                         Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 8,
-                                          ),
+                                          padding: AppSpacing.bottom8,
                                           child: InkWell(
                                             borderRadius: AppRadius.cardSm,
                                             onTap: () => setState(
                                               () => _selectedMeaningIndex = i,
                                             ),
                                             child: Container(
-                                              padding: const EdgeInsets.all(10),
+                                              padding: AppSpacing.all10,
                                               decoration: const BoxDecoration(
                                                 color: AppColors.grey25,
                                                 borderRadius: AppRadius.cardSm,
@@ -613,7 +614,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                                                   if (filtered[i]
                                                       .example
                                                       .isNotEmpty) ...[
-                                                    const SizedBox(height: 2),
+                                                    AppSpacing.gapH2,
                                                     Text(
                                                       filtered[i].example,
                                                       style: designText(
@@ -637,9 +638,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                           child: TextButton(
                             style: TextButton.styleFrom(
                               minimumSize: const Size(48, 40),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
+                              padding: AppSpacing.symmetric(horizontal: 4),
                               foregroundColor: AppColors.primary700,
                             ),
                             onPressed: () => setState(
@@ -654,7 +653,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                         ),
                       ],
                       if (_isWiktionary) ...[
-                        const SizedBox(height: 4),
+                        AppSpacing.gapH4,
                         Text(
                           'Wiktionary · CC BY-SA 4.0',
                           style: designText(11, color: AppColors.grey600),
@@ -666,7 +665,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                           'Đang dịch và giải nghĩa…',
                           style: designText(13, color: AppColors.grey600),
                         ),
-                        const SizedBox(height: 8),
+                        AppSpacing.gapH8,
                       ],
                       const LinearProgressIndicator(
                         color: AppColors.primary500,
@@ -693,7 +692,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                       ),
                     ],
                     if (_saveError case final String error) ...[
-                      const SizedBox(height: 8),
+                      AppSpacing.gapH8,
                       Text(
                         error,
                         style: designText(13, color: AppColors.error200),

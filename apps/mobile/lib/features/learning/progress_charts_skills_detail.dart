@@ -19,29 +19,27 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Divider(height: 1, thickness: 1, color: ProgressPalette.slate100),
-        const SizedBox(height: 14),
+        AppSpacing.gapH14,
         Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          color: AppColors.transparent,
+          borderRadius: AppRadius.mdRadius,
           child: InkWell(
             key: const ValueKey('progressSkillRow_VOCABULARY'),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.mdRadius,
             onTap: () => _setState(() => _vocabSelected = !_vocabSelected),
             child: AnimatedContainer(
               duration: animDur,
               curve: Curves.easeOutCubic,
               width: double.infinity,
-              padding: const EdgeInsets.all(13),
+              padding: AppSpacing.all13,
               decoration: BoxDecoration(
                 color: _vocabSelected ? pal.cardTint : ProgressPalette.slate25,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: _vocabSelected
+                borderRadius: AppRadius.mdRadius,
+                border: AppBorders.solid(_vocabSelected
                       ? pal.stripe
                       : activeVisual
                       ? pal.badgeBorder
-                      : ProgressPalette.slate200,
-                ),
+                      : ProgressPalette.slate200),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,7 +54,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                           color: activeVisual
                               ? pal.iconBg
                               : ProgressPalette.slate50,
-                          borderRadius: BorderRadius.circular(11),
+                          borderRadius: AppRadius.controlRadius,
                         ),
                         alignment: Alignment.center,
                         child: Icon(
@@ -67,7 +65,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                               : ProgressPalette.inkSecondary,
                         ),
                       ),
-                      const SizedBox(width: 11),
+                      AppSpacing.gapW11,
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +81,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                                 height: 1.2,
                               ).copyWith(fontWeight: FontWeight.w800),
                             ),
-                            const SizedBox(height: 3),
+                            AppSpacing.gapH3,
                             Text(
                               activeVisual
                                   ? 'Tiến độ SRS · $countMeta'
@@ -101,7 +99,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      AppSpacing.gapW8,
                       if (hasData)
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 120),
@@ -136,7 +134,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                     ],
                   ),
                   if (hasData) ...[
-                    const SizedBox(height: 11),
+                    AppSpacing.gapH11,
                     ProgressAnimatedBar(
                       value: score / 100.0,
                       minHeight: 7,
@@ -153,7 +151,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                       child: _vocabSelected
                           ? Padding(
                               key: const ValueKey('vocabExpandedStrip'),
-                              padding: const EdgeInsets.only(top: 11),
+                              padding: AppSpacing.only(top: 11),
                               child: Column(
                                 children: [
                                   Divider(
@@ -163,7 +161,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                                       alpha: 0.7,
                                     ),
                                   ),
-                                  const SizedBox(height: 10),
+                                  AppSpacing.gapH10,
                                   Row(
                                     children: [
                                       Expanded(
@@ -181,7 +179,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
+                                      AppSpacing.gapW8,
                                       ProgressActionPillButton(
                                         label: '${vocab.ctaLabel} →',
                                         elevatedOutline: true,
@@ -242,12 +240,12 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
           height: 46,
           decoration: BoxDecoration(
             color: pal.iconBg,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.cardSm,
           ),
           alignment: Alignment.center,
           child: Icon(pal.icon, size: 24, color: pal.accent),
         ),
-        const SizedBox(width: 11),
+        AppSpacing.gapW11,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,7 +261,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                   height: 1.2,
                 ).copyWith(fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 5),
+              AppSpacing.gapH5,
               Wrap(
                 spacing: 6,
                 runSpacing: 4,
@@ -295,7 +293,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
             ],
           ),
         ),
-        const SizedBox(width: 8),
+        AppSpacing.gapW8,
         Flexible(
           flex: 0,
           child: FittedBox(
@@ -326,11 +324,11 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
           : const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+      padding: AppSpacing.tileMdPadding,
       decoration: BoxDecoration(
         color: pal.cardTint,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: pal.badgeBorder),
+        borderRadius: AppRadius.mdRadius,
+        border: AppBorders.solid(pal.badgeBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -354,7 +352,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
               },
               child: headerContent,
             ),
-          const SizedBox(height: 11),
+          AppSpacing.gapH11,
           LayoutBuilder(
             builder: (context, constraints) {
               final double w = constraints.maxWidth;
@@ -374,7 +372,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                 bottom: 0,
                 child: Container(
                   width: 4,
-                  padding: const EdgeInsets.symmetric(horizontal: 1),
+                  padding: AppSpacing.symmetric(horizontal: 1),
                   decoration: BoxDecoration(
                     color: ProgressPalette.white.withValues(alpha: 0.92),
                     borderRadius: AppRadius.pill,
@@ -411,7 +409,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                     ),
                   ),
                   if (!sel.isVocabularySrs) ...[
-                    const SizedBox(height: 3),
+                    AppSpacing.gapH3,
                     SizedBox(
                       height: 13,
                       width: w,
@@ -466,7 +464,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
               );
             },
           ),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           Row(
             children: [
               Expanded(
@@ -483,7 +481,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               ProgressActionPillButton(
                 key: const Key('progressSkillPracticeBtn'),
                 label: '${sel.ctaLabel} →',
@@ -516,7 +514,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
     final String countMeta = item.countLabel ?? '${item.attemptsCount} bài';
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Material(
-      color: Colors.transparent,
+      color: AppColors.transparent,
       borderRadius: AppRadius.cardSm,
       child: InkWell(
         key: ValueKey('progressSkillRow_${item.skillKey}'),
@@ -527,13 +525,11 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
               ? Duration.zero
               : const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+          padding: AppSpacing.symmetric(horizontal: 11, vertical: 9),
           decoration: BoxDecoration(
             color: selected ? pal.cardTint : ProgressPalette.white,
             borderRadius: AppRadius.cardSm,
-            border: Border.all(
-              color: selected ? pal.stripe : ProgressPalette.slate100,
-            ),
+            border: AppBorders.solid(selected ? pal.stripe : ProgressPalette.slate100),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -547,7 +543,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                       color: activeVisual
                           ? pal.iconBg
                           : ProgressPalette.slate50,
-                      borderRadius: BorderRadius.circular(7),
+                      borderRadius: AppRadius.chipSmRadius,
                     ),
                     alignment: Alignment.center,
                     child: Icon(
@@ -558,7 +554,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                           : ProgressPalette.inkSecondary,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Expanded(
                     child: Row(
                       children: [
@@ -576,7 +572,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                           ),
                         ),
                         if (activeVisual) ...[
-                          const SizedBox(width: 5),
+                          AppSpacing.gapW5,
                           Flexible(
                             child: Text(
                               '· $countMeta',
@@ -594,7 +590,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   if (hasData)
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 120),
@@ -639,7 +635,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                 ],
               ),
               if (hasData) ...[
-                const SizedBox(height: 6),
+                AppSpacing.gapH6,
                 ProgressAnimatedBar(
                   value: score / 100.0,
                   minHeight: 7,
@@ -647,7 +643,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                   color: pal.stripe,
                 ),
                 if (item.isLowSample) ...[
-                  const SizedBox(height: 6),
+                  AppSpacing.gapH6,
                   Align(
                     alignment: Alignment.centerLeft,
                     child: FittedBox(
@@ -708,7 +704,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
             ).copyWith(fontWeight: FontWeight.w700),
           ),
         ),
-        const SizedBox(width: 8),
+        AppSpacing.gapW8,
         ProgressActionPillButton(
           label: '${sel.ctaLabel} →',
           elevatedOutline: true,
@@ -720,11 +716,11 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
     );
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+      padding: AppSpacing.symmetric(horizontal: 11, vertical: 9),
       decoration: BoxDecoration(
         color: ProgressPalette.slate25,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: ProgressPalette.slate100),
+        border: AppBorders.solid(ProgressPalette.slate100),
       ),
       child: reduceMotion
           ? stripRow

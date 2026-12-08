@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
 import 'notification_controller.dart';
 import 'notification_models.dart';
@@ -31,23 +34,23 @@ class NotificationTypeIcon extends StatelessWidget {
         ),
         AppNotificationType.skillLevelChanged => (
           icon: Icons.trending_up_rounded,
-          background: const Color(0xFFEEF2FF),
-          foreground: const Color(0xFF4338CA),
+          background: AppColors.indigo25,
+          foreground: AppColors.indigo600,
         ),
         AppNotificationType.placementCompleted => (
           icon: Icons.workspace_premium_rounded,
-          background: const Color(0xFFF3E8FF),
-          foreground: const Color(0xFF7E22CE),
+          background: AppColors.violet150,
+          foreground: AppColors.violet700,
         ),
         AppNotificationType.vocabularyReviewDue => (
           icon: Icons.style_rounded,
-          background: const Color(0xFFE0F2FE),
-          foreground: const Color(0xFF0369A1),
+          background: AppColors.blue125,
+          foreground: AppColors.blue750,
         ),
         AppNotificationType.speakingResultReady => (
           icon: Icons.mic_rounded,
-          background: const Color(0xFFFCE7F3),
-          foreground: const Color(0xFFBE185D),
+          background: AppColors.rose100,
+          foreground: AppColors.rose700,
         ),
         AppNotificationType.levelUpReady => (
           icon: Icons.workspace_premium_rounded,
@@ -264,11 +267,11 @@ class _InAppNotificationBannerHostState
           decoration: BoxDecoration(
             color: AppColors.grey0,
             borderRadius: AppRadius.cardRadius,
-            border: Border.all(color: AppColors.grey200),
+            border: AppBorders.outline,
             boxShadow: AppShadows.level2,
           ),
           child: Material(
-            color: Colors.transparent,
+            color: AppColors.transparent,
             borderRadius: AppRadius.cardRadius,
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -276,11 +279,16 @@ class _InAppNotificationBannerHostState
               onTap: () => _handleTapBanner(banner),
               borderRadius: AppRadius.cardRadius,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+                padding: AppSpacing.fromLTRB(
+                  AppSpacing.s12,
+                  AppSpacing.s10,
+                  AppSpacing.xs,
+                  AppSpacing.s10,
+                ),
                 child: Row(
                   children: [
                     NotificationTypeIcon(type: banner.type, size: 40),
-                    const SizedBox(width: 12),
+                    AppSpacing.gapW12,
                     Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -291,19 +299,19 @@ class _InAppNotificationBannerHostState
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: designText(
-                              14,
+                              AppTextSizes.base,
                               weight: FontWeight.w600,
                               color: AppColors.grey900,
                               height: 1.3,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          AppSpacing.gapH2,
                           Text(
                             banner.body,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: designText(
-                              13,
+                              AppTextSizes.mdSm,
                               color: AppColors.grey800,
                               height: 1.35,
                             ),
@@ -351,7 +359,12 @@ class _InAppNotificationBannerHostState
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                padding: AppSpacing.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  0,
+                ),
                 child: disableAnimations
                     ? _buildDismissibleBanner(banner)
                     : SlideTransition(

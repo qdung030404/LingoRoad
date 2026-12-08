@@ -41,16 +41,21 @@ class KeyVocabularySection extends StatelessWidget {
     final title = header;
     if (controller != null && title != null) {
       return FigmaCard(
-        padding: EdgeInsets.zero,
+        padding: AppSpacing.zero,
         child: Material(
           type: MaterialType.transparency,
           child: ExpansionTile(
             title: title,
-            tilePadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 6,
+            tilePadding: AppSpacing.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.s6,
             ),
-            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            childrenPadding: AppSpacing.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.md,
+            ),
             shape: const Border(),
             collapsedShape: const Border(),
             children: [
@@ -66,9 +71,9 @@ class KeyVocabularySection extends StatelessWidget {
                     primary: false,
                     shrinkWrap: true,
                     physics: const ClampingScrollPhysics(),
-                    padding: const EdgeInsets.only(right: 12),
+                    padding: AppSpacing.only(right: AppSpacing.s12),
                     itemCount: items.length,
-                    separatorBuilder: (_, _) => SizedBox(height: spacing),
+                    separatorBuilder: (_, _) => AppSpacing.gapH(spacing),
                     itemBuilder: (context, index) => _buildWordTile(
                       context,
                       items[index],
@@ -85,14 +90,22 @@ class KeyVocabularySection extends StatelessWidget {
     }
     return FigmaCard(
       padding: header != null
-          ? EdgeInsets.fromLTRB(16, compact ? 14 : 16, 16, compact ? 14 : 16)
-          : const EdgeInsets.all(16),
+          ? AppSpacing.fromLTRB(
+              AppSpacing.md,
+              compact ? AppSpacing.s14 : AppSpacing.md,
+              AppSpacing.md,
+              compact ? AppSpacing.s14 : AppSpacing.md,
+            )
+          : AppSpacing.allMd,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (header != null) ...[header!, SizedBox(height: compact ? 12 : 14)],
+          if (header != null) ...[
+            header!,
+            compact ? AppSpacing.gapH12 : AppSpacing.gapH14,
+          ],
           for (final (index, item) in items.indexed) ...[
-            if (index > 0) SizedBox(height: spacing),
+            if (index > 0) AppSpacing.gapH(spacing),
             _buildWordTile(context, item, savedKeys, savingKeys),
           ],
         ],
@@ -143,16 +156,16 @@ class KeyVocabularySection extends StatelessWidget {
     required Map<String, dynamic> item,
   }) {
     final key = ValueKey('reading-save-word-${id.isNotEmpty ? id : word}');
-    final buttonShape = RoundedRectangleBorder(borderRadius: AppRadius.pill);
-    const buttonPadding = EdgeInsets.symmetric(horizontal: 10, vertical: 6);
+    const buttonShape = RoundedRectangleBorder(borderRadius: AppRadius.pill);
+    const buttonPadding = AppSpacing.pillPadding;
     if (saved) {
       return OutlinedButton.icon(
         key: key,
         onPressed: null,
         style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFF0A5D21),
-          disabledForegroundColor: const Color(0xFF0A5D21),
-          side: const BorderSide(color: AppColors.primary200),
+          foregroundColor: AppColors.emeraldForest,
+          disabledForegroundColor: AppColors.emeraldForest,
+          side: AppBorders.primaryLightSide,
           backgroundColor: AppColors.primary25,
           padding: buttonPadding,
           minimumSize: const Size(0, 32),
@@ -163,9 +176,9 @@ class KeyVocabularySection extends StatelessWidget {
         label: Text(
           'Đã lưu',
           style: designText(
-            12,
+            AppTextSizes.sm,
             weight: FontWeight.w600,
-            color: const Color(0xFF0A5D21),
+            color: AppColors.emeraldForest,
           ),
         ),
       );
@@ -175,7 +188,7 @@ class KeyVocabularySection extends StatelessWidget {
       onPressed: saving ? null : () => onSaveWord!(item),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primary700,
-        side: const BorderSide(color: AppColors.primary200),
+        side: AppBorders.primaryLightSide,
         backgroundColor: AppColors.grey0,
         padding: buttonPadding,
         minimumSize: const Size(0, 32),
@@ -192,7 +205,7 @@ class KeyVocabularySection extends StatelessWidget {
       label: Text(
         saving ? 'Đang lưu...' : 'Lưu',
         style: designText(
-          12,
+          AppTextSizes.sm,
           weight: FontWeight.w600,
           color: AppColors.primary700,
         ),
@@ -223,16 +236,16 @@ class PracticeAnswerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tone = wrong
-        ? const Color(0xFFCA8A04)
+        ? AppColors.amber600
         : correct
-        ? const Color(0xFF0A5D21)
+        ? AppColors.emeraldForest
         : selected
         ? AppColors.primary500
         : AppColors.grey900;
     final borderColor = wrong
-        ? const Color(0xFFFFCC01)
+        ? AppColors.amber400
         : correct
-        ? const Color(0xFF049228)
+        ? AppColors.emeraldVibrant
         : selected
         ? AppColors.primary500
         : AppColors.grey100;
@@ -244,23 +257,23 @@ class PracticeAnswerTile extends StatelessWidget {
         ? AppColors.grey0
         : AppColors.grey5;
     final circleFill = wrong
-        ? const Color(0xFFF4DFB2)
+        ? AppColors.amber130
         : correct
         ? AppColors.primary100
         : selected
         ? AppColors.primary25
         : AppColors.grey25;
     final circleBorder = wrong
-        ? const Color(0xFFFFCC01)
+        ? AppColors.amber400
         : correct
-        ? const Color(0xFF049228)
+        ? AppColors.emeraldVibrant
         : selected
         ? AppColors.primary100
         : AppColors.grey100;
     final letter = String.fromCharCode(65 + index);
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(99),
-      side: BorderSide(color: borderColor),
+      borderRadius: AppRadius.buttonRadius,
+      side: AppBorders.side(borderColor),
     );
     return Semantics(
       button: onTap != null,
@@ -275,7 +288,12 @@ class PracticeAnswerTile extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 60),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 9, 16, 9),
+              padding: AppSpacing.fromLTRB(
+                AppSpacing.s10,
+                AppSpacing.s9,
+                AppSpacing.md,
+                AppSpacing.s9,
+              ),
               child: Row(
                 children: [
                   Container(
@@ -283,16 +301,19 @@ class PracticeAnswerTile extends StatelessWidget {
                       minWidth: 42,
                       minHeight: 42,
                     ),
-                    padding: const EdgeInsets.all(4),
+                    padding: AppSpacing.allXs,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: circleFill,
-                      border: Border.all(color: circleBorder),
+                      border: AppBorders.solid(circleBorder),
                     ),
-                    child: Text(letter, style: designHeading(18, color: tone)),
+                    child: Text(
+                      letter,
+                      style: designHeading(AppTextSizes.title, color: tone),
+                    ),
                   ),
-                  const SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,7 +321,7 @@ class PracticeAnswerTile extends StatelessWidget {
                         ContextualLookupText.plain(
                           text,
                           style: designText(
-                            15,
+                            AppTextSizes.lg,
                             weight: FontWeight.w500,
                             color: tone,
                             height: 1.35,
@@ -310,7 +331,7 @@ class PracticeAnswerTile extends StatelessWidget {
                           Text(
                             label!,
                             style: designText(
-                              12,
+                              AppTextSizes.sm,
                               color: tone,
                               weight: FontWeight.w600,
                             ),
@@ -319,7 +340,7 @@ class PracticeAnswerTile extends StatelessWidget {
                     ),
                   ),
                   if (correct || wrong) ...[
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     FigmaAsset(
                       wrong
                           ? 'review/imgVuesaxLinearInfoCircle'
@@ -327,7 +348,7 @@ class PracticeAnswerTile extends StatelessWidget {
                       size: 20,
                     ),
                   ] else if (showSelectionCheck && selected) ...[
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     const FigmaAsset('listening/imgCheck', size: 20),
                   ],
                 ],
@@ -377,25 +398,25 @@ class AnswerOption extends StatelessWidget {
       );
     }
     final tone = correct == true
-        ? const Color(0xFF0A5D21)
+        ? AppColors.emeraldForest
         : correct == false && chosen
-        ? const Color(0xFFCA8A04)
+        ? AppColors.amber600
         : selected
         ? AppColors.primary500
         : AppColors.grey900;
     final border = correct == true
-        ? const Color(0xFF049228)
+        ? AppColors.emeraldVibrant
         : correct == false && chosen
-        ? const Color(0xFFFFCC01)
+        ? AppColors.amber400
         : selected
         ? AppColors.primary500
         : AppColors.grey100;
     final fill = correct == true
         ? AppColors.primary25
         : correct == false && chosen
-        ? const Color(0xFFFFF7EA)
+        ? AppColors.warning0
         : selected
-        ? Colors.white
+        ? AppColors.white
         : AppColors.grey5;
     return Semantics(
       button: onTap != null,
@@ -403,7 +424,7 @@ class AnswerOption extends StatelessWidget {
       child: Material(
         color: fill,
         shape: RoundedRectangleBorder(
-          side: BorderSide(color: border),
+          side: AppBorders.side(border),
           borderRadius: AppRadius.buttonRadius,
         ),
         child: InkWell(
@@ -412,11 +433,11 @@ class AnswerOption extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 72),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                12,
-                12,
-                correct == null ? 12 : 24,
-                12,
+              padding: AppSpacing.fromLTRB(
+                AppSpacing.s12,
+                AppSpacing.s12,
+                correct == null ? AppSpacing.s12 : AppSpacing.lg,
+                AppSpacing.s12,
               ),
               child: Row(
                 children: [
@@ -427,17 +448,17 @@ class AnswerOption extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: correct == false && chosen
-                          ? const Color(0xFFF4DFB2)
+                          ? AppColors.amber130
                           : correct == true
                           ? AppColors.primary100
                           : selected
                           ? AppColors.primary25
                           : AppColors.grey25,
-                      border: Border.all(
-                        color: correct == false && chosen
-                            ? const Color(0xFFFFCC01)
+                      border: AppBorders.solid(
+                        correct == false && chosen
+                            ? AppColors.amber400
                             : correct == true
-                            ? const Color(0xFF049228)
+                            ? AppColors.emeraldVibrant
                             : selected
                             ? AppColors.primary100
                             : AppColors.grey100,
@@ -446,18 +467,18 @@ class AnswerOption extends StatelessWidget {
                     child: Text(
                       String.fromCharCode(65 + index),
                       style: designText(
-                        20,
+                        AppTextSizes.headline,
                         weight: FontWeight.w600,
                         color: tone,
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  AppSpacing.gapW8,
                   Expanded(
                     child: ContextualLookupText.plain(
                       text,
                       style: designText(
-                        16,
+                        AppTextSizes.xl,
                         weight: FontWeight.w500,
                         color: tone,
                         height: 1.35,
@@ -466,12 +487,12 @@ class AnswerOption extends StatelessWidget {
                   ),
                   if (showSelectionCheck && selected && correct == null)
                     const Padding(
-                      padding: EdgeInsets.only(left: 8),
+                      padding: AppSpacing.left8,
                       child: FigmaAsset('reading/imgCheck'),
                     ),
                   if (correct != null && (chosen || correct == true))
                     Padding(
-                      padding: const EdgeInsets.only(left: 8),
+                      padding: AppSpacing.left8,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -481,10 +502,10 @@ class AnswerOption extends StatelessWidget {
                                 : 'review/imgVuesaxLinearInfoCircle',
                             size: 20,
                           ),
-                          const SizedBox(width: AppSpacing.sm),
+                          AppSpacing.gapW8,
                           Text(
                             correct == true ? 'Đáp án' : 'Bạn chọn',
-                            style: designText(16, color: tone),
+                            style: designText(AppTextSizes.xl, color: tone),
                           ),
                         ],
                       ),
@@ -506,7 +527,7 @@ class SectionProgress extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       for (var part = 0; part < 2; part++) ...[
-        if (part != 0) const SizedBox(width: 12),
+        if (part != 0) AppSpacing.gapW12,
         Expanded(
           child: ClipRRect(
             borderRadius: AppRadius.pill,
@@ -565,13 +586,13 @@ class PracticeImageAnswerGrid extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (rowIndex, row) in rows.indexed) ...[
-          if (rowIndex > 0) const SizedBox(height: 10),
+          if (rowIndex > 0) AppSpacing.gapH10,
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (colIndex, optIndex) in row.indexed) ...[
-                  if (colIndex > 0) const SizedBox(width: 10),
+                  if (colIndex > 0) AppSpacing.gapW10,
                   Expanded(
                     child: _buildOptionCard(optIndex, options[optIndex]),
                   ),
@@ -607,9 +628,9 @@ class PracticeImageAnswerGrid extends StatelessWidget {
         : null;
 
     final borderColor = wrong
-        ? const Color(0xFFFFCC01)
+        ? AppColors.amber400
         : correct
-        ? const Color(0xFF049228)
+        ? AppColors.emeraldVibrant
         : selected
         ? AppColors.primary500
         : AppColors.grey100;
@@ -621,16 +642,16 @@ class PracticeImageAnswerGrid extends StatelessWidget {
         ? AppColors.grey0
         : AppColors.grey5;
     final badgeFill = wrong
-        ? const Color(0xFFF4DFB2)
+        ? AppColors.amber130
         : correct
         ? AppColors.primary100
         : selected
         ? AppColors.primary25
         : AppColors.grey25;
     final tone = wrong
-        ? const Color(0xFFCA8A04)
+        ? AppColors.amber600
         : correct
-        ? const Color(0xFF0A5D21)
+        ? AppColors.emeraldForest
         : selected
         ? AppColors.primary600
         : AppColors.grey900;
@@ -643,8 +664,8 @@ class PracticeImageAnswerGrid extends StatelessWidget {
         color: fillColor,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.cardRadius,
-          side: BorderSide(
-            color: borderColor,
+          side: AppBorders.side(
+            borderColor,
             width: selected || correct ? 1.5 : 1,
           ),
         ),
@@ -653,7 +674,7 @@ class PracticeImageAnswerGrid extends StatelessWidget {
           key: ValueKey('$keyPrefix$optionId'),
           onTap: onSelect == null ? null : () => onSelect!(optionId),
           child: Padding(
-            padding: const EdgeInsets.all(10),
+            padding: AppSpacing.all10,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -681,12 +702,12 @@ class PracticeImageAnswerGrid extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: badgeFill,
-                          border: Border.all(color: borderColor),
+                          border: AppBorders.solid(borderColor),
                         ),
                         child: Text(
                           letter,
                           style: designText(
-                            12,
+                            AppTextSizes.sm,
                             weight: FontWeight.w700,
                             color: tone,
                           ),
@@ -695,26 +716,26 @@ class PracticeImageAnswerGrid extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
                 Text(
                   text,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: designText(
-                    14,
+                    AppTextSizes.base,
                     weight: FontWeight.w600,
                     color: AppColors.grey900,
                     height: 1.3,
                   ),
                 ),
                 if (label != null) ...[
-                  const SizedBox(height: 4),
+                  AppSpacing.gapH4,
                   Text(
                     label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: designText(
-                      12,
+                      AppTextSizes.sm,
                       weight: FontWeight.w600,
                       color: tone,
                       height: 1.25,

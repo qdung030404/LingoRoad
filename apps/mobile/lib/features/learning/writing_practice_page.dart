@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -524,10 +525,7 @@ class WritingPracticeListPage extends StatelessWidget {
       titleStyle: designHeading(18),
       title: 'Đề Luyện Viết (CEFR)',
       child: ListView(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.horizontal(context),
-          vertical: AppSpacing.md,
-        ),
+        padding: AppSpacing.symmetric(horizontal: AppSpacing.horizontal(context), vertical: AppSpacing.md),
         children: [
           WritingPracticeSection(
             model: model,

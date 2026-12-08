@@ -13,7 +13,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
       children: [
         if (ep.isNotEmpty) ...[
           _buildWhiteCard(
-            padding: EdgeInsets.all(isNarrow ? 14 : 16),
+            padding: AppSpacing.all(isNarrow ? 14 : 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -24,7 +24,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                       height: 32,
                       decoration: const BoxDecoration(
                         color: AppColors.primary25,
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
+                        borderRadius: AppRadius.smRadius,
                       ),
                       child: const Icon(
                         Icons.fact_check_outlined,
@@ -32,7 +32,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                         color: AppColors.primary700,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    AppSpacing.gapW10,
                     Expanded(
                       child: Text(
                         'Ý chính cần có trong bài',
@@ -44,7 +44,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                AppSpacing.gapH6,
                 Text(
                   'Chạm để đánh dấu các ý bạn đã triển khai trong bài.',
                   style: designText(
@@ -53,7 +53,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                     height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 10),
+                AppSpacing.gapH10,
                 for (var i = 0; i < ep.length; i++) ...[
                   if (i > 0)
                     const Divider(height: 1, color: AppColors.grey50),
@@ -66,11 +66,11 @@ extension _WritingTaskGuide on _WritingTaskPageState {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
         ],
         if (tg.isNotEmpty) ...[
           _buildWhiteCard(
-            padding: EdgeInsets.all(isNarrow ? 14 : 16),
+            padding: AppSpacing.all(isNarrow ? 14 : 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -81,7 +81,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                       height: 32,
                       decoration: const BoxDecoration(
                         color: AppColors.primary25,
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
+                        borderRadius: AppRadius.smRadius,
                       ),
                       child: const Icon(
                         Icons.auto_fix_high_rounded,
@@ -89,7 +89,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                         color: AppColors.primary700,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    AppSpacing.gapW10,
                     Expanded(
                       child: Text(
                         'Ngữ pháp mục tiêu',
@@ -101,7 +101,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                AppSpacing.gapH6,
                 Text(
                   'Vận dụng tự nhiên các mẫu câu dưới đây để ghi điểm ngữ pháp (chạm hoặc nhấn giữ từ tiếng Anh để tra nghĩa).',
                   style: designText(
@@ -110,9 +110,9 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                     height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 for (var i = 0; i < tg.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
+                  if (i > 0) AppSpacing.gapH10,
                   WritingGrammarFormulaCard(
                     key: ValueKey('targetGrammarCard_$i'),
                     rawGrammarPoint: tg[i],
@@ -136,7 +136,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
     return Semantics(
       toggled: checked,
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         child: InkWell(
           key: Key('expectedPoint_$index'),
           onTap: () {
@@ -152,12 +152,12 @@ extension _WritingTaskGuide on _WritingTaskPageState {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+              padding: AppSpacing.symmetric(horizontal: 4, vertical: 10),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 1),
+                    padding: AppSpacing.top1,
                     child: TweenAnimationBuilder<double>(
                       key: ValueKey('ep-check-$index-$checked'),
                       tween: Tween<double>(
@@ -181,12 +181,9 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                           color: checked
                               ? AppColors.primary600
                               : AppColors.grey0,
-                          border: Border.all(
-                            color: checked
+                          border: AppBorders.solid(checked
                                 ? AppColors.primary600
-                                : AppColors.grey300,
-                            width: 1.6,
-                          ),
+                                : AppColors.grey300, width: 1.6),
                         ),
                         child: checked
                             ? const Icon(
@@ -198,7 +195,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 11),
+                  AppSpacing.gapW11,
                   Expanded(
                     child: Text(
                       point,
@@ -236,7 +233,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
       color: bg,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.tagRadius,
-        side: BorderSide(color: border),
+        side: AppBorders.side(border),
       ),
       child: InkWell(
         key: key,
@@ -245,12 +242,12 @@ extension _WritingTaskGuide on _WritingTaskPageState {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 34),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: AppSpacing.pillPadding,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, size: 15, color: fg),
-                const SizedBox(width: 5),
+                AppSpacing.gapW5,
                 Text(
                   label,
                   style: designText(

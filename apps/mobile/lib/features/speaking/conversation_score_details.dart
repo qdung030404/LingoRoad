@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import 'assessment_details.dart';
 import 'speaking_content_feedback.dart';
@@ -50,7 +51,7 @@ class ConversationScoreDetails extends StatelessWidget {
             },
           ),
         if (content != null) ...[
-          if (pronunciation != null) const SizedBox(height: 8),
+          if (pronunciation != null) AppSpacing.gapH8,
           _ScoreGroup(
             title: 'Nội dung bài nói',
             scores: content,
@@ -71,7 +72,7 @@ class ConversationScoreDetails extends StatelessWidget {
         if (hasContentScore &&
             (strengths.isNotEmpty || improvements.isNotEmpty))
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: AppSpacing.top8,
             child: SpeakingContentFeedback(
               strengths: strengths,
               improvements: improvements,
@@ -97,7 +98,7 @@ class _ScoreGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
+    padding: AppSpacing.all12,
     decoration: const BoxDecoration(
       color: AppColors.grey25,
       borderRadius: AppRadius.cardSm,
@@ -156,7 +157,10 @@ class _CriterionScore extends StatelessWidget {
           ),
           Container(
             constraints: const BoxConstraints(minWidth: 52),
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            padding: AppSpacing.symmetric(
+              horizontal: AppSpacing.s6,
+              vertical: AppSpacing.xs,
+            ),
             decoration: BoxDecoration(
               color: scoreLabel == null
                   ? AppColors.grey100
@@ -172,7 +176,7 @@ class _CriterionScore extends StatelessWidget {
                 color: score == null
                     ? AppColors.grey800
                     : score >= 60 && score < 80
-                    ? const Color(0xFF955800)
+                    ? AppColors.amber880
                     : color,
               ),
             ),

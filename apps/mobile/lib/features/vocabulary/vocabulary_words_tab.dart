@@ -242,7 +242,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
     child: CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          padding: AppSpacing.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
           sliver: SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -264,7 +264,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                AppSpacing.gapH16,
                 WordCollectionSearch(
                   fieldKey: const Key('vocabularySearch'),
                   controller: _searchController,
@@ -285,13 +285,13 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                       final dict = widget.offlineDictionary!;
                       if (dict.isInstalled) return const SizedBox.shrink();
                       return Padding(
-                        padding: const EdgeInsets.only(top: 10),
+                        padding: AppSpacing.top10,
                         child: Material(
                           color: DictionaryFloatingBubble.accentSoft,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: AppRadius.cardSm,
                           child: InkWell(
                             key: const Key('vocabularyOfflineDictBanner'),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: AppRadius.cardSm,
                             onTap: () => unawaited(
                               showDictionaryDownloadDialog(
                                 context: context,
@@ -299,14 +299,11 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                               ),
                             ),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
+                              padding: AppSpacing.tilePadding,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: DictionaryFloatingBubble.accentBorder,
+                                borderRadius: AppRadius.cardSm,
+                                border: AppBorders.solid(
+                                  DictionaryFloatingBubble.accentBorder,
                                 ),
                               ),
                               child: Row(
@@ -316,12 +313,12 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                                     size: 18,
                                     color: DictionaryFloatingBubble.accentColor,
                                   ),
-                                  const SizedBox(width: 8),
+                                  AppSpacing.gapW8,
                                   Expanded(
                                     child: Text(
                                       'Tải gói từ điển Anh ↔ Việt để tra từ & dịch câu không cần mạng',
                                       style: designText(
-                                        12.5,
+                                        AppTextSizes.smPlus,
                                         weight: FontWeight.w600,
                                         color: DictionaryFloatingBubble
                                             .accentInk,
@@ -341,7 +338,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                       );
                     },
                   ),
-                const SizedBox(height: 16),
+                AppSpacing.gapH16,
                 VocabularyPendingNotice(
                   controller: widget.controller,
                   onResolved: () => load(),
@@ -376,7 +373,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
               if (id != null) covers[id] = curatedTopicImageUrl(topic);
             }
             return SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+              padding: AppSpacing.fromLTRB(AppSpacing.md, 0, AppSpacing.md, 120),
               sliver: SliverMainAxisGroup(
                 slivers: [
                   if (!loading && error == null && !hasAnyResults)
@@ -386,38 +383,33 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                   if (isSearching && _matchedWords.isNotEmpty)
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
+                        padding: AppSpacing.bottom16,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
                               'Từ đã lưu (${_matchedWords.length})',
                               style: designText(
-                                13,
+                                AppTextSizes.mdSm,
                                 weight: FontWeight.w700,
                                 color: AppColors.grey700,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            AppSpacing.gapH8,
                             for (final hit in _matchedWords)
                               Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
+                                padding: AppSpacing.bottom8,
                                 child: Material(
                                   color: AppColors.surfaceLight,
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: AppRadius.mdRadius,
                                   child: InkWell(
-                                    borderRadius: BorderRadius.circular(14),
+                                    borderRadius: AppRadius.mdRadius,
                                     onTap: () => _openDeck(hit.deck),
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 12,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: AppColors.grey200,
-                                        ),
+                                      padding: AppSpacing.cardCompactSymPadding,
+                                      decoration: const BoxDecoration(
+                                        borderRadius: AppRadius.mdRadius,
+                                        border: AppBorders.outline,
                                       ),
                                       child: Row(
                                         children: [
@@ -432,7 +424,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                                                       child: Text(
                                                         hit.word.english,
                                                         style: designText(
-                                                          15,
+                                                          AppTextSizes.lg,
                                                           weight:
                                                               FontWeight.w700,
                                                           color:
@@ -445,7 +437,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                                                         .phonetic
                                                         .trim()
                                                         .isNotEmpty) ...[
-                                                      const SizedBox(width: 6),
+                                                      AppSpacing.gapW6,
                                                       Flexible(
                                                         child: Text(
                                                           hit.word.phonetic
@@ -454,7 +446,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                                                           overflow: TextOverflow
                                                               .ellipsis,
                                                           style: designText(
-                                                            12.5,
+                                                            AppTextSizes.smPlus,
                                                             color: AppColors
                                                                 .grey600,
                                                           ),
@@ -463,30 +455,25 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                                                     ],
                                                   ],
                                                 ),
-                                                const SizedBox(height: 3),
+                                                AppSpacing.gapH3,
                                                 Text(
                                                   hit.word.meaning,
                                                   maxLines: 2,
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                   style: designText(
-                                                    13.5,
+                                                    AppTextSizes.md,
                                                     color: AppColors.grey800,
                                                   ),
                                                 ),
-                                                const SizedBox(height: 6),
+                                                AppSpacing.gapH6,
                                                 Container(
                                                   padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 8,
-                                                        vertical: 2,
-                                                      ),
-                                                  decoration: BoxDecoration(
+                                                      AppSpacing.pillXsPadding,
+                                                  decoration: const BoxDecoration(
                                                     color: AppColors.primary25,
                                                     borderRadius:
-                                                        BorderRadius.circular(
-                                                          6,
-                                                        ),
+                                                        AppRadius.xsRadius,
                                                   ),
                                                   child: Text(
                                                     hit.deck.name,
@@ -494,7 +481,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                                                     overflow:
                                                         TextOverflow.ellipsis,
                                                     style: designText(
-                                                      11.5,
+                                                      AppTextSizes.xsLg,
                                                       weight: FontWeight.w600,
                                                       color:
                                                           AppColors.primary700,
@@ -504,7 +491,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                                               ],
                                             ),
                                           ),
-                                          const SizedBox(width: 8),
+                                          AppSpacing.gapW8,
                                           const Icon(
                                             Icons.chevron_right_rounded,
                                             color: AppColors.grey500,
@@ -522,7 +509,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                   if (isSearching && _lookupResult != null)
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
+                        padding: AppSpacing.bottom16,
                         child: _QuickDictionarySearchCard(
                           key: const Key('vocabularyQuickLookupCard'),
                           query: search.trim(),
@@ -550,11 +537,11 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                       (_matchedWords.isNotEmpty || _lookupResult != null))
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding: AppSpacing.bottom8,
                         child: Text(
                           'Bộ từ (${decks.length})',
                           style: designText(
-                            13,
+                            AppTextSizes.mdSm,
                             weight: FontWeight.w700,
                             color: AppColors.grey700,
                           ),
@@ -567,7 +554,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                       itemBuilder: (context, index) {
                         final deck = decks[index];
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: AppSpacing.bottom12,
                           child: VocabularyDeckCard(
                             deck: deck,
                             cover: deck.coverImageUrl ?? covers[deck.id],

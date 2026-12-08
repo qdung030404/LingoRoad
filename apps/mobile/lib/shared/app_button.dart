@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
+import '../core/theme/app_spacing.dart';
 import '../core/theme/app_typography.dart';
 
 class CustomAppButton extends StatelessWidget {
@@ -20,7 +22,7 @@ class CustomAppButton extends StatelessWidget {
     this.isSecondary = false,
     this.icon,
     this.borderRadius,
-    this.fontSize = 16,
+    this.fontSize = AppTextSizes.xl,
   });
 
   @override
@@ -28,23 +30,21 @@ class CustomAppButton extends StatelessWidget {
     final isDisabled = onPressed == null || isLoading;
     final textColor = isDisabled
         ? AppColors.grey500
-        : (isSecondary ? AppColors.grey900 : Colors.white);
-    final spinnerColor = isSecondary ? AppColors.primary700 : Colors.white;
+        : (isSecondary ? AppColors.grey900 : AppColors.white);
+    final spinnerColor = isSecondary ? AppColors.primary700 : AppColors.white;
 
     return SizedBox(
       height: 48,
       width: double.infinity,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: isSecondary ? Colors.white : AppColors.grey900,
-          foregroundColor: isSecondary ? AppColors.grey900 : Colors.white,
+          backgroundColor: isSecondary ? AppColors.white : AppColors.grey900,
+          foregroundColor: isSecondary ? AppColors.grey900 : AppColors.white,
           disabledBackgroundColor: AppColors.grey200,
           disabledForegroundColor: AppColors.grey500,
           elevation: 0,
-          padding: EdgeInsets.symmetric(horizontal: text.isEmpty ? 0 : 12),
-          side: isSecondary
-              ? const BorderSide(color: AppColors.grey200)
-              : BorderSide.none,
+          padding: text.isEmpty ? AppSpacing.zero : AppSpacing.horizontal12,
+          side: isSecondary ? AppBorders.outlineSide : AppBorders.none,
           shape: RoundedRectangleBorder(
             borderRadius: borderRadius ?? AppRadius.buttonRadius,
           ),
@@ -65,7 +65,7 @@ class CustomAppButton extends StatelessWidget {
                 children: [
                   if (icon != null) ...[
                     icon!,
-                    if (text.isNotEmpty) const SizedBox(width: 8),
+                    if (text.isNotEmpty) AppSpacing.gapW8,
                   ],
                   if (text.isNotEmpty)
                     Flexible(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_borders.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_radius.dart';
 import 'package:mobile/core/theme/app_shadows.dart';
@@ -28,7 +29,7 @@ class VocabularyReviewBottomBar extends StatelessWidget {
     final horizontalPad = AppSpacing.horizontal(context);
     final itemGap = AppSpacing.item(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: AppSpacing.fromLTRB(
         horizontalPad,
         AppSpacing.sm,
         horizontalPad,
@@ -43,7 +44,7 @@ class VocabularyReviewBottomBar extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.grey0,
-              border: Border.all(color: AppColors.borderLight, width: 1.5),
+              border: AppBorders.solid(AppColors.borderLight, width: 1.5),
               boxShadow: AppShadows.level1,
             ),
             child: IconButton(
@@ -57,7 +58,7 @@ class VocabularyReviewBottomBar extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: itemGap),
+          AppSpacing.gapW(itemGap),
 
           // Button 2: Bo dài chiếm toàn bộ chiều ngang còn lại - Hành động chính
           Expanded(
@@ -84,7 +85,7 @@ class VocabularyReviewBottomBar extends StatelessWidget {
                       size: 20,
                       color: AppColors.grey0,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    AppSpacing.gapW8,
                     Flexible(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -104,7 +105,7 @@ class VocabularyReviewBottomBar extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: itemGap),
+          AppSpacing.gapW(itemGap),
 
           // Button 3: Tròn - Nút phát Audio của từ hiện tại
           Container(
@@ -115,8 +116,8 @@ class VocabularyReviewBottomBar extends StatelessWidget {
               color: isPlayingAudio
                   ? AppColors.primary500.withValues(alpha: 0.12)
                   : AppColors.grey0,
-              border: Border.all(
-                color: isPlayingAudio
+              border: AppBorders.solid(
+                isPlayingAudio
                     ? AppColors.primary500
                     : AppColors.borderLight,
                 width: 1.5,

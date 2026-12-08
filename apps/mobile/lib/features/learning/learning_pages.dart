@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -313,7 +315,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                                   l.kind == 'LISTENING',
                             ))
                           const Padding(
-                            padding: EdgeInsets.all(16),
+                            padding: AppSpacing.allMd,
                             child: Text(
                               'Thử lại sẽ tạo lượt học mới và có thể thay thế lượt chưa nộp của bài này.',
                             ),
@@ -420,7 +422,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                   LearningError(controller.error!, retry: controller.retry),
                 if (controller.notice != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: AppSpacing.bottom8,
                     child: Text(
                       listening
                           ? 'Bài làm vừa được cập nhật. Hãy kiểm tra lại đáp án.'
@@ -457,7 +459,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                               ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     if (reading && !study) ...[
                       Expanded(
                         child: CustomAppButton(
@@ -473,7 +475,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                               : () => _chooseQuestion(attempt, index),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      AppSpacing.gapW8,
                     ],
                     Expanded(
                       child: ValueListenableBuilder<bool>(
@@ -531,8 +533,8 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
             child: ListView(
               key: reading || listening ? ValueKey(questionId) : null,
               padding: reading
-                  ? const EdgeInsets.fromLTRB(16, 10, 16, 16)
-                  : const EdgeInsets.all(16),
+                  ? AppSpacing.fromLTRB(16, 10, 16, 16)
+                  : AppSpacing.allMd,
               children: [
                 if (listening || reading || isGrammarQuiz) ...[
                   ClipRRect(
@@ -546,7 +548,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                           'Tiến độ bài luyện tập, câu ${index + 1} trên ${items.length}',
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  AppSpacing.gapH10,
                   Row(
                     children: [
                       Expanded(
@@ -561,14 +563,14 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      AppSpacing.gapW12,
                       Text(
                         'Câu ${index + 1}/${items.length}',
                         style: designText(13, weight: FontWeight.w600),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  AppSpacing.gapH10,
                 ] else
                   PreviewProgress(
                     index: index,
@@ -629,7 +631,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                           semanticLabel: attempt.lesson.title,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      AppSpacing.gapH8,
                     ],
                     _passageCard(
                       attempt,
@@ -638,7 +640,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                           ? (answer!['evidence'] as String?)
                           : null,
                     ),
-                    const SizedBox(height: 10),
+                    AppSpacing.gapH10,
                   ],
                   if (listening)
                     if ((attempt.content['coverImageUrl'] as String? ??
@@ -655,12 +657,12 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                           semanticLabel: attempt.lesson.title,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH12,
                     ],
                   if (attempt.content['audioUrl'] case final String url) ...[
                     if (listening && _audio != null)
                       FigmaCard(
-                        padding: const EdgeInsets.all(16),
+                        padding: AppSpacing.allMd,
                         child: ListeningAudioControls(controller: _audio!),
                       )
                     else
@@ -678,7 +680,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                           ),
                         ],
                       ),
-                    const SizedBox(height: 16),
+                    AppSpacing.gapH16,
                   ],
                   if (reading || listening || isGrammarQuiz)
                     ContextualLookupText.plain(
@@ -690,7 +692,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                       item['prompt'] as String,
                       style: designHeading(22),
                     ),
-                  SizedBox(height: reading ? 10 : 16),
+                  AppSpacing.gapH(reading ? 10 : 16),
                   if ((reading || listening) &&
                       hasVisualImageOptions(options)) ...[
                     PracticeImageAnswerGrid(
@@ -707,7 +709,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                                 optionId,
                               ),
                     ),
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                   ] else
                     for (final (optionIndex, option) in options.indexed) ...[
                       if (reading)
@@ -740,7 +742,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                         )
                       else
                         _answerOption(option, questionId!, answer, blocked),
-                      SizedBox(height: reading || listening ? 8 : 12),
+                      AppSpacing.gapH(reading || listening ? 8 : 12),
                     ],
                   if (checked) ...[
                     ReadingAnswerFeedbackCard(
@@ -749,7 +751,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                       evidence: answer['evidence'] as String?,
                     ),
                     if (reading) ...[
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH12,
                       PracticeAiExplainCard(
                         questionId: questionId!,
                         originalExplanation:

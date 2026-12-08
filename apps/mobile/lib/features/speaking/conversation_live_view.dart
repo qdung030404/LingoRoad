@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import 'recording_waveform.dart';
@@ -58,12 +60,12 @@ class ConversationCallHeader extends StatelessWidget {
     final hasTopicImage =
         topicImageUrl != null && topicImageUrl!.trim().isNotEmpty;
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      padding: const EdgeInsets.all(11),
+      margin: AppSpacing.allMd,
+      padding: AppSpacing.all11,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -97,7 +99,7 @@ class ConversationCallHeader extends StatelessWidget {
                   ),
                   child: const ConversationLiveIcon('topic', size: 20),
                 ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Expanded(
                 child: Text(
                   topic,
@@ -106,11 +108,11 @@ class ConversationCallHeader extends StatelessWidget {
                   style: designText(18, weight: FontWeight.w500, height: 1.25),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Text('$elapsed / 3:00', style: _bodyStyle(14, AppColors.grey700)),
             ],
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           ExcludeSemantics(
             child: LinearProgressIndicator(
               value: (seconds / 180).clamp(0, 1).toDouble(),
@@ -120,16 +122,16 @@ class ConversationCallHeader extends StatelessWidget {
               backgroundColor: AppColors.grey100,
             ),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           Row(
             children: [
               LearningMediaImage(
                 imageUrl: personaAvatarAsset(voiceName),
                 width: 22,
                 height: 22,
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: AppRadius.controlRadius,
               ),
-              const SizedBox(width: 6),
+              AppSpacing.gapW6,
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: active ? AppColors.primary600 : AppColors.grey600,
@@ -137,7 +139,7 @@ class ConversationCallHeader extends StatelessWidget {
                 ),
                 child: const SizedBox.square(dimension: 8),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Expanded(
                 child: Semantics(
                   liveRegion: true,
@@ -167,31 +169,34 @@ class ConversationWelcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      padding: AppSpacing.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.s12,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(4),
+            padding: AppSpacing.allXs,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.primary200, width: 2),
+              border: AppBorders.solid(AppColors.primary200, width: 2),
             ),
             child: LearningMediaImage(
               imageUrl: personaAvatarAsset(voiceName),
               width: 68,
               height: 68,
-              borderRadius: BorderRadius.circular(34),
+              borderRadius: AppRadius.heroRadius,
               semanticLabel: isRoleplay ? 'Nhân vật nhập vai AI' : 'Nhân vật gia sư AI',
             ),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           Text(
             isRoleplay ? 'Sẵn sàng hóa thân' : 'Cùng bắt đầu câu chuyện',
             textAlign: TextAlign.center,
             style: designText(24, weight: FontWeight.w500, height: 1.25),
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           Text(
             isRoleplay
                 ? (goalText != null && goalText!.trim().isNotEmpty
@@ -226,7 +231,7 @@ class RoleplayLiveToolbar extends StatelessWidget {
     final hasTasks = totalCount > 0 && onOpenTasks != null;
     final allDone = hasTasks && completedCount >= totalCount;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: AppSpacing.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
       child: hasTasks
           ? Row(
               children: [
@@ -242,26 +247,26 @@ class RoleplayLiveToolbar extends StatelessWidget {
                     label: Text('Nhiệm vụ $completedCount/$totalCount'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: AppSpacing.horizontal12,
                       backgroundColor: allDone
                           ? AppColors.primary25
                           : AppColors.grey0,
                       foregroundColor: allDone
                           ? AppColors.primary700
                           : AppColors.grey900,
-                      side: BorderSide(
-                        color: allDone
+                      side: AppBorders.side(
+                        allDone
                             ? AppColors.primary200
                             : AppColors.grey200,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadius.cardSm,
                       ),
                       textStyle: designText(14, weight: FontWeight.w600),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                AppSpacing.gapW8,
                 OutlinedButton.icon(
                   key: const ValueKey('roleplay-live-support-button'),
                   onPressed: onOpenSupport,
@@ -273,12 +278,12 @@ class RoleplayLiveToolbar extends StatelessWidget {
                   label: const Text('Hỗ trợ'),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    padding: AppSpacing.horizontal14,
                     backgroundColor: AppColors.grey0,
                     foregroundColor: AppColors.grey900,
-                    side: const BorderSide(color: AppColors.grey200),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                    side: AppBorders.outlineSide,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppRadius.cardSm,
                     ),
                     textStyle: designText(14, weight: FontWeight.w600),
                   ),
@@ -290,12 +295,12 @@ class RoleplayLiveToolbar extends StatelessWidget {
               onPressed: onOpenSupport,
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(44),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                padding: AppSpacing.horizontal14,
                 backgroundColor: AppColors.grey0,
                 foregroundColor: AppColors.grey900,
-                side: const BorderSide(color: AppColors.grey200),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                side: AppBorders.outlineSide,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: AppRadius.cardSm,
                 ),
               ),
               child: Row(
@@ -305,7 +310,7 @@ class RoleplayLiveToolbar extends StatelessWidget {
                     size: 18,
                     color: AppColors.primary700,
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Text(
                     'Hỗ trợ',
                     style: designText(
@@ -314,7 +319,7 @@ class RoleplayLiveToolbar extends StatelessWidget {
                       color: AppColors.grey900,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Expanded(
                     child: Text(
                       'Từ vựng, mẫu câu & gợi ý',
@@ -324,7 +329,7 @@ class RoleplayLiveToolbar extends StatelessWidget {
                       style: designText(12.5, color: AppColors.grey700),
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  AppSpacing.gapW4,
                   const Icon(
                     Icons.keyboard_arrow_up_rounded,
                     size: 18,
@@ -361,7 +366,7 @@ class ConversationCallActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+    padding: AppSpacing.all12,
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -373,7 +378,7 @@ class ConversationCallActions extends StatelessWidget {
               shadowColor: AppColors.grey900.withValues(alpha: 0.25),
               elevation: 2,
               shape: const CircleBorder(
-                side: BorderSide(color: AppColors.grey100),
+                side: AppBorders.subtleSide,
               ),
               clipBehavior: Clip.antiAlias,
               child: IconButton(
@@ -390,7 +395,7 @@ class ConversationCallActions extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           Text(
             recording
                 ? (draft.isEmpty ? 'Đang ghi âm…' : draft)
@@ -402,10 +407,10 @@ class ConversationCallActions extends StatelessWidget {
           ),
           if (recording && amplitudes != null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: AppSpacing.symmetric(horizontal: AppSpacing.lg),
               child: RecordingWaveform(amplitudes: amplitudes!),
             ),
-          const SizedBox(height: 20),
+          AppSpacing.gapH20,
         ],
         if (engaged)
           OutlinedButton.icon(
@@ -420,7 +425,7 @@ class ConversationCallActions extends StatelessWidget {
               minimumSize: const Size.fromHeight(48),
               backgroundColor: AppColors.grey0,
               foregroundColor: AppColors.grey900,
-              side: const BorderSide(color: AppColors.grey100),
+              side: AppBorders.subtleSide,
               shape: const StadiumBorder(),
               textStyle: designText(18, weight: FontWeight.w500),
             ),
@@ -431,7 +436,7 @@ class ConversationCallActions extends StatelessWidget {
             icon: const ConversationLiveIcon(
               'mic',
               size: 20,
-              color: Colors.white,
+              color: AppColors.white,
             ),
             label: Text(actionLabel),
             style: conversationPrimaryAction(18),

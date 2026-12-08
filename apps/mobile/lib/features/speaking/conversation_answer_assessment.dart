@@ -111,13 +111,13 @@ class ConversationAnswerAssessment extends StatelessWidget {
                   weight: FontWeight.w500,
                   color: count == 0
                       ? AppColors.primary700
-                      : const Color(0xff955800),
+                      : AppColors.amber880,
                 ),
               ),
           ],
         ),
         if (question.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -133,7 +133,7 @@ class ConversationAnswerAssessment extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Expanded(
                 child: Text(
                   question,
@@ -143,10 +143,10 @@ class ConversationAnswerAssessment extends StatelessWidget {
             ],
           ),
         ],
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
         Container(
           decoration: speakingReviewSpeechDecoration,
-          padding: const EdgeInsets.all(12),
+          padding: AppSpacing.all12,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -159,7 +159,7 @@ class ConversationAnswerAssessment extends StatelessWidget {
                   color: AppColors.grey800,
                 ),
               ),
-              const SizedBox(height: 6),
+              AppSpacing.gapH6,
               if (pronunciation != null && words.isNotEmpty)
                 SpeakingAssessment(
                   result: pronunciation,
@@ -204,10 +204,10 @@ class ConversationAnswerAssessment extends StatelessWidget {
           ),
         ),
         if (suggestion != null) ...[
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           Container(
             decoration: speakingReviewSpeechDecoration,
-            padding: const EdgeInsets.all(12),
+            padding: AppSpacing.all12,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -228,8 +228,8 @@ class ConversationAnswerAssessment extends StatelessWidget {
                       IconButton(
                         tooltip: 'Nghe câu gợi ý',
                         style: IconButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(color: AppColors.grey100),
+                          backgroundColor: AppColors.white,
+                          side: AppBorders.subtleSide,
                         ),
                         icon: const FigmaAsset(
                           'conversation-review-suggestion.svg',
@@ -241,10 +241,10 @@ class ConversationAnswerAssessment extends StatelessWidget {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
+                  padding: AppSpacing.allSm,
+                  decoration: const BoxDecoration(
                     color: AppColors.primary25,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: AppRadius.xsRadius,
                   ),
                   child: Text(
                     suggestion,
@@ -302,7 +302,7 @@ class _RoleplayTaskResultRow extends StatelessWidget {
           size: 22,
           color: completed ? AppColors.primary600 : AppColors.grey500,
         ),
-        const SizedBox(width: 10),
+        AppSpacing.gapW10,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -318,7 +318,7 @@ class _RoleplayTaskResultRow extends StatelessWidget {
                   ),
                 ),
               if (titleEn.isNotEmpty) ...[
-                const SizedBox(height: 2),
+                AppSpacing.gapH2,
                 Text(
                   titleEn,
                   style: designText(
@@ -329,15 +329,12 @@ class _RoleplayTaskResultRow extends StatelessWidget {
                 ),
               ],
               if (quote.isNotEmpty) ...[
-                const SizedBox(height: 6),
+                AppSpacing.gapH6,
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
+                  padding: AppSpacing.pillPadding,
+                  decoration: const BoxDecoration(
                     color: AppColors.primary25,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: AppRadius.tagRadius,
                   ),
                   child: Text(
                     '“$quote”',
@@ -350,7 +347,7 @@ class _RoleplayTaskResultRow extends StatelessWidget {
                 ),
               ],
               if (feedbackVi.isNotEmpty) ...[
-                const SizedBox(height: 4),
+                AppSpacing.gapH4,
                 Text(
                   feedbackVi,
                   style: designText(

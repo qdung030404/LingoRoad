@@ -52,19 +52,19 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
           trailing: ProgressTonePill(label: '$totalDone/$totalLessons bài'),
         ),
         if (hasBreakdown) ...[
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           Row(
             children: [
               Expanded(child: _tile('GRAMMAR', 'Ngữ pháp', grammarCount!)),
-              const SizedBox(width: 9),
+              AppSpacing.gapW9,
               Expanded(child: _tile('LISTENING', 'Nghe hiểu', listeningCount!)),
-              const SizedBox(width: 9),
+              AppSpacing.gapW9,
               Expanded(child: _tile('READING', 'Đọc hiểu', readingCount!)),
             ],
           ),
         ],
         if (canOpenSheet) ...[
-          const SizedBox(height: 14),
+          AppSpacing.gapH14,
           SizedBox(
             width: double.infinity,
             child: ProgressActionPillButton(
@@ -89,18 +89,18 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
       pressedScale: 0.985,
       child: ProgressSurfaceCard(
         key: const Key('progressCurriculumSummaryCard'),
-        padding: EdgeInsets.zero,
+        padding: AppSpacing.zero,
         child: Semantics(
           button: true,
           label: 'Giáo trình A1–C2, xem phân bố 6 bậc',
           child: Material(
-            color: Colors.transparent,
+            color: AppColors.transparent,
             borderRadius: AppRadius.cardRadius,
             child: InkWell(
               borderRadius: AppRadius.cardRadius,
               onTap: openSheet,
               child: Padding(
-                padding: EdgeInsets.all(narrow ? 14 : 18),
+                padding: AppSpacing.all(narrow ? 14 : 18),
                 child: body,
               ),
             ),
@@ -114,21 +114,12 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
     final bool completedAll = count.total > 0 && count.done >= count.total;
     final pal = progressSkillThemeFor(key, metGoal: completedAll);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
+      padding: AppSpacing.symmetric(horizontal: 11, vertical: 12),
       decoration: BoxDecoration(
         color: completedAll ? pal.cardTint : ProgressPalette.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: pal.badgeBorder.withValues(alpha: completedAll ? 1.0 : 0.85),
-          width: 1.2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A1A2029),
-            offset: Offset(0, 3),
-            blurRadius: 8,
-          ),
-        ],
+        borderRadius: AppRadius.mdRadius,
+        border: AppBorders.solid(pal.badgeBorder.withValues(alpha: completedAll ? 1.0 : 0.85), width: 1.2),
+        boxShadow: AppShadows.chartCard,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,7 +135,7 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
               unitSize: 13,
             ),
           ),
-          const SizedBox(height: 5),
+          AppSpacing.gapH5,
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -178,7 +169,7 @@ Future<void> showCurriculumDistributionSheet({
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.transparent,
+    backgroundColor: AppColors.transparent,
     builder: (sheetCtx) => _CurriculumDistributionSheet(
       milestones: milestones,
       totalDone: totalDone,
@@ -254,7 +245,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
         child: Container(
           decoration: const BoxDecoration(
             color: ProgressPalette.slate25,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: AppRadius.topXl,
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -262,18 +253,18 @@ class _CurriculumDistributionSheet extends StatelessWidget {
             children: [
               Container(
                 color: ProgressPalette.white,
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                padding: AppSpacing.fromLTRB(14, 10, 14, 12),
                 child: Column(
                   children: [
                     Container(
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFCBD6DF),
+                        color: AppColors.slate170,
                         borderRadius: AppRadius.pill,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    AppSpacing.gapH10,
                     Row(
                       children: [
                         Container(
@@ -281,7 +272,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                           height: 38,
                           decoration: const BoxDecoration(
                             color: AppColors.primary25,
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
+                            borderRadius: AppRadius.cardSm,
                           ),
                           alignment: Alignment.center,
                           child: const Icon(
@@ -290,7 +281,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                             color: AppColors.primary700,
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        AppSpacing.gapW10,
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,7 +296,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                   height: 1.2,
                                 ).copyWith(fontWeight: FontWeight.w700),
                               ),
-                              const SizedBox(height: 2),
+                              AppSpacing.gapH2,
                               Text(
                                 '$resolvedDone/$resolvedTotal bài cốt lõi · ${milestones.length} bậc CEFR',
                                 maxLines: 1,
@@ -319,18 +310,18 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        AppSpacing.gapW10,
                         Semantics(
                           button: true,
                           label: 'Đóng bảng phân bố giáo trình',
                           child: Material(
                             color: ProgressPalette.slate50,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: AppRadius.cardSm,
                             child: InkWell(
                               key: const Key(
                                 'progressCurriculumDistributionClose',
                               ),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: AppRadius.cardSm,
                               onTap: () => Navigator.of(context).pop(),
                               child: const SizedBox(
                                 width: 44,
@@ -359,9 +350,9 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                   top: false,
                   child: ListView.separated(
                     shrinkWrap: true,
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
+                    padding: AppSpacing.fromLTRB(14, 12, 14, 20),
                     itemCount: milestones.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 9),
+                    separatorBuilder: (_, _) => AppSpacing.gapH9,
                     itemBuilder: (itemCtx, index) {
                       final m = milestones[index];
                       final String code = m.cefrLevel.trim().toUpperCase();
@@ -419,17 +410,12 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                               onSelectMilestone?.call(m);
                             },
                             child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 11,
-                              ),
+                              padding: AppSpacing.tileTallPadding,
                               decoration: BoxDecoration(
                                 borderRadius: AppRadius.cardSm,
-                                border: Border.all(
-                                  color: isActive
+                                border: AppBorders.solid(isActive
                                       ? ProgressPalette.emerald200
-                                      : ProgressPalette.slate100,
-                                ),
+                                      : ProgressPalette.slate100),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -443,12 +429,8 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                         height: 34,
                                         decoration: BoxDecoration(
                                           color: badgeBg,
-                                          borderRadius: BorderRadius.circular(
-                                            9,
-                                          ),
-                                          border: Border.all(
-                                            color: badgeBorder,
-                                          ),
+                                          borderRadius: AppRadius.controlSmRadius,
+                                          border: AppBorders.solid(badgeBorder),
                                         ),
                                         alignment: Alignment.center,
                                         child: Text(
@@ -464,7 +446,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                               ),
                                         ),
                                       ),
-                                      const SizedBox(width: 10),
+                                      AppSpacing.gapW10,
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
@@ -488,7 +470,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                                 isActive ||
                                                 isLocked ||
                                                 isTarget) ...[
-                                              const SizedBox(height: 4),
+                                              AppSpacing.gapH4,
                                               Wrap(
                                                 spacing: 5,
                                                 runSpacing: 4,
@@ -523,7 +505,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
+                                      AppSpacing.gapW8,
                                       Text(
                                         '$effectiveDone/${m.totalLessons} bài',
                                         maxLines: 1,
@@ -548,7 +530,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                             ),
                                       ),
                                       if (onSelectMilestone != null) ...[
-                                        const SizedBox(width: 4),
+                                        AppSpacing.gapW4,
                                         const Icon(
                                           Icons.chevron_right_rounded,
                                           size: 18,
@@ -557,7 +539,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                       ],
                                     ],
                                   ),
-                                  const SizedBox(height: 8),
+                                  AppSpacing.gapH8,
                                   ProgressAnimatedBar(
                                     value: ratio,
                                     minHeight: 7,

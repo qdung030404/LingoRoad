@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
 import '../core/theme/app_spacing.dart';
@@ -24,11 +25,9 @@ TextStyle designText(
   FontWeight weight = FontWeight.w400,
   Color color = AppColors.grey900,
   double height = 1.35,
-}) => TextStyle(
-  fontFamily: AppTextStyles.fontFamily,
-  fontFamilyFallback: AppTextStyles.fontFallback,
-  fontSize: size,
-  fontWeight: weight,
+}) => AppTextStyles.custom(
+  size: size,
+  weight: weight,
   color: color,
   height: height,
   letterSpacing: -size * .01,
@@ -122,7 +121,7 @@ class FigmaPage extends StatelessWidget {
     this.color = AppColors.grey25,
     this.headerHeight = 52,
     this.leadingWidth = 56,
-    this.headerPadding = EdgeInsets.zero,
+    this.headerPadding = AppSpacing.zero,
     this.minimumTopInset = 60,
     this.titleStyle,
   });
@@ -138,7 +137,7 @@ class FigmaPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
     value: SystemUiOverlayStyle.dark.copyWith(
-      statusBarColor: Colors.transparent,
+      statusBarColor: AppColors.transparent,
       systemNavigationBarColor: color,
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
@@ -182,7 +181,10 @@ class FigmaPage extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style:
                               titleStyle ??
-                              designText(18, weight: FontWeight.w600),
+                              designText(
+                                AppTextSizes.title,
+                                weight: FontWeight.w600,
+                              ),
                         ),
                       ),
                       SizedBox(width: 56, child: trailing),
@@ -193,11 +195,14 @@ class FigmaPage extends StatelessWidget {
             Expanded(child: child),
             if (bottom != null)
               Padding(
-                padding: EdgeInsets.fromLTRB(
-                  12,
-                  16,
-                  12,
-                  math.max(32, MediaQuery.paddingOf(context).bottom + 8),
+                padding: AppSpacing.fromLTRB(
+                  AppSpacing.s12,
+                  AppSpacing.md,
+                  AppSpacing.s12,
+                  math.max(
+                    AppSpacing.xl,
+                    MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+                  ),
                 ),
                 child: bottom!,
               ),
@@ -216,7 +221,7 @@ class FigmaCard extends StatelessWidget {
   const FigmaCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(AppSpacing.lg),
+    this.padding = AppSpacing.dialogPadding,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -224,9 +229,9 @@ class FigmaCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     padding: padding,
-    decoration: BoxDecoration(
+    decoration: const BoxDecoration(
       color: AppColors.grey5,
-      border: Border.all(color: AppColors.grey100),
+      border: AppBorders.subtle,
       borderRadius: AppRadius.cardRadius,
     ),
     child: child,
@@ -259,9 +264,11 @@ class PracticeSectionHeader extends StatelessWidget {
         ),
         child: FigmaAsset(icon, size: 20),
       ),
-      const SizedBox(width: 12),
-      Expanded(child: Text(title, style: designHeading(18, height: 1.2))),
-      if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+      AppSpacing.gapW12,
+      Expanded(
+        child: Text(title, style: designHeading(AppTextSizes.title, height: 1.2)),
+      ),
+      if (trailing != null) ...[AppSpacing.gapW8, trailing!],
     ],
   );
 }
@@ -275,16 +282,16 @@ class PracticeCountBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    padding: AppSpacing.badgePadding,
     decoration: BoxDecoration(
       color: accent ? AppColors.primary25 : AppColors.grey25,
       borderRadius: AppRadius.pill,
-      border: accent ? null : Border.all(color: AppColors.grey100),
+      border: accent ? null : AppBorders.subtle,
     ),
     child: Text(
       label,
       style: designText(
-        12,
+        AppTextSizes.sm,
         weight: FontWeight.w600,
         color: accent ? AppColors.primary700 : AppColors.grey700,
       ),
@@ -324,16 +331,11 @@ class PracticeVocabularyCard extends StatelessWidget {
     final trimmedExample = example.trim();
     final trimmedImage = imageUrl?.trim() ?? '';
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: compact ? 10 : 12,
-      ),
+      padding: compact ? AppSpacing.tilePadding : AppSpacing.all12,
       decoration: BoxDecoration(
         color: AppColors.grey25,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(
-          color: highlighted ? AppColors.primary200 : AppColors.grey100,
-        ),
+        border: highlighted ? AppBorders.primaryLight : AppBorders.subtle,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -346,10 +348,10 @@ class PracticeVocabularyCard extends StatelessWidget {
                   imageUrl: trimmedImage,
                   width: 48,
                   height: 48,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: AppRadius.smRadius,
                   semanticLabel: trimmedWord,
                 ),
-                const SizedBox(width: 12),
+                AppSpacing.gapW12,
               ],
               Expanded(
                 child: Column(
@@ -363,7 +365,7 @@ class PracticeVocabularyCard extends StatelessWidget {
                         Text(
                           trimmedWord,
                           style: designText(
-                            compact ? 15 : 16,
+                            compact ? AppTextSizes.lg : AppTextSizes.xl,
                             weight: FontWeight.w700,
                             color: AppColors.grey900,
                             height: 1.25,
@@ -371,19 +373,16 @@ class PracticeVocabularyCard extends StatelessWidget {
                         ),
                         if (trimmedPhonetic.isNotEmpty)
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
+                            padding: AppSpacing.pillXsPadding,
+                            decoration: const BoxDecoration(
                               color: AppColors.grey0,
                               borderRadius: AppRadius.pill,
-                              border: Border.all(color: AppColors.grey100),
+                              border: AppBorders.subtle,
                             ),
                             child: Text(
                               trimmedPhonetic,
                               style: designText(
-                                12,
+                                AppTextSizes.sm,
                                 color: AppColors.grey700,
                                 height: 1.2,
                               ),
@@ -392,11 +391,11 @@ class PracticeVocabularyCard extends StatelessWidget {
                       ],
                     ),
                     if (trimmedMeaning.isNotEmpty) ...[
-                      const SizedBox(height: 3),
+                      AppSpacing.gapH3,
                       Text(
                         trimmedMeaning,
                         style: designText(
-                          14,
+                          AppTextSizes.base,
                           weight: FontWeight.w500,
                           color: AppColors.grey800,
                           height: 1.35,
@@ -406,28 +405,28 @@ class PracticeVocabularyCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+              if (trailing != null) ...[AppSpacing.gapW10, trailing!],
             ],
           ),
           if (trimmedExample.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
                     width: 2.5,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: AppColors.primary300,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: AppRadius.microRadius,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Expanded(
                     child: Text(
                       trimmedExample,
                       style: designText(
-                        13,
+                        AppTextSizes.mdSm,
                         color: AppColors.grey700,
                         height: 1.4,
                       ),

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart' show designText;
 import '../../shared/learning_media_image.dart';
 
@@ -23,7 +26,7 @@ class WordCollectionHeader extends StatelessWidget {
       minimumSize: const Size.square(48),
       backgroundColor: AppColors.surfaceLight,
       foregroundColor: AppColors.grey900,
-      side: const BorderSide(color: AppColors.grey200),
+      side: AppBorders.outlineSide,
       shape: RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
     );
 
@@ -95,12 +98,12 @@ class WordCollectionSearch extends StatelessWidget {
         ),
         filled: true,
         fillColor: AppColors.surfaceLight,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        contentPadding: AppSpacing.symmetric(vertical: AppSpacing.s14),
         enabledBorder: border.copyWith(
-          borderSide: const BorderSide(color: AppColors.grey200),
+          borderSide: AppBorders.outlineSide,
         ),
         focusedBorder: border.copyWith(
-          borderSide: const BorderSide(color: AppColors.primary700, width: 1.5),
+          borderSide: AppBorders.side(AppColors.primary700, width: 1.5),
         ),
       ),
       onChanged: onChanged,
@@ -136,15 +139,13 @@ class WordCollectionTile extends StatelessWidget {
       color: AppColors.surfaceLight,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.cardRadius,
-        side: BorderSide(
-          color: inProgress ? AppColors.primary200 : AppColors.grey200,
-        ),
+        side: inProgress ? AppBorders.primaryLightSide : AppBorders.outlineSide,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: AppSpacing.all14,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -167,7 +168,7 @@ class WordCollectionTile extends StatelessWidget {
                         Text(
                           name,
                           style: designText(
-                            18,
+                            AppTextSizes.title,
                             weight: FontWeight.w700,
                             height: 1.25,
                           ),
@@ -178,13 +179,16 @@ class WordCollectionTile extends StatelessWidget {
                           children: [
                             Text(
                               total == 0 ? 'Chưa có từ' : '$total từ',
-                              style: designText(13, color: AppColors.grey700),
+                              style: designText(
+                                AppTextSizes.mdSm,
+                                color: AppColors.grey700,
+                              ),
                             ),
                             if (inProgress)
                               Text(
                                 'Tiếp tục học',
                                 style: designText(
-                                  13,
+                                  AppTextSizes.mdSm,
                                   color: AppColors.primary800,
                                   weight: FontWeight.w600,
                                 ),
@@ -202,7 +206,7 @@ class WordCollectionTile extends StatelessWidget {
                 ],
               ),
               if (total > 0) ...[
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 ExcludeSemantics(
                   child: LinearProgressIndicator(
                     value: progress,
@@ -212,7 +216,7 @@ class WordCollectionTile extends StatelessWidget {
                     color: AppColors.primary500,
                   ),
                 ),
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -222,7 +226,7 @@ class WordCollectionTile extends StatelessWidget {
                     Text(
                       'Đã nhớ $remembered/$total',
                       style: designText(
-                        13,
+                        AppTextSizes.mdSm,
                         color: AppColors.primary800,
                         weight: FontWeight.w600,
                       ),
@@ -235,16 +239,13 @@ class WordCollectionTile extends StatelessWidget {
                         borderRadius: AppRadius.pill,
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
+                        padding: AppSpacing.chipMdPadding,
                         child: Text(
                           hasDue ? '$due cần ôn' : 'Đã ôn xong',
                           style: designText(
-                            13,
+                            AppTextSizes.mdSm,
                             color: hasDue
-                                ? const Color(0xFF85480D)
+                                ? AppColors.amber920
                                 : AppColors.primary800,
                             weight: FontWeight.w600,
                           ),
@@ -269,7 +270,10 @@ class WordCollectionEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+    padding: AppSpacing.symmetric(
+      horizontal: AppSpacing.s20,
+      vertical: AppSpacing.xl,
+    ),
     child: Column(
       spacing: 6,
       children: [
@@ -288,7 +292,7 @@ class WordCollectionEmpty extends StatelessWidget {
               ? 'Thử tìm theo tên bộ từ, từ tiếng Anh hoặc nghĩa tiếng Việt.'
               : 'Tạo bộ từ bằng nút + để bắt đầu.',
           textAlign: TextAlign.center,
-          style: designText(14, color: AppColors.grey700),
+          style: designText(AppTextSizes.base, color: AppColors.grey700),
         ),
       ],
     ),

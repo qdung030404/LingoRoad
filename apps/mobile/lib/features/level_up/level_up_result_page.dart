@@ -86,10 +86,7 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.horizontal(context),
-            vertical: AppSpacing.md,
-          ),
+          padding: AppSpacing.screenHorizontal(context).add(AppSpacing.vertical16),
           children: [
             Container(
               key: const Key('levelUpResultBanner'),
@@ -98,8 +95,8 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
               decoration: BoxDecoration(
                 color: passed ? AppColors.primary25 : AppColors.error0,
                 borderRadius: AppRadius.cardRadius,
-                border: Border.all(
-                  color: passed ? AppColors.primary300 : AppColors.error50,
+                border: AppBorders.solid(
+                  passed ? AppColors.primary300 : AppColors.error50,
                 ),
                 boxShadow: AppShadows.level1,
               ),
@@ -268,7 +265,7 @@ class _StageScoreRow extends StatelessWidget {
           ),
           AppSpacing.gapSm,
           Container(
-            padding: const EdgeInsets.symmetric(
+            padding: AppSpacing.symmetric(
               horizontal: AppSpacing.md,
               vertical: AppSpacing.sm,
             ),

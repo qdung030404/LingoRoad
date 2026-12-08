@@ -3,6 +3,8 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import 'learning_widgets.dart';
 
@@ -105,10 +107,10 @@ class _SampleAudioState extends State<SampleAudio> with WidgetsBindingObserver {
       return IconButton(
         tooltip: playing ? 'Tạm dừng audio mẫu' : widget.label,
         onPressed: busy ? null : toggle,
-        padding: EdgeInsets.zero,
+        padding: AppSpacing.zero,
         constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
         icon: playing
-            ? const Icon(Icons.pause, size: 20, color: Color(0xFF5C403A))
+            ? const Icon(Icons.pause, size: 20, color: AppColors.warmBrown)
             : const FigmaAsset('srs/imgContainer6', size: 20),
       );
     }
@@ -131,8 +133,8 @@ class _SampleAudioState extends State<SampleAudio> with WidgetsBindingObserver {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: widget.dark ? AppColors.grey900 : Colors.white,
-            border: Border.all(color: AppColors.grey200),
+            color: widget.dark ? AppColors.grey900 : AppColors.white,
+            border: AppBorders.outline,
           ),
           child: widget.dark
               ? const FigmaAsset(
@@ -148,21 +150,21 @@ class _SampleAudioState extends State<SampleAudio> with WidgetsBindingObserver {
       return Tooltip(
         message: playing ? 'Tạm dừng audio mẫu' : widget.label,
         child: Material(
-          color: Colors.white,
+          color: AppColors.white,
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.buttonRadius,
-            side: const BorderSide(color: AppColors.grey200),
+            side: AppBorders.outlineSide,
           ),
           child: InkWell(
             onTap: busy ? null : toggle,
             borderRadius: AppRadius.buttonRadius,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              padding: AppSpacing.symmetric(horizontal: 24, vertical: 14),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   icon,
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Text(
                     widget.label,
                     style: designText(16, weight: FontWeight.w500),
@@ -177,7 +179,7 @@ class _SampleAudioState extends State<SampleAudio> with WidgetsBindingObserver {
     return Row(
       children: [
         button,
-        const SizedBox(width: 12),
+        AppSpacing.gapW12,
         Expanded(
           child: Column(
             children: [
@@ -193,7 +195,7 @@ class _SampleAudioState extends State<SampleAudio> with WidgetsBindingObserver {
                 color: AppColors.primary500,
                 backgroundColor: AppColors.grey200,
               ),
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

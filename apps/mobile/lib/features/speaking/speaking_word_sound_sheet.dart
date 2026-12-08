@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import 'assessment_details.dart';
 import 'speaking_repository.dart';
@@ -27,7 +29,7 @@ void showSpeakingScoringPolicyDialog(
                   ? 'Điểm phát âm tổng hợp theo tỷ lệ ba tiêu chí bên dưới.'
                   : 'Điểm tổng lingoRoad là tổng điểm của bốn tiêu chí nhân với trọng số bên dưới.',
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             for (final entry
                 in const {
                   'accuracy': 'Độ chính xác',
@@ -38,18 +40,18 @@ void showSpeakingScoringPolicyDialog(
                   (entry) => !isTopic || entry.key != 'completeness',
                 ))
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: AppSpacing.symmetric(vertical: AppSpacing.s6),
                 child: Row(
                   children: [
                     Expanded(child: Text(entry.value)),
-                    const SizedBox(width: 12),
+                    AppSpacing.gapW12,
                     Text(
                       '${isTopic ? ((weights[entry.key] as num? ?? 0) / 90 * 100).toStringAsFixed(1) : weights[entry.key]}%',
                     ),
                   ],
                 ),
               ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             Text(
               isTopic
                   ? 'Điểm tổng sẵn sàng khi có đủ ba tiêu chí.'
@@ -119,8 +121,8 @@ void showCompactWordSheet(
     style: OutlinedButton.styleFrom(
       textStyle: playbackStyle,
       minimumSize: const Size(0, 40),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      side: const BorderSide(color: AppColors.grey100),
+      padding: AppSpacing.horizontalSm,
+      side: AppBorders.subtleSide,
     ),
   );
   final sampleButton = FilledButton.icon(
@@ -130,9 +132,9 @@ void showCompactWordSheet(
     style: FilledButton.styleFrom(
       textStyle: playbackStyle,
       backgroundColor: AppColors.grey900,
-      foregroundColor: Colors.white,
+      foregroundColor: AppColors.white,
       minimumSize: const Size(0, 40),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: AppSpacing.horizontalSm,
     ),
   );
   showModalBottomSheet<void>(
@@ -140,12 +142,12 @@ void showCompactWordSheet(
     useRootNavigator: false,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.transparent,
+    backgroundColor: AppColors.transparent,
     barrierColor: AppColors.grey900.withValues(alpha: 0.4),
     builder: (context) => SafeArea(
       top: false,
       child: Container(
-        margin: const EdgeInsets.all(8),
+        margin: AppSpacing.allSm,
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * .8,
         ),
@@ -154,7 +156,12 @@ void showCompactWordSheet(
           borderRadius: AppRadius.dialogRadius,
           clipBehavior: Clip.antiAlias,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: AppSpacing.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              AppSpacing.xl,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -180,7 +187,7 @@ void showCompactWordSheet(
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     Text(
                       wordScore?.toStringAsFixed(1) ?? '—',
                       style: designText(
@@ -210,7 +217,7 @@ void showCompactWordSheet(
                     style: designText(13, color: AppColors.grey800),
                   ),
                 if (showPlayback) ...[
-                  const SizedBox(height: 18),
+                  AppSpacing.gapH18,
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final canFit =
@@ -220,7 +227,7 @@ void showCompactWordSheet(
                         return Row(
                           children: [
                             Expanded(child: sampleButton),
-                            const SizedBox(width: 8),
+                            AppSpacing.gapW8,
                             Expanded(child: learnerButton),
                           ],
                         );
@@ -237,7 +244,7 @@ void showCompactWordSheet(
                   ),
                   if (!canPlayWord)
                     Padding(
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: AppSpacing.top4,
                       child: Text(
                         learner == null
                             ? 'Phiên này không còn bản thu để nghe lại.'

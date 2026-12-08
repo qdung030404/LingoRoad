@@ -101,14 +101,11 @@ class GrammarCefrBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (Color bg, Color fg) = _palette(level);
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
+      padding: AppSpacing.chipSmPadding,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: AppRadius.tagRadius,
-        border: Border.all(color: fg.withValues(alpha: 0.25)),
+        border: AppBorders.solid(fg.withValues(alpha: 0.25)),
       ),
       child: Text(
         level,
@@ -140,10 +137,7 @@ class GrammarLearnerStatusBadge extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
+      padding: AppSpacing.chipSmPadding,
       decoration: BoxDecoration(color: bg, borderRadius: AppRadius.tagRadius),
       child: Text(
         label,
@@ -181,13 +175,13 @@ class GrammarTopicDetailPage extends StatefulWidget {
 class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
   static final SystemUiOverlayStyle _lightOverlay = SystemUiOverlayStyle.light
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.grey25,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
   static final SystemUiOverlayStyle _darkOverlay = SystemUiOverlayStyle.dark
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.grey25,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
@@ -382,14 +376,14 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
           if (i > 0) AppSpacing.gapSm,
           Material(
             color: AppColors.grey5,
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: AppRadius.cardCompactRadius,
             child: InkWell(
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: AppRadius.cardCompactRadius,
               onTap: () => _openLesson(extraLessons[i]),
               child: Container(
                 padding: AppSpacing.allSm,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: AppRadius.cardCompactRadius,
                   border: AppBorders.hairline(),
                 ),
                 child: Row(
@@ -469,7 +463,7 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
           ),
           actions: <Widget>[
             Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.md),
+              padding: AppSpacing.only(right: AppSpacing.md),
               child: GrammarCefrBadge(level: cefrLevel),
             ),
           ],
@@ -481,7 +475,7 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
                 )
               : _error != null
               ? Padding(
-                  padding: EdgeInsets.all(horizontalPad),
+                  padding: AppSpacing.all(horizontalPad),
                   child: LearningError(
                     _error!,
                     retry: () => _fetch(force: true),
@@ -553,7 +547,7 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
       child: ListView(
         controller: _scrollController,
         primary: false,
-        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+        padding: AppSpacing.only(bottom: AppSpacing.lg),
         children: <Widget>[
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -586,9 +580,7 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
                     ),
                     if (sections.isNotEmpty)
                       Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: horizontalPad,
-                        ),
+                        padding: AppSpacing.symmetric(horizontal: horizontalPad),
                         child: sections.first,
                       ),
                   ],
@@ -598,7 +590,12 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
           ),
           for (int i = 1; i < sections.length; i++)
             Padding(
-              padding: EdgeInsets.fromLTRB(horizontalPad, 10, horizontalPad, 0),
+              padding: AppSpacing.fromLTRB(
+                horizontalPad,
+                AppSpacing.s10,
+                horizontalPad,
+                0,
+              ),
               child: sections[i],
             ),
         ],

@@ -4,7 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart' show Json;
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/contextual_lookup_text.dart' show LookupScope;
 import '../grammar/grammar_controller.dart';
@@ -310,7 +313,7 @@ Future<void> showCefrMilestoneDetailSheet({
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.transparent,
+    backgroundColor: AppColors.transparent,
     builder: (BuildContext sheetContext) {
       final Widget sheet = FractionallySizedBox(
         heightFactor: 0.86,
@@ -670,7 +673,7 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
             key: const Key('cefrMilestoneDetailSheet'),
             decoration: const BoxDecoration(
               color: AppColors.grey25,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              borderRadius: AppRadius.topXl,
             ),
             clipBehavior: Clip.antiAlias,
             child: ScaffoldMessenger(

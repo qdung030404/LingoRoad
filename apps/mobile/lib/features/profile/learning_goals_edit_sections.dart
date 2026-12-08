@@ -61,7 +61,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < kinds.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
+            if (i > 0) AppSpacing.gapH8,
             _SkillKindCard(
               key: ValueKey('kind-chip-${kinds[i]}'),
               kind: kinds[i],
@@ -79,7 +79,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
     for (var i = 0; i < kinds.length; i += 2) {
       final left = kinds[i];
       final right = i + 1 < kinds.length ? kinds[i + 1] : null;
-      if (rows.isNotEmpty) rows.add(const SizedBox(height: 8));
+      if (rows.isNotEmpty) rows.add(AppSpacing.gapH8);
       rows.add(
         IntrinsicHeight(
           child: Row(
@@ -95,7 +95,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                   onTap: _saving ? null : () => toggleKind(left),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Expanded(
                 child: right == null
                     ? const SizedBox.shrink()
@@ -144,7 +144,10 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                 // Drag handle indicator
                 Center(
                   child: Container(
-                    margin: const EdgeInsets.only(top: 10, bottom: 4),
+                    margin: AppSpacing.only(
+                      top: AppSpacing.s10,
+                      bottom: AppSpacing.xs,
+                    ),
                     width: 40,
                     height: 4,
                     decoration: const BoxDecoration(
@@ -155,7 +158,12 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                 ),
                 // Header
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 10, 14),
+                  padding: AppSpacing.fromLTRB(
+                    AppSpacing.s20,
+                    AppSpacing.s6,
+                    AppSpacing.s10,
+                    AppSpacing.s14,
+                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -175,11 +183,11 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                     ),
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            AppSpacing.gapH4,
                             Text(
                               'Tự động đồng bộ vào kế hoạch học mỗi ngày',
                               style: designText(
-                                14,
+                                AppTextSizes.base,
                                 color: ProfilePalette.muted,
                                 height: 1.35,
                               ),
@@ -187,7 +195,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      AppSpacing.gapW8,
                       IconButton(
                         key: const Key('goalsBackButton'),
                         tooltip: 'Đóng',
@@ -195,7 +203,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                           minWidth: 48,
                           minHeight: 48,
                         ),
-                        padding: EdgeInsets.zero,
+                        padding: AppSpacing.zero,
                         onPressed: _saving ? null : _handleBackPressed,
                         icon: Container(
                           width: 38,
@@ -220,14 +228,19 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                 Flexible(
                   child: SingleChildScrollView(
                     controller: _scrollController,
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+                    padding: AppSpacing.fromLTRB(
+                      AppSpacing.s20,
+                      AppSpacing.md,
+                      AppSpacing.s20,
+                      AppSpacing.s18,
+                    ),
                     child: LayoutBuilder(
                       builder: (context, constraints) => Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (_saveError != null) ...[
                             _GoalsErrorBanner(message: _saveError!),
-                            const SizedBox(height: 14),
+                            AppSpacing.gapH14,
                           ],
                           if (_conflict != null) ...[
                             _ConflictResolutionCard(
@@ -236,7 +249,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                   ? null
                                   : () => _applyServerVersion(_conflict!),
                             ),
-                            const SizedBox(height: 14),
+                            AppSpacing.gapH14,
                           ],
                           Text(
                             'Mục đích học',
@@ -245,9 +258,9 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                               color: ProfilePalette.ink,
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          AppSpacing.gapH10,
                           _buildPurposeGrid(constraints),
-                          const SizedBox(height: 20),
+                          AppSpacing.gapH20,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -260,22 +273,20 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              AppSpacing.gapW8,
                               ConstrainedBox(
                                 constraints: BoxConstraints(
                                   maxWidth: constraints.maxWidth * 0.52,
                                 ),
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 11,
-                                    vertical: 5,
+                                  padding: AppSpacing.symmetric(
+                                    horizontal: AppSpacing.s11,
+                                    vertical: AppSpacing.s5,
                                   ),
-                                  decoration: BoxDecoration(
+                                  decoration: const BoxDecoration(
                                     color: AppColors.primary25,
                                     borderRadius: AppRadius.tagRadius,
-                                    border: Border.all(
-                                      color: AppColors.primary100,
-                                    ),
+                                    border: AppBorders.primarySoft,
                                   ),
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
@@ -283,7 +294,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                       cefrLabelWithDescriptor(_draftCefr),
                                       key: const Key('goalsCefrBadgeValue'),
                                       style: designText(
-                                        13.5,
+                                        AppTextSizes.md,
                                         weight: FontWeight.w700,
                                         color: ProfilePalette.accent,
                                         height: 1.2,
@@ -294,9 +305,9 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          AppSpacing.gapH10,
                           _buildCefrSelector(),
-                          const SizedBox(height: 20),
+                          AppSpacing.gapH20,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -309,22 +320,20 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              AppSpacing.gapW8,
                               ConstrainedBox(
                                 constraints: BoxConstraints(
                                   maxWidth: constraints.maxWidth * 0.54,
                                 ),
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 11,
-                                    vertical: 5,
+                                  padding: AppSpacing.symmetric(
+                                    horizontal: AppSpacing.s11,
+                                    vertical: AppSpacing.s5,
                                   ),
-                                  decoration: BoxDecoration(
+                                  decoration: const BoxDecoration(
                                     color: AppColors.primary25,
                                     borderRadius: AppRadius.tagRadius,
-                                    border: Border.all(
-                                      color: AppColors.primary100,
-                                    ),
+                                    border: AppBorders.primarySoft,
                                   ),
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
@@ -333,7 +342,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                       key: const Key('goalsMinutesBadgeValue'),
                                       style:
                                           designText(
-                                            13.5,
+                                            AppTextSizes.md,
                                             weight: FontWeight.w700,
                                             color: ProfilePalette.accent,
                                             height: 1.2,
@@ -348,9 +357,9 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          AppSpacing.gapH10,
                           _buildMinutesSelector(),
-                          const SizedBox(height: 20),
+                          AppSpacing.gapH20,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -363,7 +372,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              AppSpacing.gapW8,
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -371,7 +380,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                     'Đã chọn ${_draftKinds.length}/${allPreferredLearningKinds.length}',
                                     style:
                                         designText(
-                                          13.5,
+                                          AppTextSizes.md,
                                           weight: FontWeight.w600,
                                           color: ProfilePalette.muted,
                                         ).copyWith(
@@ -381,7 +390,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                         ),
                                   ),
                                   if (_draftKinds.isNotEmpty) ...[
-                                    const SizedBox(width: 10),
+                                    AppSpacing.gapW10,
                                     InkWell(
                                       key: const Key('goalsResetKindOrder'),
                                       onTap: _saving
@@ -390,16 +399,16 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                               _draftKinds.clear();
                                               _saveError = null;
                                             }),
-                                      borderRadius: BorderRadius.circular(8),
+                                      borderRadius: AppRadius.tagRadius,
                                       child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 4,
-                                          vertical: 2,
+                                        padding: AppSpacing.symmetric(
+                                          horizontal: AppSpacing.xs,
+                                          vertical: AppSpacing.xxs,
                                         ),
                                         child: Text(
                                           'Đặt lại',
                                           style: designText(
-                                            13.5,
+                                            AppTextSizes.md,
                                             weight: FontWeight.w700,
                                             color: ProfilePalette.accent,
                                           ),
@@ -411,7 +420,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          AppSpacing.gapH10,
                           _buildPreferredKindsGrid(constraints),
                         ],
                       ),
@@ -420,10 +429,15 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                 ),
                 // Pinned footer action
                 Container(
-                  padding: EdgeInsets.fromLTRB(20, 12, 20, bottomInset),
-                  decoration: const BoxDecoration(
+                  padding: AppSpacing.fromLTRB(
+                    AppSpacing.s20,
+                    AppSpacing.s12,
+                    AppSpacing.s20,
+                    bottomInset,
+                  ),
+                  decoration: BoxDecoration(
                     color: ProfilePalette.paper,
-                    border: Border(top: BorderSide(color: ProfilePalette.line)),
+                    border: Border(top: AppBorders.side(ProfilePalette.line)),
                   ),
                   child: _buildSaveAction(),
                 ),

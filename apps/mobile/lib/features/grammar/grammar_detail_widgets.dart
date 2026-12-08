@@ -3,6 +3,7 @@ import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart' show designHeading, designText;
@@ -13,10 +14,10 @@ part 'grammar_detail_sections.dart';
 
 
 const double _detailHeadingSize = 17;
-const double _detailBodySize = 16;
-const double _detailAnnotationSize = 14;
-const double _detailMetadataSize = 13;
-const Color _detailWarningText = Color(0xFF85480D);
+const double _detailBodySize = AppTextSizes.xl;
+const double _detailAnnotationSize = AppTextSizes.base;
+const double _detailMetadataSize = AppTextSizes.mdSm;
+const Color _detailWarningText = AppColors.amber920;
 
 /// Splits a raw grammar formula string into readable branches and expands
 /// shared complement tails across copula conjugation branches (e.g. `to be`).
@@ -191,8 +192,8 @@ class GrammarHeroGradientBackdrop extends StatelessWidget {
 
   final double fadeHeight;
 
-  static const Color _topGreen = Color(0xFF163821);
-  static const Color _midGreen = Color(0xFF2B6040);
+  static const Color _topGreen = AppColors.emeraldDeep800;
+  static const Color _midGreen = AppColors.emeraldDeep400;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -222,9 +223,9 @@ class GrammarHeroGradientBackdrop extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: <Color>[
                 _midGreen,
-                Color(0xFF4B8260),
-                Color(0xFF9AC9AA),
-                Color(0xFFD9EDE0),
+                AppColors.emeraldSage,
+                AppColors.emeraldMint240,
+                AppColors.mint160,
                 AppColors.grey25,
               ],
               stops: <double>[0, 0.24, 0.56, 0.82, 1],
@@ -237,7 +238,10 @@ class GrammarHeroGradientBackdrop extends StatelessWidget {
           gradient: RadialGradient(
             center: Alignment(0.68, -0.78),
             radius: 0.78,
-            colors: <Color>[Color(0x40A6F0C0), Color(0x00A6F0C0)],
+            colors: <Color>[
+              AppColors.heroGlowMint25,
+              AppColors.heroGlowMint00,
+            ],
           ),
         ),
       ),
@@ -255,10 +259,10 @@ class GrammarHeroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
-    final double hPad = isNarrow ? 12 : 16;
+    final double hPad = isNarrow ? AppSpacing.s12 : AppSpacing.md;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 6, hPad, 0),
+      padding: AppSpacing.fromLTRB(hPad, AppSpacing.s6, hPad, 0),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
@@ -267,14 +271,14 @@ class GrammarHeroHeader extends StatelessWidget {
             children: <Widget>[
               if (detail.parent != null) ...<Widget>[
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 3,
+                  padding: AppSpacing.symmetric(
+                    horizontal: AppSpacing.s10,
+                    vertical: AppSpacing.s3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0x29FFFFFF),
+                    color: AppColors.white16,
                     borderRadius: AppRadius.pill,
-                    border: Border.all(color: const Color(0x47FFFFFF)),
+                    border: AppBorders.solid(AppColors.white28),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -282,18 +286,18 @@ class GrammarHeroHeader extends StatelessWidget {
                       const Icon(
                         Icons.menu_book_outlined,
                         size: 13,
-                        color: Colors.white,
+                        color: AppColors.white,
                       ),
-                      const SizedBox(width: 5),
+                      AppSpacing.gapW5,
                       Flexible(
                         child: Text(
                           detail.parent!.titleVi,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: designText(
-                            12,
+                            AppTextSizes.sm,
                             weight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppColors.white,
                             height: 1.2,
                           ),
                         ),
@@ -301,7 +305,7 @@ class GrammarHeroHeader extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
               ],
               Text(
                 detail.titleVi,
@@ -309,33 +313,33 @@ class GrammarHeroHeader extends StatelessWidget {
                 style: learningDetailTitleStyle(context),
               ),
               if (detail.titleEn.trim().isNotEmpty) ...<Widget>[
-                const SizedBox(height: 3),
+                AppSpacing.gapH3,
                 Text(
                   detail.titleEn,
                   textAlign: TextAlign.center,
                   style: designText(
-                    15,
+                    AppTextSizes.lg,
                     weight: FontWeight.w600,
-                    color: const Color(0xFFD2F4DD),
+                    color: AppColors.mint185,
                     height: 1.3,
                   ),
                 ),
               ],
               if (detail.summaryVi.trim().isNotEmpty) ...<Widget>[
-                const SizedBox(height: 6),
+                AppSpacing.gapH6,
                 Text(
                   detail.summaryVi,
                   textAlign: TextAlign.center,
                   style:
                       designText(
-                        15,
+                        AppTextSizes.lg,
                         weight: FontWeight.w500,
-                        color: const Color(0xEBFFFFFF),
+                        color: AppColors.white92,
                         height: 1.4,
                       ).copyWith(
                         shadows: const <Shadow>[
                           Shadow(
-                            color: Color(0x2E091A10),
+                            color: AppColors.forestCanopy18,
                             blurRadius: 6,
                             offset: Offset(0, 1),
                           ),
@@ -377,23 +381,21 @@ class GrammarDetailSectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
     final EdgeInsets pad = isNarrow
-        ? const EdgeInsets.all(12)
-        : const EdgeInsets.all(14);
+        ? AppSpacing.cardCompactPadding
+        : AppSpacing.all14;
 
     return Container(
       padding: pad,
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: elevated
-            ? <BoxShadow>[
-                BoxShadow(
-                  color: const Color(0xFF132C1C).withValues(alpha: 0.09),
-                  offset: const Offset(0, 5),
-                  blurRadius: 15,
-                ),
-              ]
+            ? AppShadows.single(
+                color: AppColors.emeraldDeep850.withValues(alpha: 0.09),
+                offset: const Offset(0, 5),
+                blurRadius: 15,
+              )
             : AppShadows.level1,
       ),
       child: Column(
@@ -406,17 +408,12 @@ class GrammarDetailSectionCard extends StatelessWidget {
                 height: 30,
                 decoration: BoxDecoration(
                   color: iconBackground,
-                  borderRadius: AppRadius.cardSm.copyWith(
-                    topLeft: const Radius.circular(10),
-                    topRight: const Radius.circular(10),
-                    bottomLeft: const Radius.circular(10),
-                    bottomRight: const Radius.circular(10),
-                  ),
+                  borderRadius: AppRadius.smRadius,
                 ),
                 alignment: Alignment.center,
                 child: Icon(icon, size: 16, color: iconColor),
               ),
-              const SizedBox(width: 9),
+              AppSpacing.gapW9,
               Expanded(
                 child: Text(
                   title,
@@ -428,13 +425,10 @@ class GrammarDetailSectionCard extends StatelessWidget {
                 ),
               ),
               if (trailingBadge != null) ...<Widget>[
-                const SizedBox(width: 8),
+                AppSpacing.gapW8,
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
+                  padding: AppSpacing.pillSmPadding,
+                  decoration: const BoxDecoration(
                     color: AppColors.grey50,
                     borderRadius: AppRadius.pill,
                   ),
@@ -451,7 +445,7 @@ class GrammarDetailSectionCard extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           ...children,
         ],
       ),
@@ -475,36 +469,36 @@ class GrammarFormulasSection extends StatelessWidget {
   final String Function(GrammarFormula) labelBuilder;
   final bool elevated;
 
-  static const Color _blueBg = Color(0xFFEFF6FF);
-  static const Color _blueFg = Color(0xFF1D4ED8);
+  static const Color _blueBg = AppColors.blue60;
+  static const Color _blueFg = AppColors.blue650;
 
   ({String sign, Color bg, Color border, Color signBg, Color labelColor})
   _paletteForForm(String form) => switch (form) {
     'NEGATIVE' => (
       sign: '−',
-      bg: const Color(0xFFFFFBFB),
-      border: const Color(0xFFF4D5D7),
+      bg: AppColors.error5,
+      border: AppColors.error30,
       signBg: AppColors.error0,
       labelColor: AppColors.error200,
     ),
     'QUESTION' => (
       sign: '?',
-      bg: const Color(0xFFFAFBFD),
-      border: const Color(0xFFD5E4FA),
+      bg: AppColors.slate5,
+      border: AppColors.blue200,
       signBg: _blueBg,
       labelColor: _blueFg,
     ),
     'NOTE' => (
       sign: 'i',
-      bg: const Color(0xFFFFFDF8),
-      border: const Color(0xFFF5DEC0),
+      bg: AppColors.amber5,
+      border: AppColors.amber120,
       signBg: AppColors.warning0,
       labelColor: _detailWarningText,
     ),
     _ => (
       sign: '+',
-      bg: const Color(0xFFFAFDFB),
-      border: const Color(0xFFCFE9D8),
+      bg: AppColors.mint10,
+      border: AppColors.mint190,
       signBg: AppColors.primary50,
       labelColor: AppColors.primary800,
     ),
@@ -528,23 +522,21 @@ class GrammarFormulasSection extends StatelessWidget {
       elevated: elevated,
       children: <Widget>[
         for (int i = 0; i < formulas.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: 10),
+          if (i > 0) AppSpacing.gapH10,
           _buildFormulaItem(formulas[i], formulaStyle),
         ],
         if (legend.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-            decoration: BoxDecoration(
+            padding: AppSpacing.symmetric(
+              horizontal: AppSpacing.s11,
+              vertical: AppSpacing.s9,
+            ),
+            decoration: const BoxDecoration(
               color: AppColors.grey25,
-              borderRadius: AppRadius.cardSm.copyWith(
-                topLeft: const Radius.circular(10),
-                topRight: const Radius.circular(10),
-                bottomLeft: const Radius.circular(10),
-                bottomRight: const Radius.circular(10),
-              ),
-              border: Border.all(color: AppColors.grey100),
+              borderRadius: AppRadius.smRadius,
+              border: AppBorders.subtle,
             ),
             child: Wrap(
               spacing: 10,
@@ -565,13 +557,13 @@ class GrammarFormulasSection extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 1,
+                        padding: AppSpacing.symmetric(
+                          horizontal: AppSpacing.s5,
+                          vertical: AppSpacing.s1,
                         ),
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: AppColors.primary25,
-                          borderRadius: BorderRadius.circular(5),
+                          borderRadius: AppRadius.badgeSmRadius,
                         ),
                         child: Text(
                           entry.token,
@@ -583,7 +575,7 @@ class GrammarFormulasSection extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      AppSpacing.gapW4,
                       Flexible(
                         child: Text(
                           entry.label,
@@ -610,11 +602,14 @@ class GrammarFormulasSection extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      padding: AppSpacing.symmetric(
+        horizontal: AppSpacing.s12,
+        vertical: AppSpacing.s11,
+      ),
       decoration: BoxDecoration(
         color: palette.bg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border),
+        borderRadius: AppRadius.mdRadius,
+        border: AppBorders.solid(palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -623,7 +618,10 @@ class GrammarFormulasSection extends StatelessWidget {
             children: <Widget>[
               Container(
                 constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                padding: AppSpacing.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.xxs,
+                ),
                 decoration: BoxDecoration(
                   color: palette.signBg,
                   borderRadius: AppRadius.xsRadius,
@@ -639,7 +637,7 @@ class GrammarFormulasSection extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 7),
+              AppSpacing.gapW7,
               Expanded(
                 child: Text(
                   labelBuilder(item),
@@ -653,12 +651,12 @@ class GrammarFormulasSection extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           for (int b = 0; b < branches.length; b++) ...<Widget>[
             if (b > 0) ...<Widget>[
-              const SizedBox(height: 4),
+              AppSpacing.gapH4,
               const _DashedRuleDivider(),
-              const SizedBox(height: 4),
+              AppSpacing.gapH4,
             ],
             ContextualLookupText.rich(
               TextSpan(
@@ -670,27 +668,30 @@ class GrammarFormulasSection extends StatelessWidget {
             ),
           ],
           if (item.noteVi != null) ...<Widget>[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-              decoration: BoxDecoration(
+              padding: AppSpacing.symmetric(
+                horizontal: AppSpacing.s9,
+                vertical: AppSpacing.s7,
+              ),
+              decoration: const BoxDecoration(
                 color: AppColors.grey25,
-                borderRadius: BorderRadius.circular(9),
-                border: Border.all(color: AppColors.grey100),
+                borderRadius: AppRadius.controlSmRadius,
+                border: AppBorders.subtle,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   const Padding(
-                    padding: EdgeInsets.only(top: 1),
+                    padding: AppSpacing.top1,
                     child: Icon(
                       Icons.lightbulb_outline_rounded,
                       size: 14,
                       color: AppColors.primary700,
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  AppSpacing.gapW6,
                   Expanded(
                     child: Text(
                       item.noteVi!,

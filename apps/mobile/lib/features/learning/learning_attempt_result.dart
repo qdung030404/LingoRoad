@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -69,7 +71,7 @@ class LearningAttemptResultView extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: AppSpacing.top12,
       child: CustomAppButton(
         key: const Key('learningAskAiMistakesButton'),
         text: 'Nhờ AI giải thích $wrong câu sai & luyện bù',
@@ -136,7 +138,7 @@ class LearningAttemptResultView extends StatelessWidget {
         ],
       ),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         children: [
           if (controller.error != null)
             LearningError(
@@ -145,13 +147,13 @@ class LearningAttemptResultView extends StatelessWidget {
             ),
           if (levelChange != null) ...[
             _levelChangeBanner(levelChange),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
           ],
           learningHeading(attempt.lesson.title, size: 28),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           if (attempt.content['passage'] case final String passage) ...[
             PassageCard(passage: passage, practice: true),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
           ],
           LearningCard(
             children: [
@@ -166,7 +168,7 @@ class LearningAttemptResultView extends StatelessWidget {
               _buildAiMistakeCoachButton(context),
             ],
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           if (attempt.content['transcript'] case final String transcript) ...[
             LearningCard(
               children: [
@@ -181,7 +183,7 @@ class LearningAttemptResultView extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
           ],
           for (final (qIndex, q) in attempt.questions.indexed) ...[
             LearningResultQuestionCard(
@@ -190,7 +192,7 @@ class LearningAttemptResultView extends StatelessWidget {
               options: learningItems(q['options']),
               answer: attempt.answer(q['id'] as String),
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
           ],
         ],
       ),
@@ -235,7 +237,7 @@ class LearningAttemptResultView extends StatelessWidget {
                     ),
                   ),
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           LayoutBuilder(
             builder: (context, constraints) {
               final retry = CustomAppButton(
@@ -280,7 +282,7 @@ class LearningAttemptResultView extends StatelessWidget {
         ],
       ),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         children: [
           if (controller.error != null)
             LearningError(
@@ -289,19 +291,19 @@ class LearningAttemptResultView extends StatelessWidget {
             ),
           if (levelChange != null) ...[
             _levelChangeBanner(levelChange),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
           ],
           learningHeading(attempt.lesson.title, size: 28),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           learningBody(
             isListening
                 ? 'Kết quả lượt luyện tập đã được lưu. Bạn có thể xem lại đáp án và nghe lại từng đoạn hội thoại.'
                 : 'Kết quả lượt luyện tập đã được lưu. Bạn có thể xem lại đáp án và dẫn chứng trong bài.',
             size: 14,
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           FigmaCard(
-            padding: const EdgeInsets.all(20),
+            padding: AppSpacing.all20,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -317,7 +319,7 @@ class LearningAttemptResultView extends StatelessWidget {
                       ),
                       child: const FigmaAsset('practice/imgFrame74', size: 40),
                     ),
-                    const SizedBox(width: 14),
+                    AppSpacing.gapW14,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,7 +332,7 @@ class LearningAttemptResultView extends StatelessWidget {
                               color: AppColors.primary700,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          AppSpacing.gapH4,
                           learningHeading(
                             '${result['correctCount']}/${result['totalQuestions']} câu đúng',
                             size: 26,
@@ -339,14 +341,14 @@ class LearningAttemptResultView extends StatelessWidget {
                       ),
                     ),
                     if (attempt.lesson.cefrLevel case final String level) ...[
-                      const SizedBox(width: 12),
+                      AppSpacing.gapW12,
                       PreviewLevelBadge(label: level),
                     ],
                   ],
                 ),
                 if (attempt.questions.isNotEmpty) ...[
                   const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    padding: AppSpacing.vertical16,
                     child: Divider(height: 1, color: AppColors.grey100),
                   ),
                   Wrap(
@@ -366,9 +368,9 @@ class LearningAttemptResultView extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           FigmaCard(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.allMd,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
@@ -410,13 +412,11 @@ class LearningAttemptResultView extends StatelessWidget {
   }
 
   Widget _resultQuestionChip(int number, bool isRight) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    padding: AppSpacing.pillPadding,
     decoration: BoxDecoration(
       color: isRight ? AppColors.primary25 : AppColors.warning0,
       borderRadius: AppRadius.tagRadius,
-      border: Border.all(
-        color: isRight ? AppColors.primary200 : const Color(0xFFFFCC01),
-      ),
+      border: AppBorders.solid(isRight ? AppColors.primary200 : AppColors.amber400),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -427,13 +427,13 @@ class LearningAttemptResultView extends StatelessWidget {
               : 'review/imgVuesaxLinearInfoCircle',
           size: 16,
         ),
-        const SizedBox(width: 6),
+        AppSpacing.gapW6,
         Text(
           'Câu $number',
           style: designText(
             13,
             weight: FontWeight.w500,
-            color: isRight ? const Color(0xFF0A5D21) : const Color(0xFFCA8A04),
+            color: isRight ? AppColors.emeraldForest : AppColors.amber600,
           ),
         ),
       ],
@@ -452,7 +452,7 @@ class LearningAttemptResultView extends StatelessWidget {
         ),
         child: FigmaAsset(asset, size: iconSize),
       ),
-      const SizedBox(width: 12),
+      AppSpacing.gapW12,
       Expanded(
         child: Text(
           text,
@@ -473,22 +473,20 @@ class LearningAttemptResultView extends StatelessWidget {
     final toCefr = change['to'] as String? ?? '';
     return Container(
       key: const Key('learningLevelChangeBanner'),
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.allMd,
       decoration: BoxDecoration(
-        color: isUp ? AppColors.primary25 : const Color(0xFFFFF8E6),
+        color: isUp ? AppColors.primary25 : AppColors.amber35,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(
-          color: isUp ? AppColors.primary300 : const Color(0xFFF3C669),
-        ),
+        border: AppBorders.solid(isUp ? AppColors.primary300 : AppColors.amber140),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             isUp ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-            color: isUp ? AppColors.primary700 : const Color(0xFF9A6700),
+            color: isUp ? AppColors.primary700 : AppColors.amber800,
           ),
-          const SizedBox(width: 12),
+          AppSpacing.gapW12,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -503,7 +501,7 @@ class LearningAttemptResultView extends StatelessWidget {
                     color: AppColors.grey900,
                   ),
                 ),
-                const SizedBox(height: 4),
+                AppSpacing.gapH4,
                 Text(
                   isUp
                       ? '2 bài Đọc khác nhau đạt từ 80%. Kế hoạch tiếp theo sẽ ưu tiên mức $toCefr.'

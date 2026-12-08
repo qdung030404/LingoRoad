@@ -115,9 +115,9 @@ class _SkillsSection extends StatelessWidget {
             color: ProfilePalette.ink,
           ).copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.35),
         ),
-        const SizedBox(height: 14),
+        AppSpacing.gapH14,
         for (var i = 0; i < skills.length; i++) ...[
-          if (i > 0) const SizedBox(height: 12),
+          if (i > 0) AppSpacing.gapH12,
           _FigmaSkillRow(
             skill: skills[i],
             targetCefr: targetCefr,
@@ -125,7 +125,7 @@ class _SkillsSection extends StatelessWidget {
           ),
         ],
         if (hasPlacement && showRetakeButton) ...[
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           SizedBox(
             height: 48,
             width: double.infinity,
@@ -134,11 +134,9 @@ class _SkillsSection extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 backgroundColor: ProfilePalette.paper,
                 foregroundColor: ProfilePalette.ink,
-                side: const BorderSide(
-                  color: ProfilePalette.retakeButtonBorder,
-                ),
+                side: AppBorders.side(ProfilePalette.retakeButtonBorder),
                 shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: AppSpacing.horizontal20,
               ),
               onPressed: onRetakePlacement,
               child: Text(
@@ -192,7 +190,7 @@ class _FigmaSkillRow extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: iconBg,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: AppRadius.tagRadius,
             ),
             alignment: Alignment.center,
             child: _FigmaBulkSkillIcon(
@@ -201,7 +199,7 @@ class _FigmaSkillRow extends StatelessWidget {
               size: 20,
             ),
           ),
-          SizedBox(width: isNarrow ? 8 : 10),
+          isNarrow ? AppSpacing.gapW8 : AppSpacing.gapW10,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,7 +215,7 @@ class _FigmaSkillRow extends StatelessWidget {
                   ),
                 ),
                 if (assessed) ...[
-                  const SizedBox(height: 3),
+                  AppSpacing.gapH3,
                   if (adaptive)
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -227,7 +225,7 @@ class _FigmaSkillRow extends StatelessWidget {
                           size: 15,
                           color: ProfilePalette.skillRowAdaptiveColor,
                         ),
-                        const SizedBox(width: 4),
+                        AppSpacing.gapW4,
                         Flexible(
                           child: Text(
                             skill.sourceText,
@@ -257,7 +255,7 @@ class _FigmaSkillRow extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: isNarrow ? 6 : 8),
+          isNarrow ? AppSpacing.gapW6 : AppSpacing.gapW8,
           if (!assessed)
             Text(
               skill.sourceText,
@@ -278,7 +276,7 @@ class _FigmaSkillRow extends StatelessWidget {
                   targetLevel: targetCefr,
                   compact: isNarrow,
                 ),
-                SizedBox(width: isNarrow ? 6 : 8),
+                isNarrow ? AppSpacing.gapW6 : AppSpacing.gapW8,
                 Container(
                   width: 32,
                   height: 32,
@@ -286,25 +284,23 @@ class _FigmaSkillRow extends StatelessWidget {
                     color: adaptive
                         ? ProfilePalette.skillRowAdaptiveColor
                         : ProfilePalette.skillRowAdaptiveBg,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.grey50),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x0D1A2029),
-                        blurRadius: 1.5,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
+                    borderRadius: AppRadius.tagRadius,
+                    border: AppBorders.solid(AppColors.grey50),
+                    boxShadow: AppShadows.single(
+                      color: AppColors.grey900Alpha05,
+                      blurRadius: 1.5,
+                      offset: const Offset(0, 1),
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     skill.level!,
                     style:
                         designText(
-                          12.5,
+                          AppTextSizes.smPlus,
                           weight: FontWeight.w600,
                           color: adaptive
-                              ? Colors.white
+                              ? AppColors.white
                               : ProfilePalette.skillRowAdaptiveColor,
                           height: 1.1,
                         ).copyWith(
@@ -342,14 +338,14 @@ class _SkillCefrMiniBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < allCefrLevels.length; i++) ...[
-            if (i > 0) const SizedBox(width: 2),
+            if (i > 0) AppSpacing.gapW2,
             if (i <= skillIdx)
               Container(
                 width: segWidth,
                 height: 6,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: ProfilePalette.skillRowAdaptiveColor,
-                  borderRadius: BorderRadius.circular(64),
+                  borderRadius: AppRadius.orbRadius,
                 ),
               )
             else if (i <= targetIdx)
@@ -362,9 +358,9 @@ class _SkillCefrMiniBar extends StatelessWidget {
               Container(
                 width: segWidth,
                 height: 6,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: ProfilePalette.skillSegmentFuture,
-                  borderRadius: BorderRadius.circular(64),
+                  borderRadius: AppRadius.orbRadius,
                 ),
               ),
           ],
@@ -388,7 +384,7 @@ class _DashedStadiumPainter extends CustomPainter {
     );
     final rrect = RRect.fromRectAndRadius(
       rect,
-      Radius.circular(rect.height / 2),
+      AppRadius.point(rect.height / 2),
     );
     final path = Path()..addRRect(rrect);
     final paint = Paint()

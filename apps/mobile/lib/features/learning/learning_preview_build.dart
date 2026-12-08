@@ -80,8 +80,8 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Color(0x00F4F7FB),
-                          Color(0xDCF4F7FB),
+                          AppColors.grey25Alpha00,
+                          AppColors.grey25Alpha86,
                           AppColors.grey25,
                         ],
                         stops: [0.0, 0.45, 0.78],
@@ -97,10 +97,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                 child: ValueListenableBuilder<int>(
                   valueListenable: selectedTab,
                   builder: (context, tab, _) => Padding(
-                    padding: const EdgeInsets.only(
-                      top: 24,
-                      bottom: PreviewNavigationBar.bottomPadding,
-                    ),
+                    padding: AppSpacing.only(top: 24, bottom: PreviewNavigationBar.bottomPadding),
                     child: PreviewNavigationBar(
                       selectedIndex: tab,
                       onSelected: switchTab,
@@ -125,7 +122,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                       ? SystemUiOverlayStyle.light
                       : SystemUiOverlayStyle.dark)
                   .copyWith(
-                    statusBarColor: Colors.transparent,
+                    statusBarColor: AppColors.transparent,
                     systemNavigationBarColor: AppColors.grey25,
                     systemNavigationBarIconBrightness: Brightness.dark,
                   ),
@@ -745,10 +742,10 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           ['Hello, Anna!', 'Học', 'Luyện tập', 'Tiến độ'][oldPage],
           style: designHeading(36, height: 1),
         ),
-        const SizedBox(height: 24),
+        AppSpacing.gapH24,
         if (restoreError != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: AppSpacing.bottom12,
             child: Text(restoreError!),
           ),
       ],
@@ -769,7 +766,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
             primary: false,
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
+                padding: AppSpacing.fromLTRB(16, 16, 16, 108),
                 sliver: SliverMainAxisGroup(
                   slivers: [
                     SliverToBoxAdapter(child: header),

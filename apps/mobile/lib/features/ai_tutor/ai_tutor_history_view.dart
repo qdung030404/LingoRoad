@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -47,7 +48,7 @@ class AiTutorHistoryView extends StatefulWidget {
 }
 
 class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
-  static const Color _activeSessionBackground = Color(0xFFF1FAF4);
+  static const Color _activeSessionBackground = AppColors.mint55;
   bool _showingBookmarks = false;
 
   List<TutorChatSession> get sessions => widget.sessions;
@@ -69,7 +70,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.grey0,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: AppColors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.dialogRadius,
         ),
@@ -117,7 +118,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.grey0,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: AppColors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.dialogRadius,
         ),
@@ -187,12 +188,12 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 10, bottom: 2),
-          child: Center(
+        Padding(
+          padding: AppSpacing.only(top: AppSpacing.s10, bottom: AppSpacing.xxs),
+          child: const Center(
             child: SizedBox(
-              width: 36,
-              height: 4,
+              width: AppSpacing.s20 + AppSpacing.md,
+              height: AppSpacing.xs,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: AppColors.grey300,
@@ -203,11 +204,11 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: AppSpacing.fromLTRB(
             AppSpacing.xs,
-            6,
+            AppSpacing.s6,
             AppSpacing.xs,
-            8,
+            AppSpacing.sm,
           ),
           child: Row(
             children: [
@@ -221,7 +222,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                 ),
               ),
               const AiTutorBrandAvatar(size: 32),
-              const SizedBox(width: 10),
+              AppSpacing.gapW10,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,7 +231,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                       'Lịch sử hội thoại',
                       style: designHeading(17, color: AppColors.grey900),
                     ),
-                    const SizedBox(height: 1),
+                    AppSpacing.gapH1,
                     Text(
                       '${sessions.length}/${AiTutorController.maxStoredSessions} đoạn chat trên thiết bị',
                       style: designText(12, color: AppColors.grey600),
@@ -260,14 +261,14 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: AppSpacing.fromLTRB(
             AppSpacing.md,
             0,
             AppSpacing.md,
-            10,
+            AppSpacing.s10,
           ),
           child: Container(
-            padding: const EdgeInsets.all(3),
+            padding: AppSpacing.all3,
             decoration: BoxDecoration(
               color: AppColors.grey100,
               borderRadius: AppRadius.pill,
@@ -299,7 +300,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
         const Divider(height: 1, color: AppColors.grey200),
         if (!_showingBookmarks)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: AppSpacing.fromLTRB(
               AppSpacing.md,
               AppSpacing.md,
               AppSpacing.md,
@@ -319,7 +320,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
               : sessions.isEmpty
               ? Center(
                   child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    padding: AppSpacing.allLg,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -345,7 +346,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                   ),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: AppSpacing.fromLTRB(
                     AppSpacing.md,
                     AppSpacing.xs,
                     AppSpacing.md,
@@ -368,16 +369,16 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                             ? null
                             : () => onSelectSession(session.id),
                         child: Container(
-                          padding: const EdgeInsets.fromLTRB(
-                            12,
-                            11,
-                            6,
-                            11,
+                          padding: AppSpacing.fromLTRB(
+                            AppSpacing.s12,
+                            AppSpacing.s11,
+                            AppSpacing.s6,
+                            AppSpacing.s11,
                           ),
                           decoration: BoxDecoration(
                             borderRadius: AppRadius.cardRadius,
-                            border: Border.all(
-                              color: isActive
+                            border: AppBorders.solid(
+                              isActive
                                   ? AppColors.primary300
                                   : AppColors.grey200,
                               width: isActive ? 1.2 : 1.0,
@@ -390,7 +391,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                               Container(
                                 width: 34,
                                 height: 34,
-                                margin: const EdgeInsets.only(top: 1),
+                                margin: AppSpacing.top1,
                                 decoration: BoxDecoration(
                                   color: isActive
                                       ? AppColors.primary25
@@ -405,7 +406,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                                       : AppColors.grey600,
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              AppSpacing.gapW10,
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -430,9 +431,9 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                                         if (isActive) ...[
                                           AppSpacing.gapXs,
                                           Container(
-                                            padding: const EdgeInsets.symmetric(
+                                            padding: AppSpacing.symmetric(
                                               horizontal: AppSpacing.sm,
-                                              vertical: 2,
+                                              vertical: AppSpacing.xxs,
                                             ),
                                             decoration: const BoxDecoration(
                                               color: AppColors.primary100,
@@ -506,7 +507,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
     if (items.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: AppSpacing.allLg,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -542,18 +543,18 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: AppSpacing.allMd,
       itemCount: items.length,
       separatorBuilder: (_, _) => AppSpacing.gapSm,
       itemBuilder: (context, index) {
         final bm = items[index];
         return Container(
           key: ValueKey('aiTutorBookmarkCard_${bm.messageKey}'),
-          padding: const EdgeInsets.all(13),
+          padding: AppSpacing.all13,
           decoration: BoxDecoration(
             color: AppColors.grey0,
             borderRadius: AppRadius.cardRadius,
-            border: Border.all(color: AppColors.grey200),
+            border: AppBorders.outline,
             boxShadow: AppShadows.level1,
           ),
           child: Column(
@@ -566,7 +567,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                     size: 16,
                     color: AppColors.primary700,
                   ),
-                  const SizedBox(width: 6),
+                  AppSpacing.gapW6,
                   Expanded(
                     child: Text(
                       bm.sessionTitle.isEmpty
@@ -599,7 +600,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
+              AppSpacing.gapH6,
               LookupScope(
                 enabled: false,
                 child: AiTutorRichMessageBody(

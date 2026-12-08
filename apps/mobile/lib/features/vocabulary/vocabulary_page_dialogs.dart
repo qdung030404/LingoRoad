@@ -38,23 +38,23 @@ class _QuickDictionarySearchCard extends StatelessWidget {
         Text(
           'Tra nhanh từ điển',
           style: designText(
-            13,
+            AppTextSizes.mdSm,
             weight: FontWeight.w700,
             color: AppColors.grey700,
           ),
         ),
-        const SizedBox(height: 8),
+        AppSpacing.gapH8,
         Material(
           color: AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.cardRadius,
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.cardRadius,
             onTap: onOpenLookup,
             child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.primary200),
+              padding: AppSpacing.all14,
+              decoration: const BoxDecoration(
+                borderRadius: AppRadius.cardRadius,
+                border: AppBorders.primaryLight,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,14 +74,14 @@ class _QuickDictionarySearchCard extends StatelessWidget {
                               ),
                             ),
                             if (phonetic.isNotEmpty || pos.isNotEmpty) ...[
-                              const SizedBox(height: 2),
+                              AppSpacing.gapH2,
                               Text(
                                 [
                                   if (phonetic.isNotEmpty) phonetic,
                                   if (pos.isNotEmpty) pos,
                                 ].join(' · '),
                                 style: designText(
-                                  12.5,
+                                  AppTextSizes.smPlus,
                                   color: AppColors.grey600,
                                 ),
                               ),
@@ -107,31 +107,31 @@ class _QuickDictionarySearchCard extends StatelessWidget {
                     ],
                   ),
                   if (definition.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                    AppSpacing.gapH6,
                     Text(
                       definition,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: designText(
-                        14,
+                        AppTextSizes.base,
                         color: AppColors.grey800,
                         height: 1.4,
                       ),
                     ),
                   ],
-                  const SizedBox(height: 10),
+                  AppSpacing.gapH10,
                   Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.bookmark_add_outlined,
                         size: 16,
                         color: AppColors.primary700,
                       ),
-                      const SizedBox(width: 6),
+                      AppSpacing.gapW6,
                       Text(
                         'Xem chi tiết & Lưu vào bộ từ',
                         style: designText(
-                          13,
+                          AppTextSizes.mdSm,
                           weight: FontWeight.w600,
                           color: AppColors.primary700,
                         ),
@@ -286,7 +286,10 @@ class _DeckFormState extends State<_DeckForm> {
               decoration: const InputDecoration(labelText: 'Tên bộ từ'),
             ),
             if (error != null)
-              Text(error!, style: const TextStyle(color: Colors.red)),
+              Text(
+                error!,
+                style: AppTextStyles.custom(color: AppColors.materialRed),
+              ),
             if (widget.controller.conflict)
               TextButton(
                 onPressed: busy

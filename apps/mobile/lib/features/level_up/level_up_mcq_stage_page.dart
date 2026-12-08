@@ -216,20 +216,15 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
           actions: [
             if (stage?.status == 'IN_PROGRESS' && stage?.expiresAt != null)
               Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.md),
+                padding: AppSpacing.only(right: AppSpacing.md),
                 child: Container(
                   key: const Key('levelUpMcqTimer'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
+                  padding: AppSpacing.chipSmPadding,
                   decoration: BoxDecoration(
                     color: isUrgent ? AppColors.error0 : AppColors.primary25,
                     borderRadius: AppRadius.tagRadius,
-                    border: Border.all(
-                      color: isUrgent
-                          ? AppColors.error100
-                          : AppColors.primary300,
+                    border: AppBorders.solid(
+                      isUrgent ? AppColors.error100 : AppColors.primary300,
                     ),
                   ),
                   child: Row(
@@ -284,10 +279,7 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
     final mediaUrl = question.mediaUrl;
 
     return ListView(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.horizontal(context),
-        vertical: AppSpacing.md,
-      ),
+      padding: AppSpacing.screenHorizontal(context).add(AppSpacing.vertical16),
       children: [
         Row(
           children: [
@@ -391,8 +383,8 @@ class _OptionTile extends StatelessWidget {
           padding: AppSpacing.allMd,
           decoration: BoxDecoration(
             borderRadius: AppRadius.cardSm,
-            border: Border.all(
-              color: selected ? AppColors.primary600 : AppColors.grey200,
+            border: AppBorders.solid(
+              selected ? AppColors.primary600 : AppColors.grey200,
               width: selected ? 1.5 : 1.0,
             ),
           ),
@@ -442,18 +434,15 @@ class _CompletedMcqView extends StatelessWidget {
     final timedOut = summary['timedOut'] == true;
 
     return ListView(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.horizontal(context),
-        vertical: AppSpacing.md,
-      ),
+      padding: AppSpacing.screenHorizontal(context).add(AppSpacing.vertical16),
       children: [
         Container(
           padding: AppSpacing.allLg,
           decoration: BoxDecoration(
             color: passed ? AppColors.success0 : AppColors.warning0,
             borderRadius: AppRadius.cardRadius,
-            border: Border.all(
-              color: passed ? AppColors.primary300 : AppColors.warning200,
+            border: AppBorders.solid(
+              passed ? AppColors.primary300 : AppColors.warning200,
             ),
           ),
           child: Column(

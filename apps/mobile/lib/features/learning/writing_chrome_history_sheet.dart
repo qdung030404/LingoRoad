@@ -22,7 +22,7 @@ Future<WritingHistorySheetAction?> showWritingTopicHistorySheet({
     backgroundColor: AppColors.grey25,
     clipBehavior: Clip.antiAlias,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: AppRadius.topXl,
     ),
     builder: (sheetContext) =>
         _WritingTopicHistorySheetContent(item: item, submissions: submissions),
@@ -45,7 +45,7 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
       case LevelEvaluationStatus.meetsExpectations:
         return (AppColors.primary25, AppColors.primary700);
       case LevelEvaluationStatus.needsImprovement:
-        return (AppColors.warning0, const Color(0xFF9A5500));
+        return (AppColors.warning0, AppColors.amber850);
     }
   }
 
@@ -62,7 +62,7 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
           Container(
             decoration: const BoxDecoration(
               color: AppColors.grey0,
-              border: Border(bottom: BorderSide(color: AppColors.grey100)),
+              border: Border(bottom: AppBorders.subtleSide),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -70,14 +70,14 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
                 Container(
                   width: 36,
                   height: 4,
-                  margin: const EdgeInsets.only(top: 10, bottom: 10),
+                  margin: AppSpacing.only(top: 10, bottom: 10),
                   decoration: const BoxDecoration(
-                    color: Color(0xFFCBD6DF),
+                    color: AppColors.slate170,
                     borderRadius: AppRadius.pill,
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 10, 12),
+                  padding: AppSpacing.fromLTRB(16, 0, 10, 12),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -92,7 +92,7 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
                                 height: 1.25,
                               ).copyWith(fontWeight: FontWeight.w700),
                             ),
-                            const SizedBox(height: 2),
+                            AppSpacing.gapH2,
                             Text(
                               '${item.displayTitle} · ${submissions.length} lần viết',
                               maxLines: 1,
@@ -106,20 +106,20 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      AppSpacing.gapW8,
                       SizedBox(
                         width: 44,
                         height: 44,
                         child: IconButton(
                           tooltip: 'Đóng',
-                          padding: EdgeInsets.zero,
+                          padding: AppSpacing.zero,
                           onPressed: () => Navigator.of(context).pop(),
                           icon: Container(
                             width: 36,
                             height: 36,
                             decoration: BoxDecoration(
                               color: AppColors.grey50,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: AppRadius.smRadius,
                             ),
                             alignment: Alignment.center,
                             child: const Icon(
@@ -140,14 +140,14 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
             child: SafeArea(
               top: false,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                padding: AppSpacing.fromLTRB(16, 14, 16, 20),
                 child: submissions.isEmpty
                     ? _buildEmptyState()
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for (var i = 0; i < submissions.length; i++) ...[
-                            if (i > 0) const SizedBox(height: 12),
+                            if (i > 0) AppSpacing.gapH12,
                             _buildSubmissionCard(
                               context,
                               submissions[i],
@@ -166,11 +166,11 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
 
   Widget _buildEmptyState() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      padding: AppSpacing.sheetPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -184,7 +184,7 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
               color: AppColors.grey900,
             ),
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           Text(
             'Sau khi gửi bài để AI đánh giá, tất cả các lần viết của chủ đề này sẽ được lưu tại đây để bạn theo dõi tiến bộ.',
             textAlign: TextAlign.center,
@@ -209,18 +209,16 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
 
     return Container(
       key: ValueKey('topicHistoryCard_${sub.id}'),
-      padding: const EdgeInsets.all(14),
+      padding: AppSpacing.all14,
       decoration: BoxDecoration(
         color: AppColors.grey0,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.grey100),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A142A1C),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        borderRadius: AppRadius.mdRadius,
+        border: AppBorders.subtle,
+        boxShadow: AppShadows.single(
+          color: AppColors.emeraldMist04,
+          blurRadius: 8,
+          offset: const Offset(0, 2),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,12 +242,9 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
                       ).copyWith(fontWeight: FontWeight.w700),
                     ),
                     if (isLatest) ...[
-                      const SizedBox(width: 6),
+                      AppSpacing.gapW6,
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
+                        padding: AppSpacing.pillXsPadding,
                         decoration: const BoxDecoration(
                           color: AppColors.primary25,
                           borderRadius: AppRadius.xsRadius,
@@ -268,10 +263,7 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 3,
-                  ),
+                  padding: AppSpacing.symmetric(horizontal: 9, vertical: 3),
                   decoration: BoxDecoration(
                     color: pillBg,
                     borderRadius: AppRadius.pill,
@@ -289,19 +281,19 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 4),
+          AppSpacing.gapH4,
           Text(
             trimmedEssay.isEmpty ? timeLabel : '$timeLabel · $words từ',
             style: designText(12.5, color: AppColors.grey700, height: 1.35),
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+            padding: AppSpacing.symmetric(horizontal: 11, vertical: 10),
             decoration: BoxDecoration(
               color: AppColors.grey25,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE9EEF4)),
+              borderRadius: AppRadius.smRadius,
+              border: AppBorders.solid(AppColors.slate80),
             ),
             child: Text(
               trimmedEssay.isNotEmpty
@@ -312,7 +304,7 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
               style: designText(13.5, color: AppColors.grey900, height: 1.48),
             ),
           ),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -374,7 +366,7 @@ class _SheetActionChip extends StatelessWidget {
       color: bg,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.tagRadius,
-        side: BorderSide(color: border),
+        side: AppBorders.side(border),
       ),
       child: InkWell(
         borderRadius: AppRadius.tagRadius,
@@ -382,12 +374,12 @@ class _SheetActionChip extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 38),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+            padding: AppSpacing.pillLgPadding,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, size: 15, color: fg),
-                const SizedBox(width: 5),
+                AppSpacing.gapW5,
                 Text(
                   label,
                   style: designText(

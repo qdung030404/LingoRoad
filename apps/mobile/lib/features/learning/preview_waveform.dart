@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 
 /// Rectangle geometry from Figma 47:9176; illustrative, not microphone analysis.
 class PreviewWaveform extends StatelessWidget {
@@ -61,7 +62,7 @@ class PreviewWaveform extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < heights.length; i++) ...[
-            if (i > 0) const SizedBox(width: 4.599),
+            if (i > 0) AppSpacing.gapW(4.599),
             Container(
               width: 3,
               height: heights[i],

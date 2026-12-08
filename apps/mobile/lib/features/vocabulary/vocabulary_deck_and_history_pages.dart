@@ -15,14 +15,14 @@ class VocabularyDeckPage extends StatefulWidget {
 class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
   static final SystemUiOverlayStyle _lightOverlay = SystemUiOverlayStyle.light
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.surfaceLight,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
 
   static final SystemUiOverlayStyle _darkOverlay = SystemUiOverlayStyle.dark
       .copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         systemNavigationBarColor: AppColors.surfaceLight,
         systemNavigationBarIconBrightness: Brightness.dark,
       );
@@ -383,9 +383,9 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                               totalWords: totalWords,
                               rememberedWords: rememberedWords,
                             ),
-                            const SizedBox(height: 14),
+                            AppSpacing.gapH14,
                             Padding(
-                              padding: EdgeInsets.symmetric(horizontal: hPad),
+                              padding: AppSpacing.symmetric(horizontal: hPad),
                               child: ValueListenableBuilder<TextEditingValue>(
                                 valueListenable: _searchController,
                                 builder:
@@ -422,7 +422,7 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                   ),
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 0),
+                      padding: AppSpacing.fromLTRB(hPad, AppSpacing.s10, hPad, 0),
                       child: VocabularyPendingNotice(
                         controller: widget.controller,
                         onResolved: () => load(),
@@ -432,14 +432,19 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                   if (error != null)
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 0),
+                        padding: AppSpacing.fromLTRB(
+                          hPad,
+                          AppSpacing.s12,
+                          hPad,
+                          0,
+                        ),
                         child: LearningError(error!, retry: () => load()),
                       ),
                     ),
                   if (loading && words.isEmpty)
                     const SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 48),
+                        padding: AppSpacing.vertical48,
                         child: Center(
                           child: CircularProgressIndicator(
                             color: AppColors.primary500,
@@ -450,7 +455,12 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                   else ...<Widget>[
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 10),
+                        padding: AppSpacing.fromLTRB(
+                          hPad,
+                          AppSpacing.s12,
+                          hPad,
+                          AppSpacing.s10,
+                        ),
                         child: VocabularyDeckMetaBar(
                           totalWords: totalWords,
                           rememberedWords: rememberedWords,
@@ -469,9 +479,9 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                     if (visibleWords.isEmpty)
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: EdgeInsets.fromLTRB(
+                          padding: AppSpacing.fromLTRB(
                             hPad,
-                            4,
+                            AppSpacing.xs,
                             hPad,
                             AppSpacing.md,
                           ),
@@ -493,16 +503,18 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                         sliverBuilder:
                             (BuildContext context, Animation<double> reveal) =>
                                 SliverPadding(
-                                  padding: EdgeInsets.fromLTRB(
+                                  padding: AppSpacing.fromLTRB(
                                     hPad,
                                     0,
                                     hPad,
-                                    cursor != null ? 8 : AppSpacing.md,
+                                    cursor != null
+                                        ? AppSpacing.sm
+                                        : AppSpacing.md,
                                   ),
                                   sliver: SliverList.separated(
                                     itemCount: visibleWords.length,
                                     separatorBuilder: (_, _) =>
-                                        const SizedBox(height: 12),
+                                        AppSpacing.gapH12,
                                     itemBuilder: (
                                       BuildContext context,
                                       int index,
@@ -549,12 +561,9 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                                             width: 36,
                                             height: 36,
                                             decoration: BoxDecoration(
-                                              color: const Color(0xF5FFFFFF),
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                              border: Border.all(
-                                                color: const Color(0xFFE4E9F0),
-                                              ),
+                                              color: AppColors.white96,
+                                              borderRadius: AppRadius.smRadius,
+                                              border: AppBorders.subtle,
                                               boxShadow: AppShadows.level1,
                                             ),
                                             child: PopupMenuButton<String>(
@@ -562,7 +571,7 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                                                 'vocabulary-word-menu-${word.id}',
                                               ),
                                               tooltip: 'Quản lý từ',
-                                              padding: EdgeInsets.zero,
+                                              padding: AppSpacing.zero,
                                               icon: const FigmaAsset(
                                                 'word-list/imgVuesaxOutlineMore',
                                                 size: 18,
@@ -584,29 +593,30 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                                                             color: AppColors
                                                                 .grey800,
                                                           ),
-                                                          SizedBox(width: 8),
+                                                          AppSpacing.gapW8,
                                                           Text('Chỉnh sửa'),
                                                         ],
                                                       ),
                                                     ),
-                                                    const PopupMenuItem<String>(
+                                                    PopupMenuItem<String>(
                                                       value: 'delete',
                                                       child: Row(
                                                         children: <Widget>[
-                                                          Icon(
+                                                          const Icon(
                                                             Icons
                                                                 .delete_outline,
                                                             size: 18,
                                                             color: AppColors
                                                                 .error200,
                                                           ),
-                                                          SizedBox(width: 8),
+                                                          AppSpacing.gapW8,
                                                           Text(
                                                             'Xóa',
-                                                            style: TextStyle(
-                                                              color: AppColors
-                                                                  .error200,
-                                                            ),
+                                                            style: AppTextStyles
+                                                                .custom(
+                                                                  color: AppColors
+                                                                      .error200,
+                                                                ),
                                                           ),
                                                         ],
                                                       ),
@@ -623,9 +633,9 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                     if (cursor != null)
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: EdgeInsets.fromLTRB(
+                          padding: AppSpacing.fromLTRB(
                             hPad,
-                            4,
+                            AppSpacing.xs,
                             hPad,
                             AppSpacing.md,
                           ),
@@ -636,16 +646,14 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                                   : () => load(more: true),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.primary700,
-                                side: const BorderSide(
-                                  color: AppColors.grey200,
-                                ),
+                                side: AppBorders.outlineSide,
                                 backgroundColor: AppColors.surfaceLight,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: AppRadius.cardSm,
                                 ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 11,
+                                padding: AppSpacing.horizontal18.copyWith(
+                                  top: AppSpacing.s11,
+                                  bottom: AppSpacing.s11,
                                 ),
                               ),
                               icon: loading

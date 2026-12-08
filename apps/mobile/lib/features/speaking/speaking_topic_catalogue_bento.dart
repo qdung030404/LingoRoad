@@ -49,16 +49,16 @@ class _SpeakingExtraBentoSection extends StatelessWidget {
             compact: compact,
             onTap: onOpenRoleplay,
           ),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           _SpeakingPictureBentoCard(
             key: const ValueKey('speaking-extra-PICTURE_DESCRIPTION'),
             compact: compact,
             onTap: onOpenPicture,
           ),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           if (singleColumn) ...[
             readAloudTile,
-            const SizedBox(height: 10),
+            AppSpacing.gapH10,
             tongueTwisterTile,
           ] else
             IntrinsicHeight(
@@ -66,7 +66,7 @@ class _SpeakingExtraBentoSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: readAloudTile),
-                  const SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   Expanded(child: tongueTwisterTile),
                 ],
               ),
@@ -101,26 +101,18 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color(0xFF102C1B),
-                  Color(0xFF184329),
-                  Color(0xFF215836),
+                  AppColors.emeraldDeep950,
+                  AppColors.emeraldDeep750,
+                  AppColors.emeraldDeep600,
                 ],
                 stops: [0.0, 0.52, 1.0],
               )
             : null,
         color: enabled ? null : AppColors.grey100,
-        border: Border.all(
-          color: enabled ? const Color(0x2EA6F0C0) : AppColors.grey200,
+        border: AppBorders.solid(
+          enabled ? AppColors.heroGlowMint18 : AppColors.grey200,
         ),
-        boxShadow: enabled
-            ? [
-                BoxShadow(
-                  color: AppColors.primary900.withValues(alpha: 0.14),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ]
-            : null,
+        boxShadow: enabled ? AppShadows.emeraldFeatured : null,
       ),
       child: ClipRRect(
         borderRadius: AppRadius.cardRadius,
@@ -134,14 +126,17 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                       gradient: RadialGradient(
                         center: Alignment(0.84, -0.78),
                         radius: 0.95,
-                        colors: [Color(0x36A6F0C0), Color(0x00A6F0C0)],
+                        colors: [
+                          AppColors.heroGlowMint21,
+                          AppColors.heroGlowMint00,
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
             Material(
-              color: Colors.transparent,
+              color: AppColors.transparent,
               child: Semantics(
                 button: true,
                 enabled: enabled,
@@ -150,9 +145,9 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 48),
                     child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 13 : 16,
-                        vertical: compact ? 13 : 15,
+                      padding: AppSpacing.symmetric(
+                        horizontal: compact ? AppSpacing.s13 : AppSpacing.md,
+                        vertical: compact ? AppSpacing.s13 : AppSpacing.s15,
                       ),
                       child: Row(
                         children: [
@@ -161,12 +156,12 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                             height: emblemSize,
                             decoration: BoxDecoration(
                               color: enabled
-                                  ? const Color(0x1CFFFFFF)
+                                  ? AppColors.white11
                                   : AppColors.grey50,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: enabled
-                                    ? const Color(0x33A6F0C0)
+                              borderRadius: AppRadius.mdRadius,
+                              border: AppBorders.solid(
+                                enabled
+                                    ? AppColors.heroGlowMint20
                                     : AppColors.grey200,
                               ),
                             ),
@@ -188,7 +183,9 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          SizedBox(width: compact ? 10 : 12),
+                          AppSpacing.gapW(
+                            compact ? AppSpacing.s10 : AppSpacing.s12,
+                          ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,12 +198,12 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                                   style: designHeading(
                                     compact ? 16.5 : 18,
                                     color: enabled
-                                        ? Colors.white
+                                        ? AppColors.white
                                         : AppColors.grey800,
                                     height: 1.22,
                                   ).copyWith(fontWeight: FontWeight.w700),
                                 ),
-                                const SizedBox(height: 4),
+                                AppSpacing.gapH4,
                                 Text(
                                   'Hóa thân đời thực & tự tạo kịch bản riêng',
                                   maxLines: 2,
@@ -214,7 +211,7 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                                   style: designText(
                                     compact ? 12 : 12.5,
                                     color: enabled
-                                        ? const Color(0xE6DCF1E0)
+                                        ? AppColors.primary50Alpha90
                                         : AppColors.grey700,
                                     height: 1.34,
                                   ),
@@ -222,14 +219,16 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                               ],
                             ),
                           ),
-                          SizedBox(width: compact ? 8 : 10),
+                          AppSpacing.gapW(
+                            compact ? AppSpacing.sm : AppSpacing.s10,
+                          ),
                           if (compact)
                             Container(
                               width: 32,
                               height: 32,
                               decoration: BoxDecoration(
                                 color: enabled
-                                    ? Colors.white
+                                    ? AppColors.white
                                     : AppColors.grey200,
                                 shape: BoxShape.circle,
                               ),
@@ -244,13 +243,13 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                             )
                           else
                             Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 11,
-                                vertical: 7,
+                              padding: AppSpacing.symmetric(
+                                horizontal: AppSpacing.s11,
+                                vertical: AppSpacing.s7,
                               ),
                               decoration: BoxDecoration(
                                 color: enabled
-                                    ? Colors.white
+                                    ? AppColors.white
                                     : AppColors.grey200,
                                 borderRadius: AppRadius.pill,
                               ),
@@ -268,7 +267,7 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                                       height: 1.1,
                                     ),
                                   ),
-                                  const SizedBox(width: 4),
+                                  AppSpacing.gapW4,
                                   Icon(
                                     Icons.arrow_forward_rounded,
                                     size: 14,
@@ -312,19 +311,13 @@ class _SpeakingPictureBentoCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: AppRadius.cardRadius,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.grey900.withValues(alpha: 0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: AppShadows.cardMedium,
       ),
       child: Material(
         color: AppColors.grey0,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.cardRadius,
-          side: const BorderSide(color: AppColors.grey100),
+          side: AppBorders.subtleSide,
         ),
         clipBehavior: Clip.antiAlias,
         child: Semantics(
@@ -335,7 +328,9 @@ class _SpeakingPictureBentoCard extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: EdgeInsets.all(compact ? 11 : 13),
+                padding: AppSpacing.all(
+                  compact ? AppSpacing.s11 : AppSpacing.s13,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -355,7 +350,7 @@ class _SpeakingPictureBentoCard extends StatelessWidget {
                               height: 1.24,
                             ).copyWith(fontWeight: FontWeight.w700),
                           ),
-                          const SizedBox(height: 4),
+                          AppSpacing.gapH4,
                           Text(
                             'Quan sát bối cảnh và diễn đạt chi tiết',
                             maxLines: 2,
@@ -369,14 +364,14 @@ class _SpeakingPictureBentoCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    SizedBox(width: compact ? 10 : 12),
+                    AppSpacing.gapW(compact ? AppSpacing.s10 : AppSpacing.s12),
                     Opacity(
                       opacity: enabled ? 1.0 : 0.6,
                       child: SizedBox(
                         width: thumbWidth,
                         height: thumbHeight,
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: AppRadius.cardSm,
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
@@ -394,8 +389,8 @@ class _SpeakingPictureBentoCard extends StatelessWidget {
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
                                     colors: [
-                                      Color(0x000D2115),
-                                      Color(0x660D2115),
+                                      AppColors.forestShadow00,
+                                      AppColors.forestShadow40,
                                     ],
                                   ),
                                 ),
@@ -407,7 +402,7 @@ class _SpeakingPictureBentoCard extends StatelessWidget {
                                   width: 22,
                                   height: 22,
                                   decoration: const BoxDecoration(
-                                    color: Color(0xEBFFFFFF),
+                                    color: AppColors.white92,
                                     shape: BoxShape.circle,
                                   ),
                                   alignment: Alignment.center,
@@ -464,19 +459,13 @@ class _SpeakingBentoTileCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: AppRadius.cardRadius,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.grey900.withValues(alpha: 0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: AppShadows.cardMedium,
       ),
       child: Material(
         color: AppColors.grey0,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.cardRadius,
-          side: const BorderSide(color: AppColors.grey100),
+          side: AppBorders.subtleSide,
         ),
         clipBehavior: Clip.antiAlias,
         child: Semantics(
@@ -487,7 +476,9 @@ class _SpeakingBentoTileCard extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: EdgeInsets.all(compact ? 11 : 13),
+                padding: AppSpacing.all(
+                  compact ? AppSpacing.s11 : AppSpacing.s13,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -500,9 +491,9 @@ class _SpeakingBentoTileCard extends StatelessWidget {
                           height: boxSize,
                           decoration: BoxDecoration(
                             color: enabled ? accentBg : AppColors.grey50,
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(
-                              color: enabled ? accentBorder : AppColors.grey200,
+                            borderRadius: AppRadius.controlRadius,
+                            border: AppBorders.solid(
+                              enabled ? accentBorder : AppColors.grey200,
                             ),
                           ),
                           alignment: Alignment.center,
@@ -521,7 +512,7 @@ class _SpeakingBentoTileCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    AppSpacing.gapH10,
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -538,7 +529,7 @@ class _SpeakingBentoTileCard extends StatelessWidget {
                             height: 1.24,
                           ).copyWith(fontWeight: FontWeight.w700),
                         ),
-                        const SizedBox(height: 3),
+                        AppSpacing.gapH3,
                         Text(
                           detail,
                           maxLines: 2,

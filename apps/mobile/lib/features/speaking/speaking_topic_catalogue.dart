@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
@@ -169,7 +172,7 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) const SizedBox(height: 10),
+              if (i > 0) AppSpacing.gapH10,
               topicGridCard(items[i], compact: true),
             ],
           ],
@@ -179,14 +182,14 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
       for (var i = 0; i < items.length; i += 2) {
         final left = items[i];
         final right = i + 1 < items.length ? items[i + 1] : null;
-        if (rows.isNotEmpty) rows.add(const SizedBox(height: 12));
+        if (rows.isNotEmpty) rows.add(AppSpacing.gapH12);
         rows.add(
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: topicGridCard(left, compact: compact)),
-                const SizedBox(width: 12),
+                AppSpacing.gapW12,
                 Expanded(
                   child: right != null
                       ? topicGridCard(right, compact: compact)
@@ -218,7 +221,7 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
               onPressed: () => previewPush(context, widget.practicePage()),
               child: const Text('Tiếp tục bài đang chấm'),
             ),
-            const SizedBox(height: 10),
+            AppSpacing.gapH10,
           ],
           FutureBuilder<Json>(
             future: topics,
@@ -228,7 +231,7 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     learningHeading('Chủ đề luyện nói', size: 20),
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                     const Text('Phiên đăng nhập đã thay đổi.'),
                   ],
                 );
@@ -238,7 +241,7 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     learningHeading('Chủ đề luyện nói', size: 20),
-                    const SizedBox(height: 16),
+                    AppSpacing.gapH16,
                     const Center(child: CircularProgressIndicator()),
                   ],
                 );
@@ -249,7 +252,7 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     learningHeading('Chủ đề luyện nói', size: 20),
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                     const Text('Chưa tải được chủ đề luyện nói.'),
                     TextButton(
                       onPressed: () => setState(() => topics = loadTopics()),
@@ -264,7 +267,7 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     learningHeading('Chủ đề luyện nói', size: 20),
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                     const Text('Chưa có chủ đề luyện nói.'),
                   ],
                 );
@@ -277,7 +280,7 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   learningHeading('Chủ đề luyện nói', size: 20),
-                  const SizedBox(height: 12),
+                  AppSpacing.gapH12,
                   AnimatedSize(
                     duration: MediaQuery.disableAnimationsOf(context)
                         ? Duration.zero
@@ -287,12 +290,12 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                     child: buildTopicGrid(visibleItems),
                   ),
                   if (hasMore) ...[
-                    const SizedBox(height: 12),
+                    AppSpacing.gapH12,
                     Material(
                       color: AppColors.grey0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: const BorderSide(color: AppColors.grey200),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadius.mdRadius,
+                        side: AppBorders.outlineSide,
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
@@ -302,10 +305,7 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 48),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 10,
-                            ),
+                            padding: AppSpacing.listTileSmPadding,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -320,7 +320,7 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 4),
+                                AppSpacing.gapW4,
                                 Icon(
                                   _showAllTopics
                                       ? Icons.keyboard_arrow_up_rounded
@@ -339,9 +339,9 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
               );
             },
           ),
-          const SizedBox(height: 24),
+          AppSpacing.gapH24,
           learningHeading('Luyện thêm', size: 20),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           _SpeakingExtraBentoSection(
             onOpenRoleplay: ready
                 ? () => previewPush(
@@ -405,18 +405,12 @@ class _TopicActivities extends StatelessWidget {
           !controller.processing &&
           !controller.recording;
       return Container(
-        padding: const EdgeInsets.all(14),
+        padding: AppSpacing.all14,
         decoration: BoxDecoration(
           color: AppColors.grey0,
           borderRadius: AppRadius.cardRadius,
-          border: Border.all(color: AppColors.grey100),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.grey900.withValues(alpha: 0.06),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          border: AppBorders.subtle,
+          boxShadow: AppShadows.cardElevated,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -524,19 +518,13 @@ class _SpeakingTopicGridCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: AppRadius.cardRadius,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.grey900.withValues(alpha: 0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: AppShadows.cardMedium,
       ),
       child: Material(
         color: AppColors.grey0,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.cardRadius,
-          side: const BorderSide(color: AppColors.grey100),
+          side: AppBorders.subtleSide,
         ),
         clipBehavior: Clip.antiAlias,
         child: Semantics(
@@ -565,9 +553,9 @@ class _SpeakingTopicGridCard extends StatelessWidget {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Color(0x380D2115),
-                              Color(0x000D2115),
-                              Color(0x2E0D2115),
+                              AppColors.forestShadow22,
+                              AppColors.forestShadow00,
+                              AppColors.forestShadow18,
                             ],
                             stops: [0.0, 0.55, 1.0],
                           ),
@@ -580,23 +568,23 @@ class _SpeakingTopicGridCard extends StatelessWidget {
                           width: 28,
                           height: 28,
                           decoration: BoxDecoration(
-                            color: const Color(0x66122B1B),
-                            borderRadius: BorderRadius.circular(9),
-                            border: Border.all(color: const Color(0x40FFFFFF)),
+                            color: AppColors.emeraldMist40,
+                            borderRadius: AppRadius.controlSmRadius,
+                            border: AppBorders.solid(AppColors.white25),
                           ),
                           alignment: Alignment.center,
-                          child: Icon(icon, size: 15, color: Colors.white),
+                          child: Icon(icon, size: 15, color: AppColors.white),
                         ),
                       ),
                     ],
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    compact ? 10 : 12,
-                    10,
-                    compact ? 10 : 12,
-                    12,
+                  padding: AppSpacing.fromLTRB(
+                    compact ? AppSpacing.s10 : AppSpacing.s12,
+                    AppSpacing.s10,
+                    compact ? AppSpacing.s10 : AppSpacing.s12,
+                    AppSpacing.s12,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -612,7 +600,7 @@ class _SpeakingTopicGridCard extends StatelessWidget {
                         ).copyWith(fontWeight: FontWeight.w700),
                       ),
                       if (detail != null && detail!.isNotEmpty) ...[
-                        const SizedBox(height: 4),
+                        AppSpacing.gapH4,
                         Text(
                           detail!,
                           maxLines: 2,
@@ -662,15 +650,18 @@ class _SpeakingRow extends StatelessWidget {
     final enabled = onTap != null;
     final dark = primary && enabled;
     final heading = dark
-        ? Colors.white
+        ? AppColors.white
         : enabled
         ? AppColors.grey900
         : AppColors.grey800;
     final secondary = dark ? AppColors.grey200 : AppColors.grey800;
     final content = Padding(
       padding: primary
-          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 20)
-          : const EdgeInsets.all(12),
+          ? AppSpacing.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.s20,
+            )
+          : AppSpacing.all12,
       child: Row(
         children: [
           Container(
@@ -678,7 +669,7 @@ class _SpeakingRow extends StatelessWidget {
             height: primary ? 52 : 44,
             decoration: BoxDecoration(
               color: enabled ? AppColors.primary25 : AppColors.grey50,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppRadius.cardSm,
             ),
             child: Icon(
               icon,
@@ -686,7 +677,7 @@ class _SpeakingRow extends StatelessWidget {
               color: enabled ? AppColors.primary700 : AppColors.grey800,
             ),
           ),
-          const SizedBox(width: 12),
+          AppSpacing.gapW12,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -696,7 +687,7 @@ class _SpeakingRow extends StatelessWidget {
                   style: designHeading(primary ? 20 : 16, color: heading),
                 ),
                 if (detail != null) ...[
-                  const SizedBox(height: 4),
+                  AppSpacing.gapH4,
                   Text(
                     detail!,
                     style: designText(13, color: secondary, height: 1.35),
@@ -705,7 +696,7 @@ class _SpeakingRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          AppSpacing.gapW8,
           Icon(
             Icons.chevron_right_rounded,
             size: primary ? 24 : 20,
@@ -715,7 +706,7 @@ class _SpeakingRow extends StatelessWidget {
       ),
     );
     final target = Material(
-      color: dark ? AppColors.grey900 : Colors.transparent,
+      color: dark ? AppColors.grey900 : AppColors.transparent,
       borderRadius: AppRadius.cardRadius,
       clipBehavior: Clip.antiAlias,
       child: Semantics(
@@ -726,16 +717,16 @@ class _SpeakingRow extends StatelessWidget {
     );
     final card = SizedBox(
       width: double.infinity,
-      child: dark ? target : FigmaCard(padding: EdgeInsets.zero, child: target),
+      child: dark ? target : FigmaCard(padding: AppSpacing.zero, child: target),
     );
     return Padding(
-      padding: EdgeInsets.only(bottom: marginBottom),
+      padding: AppSpacing.only(bottom: marginBottom),
       child: history == null
           ? card
           : Row(
               children: [
                 Expanded(child: card),
-                const SizedBox(width: 4),
+                AppSpacing.gapW4,
                 IconButton(
                   tooltip: historyTooltip ?? 'Lịch sử · $title',
                   onPressed: history,

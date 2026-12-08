@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -164,7 +166,7 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                       ? SystemUiOverlayStyle.dark
                       : SystemUiOverlayStyle.light)
                   .copyWith(
-                    statusBarColor: Colors.transparent,
+                    statusBarColor: AppColors.transparent,
                     systemNavigationBarColor: AppColors.grey25,
                     systemNavigationBarIconBrightness: Brightness.dark,
                   ),
@@ -217,16 +219,12 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
-                                          const SizedBox(height: 52),
-                                          SizedBox(
-                                            height: hasCoverImage
+                                          AppSpacing.gapH52,
+                                          AppSpacing.gapH(hasCoverImage
                                                 ? (isNarrow ? 104 : 122)
-                                                : 16,
-                                          ),
+                                                : 16),
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 20,
-                                            ),
+                                            padding: AppSpacing.horizontal20,
                                             child: Column(
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.center,
@@ -237,20 +235,13 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                         .isNotEmpty) ...[
                                                   Container(
                                                     padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 10,
-                                                          vertical: 3.5,
-                                                        ),
+                                                        AppSpacing.symmetric(horizontal: 10, vertical: 3.5),
                                                     decoration: BoxDecoration(
-                                                      color: const Color(
-                                                        0x2BFFFFFF,
-                                                      ),
+                                                      color: AppColors.white17,
                                                       borderRadius:
                                                           AppRadius.pill,
-                                                      border: Border.all(
-                                                        color: const Color(
-                                                          0x47FFFFFF,
-                                                        ),
+                                                      border: AppBorders.solid(
+                                                        AppColors.white28,
                                                       ),
                                                     ),
                                                     child: Text(
@@ -258,12 +249,12 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                       style: designText(
                                                         11.5,
                                                         weight: FontWeight.w700,
-                                                        color: Colors.white,
+                                                        color: AppColors.white,
                                                         height: 1.2,
                                                       ),
                                                     ),
                                                   ),
-                                                  const SizedBox(height: 10),
+                                                  AppSpacing.gapH10,
                                                 ],
                                                 Text(
                                                   lesson?.title ?? 'Bài học',
@@ -271,16 +262,15 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                   style:
                                                       designHeading(
                                                         isNarrow ? 21 : 23.5,
-                                                        color: Colors.white,
+                                                        color: AppColors.white,
                                                         height: 1.28,
                                                       ).copyWith(
                                                         fontWeight:
                                                             FontWeight.w700,
                                                         shadows: const [
                                                           Shadow(
-                                                            color: Color(
-                                                              0x3D091A10,
-                                                            ),
+                                                            color: AppColors
+                                                                .forestCanopy24,
                                                             blurRadius: 10,
                                                             offset: Offset(
                                                               0,
@@ -295,16 +285,14 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                     lesson!
                                                         .description
                                                         .isNotEmpty) ...[
-                                                  const SizedBox(height: 8),
+                                                  AppSpacing.gapH8,
                                                   Text(
                                                     lesson.description,
                                                     textAlign: TextAlign.center,
                                                     style: designText(
                                                       14,
                                                       weight: FontWeight.w500,
-                                                      color: const Color(
-                                                        0xEBFFFFFF,
-                                                      ),
+                                                      color: AppColors.white92,
                                                       height: 1.45,
                                                     ),
                                                   ),
@@ -313,12 +301,7 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                             ),
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.fromLTRB(
-                                              16,
-                                              20,
-                                              16,
-                                              16,
-                                            ),
+                                            padding: AppSpacing.fromLTRB(16, 20, 16, 16),
                                             child: Column(
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.stretch,
@@ -383,9 +366,7 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                               .done) {
                                                         return const Padding(
                                                           padding:
-                                                              EdgeInsets.only(
-                                                                top: 16,
-                                                              ),
+                                                              AppSpacing.top16,
                                                           child:
                                                               LinearProgressIndicator(),
                                                         );
@@ -393,9 +374,7 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                       if (snapshot.hasError) {
                                                         return Padding(
                                                           padding:
-                                                              const EdgeInsets.only(
-                                                                top: 16,
-                                                              ),
+                                                              AppSpacing.top16,
                                                           child: LearningError(
                                                             'Không tải được từ vựng trọng tâm.',
                                                             retry: () => setState(
@@ -432,9 +411,7 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                         }
                                                         return Padding(
                                                           padding:
-                                                              const EdgeInsets.only(
-                                                                top: 16,
-                                                              ),
+                                                              AppSpacing.top16,
                                                           child:
                                                               ListeningPreparation(
                                                                 preparation:
@@ -451,9 +428,7 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                       }
                                                       return Padding(
                                                         padding:
-                                                            const EdgeInsets.only(
-                                                              top: 16,
-                                                            ),
+                                                            AppSpacing.top16,
                                                         child:
                                                             LessonVocabularySection(
                                                               items: items,
@@ -500,7 +475,7 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(12, 12, 12, bottomInset),
+                  padding: AppSpacing.fromLTRB(12, 12, 12, bottomInset),
                   child: CustomAppButton(
                     key: const Key('learningStart'),
                     text: isListening
