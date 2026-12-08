@@ -293,6 +293,10 @@ extension AiTutorControllerPersistence on AiTutorController {
         messages: trimmed,
       );
       activeSessionId = newId;
+      _localSessionMutationSeq++;
+      _localActiveSelectionSeq++;
+      _locallyMutatedSessionIds.add(newId);
+      _locallyDeletedSessionIds.remove(newId);
       sessions = _normalizeSessions([newSession, ...sessions]);
       return newId;
     }
@@ -309,6 +313,10 @@ extension AiTutorControllerPersistence on AiTutorController {
       updatedSession,
       ...sessions.where((s) => s.id != current.id),
     ];
+    _localSessionMutationSeq++;
+    _localActiveSelectionSeq++;
+    _locallyMutatedSessionIds.add(current.id);
+    _locallyDeletedSessionIds.remove(current.id);
     sessions = _normalizeSessions(nextList);
     return current.id;
   }
@@ -323,6 +331,9 @@ extension AiTutorControllerPersistence on AiTutorController {
       updatedAtUtc: now,
       messages: trimmed,
     );
+    _localSessionMutationSeq++;
+    _locallyMutatedSessionIds.add(sessionId);
+    _locallyDeletedSessionIds.remove(sessionId);
     sessions = _normalizeSessions([
       updated,
       ...sessions.where((s) => s.id != sessionId),
@@ -363,6 +374,9 @@ extension AiTutorControllerPersistence on AiTutorController {
       updatedAtUtc: _nowProvider().toUtc(),
       messages: nextMsgs,
     );
+    _localSessionMutationSeq++;
+    _locallyMutatedSessionIds.add(sessionId);
+    _locallyDeletedSessionIds.remove(sessionId);
     sessions = [
       ...sessions.sublist(0, sIdx),
       updated,
@@ -378,6 +392,9 @@ extension AiTutorControllerPersistence on AiTutorController {
     if (wordFocus != null || activeSessionId == null) return;
     final idx = sessions.indexWhere((s) => s.id == activeSessionId);
     if (idx < 0) return;
+    _localSessionMutationSeq++;
+    _locallyMutatedSessionIds.add(activeSessionId!);
+    _locallyDeletedSessionIds.remove(activeSessionId!);
     sessions = [
       ...sessions.sublist(0, idx),
       sessions[idx].copyWith(messages: updated),

@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mobile/core/api/api_client.dart';
 import 'package:mobile/core/auth/firebase_identity.dart';
 import 'package:mobile/core/theme/app_theme.dart';
+import 'package:mobile/features/ai_tutor/ai_tutor_controller.dart';
 import 'package:mobile/features/auth/session_controller.dart';
 import 'package:mobile/features/demo_shell.dart';
 import 'package:mobile/features/grammar/grammar_catalogue_view.dart';
@@ -15,6 +18,7 @@ import 'package:mobile/features/grammar/grammar_repository.dart';
 import 'package:mobile/features/learning/home_cache.dart';
 import 'package:mobile/features/learning/learning_preview.dart';
 import 'package:mobile/features/vocabulary/vocabulary_controller.dart';
+import 'package:mobile/shared/network_media_disk_cache.dart';
 import 'grammar_catalogue_test.dart' show FakeGrammarRepository;
 import 'test_helpers.dart';
 
@@ -283,6 +287,100 @@ void main() {
     );
 
     testWidgets(
+      'DemoShell transition from SWR loading to ready preserves LearningPreview state without duplicate /learning/home',
+      (tester) async {
+        tester.view.physicalSize = const Size(430, 932);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final api = _TrackingPreviewApi();
+        final session = SessionController(api);
+        addTearDown(session.dispose);
+        session.stage = SessionStage.loading;
+        session.cachedHome = _validHomeSnapshot();
+        session.cachedAccount = {
+          'id': 'user-swr',
+          'name': 'Minh SWR',
+          'placementCefr': 'B1',
+        };
+
+        late StateSetter rebuildShell;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: StatefulBuilder(
+              builder: (context, setState) {
+                rebuildShell = setState;
+                return DemoShell(session: session);
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(find.byKey(const Key('startupSwrProgress')), findsOneWidget);
+        final previewStateBefore = tester.state(find.byType(LearningPreview));
+        final homeCallsBefore = api.requestedPaths
+            .where((p) => p == '/learning/home')
+            .length;
+        expect(homeCallsBefore, 1);
+        expect(
+          api.requestedPaths.any(
+            (p) =>
+                p.startsWith('/ai-tutor/sessions') ||
+                p.startsWith('/ai-tutor/bookmarks'),
+          ),
+          isFalse,
+        );
+
+        rebuildShell(() {
+          session.user = {
+            'id': 'user-swr',
+            'name': 'Minh Live',
+            'profile': {'dailyGoalMinutes': 10},
+          };
+          session.placement = {'hasCompleted': true, 'estimatedCefr': 'B1'};
+          session.stage = SessionStage.ready;
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(find.byKey(const Key('startupSwrProgress')), findsNothing);
+        expect(
+          identical(tester.state(find.byType(LearningPreview)), previewStateBefore),
+          isTrue,
+        );
+        final homeCallsAfter = api.requestedPaths
+            .where((p) => p == '/learning/home')
+            .length;
+        expect(homeCallsAfter, homeCallsBefore);
+      },
+    );
+
+    test(
+      'AiTutorController.computeIsoWeekKey matches UTC+7 Vietnam ISO week format',
+      () {
+        // 2026-12-08T10:00:00Z -> 2026-12-08 17:00 ICT (Tuesday of ISO week 50)
+        expect(
+          AiTutorController.computeIsoWeekKey(DateTime.utc(2026, 12, 8, 10, 0)),
+          '2026-W50',
+        );
+        // 2026-12-06T18:00:00Z -> 2026-12-07 01:00 ICT (Monday of ISO week 50)
+        expect(
+          AiTutorController.computeIsoWeekKey(DateTime.utc(2026, 12, 6, 18, 0)),
+          '2026-W50',
+        );
+        // 2026-12-06T16:59:00Z -> 2026-12-06 23:59 ICT (Sunday of ISO week 49)
+        expect(
+          AiTutorController.computeIsoWeekKey(DateTime.utc(2026, 12, 6, 16, 59)),
+          '2026-W49',
+        );
+      },
+    );
+
+    testWidgets(
       'jumping from tab 0 to tab 4 skips intermediate _loadTab requests for tabs 1..3',
       (tester) async {
         tester.view.physicalSize = const Size(430, 932);
@@ -425,6 +523,83 @@ void main() {
 
         tracker.setPlaying(null);
         expect([aCalls, bCalls, cCalls], [2, 2, 0]);
+      },
+    );
+  });
+
+  group('Phase 5: HomeCache 128 KB ceiling & NetworkMediaDiskCache', () {
+    test('HomeCache persists snapshots larger than 32 KB up to 128 KB', () async {
+      SharedPreferences.setMockInitialValues({});
+      final cache = HomeCache(
+        server: 'https://api.example.com',
+        project: 'demo',
+        uid: 'u-large',
+      );
+      final snapshot = _validHomeSnapshot();
+      snapshot['plan'] = {
+        'items': List.generate(
+          90,
+          (i) => {
+            'id': 'item-$i',
+            'title': 'Bài học rất chi tiết số $i ' * 16,
+            'completed': false,
+          },
+        ),
+      };
+      final rawLen = jsonEncode(snapshot).length;
+      expect(rawLen, greaterThan(32 * 1024));
+      expect(rawLen, lessThan(128 * 1024));
+
+      await cache.write(snapshot);
+      final restored = await cache.read();
+      expect(restored, isNotNull);
+      expect((restored!['plan'] as Map)['items'], hasLength(90));
+    });
+
+    test(
+      'NetworkMediaDiskCache coalesces concurrent fetches, persists to disk, and hits peekSync',
+      () async {
+        final tmpDir = await Directory.systemTemp.createTemp('lr_img_cache_');
+        var fetchCalls = 0;
+        final fakeDio = Dio();
+        fakeDio.interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) async {
+              fetchCalls++;
+              await Future<void>.delayed(const Duration(milliseconds: 20));
+              handler.resolve(
+                Response<List<int>>(
+                  requestOptions: options,
+                  statusCode: 200,
+                  data: <int>[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],
+                ),
+              );
+            },
+          ),
+        );
+
+        NetworkMediaDiskCache.resetForTest();
+        NetworkMediaDiskCache.debugOverrideDir = tmpDir;
+        NetworkMediaDiskCache.debugOverrideDio = fakeDio;
+        addTearDown(() async {
+          NetworkMediaDiskCache.resetForTest();
+          if (await tmpDir.exists()) {
+            await tmpDir.delete(recursive: true);
+          }
+        });
+
+        const url = 'https://cdn.example.com/media/sample-cover.png';
+        expect(NetworkMediaDiskCache.peekSync(url), isNull);
+
+        final results = await Future.wait([
+          NetworkMediaDiskCache.getOrFetch(url),
+          NetworkMediaDiskCache.getOrFetch(url),
+        ]);
+        expect(fetchCalls, 1);
+        expect(results[0], isNotNull);
+        expect(results[1]?.path, results[0]?.path);
+        expect(await results[0]!.exists(), isTrue);
+        expect(NetworkMediaDiskCache.peekSync(url)?.path, results[0]?.path);
       },
     );
   });

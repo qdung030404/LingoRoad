@@ -10,6 +10,7 @@ import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
+import '../../shared/soft_botanical_header.dart' show BotanicalPressScale;
 import '../learning/learning_widgets.dart';
 import 'conversation_preparation.dart';
 import 'roleplay_pages.dart';

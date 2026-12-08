@@ -1,9 +1,12 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import axios from 'axios';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
 import { CuratedVocabularyService } from './curated-vocabulary.service';
 import { groupMeaningsByPos } from './dictionary-fallback.helper';
 import { closeSqliteDictionary } from './sqlite-dictionary';
+import { VocabularyPronounceDto } from './vocabulary.dto';
 
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -550,5 +553,133 @@ describe('CuratedVocabularyService', () => {
     expect(grouped.meaningsByPos['toString']).toEqual([
       { definition: 'test2', example: undefined },
     ]);
+  });
+
+  describe('pronounce() & VocabularyPronounceDto', () => {
+    it('synthesizes via mlClient, normalizes whitespace, and serves case-insensitive hits from LRU cache', async () => {
+      const fakeMp3 = Buffer.from([0xff, 0xfb, 0x90, 0x64, 0x01, 0x02]);
+      const mockMlClient = {
+        synthesizeConversationSample: jest.fn().mockResolvedValue(fakeMp3),
+      };
+      const ttsService = new CuratedVocabularyService(
+        mockPrisma as unknown as PrismaService,
+        mockMlClient as any,
+      );
+
+      const first = await ttsService.pronounce('  Good \t\n morning!  ');
+      expect(first).toEqual({ audioBase64: fakeMp3.toString('base64') });
+      expect(mockMlClient.synthesizeConversationSample).toHaveBeenCalledTimes(1);
+      expect(mockMlClient.synthesizeConversationSample).toHaveBeenCalledWith('Good morning!');
+
+      // Lần gọi tiếp theo (khác hoa/thường và khoảng trắng thừa) lấy thẳng từ LRU cache mà không gọi lại ML
+      const second = await ttsService.pronounce('good   MORNING!');
+      expect(second).toEqual({ audioBase64: fakeMp3.toString('base64') });
+      expect(mockMlClient.synthesizeConversationSample).toHaveBeenCalledTimes(1);
+    });
+
+    it('evicts the least-recently-used entry at 400 items and refreshes expired entries after 24h TTL', async () => {
+      let nowMs = 1_700_000_000_000;
+      const dateSpy = jest.spyOn(Date, 'now').mockImplementation(() => nowMs);
+      try {
+        const mockMlClient = {
+          synthesizeConversationSample: jest.fn(async (text: string) =>
+            Buffer.from(`mp3:${text}`),
+          ),
+        };
+        const ttsService = new CuratedVocabularyService(
+          mockPrisma as unknown as PrismaService,
+          mockMlClient as any,
+        );
+
+        for (let i = 0; i < 400; i++) {
+          await ttsService.pronounce(`word-${i}`);
+        }
+        expect(mockMlClient.synthesizeConversationSample).toHaveBeenCalledTimes(400);
+
+        // Chạm lại word-0 để làm mới vị trí LRU; word-1 trở thành mục cũ nhất
+        await ttsService.pronounce('WORD-0');
+        expect(mockMlClient.synthesizeConversationSample).toHaveBeenCalledTimes(400);
+
+        // Thêm mục thứ 401 -> word-1 bị đẩy ra khỏi cache, còn word-0 vẫn được giữ lại
+        await ttsService.pronounce('word-400');
+        expect(mockMlClient.synthesizeConversationSample).toHaveBeenCalledTimes(401);
+
+        await ttsService.pronounce('word-0');
+        expect(mockMlClient.synthesizeConversationSample).toHaveBeenCalledTimes(401);
+
+        await ttsService.pronounce('word-1');
+        expect(mockMlClient.synthesizeConversationSample).toHaveBeenCalledTimes(402);
+
+        // Sau 24 giờ + 1 ms, mục trong cache hết hạn và gọi lại ML
+        nowMs += 24 * 60 * 60 * 1000 + 1;
+        await ttsService.pronounce('word-0');
+        expect(mockMlClient.synthesizeConversationSample).toHaveBeenCalledTimes(403);
+      } finally {
+        dateSpy.mockRestore();
+      }
+    });
+
+    it('throws 503 ServiceUnavailableException (pronounce_unavailable) when mlClient is missing, rejects, or returns empty buffer', async () => {
+      // 1) Không có MlClientService
+      await expect(service.pronounce('yourself')).rejects.toThrow(ServiceUnavailableException);
+      try {
+        await service.pronounce('yourself');
+      } catch (err: any) {
+        expect(err.getStatus()).toBe(503);
+        expect(err.getResponse()).toEqual({
+          code: 'pronounce_unavailable',
+          message: 'Chưa phát được âm thanh. Hãy thử lại.',
+        });
+      }
+
+      // 2) MlClientService ném lỗi hoặc trả về Buffer rỗng (không được cache lỗi)
+      const validMp3 = Buffer.from([0x49, 0x44, 0x33, 0x04]);
+      const mockMlClient = {
+        synthesizeConversationSample: jest
+          .fn()
+          .mockRejectedValueOnce(new Error('Azure TTS timeout'))
+          .mockResolvedValueOnce(Buffer.alloc(0))
+          .mockResolvedValueOnce(validMp3),
+      };
+      const ttsService = new CuratedVocabularyService(
+        mockPrisma as unknown as PrismaService,
+        mockMlClient as any,
+      );
+
+      await expect(ttsService.pronounce('resilient')).rejects.toMatchObject({
+        response: {
+          code: 'pronounce_unavailable',
+          message: 'Chưa phát được âm thanh. Hãy thử lại.',
+        },
+      });
+      await expect(ttsService.pronounce('resilient')).rejects.toThrow(ServiceUnavailableException);
+
+      // Lần thử lại thứ 3 thành công do lỗi tạm thời không bị lưu vào cache
+      const recovered = await ttsService.pronounce('resilient');
+      expect(recovered).toEqual({ audioBase64: validMp3.toString('base64') });
+      expect(mockMlClient.synthesizeConversationSample).toHaveBeenCalledTimes(3);
+    });
+
+    it('validates VocabularyPronounceDto and pronounce() against empty, whitespace-only, and over-300 strings', async () => {
+      expect(validateSync(plainToInstance(VocabularyPronounceDto, { text: 'yourself' }))).toHaveLength(0);
+      expect(
+        validateSync(plainToInstance(VocabularyPronounceDto, { text: 'a'.repeat(300) })),
+      ).toHaveLength(0);
+
+      expect(validateSync(plainToInstance(VocabularyPronounceDto, { text: '' })).length).toBeGreaterThan(0);
+      expect(
+        validateSync(plainToInstance(VocabularyPronounceDto, { text: '   \t\n  ' })).length,
+      ).toBeGreaterThan(0);
+      expect(
+        validateSync(plainToInstance(VocabularyPronounceDto, { text: 'a'.repeat(301) })).length,
+      ).toBeGreaterThan(0);
+      expect(
+        validateSync(plainToInstance(VocabularyPronounceDto, { text: 12345 })).length,
+      ).toBeGreaterThan(0);
+
+      await expect(service.pronounce('')).rejects.toThrow(BadRequestException);
+      await expect(service.pronounce('   \t\n  ')).rejects.toThrow(BadRequestException);
+      await expect(service.pronounce('a'.repeat(301))).rejects.toThrow(BadRequestException);
+    });
   });
 });

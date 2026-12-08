@@ -14,6 +14,7 @@ import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_detail_header.dart';
 import '../../shared/learning_media_image.dart';
+import '../../shared/soft_botanical_header.dart';
 import '../dictionary/dictionary_download_dialog.dart';
 import '../dictionary/dictionary_floating_bubble.dart';
 import '../dictionary/offline_dictionary_controller.dart';

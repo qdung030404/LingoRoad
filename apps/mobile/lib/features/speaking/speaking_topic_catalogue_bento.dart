@@ -93,26 +93,34 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
     final emblemSize = compact ? 48.0 : 52.0;
     final artSize = compact ? 36.0 : 40.0;
 
-    return Container(
+    final Widget card = Container(
       decoration: BoxDecoration(
         borderRadius: AppRadius.cardRadius,
         gradient: enabled
             ? const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+                begin: Alignment(-1.0, -0.5),
+                end: Alignment(1.0, 0.8),
                 colors: [
-                  AppColors.emeraldDeep950,
-                  AppColors.emeraldDeep750,
-                  AppColors.emeraldDeep600,
+                  Color(0xFFFFFFFF),
+                  Color(0xFFF3FAF5),
+                  Color(0xFFE3F4EA),
                 ],
-                stops: [0.0, 0.52, 1.0],
+                stops: [0.0, 0.56, 1.0],
               )
             : null,
         color: enabled ? null : AppColors.grey100,
         border: AppBorders.solid(
-          enabled ? AppColors.heroGlowMint18 : AppColors.grey200,
+          enabled ? const Color(0xFFB5DFC4) : AppColors.grey200,
         ),
-        boxShadow: enabled ? AppShadows.emeraldFeatured : null,
+        boxShadow: enabled
+            ? const [
+                BoxShadow(
+                  color: Color(0x0F183A23),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ]
+            : null,
       ),
       child: ClipRRect(
         borderRadius: AppRadius.cardRadius,
@@ -124,12 +132,9 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: RadialGradient(
-                        center: Alignment(0.84, -0.78),
+                        center: Alignment(0.95, -0.80),
                         radius: 0.95,
-                        colors: [
-                          AppColors.heroGlowMint21,
-                          AppColors.heroGlowMint00,
-                        ],
+                        colors: [Color(0x409DE8B8), Color(0x00EFF9F3)],
                       ),
                     ),
                   ),
@@ -142,6 +147,7 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                 enabled: enabled,
                 child: InkWell(
                   onTap: onTap,
+                  splashColor: AppColors.primary100.withValues(alpha: 0.35),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 48),
                     child: Padding(
@@ -156,12 +162,12 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                             height: emblemSize,
                             decoration: BoxDecoration(
                               color: enabled
-                                  ? AppColors.white11
+                                  ? AppColors.primary25
                                   : AppColors.grey50,
                               borderRadius: AppRadius.mdRadius,
                               border: AppBorders.solid(
                                 enabled
-                                    ? AppColors.heroGlowMint20
+                                    ? const Color(0xFFC2E5CE)
                                     : AppColors.grey200,
                               ),
                             ),
@@ -177,7 +183,7 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                                   Icons.theater_comedy_outlined,
                                   size: compact ? 22 : 26,
                                   color: enabled
-                                      ? AppColors.primary100
+                                      ? AppColors.primary700
                                       : AppColors.grey700,
                                 ),
                               ),
@@ -198,7 +204,7 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                                   style: designHeading(
                                     compact ? 16.5 : 18,
                                     color: enabled
-                                        ? AppColors.white
+                                        ? AppColors.primary900
                                         : AppColors.grey800,
                                     height: 1.22,
                                   ).copyWith(fontWeight: FontWeight.w700),
@@ -211,7 +217,7 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                                   style: designText(
                                     compact ? 12 : 12.5,
                                     color: enabled
-                                        ? AppColors.primary50Alpha90
+                                        ? const Color(0xFF4E6757)
                                         : AppColors.grey700,
                                     height: 1.34,
                                   ),
@@ -228,7 +234,7 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                               height: 32,
                               decoration: BoxDecoration(
                                 color: enabled
-                                    ? AppColors.white
+                                    ? AppColors.primary600
                                     : AppColors.grey200,
                                 shape: BoxShape.circle,
                               ),
@@ -237,19 +243,19 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                                 Icons.arrow_forward_rounded,
                                 size: 16,
                                 color: enabled
-                                    ? AppColors.primary800
+                                    ? AppColors.white
                                     : AppColors.grey700,
                               ),
                             )
                           else
                             Container(
-                              padding: AppSpacing.symmetric(
-                                horizontal: AppSpacing.s11,
-                                vertical: AppSpacing.s7,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
                               ),
                               decoration: BoxDecoration(
                                 color: enabled
-                                    ? AppColors.white
+                                    ? AppColors.primary600
                                     : AppColors.grey200,
                                 borderRadius: AppRadius.pill,
                               ),
@@ -262,7 +268,7 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                                       12.5,
                                       weight: FontWeight.w700,
                                       color: enabled
-                                          ? AppColors.primary800
+                                          ? AppColors.white
                                           : AppColors.grey700,
                                       height: 1.1,
                                     ),
@@ -272,7 +278,7 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                                     Icons.arrow_forward_rounded,
                                     size: 14,
                                     color: enabled
-                                        ? AppColors.primary800
+                                        ? AppColors.white
                                         : AppColors.grey700,
                                   ),
                                 ],
@@ -289,6 +295,9 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
         ),
       ),
     );
+    return enabled
+        ? BotanicalPressScale(pressedScale: 0.975, child: card)
+        : card;
   }
 }
 

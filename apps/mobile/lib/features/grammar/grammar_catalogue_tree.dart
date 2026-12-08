@@ -450,6 +450,7 @@ class GrammarRoadSection extends StatelessWidget {
     this.showPreviousLevels = false,
     this.onTogglePreviousLevels,
     this.asSliver = false,
+    this.externalSearchOpen,
   });
 
   final GrammarController grammarController;
@@ -458,6 +459,7 @@ class GrammarRoadSection extends StatelessWidget {
   final bool showPreviousLevels;
   final VoidCallback? onTogglePreviousLevels;
   final bool asSliver;
+  final ValueNotifier<bool>? externalSearchOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -468,6 +470,7 @@ class GrammarRoadSection extends StatelessWidget {
       showPreviousLevels: showPreviousLevels,
       onTogglePreviousLevels: onTogglePreviousLevels,
       asSliver: asSliver,
+      externalSearchOpen: externalSearchOpen,
     );
   }
 }

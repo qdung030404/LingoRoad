@@ -106,6 +106,60 @@ describe('Firebase token verification', () => {
     verifyIdToken.mockRejectedValue(new Error('Decoding Firebase ID token failed. Format error.'));
     await expect(service().verify('malformed')).rejects.toBeInstanceOf(UnauthorizedException);
   });
+
+  it('coalesces concurrent in-flight verifications for the same token and releases after completion', async () => {
+    let resolveFirst!: (value: { uid: string }) => void;
+    verifyIdToken
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveFirst = resolve; }))
+      .mockResolvedValueOnce({ uid: 'verified-again' });
+
+    const s = service();
+    const p1 = s.verify('same-token');
+    const p2 = s.verify('same-token');
+    const p3 = s.verify('same-token');
+
+    expect(verifyIdToken).toHaveBeenCalledTimes(1);
+    resolveFirst({ uid: 'verified' });
+    await expect(Promise.all([p1, p2, p3])).resolves.toEqual([
+      { uid: 'verified' },
+      { uid: 'verified' },
+      { uid: 'verified' },
+    ]);
+
+    // Subsequent call after completion must re-verify (no stale post-settlement cache).
+    await expect(s.verify('same-token')).resolves.toEqual({ uid: 'verified-again' });
+    expect(verifyIdToken).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not coalesce checkRevoked=true with an in-flight checkRevoked=false verification', async () => {
+    let resolveLocal!: (value: { uid: string }) => void;
+    verifyIdToken
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveLocal = resolve; }))
+      .mockResolvedValueOnce({ uid: 'revocation-checked' });
+
+    const s = service();
+    const pLocal = s.verify('same-token', false);
+    const pRevoked = s.verify('same-token', true);
+
+    expect(verifyIdToken).toHaveBeenCalledTimes(2);
+    expect(verifyIdToken).toHaveBeenNthCalledWith(1, 'same-token', false);
+    expect(verifyIdToken).toHaveBeenNthCalledWith(2, 'same-token', true);
+
+    await expect(pRevoked).resolves.toEqual({ uid: 'revocation-checked' });
+    resolveLocal({ uid: 'local-only' });
+    await expect(pLocal).resolves.toEqual({ uid: 'local-only' });
+  });
+
+  it('cleans up in-flight tracking when verification fails so retries execute cleanly', async () => {
+    verifyIdToken
+      .mockRejectedValueOnce({ code: 'app/network-error' })
+      .mockResolvedValueOnce({ uid: 'recovered' });
+
+    const s = service();
+    await expect(s.verify('flaky-token')).rejects.toBeInstanceOf(ServiceUnavailableException);
+    await expect(s.verify('flaky-token')).resolves.toEqual({ uid: 'recovered' });
+    expect(verifyIdToken).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('maskEmail', () => {

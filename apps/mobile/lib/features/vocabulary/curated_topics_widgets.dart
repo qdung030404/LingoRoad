@@ -8,6 +8,7 @@ import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/app_feedback.dart';
 import '../../shared/learning_media_image.dart';
+import '../../shared/soft_botanical_header.dart' show kBotanicalSpringCurve;
 import '../learning/learning_pages.dart' show LearningError;
 import '../learning/learning_widgets.dart';
 import '../learning/preview_navigation_bar.dart';
@@ -83,10 +84,12 @@ class CuratedTopicsCatalogue extends StatefulWidget {
     super.key,
     required this.controller,
     this.onOpenDeck,
+    this.externalSearchOpen,
   });
 
   final VocabularyController? controller;
   final ValueChanged<String>? onOpenDeck;
+  final ValueNotifier<bool>? externalSearchOpen;
 
   @override
   State<CuratedTopicsCatalogue> createState() => _CuratedTopicsCatalogueState();
@@ -102,14 +105,54 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
   @override
   void initState() {
     super.initState();
+    if (widget.externalSearchOpen case final ValueNotifier<bool> ext) {
+      _showSearch = ext.value;
+      ext.addListener(_onExternalSearchChanged);
+    }
     _load();
   }
 
   @override
+  void didUpdateWidget(covariant CuratedTopicsCatalogue oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.externalSearchOpen != widget.externalSearchOpen) {
+      oldWidget.externalSearchOpen?.removeListener(_onExternalSearchChanged);
+      if (widget.externalSearchOpen case final ValueNotifier<bool> ext) {
+        ext.addListener(_onExternalSearchChanged);
+        if (_showSearch != ext.value) {
+          _applySearchOpen(ext.value);
+        }
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    widget.externalSearchOpen?.removeListener(_onExternalSearchChanged);
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  void _onExternalSearchChanged() {
+    final bool next = widget.externalSearchOpen?.value ?? false;
+    if (!mounted || next == _showSearch) return;
+    _applySearchOpen(next);
+  }
+
+  void _applySearchOpen(bool open) {
+    setState(() {
+      _showSearch = open;
+      if (!_showSearch) {
+        _searchController.clear();
+        _searchQuery = '';
+      }
+    });
+    if (_showSearch) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocusNode.requestFocus();
+      });
+    }
   }
 
   void _load({bool force = false}) {
@@ -247,6 +290,13 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
             ? '${filtered.length}/${topics.length} chủ đề khớp'
             : '${topics.length} chủ đề';
 
+        final Duration animDuration = MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 220);
+        final BorderRadius searchRadius = widget.externalSearchOpen != null
+            ? AppRadius.pill
+            : BorderRadius.circular(12);
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -269,109 +319,134 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
                     ],
                   ),
                 ),
-                Tooltip(
-                  message: _showSearch
-                      ? 'Ẩn ô tìm chủ đề từ vựng'
-                      : 'Tìm chủ đề từ vựng',
-                  child: Semantics(
-                    button: true,
-                    label: _showSearch
+                if (widget.externalSearchOpen == null)
+                  Tooltip(
+                    message: _showSearch
                         ? 'Ẩn ô tìm chủ đề từ vựng'
                         : 'Tìm chủ đề từ vựng',
-                    child: Material(
-                      color: _showSearch
-                          ? AppColors.primary700
-                          : AppColors.primary25,
-                      borderRadius: AppRadius.smRadius,
-                      child: InkWell(
-                        key: const ValueKey<String>('vocab-search-toggle'),
+                    child: Semantics(
+                      button: true,
+                      label: _showSearch
+                          ? 'Ẩn ô tìm chủ đề từ vựng'
+                          : 'Tìm chủ đề từ vựng',
+                      child: Material(
+                        color: _showSearch
+                            ? AppColors.primary700
+                            : AppColors.primary25,
                         borderRadius: AppRadius.smRadius,
-                        onTap: _toggleSearch,
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            borderRadius: AppRadius.smRadius,
-                            border: AppBorders.solid(
-                              _showSearch
-                                  ? AppColors.primary700
-                                  : AppColors.primary100,
+                        child: InkWell(
+                          key: const ValueKey<String>('vocab-search-toggle'),
+                          borderRadius: AppRadius.smRadius,
+                          onTap: _toggleSearch,
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              borderRadius: AppRadius.smRadius,
+                              border: AppBorders.solid(
+                                _showSearch
+                                    ? AppColors.primary700
+                                    : AppColors.primary100,
+                              ),
                             ),
-                          ),
-                          child: Icon(
-                            Icons.search_rounded,
-                            size: 20,
-                            color: _showSearch
-                                ? AppColors.grey0
-                                : AppColors.primary800,
+                            child: Icon(
+                              Icons.search_rounded,
+                              size: 20,
+                              color: _showSearch
+                                  ? AppColors.grey0
+                                  : AppColors.primary800,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
-            if (_showSearch) ...<Widget>[
-              AppSpacing.gapH10,
-              TextField(
-                key: const ValueKey<String>('vocab-search-input'),
-                controller: _searchController,
-                focusNode: _searchFocusNode,
-                onChanged: (String value) =>
-                    setState(() => _searchQuery = value),
-                style: AppTextStyles.body.copyWith(fontSize: AppTextSizes.md),
-                decoration: InputDecoration(
-                  hintText: 'Tìm chủ đề hoặc từ tiếng Anh...',
-                  hintStyle: AppTextStyles.body.copyWith(
-                    color: AppColors.grey500,
-                    fontSize: AppTextSizes.md,
-                  ),
-                  prefixIcon: const Icon(
-                    Icons.search_rounded,
-                    color: AppColors.grey500,
-                    size: 18,
-                  ),
-                  suffixIcon: _searchQuery.trim().isEmpty
-                      ? const SizedBox.shrink()
-                      : IconButton(
-                          key: const ValueKey<String>('vocab-search-clear'),
-                          onPressed: _clearSearch,
-                          icon: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: const BoxDecoration(
-                              color: AppColors.grey50,
-                              shape: BoxShape.circle,
+            AnimatedSize(
+              duration: animDuration,
+              curve: kBotanicalSpringCurve,
+              alignment: Alignment.topCenter,
+              child: AnimatedSwitcher(
+                duration: animDuration,
+                switchInCurve: kBotanicalSpringCurve,
+                switchOutCurve: Curves.easeOut,
+                child: _showSearch
+                    ? Padding(
+                        key: const ValueKey<String>('vocab-search-box-open'),
+                        padding: const EdgeInsets.only(top: 10),
+                        child: TextField(
+                          key: const ValueKey<String>('vocab-search-input'),
+                          controller: _searchController,
+                          focusNode: _searchFocusNode,
+                          onChanged: (String value) =>
+                              setState(() => _searchQuery = value),
+                          style: AppTextStyles.body.copyWith(fontSize: 13.5),
+                          decoration: InputDecoration(
+                            hintText: 'Tìm chủ đề hoặc từ tiếng Anh...',
+                            hintStyle: AppTextStyles.body.copyWith(
+                              color: AppColors.grey500,
+                              fontSize: 13.5,
                             ),
-                            child: const Icon(
-                              Icons.close_rounded,
-                              size: 15,
-                              color: AppColors.grey700,
+                            prefixIcon: const Icon(
+                              Icons.search_rounded,
+                              color: AppColors.primary600,
+                              size: 19,
+                            ),
+                            suffixIcon: _searchQuery.trim().isEmpty
+                                ? const SizedBox.shrink()
+                                : IconButton(
+                                    key: const ValueKey<String>(
+                                      'vocab-search-clear',
+                                    ),
+                                    onPressed: _clearSearch,
+                                    icon: Container(
+                                      width: 28,
+                                      height: 28,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.grey50,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.close_rounded,
+                                        size: 15,
+                                        color: AppColors.grey700,
+                                      ),
+                                    ),
+                                  ),
+                            filled: true,
+                            fillColor: AppColors.surfaceLight,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: 11,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: searchRadius,
+                              borderSide: const BorderSide(
+                                color: AppColors.grey200,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: searchRadius,
+                              borderSide: const BorderSide(
+                                color: AppColors.grey200,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: searchRadius,
+                              borderSide: const BorderSide(
+                                color: AppColors.primary500,
+                                width: 1.4,
+                              ),
                             ),
                           ),
                         ),
-                  filled: true,
-                  fillColor: AppColors.surfaceLight,
-                  contentPadding: AppSpacing.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.s10,
-                  ),
-                  border: const OutlineInputBorder(
-                    borderRadius: AppRadius.cardSm,
-                    borderSide: AppBorders.outlineSide,
-                  ),
-                  enabledBorder: const OutlineInputBorder(
-                    borderRadius: AppRadius.cardSm,
-                    borderSide: AppBorders.outlineSide,
-                  ),
-                  focusedBorder: const OutlineInputBorder(
-                    borderRadius: AppRadius.cardSm,
-                    borderSide: AppBorders.primarySide,
-                  ),
-                ),
+                      )
+                    : const SizedBox.shrink(
+                        key: ValueKey<String>('vocab-search-box-closed'),
+                      ),
               ),
-            ],
+            ),
             AppSpacing.gapH12,
             if (filtered.isEmpty)
               _buildEmptySearchState()

@@ -13,6 +13,7 @@ class VocabularyWordsTab extends StatefulWidget {
 }
 
 class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
+  final ScrollController _scroll = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   final VocabularyTtsHelper _tts = VocabularyTtsHelper();
   String search = '';
@@ -212,6 +213,7 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     widget.controller.removeListener(_reloadAfterMutation);
     timer?.cancel();
     _searchController.dispose();
@@ -237,47 +239,75 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
     }
   }
 
+  void _openAddDeckDialog() {
+    if (widget.controller.busy) return;
+    showDialog<bool>(
+      context: context,
+      builder: (context) => _DeckForm(controller: widget.controller),
+    );
+  }
+
+  void _openHistory() {
+    previewPush(context, VocabularyHistoryPage(controller: widget.controller));
+  }
+
   @override
-  Widget build(BuildContext context) => FigmaPage(
-    child: CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: AppSpacing.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AnimatedBuilder(
-                  animation: widget.controller,
-                  builder: (context, _) => WordCollectionHeader(
-                    addKey: const Key('vocabularyAddDeck'),
-                    onAdd: widget.controller.busy
-                        ? null
-                        : () => showDialog<bool>(
-                            context: context,
-                            builder: (context) =>
-                                _DeckForm(controller: widget.controller),
-                          ),
-                    onHistory: () => previewPush(
-                      context,
-                      VocabularyHistoryPage(controller: widget.controller),
-                    ),
-                  ),
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.dark.copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: AppColors.grey25,
+      systemNavigationBarIconBrightness: Brightness.dark,
+    ),
+    child: Scaffold(
+      backgroundColor: AppColors.grey25,
+      body: Stack(
+        children: [
+          SoftBotanicalBackdrop(
+            scroll: _scroll,
+            scrollKey: const Key('vocabBackgroundScroll'),
+          ),
+          CustomScrollView(
+            controller: _scroll,
+            primary: false,
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  softBotanicalTopPadding(context),
+                  AppSpacing.md,
+                  0,
                 ),
-                AppSpacing.gapH16,
-                WordCollectionSearch(
-                  fieldKey: const Key('vocabularySearch'),
-                  controller: _searchController,
-                  onChanged: (value) {
-                    search = value;
-                    timer?.cancel();
-                    if (value.isEmpty) {
-                      load();
-                    } else {
-                      timer = Timer(const Duration(milliseconds: 250), load);
-                    }
-                  },
-                ),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AnimatedBuilder(
+                        animation: widget.controller,
+                        builder: (context, _) => WordCollectionHeader(
+                          addKey: const Key('vocabularyAddDeck'),
+                          onAdd: widget.controller.busy
+                              ? null
+                              : _openAddDeckDialog,
+                          onHistory: _openHistory,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      WordCollectionSearch(
+                        fieldKey: const Key('vocabularySearch'),
+                        controller: _searchController,
+                        onChanged: (value) {
+                          search = value;
+                          timer?.cancel();
+                          if (value.isEmpty) {
+                            load();
+                          } else {
+                            timer = Timer(
+                              const Duration(milliseconds: 250),
+                              load,
+                            );
+                          }
+                        },
+                      ),
                 if (widget.offlineDictionary != null)
                   ListenableBuilder(
                     listenable: widget.offlineDictionary!,
@@ -575,7 +605,10 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
             );
           },
         ),
-      ],
+            ],
+          ),
+        ],
+      ),
     ),
   );
 }

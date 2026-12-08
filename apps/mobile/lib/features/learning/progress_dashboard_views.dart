@@ -11,11 +11,12 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
           child: Text(
             'Tiến độ',
             maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: designHeading(
-              narrow ? 30 : 36,
+              narrow ? 28 : 30,
               color: AppColors.white,
-              height: 1.08,
-            ).copyWith(fontWeight: FontWeight.w700),
+              height: 1.14,
+            ).copyWith(fontWeight: FontWeight.w800),
           ),
         ),
         AppSpacing.gapW8,

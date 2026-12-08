@@ -6,6 +6,7 @@ import {
   Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'node:crypto';
 import {
   AuthProvider,
@@ -60,8 +61,13 @@ export type {
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const USERS_SUMMARY_CACHE_TTL_MS = 60_000;
+
 @Injectable()
 export class AdminUsersService {
+  private summaryCache: { data: UsersListSummary; expiresAt: number } | null = null;
+  private summaryInFlight: Promise<UsersListSummary> | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly passwordService: PasswordService,
@@ -69,6 +75,106 @@ export class AdminUsersService {
     @Optional() private readonly planning?: PlanningService,
     @Optional() private readonly firebaseUsers?: FirebaseUserService,
   ) {}
+
+  @OnEvent('admin.data.mutated')
+  invalidateSummaryCache(): void {
+    this.summaryCache = null;
+    this.summaryInFlight = null;
+  }
+
+  private async getUsersSummary(thirtyDaysAgo: Date): Promise<UsersListSummary> {
+    const nowMs = Date.now();
+    if (this.summaryCache && this.summaryCache.expiresAt > nowMs) {
+      return this.summaryCache.data;
+    }
+    if (this.summaryInFlight) {
+      return this.summaryInFlight;
+    }
+
+    const work = (async (): Promise<UsersListSummary> => {
+      if (typeof this.prisma.$queryRaw === 'function') {
+        try {
+          const rows = await this.prisma.$queryRaw<
+            Array<{
+              __usersSummary?: boolean;
+              total: number;
+              learners: number;
+              admins: number;
+              activeLearners30d: number;
+            }>
+          >`
+            SELECT
+              TRUE AS "__usersSummary",
+              COUNT(*)::int AS "total",
+              COUNT(*) FILTER (WHERE u.role = 'LEARNER')::int AS "learners",
+              COUNT(*) FILTER (WHERE u.role = 'ADMIN')::int AS "admins",
+              COUNT(*) FILTER (
+                WHERE u.role = 'LEARNER' AND (
+                  EXISTS (SELECT 1 FROM learning_attempts la WHERE la.user_id = u.id AND la.started_at >= ${thirtyDaysAgo})
+                  OR EXISTS (SELECT 1 FROM placement_sessions ps WHERE ps.user_id = u.id AND ps.started_at >= ${thirtyDaysAgo})
+                  OR EXISTS (SELECT 1 FROM vocabulary_review_attempts vr WHERE vr.user_id = u.id AND vr.started_at >= ${thirtyDaysAgo})
+                  OR EXISTS (SELECT 1 FROM speaking_submissions ss WHERE ss.user_id = u.id AND ss.created_at >= ${thirtyDaysAgo})
+                  OR EXISTS (SELECT 1 FROM voice_conversations vc WHERE vc.user_id = u.id AND vc.created_at >= ${thirtyDaysAgo})
+                )
+              )::int AS "activeLearners30d"
+            FROM users u
+          `;
+          if (Array.isArray(rows) && rows[0]?.__usersSummary === true) {
+            const summary: UsersListSummary = {
+              total: Number(rows[0].total ?? 0),
+              learners: Number(rows[0].learners ?? 0),
+              admins: Number(rows[0].admins ?? 0),
+              activeLearners30d: Number(rows[0].activeLearners30d ?? 0),
+            };
+            this.summaryCache = {
+              data: summary,
+              expiresAt: Date.now() + USERS_SUMMARY_CACHE_TTL_MS,
+            };
+            return summary;
+          }
+        } catch {
+          // Fall back to Prisma delegates for unit-test mocks without $queryRaw support.
+        }
+      }
+
+      const [totalAll, learnersCount, adminsCount, activeLearners30d] =
+        await Promise.all([
+          this.prisma.user.count(),
+          this.prisma.user.count({ where: { role: UserRole.LEARNER } }),
+          this.prisma.user.count({ where: { role: UserRole.ADMIN } }),
+          this.prisma.user.count({
+            where: {
+              role: UserRole.LEARNER,
+              OR: [
+                { learningAttempts: { some: { startedAt: { gte: thirtyDaysAgo } } } },
+                { placementSessions: { some: { startedAt: { gte: thirtyDaysAgo } } } },
+                { vocabularyReviews: { some: { startedAt: { gte: thirtyDaysAgo } } } },
+                { speakingSubmissions: { some: { createdAt: { gte: thirtyDaysAgo } } } },
+                { voiceConversations: { some: { createdAt: { gte: thirtyDaysAgo } } } },
+              ],
+            },
+          }),
+        ]);
+      const summary: UsersListSummary = {
+        total: totalAll,
+        activeLearners30d,
+        learners: learnersCount,
+        admins: adminsCount,
+      };
+      this.summaryCache = {
+        data: summary,
+        expiresAt: Date.now() + USERS_SUMMARY_CACHE_TTL_MS,
+      };
+      return summary;
+    })().finally(() => {
+      if (this.summaryInFlight === work) {
+        this.summaryInFlight = null;
+      }
+    });
+
+    this.summaryInFlight = work;
+    return work;
+  }
 
   async listUsers(
     query: AdminUsersQueryDto,
@@ -92,32 +198,17 @@ export class AdminUsersService {
         : {}),
     };
 
-    const [total, rows, totalAll, learnersCount, adminsCount, activeLearners30d] =
-      await Promise.all([
-        this.prisma.user.count({ where }),
-        this.prisma.user.findMany({
-          where,
-          select: ADMIN_USER_SELECT,
-          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-          skip: (page - 1) * limit,
-          take: limit,
-        }),
-        this.prisma.user.count(),
-        this.prisma.user.count({ where: { role: UserRole.LEARNER } }),
-        this.prisma.user.count({ where: { role: UserRole.ADMIN } }),
-        this.prisma.user.count({
-          where: {
-            role: UserRole.LEARNER,
-            OR: [
-              { learningAttempts: { some: { startedAt: { gte: thirtyDaysAgo } } } },
-              { placementSessions: { some: { startedAt: { gte: thirtyDaysAgo } } } },
-              { vocabularyReviews: { some: { startedAt: { gte: thirtyDaysAgo } } } },
-              { speakingSubmissions: { some: { createdAt: { gte: thirtyDaysAgo } } } },
-              { voiceConversations: { some: { createdAt: { gte: thirtyDaysAgo } } } },
-            ],
-          },
-        }),
-      ]);
+    const [total, rows, summary] = await Promise.all([
+      this.prisma.user.count({ where }),
+      this.prisma.user.findMany({
+        where,
+        select: ADMIN_USER_SELECT,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.getUsersSummary(thirtyDaysAgo),
+    ]);
 
     return {
       items: rows.map(mapUserItem),
@@ -127,12 +218,7 @@ export class AdminUsersService {
         total,
         totalPages: total === 0 ? 0 : Math.ceil(total / limit),
       },
-      summary: {
-        total: totalAll,
-        activeLearners30d,
-        learners: learnersCount,
-        admins: adminsCount,
-      },
+      summary,
     };
   }
 
@@ -225,6 +311,7 @@ export class AdminUsersService {
       }
     }
 
+    this.invalidateSummaryCache();
     return mapUserItem(created);
   }
 
@@ -377,6 +464,7 @@ export class AdminUsersService {
       }
     }
 
+    this.invalidateSummaryCache();
     return mapUserItem(updated);
   }
 
@@ -421,6 +509,7 @@ export class AdminUsersService {
       await this.prisma.user.delete({ where: { id: targetId } });
       this.firebaseUsers?.invalidateCache(existing.firebaseUid ?? targetId);
       this.firebaseUsers?.invalidateCache(targetId);
+      this.invalidateSummaryCache();
       return { id: targetId, action: 'HARD_DELETED' };
     }
 
@@ -445,6 +534,7 @@ export class AdminUsersService {
       await this.firebase.revoke(existing.firebaseUid).catch(() => undefined);
     }
 
+    this.invalidateSummaryCache();
     return { id: targetId, action: 'SOFT_DELETED' };
   }
 

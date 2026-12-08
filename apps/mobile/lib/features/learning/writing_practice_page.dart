@@ -11,6 +11,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/practice_level_filter.dart';
+import '../../shared/soft_botanical_header.dart' show BotanicalPressScale;
 import 'learning_widgets.dart';
 import 'practice_item_card.dart';
 import 'preview_model.dart';
@@ -29,7 +30,7 @@ part 'writing_practice_sheets.dart';
 const _cefrOrder = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const _writingFilterOptions = <(String id, String label)>[
-  ('ALL', 'Tất cả'),
+  ('ALL', 'Tất cả dạng'),
   (WritingPracticeItem.categoryMessageNote, 'Tin nhắn & Ghi chú'),
   (WritingPracticeItem.categoryLetterEmail, 'Thư & Email'),
   (WritingPracticeItem.categoryStoryDiary, 'Nhật ký & Kể chuyện'),

@@ -159,6 +159,48 @@ describe('AdminJwtGuard', () => {
       firebaseUid: 'fb-admin',
     });
   });
+
+  it('luôn đọc trực tiếp role, status và tokenVersion từ DB để thu hồi quyền tức thì trên mọi instance', async () => {
+    const dbPrisma = {
+      user: {
+        findUnique: jest
+          .fn()
+          .mockResolvedValueOnce({
+            id: 'admin-live',
+            email: 'live@lingoroad.local',
+            role: UserRole.ADMIN,
+            status: UserStatus.ACTIVE,
+            firebaseUid: null,
+            tokenVersion: 1,
+          })
+          .mockResolvedValueOnce({
+            id: 'admin-live',
+            email: 'live@lingoroad.local',
+            role: UserRole.ADMIN,
+            status: UserStatus.SUSPENDED,
+            firebaseUid: null,
+            tokenVersion: 2,
+          }),
+      },
+    };
+    const liveGuard = new AdminJwtGuard(
+      reflector,
+      jwtService as unknown as JwtService,
+      dbPrisma as unknown as PrismaService,
+    );
+    jwtService.verifyAsync.mockResolvedValue({
+      sub: 'admin-live',
+      email: 'live@lingoroad.local',
+      role: UserRole.ADMIN,
+      tv: 1,
+    });
+
+    await expect(liveGuard.canActivate(ctx({ authorization: 'Bearer jwt-l1' }))).resolves.toBe(true);
+    await expect(liveGuard.canActivate(ctx({ authorization: 'Bearer jwt-l2' }))).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(dbPrisma.user.findUnique).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('AdminAuthService', () => {

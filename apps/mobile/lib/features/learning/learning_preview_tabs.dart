@@ -40,16 +40,19 @@ extension _LearningPreviewTabs on _LearningPreviewState {
   List<Widget> roadSlivers() => [
     SliverToBoxAdapter(
       child: Padding(
-        padding: AppSpacing.only(bottom: learning == null ? 24 : 16),
-        child: learningSegments(['Ngữ pháp', 'Từ vựng'], vocabulary ? 1 : 0, (
-          i,
-        ) {
-          if (roadSwipe.isAttached) {
-            roadSwipe.animateTo(i);
-          } else {
-            _applyRoadIndex(i);
-          }
-        }),
+        padding: AppSpacing.only(bottom: learning == null ? 20 : 16),
+        child: BotanicalPillSegments(
+          labels: const ['Ngữ pháp', 'Từ vựng'],
+          selected: vocabulary ? 1 : 0,
+          swipeController: roadSwipe,
+          onChange: (i) {
+            if (roadSwipe.isAttached) {
+              roadSwipe.animateTo(i);
+            } else {
+              _applyRoadIndex(i);
+            }
+          },
+        ),
       ),
     ),
     SubTabSliverShift(
@@ -68,6 +71,9 @@ extension _LearningPreviewTabs on _LearningPreviewState {
           child: CuratedTopicsCatalogue(
             controller: vocabularyController,
             onOpenDeck: openWordDeck,
+            externalSearchOpen: vocabularyController != null
+                ? _vocabSearchOpen
+                : null,
           ),
         );
       }
@@ -80,6 +86,7 @@ extension _LearningPreviewTabs on _LearningPreviewState {
           onTogglePreviousLevels: () =>
               showPreviousLevels.value = !showPreviousLevels.value,
           asSliver: true,
+          externalSearchOpen: _grammarSearchOpen,
         );
       }
       return LearningCatalogue(
@@ -109,10 +116,6 @@ extension _LearningPreviewTabs on _LearningPreviewState {
         preferredLevel: _preferredPracticeLevel,
         preferredLevelEpoch: _preferredPracticeLevelEpoch,
         asSliver: asSliver,
-        onOpenHistory: () => previewPush<void>(
-          context,
-          LearningHistoryPage(controller: learning!, kind: kind),
-        ),
       );
 
   List<Widget> practiceSlivers() {
@@ -120,24 +123,19 @@ extension _LearningPreviewTabs on _LearningPreviewState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          learningSegments(
-            PracticeSkill.values.map((s) => s.label).toList(),
-            skill.index,
-            (i) {
+          BotanicalPillSegments(
+            labels: PracticeSkill.values.map((s) => s.label).toList(),
+            selected: skill.index,
+            swipeController: practiceSwipe,
+            onChange: (i) {
               if (practiceSwipe.isAttached) {
                 practiceSwipe.animateTo(i);
               } else {
                 _applyPracticeIndex(i);
               }
             },
-            icons: [
-              'imgVuesaxLinearHeadphone',
-              'imgVuesaxLinearBook',
-              'imgVuesaxOutlineNoteText',
-              'imgVuesaxLinearMicrophone2',
-            ],
           ),
-          AppSpacing.gapH24,
+          AppSpacing.gapH16,
         ],
       ),
     );
@@ -208,6 +206,8 @@ extension _LearningPreviewTabs on _LearningPreviewState {
             cachedItems: _cachedWritingItems,
             onItemsLoaded: (items) => _cachedWritingItems = items,
             asSliver: true,
+            showInlineHistory: false,
+            externalHistoryTrigger: _writingHistoryTrigger,
           ),
         ),
       ];

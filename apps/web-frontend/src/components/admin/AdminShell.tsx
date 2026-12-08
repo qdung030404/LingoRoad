@@ -31,6 +31,10 @@ import {
 } from '@/lib/admin-api';
 import type { AdminUser } from '@/types/admin';
 import { AdminProfileModal } from './AdminProfileModal';
+import {
+  ADMIN_SESSION_VERIFY_TTL_MS,
+  readAdminSessionContext,
+} from './AdminSessionContext';
 import { AdminToastProvider } from './AdminToast';
 import { LingoRoadWordmark } from './LingoRoadWordmark';
 
@@ -144,33 +148,119 @@ export function AdminShell({
 }: AdminShellProps): React.ReactElement {
   const router = useRouter();
   const pathname = usePathname();
-  const [admin, setAdmin] = useState<AdminUser | null>(null);
-  const [checking, setChecking] = useState(true);
+  const sessionCtx = readAdminSessionContext(React.useContext);
+  const initialStored = sessionCtx ? getStoredAdminSession() : null;
+  const initialVerifiedAdmin =
+    sessionCtx?.admin &&
+    initialStored &&
+    initialStored.user.id === sessionCtx.admin.id &&
+    initialStored.accessToken === sessionCtx.verifiedAccessToken
+      ? sessionCtx.admin
+      : null;
+
+  const [admin, setAdmin] = useState<AdminUser | null>(initialVerifiedAdmin);
+  const [checking, setChecking] = useState(initialVerifiedAdmin === null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const onAuthenticatedRef = useRef(onAuthenticated);
   onAuthenticatedRef.current = onAuthenticated;
+  const sessionCtxRef = useRef(sessionCtx);
+  sessionCtxRef.current = sessionCtx;
 
   useEffect(() => {
     let active = true;
     const verify = async (): Promise<void> => {
       const session = getStoredAdminSession();
       if (!session) {
+        sessionCtxRef.current?.clearVerifiedSession();
         router.replace('/admin/login');
         return;
       }
+
+      const startedUserId = session.user.id;
+      const startedAccessToken = session.accessToken;
+      const hasSwitchedSession = (): boolean => {
+        const latest = getStoredAdminSession();
+        return (
+          latest !== null &&
+          (latest.user.id !== startedUserId ||
+            latest.accessToken !== startedAccessToken)
+        );
+      };
+
+      const ctx = sessionCtxRef.current;
+      if (ctx) {
+        const hasMatchingVerified =
+          ctx.admin !== null &&
+          ctx.admin.id === startedUserId &&
+          ctx.verifiedAccessToken === startedAccessToken;
+
+        if (hasMatchingVerified && ctx.admin) {
+          setAdmin(ctx.admin);
+          setChecking(false);
+          onAuthenticatedRef.current?.(ctx.admin);
+          if (Date.now() - ctx.verifiedAt >= ADMIN_SESSION_VERIFY_TTL_MS) {
+            const refreshed = await ctx.verifySession(true);
+            if (!active) return;
+            if (!refreshed) {
+              if (hasSwitchedSession()) {
+                return;
+              }
+              setAdmin(null);
+              router.replace('/admin/login');
+              return;
+            }
+            setAdmin(refreshed);
+          }
+          return;
+        }
+
+        const freshAdmin = await ctx.verifySession(false);
+        if (!active) return;
+        if (!freshAdmin) {
+          if (hasSwitchedSession()) {
+            const nextAdmin = await ctx.verifySession(false);
+            if (!active) return;
+            if (nextAdmin) {
+              setAdmin(nextAdmin);
+              setChecking(false);
+              onAuthenticatedRef.current?.(nextAdmin);
+              return;
+            }
+          }
+          router.replace('/admin/login');
+          setChecking(false);
+          return;
+        }
+        setAdmin(freshAdmin);
+        setChecking(false);
+        onAuthenticatedRef.current?.(freshAdmin);
+        return;
+      }
+
       try {
         const freshAdmin = await getAdminMe();
         if (!active) return;
-        if (freshAdmin.role !== 'ADMIN') {
-          clearAdminSession();
+        const latestSession = getStoredAdminSession();
+        if (!latestSession) {
           router.replace('/admin/login');
           return;
         }
-        const latestSession = getStoredAdminSession();
-        if (!latestSession || latestSession.user.id !== freshAdmin.id) {
-          router.replace('/admin/login');
+        if (freshAdmin.role !== 'ADMIN') {
+          if (
+            latestSession.user.id === startedUserId &&
+            latestSession.accessToken === startedAccessToken
+          ) {
+            clearAdminSession();
+            router.replace('/admin/login');
+          }
+          return;
+        }
+        if (latestSession.user.id !== freshAdmin.id) {
+          if (latestSession.user.id === startedUserId) {
+            router.replace('/admin/login');
+          }
           return;
         }
         saveAdminSession({ ...latestSession, user: freshAdmin });
@@ -178,8 +268,10 @@ export function AdminShell({
         onAuthenticatedRef.current?.(freshAdmin);
       } catch {
         if (!active) return;
-        clearAdminSession();
-        router.replace('/admin/login');
+        if (!hasSwitchedSession()) {
+          clearAdminSession();
+          router.replace('/admin/login');
+        }
       } finally {
         if (active) setChecking(false);
       }
@@ -222,6 +314,7 @@ export function AdminShell({
 
   const handleLogout = async (): Promise<void> => {
     await adminLogout();
+    sessionCtxRef.current?.clearVerifiedSession();
     router.replace('/admin/login');
   };
 
@@ -442,11 +535,18 @@ export function AdminShell({
           open={profileModalOpen}
           admin={admin}
           onClose={() => setProfileModalOpen(false)}
-          onProfileUpdated={(updated) => setAdmin(updated)}
-          onSessionUpdated={(session) => setAdmin(session.user)}
+          onProfileUpdated={(updated) => {
+            setAdmin(updated);
+            sessionCtxRef.current?.setAdminUser(updated);
+          }}
+          onSessionUpdated={(session) => {
+            setAdmin(session.user);
+            sessionCtxRef.current?.setAdminUser(session.user);
+          }}
           onLoggedOutAll={() => {
             setProfileModalOpen(false);
             setAdmin(null);
+            sessionCtxRef.current?.clearVerifiedSession();
             router.replace('/admin/login');
           }}
         />

@@ -3,6 +3,7 @@ part of 'ai_tutor_controller.dart';
 extension AiTutorControllerFlows on AiTutorController {
   void startNewChat() {
     if (isSending || !active) return;
+    _localActiveSelectionSeq++;
     activeSessionId = null;
     messages = [];
     _resetTransientState();
@@ -14,6 +15,7 @@ extension AiTutorControllerFlows on AiTutorController {
     if (isSending || !active) return;
     final idx = sessions.indexWhere((s) => s.id == sessionId);
     if (idx < 0) return;
+    _localActiveSelectionSeq++;
     final selected = sessions[idx];
     activeSessionId = selected.id;
     messages = List<TutorMessage>.from(selected.messages);
@@ -28,6 +30,10 @@ extension AiTutorControllerFlows on AiTutorController {
     sessions = sessions.where((s) => s.id != sessionId).toList();
     if (sessions.length == beforeLen) return;
 
+    _localSessionMutationSeq++;
+    _localActiveSelectionSeq++;
+    _locallyMutatedSessionIds.remove(sessionId);
+    _locallyDeletedSessionIds.add(sessionId);
     if (activeSessionId == sessionId) {
       activeSessionId = null;
       messages = [];
@@ -49,6 +55,11 @@ extension AiTutorControllerFlows on AiTutorController {
       _notify();
       return;
     }
+    _localSessionMutationSeq++;
+    _localActiveSelectionSeq++;
+    _clearedSessionsDuringSync = true;
+    _locallyMutatedSessionIds.clear();
+    _locallyDeletedSessionIds.clear();
     sessions = [];
     activeSessionId = null;
     messages = [];
@@ -74,6 +85,9 @@ extension AiTutorControllerFlows on AiTutorController {
     final existingIdx = bookmarks.indexWhere((b) => b.messageKey == key);
     if (existingIdx >= 0) {
       final removed = bookmarks[existingIdx];
+      _localBookmarkMutationSeq++;
+      _locallyUpsertedBookmarkKeys.remove(key);
+      _locallyDeletedBookmarkKeys.add(key);
       bookmarks = [
         ...bookmarks.sublist(0, existingIdx),
         ...bookmarks.sublist(existingIdx + 1),
@@ -110,6 +124,9 @@ extension AiTutorControllerFlows on AiTutorController {
       cardSnapshot: cardSnapshot,
       createdAtUtc: _nowProvider().toUtc(),
     );
+    _localBookmarkMutationSeq++;
+    _locallyDeletedBookmarkKeys.remove(key);
+    _locallyUpsertedBookmarkKeys.add(key);
     bookmarks = [localItem, ...bookmarks];
     _notify();
     await _persistBookmarks();
@@ -143,6 +160,9 @@ extension AiTutorControllerFlows on AiTutorController {
 
   Future<void> removeBookmarkByKey(String messageKey) async {
     if (!active) return;
+    _localBookmarkMutationSeq++;
+    _locallyUpsertedBookmarkKeys.remove(messageKey);
+    _locallyDeletedBookmarkKeys.add(messageKey);
     bookmarks = bookmarks.where((b) => b.messageKey != messageKey).toList();
     _notify();
     await _persistBookmarks();

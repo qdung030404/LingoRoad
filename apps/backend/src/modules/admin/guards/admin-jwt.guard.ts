@@ -89,6 +89,8 @@ export class AdminJwtGuard implements CanActivate {
       return null;
     }
 
+    // Always read role, status, and tokenVersion directly from DB so privilege
+    // revocation takes effect immediately across all backend instances.
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
       select: {

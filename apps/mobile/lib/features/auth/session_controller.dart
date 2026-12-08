@@ -49,6 +49,8 @@ class SessionController extends ChangeNotifier {
     );
   }
 
+  String? get currentFirebaseUid => _currentUid;
+
   bool get hasAuthenticatedContext =>
       _currentUid != null ||
       user != null ||

@@ -129,40 +129,42 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
             ),
           ),
         ),
-        AnimatedContainer(
-          duration: animDuration,
-          curve: Curves.easeOutCubic,
-          width: controlHeight,
-          height: controlHeight,
-          decoration: BoxDecoration(
-            color: _showSearch ? AppColors.primary700 : AppColors.primary25,
-            borderRadius: AppRadius.smRadius,
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            borderRadius: AppRadius.smRadius,
-            child: InkWell(
-              key: const ValueKey<String>('grammar-search-toggle'),
+        if (widget.externalSearchOpen == null)
+          AnimatedContainer(
+            duration: animDuration,
+            curve: Curves.easeOutCubic,
+            width: controlHeight,
+            height: controlHeight,
+            decoration: BoxDecoration(
+              color: _showSearch ? AppColors.primary700 : AppColors.primary25,
               borderRadius: AppRadius.smRadius,
-              onTap: () => _toggleSearch(ctrl),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: AppRadius.smRadius,
-                  border: AppBorders.solid(
-                    _showSearch ? AppColors.primary700 : AppColors.primary100,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: AppRadius.smRadius,
+              child: InkWell(
+                key: const ValueKey<String>('grammar-search-toggle'),
+                borderRadius: AppRadius.smRadius,
+                onTap: () => _toggleSearch(ctrl),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: AppRadius.smRadius,
+                    border: AppBorders.solid(
+                      _showSearch ? AppColors.primary700 : AppColors.primary100,
+                    ),
                   ),
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.search_rounded,
-                    size: 20,
-                    color: _showSearch ? AppColors.grey0 : AppColors.primary800,
+                  child: Center(
+                    child: Icon(
+                      Icons.search_rounded,
+                      size: 20,
+                      color:
+                          _showSearch ? AppColors.grey0 : AppColors.primary800,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -314,6 +316,9 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
   }
 
   Widget _buildSearchInput(GrammarController ctrl) {
+    final BorderRadius fieldRadius = widget.externalSearchOpen != null
+        ? AppRadius.pill
+        : AppRadius.cardSm;
     return TextField(
       key: const ValueKey<String>('grammar-search-input'),
       controller: _searchTextController,
@@ -328,8 +333,8 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
         ),
         prefixIcon: const Icon(
           Icons.search_rounded,
-          color: AppColors.grey500,
-          size: 18,
+          color: AppColors.primary600,
+          size: 19,
         ),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: _searchTextController,
@@ -359,21 +364,21 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
         ),
         filled: true,
         fillColor: AppColors.surfaceLight,
-        contentPadding: AppSpacing.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.s10,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 11,
         ),
-        border: const OutlineInputBorder(
-          borderRadius: AppRadius.cardSm,
+        border: OutlineInputBorder(
+          borderRadius: fieldRadius,
           borderSide: AppBorders.outlineSide,
         ),
-        enabledBorder: const OutlineInputBorder(
-          borderRadius: AppRadius.cardSm,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: fieldRadius,
           borderSide: AppBorders.outlineSide,
         ),
-        focusedBorder: const OutlineInputBorder(
-          borderRadius: AppRadius.cardSm,
-          borderSide: AppBorders.primarySide,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: fieldRadius,
+          borderSide: const BorderSide(color: AppColors.primary500, width: 1.4),
         ),
       ),
     );

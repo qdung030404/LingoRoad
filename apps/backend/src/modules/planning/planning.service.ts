@@ -21,6 +21,7 @@ import {
   syncSkillLevelFloorHelper,
 } from './planning-level-sync.helper';
 import {
+  BuildPlanDtoPrefetched,
   buildPlanDtoHelper,
   computeDailyPlanItemsHelper,
   openActivityOp,
@@ -29,7 +30,11 @@ import {
 import {
   buildHomeResponseHelper,
   buildProgressResponseHelper,
+  buildProgressWithExtendedHelper,
+  CachedLearningUnit,
+  CachedPublishedLesson,
   fetchHomeLessonHelper,
+  StaticCurriculumData,
 } from './planning-queries.helper';
 import { buildProgressExtendedHelper } from './planning-progress-extended.helper';
 import {
@@ -85,12 +90,73 @@ function isLessonKind(value: string): value is LearningKind {
   return LESSON_KIND_SET.has(value);
 }
 
+const CURRICULUM_CACHE_TTL_MS = 5 * 60_000;
+
 @Injectable()
 export class PlanningService {
+  private curriculumCache: { data: StaticCurriculumData; expiresAt: number } | null = null;
+  private curriculumInFlight: Promise<StaticCurriculumData> | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly notifications?: NotificationsService,
   ) {}
+
+  @OnEvent('admin.data.mutated')
+  invalidateCurriculumCache(): void {
+    this.curriculumCache = null;
+    this.curriculumInFlight = null;
+  }
+
+  private async getStaticCurriculum(): Promise<StaticCurriculumData> {
+    const nowMs = Date.now();
+    if (this.curriculumCache && this.curriculumCache.expiresAt > nowMs) {
+      return this.curriculumCache.data;
+    }
+    if (this.curriculumInFlight) {
+      return this.curriculumInFlight;
+    }
+    const work = Promise.all([
+      this.prisma.learningLesson?.findMany?.({
+        where: { published: true },
+        select: {
+          id: true,
+          code: true,
+          kind: true,
+          title: true,
+          description: true,
+          estimatedMinutes: true,
+          sortOrder: true,
+          unitId: true,
+          grammarTopicId: true,
+          grammarTopic: { select: { code: true, cefrLevel: true } },
+          unit: { select: { cefrLevel: true } },
+        },
+        orderBy: [{ sortOrder: 'asc' }, { code: 'asc' }],
+      }) ?? Promise.resolve([] as CachedPublishedLesson[]),
+      this.prisma.learningUnit?.findMany?.({
+        orderBy: [{ cefrLevel: 'asc' }, { orderIndex: 'asc' }],
+      }) ?? Promise.resolve([] as CachedLearningUnit[]),
+    ])
+      .then(([lessons, units]) => {
+        const data: StaticCurriculumData = {
+          lessons: lessons as CachedPublishedLesson[],
+          units: units as CachedLearningUnit[],
+        };
+        this.curriculumCache = {
+          data,
+          expiresAt: Date.now() + CURRICULUM_CACHE_TTL_MS,
+        };
+        return data;
+      })
+      .finally(() => {
+        if (this.curriculumInFlight === work) {
+          this.curriculumInFlight = null;
+        }
+      });
+    this.curriculumInFlight = work;
+    return work;
+  }
   private missing(): never { throw new NotFoundException({ code: 'LEARNING_RECORD_NOT_FOUND', message: 'Không tìm thấy dữ liệu học tập.' }); }
   private conflict(): never { throw new ConflictException({ code: 'LEARNING_PREFERENCES_CONFLICT', message: 'Thiết lập đã thay đổi. Hãy tải lại trước khi lưu.' }); }
   private async lock(db: Db, userId: string) { await db.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`; }
@@ -502,23 +568,30 @@ export class PlanningService {
     if (isDeepStrictEqual(items, existing.items)) return { plan: await this.planDto(existing) };
     return this.ensureToday(userId);
   }
-  private planDto(plan: LearningDayPlan) {
-    return buildPlanDtoHelper(this.prisma, plan, isLessonKind);
+  private planDto(plan: LearningDayPlan, prefetched?: BuildPlanDtoPrefetched) {
+    return buildPlanDtoHelper(this.prisma, plan, isLessonKind, prefetched);
   }
 
   async ensureHomePlan(userId: string) {
-    const [{ plan }, placement] = await Promise.all([
+    const [{ plan }, placement, curriculum] = await Promise.all([
       this.ensureToday(userId),
       this.prisma.placementSession?.findFirst?.({
         where: { userId, status: 'COMPLETED' },
         orderBy: [{ completedAt: 'desc' }, { id: 'desc' }],
         select: { estimatedCefr: true },
       }) ?? Promise.resolve(null),
+      this.getStaticCurriculum(),
     ]);
     return {
       date: plan?.date ?? learningDate(new Date()),
       plan,
-      continueLesson: await this.homeLesson(userId, plan?.continueLessonId ?? null, false, placement?.estimatedCefr ?? null),
+      continueLesson: await this.homeLesson(
+        userId,
+        plan?.continueLessonId ?? null,
+        false,
+        placement?.estimatedCefr ?? null,
+        curriculum.lessons,
+      ),
     };
   }
 
@@ -527,6 +600,7 @@ export class PlanningService {
     lessonId: string | null,
     useFallback = false,
     minimumCefr?: CefrLevel | null,
+    cachedLessons?: readonly CachedPublishedLesson[],
   ) {
     return fetchHomeLessonHelper(
       this.prisma,
@@ -534,6 +608,7 @@ export class PlanningService {
       lessonId,
       useFallback,
       minimumCefr,
+      cachedLessons ? { lessons: cachedLessons } : undefined,
     );
   }
 
@@ -545,9 +620,33 @@ export class PlanningService {
       getProfile: (db, uid) => this.profile(db, uid),
       shouldUpgradeFromPlacement: (existing, init) =>
         this.shouldUpgradeFromPlacement(existing, init),
-      planDto: (plan) => this.planDto(plan),
+      planDto: (plan, prefetched) => this.planDto(plan, prefetched),
       preferenceDto: (profile, storedSkills) =>
         this.preferenceDto(profile, storedSkills),
+      getStaticCurriculum: () => this.getStaticCurriculum(),
+    });
+  }
+
+  private syncPlacementSkillLevelForProgress(
+    uid: string,
+    today: string,
+    placement: { skillResults: unknown; completedAt: Date | null } | null,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lock(tx, uid);
+      const { skillLevel: upgradedSkill, upgraded } =
+        await this.resolveReadingSkillLevel(tx, uid, placement);
+      const existingPlan = await tx.learningDayPlan.findUnique({
+        where: { userId_date: { userId: uid, date: today } },
+        select: { id: true },
+      });
+      if (existingPlan && upgraded) {
+        await this.ensureIn(tx, uid, {
+          force: true,
+          skillLevel: upgradedSkill,
+        });
+      }
+      return upgradedSkill;
     });
   }
 
@@ -559,13 +658,22 @@ export class PlanningService {
       getProfile: (db, uid) => this.profile(db, uid),
       shouldUpgradeFromPlacement: (existing, init) => this.shouldUpgradeFromPlacement(existing, init),
       syncPlacementSkillLevel: (uid, today, placement) =>
-        this.prisma.$transaction(async (tx) => {
-          await this.lock(tx, uid);
-          const { skillLevel: upgradedSkill, upgraded } = await this.resolveReadingSkillLevel(tx, uid, placement);
-          const existingPlan = await tx.learningDayPlan.findUnique({ where: { userId_date: { userId: uid, date: today } }, select: { id: true } });
-          if (existingPlan && upgraded) await this.ensureIn(tx, uid, { force: true, skillLevel: upgradedSkill });
-          return upgradedSkill;
-        }),
+        this.syncPlacementSkillLevelForProgress(uid, today, placement),
+      getStaticCurriculum: () => this.getStaticCurriculum(),
+    });
+  }
+
+  progressWithExtended(userId: string, now: Date = new Date()) {
+    return buildProgressWithExtendedHelper({
+      prisma: this.prisma,
+      userId,
+      now,
+      getProfile: (db, uid) => this.profile(db, uid),
+      shouldUpgradeFromPlacement: (existing, init) =>
+        this.shouldUpgradeFromPlacement(existing, init),
+      syncPlacementSkillLevel: (uid, today, placement) =>
+        this.syncPlacementSkillLevelForProgress(uid, today, placement),
+      getStaticCurriculum: () => this.getStaticCurriculum(),
     });
   }
 
@@ -575,6 +683,16 @@ export class PlanningService {
       userId,
       now,
       getProfile: (db, uid) => this.profile(db, uid),
+      getStaticCurriculum: async () => {
+        const curriculum = await this.getStaticCurriculum();
+        return {
+          lessons: curriculum.lessons.map((l) => ({
+            ...l,
+            title: l.title ?? 'Bài học',
+          })),
+          units: curriculum.units,
+        };
+      },
     });
   }
 

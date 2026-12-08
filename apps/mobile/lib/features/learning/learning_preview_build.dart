@@ -1,7 +1,7 @@
 part of 'learning_preview.dart';
 
 extension _LearningPreviewBuild on _LearningPreviewState {
-  Listenable _tabListenable(int index) => switch (index) {
+  Listenable _buildTabListenable(int index) => switch (index) {
     0 => Listenable.merge([
       notifications,
       if (widget.account == null) model,
@@ -20,17 +20,14 @@ extension _LearningPreviewBuild on _LearningPreviewState {
     2 => Listenable.merge([if (vocabularyController == null) library]),
     3 => Listenable.merge([if (widget.account == null) model, learning]),
     _ => Listenable.merge([
-      selectedTab,
-      if (widget.account == null) model,
+      _isProgressTabActive,
       widget.account,
-      learning,
-      daily,
-      vocabularyController,
-      _rememberedWordsCount,
       showPreviousLevels,
       levelUpController,
     ]),
   };
+
+  Listenable _tabListenable(int index) => _tabListenables[index.clamp(0, 4)];
 
   Widget _buildPreviewScaffold(BuildContext context) {
     final surface = ValueListenableBuilder<int>(
@@ -56,6 +53,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                     final target = _jumpingToTab;
                     if (target != null && index != target) return;
                     selectedTab.value = index;
+                    _syncProgressTabActive(index);
                     _loadTab(index);
                   },
                   itemCount: 5,
@@ -266,7 +264,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
       return RepaintBoundary(
         child: ProgressDashboard(
           model: model,
-          isPageActive: selectedTab.value == 4,
+          isPageActive: _isProgressTabActive.value,
           displayName: accountName,
           avatarUrl: accountAvatarUrl,
           level: widget.account == null
@@ -735,14 +733,21 @@ extension _LearningPreviewBuild on _LearningPreviewState {
       );
     }
     final oldPage = page > 2 ? page - 1 : page;
+    final bool isRoadTab = oldPage == 1;
+    final ScrollController activeScroll = isRoadTab
+        ? _roadScroll
+        : _practiceScroll;
+    final String tabTitle = isRoadTab ? 'Học' : 'Luyện tập';
+
+    final List<Widget> headerActions = isRoadTab
+        ? _buildRoadHeaderActions()
+        : _buildPracticeHeaderActions();
+
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          ['Hello, Anna!', 'Học', 'Luyện tập', 'Tiến độ'][oldPage],
-          style: designHeading(36, height: 1),
-        ),
-        AppSpacing.gapH24,
+        BotanicalTabHeader(title: tabTitle, actions: headerActions),
+        const SizedBox(height: 14),
         if (restoreError != null)
           Padding(
             padding: AppSpacing.bottom12,
@@ -751,35 +756,138 @@ extension _LearningPreviewBuild on _LearningPreviewState {
       ],
     );
     return SubTabSwipeHost(
-      controller: oldPage == 1 ? roadSwipe : practiceSwipe,
-      index: oldPage == 1 ? (vocabulary ? 1 : 0) : skill.index,
-      count: oldPage == 1 ? 2 : PracticeSkill.values.length,
-      onIndexChanged: oldPage == 1 ? _applyRoadIndex : _applyPracticeIndex,
+      controller: isRoadTab ? roadSwipe : practiceSwipe,
+      index: isRoadTab ? (vocabulary ? 1 : 0) : skill.index,
+      count: isRoadTab ? 2 : PracticeSkill.values.length,
+      onIndexChanged: isRoadTab ? _applyRoadIndex : _applyPracticeIndex,
       pageController: tabs,
       page: page,
       onCommitPage: switchTab,
       child: RepaintBoundary(
-        child: FigmaPage(
-          titleStyle: designHeading(18),
-          child: CustomScrollView(
-            key: PageStorageKey('preview-content-$oldPage'),
-            primary: false,
-            slivers: [
-              SliverPadding(
-                padding: AppSpacing.fromLTRB(16, 16, 16, 108),
-                sliver: SliverMainAxisGroup(
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.dark.copyWith(
+            statusBarColor: Colors.transparent,
+            systemNavigationBarColor: AppColors.grey25,
+            systemNavigationBarIconBrightness: Brightness.dark,
+          ),
+          child: Scaffold(
+            backgroundColor: AppColors.grey25,
+            body: Stack(
+              children: [
+                SoftBotanicalBackdrop(
+                  scroll: activeScroll,
+                  scrollKey: Key(
+                    isRoadTab
+                        ? 'roadBackgroundScroll'
+                        : 'practiceBackgroundScroll',
+                  ),
+                ),
+                CustomScrollView(
+                  key: PageStorageKey('preview-content-$oldPage'),
+                  controller: activeScroll,
+                  primary: false,
                   slivers: [
-                    SliverToBoxAdapter(child: header),
-                    if (oldPage == 1) ...roadSlivers(),
-                    if (oldPage == 2) ...practiceSlivers(),
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        softBotanicalTopPadding(context),
+                        16,
+                        108,
+                      ),
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(child: header),
+                          if (isRoadTab) ...roadSlivers(),
+                          if (!isRoadTab) ...practiceSlivers(),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  List<Widget> _buildRoadHeaderActions() {
+    if (learning == null) return const <Widget>[];
+    if (vocabulary) {
+      if (vocabularyController == null) return const <Widget>[];
+      return <Widget>[
+        ValueListenableBuilder<bool>(
+          valueListenable: _vocabSearchOpen,
+          builder: (context, open, _) => BotanicalHeaderActionButton(
+            key: const ValueKey<String>('vocab-search-toggle'),
+            icon: Icons.search_rounded,
+            active: open,
+            tooltip: open ? 'Ẩn ô tìm chủ đề từ vựng' : 'Tìm chủ đề từ vựng',
+            onPressed: () => _toggleRoadSearch(_vocabSearchOpen),
+          ),
+        ),
+      ];
+    }
+    if (grammarController == null) return const <Widget>[];
+    return <Widget>[
+      ValueListenableBuilder<bool>(
+        valueListenable: _grammarSearchOpen,
+        builder: (context, open, _) => BotanicalHeaderActionButton(
+          key: const ValueKey<String>('grammar-search-toggle'),
+          icon: Icons.search_rounded,
+          active: open,
+          tooltip: open ? 'Ẩn ô tìm ngữ pháp' : 'Tìm chủ điểm ngữ pháp',
+          onPressed: () => _toggleRoadSearch(_grammarSearchOpen),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _buildPracticeHeaderActions() {
+    if (learning != null &&
+        (skill == PracticeSkill.reading || skill == PracticeSkill.listening)) {
+      final String kind =
+          skill == PracticeSkill.reading ? 'READING' : 'LISTENING';
+      return <Widget>[
+        PracticeFilterIconButton(
+          key: const ValueKey('practice-history'),
+          icon: Icons.history_rounded,
+          tooltip: 'Lịch sử làm bài',
+          headerStyle: true,
+          onPressed: () => previewPush<void>(
+            context,
+            LearningHistoryPage(controller: learning!, kind: kind),
+          ),
+        ),
+      ];
+    }
+    if (skill == PracticeSkill.writing) {
+      return <Widget>[
+        PracticeFilterIconButton(
+          key: const ValueKey('writing-history'),
+          icon: Icons.history_rounded,
+          tooltip: 'Lịch sử làm bài',
+          headerStyle: true,
+          onPressed: () => _writingHistoryTrigger.value++,
+        ),
+      ];
+    }
+    if (speaking != null && skill == PracticeSkill.speaking) {
+      return <Widget>[
+        PracticeFilterIconButton(
+          key: const ValueKey('speaking-history'),
+          icon: Icons.history_rounded,
+          tooltip: 'Lịch sử Speaking',
+          headerStyle: true,
+          onPressed: () => previewPush<void>(
+            context,
+            SpeakingHistoryPage(controller: speaking!),
+          ),
+        ),
+      ];
+    }
+    return const <Widget>[];
   }
 
 }

@@ -453,4 +453,111 @@ void main() {
       tutorCtrl.dispose();
     },
   );
+
+  test(
+    'late remote sync response preserves newly created chat session, active messages, and added/removed bookmarks',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final sessionsCompleter = Completer<List<TutorChatSession>>();
+      final bookmarksCompleter = Completer<List<TutorBookmarkItem>>();
+      final repo = _DelayedSyncTutorRepository(
+        sessionsCompleter: sessionsCompleter,
+        bookmarksCompleter: bookmarksCompleter,
+      );
+
+      final ctrl = AiTutorController(
+        repository: repo,
+        accountId: 'acc-late-sync',
+        isCurrent: () => true,
+      );
+      addTearDown(ctrl.dispose);
+
+      await ctrl.initialize();
+
+      // Start lazy remote sync (stays in flight while user interacts)
+      final syncFuture = ctrl.ensureRemoteSynced();
+
+      // User immediately creates a new conversation and pins a bookmark before sync finishes
+      await ctrl.sendMessage('Giải thích thì hiện tại hoàn thành');
+      final createdSessionId = ctrl.activeSessionId;
+      expect(createdSessionId, isNotNull);
+      final aiReply = ctrl.messages.last;
+      expect(aiReply.isUser, isFalse);
+
+      await ctrl.toggleBookmark(aiReply);
+      expect(ctrl.isBookmarked(aiReply.id), isTrue);
+
+      // User also removes an older bookmark key while sync is still in flight
+      await ctrl.removeBookmarkByKey('stale-removed-key');
+
+      // Now stale remote snapshot arrives late (does NOT contain user's new session or bookmark,
+      // and still contains the deleted bookmark key)
+      final oldTime = DateTime.utc(2026, 12, 1, 8, 0);
+      sessionsCompleter.complete([
+        TutorChatSession(
+          id: 'remote-old-session',
+          title: 'Hội thoại cũ từ máy khác',
+          createdAtUtc: oldTime,
+          updatedAtUtc: oldTime,
+          messages: const [
+            TutorMessage(id: 'old-u', isUser: true, text: 'Câu hỏi cũ'),
+            TutorMessage(id: 'old-a', isUser: false, text: 'Trả lời cũ'),
+          ],
+        ),
+      ]);
+      bookmarksCompleter.complete([
+        TutorBookmarkItem(
+          id: 'bm-remote-kept',
+          messageKey: 'remote-kept-key',
+          sessionTitle: 'Hội thoại cũ',
+          noteText: 'Ghi chú cũ từ server',
+          createdAtUtc: oldTime,
+        ),
+        TutorBookmarkItem(
+          id: 'bm-remote-deleted',
+          messageKey: 'stale-removed-key',
+          sessionTitle: 'Hội thoại cũ',
+          noteText: 'Ghi chú đã xóa ở máy này',
+          createdAtUtc: oldTime,
+        ),
+      ]);
+
+      await syncFuture;
+
+      // Active conversation and newly created session MUST remain intact
+      expect(ctrl.activeSessionId, createdSessionId);
+      expect(
+        ctrl.messages.any(
+          (m) => m.text.contains('Giải thích thì hiện tại hoàn thành'),
+        ),
+        isTrue,
+      );
+      expect(ctrl.sessions.any((s) => s.id == createdSessionId), isTrue);
+      expect(ctrl.sessions.any((s) => s.id == 'remote-old-session'), isTrue);
+
+      // Newly pinned bookmark is preserved, remote non-deleted bookmark is merged,
+      // and locally deleted bookmark is NOT resurrected
+      expect(ctrl.isBookmarked(aiReply.id), isTrue);
+      expect(ctrl.isBookmarked('remote-kept-key'), isTrue);
+      expect(ctrl.isBookmarked('stale-removed-key'), isFalse);
+    },
+  );
+}
+
+class _DelayedSyncTutorRepository extends _FakeSyncStreamTutorRepository {
+  _DelayedSyncTutorRepository({
+    required this.sessionsCompleter,
+    required this.bookmarksCompleter,
+  });
+
+  final Completer<List<TutorChatSession>> sessionsCompleter;
+  final Completer<List<TutorBookmarkItem>> bookmarksCompleter;
+
+  @override
+  Future<List<TutorChatSession>> fetchRemoteSessions() =>
+      sessionsCompleter.future;
+
+  @override
+  Future<List<TutorBookmarkItem>> fetchRemoteBookmarks() =>
+      bookmarksCompleter.future;
 }

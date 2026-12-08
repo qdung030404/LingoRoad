@@ -5,6 +5,8 @@ import { FirebaseUserService } from './firebase/firebase-user.service';
 import {
   PlanningService,
   readPreferredSkillsForUser,
+  readStoredPreferredSkillsForUser,
+  resolvePreferredSkillsWithFallback,
   writePreferredSkillsForUser,
 } from '../planning/planning.service';
 import { PreferredSkill } from '../planning/planning.dto';
@@ -48,12 +50,18 @@ export class ProfileService {
   ) {}
 
   async get(userId: string) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: safeAccount });
+    const hasReceiptStore = Boolean(this.prisma.vocabularyCommandReceipt?.findUnique);
+    const [user, rawStoredSkills] = await Promise.all([
+      this.prisma.user.findUnique({ where: { id: userId }, select: safeAccount }),
+      hasReceiptStore
+        ? readStoredPreferredSkillsForUser(this.prisma, userId)
+        : Promise.resolve(null),
+    ]);
     if (!user) throw new NotFoundException({ code: 'AUTH_USER_NOT_FOUND', message: 'Không tìm thấy tài khoản.' });
-    const storedSkills = await readPreferredSkillsForUser(
-      this.prisma,
-      userId,
+    const storedSkills = resolvePreferredSkillsWithFallback(
+      rawStoredSkills,
       user.profile?.preferredKinds,
+      hasReceiptStore,
     );
     const normalized = normalizeAccountProfile(user, storedSkills);
     if (normalized?.profile && !normalized.profile.currentCefr && this.prisma.placementSession?.findFirst) {

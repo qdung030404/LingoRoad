@@ -31,7 +31,13 @@ extension DailyRepositoryExtended on DailyRepository {
   }
 }
 
-class ApiDailyRepository implements DailyRepository, ExtendedDailyRepository {
+/// Optional merged progress capability (single HTTP round-trip for base + extended).
+abstract interface class MergedDailyRepository implements DailyRepository {
+  Future<Json> progressWithExtended();
+}
+
+class ApiDailyRepository
+    implements DailyRepository, ExtendedDailyRepository, MergedDailyRepository {
   ApiDailyRepository(this.api);
   final ApiClient api;
   @override
@@ -47,6 +53,9 @@ class ApiDailyRepository implements DailyRepository, ExtendedDailyRepository {
   @override
   Future<Json> progressExtended() =>
       api.request('GET', '/learning/progress/extended');
+  @override
+  Future<Json> progressWithExtended() =>
+      api.request('GET', '/learning/progress?includeExtended=true');
   @override
   Future<Json> openActivity(String attemptId, String runId) => api.request(
     'POST',
@@ -130,16 +139,43 @@ class DailyLearningController extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final results = await Future.wait<Object?>([
-        repository.progress(),
-        repository
-            .progressExtended()
-            .then<Json?>((value) => value)
-            .catchError((Object _) => null),
-      ]);
+      Json? baseProgress;
+      Json? extended;
+      if (repository is MergedDailyRepository) {
+        try {
+          final merged = await (repository as MergedDailyRepository)
+              .progressWithExtended();
+          final rawExt = merged['extended'];
+          if (rawExt is Map && rawExt.isNotEmpty) {
+            extended = rawExt.cast<String, dynamic>();
+            baseProgress = Map<String, dynamic>.from(merged)
+              ..remove('extended');
+          } else if (merged.containsKey('today') ||
+              merged.containsKey('totals') ||
+              merged.containsKey('days')) {
+            baseProgress = merged;
+            extended = await repository
+                .progressExtended()
+                .then<Json?>((value) => value)
+                .catchError((Object _) => null);
+          }
+        } catch (_) {
+          // Fall back to legacy parallel endpoints (older backend or test stubs).
+        }
+      }
+      if (baseProgress == null) {
+        final results = await Future.wait<Object?>([
+          repository.progress(),
+          repository
+              .progressExtended()
+              .then<Json?>((value) => value)
+              .catchError((Object _) => null),
+        ]);
+        baseProgress = results[0]! as Json;
+        extended = results[1] as Json?;
+      }
       if (!active || epoch != _detailsEpoch) return;
-      progress = results[0]! as Json;
-      final extended = results[1] as Json?;
+      progress = baseProgress;
       if (extended != null && extended.isNotEmpty) {
         progressExtended = extended;
       }

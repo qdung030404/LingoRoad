@@ -5,8 +5,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
-import '../../shared/figma_widgets.dart' show designText;
+import '../../shared/figma_widgets.dart' show designHeading, designText;
 import '../../shared/learning_media_image.dart';
+import '../../shared/soft_botanical_header.dart' show BotanicalPressScale;
 
 class WordCollectionHeader extends StatelessWidget {
   const WordCollectionHeader({
@@ -22,37 +23,76 @@ class WordCollectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool narrow = MediaQuery.sizeOf(context).width < 350;
     final ButtonStyle actionStyle = IconButton.styleFrom(
-      minimumSize: const Size.square(48),
+      minimumSize: const Size.square(44),
+      fixedSize: const Size.square(44),
       backgroundColor: AppColors.surfaceLight,
       foregroundColor: AppColors.grey900,
       side: AppBorders.outlineSide,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     );
 
     return Row(
       spacing: 8,
       children: [
         Expanded(
-          child: Text(
-            'Từ của tôi',
-            style: designText(32, weight: FontWeight.w700, height: 1.18),
+          child: Semantics(
+            header: true,
+            child: Text(
+              'Từ của tôi',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: designHeading(
+                narrow ? 28 : 30,
+                color: AppColors.primary900,
+                height: 1.14,
+              ).copyWith(fontWeight: FontWeight.w800),
+            ),
           ),
         ),
         if (onHistory != null)
-          IconButton.outlined(
-            key: const Key('vocabularyHistory'),
-            tooltip: 'Lịch sử ôn từ',
-            onPressed: onHistory,
-            style: actionStyle,
-            icon: const Icon(Icons.history_rounded),
+          BotanicalPressScale(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: const <BoxShadow>[
+                  BoxShadow(
+                    color: Color(0x0D183A23),
+                    offset: Offset(0, 2),
+                    blurRadius: 6,
+                  ),
+                ],
+              ),
+              child: IconButton.outlined(
+                key: const Key('vocabularyHistory'),
+                tooltip: 'Lịch sử ôn từ',
+                onPressed: onHistory,
+                style: actionStyle,
+                icon: const Icon(Icons.history_rounded, size: 21),
+              ),
+            ),
           ),
-        IconButton.outlined(
-          key: addKey,
-          tooltip: 'Tạo bộ từ',
-          onPressed: onAdd,
-          style: actionStyle,
-          icon: const Icon(Icons.add_rounded),
+        BotanicalPressScale(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: const <BoxShadow>[
+                BoxShadow(
+                  color: Color(0x0D183A23),
+                  offset: Offset(0, 2),
+                  blurRadius: 6,
+                ),
+              ],
+            ),
+            child: IconButton.outlined(
+              key: addKey,
+              tooltip: 'Tạo bộ từ',
+              onPressed: onAdd,
+              style: actionStyle,
+              icon: const Icon(Icons.add_rounded, size: 22),
+            ),
+          ),
         ),
       ],
     );
@@ -73,40 +113,67 @@ class WordCollectionSearch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final border = OutlineInputBorder(borderRadius: AppRadius.cardRadius);
-    return TextField(
-      key: fieldKey,
-      controller: controller,
-      textInputAction: TextInputAction.search,
-      style: designText(15),
-      decoration: InputDecoration(
-        hintText: 'Tìm bộ từ, từ đã lưu hoặc tra từ điển',
-        hintStyle: designText(15, color: AppColors.grey700),
-        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.grey700),
-        suffixIcon: ValueListenableBuilder<TextEditingValue>(
-          valueListenable: controller,
-          builder: (context, value, _) => value.text.isEmpty
-              ? const SizedBox.shrink()
-              : IconButton(
-                  tooltip: 'Xóa tìm kiếm',
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () {
-                    controller.clear();
-                    onChanged('');
-                  },
-                ),
-        ),
-        filled: true,
-        fillColor: AppColors.surfaceLight,
-        contentPadding: AppSpacing.symmetric(vertical: AppSpacing.s14),
-        enabledBorder: border.copyWith(
-          borderSide: AppBorders.outlineSide,
-        ),
-        focusedBorder: border.copyWith(
-          borderSide: AppBorders.side(AppColors.primary700, width: 1.5),
-        ),
+    final OutlineInputBorder border = OutlineInputBorder(
+      borderRadius: AppRadius.pill,
+    );
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        borderRadius: AppRadius.pill,
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Color(0x0D183A23),
+            offset: Offset(0, 3),
+            blurRadius: 12,
+          ),
+        ],
       ),
-      onChanged: onChanged,
+      child: TextField(
+        key: fieldKey,
+        controller: controller,
+        textInputAction: TextInputAction.search,
+        style: designText(14.5),
+        decoration: InputDecoration(
+          hintText: 'Tìm bộ từ, từ đã lưu hoặc tra từ điển',
+          hintStyle: designText(14, color: AppColors.grey700),
+          prefixIcon: const Padding(
+            padding: EdgeInsets.only(left: 6),
+            child: Icon(
+              Icons.search_rounded,
+              color: AppColors.primary600,
+              size: 20,
+            ),
+          ),
+          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, _) => value.text.isEmpty
+                ? const SizedBox.shrink()
+                : IconButton(
+                    tooltip: 'Xóa tìm kiếm',
+                    icon: const Icon(Icons.close_rounded, size: 19),
+                    onPressed: () {
+                      controller.clear();
+                      onChanged('');
+                    },
+                  ),
+          ),
+          filled: true,
+          fillColor: AppColors.surfaceLight,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 13,
+          ),
+          enabledBorder: border.copyWith(
+            borderSide: const BorderSide(color: Color(0x33418A54)),
+          ),
+          focusedBorder: border.copyWith(
+            borderSide: const BorderSide(
+              color: AppColors.primary600,
+              width: 1.5,
+            ),
+          ),
+        ),
+        onChanged: onChanged,
+      ),
     );
   }
 }

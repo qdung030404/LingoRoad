@@ -88,7 +88,7 @@ void _registerWritingWidgetCases1() {
           find.byKey(const ValueKey('writing-custom-prompt')),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Luyện thêm'), findsOneWidget);
+        expect(find.text('Luyện thêm'), findsNothing);
         expect(find.text('Tự tạo đề viết riêng'), findsOneWidget);
       },
     );

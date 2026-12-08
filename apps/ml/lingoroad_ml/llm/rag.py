@@ -28,6 +28,20 @@ def build_index(corpus_dir: Path, out_path: Path, embed_fn: Callable[[list[str]]
         json.dumps(chunks, ensure_ascii=False), encoding="utf-8")
 
 
+@lru_cache(maxsize=4)
+def _load_index_cached(
+    resolved_path: str,
+    npz_mtime_ns: int,
+    chunks_mtime_ns: int,
+) -> tuple[np.ndarray, np.ndarray, tuple[str, ...]]:
+    del npz_mtime_ns, chunks_mtime_ns
+    with np.load(resolved_path) as data:
+        vecs = np.array(data["vecs"], copy=True)
+    norms = np.linalg.norm(vecs, axis=1) if len(vecs) > 0 else np.empty((0,), dtype=np.float32)
+    chunks = tuple(json.loads(Path(resolved_path + ".chunks.json").read_text(encoding="utf-8")))
+    return vecs, norms, chunks
+
+
 def retrieve(
     query: str,
     index_path: Path,
@@ -36,17 +50,22 @@ def retrieve(
 ) -> list[str]:
     if k <= 0:
         return []
-    vecs = np.load(index_path)["vecs"]
+    resolved = Path(index_path).resolve()
+    chunks_path = Path(str(resolved) + ".chunks.json")
+    vecs, norms, chunks = _load_index_cached(
+        str(resolved),
+        resolved.stat().st_mtime_ns,
+        chunks_path.stat().st_mtime_ns,
+    )
     if len(vecs) == 0:
         return []
-    chunks = json.loads(Path(str(index_path) + ".chunks.json").read_text(encoding="utf-8"))
     qv = embed_fn([query])[0]
     if vecs.shape[1] != qv.shape[0]:
         raise ValueError(
             f"Embedding dimension mismatch: index vector dim is {vecs.shape[1]}, "
             f"but query vector dim is {qv.shape[0]}. Rebuild the index with the same embedding model."
         )
-    sims = vecs @ qv / (np.linalg.norm(vecs, axis=1) * np.linalg.norm(qv) + 1e-9)
+    sims = (vecs @ qv) / (norms * np.linalg.norm(qv) + 1e-9)
     return [chunks[i] for i in np.argsort(-sims)[:k]]
 
 

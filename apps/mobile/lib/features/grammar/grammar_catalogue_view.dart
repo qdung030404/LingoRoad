@@ -9,6 +9,7 @@ import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart'
     show FigmaAsset, designHeading, designText;
+import '../../shared/soft_botanical_header.dart' show kBotanicalSpringCurve;
 import '../learning/learning_controller.dart';
 import '../learning/learning_pages.dart' show LearningError;
 import '../learning/learning_widgets.dart' show LearningPill, previewPush;
@@ -135,6 +136,7 @@ class GrammarCatalogueView extends StatefulWidget {
     this.showPreviousLevels = false,
     this.onTogglePreviousLevels,
     this.asSliver = false,
+    this.externalSearchOpen,
   });
 
   final GrammarController controller;
@@ -143,6 +145,7 @@ class GrammarCatalogueView extends StatefulWidget {
   final bool showPreviousLevels;
   final VoidCallback? onTogglePreviousLevels;
   final bool asSliver;
+  final ValueNotifier<bool>? externalSearchOpen;
 
   @override
   State<GrammarCatalogueView> createState() => _GrammarCatalogueViewState();
@@ -231,12 +234,25 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
   void initState() {
     super.initState();
     _syncMinimumVisibleCefr();
+    if (widget.externalSearchOpen case final ValueNotifier<bool> ext) {
+      _showSearch = ext.value;
+      ext.addListener(_onExternalSearchChanged);
+    }
     widget.controller.load();
   }
 
   @override
   void didUpdateWidget(covariant GrammarCatalogueView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.externalSearchOpen != widget.externalSearchOpen) {
+      oldWidget.externalSearchOpen?.removeListener(_onExternalSearchChanged);
+      if (widget.externalSearchOpen case final ValueNotifier<bool> ext) {
+        ext.addListener(_onExternalSearchChanged);
+        if (_showSearch != ext.value) {
+          _applySearchOpen(ext.value);
+        }
+      }
+    }
     if (oldWidget.controller != widget.controller) {
       _syncMinimumVisibleCefr();
       widget.controller.load();
@@ -248,12 +264,31 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
 
   @override
   void dispose() {
+    widget.externalSearchOpen?.removeListener(_onExternalSearchChanged);
     for (final AnimationController animation in _expansionControllers.values) {
       animation.dispose();
     }
     _searchTextController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  void _onExternalSearchChanged() {
+    final bool next = widget.externalSearchOpen?.value ?? false;
+    if (!mounted || next == _showSearch) return;
+    _applySearchOpen(next);
+  }
+
+  void _applySearchOpen(bool open) {
+    setState(() => _showSearch = open);
+    if (open) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocusNode.requestFocus();
+      });
+    } else {
+      _searchTextController.clear();
+      widget.controller.setSearchQuery('');
+    }
   }
 
   void _toggleGroup(GrammarController ctrl, String code) {
@@ -519,14 +554,33 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
       (int sum, GrammarFilteredGroup g) => sum + g.topics.length,
     );
 
+    final Duration animDuration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         _buildFilterRow(ctrl),
-        if (_showSearch) ...<Widget>[
-          AppSpacing.gapH10,
-          _buildSearchInput(ctrl),
-        ],
+        AnimatedSize(
+          duration: animDuration,
+          curve: kBotanicalSpringCurve,
+          alignment: Alignment.topCenter,
+          child: AnimatedSwitcher(
+            duration: animDuration,
+            switchInCurve: kBotanicalSpringCurve,
+            switchOutCurve: Curves.easeOut,
+            child: _showSearch
+                ? Padding(
+                    key: const ValueKey<String>('grammar-search-box-open'),
+                    padding: const EdgeInsets.only(top: 10),
+                    child: _buildSearchInput(ctrl),
+                  )
+                : const SizedBox.shrink(
+                    key: ValueKey<String>('grammar-search-box-closed'),
+                  ),
+          ),
+        ),
         if (_hidingPreviousLevels) ...<Widget>[
           AppSpacing.gapH10,
           _buildResultBar(groups.length, filteredLeafCount),

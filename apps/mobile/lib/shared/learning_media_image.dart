@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -6,6 +9,7 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/theme/app_typography.dart';
+import 'network_media_disk_cache.dart';
 
 const Set<String> kBundledIllustrations = {
   // Listening scene covers
@@ -283,15 +287,14 @@ class LearningMediaImage extends StatelessWidget {
             placeholderBuilder: (_) => _placeholder(),
           );
         } else {
-          content = Image.network(
-            resolved,
+          content = _DiskCachedNetworkImage(
+            url: resolved,
             width: width,
             height: height,
             fit: fit,
             cacheWidth: cacheWidth,
-            loadingBuilder: (context, child, progress) =>
-                progress == null ? child : _placeholder(loading: true),
-            errorBuilder: (_, _, _) => _placeholder(),
+            placeholderBuilder: ({bool loading = false}) =>
+                _placeholder(loading: loading),
           );
         }
       } else {
@@ -337,6 +340,106 @@ class LearningMediaImage extends StatelessWidget {
           )
         : Icon(fallbackIcon, color: AppColors.primary600, size: 28),
   );
+}
+
+class _DiskCachedNetworkImage extends StatefulWidget {
+  const _DiskCachedNetworkImage({
+    required this.url,
+    required this.width,
+    required this.height,
+    required this.fit,
+    required this.cacheWidth,
+    required this.placeholderBuilder,
+  });
+
+  final String url;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final int cacheWidth;
+  final Widget Function({bool loading}) placeholderBuilder;
+
+  @override
+  State<_DiskCachedNetworkImage> createState() =>
+      _DiskCachedNetworkImageState();
+}
+
+class _DiskCachedNetworkImageState extends State<_DiskCachedNetworkImage> {
+  File? _cachedFile;
+  bool _fallbackToNetwork = false;
+  int _loadEpoch = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(covariant _DiskCachedNetworkImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url) {
+      _resolve();
+    }
+  }
+
+  void _resolve() {
+    final epoch = ++_loadEpoch;
+    if (!NetworkMediaDiskCache.isAvailable) {
+      _cachedFile = null;
+      _fallbackToNetwork = true;
+      return;
+    }
+    final syncHit = NetworkMediaDiskCache.peekSync(widget.url);
+    if (syncHit != null) {
+      _cachedFile = syncHit;
+      _fallbackToNetwork = false;
+      return;
+    }
+    _cachedFile = null;
+    _fallbackToNetwork = false;
+    unawaited(
+      NetworkMediaDiskCache.getOrFetch(widget.url).then((file) {
+        if (!mounted || epoch != _loadEpoch) return;
+        setState(() {
+          if (file != null) {
+            _cachedFile = file;
+            _fallbackToNetwork = false;
+          } else {
+            _fallbackToNetwork = true;
+          }
+        });
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final file = _cachedFile;
+    if (file != null) {
+      return Image.file(
+        file,
+        width: widget.width,
+        height: widget.height,
+        fit: widget.fit,
+        cacheWidth: widget.cacheWidth,
+        errorBuilder: (_, _, _) => widget.placeholderBuilder(),
+      );
+    }
+    if (_fallbackToNetwork) {
+      return Image.network(
+        widget.url,
+        width: widget.width,
+        height: widget.height,
+        fit: widget.fit,
+        cacheWidth: widget.cacheWidth,
+        loadingBuilder: (context, child, progress) =>
+            progress == null ? child : widget.placeholderBuilder(loading: true),
+        errorBuilder: (_, _, _) => widget.placeholderBuilder(),
+      );
+    }
+    return widget.placeholderBuilder(loading: true);
+  }
 }
 
 Future<void> showZoomableIllustrationDialog(

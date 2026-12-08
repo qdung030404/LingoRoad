@@ -134,4 +134,20 @@ describe('SpeakingService.sample shared neural TTS endpoint', () => {
     const tooLong = await validate(plainToInstance(SpeakingSampleDto, { text: 'a'.repeat(301) }));
     expect(tooLong.length).toBeGreaterThan(0);
   });
+
+  it('caches TTS sample results in LRU RAM cache and coalesces concurrent requests', async () => {
+    const mp3Bytes = Buffer.from([0x49, 0x44, 0x33, 0x09]);
+    const { service, ml } = createService(true, async () => mp3Bytes);
+
+    const [first, second] = await Promise.all([
+      service.sample('schedule'),
+      service.sample('  schedule  '),
+    ]);
+    const third = await service.sample('schedule');
+
+    expect(ml.synthesizeConversationSample).toHaveBeenCalledTimes(1);
+    expect(first).toEqual({ audioBase64: mp3Bytes.toString('base64') });
+    expect(second).toEqual(first);
+    expect(third).toEqual(first);
+  });
 });

@@ -15,6 +15,7 @@ export function maskEmail(email?: string | null): string {
 export class FirebaseTokenService implements OnModuleInit {
   private readonly logger = new Logger(FirebaseTokenService.name);
   private auth?: Auth;
+  private readonly inflightVerifications = new Map<string, Promise<DecodedIdToken>>();
   constructor(private readonly config: ConfigService) {}
 
   get enabled(): boolean { return this.config.get<string>('AUTH_PROVIDER', 'firebase') === 'firebase'; }
@@ -98,6 +99,22 @@ export class FirebaseTokenService implements OnModuleInit {
   }
 
   async verify(token: string, checkRevoked = false): Promise<DecodedIdToken> {
+    const dedupeKey = `${checkRevoked ? '1' : '0'}:${token}`;
+    const inflight = this.inflightVerifications.get(dedupeKey);
+    if (inflight) {
+      return inflight;
+    }
+
+    const pending = this.verifyUncached(token, checkRevoked).finally(() => {
+      if (this.inflightVerifications.get(dedupeKey) === pending) {
+        this.inflightVerifications.delete(dedupeKey);
+      }
+    });
+    this.inflightVerifications.set(dedupeKey, pending);
+    return pending;
+  }
+
+  private async verifyUncached(token: string, checkRevoked: boolean): Promise<DecodedIdToken> {
     try {
       this.logger.debug(`Đang xác thực Firebase ID Token (độ dài: ${token.length})...`);
       const decoded = await this.client().verifyIdToken(token, checkRevoked);
