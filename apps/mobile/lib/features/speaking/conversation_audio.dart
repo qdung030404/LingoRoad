@@ -85,4 +85,14 @@ class ConversationAudio {
       }
     }
   }
+
+  Future<void> restoreNormalAudioMode() async {
+    try {
+      await _channel.invokeMethod<void>('restoreNormalAudioMode');
+    } on MissingPluginException {
+      // Non-Android platforms and unmocked test harnesses have no audio channel.
+    } on PlatformException {
+      // Audio mode reset is best-effort and must never interrupt teardown.
+    }
+  }
 }

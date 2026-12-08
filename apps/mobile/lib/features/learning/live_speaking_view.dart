@@ -54,6 +54,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(player.setReleaseMode(ReleaseMode.stop));
     subscriptions.add(
       player.onPlayerStateChanged.listen((state) {
         if (mounted) setState(() => playing = state == PlayerState.playing);
@@ -61,13 +62,25 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
     );
     subscriptions.add(
       player.onPositionChanged.listen((value) {
-        if (mounted) setState(() => position = value);
+        if (mounted && player.state != PlayerState.completed) {
+          setState(() => position = value);
+        }
       }),
     );
     subscriptions.add(
       player.onDurationChanged.listen((value) {
         if (mounted && value > Duration.zero) {
           setState(() => duration = value);
+        }
+      }),
+    );
+    subscriptions.add(
+      player.onPlayerComplete.listen((_) {
+        if (mounted) {
+          setState(() {
+            playing = false;
+            position = Duration.zero;
+          });
         }
       }),
     );
@@ -138,6 +151,14 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
       if (playing) {
         await player.pause();
       } else {
+        final atEnd =
+            player.state == PlayerState.completed ||
+            (duration.inMilliseconds > 0 &&
+                position.inMilliseconds >= duration.inMilliseconds - 150);
+        if (atEnd) {
+          setState(() => position = Duration.zero);
+          await player.stop();
+        }
         await player.play(DeviceFileSource(path));
       }
     } catch (_) {
