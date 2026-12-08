@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +11,19 @@ import '../dictionary/offline_dictionary_models.dart';
 import '../dictionary/offline_sentence_translator.dart';
 import 'ai_tutor_models.dart';
 import 'ai_tutor_repository.dart';
+
+const int _kLargeJsonComputeThreshold = 16 * 1024;
+
+Object? _decodeJsonPayload(String raw) => jsonDecode(raw);
+
+Future<Object?> _decodeJsonMaybeOffMainThread(String raw) async {
+  if (raw.length > _kLargeJsonComputeThreshold &&
+      !kIsWeb &&
+      !Platform.environment.containsKey('FLUTTER_TEST')) {
+    return compute(_decodeJsonPayload, raw);
+  }
+  return jsonDecode(raw);
+}
 
 class AiTutorController extends ChangeNotifier {
   AiTutorController({
@@ -167,6 +181,16 @@ class AiTutorController extends ChangeNotifier {
   bool _disposed = false;
   bool _loadedPrefs = false;
   bool _checkedWeeklyDigest = false;
+  bool _remoteSynced = false;
+  Future<void>? _inFlightRemoteSync;
+  int _localSessionMutationSeq = 0;
+  int _localActiveSelectionSeq = 0;
+  int _localBookmarkMutationSeq = 0;
+  bool _clearedSessionsDuringSync = false;
+  final Set<String> _locallyMutatedSessionIds = <String>{};
+  final Set<String> _locallyDeletedSessionIds = <String>{};
+  final Set<String> _locallyUpsertedBookmarkKeys = <String>{};
+  final Set<String> _locallyDeletedBookmarkKeys = <String>{};
   int _sessionSeq = 0;
   int _messageSeq = 0;
 
@@ -258,7 +282,8 @@ class AiTutorController extends ChangeNotifier {
 
       final rawBookmarks = prefs.getString(_prefsBookmarksKey);
       if (rawBookmarks != null && rawBookmarks.isNotEmpty) {
-        final decodedBm = jsonDecode(rawBookmarks);
+        final decodedBm = await _decodeJsonMaybeOffMainThread(rawBookmarks);
+        if (!active) return;
         if (decodedBm is List) {
           bookmarks = decodedBm
               .whereType<Map>()
@@ -272,7 +297,8 @@ class AiTutorController extends ChangeNotifier {
 
       final rawSessions = prefs.getString(_prefsSessionsKey);
       if (rawSessions != null && rawSessions.isNotEmpty) {
-        final decoded = jsonDecode(rawSessions);
+        final decoded = await _decodeJsonMaybeOffMainThread(rawSessions);
+        if (!active) return;
         if (decoded is List) {
           sessions = _normalizeSessions(
             decoded
@@ -288,7 +314,8 @@ class AiTutorController extends ChangeNotifier {
       } else {
         final rawLegacy = prefs.getString(_prefsLegacyHistoryKey);
         if (rawLegacy != null && rawLegacy.isNotEmpty) {
-          final decoded = jsonDecode(rawLegacy);
+          final decoded = await _decodeJsonMaybeOffMainThread(rawLegacy);
+          if (!active) return;
           if (decoded is List) {
             final legacyMessages = _trimStored(
               decoded
@@ -331,29 +358,114 @@ class AiTutorController extends ChangeNotifier {
       }
 
       notifyListeners();
-      unawaited(_syncRemoteStateOnInit());
     } catch (_) {
       // Ignore storage read errors and keep defaults
     }
   }
 
+  static String computeIsoWeekKey(DateTime now) {
+    final vn = now.toUtc().add(const Duration(hours: 7));
+    final utcDate = DateTime.utc(vn.year, vn.month, vn.day);
+    final dayNum = utcDate.weekday;
+    final thursday = utcDate.add(Duration(days: 4 - dayNum));
+    final yearStart = DateTime.utc(thursday.year, 1, 1);
+    final weekNo = ((thursday.difference(yearStart).inDays + 1) / 7).ceil();
+    return '${thursday.year}-W${weekNo.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> ensureRemoteSynced() {
+    final ext = _extendedRepo;
+    if (ext == null || _remoteSynced || !active || wordFocus != null) {
+      return Future<void>.value();
+    }
+    final pending = _inFlightRemoteSync;
+    if (pending != null) return pending;
+    final task = _syncRemoteStateOnInit();
+    _inFlightRemoteSync = task;
+    return task.whenComplete(() {
+      if (identical(_inFlightRemoteSync, task)) {
+        _inFlightRemoteSync = null;
+      }
+    });
+  }
+
   Future<void> _syncRemoteStateOnInit() async {
     final ext = _extendedRepo;
     if (ext == null || !active || wordFocus != null) return;
+    final sessionSeqAtStart = _localSessionMutationSeq;
+    final activeSeqAtStart = _localActiveSelectionSeq;
+    final bookmarkSeqAtStart = _localBookmarkMutationSeq;
+    final initialSessions = List<TutorChatSession>.from(sessions);
+    _clearedSessionsDuringSync = false;
     try {
-      final remoteSessions = sessions.isNotEmpty
-          ? await ext.syncRemoteSessions(sessions)
-          : await ext.fetchRemoteSessions();
-      final remoteBookmarks = await ext.fetchRemoteBookmarks();
+      final results = await Future.wait<Object>([
+        initialSessions.isNotEmpty
+            ? ext.syncRemoteSessions(initialSessions)
+            : ext.fetchRemoteSessions(),
+        ext.fetchRemoteBookmarks(),
+      ]);
       if (!active) return;
 
-      bookmarks = remoteBookmarks;
+      final remoteSessions = results[0] as List<TutorChatSession>;
+      final remoteBookmarks = results[1] as List<TutorBookmarkItem>;
+      _remoteSynced = true;
+
+      // Merge bookmarks non-destructively so local add/remove while sync is in
+      // flight is never overwritten by a stale remote snapshot.
+      final bookmarksMutatedDuringSync =
+          _localBookmarkMutationSeq != bookmarkSeqAtStart;
+      final mergedBookmarksByKey = <String, TutorBookmarkItem>{};
+      for (final item in remoteBookmarks) {
+        if (_locallyDeletedBookmarkKeys.contains(item.messageKey)) continue;
+        mergedBookmarksByKey[item.messageKey] = item;
+      }
+      if (bookmarksMutatedDuringSync ||
+          _locallyUpsertedBookmarkKeys.isNotEmpty) {
+        for (final local in bookmarks) {
+          if (_locallyDeletedBookmarkKeys.contains(local.messageKey)) continue;
+          if (_locallyUpsertedBookmarkKeys.contains(local.messageKey) ||
+              !mergedBookmarksByKey.containsKey(local.messageKey)) {
+            mergedBookmarksByKey[local.messageKey] = local;
+          }
+        }
+      }
+      bookmarks = mergedBookmarksByKey.values.toList()
+        ..sort((a, b) => b.createdAtUtc.compareTo(a.createdAtUtc));
       await _persistBookmarks();
 
-      if (remoteSessions.isNotEmpty) {
-        sessions = _normalizeSessions(remoteSessions);
-        if (!isSending) {
-          if (activeSessionId == null && messages.isEmpty) {
+      // Merge sessions non-destructively so chats created, edited, deleted, or
+      // cleared while sync is in flight are preserved.
+      final sessionsMutatedDuringSync =
+          _localSessionMutationSeq != sessionSeqAtStart;
+      final activeChangedDuringSync =
+          _localActiveSelectionSeq != activeSeqAtStart;
+      final clearedDuringSync = _clearedSessionsDuringSync;
+
+      if (!clearedDuringSync && remoteSessions.isNotEmpty) {
+        final mergedById = <String, TutorChatSession>{};
+        for (final remote in remoteSessions) {
+          if (_locallyDeletedSessionIds.contains(remote.id)) continue;
+          mergedById[remote.id] = remote;
+        }
+        if (sessionsMutatedDuringSync || _locallyMutatedSessionIds.isNotEmpty) {
+          for (final local in sessions) {
+            if (_locallyDeletedSessionIds.contains(local.id)) continue;
+            final existing = mergedById[local.id];
+            if (existing == null ||
+                _locallyMutatedSessionIds.contains(local.id) ||
+                local.updatedAtUtc.isAfter(existing.updatedAtUtc) ||
+                local.messages.length > existing.messages.length) {
+              mergedById[local.id] = local;
+            }
+          }
+        }
+        sessions = _normalizeSessions(mergedById.values.toList());
+        if (!isSending &&
+            !activeChangedDuringSync &&
+            !sessionsMutatedDuringSync) {
+          if (activeSessionId == null &&
+              messages.isEmpty &&
+              sessions.isNotEmpty) {
             activeSessionId = sessions.first.id;
             messages = List<TutorMessage>.from(sessions.first.messages);
           } else if (activeSessionId != null) {
@@ -364,6 +476,14 @@ class AiTutorController extends ChangeNotifier {
           }
         }
         await _persistSessions();
+
+        if (sessionsMutatedDuringSync && sessions.isNotEmpty) {
+          unawaited(
+            ext
+                .syncRemoteSessions(sessions)
+                .catchError((Object _) => sessions),
+          );
+        }
       }
       notifyListeners();
     } catch (_) {
@@ -379,10 +499,14 @@ class AiTutorController extends ChangeNotifier {
     _checkedWeeklyDigest = true;
     try {
       final prefs = await _preferencesLoader();
+      if (!active) return;
+      final expectedWeekKey = computeIsoWeekKey(_nowProvider());
+      final seenWeek = prefs.getString(_prefsLastDigestWeekKey);
+      if (seenWeek == expectedWeekKey) return;
+
       final digest = await ext.fetchWeeklyDigest();
       if (!active || digest.weekKey.isEmpty) return;
 
-      final seenWeek = prefs.getString(_prefsLastDigestWeekKey);
       if (seenWeek == digest.weekKey) return;
       if (digest.totalMinutes <= 0 &&
           digest.completedLessons <= 0 &&
@@ -409,9 +533,13 @@ class AiTutorController extends ChangeNotifier {
         messages: [digestMsg],
       );
       sessions = _normalizeSessions([digestSession, ...sessions]);
+      _localSessionMutationSeq++;
+      _locallyMutatedSessionIds.add(digestSession.id);
+      _locallyDeletedSessionIds.remove(digestSession.id);
       if (!isSending && messages.isEmpty) {
         activeSessionId = digestSession.id;
         messages = [digestMsg];
+        _localActiveSelectionSeq++;
       }
       notifyListeners();
       await _persistSessions();
@@ -443,6 +571,7 @@ class AiTutorController extends ChangeNotifier {
 
   void startNewChat() {
     if (isSending || !active) return;
+    _localActiveSelectionSeq++;
     activeSessionId = null;
     messages = [];
     _resetTransientState();
@@ -454,6 +583,7 @@ class AiTutorController extends ChangeNotifier {
     if (isSending || !active) return;
     final idx = sessions.indexWhere((s) => s.id == sessionId);
     if (idx < 0) return;
+    _localActiveSelectionSeq++;
     final selected = sessions[idx];
     activeSessionId = selected.id;
     messages = List<TutorMessage>.from(selected.messages);
@@ -468,6 +598,10 @@ class AiTutorController extends ChangeNotifier {
     sessions = sessions.where((s) => s.id != sessionId).toList();
     if (sessions.length == beforeLen) return;
 
+    _localSessionMutationSeq++;
+    _localActiveSelectionSeq++;
+    _locallyMutatedSessionIds.remove(sessionId);
+    _locallyDeletedSessionIds.add(sessionId);
     if (activeSessionId == sessionId) {
       activeSessionId = null;
       messages = [];
@@ -489,6 +623,11 @@ class AiTutorController extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    _localSessionMutationSeq++;
+    _localActiveSelectionSeq++;
+    _clearedSessionsDuringSync = true;
+    _locallyMutatedSessionIds.clear();
+    _locallyDeletedSessionIds.clear();
     sessions = [];
     activeSessionId = null;
     messages = [];
@@ -514,6 +653,9 @@ class AiTutorController extends ChangeNotifier {
     final existingIdx = bookmarks.indexWhere((b) => b.messageKey == key);
     if (existingIdx >= 0) {
       final removed = bookmarks[existingIdx];
+      _localBookmarkMutationSeq++;
+      _locallyUpsertedBookmarkKeys.remove(key);
+      _locallyDeletedBookmarkKeys.add(key);
       bookmarks = [
         ...bookmarks.sublist(0, existingIdx),
         ...bookmarks.sublist(existingIdx + 1),
@@ -550,6 +692,9 @@ class AiTutorController extends ChangeNotifier {
       cardSnapshot: cardSnapshot,
       createdAtUtc: _nowProvider().toUtc(),
     );
+    _localBookmarkMutationSeq++;
+    _locallyDeletedBookmarkKeys.remove(key);
+    _locallyUpsertedBookmarkKeys.add(key);
     bookmarks = [localItem, ...bookmarks];
     notifyListeners();
     await _persistBookmarks();
@@ -583,6 +728,9 @@ class AiTutorController extends ChangeNotifier {
 
   Future<void> removeBookmarkByKey(String messageKey) async {
     if (!active) return;
+    _localBookmarkMutationSeq++;
+    _locallyUpsertedBookmarkKeys.remove(messageKey);
+    _locallyDeletedBookmarkKeys.add(messageKey);
     bookmarks = bookmarks.where((b) => b.messageKey != messageKey).toList();
     notifyListeners();
     await _persistBookmarks();
@@ -1544,6 +1692,10 @@ class AiTutorController extends ChangeNotifier {
         messages: trimmed,
       );
       activeSessionId = newId;
+      _localSessionMutationSeq++;
+      _localActiveSelectionSeq++;
+      _locallyMutatedSessionIds.add(newId);
+      _locallyDeletedSessionIds.remove(newId);
       sessions = _normalizeSessions([newSession, ...sessions]);
       return newId;
     }
@@ -1560,6 +1712,10 @@ class AiTutorController extends ChangeNotifier {
       updatedSession,
       ...sessions.where((s) => s.id != current.id),
     ];
+    _localSessionMutationSeq++;
+    _localActiveSelectionSeq++;
+    _locallyMutatedSessionIds.add(current.id);
+    _locallyDeletedSessionIds.remove(current.id);
     sessions = _normalizeSessions(nextList);
     return current.id;
   }
@@ -1574,6 +1730,9 @@ class AiTutorController extends ChangeNotifier {
       updatedAtUtc: now,
       messages: trimmed,
     );
+    _localSessionMutationSeq++;
+    _locallyMutatedSessionIds.add(sessionId);
+    _locallyDeletedSessionIds.remove(sessionId);
     sessions = _normalizeSessions([
       updated,
       ...sessions.where((s) => s.id != sessionId),
@@ -1614,6 +1773,9 @@ class AiTutorController extends ChangeNotifier {
       updatedAtUtc: _nowProvider().toUtc(),
       messages: nextMsgs,
     );
+    _localSessionMutationSeq++;
+    _locallyMutatedSessionIds.add(sessionId);
+    _locallyDeletedSessionIds.remove(sessionId);
     sessions = [
       ...sessions.sublist(0, sIdx),
       updated,
@@ -1629,6 +1791,9 @@ class AiTutorController extends ChangeNotifier {
     if (wordFocus != null || activeSessionId == null) return;
     final idx = sessions.indexWhere((s) => s.id == activeSessionId);
     if (idx < 0) return;
+    _localSessionMutationSeq++;
+    _locallyMutatedSessionIds.add(activeSessionId!);
+    _locallyDeletedSessionIds.remove(activeSessionId!);
     sessions = [
       ...sessions.sublist(0, idx),
       sessions[idx].copyWith(messages: updated),

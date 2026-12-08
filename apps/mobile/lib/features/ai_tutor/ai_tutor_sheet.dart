@@ -35,7 +35,10 @@ Future<void> showAiTutorSheet({
   TutorWordSaveActions? wordSaveActions,
   ({String screenLabel, String promptSuggestion})? screenContext,
 }) {
-  if (controller.wordFocus == null) unawaited(controller.loadSuggestions());
+  if (controller.wordFocus == null) {
+    unawaited(controller.ensureRemoteSynced());
+    unawaited(controller.loadSuggestions());
+  }
   final effectiveDict = offlineDictionary ?? controller.offlineDictionary;
   final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return showModalBottomSheet<void>(

@@ -83,7 +83,11 @@ class DemoShell extends StatelessWidget {
       case SessionStage.loading:
         if (session.canRenderStartupSwr) {
           return _SwrStartupShell(
-            child: _AccountNavigator(session: session),
+            showProgress: true,
+            child: _AccountNavigator(
+              key: ValueKey<bool>(session.hasCompletedPlacement),
+              session: session,
+            ),
           );
         }
         return const _StartupScreen();
@@ -111,7 +115,13 @@ class DemoShell extends StatelessWidget {
           ),
         );
       case SessionStage.ready:
-        return _AccountNavigator(session: session);
+        return _SwrStartupShell(
+          showProgress: false,
+          child: _AccountNavigator(
+            key: ValueKey<bool>(session.hasCompletedPlacement),
+            session: session,
+          ),
+        );
     }
   }
 }
@@ -218,7 +228,8 @@ class _StartupScreen extends StatelessWidget {
 }
 
 class _SwrStartupShell extends StatelessWidget {
-  const _SwrStartupShell({required this.child});
+  const _SwrStartupShell({required this.showProgress, required this.child});
+  final bool showProgress;
   final Widget child;
 
   @override
@@ -227,7 +238,7 @@ class _SwrStartupShell extends StatelessWidget {
     return Stack(
       children: [
         child,
-        if (!reduceMotion)
+        if (showProgress && !reduceMotion)
           Positioned(
             top: 0,
             left: 0,
@@ -253,7 +264,7 @@ class _SwrStartupShell extends StatelessWidget {
 }
 
 class _AccountNavigator extends StatefulWidget {
-  const _AccountNavigator({required this.session});
+  const _AccountNavigator({super.key, required this.session});
   final SessionController session;
   @override
   State<_AccountNavigator> createState() => _AccountNavigatorState();

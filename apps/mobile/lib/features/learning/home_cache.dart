@@ -27,7 +27,7 @@ class HomeCache {
 
   final String _key;
   static const lifetime = Duration(hours: 24);
-  static const _maxLength = 32 * 1024;
+  static const _maxLength = 128 * 1024;
 
   Future<Json?> read() async {
     try {
