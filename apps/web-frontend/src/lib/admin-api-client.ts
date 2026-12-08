@@ -59,6 +59,20 @@ import type {
 
 const SESSION_KEY = 'lingoroad_admin_session';
 const REFRESH_LOCK_NAME = 'lingoroad_admin_refresh';
+export const ADMIN_SESSION_CHANGED_EVENT = 'lingoroad:admin-session-changed';
+
+const inFlightGetRequests = new Map<string, Promise<unknown>>();
+
+function notifySessionChanged(): void {
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') {
+    return;
+  }
+  try {
+    window.dispatchEvent(new Event(ADMIN_SESSION_CHANGED_EVENT));
+  } catch {
+    // Bỏ qua trong môi trường test tối giản không cài đặt Event constructor
+  }
+}
 
 export function validateCloudApiBaseUrl(rawUrl?: string): string {
   const value = rawUrl?.trim() ?? '';
@@ -158,11 +172,15 @@ export function getStoredAdminSession(): AdminAuthSession | null {
 export function saveAdminSession(session: AdminAuthSession): void {
   if (typeof window === 'undefined') return;
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  inFlightGetRequests.clear();
+  notifySessionChanged();
 }
 
 export function clearAdminSession(): void {
   if (typeof window === 'undefined') return;
   window.localStorage.removeItem(SESSION_KEY);
+  inFlightGetRequests.clear();
+  notifySessionChanged();
 }
 
 interface ApiEnvelope<T> {
@@ -195,28 +213,87 @@ export async function parseJsonSafe<T>(response: Response): Promise<ApiEnvelope<
   }
 }
 
-let refreshPromise: Promise<AdminAuthSession | null> | null = null;
+interface SessionSnapshotIdentity {
+  userId: string;
+  accessToken: string;
+  refreshToken: string;
+}
+
+function getSessionIdentity(
+  session: AdminAuthSession | null,
+): SessionSnapshotIdentity | null {
+  if (!session?.accessToken || !session.refreshToken || !session.user?.id) {
+    return null;
+  }
+  return {
+    userId: session.user.id,
+    accessToken: session.accessToken,
+    refreshToken: session.refreshToken,
+  };
+}
+
+function isSameStoredSession(expected: SessionSnapshotIdentity): boolean {
+  const current = getStoredAdminSession();
+  return (
+    current !== null &&
+    current.user.id === expected.userId &&
+    current.accessToken === expected.accessToken &&
+    current.refreshToken === expected.refreshToken
+  );
+}
+
+function clearAdminSessionIfMatches(expected: SessionSnapshotIdentity): boolean {
+  if (!isSameStoredSession(expected)) {
+    return false;
+  }
+  clearAdminSession();
+  return true;
+}
+
+let refreshInFlight: {
+  key: string;
+  promise: Promise<AdminAuthSession | null>;
+} | null = null;
 
 async function performLockedRefresh(
   failedAccessToken?: string,
+  expectedUserId?: string,
 ): Promise<AdminAuthSession | null> {
-  const latest = getStoredAdminSession();
-  if (!latest?.refreshToken) return null;
-  if (failedAccessToken && latest.accessToken !== failedAccessToken) {
-    return latest;
+  const starting = getStoredAdminSession();
+  const startedIdentity = getSessionIdentity(starting);
+  if (!starting || !startedIdentity) return null;
+
+  // Tài khoản đã bị chuyển sang user khác trước khi vào lock -> tuyệt đối không refresh cho phiên cũ
+  if (expectedUserId && startedIdentity.userId !== expectedUserId) {
+    return null;
+  }
+
+  // Cùng tài khoản nhưng request song song khác đã xoay vòng sang accessToken mới
+  if (failedAccessToken && startedIdentity.accessToken !== failedAccessToken) {
+    return starting;
   }
 
   try {
     const response = await fetch(`${apiBaseUrl()}/admin/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken: latest.refreshToken }),
+      body: JSON.stringify({ refreshToken: startedIdentity.refreshToken }),
     });
     const payload = await parseJsonSafe<AdminAuthSession>(response);
     if (!response.ok || !payload?.success || !payload.data) {
-      clearAdminSession();
+      // Chỉ xóa phiên nếu localStorage vẫn đang giữ đúng phiên đã gửi yêu cầu refresh
+      clearAdminSessionIfMatches(startedIdentity);
       return null;
     }
+
+    // Nếu người dùng đã đổi tài khoản hoặc đăng xuất trong lúc chờ refresh -> không ghi đè phiên mới
+    if (
+      !isSameStoredSession(startedIdentity) ||
+      payload.data.user.id !== startedIdentity.userId
+    ) {
+      return null;
+    }
+
     saveAdminSession(payload.data);
     return payload.data;
   } catch {
@@ -226,6 +303,7 @@ async function performLockedRefresh(
 
 export async function refreshAdminSession(
   failedAccessToken?: string,
+  expectedUserId?: string,
 ): Promise<AdminAuthSession | null> {
   if (
     typeof navigator !== 'undefined' &&
@@ -233,23 +311,52 @@ export async function refreshAdminSession(
     typeof navigator.locks.request === 'function'
   ) {
     return (await navigator.locks.request(REFRESH_LOCK_NAME, () =>
-      performLockedRefresh(failedAccessToken),
+      performLockedRefresh(failedAccessToken, expectedUserId),
     )) as AdminAuthSession | null;
   }
 
-  if (refreshPromise) return refreshPromise;
-  refreshPromise = performLockedRefresh(failedAccessToken).finally(() => {
-    refreshPromise = null;
-  });
-  return refreshPromise;
+  const key = `${expectedUserId ?? '*'}::${failedAccessToken ?? '*'}`;
+  if (refreshInFlight && refreshInFlight.key === key) {
+    return refreshInFlight.promise;
+  }
+  const entry: {
+    key: string;
+    promise: Promise<AdminAuthSession | null>;
+  } = {
+    key,
+    promise: Promise.resolve(null),
+  };
+  const promise = performLockedRefresh(failedAccessToken, expectedUserId).finally(
+    () => {
+      if (refreshInFlight === entry) {
+        refreshInFlight = null;
+      }
+    },
+  );
+  entry.promise = promise;
+  refreshInFlight = entry;
+  return promise;
 }
 
-export async function adminFetch<T>(
+async function executeAdminFetchWithSession<T>(
   path: string,
-  options: RequestInit = {},
-  retryOnUnauthorized = true,
-): Promise<T> {
+  options: RequestInit,
+  retryOnUnauthorized: boolean,
+  expectedUserId?: string,
+): Promise<{ data: T; sessionIdentity: SessionSnapshotIdentity | null }> {
   const session = getStoredAdminSession();
+  const startedIdentity = getSessionIdentity(session);
+  if (
+    expectedUserId &&
+    (!startedIdentity || startedIdentity.userId !== expectedUserId)
+  ) {
+    throw new AdminApiError(
+      'Phiên đăng nhập quản trị đã thay đổi.',
+      401,
+      'AUTH_SESSION_CHANGED',
+    );
+  }
+
   const headers = new Headers(options.headers);
   const isFormData =
     typeof FormData !== 'undefined' && options.body instanceof FormData;
@@ -265,12 +372,27 @@ export async function adminFetch<T>(
     headers,
   });
 
-  if (response.status === 401 && retryOnUnauthorized && session?.refreshToken) {
-    const refreshed = await refreshAdminSession(session.accessToken);
-    if (refreshed) {
-      return adminFetch<T>(path, options, false);
+  if (response.status === 401 && retryOnUnauthorized && startedIdentity) {
+    const refreshed = await refreshAdminSession(
+      startedIdentity.accessToken,
+      startedIdentity.userId,
+    );
+    const current = getStoredAdminSession();
+    if (
+      refreshed &&
+      refreshed.user.id === startedIdentity.userId &&
+      current &&
+      current.user.id === startedIdentity.userId &&
+      current.accessToken === refreshed.accessToken
+    ) {
+      return executeAdminFetchWithSession<T>(
+        path,
+        options,
+        false,
+        startedIdentity.userId,
+      );
     }
-    clearAdminSession();
+    clearAdminSessionIfMatches(startedIdentity);
   }
 
   const payload = await parseJsonSafe<T>(response);
@@ -282,7 +404,56 @@ export async function adminFetch<T>(
     throw new AdminApiError(errMessage, response.status, payload?.error?.code);
   }
 
-  return payload.data as T;
+  return {
+    data: payload.data as T,
+    sessionIdentity: startedIdentity,
+  };
+}
+
+async function executeAdminFetch<T>(
+  path: string,
+  options: RequestInit,
+  retryOnUnauthorized: boolean,
+  expectedUserId?: string,
+): Promise<T> {
+  const { data } = await executeAdminFetchWithSession<T>(
+    path,
+    options,
+    retryOnUnauthorized,
+    expectedUserId,
+  );
+  return data;
+}
+
+export async function adminFetch<T>(
+  path: string,
+  options: RequestInit = {},
+  retryOnUnauthorized = true,
+): Promise<T> {
+  const method = (options.method ?? 'GET').toUpperCase();
+  const canDeduplicate =
+    method === 'GET' && !options.body && !options.signal;
+
+  if (!canDeduplicate) {
+    return executeAdminFetch<T>(path, options, retryOnUnauthorized);
+  }
+
+  const session = getStoredAdminSession();
+  const dedupKey = `${session?.accessToken ?? 'anon'}::${path}`;
+  const existing = inFlightGetRequests.get(dedupKey);
+  if (existing) {
+    return existing as Promise<T>;
+  }
+
+  const promise = executeAdminFetch<T>(path, options, retryOnUnauthorized).finally(
+    () => {
+      if (inFlightGetRequests.get(dedupKey) === promise) {
+        inFlightGetRequests.delete(dedupKey);
+      }
+    },
+  );
+  inFlightGetRequests.set(dedupKey, promise);
+  return promise;
 }
 
 // ===================== AUTH =====================
@@ -310,7 +481,8 @@ export async function adminLogin(
 
 export async function adminLogout(): Promise<void> {
   const session = getStoredAdminSession();
-  if (!session?.refreshToken) {
+  const startedIdentity = getSessionIdentity(session);
+  if (!session?.refreshToken || !startedIdentity) {
     clearAdminSession();
     return;
   }
@@ -335,7 +507,7 @@ export async function adminLogout(): Promise<void> {
   } catch {
     // Bỏ qua lỗi mạng hoặc timeout khi đăng xuất cục bộ
   } finally {
-    clearAdminSession();
+    clearAdminSessionIfMatches(startedIdentity);
   }
 }
 
@@ -343,25 +515,39 @@ export async function adminChangePassword(input: {
   currentPassword: string;
   newPassword: string;
 }): Promise<AdminAuthSession> {
-  const session = await adminFetch<AdminAuthSession>(
-    '/admin/auth/change-password',
-    {
-      method: 'POST',
-      body: JSON.stringify(input),
-    },
-  );
-  saveAdminSession(session);
+  const { data: session, sessionIdentity } =
+    await executeAdminFetchWithSession<AdminAuthSession>(
+      '/admin/auth/change-password',
+      {
+        method: 'POST',
+        body: JSON.stringify(input),
+      },
+      true,
+    );
+  // Chỉ lưu phiên xoay vòng mới nếu localStorage vẫn giữ đúng phiên đã gửi yêu cầu đổi mật khẩu.
+  if (
+    sessionIdentity !== null &&
+    isSameStoredSession(sessionIdentity) &&
+    session.user.id === sessionIdentity.userId
+  ) {
+    saveAdminSession(session);
+  }
   return session;
 }
 
 export async function adminLogoutAll(): Promise<{
   revokedSessionsCount: number;
 }> {
-  const result = await adminFetch<{ revokedSessionsCount: number }>(
-    '/admin/auth/logout-all',
-    { method: 'POST' },
-  );
-  clearAdminSession();
+  const { data: result, sessionIdentity } =
+    await executeAdminFetchWithSession<{ revokedSessionsCount: number }>(
+      '/admin/auth/logout-all',
+      { method: 'POST' },
+      true,
+    );
+  // Chỉ xóa phiên nếu localStorage vẫn là đúng phiên đã gửi yêu cầu logout-all (kể cả khi user đăng nhập lại cùng tài khoản).
+  if (sessionIdentity !== null) {
+    clearAdminSessionIfMatches(sessionIdentity);
+  }
   return result;
 }
 
@@ -373,12 +559,22 @@ export async function updateAdminMeProfile(input: {
   name?: string;
   avatarUrl?: string | null;
 }): Promise<AdminUser> {
-  const updated = await adminFetch<AdminUser>('/admin/auth/me', {
-    method: 'PATCH',
-    body: JSON.stringify(input),
-  });
+  const { data: updated, sessionIdentity } =
+    await executeAdminFetchWithSession<AdminUser>(
+      '/admin/auth/me',
+      {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+      },
+      true,
+    );
   const existing = getStoredAdminSession();
-  if (existing && existing.user.id === updated.id) {
+  if (
+    sessionIdentity !== null &&
+    isSameStoredSession(sessionIdentity) &&
+    existing &&
+    existing.user.id === updated.id
+  ) {
     saveAdminSession({
       ...existing,
       user: updated,
@@ -462,8 +658,20 @@ export async function downloadAuthorizedFile(
   path: string,
   fallbackFilename: string,
   retryOnUnauthorized = true,
+  expectedUserId?: string,
 ): Promise<void> {
   const session = getStoredAdminSession();
+  const startedIdentity = getSessionIdentity(session);
+  if (
+    expectedUserId &&
+    (!startedIdentity || startedIdentity.userId !== expectedUserId)
+  ) {
+    throw new AdminApiError(
+      'Phiên đăng nhập quản trị đã thay đổi.',
+      401,
+      'AUTH_SESSION_CHANGED',
+    );
+  }
   const headers = new Headers();
   if (session?.accessToken) {
     headers.set('Authorization', `Bearer ${session.accessToken}`);
@@ -472,12 +680,27 @@ export async function downloadAuthorizedFile(
     method: 'GET',
     headers,
   });
-  if (response.status === 401 && retryOnUnauthorized && session?.refreshToken) {
-    const refreshed = await refreshAdminSession(session.accessToken);
-    if (refreshed) {
-      return downloadAuthorizedFile(path, fallbackFilename, false);
+  if (response.status === 401 && retryOnUnauthorized && startedIdentity) {
+    const refreshed = await refreshAdminSession(
+      startedIdentity.accessToken,
+      startedIdentity.userId,
+    );
+    const current = getStoredAdminSession();
+    if (
+      refreshed &&
+      refreshed.user.id === startedIdentity.userId &&
+      current &&
+      current.user.id === startedIdentity.userId &&
+      current.accessToken === refreshed.accessToken
+    ) {
+      return downloadAuthorizedFile(
+        path,
+        fallbackFilename,
+        false,
+        startedIdentity.userId,
+      );
     }
-    clearAdminSession();
+    clearAdminSessionIfMatches(startedIdentity);
   }
   if (!response.ok) {
     const payload = await parseJsonSafe<unknown>(response);

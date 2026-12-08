@@ -391,3 +391,658 @@ test('AdminUsersPage surfaces detail load errors and renders all 5 recent activi
   assert.ok(bodyText.replace(/\s+/g, '').includes('15/20'));
   assert.ok(bodyText.includes('Prompt #5'));
 });
+
+test('AdminShell reuses fresh AdminSessionContext immediately without spinner or redundant /admin/auth/me', async () => {
+  const verifiedAdmin = {
+    id: 'admin-cached-1',
+    email: 'admin@lingoroad.local',
+    name: 'Super Admin',
+    role: 'ADMIN' as const,
+    status: 'ACTIVE' as const,
+    avatarUrl: null,
+  };
+  const storedSession = {
+    accessToken: 'tok-fresh-1',
+    refreshToken: 'ref-fresh-1',
+    user: verifiedAdmin,
+  };
+  let meCalls = 0;
+  let authedAdmin: any = null;
+  let verifyCalls = 0;
+
+  const shellHooks = hookHarness();
+  const contextValue = {
+    admin: verifiedAdmin,
+    verifiedAt: Date.now(),
+    verifiedAccessToken: storedSession.accessToken,
+    setAdminUser() {},
+    clearVerifiedSession() {},
+    verifySession: async () => {
+      verifyCalls++;
+      return verifiedAdmin;
+    },
+  };
+
+  const { AdminShell } = loadComponent('components/admin/AdminShell.tsx', {
+    react: {
+      ...shellHooks.react,
+      useContext: () => contextValue,
+    },
+    'next/link': () => null,
+    'next/navigation': {
+      useRouter: () => ({ replace() {} }),
+      usePathname: () => '/admin/users',
+    },
+    'lucide-react': {},
+    './LingoRoadWordmark': { LingoRoadWordmark: () => null },
+    './AdminToast': { AdminToastProvider: (p: any) => p.children },
+    './AdminProfileModal': { AdminProfileModal: () => null },
+    '@/lib/admin-api': {
+      getStoredAdminSession: () => storedSession,
+      getAdminMe: async () => {
+        meCalls++;
+        return verifiedAdmin;
+      },
+      saveAdminSession() {},
+      clearAdminSession() {},
+      resolveAdminMediaUrl: (u: string) => u,
+    },
+  });
+
+  const tree = shellHooks.render(AdminShell, {
+    title: 'Người dùng',
+    onAuthenticated: (a: any) => {
+      authedAdmin = a;
+    },
+    children: (a: any) => ({ type: 'section', props: { children: `Hi ${a.name}` } }),
+  });
+
+  // Renders protected content immediately (0ms auth spinner)
+  assert.ok(!text(tree).includes('Đang xác thực phiên Quản trị viên'));
+  assert.ok(text(tree).includes('Hi Super Admin'));
+
+  shellHooks.flushEffects();
+  await tick();
+  assert.equal(authedAdmin?.id, 'admin-cached-1');
+  assert.equal(meCalls, 0);
+  assert.equal(verifyCalls, 0);
+});
+
+test('adminFetch deduplicates concurrent identical GET requests and never deduplicates POST', async () => {
+  const prevApiUrl = process.env.NEXT_PUBLIC_API_URL;
+  const prevFetch = globalThis.fetch;
+  const prevWindow = (globalThis as any).window;
+  process.env.NEXT_PUBLIC_API_URL = 'https://api.example.com';
+
+  const storage = new Map<string, string>();
+  (globalThis as any).window = {
+    localStorage: {
+      getItem: (k: string) => storage.get(k) ?? null,
+      setItem: (k: string, v: string) => { storage.set(k, v); },
+      removeItem: (k: string) => { storage.delete(k); },
+    },
+  };
+
+  let fetchCalls = 0;
+  let postCalls = 0;
+  globalThis.fetch = (async (_url: any, init?: RequestInit) => {
+    const method = (init?.method ?? 'GET').toUpperCase();
+    if (method === 'POST') postCalls++;
+    else fetchCalls++;
+    await new Promise((r) => setTimeout(r, 15));
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true, data: { ok: true, method } }),
+    } as Response;
+  }) as typeof fetch;
+
+  try {
+    const { adminFetch, saveAdminSession } = await import('../src/lib/admin-api-client');
+    saveAdminSession({
+      accessToken: 'tok-dedup-1',
+      refreshToken: 'ref-dedup-1',
+      user: {
+        id: 'admin-1',
+        email: 'a@b.com',
+        name: 'Admin',
+        role: 'ADMIN',
+        status: 'ACTIVE',
+        avatarUrl: null,
+      },
+    });
+
+    const [g1, g2] = await Promise.all([
+      adminFetch<{ ok: boolean }>('/admin/units'),
+      adminFetch<{ ok: boolean }>('/admin/units'),
+    ]);
+    assert.equal(g1.ok, true);
+    assert.equal(g2.ok, true);
+    assert.equal(fetchCalls, 1, 'Concurrent identical GET requests must coalesce into 1 fetch');
+
+    await Promise.all([
+      adminFetch('/admin/units', { method: 'POST', body: JSON.stringify({ code: 'u1' }) }),
+      adminFetch('/admin/units', { method: 'POST', body: JSON.stringify({ code: 'u2' }) }),
+    ]);
+    assert.equal(postCalls, 2, 'POST requests must never be deduplicated');
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevApiUrl === undefined) delete process.env.NEXT_PUBLIC_API_URL;
+    else process.env.NEXT_PUBLIC_API_URL = prevApiUrl;
+    if (prevWindow === undefined) delete (globalThis as any).window;
+    else (globalThis as any).window = prevWindow;
+  }
+});
+
+test('AdminSessionProvider does not log out a newly switched account when a stale verify request rejects late', async () => {
+  const userA = {
+    id: 'admin-a',
+    email: 'a@lingoroad.local',
+    name: 'Admin A',
+    role: 'ADMIN' as const,
+    status: 'ACTIVE' as const,
+    avatarUrl: null,
+  };
+  const userB = {
+    id: 'admin-b',
+    email: 'b@lingoroad.local',
+    name: 'Admin B',
+    role: 'ADMIN' as const,
+    status: 'ACTIVE' as const,
+    avatarUrl: null,
+  };
+  let storedSession: {
+    accessToken: string;
+    refreshToken: string;
+    user: typeof userA;
+  } | null = {
+    accessToken: 'tok-a',
+    refreshToken: 'ref-a',
+    user: userA,
+  };
+  let clearCalls = 0;
+  let rejectOldVerify!: (err: Error) => void;
+  let meCallIndex = 0;
+
+  const listeners = new Map<string, Set<(...args: any[]) => void>>();
+  const prevWindow = (globalThis as any).window;
+  (globalThis as any).window = {
+    addEventListener: (event: string, fn: (...args: any[]) => void) => {
+      if (!listeners.has(event)) listeners.set(event, new Set());
+      listeners.get(event)!.add(fn);
+    },
+    removeEventListener: (event: string, fn: (...args: any[]) => void) => {
+      listeners.get(event)?.delete(fn);
+    },
+    dispatchEvent: (event: { type: string }) => {
+      const fns = listeners.get(event.type);
+      if (fns) {
+        Array.from(fns).forEach((fn) => fn(event));
+      }
+      return true;
+    },
+  };
+
+  try {
+    const hooks = hookHarness();
+    let capturedCtx: any = null;
+    const { AdminSessionProvider } = loadComponent(
+      'components/admin/AdminSessionContext.tsx',
+      {
+        react: {
+          ...hooks.react,
+          createContext: (defaultValue: any) => ({
+            Provider: ({ value, children }: any) => {
+              capturedCtx = value;
+              return children;
+            },
+            _defaultValue: defaultValue,
+          }),
+        },
+        '../../lib/admin-api': {
+          ADMIN_SESSION_CHANGED_EVENT: 'lingoroad:admin-session-changed',
+          getStoredAdminSession: () => storedSession,
+          saveAdminSession: (next: any) => {
+            storedSession = next;
+          },
+          clearAdminSession: () => {
+            clearCalls++;
+            storedSession = null;
+          },
+          getAdminMe: () => {
+            meCallIndex++;
+            if (meCallIndex === 1) {
+              return new Promise((_resolve, reject) => {
+                rejectOldVerify = reject;
+              });
+            }
+            return Promise.resolve(userB);
+          },
+        },
+      },
+    );
+
+    const renderProvider = () => {
+      const el = hooks.render(AdminSessionProvider, { children: null });
+      el.type(el.props);
+    };
+    renderProvider();
+    hooks.flushEffects();
+
+    // Start verifying account A (stays in flight)
+    const oldVerifyPromise = capturedCtx.verifySession();
+    assert.equal(meCallIndex, 1);
+
+    // User switches account to B before A's verify finishes
+    storedSession = {
+      accessToken: 'tok-b',
+      refreshToken: 'ref-b',
+      user: userB,
+    };
+    (globalThis as any).window.dispatchEvent({
+      type: 'lingoroad:admin-session-changed',
+    });
+    renderProvider();
+
+    // New account B verifies cleanly (must not join A's stale in-flight promise)
+    const verifiedB = await capturedCtx.verifySession();
+    renderProvider();
+    assert.equal(meCallIndex, 2);
+    assert.equal(verifiedB?.id, 'admin-b');
+    assert.equal(capturedCtx.admin?.id, 'admin-b');
+
+    // Now account A's stale verify request rejects late with 401
+    rejectOldVerify(new Error('401 stale account A'));
+    const oldResult = await oldVerifyPromise;
+    renderProvider();
+
+    assert.equal(oldResult, null);
+    assert.equal(clearCalls, 0, 'Late rejection for account A must NOT clear account B session');
+    assert.equal(storedSession?.user.id, 'admin-b');
+    assert.equal(capturedCtx.admin?.id, 'admin-b');
+    assert.equal(capturedCtx.verifiedAccessToken, 'tok-b');
+  } finally {
+    if (prevWindow === undefined) delete (globalThis as any).window;
+    else (globalThis as any).window = prevWindow;
+  }
+});
+
+test('adminFetch refresh race: switching A -> B while A refresh is pending preserves B on both late refresh error AND late refresh success without retrying A', async () => {
+  const prevApiUrl = process.env.NEXT_PUBLIC_API_URL;
+  const prevFetch = globalThis.fetch;
+  const prevWindow = (globalThis as any).window;
+  process.env.NEXT_PUBLIC_API_URL = 'https://api.example.com';
+
+  const storage = new Map<string, string>();
+  (globalThis as any).window = {
+    localStorage: {
+      getItem: (k: string) => storage.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        storage.set(k, v);
+      },
+      removeItem: (k: string) => {
+        storage.delete(k);
+      },
+    },
+  };
+
+  const sessionA = {
+    accessToken: 'tok-a-old',
+    refreshToken: 'ref-a-old',
+    user: {
+      id: 'admin-a',
+      email: 'a@lingoroad.local',
+      name: 'Admin A',
+      role: 'ADMIN' as const,
+      status: 'ACTIVE' as const,
+      avatarUrl: null,
+    },
+  };
+  const sessionARotated = {
+    accessToken: 'tok-a-rotated',
+    refreshToken: 'ref-a-rotated',
+    user: sessionA.user,
+  };
+  const sessionB = {
+    accessToken: 'tok-b-live',
+    refreshToken: 'ref-b-live',
+    user: {
+      id: 'admin-b',
+      email: 'b@lingoroad.local',
+      name: 'Admin B',
+      role: 'ADMIN' as const,
+      status: 'ACTIVE' as const,
+      avatarUrl: null,
+    },
+  };
+
+  try {
+    const { getAdminMe, getStoredAdminSession, saveAdminSession } = await import(
+      '../src/lib/admin-api-client'
+    );
+
+    // Case 1: Account A hits 401 -> enters POST /admin/auth/refresh -> user switches to B -> A's refresh fails 401
+    {
+      storage.clear();
+      saveAdminSession(sessionA);
+      let resolveRefresh!: (res: Response) => void;
+      let refreshStarted!: () => void;
+      const refreshStartedPromise = new Promise<void>((r) => {
+        refreshStarted = r;
+      });
+      const meAuthHeaders: string[] = [];
+
+      globalThis.fetch = (async (url: any, init?: RequestInit) => {
+        const href = String(url);
+        if (href.endsWith('/admin/auth/me')) {
+          const auth = new Headers(init?.headers).get('Authorization') ?? '';
+          meAuthHeaders.push(auth);
+          return {
+            ok: false,
+            status: 401,
+            json: async () => ({
+              success: false,
+              error: { code: 'UNAUTHORIZED', message: 'Expired A' },
+            }),
+          } as Response;
+        }
+        if (href.endsWith('/admin/auth/refresh')) {
+          refreshStarted();
+          return new Promise<Response>((resolve) => {
+            resolveRefresh = resolve;
+          });
+        }
+        throw new Error(`Unexpected URL: ${href}`);
+      }) as typeof fetch;
+
+      const reqA = getAdminMe();
+      await refreshStartedPromise;
+
+      // Switch account from A to B while A's refresh is in flight
+      saveAdminSession(sessionB);
+
+      // A's stale refresh now fails with 401
+      resolveRefresh({
+        ok: false,
+        status: 401,
+        json: async () => ({
+          success: false,
+          error: { code: 'REFRESH_REVOKED', message: 'Revoked A' },
+        }),
+      } as Response);
+
+      await assert.rejects(() => reqA, /Expired A/);
+      assert.deepEqual(
+        meAuthHeaders,
+        ['Bearer tok-a-old'],
+        'Account A request must NOT retry with account B token',
+      );
+      assert.equal(getStoredAdminSession()?.user.id, 'admin-b');
+      assert.equal(getStoredAdminSession()?.accessToken, 'tok-b-live');
+    }
+
+    // Case 2: Account A hits 401 -> enters POST /admin/auth/refresh -> user switches to B -> A's refresh SUCCEEDS 200 late
+    {
+      storage.clear();
+      saveAdminSession(sessionA);
+      let resolveRefresh!: (res: Response) => void;
+      let refreshStarted!: () => void;
+      const refreshStartedPromise = new Promise<void>((r) => {
+        refreshStarted = r;
+      });
+      const meAuthHeaders: string[] = [];
+
+      globalThis.fetch = (async (url: any, init?: RequestInit) => {
+        const href = String(url);
+        if (href.endsWith('/admin/auth/me')) {
+          const auth = new Headers(init?.headers).get('Authorization') ?? '';
+          meAuthHeaders.push(auth);
+          return {
+            ok: false,
+            status: 401,
+            json: async () => ({
+              success: false,
+              error: { code: 'UNAUTHORIZED', message: 'Expired A' },
+            }),
+          } as Response;
+        }
+        if (href.endsWith('/admin/auth/refresh')) {
+          refreshStarted();
+          return new Promise<Response>((resolve) => {
+            resolveRefresh = resolve;
+          });
+        }
+        throw new Error(`Unexpected URL: ${href}`);
+      }) as typeof fetch;
+
+      const reqA = getAdminMe();
+      await refreshStartedPromise;
+
+      // Switch account from A to B while A's refresh is in flight
+      saveAdminSession(sessionB);
+
+      // A's stale refresh resolves 200 with rotated A tokens
+      resolveRefresh({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          success: true,
+          data: sessionARotated,
+        }),
+      } as Response);
+
+      await assert.rejects(() => reqA, /Expired A/);
+      assert.deepEqual(
+        meAuthHeaders,
+        ['Bearer tok-a-old'],
+        'Account A request must NOT retry after account switched to B',
+      );
+      assert.equal(
+        getStoredAdminSession()?.user.id,
+        'admin-b',
+        'Late refresh success for A must NOT overwrite B session in localStorage',
+      );
+      assert.equal(getStoredAdminSession()?.accessToken, 'tok-b-live');
+    }
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevApiUrl === undefined) delete process.env.NEXT_PUBLIC_API_URL;
+    else process.env.NEXT_PUBLIC_API_URL = prevApiUrl;
+    if (prevWindow === undefined) delete (globalThis as any).window;
+    else (globalThis as any).window = prevWindow;
+  }
+});
+
+test('adminChangePassword and adminLogoutAll bind localStorage mutations to the initiating session identity', async () => {
+  const prevApiUrl = process.env.NEXT_PUBLIC_API_URL;
+  const prevFetch = globalThis.fetch;
+  const prevWindow = (globalThis as any).window;
+  process.env.NEXT_PUBLIC_API_URL = 'https://api.example.com';
+
+  const storage = new Map<string, string>();
+  (globalThis as any).window = {
+    localStorage: {
+      getItem: (k: string) => storage.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        storage.set(k, v);
+      },
+      removeItem: (k: string) => {
+        storage.delete(k);
+      },
+    },
+  };
+
+  const userA = {
+    id: 'admin-a',
+    email: 'a@lingoroad.local',
+    name: 'Admin A',
+    role: 'ADMIN' as const,
+    status: 'ACTIVE' as const,
+    avatarUrl: null,
+  };
+  const sessionA1 = {
+    accessToken: 'tok-a-1',
+    refreshToken: 'ref-a-1',
+    user: userA,
+  };
+  const sessionA2 = {
+    accessToken: 'tok-a-2-relogin',
+    refreshToken: 'ref-a-2-relogin',
+    user: userA,
+  };
+  const sessionARotatedAfterPwd = {
+    accessToken: 'tok-a-pwd-rotated',
+    refreshToken: 'ref-a-pwd-rotated',
+    user: userA,
+  };
+
+  try {
+    const {
+      adminChangePassword,
+      adminLogoutAll,
+      clearAdminSession,
+      getStoredAdminSession,
+      saveAdminSession,
+    } = await import('../src/lib/admin-api-client');
+
+    // Case 1: adminChangePassword in flight -> user logs out -> late 200 MUST NOT restore logged-out session
+    {
+      storage.clear();
+      saveAdminSession(sessionA1);
+      let resolvePwd!: (res: Response) => void;
+      let pwdStarted!: () => void;
+      const pwdStartedPromise = new Promise<void>((r) => {
+        pwdStarted = r;
+      });
+
+      globalThis.fetch = (async (url: any) => {
+        assert.ok(String(url).endsWith('/admin/auth/change-password'));
+        pwdStarted();
+        return new Promise<Response>((resolve) => {
+          resolvePwd = resolve;
+        });
+      }) as typeof fetch;
+
+      const pwdPromise = adminChangePassword({
+        currentPassword: 'OldPassword1!',
+        newPassword: 'NewPassword1!',
+      });
+      await pwdStartedPromise;
+
+      // User logs out before change-password completes
+      clearAdminSession();
+      assert.equal(getStoredAdminSession(), null);
+
+      resolvePwd({
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true, data: sessionARotatedAfterPwd }),
+      } as Response);
+
+      await pwdPromise;
+      assert.equal(
+        getStoredAdminSession(),
+        null,
+        'Late change-password response must NOT restore a logged-out session',
+      );
+    }
+
+    // Case 2: adminLogoutAll in flight -> user logs in again as the SAME account A -> late 200 MUST NOT clear new session
+    {
+      storage.clear();
+      saveAdminSession(sessionA1);
+      let resolveLogoutAll!: (res: Response) => void;
+      let logoutAllStarted!: () => void;
+      const logoutAllStartedPromise = new Promise<void>((r) => {
+        logoutAllStarted = r;
+      });
+
+      globalThis.fetch = (async (url: any) => {
+        assert.ok(String(url).endsWith('/admin/auth/logout-all'));
+        logoutAllStarted();
+        return new Promise<Response>((resolve) => {
+          resolveLogoutAll = resolve;
+        });
+      }) as typeof fetch;
+
+      const logoutAllPromise = adminLogoutAll();
+      await logoutAllStartedPromise;
+
+      // User logs back into the SAME account A with brand new tokens while old logout-all is still in flight
+      saveAdminSession(sessionA2);
+
+      resolveLogoutAll({
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true, data: { revokedSessionsCount: 3 } }),
+      } as Response);
+
+      await logoutAllPromise;
+      assert.equal(
+        getStoredAdminSession()?.accessToken,
+        'tok-a-2-relogin',
+        'Late logout-all response for old session must NOT clear a newer session of the same account',
+      );
+      assert.equal(getStoredAdminSession()?.refreshToken, 'ref-a-2-relogin');
+    }
+
+    // Case 3: adminChangePassword hits 401 -> refreshes S1 -> S1' -> retries and still persists new rotated password session when user did NOT log out
+    {
+      storage.clear();
+      saveAdminSession(sessionA1);
+      const sessionARefreshed = {
+        accessToken: 'tok-a-refreshed',
+        refreshToken: 'ref-a-refreshed',
+        user: userA,
+      };
+      let pwdAttempt = 0;
+
+      globalThis.fetch = (async (url: any) => {
+        const href = String(url);
+        if (href.endsWith('/admin/auth/change-password')) {
+          pwdAttempt++;
+          if (pwdAttempt === 1) {
+            return {
+              ok: false,
+              status: 401,
+              json: async () => ({
+                success: false,
+                error: { code: 'UNAUTHORIZED', message: 'Expired' },
+              }),
+            } as Response;
+          }
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ success: true, data: sessionARotatedAfterPwd }),
+          } as Response;
+        }
+        if (href.endsWith('/admin/auth/refresh')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ success: true, data: sessionARefreshed }),
+          } as Response;
+        }
+        throw new Error(`Unexpected URL: ${href}`);
+      }) as typeof fetch;
+
+      await adminChangePassword({
+        currentPassword: 'OldPassword1!',
+        newPassword: 'NewPassword1!',
+      });
+      assert.equal(pwdAttempt, 2);
+      assert.equal(
+        getStoredAdminSession()?.accessToken,
+        'tok-a-pwd-rotated',
+        'Successful change-password after transparent token refresh must persist the rotated session',
+      );
+    }
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevApiUrl === undefined) delete process.env.NEXT_PUBLIC_API_URL;
+    else process.env.NEXT_PUBLIC_API_URL = prevApiUrl;
+    if (prevWindow === undefined) delete (globalThis as any).window;
+    else (globalThis as any).window = prevWindow;
+  }
+});
