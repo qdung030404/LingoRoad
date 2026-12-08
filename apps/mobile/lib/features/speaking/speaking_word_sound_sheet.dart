@@ -1,15 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
-import '../../shared/app_button.dart';
-import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
-import '../ai_tutor/ai_tutor_controller.dart';
-import '../learning/reading_word_lookup_sheet.dart';
-import '../vocabulary/vocabulary_controller.dart';
 import 'assessment_details.dart';
 import 'speaking_repository.dart';
 part 'speaking_word_sound_widgets.dart';
@@ -142,8 +135,6 @@ void showCompactWordSheet(
       padding: const EdgeInsets.symmetric(horizontal: 8),
     ),
   );
-  final hostContext = context;
-  final inheritedScope = LookupScope.maybeUnlistenedOf(context);
   showModalBottomSheet<void>(
     context: context,
     useRootNavigator: false,
@@ -208,7 +199,7 @@ void showCompactWordSheet(
                     '/$ipa/ · Anh-Mỹ',
                     style: designText(14, color: AppColors.grey800),
                   ),
-                if (useSharedScoreLayout && !isIpa && phonemes.isNotEmpty)
+                if (!isIpa && phonemes.isNotEmpty)
                   Text(
                     'Ký hiệu phiên âm cũ (SAPI)',
                     style: designText(12, color: AppColors.grey800),
@@ -262,20 +253,6 @@ void showCompactWordSheet(
                   issues: issues,
                   isIpa: isIpa,
                 ),
-                if (wordText.trim().isNotEmpty &&
-                    (inheritedScope?.vocabulary?.active == true ||
-                        inheritedScope?.apiClient != null ||
-                        inheritedScope?.tutor?.active == true)) ...[
-                  const SizedBox(height: 14),
-                  _CompactWordQuickMeaningCard(
-                    hostContext: hostContext,
-                    word: wordText.trim(),
-                    ipa: ipa,
-                    vocabulary: inheritedScope?.vocabulary,
-                    apiClient: inheritedScope?.apiClient,
-                    tutor: inheritedScope?.tutor,
-                  ),
-                ],
               ],
             ),
           ),
@@ -295,151 +272,17 @@ void showLegacyWordSheet(
   required bool isIpa,
   required bool canPlay,
   Future<void> Function(double, double)? onPlaySegment,
-}) {
-  final offset = word['offsetMs'], duration = word['durationMs'];
-  showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (context) => FractionallySizedBox(
-      heightFactor: .85,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    word['word']?.toString() ?? '',
-                    style: designHeading(26),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Đóng chi tiết',
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            Text(
-              assessmentScoreText(word['accuracy']),
-              style: designHeading(
-                24,
-                color: scoreColor(assessmentScore(word['accuracy'])),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              issues.isEmpty
-                  ? 'Đã đọc'
-                  : issues
-                        .map((issue) => speakingIssueLabels[issue])
-                        .join(' · '),
-              style: designText(14),
-            ),
-            if (canPlay && onPlaySegment != null)
-              OutlinedButton.icon(
-                onPressed: () => onPlaySegment(
-                  (offset as num).toDouble(),
-                  (duration as num).toDouble(),
-                ),
-                icon: const Icon(Icons.volume_up_outlined),
-                label: const Text('Nghe đoạn của từ'),
-              ),
-            const SizedBox(height: 16),
-            Text(
-              isIpa ? 'Phiên âm IPA · Anh-Mỹ' : 'Ký hiệu phiên âm cũ (SAPI)',
-              style: designText(12, color: AppColors.grey800),
-            ),
-            const SizedBox(height: 8),
-            _detailUnits(
-              'Âm tiết',
-              speakingItems(word['syllables']),
-              'syllable',
-              isIpa: isIpa,
-            ),
-            const SizedBox(height: 16),
-            _detailUnits(
-              'Âm vị',
-              speakingItems(word['phonemes']),
-              'phoneme',
-              isIpa: isIpa,
-            ),
-            const SizedBox(height: 16),
-            Text('Ngữ điệu', style: designHeading(18)),
-            const SizedBox(height: 8),
-            Text(
-              issues.intersection({
-                    'UnexpectedBreak',
-                    'MissingBreak',
-                    'Monotone',
-                  }).isEmpty
-                  ? (word['prosody'] is Map &&
-                            (word['prosody'] as Map).values.any(
-                              (value) => value != null,
-                            )
-                        ? 'Chưa ghi nhận lỗi ngữ điệu'
-                        : 'Chưa có dữ liệu')
-                  : issues
-                        .intersection({
-                          'UnexpectedBreak',
-                          'MissingBreak',
-                          'Monotone',
-                        })
-                        .map((issue) => speakingIssueLabels[issue])
-                        .join(' · '),
-              style: designText(14),
-            ),
-            if (offset is num && duration is num)
-              Text(
-                '${(offset / 1000).toStringAsFixed(2)}–${((offset + duration) / 1000).toStringAsFixed(2)} giây',
-                style: designText(12, color: AppColors.grey800),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-Widget _detailUnits(
-  String title,
-  List<Json> units,
-  String field, {
-  required bool isIpa,
-}) => Container(
-  width: double.infinity,
-  padding: const EdgeInsets.all(12),
-  decoration: BoxDecoration(
-    color: AppColors.grey0,
-    border: Border.all(color: AppColors.grey100),
-    borderRadius: AppRadius.cardSm,
-  ),
-  child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(title, style: designHeading(14, color: AppColors.grey800)),
-      const SizedBox(height: 8),
-      if (units.isEmpty)
-        Text(
-          'Chưa có dữ liệu',
-          style: designText(14, color: AppColors.grey800),
-        )
-      else
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final unit in units)
-              _PronunciationUnit(
-                symbol: unit[field]?.toString() ?? '',
-                score: assessmentScore(unit['accuracy']),
-                isIpa: isIpa,
-              ),
-          ],
-        ),
-    ],
-  ),
+  Future<void> Function(String)? onSample,
+}) => showCompactWordSheet(
+  context,
+  word: word,
+  issues: issues,
+  isIpa: isIpa,
+  inlineDetails: false,
+  useSharedScoreLayout: false,
+  canPlayLocal: canPlay,
+  onSample: onSample,
+  onPlayLocalSegment: onPlaySegment == null
+      ? null
+      : (start, length) => onPlaySegment(start.toDouble(), length.toDouble()),
 );

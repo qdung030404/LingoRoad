@@ -4,6 +4,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -89,6 +90,24 @@ class MainActivity : FlutterActivity() {
                         "cancel" -> { capture.cancel(); result.success(null) }
                         "savedRecordingDirectory" -> {
                             result.success(File(noBackupFilesDir, "conversation-recordings").absolutePath)
+                        }
+                        "restoreNormalAudioMode" -> {
+                            runCatching {
+                                val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                                audioManager.mode = AudioManager.MODE_NORMAL
+                                @Suppress("DEPRECATION")
+                                audioManager.isSpeakerphoneOn = false
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                    audioManager.clearCommunicationDevice()
+                                } else {
+                                    @Suppress("DEPRECATION")
+                                    if (audioManager.isBluetoothScoOn) {
+                                        @Suppress("DEPRECATION")
+                                        audioManager.stopBluetoothSco()
+                                    }
+                                }
+                            }
+                            result.success(null)
                         }
                         else -> result.notImplemented()
                     }
