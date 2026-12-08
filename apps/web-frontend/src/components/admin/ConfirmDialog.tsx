@@ -41,7 +41,7 @@ export function getConfirmDialogToneConfig(
     return {
       iconBadgeClass: 'border-red-200 bg-red-50 text-red-600',
       confirmButtonClass:
-        'bg-red-600 text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2',
+        'bg-red-600 !text-white hover:bg-red-700 hover:!text-white active:!text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2',
       iconType: 'alert',
     };
   }
@@ -49,7 +49,7 @@ export function getConfirmDialogToneConfig(
     return {
       iconBadgeClass: 'border-amber-200 bg-amber-50 text-amber-700',
       confirmButtonClass:
-        'bg-amber-600 text-white hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2',
+        'bg-amber-600 !text-white hover:bg-amber-700 hover:!text-white active:!text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2',
       iconType: 'alert',
     };
   }

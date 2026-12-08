@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_borders.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_radius.dart';
 import 'package:mobile/core/theme/app_spacing.dart';
+import 'package:mobile/core/theme/app_typography.dart';
 import 'package:mobile/shared/figma_widgets.dart';
 import 'package:mobile/features/learning/learning_widgets.dart';
 import 'package:mobile/features/vocabulary/vocabulary_models.dart';
@@ -38,7 +40,7 @@ Future<void> showVocabularyReviewDetailsSheet(
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(
+              padding: AppSpacing.symmetric(
                 horizontal: AppSpacing.horizontal(context),
                 vertical: AppSpacing.sm,
               ),
@@ -52,7 +54,10 @@ Future<void> showVocabularyReviewDetailsSheet(
                         AppSpacing.gapXs,
                         Text(
                           'Đã xử lý ${items.length}/${attempt.items.length} từ trong bộ',
-                          style: designText(14, color: AppColors.grey600),
+                          style: designText(
+                            AppTextSizes.base,
+                            color: AppColors.grey600,
+                          ),
                         ),
                       ],
                     ),
@@ -69,7 +74,7 @@ Future<void> showVocabularyReviewDetailsSheet(
             Expanded(
               child: items.isEmpty
                   ? Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      padding: AppSpacing.all(AppSpacing.xl),
                       child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -83,14 +88,17 @@ Future<void> showVocabularyReviewDetailsSheet(
                             Text(
                               'Chưa có từ nào được hoàn thành trong lượt này.',
                               textAlign: TextAlign.center,
-                              style: designText(14, color: AppColors.grey600),
+                              style: designText(
+                                AppTextSizes.base,
+                                color: AppColors.grey600,
+                              ),
                             ),
                           ],
                         ),
                       ),
                     )
                   : ListView.builder(
-                      padding: EdgeInsets.symmetric(
+                      padding: AppSpacing.symmetric(
                         horizontal: AppSpacing.horizontal(context),
                         vertical: AppSpacing.md,
                       ),
@@ -98,12 +106,12 @@ Future<void> showVocabularyReviewDetailsSheet(
                       itemBuilder: (context, index) {
                         final item = items[index];
                         return Container(
-                          margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                          margin: AppSpacing.bottom16,
                           padding: AppSpacing.allMd,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppColors.grey0,
                             borderRadius: AppRadius.cardRadius,
-                            border: Border.all(color: AppColors.borderLight),
+                            border: AppBorders.outline,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,14 +121,11 @@ Future<void> showVocabularyReviewDetailsSheet(
                                   Expanded(
                                     child: Text(
                                       item.word.english,
-                                      style: designHeading(18),
+                                      style: designHeading(AppTextSizes.title),
                                     ),
                                   ),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: AppSpacing.sm,
-                                      vertical: AppSpacing.xs,
-                                    ),
+                                    padding: AppSpacing.chipSmPadding,
                                     decoration: BoxDecoration(
                                       color: item.state == 'REVIEWED'
                                           ? AppColors.success0
@@ -132,7 +137,7 @@ Future<void> showVocabularyReviewDetailsSheet(
                                           ? 'Đã ôn'
                                           : 'Bỏ qua',
                                       style: designText(
-                                        12,
+                                        AppTextSizes.sm,
                                         weight: FontWeight.w600,
                                         color: item.state == 'REVIEWED'
                                             ? AppColors.success200
@@ -145,10 +150,13 @@ Future<void> showVocabularyReviewDetailsSheet(
                               AppSpacing.gapXs,
                               Text(
                                 item.word.meaning,
-                                style: designText(14, color: AppColors.grey800),
+                                style: designText(
+                                  AppTextSizes.base,
+                                  color: AppColors.grey800,
+                                ),
                               ),
                               if (item.rating != null) ...[
-                                const SizedBox(height: AppSpacing.sm),
+                                AppSpacing.gapH8,
                                 Row(
                                   children: [
                                     const Icon(
@@ -156,11 +164,11 @@ Future<void> showVocabularyReviewDetailsSheet(
                                       size: 14,
                                       color: AppColors.grey500,
                                     ),
-                                    const SizedBox(width: AppSpacing.xs),
+                                    AppSpacing.gapW4,
                                     Text(
                                       'Đánh giá: ${_ratingLabel(item.rating!)}',
                                       style: designText(
-                                        12,
+                                        AppTextSizes.sm,
                                         color: AppColors.grey600,
                                       ),
                                     ),

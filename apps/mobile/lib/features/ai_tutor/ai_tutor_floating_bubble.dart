@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -216,10 +217,18 @@ class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble>
         final EdgeInsets hitPadding;
         if (isEdgeDocked) {
           hitPadding = isDockedRight
-              ? const EdgeInsets.only(left: 8.0, top: 2.0, bottom: 2.0)
-              : const EdgeInsets.only(right: 8.0, top: 2.0, bottom: 2.0);
+              ? AppSpacing.only(
+                  left: AppSpacing.sm,
+                  top: AppSpacing.xxs,
+                  bottom: AppSpacing.xxs,
+                )
+              : AppSpacing.only(
+                  right: AppSpacing.sm,
+                  top: AppSpacing.xxs,
+                  bottom: AppSpacing.xxs,
+                );
         } else {
-          hitPadding = EdgeInsets.zero;
+          hitPadding = AppSpacing.zero;
         }
 
         final hideZoneTop = height - safePadding.bottom - 88.0;
@@ -271,24 +280,24 @@ class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble>
                                   ? Duration.zero
                                   : const Duration(milliseconds: 160),
                               curve: Curves.easeOutCubic,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: AppSpacing.sm,
+                              padding: AppSpacing.tileSmPadding.copyWith(
+                                left: AppSpacing.md,
+                                right: AppSpacing.md,
                               ),
                               decoration: BoxDecoration(
                                 color: _hoveringHideZone
                                     ? AppColors.error100
                                     : AppColors.grey900.withValues(alpha: 0.90),
                                 borderRadius: AppRadius.pill,
-                                border: Border.all(
-                                  color: _hoveringHideZone
+                                border: AppBorders.solid(
+                                  _hoveringHideZone
                                       ? AppColors.grey0.withValues(alpha: 0.55)
                                       : AppColors.grey0.withValues(alpha: 0.14),
                                   width: 1,
                                 ),
                                 boxShadow: [
                                   if (_hoveringHideZone)
-                                    BoxShadow(
+                                    AppShadows.box(
                                       color: AppColors.error100.withValues(
                                         alpha: 0.36,
                                       ),
@@ -578,8 +587,8 @@ class _AiTutorBubbleVisual extends StatelessWidget {
     final BorderRadius borderRadius;
     if (isEdgeDocked) {
       borderRadius = isDockedRight
-          ? const BorderRadius.horizontal(left: Radius.circular(99))
-          : const BorderRadius.horizontal(right: Radius.circular(99));
+          ? const BorderRadius.horizontal(left: AppRadius.pillPoint)
+          : const BorderRadius.horizontal(right: AppRadius.pillPoint);
     } else {
       borderRadius = AppRadius.pill;
     }
@@ -592,19 +601,19 @@ class _AiTutorBubbleVisual extends StatelessWidget {
 
     final shadows = <BoxShadow>[
       if (hoveringHideZone)
-        BoxShadow(
+        AppShadows.box(
           color: AppColors.error100.withValues(alpha: 0.30),
           blurRadius: 14,
           spreadRadius: 2,
         )
       else if (isSending)
-        const BoxShadow(
+        AppShadows.box(
           color: AppColors.primary100,
           blurRadius: 12,
           spreadRadius: 4,
         )
       else if (isDragging)
-        BoxShadow(
+        AppShadows.box(
           color: AppColors.grey900.withValues(alpha: 0.16),
           blurRadius: 18,
           offset: const Offset(0, 8),
@@ -634,8 +643,8 @@ class _AiTutorBubbleVisual extends StatelessWidget {
                   ? AppColors.grey0.withValues(alpha: 0.95)
                   : AppColors.grey0,
               borderRadius: borderRadius,
-              border: Border.all(
-                color: borderColor,
+              border: AppBorders.solid(
+                borderColor,
                 width: hoveringHideZone
                     ? 2.2
                     : (isSending ? 2.2 : (isEdgeDocked ? 1.2 : 2.0)),
@@ -693,7 +702,7 @@ class _AiTutorBubbleVisual extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.primary600,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.grey0, width: 2),
+                  border: AppBorders.solid(AppColors.grey0, width: 2),
                 ),
               ),
             ),
@@ -726,8 +735,8 @@ class _AiTutorBubbleVisual extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: isDockedRight
-          ? [logo, const SizedBox(width: 3), accentBar]
-          : [accentBar, const SizedBox(width: 3), logo],
+          ? [logo, AppSpacing.gapW3, accentBar]
+          : [accentBar, AppSpacing.gapW3, logo],
     );
   }
 }

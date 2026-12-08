@@ -1,10 +1,12 @@
 import 'package:flip_card/flip_card.dart';
 import 'package:flip_card/flip_card_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_borders.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_radius.dart';
 import 'package:mobile/core/theme/app_shadows.dart';
 import 'package:mobile/core/theme/app_spacing.dart';
+import 'package:mobile/core/theme/app_typography.dart';
 import 'package:mobile/shared/contextual_lookup_text.dart';
 import 'package:mobile/shared/figma_widgets.dart';
 import 'package:mobile/shared/learning_media_image.dart';
@@ -32,11 +34,11 @@ class VocabularyFlipCardItem extends StatelessWidget {
     return Container(
       width: double.infinity,
       height: cardHeight,
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: AppSpacing.allLg,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.borderLight, width: 1.5),
+        border: AppBorders.solid(AppColors.borderLight, width: 1.5),
         boxShadow: AppShadows.level2,
       ),
       child: child,
@@ -56,7 +58,7 @@ class VocabularyFlipCardItem extends StatelessWidget {
               alignment: Alignment.topLeft,
               child: word.partOfSpeech.isNotEmpty
                   ? Container(
-                      padding: const EdgeInsets.symmetric(
+                      padding: AppSpacing.symmetric(
                         horizontal: AppSpacing.md,
                         vertical: AppSpacing.xs,
                       ),
@@ -67,7 +69,7 @@ class VocabularyFlipCardItem extends StatelessWidget {
                       child: Text(
                         word.partOfSpeech,
                         style: designText(
-                          13,
+                          AppTextSizes.mdSm,
                           weight: FontWeight.w600,
                           color: AppColors.grey700,
                         ),
@@ -166,17 +168,17 @@ class VocabularyFlipCardItem extends StatelessWidget {
                 ),
                 if (word.partOfSpeech.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: AppSpacing.xs,
-                    ),
+                    padding: AppSpacing.chipSmPadding,
                     decoration: const BoxDecoration(
                       color: AppColors.grey50,
                       borderRadius: AppRadius.tagRadius,
                     ),
                     child: Text(
                       word.partOfSpeech,
-                      style: designText(12, color: AppColors.grey700),
+                      style: designText(
+                        AppTextSizes.sm,
+                        color: AppColors.grey700,
+                      ),
                     ),
                   ),
               ],
@@ -185,13 +187,13 @@ class VocabularyFlipCardItem extends StatelessWidget {
               AppSpacing.gapXs,
               Text(
                 word.phonetic,
-                style: designText(14, color: AppColors.grey600),
+                style: designText(AppTextSizes.base, color: AppColors.grey600),
               ),
             ],
 
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: Divider(height: 1, color: AppColors.borderLight),
+            Padding(
+              padding: AppSpacing.vertical16,
+              child: const Divider(height: 1, color: AppColors.borderLight),
             ),
 
             // Nghĩa tiếng Việt
@@ -268,9 +270,11 @@ class VocabularyFlipCardItem extends StatelessWidget {
           TextSpan(text: before),
           TextSpan(
             text: matchedText,
-            style: const TextStyle(
+            style: AppTextStyles.custom(
+              fontFamilyName: null,
+              fallback: null,
               color: AppColors.primary500,
-              fontWeight: FontWeight.bold,
+              weight: FontWeight.bold,
               decoration: TextDecoration.underline,
             ),
           ),

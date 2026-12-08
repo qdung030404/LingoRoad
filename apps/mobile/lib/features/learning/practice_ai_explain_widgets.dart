@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 
@@ -78,11 +80,11 @@ class ReadingEvidenceQuote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+    padding: AppSpacing.fromLTRB(12, 12, 14, 12),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFFBEB),
+      color: AppColors.amber25,
       borderRadius: AppRadius.cardSm,
-      border: Border.all(color: const Color(0xFFFDE68A)),
+      border: AppBorders.solid(AppColors.amber90),
     ),
     child: IntrinsicHeight(
       child: Row(
@@ -93,11 +95,11 @@ class ReadingEvidenceQuote extends StatelessWidget {
             decoration: const BoxDecoration(
               color: AppColors.warning200,
               borderRadius: BorderRadius.all(
-                Radius.circular(AppRadius.xxs / 2),
+                AppRadius.microPoint,
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          AppSpacing.gapW10,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,7 +111,7 @@ class ReadingEvidenceQuote extends StatelessWidget {
                       size: 15,
                       color: AppColors.warning300,
                     ),
-                    const SizedBox(width: 4),
+                    AppSpacing.gapW4,
                     Text(
                       'Dẫn chứng trong bài',
                       style: designText(
@@ -120,7 +122,7 @@ class ReadingEvidenceQuote extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                AppSpacing.gapH4,
                 ContextualLookupText.plain(
                   '"${evidence.trim()}"',
                   style: designText(14, color: AppColors.grey900, height: 1.5),
@@ -153,13 +155,11 @@ class ReadingAnswerFeedbackCard extends StatelessWidget {
     final trimmedEvidence = evidence?.trim() ?? '';
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.allMd,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(
-          color: isCorrect ? AppColors.primary200 : AppColors.error25,
-        ),
+        border: AppBorders.solid(isCorrect ? AppColors.primary200 : AppColors.error25),
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -174,9 +174,7 @@ class ReadingAnswerFeedbackCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isCorrect ? AppColors.primary25 : AppColors.error0,
-                  border: Border.all(
-                    color: isCorrect ? AppColors.primary200 : AppColors.error25,
-                  ),
+                  border: AppBorders.solid(isCorrect ? AppColors.primary200 : AppColors.error25),
                 ),
                 child: Icon(
                   isCorrect ? Icons.check_rounded : Icons.close_rounded,
@@ -184,7 +182,7 @@ class ReadingAnswerFeedbackCard extends StatelessWidget {
                   color: isCorrect ? AppColors.primary700 : AppColors.error200,
                 ),
               ),
-              const SizedBox(width: 10),
+              AppSpacing.gapW10,
               Expanded(
                 child: Text(
                   isCorrect ? 'Chính xác!' : 'Chưa chính xác',
@@ -199,14 +197,14 @@ class ReadingAnswerFeedbackCard extends StatelessWidget {
             ],
           ),
           if (trimmedExplanation.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             ReadingFormattedText(
               trimmedExplanation,
               style: designText(15, color: AppColors.grey800, height: 1.5),
             ),
           ],
           if (trimmedEvidence.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             ReadingEvidenceQuote(trimmedEvidence),
           ],
         ],
@@ -245,11 +243,11 @@ class PracticeAiExplainCard extends StatelessWidget {
         children: [
           if (errorText != null) ...[
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: AppSpacing.tilePadding,
               decoration: BoxDecoration(
                 color: AppColors.error0,
                 borderRadius: AppRadius.cardSm,
-                border: Border.all(color: AppColors.error25),
+                border: AppBorders.errorSoft,
               ),
               child: Row(
                 children: [
@@ -258,7 +256,7 @@ class PracticeAiExplainCard extends StatelessWidget {
                     size: 16,
                     color: AppColors.error200,
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Expanded(
                     child: Text(
                       errorText!,
@@ -272,22 +270,20 @@ class PracticeAiExplainCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
           ],
           Material(
             color: explaining ? AppColors.grey50 : AppColors.primary25,
             shape: RoundedRectangleBorder(
               borderRadius: AppRadius.cardRadius,
-              side: BorderSide(
-                color: explaining ? AppColors.grey200 : AppColors.primary200,
-              ),
+              side: AppBorders.side(explaining ? AppColors.grey200 : AppColors.primary200),
             ),
             child: InkWell(
               key: actionKey,
               onTap: explaining ? null : onExplain,
               borderRadius: AppRadius.cardRadius,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.allMd,
                 child: Row(
                   children: [
                     Container(
@@ -295,13 +291,11 @@ class PracticeAiExplainCard extends StatelessWidget {
                       height: 36,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.white,
                         borderRadius: AppRadius.tagRadius,
-                        border: Border.all(
-                          color: explaining
+                        border: AppBorders.solid(explaining
                               ? AppColors.grey200
-                              : AppColors.primary100,
-                        ),
+                              : AppColors.primary100),
                       ),
                       child: explaining
                           ? const SizedBox(
@@ -318,7 +312,7 @@ class PracticeAiExplainCard extends StatelessWidget {
                               color: AppColors.primary600,
                             ),
                     ),
-                    const SizedBox(width: 12),
+                    AppSpacing.gapW12,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -335,7 +329,7 @@ class PracticeAiExplainCard extends StatelessWidget {
                                   : AppColors.primary900,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          AppSpacing.gapH2,
                           Text(
                             explaining
                                 ? (listening
@@ -354,7 +348,7 @@ class PracticeAiExplainCard extends StatelessWidget {
                       ),
                     ),
                     if (!explaining) ...[
-                      const SizedBox(width: 8),
+                      AppSpacing.gapW8,
                       const Icon(
                         Icons.chevron_right_rounded,
                         size: 22,
@@ -377,11 +371,11 @@ class PracticeAiExplainCard extends StatelessWidget {
     if (ai!['source'] == 'AI') {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         decoration: BoxDecoration(
-          color: const Color(0xFFF3FBF6),
+          color: AppColors.mint45,
           borderRadius: AppRadius.cardRadius,
-          border: Border.all(color: AppColors.primary200),
+          border: AppBorders.primaryLight,
           boxShadow: AppShadows.level1,
         ),
         child: Column(
@@ -394,9 +388,9 @@ class PracticeAiExplainCard extends StatelessWidget {
                   height: 30,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.white,
                     borderRadius: AppRadius.tagRadius,
-                    border: Border.all(color: AppColors.primary200),
+                    border: AppBorders.primaryLight,
                   ),
                   child: const Icon(
                     Icons.auto_awesome_rounded,
@@ -404,20 +398,17 @@ class PracticeAiExplainCard extends StatelessWidget {
                     color: AppColors.primary600,
                   ),
                 ),
-                const SizedBox(width: 10),
+                AppSpacing.gapW10,
                 Expanded(
                   child: Text(
                     'Giải thích AI',
                     style: designHeading(16, color: AppColors.primary900),
                   ),
                 ),
-                const SizedBox(width: 8),
+                AppSpacing.gapW8,
                 Flexible(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
+                    padding: AppSpacing.chipSmPadding,
                     decoration: BoxDecoration(
                       color: AppColors.primary100,
                       borderRadius: AppRadius.pill,
@@ -436,7 +427,7 @@ class PracticeAiExplainCard extends StatelessWidget {
               ],
             ),
             if (showExtraText) ...[
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
               ReadingFormattedText(
                 text,
                 style: designText(15, color: AppColors.grey900, height: 1.55),
@@ -450,11 +441,11 @@ class PracticeAiExplainCard extends StatelessWidget {
     final retryable = ai!['retryable'] != false;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.allMd,
       decoration: BoxDecoration(
         color: AppColors.warning0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.warning25),
+        border: AppBorders.warningSoft,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -466,9 +457,9 @@ class PracticeAiExplainCard extends StatelessWidget {
                 height: 30,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.white,
                   borderRadius: AppRadius.tagRadius,
-                  border: Border.all(color: AppColors.warning25),
+                  border: AppBorders.warningSoft,
                 ),
                 child: const Icon(
                   Icons.menu_book_rounded,
@@ -476,7 +467,7 @@ class PracticeAiExplainCard extends StatelessWidget {
                   color: AppColors.warning300,
                 ),
               ),
-              const SizedBox(width: 10),
+              AppSpacing.gapW10,
               Expanded(
                 child: Text(
                   'Giải thích từ học liệu',
@@ -485,7 +476,7 @@ class PracticeAiExplainCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           Text(
             retryable
                 ? 'AI tạm thời chưa phản hồi. Bạn có thể giữ lời giải trên hoặc thử lại.'
@@ -495,35 +486,32 @@ class PracticeAiExplainCard extends StatelessWidget {
             style: designText(14, color: AppColors.grey800, height: 1.45),
           ),
           if (showExtraText) ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             ReadingFormattedText(
               text,
               style: designText(14, color: AppColors.grey900, height: 1.5),
             ),
           ],
           if (errorText != null) ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Text(
               errorText!,
               style: designText(13, color: AppColors.error200, height: 1.4),
             ),
           ],
           if (retryable) ...[
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             OutlinedButton.icon(
               key: actionKey,
               onPressed: explaining ? null : onExplain,
               style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.white,
+                backgroundColor: AppColors.white,
                 foregroundColor: AppColors.grey900,
-                side: const BorderSide(color: AppColors.warning200),
+                side: AppBorders.side(AppColors.warning200),
                 shape: const RoundedRectangleBorder(
                   borderRadius: AppRadius.buttonRadius,
                 ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
+                padding: AppSpacing.listTileSmPadding,
               ),
               icon: explaining
                   ? const SizedBox(

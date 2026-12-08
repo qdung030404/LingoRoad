@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/app_startup_timing.dart';
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_radius.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import '../shared/contextual_lookup_text.dart';
 import '../shared/figma_widgets.dart';
 import 'ai_tutor/ai_tutor_overlay_host.dart';
@@ -124,7 +127,7 @@ class _StartupScreen extends StatelessWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.transparent,
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,
         systemNavigationBarColor: AppColors.grey0,
@@ -149,7 +152,7 @@ class _StartupScreen extends StatelessWidget {
             child: SafeArea(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
+                  padding: AppSpacing.allLg,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -166,12 +169,12 @@ class _StartupScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      AppSpacing.gapH18,
                       Text(
                         'LingoRoad',
                         style: designHeading(32, color: AppColors.primary900),
                       ),
-                      const SizedBox(height: 24),
+                      AppSpacing.gapH24,
                       Semantics(
                         liveRegion: true,
                         label: 'Đang tải ứng dụng',
@@ -190,17 +193,18 @@ class _StartupScreen extends StatelessWidget {
                                 width: 120,
                                 child: LinearProgressIndicator(
                                   minHeight: 4,
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(4),
-                                  ),
+                                  borderRadius: AppRadius.xxsRadius,
                                   backgroundColor: AppColors.primary50,
                                   color: AppColors.primary700,
                                 ),
                               ),
-                            const SizedBox(height: 12),
+                            AppSpacing.gapH12,
                             Text(
                               'Đang tải…',
-                              style: designText(14, color: AppColors.grey800),
+                              style: designText(
+                                AppTextSizes.base,
+                                color: AppColors.grey800,
+                              ),
                             ),
                           ],
                         ),
@@ -240,7 +244,7 @@ class _SwrStartupShell extends StatelessWidget {
                   child: LinearProgressIndicator(
                     key: const Key('startupSwrProgress'),
                     minHeight: 2.5,
-                    backgroundColor: Colors.transparent,
+                    backgroundColor: AppColors.transparent,
                     color: AppColors.primary400.withValues(alpha: 0.75),
                   ),
                 ),

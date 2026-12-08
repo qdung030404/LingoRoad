@@ -22,8 +22,8 @@ class _PurposeOptionCard extends StatelessWidget {
       color: selected ? AppColors.primary25 : AppColors.grey5,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.cardSm,
-        side: BorderSide(
-          color: selected ? AppColors.primary : ProfilePalette.line,
+        side: AppBorders.side(
+          selected ? AppColors.primary : ProfilePalette.line,
           width: selected ? 1.5 : 1,
         ),
       ),
@@ -33,7 +33,7 @@ class _PurposeOptionCard extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 54),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+            padding: AppSpacing.tileMdPadding,
             child: Row(
               children: [
                 Container(
@@ -41,7 +41,7 @@ class _PurposeOptionCard extends StatelessWidget {
                   height: 34,
                   decoration: BoxDecoration(
                     color: selected ? AppColors.primary50 : AppColors.grey50,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadius.smRadius,
                   ),
                   alignment: Alignment.center,
                   child: ConceptSvgIcon(
@@ -50,13 +50,13 @@ class _PurposeOptionCard extends StatelessWidget {
                     color: selected ? ProfilePalette.accent : AppColors.grey700,
                   ),
                 ),
-                const SizedBox(width: 10),
+                AppSpacing.gapW10,
                 Expanded(
                   child: Text(
                     label,
                     softWrap: true,
                     style: designText(
-                      15,
+                      AppTextSizes.lg,
                       weight: selected ? FontWeight.w700 : FontWeight.w600,
                       color: selected ? ProfilePalette.accent : ProfilePalette.ink,
                       height: 1.25,
@@ -64,7 +64,7 @@ class _PurposeOptionCard extends StatelessWidget {
                   ),
                 ),
                 if (selected) ...[
-                  const SizedBox(width: 6),
+                  AppSpacing.gapW6,
                   Container(
                     width: 8.5,
                     height: 8.5,
@@ -109,12 +109,12 @@ class _SkillKindCard extends StatelessWidget {
         color: isPrimary
             ? AppColors.primary25
             : selected
-            ? const Color(0xFFF8FCFA)
+            ? AppColors.mint15
             : AppColors.grey5,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.cardSm,
-          side: BorderSide(
-            color: isPrimary
+          side: AppBorders.side(
+            isPrimary
                 ? AppColors.primary
                 : selected
                 ? AppColors.primary200
@@ -128,7 +128,7 @@ class _SkillKindCard extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 54),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+              padding: AppSpacing.tileMdPadding,
               child: Row(
                 children: [
                   Container(
@@ -136,7 +136,7 @@ class _SkillKindCard extends StatelessWidget {
                     height: 34,
                     decoration: BoxDecoration(
                       color: selected ? AppColors.primary50 : AppColors.grey50,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: AppRadius.smRadius,
                     ),
                     alignment: Alignment.center,
                     child: ConceptSvgIcon(
@@ -145,13 +145,13 @@ class _SkillKindCard extends StatelessWidget {
                       color: selected ? ProfilePalette.accent : AppColors.grey700,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   Expanded(
                     child: Text(
                       label,
                       softWrap: true,
                       style: designText(
-                        15,
+                        AppTextSizes.lg,
                         weight: selected ? FontWeight.w700 : FontWeight.w600,
                         color: selected
                             ? ProfilePalette.accent
@@ -160,7 +160,7 @@ class _SkillKindCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  AppSpacing.gapW6,
                   Container(
                     width: 24,
                     height: 24,
@@ -169,14 +169,12 @@ class _SkillKindCard extends StatelessWidget {
                           ? AppColors.primary
                           : selected
                           ? AppColors.primary50
-                          : Colors.transparent,
+                          : AppColors.transparent,
                       shape: BoxShape.circle,
                       border: isPrimary
                           ? null
-                          : Border.all(
-                              color: selected
-                                  ? AppColors.primary
-                                  : AppColors.grey300,
+                          : AppBorders.solid(
+                              selected ? AppColors.primary : AppColors.grey300,
                               width: 1.5,
                             ),
                     ),
@@ -185,10 +183,10 @@ class _SkillKindCard extends StatelessWidget {
                         ? Text(
                             '$rank',
                             style: designText(
-                              13,
+                              AppTextSizes.mdSm,
                               weight: FontWeight.w800,
                               color: isPrimary
-                                  ? Colors.white
+                                  ? AppColors.white
                                   : ProfilePalette.accent,
                               height: 1.1,
                             ).copyWith(
@@ -217,11 +215,11 @@ class _GoalsErrorBanner extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
     child: Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
+      padding: AppSpacing.all14,
+      decoration: const BoxDecoration(
         color: AppColors.error0,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: AppColors.error25),
+        border: AppBorders.errorSoft,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,11 +229,15 @@ class _GoalsErrorBanner extends StatelessWidget {
             size: 20,
             color: ProfilePalette.danger,
           ),
-          const SizedBox(width: 10),
+          AppSpacing.gapW10,
           Expanded(
             child: Text(
               message,
-              style: designText(14, color: ProfilePalette.danger, height: 1.45),
+              style: designText(
+                AppTextSizes.base,
+                color: ProfilePalette.danger,
+                height: 1.45,
+              ),
             ),
           ),
         ],
@@ -257,11 +259,11 @@ class _ConflictResolutionCard extends StatelessWidget {
     liveRegion: true,
     child: Container(
       key: const Key('goalsConflictBox'),
-      padding: const EdgeInsets.all(14),
+      padding: AppSpacing.all14,
       decoration: BoxDecoration(
         color: ProfilePalette.permissionBg,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: ProfilePalette.permissionBorder),
+        border: AppBorders.solid(ProfilePalette.permissionBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -269,26 +271,34 @@ class _ConflictResolutionCard extends StatelessWidget {
           Text(
             'Thiết lập vừa thay đổi trên thiết bị khác',
             style: designText(
-              14,
+              AppTextSizes.base,
               weight: FontWeight.w600,
               color: ProfilePalette.ink,
             ),
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           Text(
             'Lựa chọn đang sửa của bạn (trái) khác với bản mới trên máy chủ (phải):',
-            style: designText(14, color: ProfilePalette.muted, height: 1.4),
+            style: designText(
+              AppTextSizes.base,
+              color: ProfilePalette.muted,
+              height: 1.4,
+            ),
           ),
-          const SizedBox(height: 6),
+          AppSpacing.gapH6,
           for (final diff in conflict.diffs)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: AppSpacing.bottom4,
               child: Text(
                 '• ${diff.label}: ${diff.draftValue} ↔ ${diff.serverValue}',
-                style: designText(14, color: ProfilePalette.ink, height: 1.4),
+                style: designText(
+                  AppTextSizes.base,
+                  color: ProfilePalette.ink,
+                  height: 1.4,
+                ),
               ),
             ),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           CustomAppButton(
             key: const Key('goalsUseServerButton'),
             text: 'Tải bản mới từ máy chủ',

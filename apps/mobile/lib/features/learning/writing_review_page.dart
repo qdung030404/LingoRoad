@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -100,7 +101,7 @@ class WritingResultPage extends StatelessWidget {
             text: 'Chấm điểm bài viết với AI (CEFR)',
             onPressed: () => _evaluateAi(context, _resolveTargetIndex()),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           CustomAppButton(
             text: 'Xem chi tiết từng bài',
             isSecondary: true,
@@ -109,7 +110,7 @@ class WritingResultPage extends StatelessWidget {
               WritingReviewPage(model: model, items: _items),
             ),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           CustomAppButton(
             text: 'Hoàn thành bài tập',
             isSecondary: true,
@@ -118,31 +119,25 @@ class WritingResultPage extends StatelessWidget {
         ],
       ),
       child: ListView(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.horizontal(context),
-          vertical: AppSpacing.md,
-        ),
+        padding: AppSpacing.symmetric(horizontal: AppSpacing.horizontal(context), vertical: AppSpacing.md),
         children: [
           learningHeading('Bạn đã hoàn thành bài viết! 🎉', size: 28),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           learningBody(
             'Hệ thống đã lưu lại nội dung bài làm của bạn. Nhấn nút bên dưới để Giám khảo AI phân tích và trả về rubric CEFR.',
           ),
-          const SizedBox(height: 24),
+          AppSpacing.gapH24,
           for (var i = 0; i < _items.length; i++) ...[
             LearningCard(
               children: [
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
+                      padding: AppSpacing.chipSmPadding,
                       decoration: BoxDecoration(
                         color: AppColors.primary50,
                         borderRadius: AppRadius.tagRadius,
-                        border: Border.all(color: AppColors.primary200),
+                        border: AppBorders.primaryLight,
                       ),
                       child: Text(
                         'Bậc ${_items[i].cefrLevel}',
@@ -153,7 +148,7 @@ class WritingResultPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     Expanded(
                       child: Text(
                         _items[i].skillTitle,
@@ -166,19 +161,19 @@ class WritingResultPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
                 ContextualLookupText.plain(
                   _items[i].prompt,
                   style: designHeading(16, height: 1.4),
                 ),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 ContextualLookupText.plain(
                   i < model.drafts.length && model.drafts[i].isNotEmpty
                       ? model.drafts[i]
                       : '(Chưa có bài viết cho câu này)',
                   style: designText(14, color: AppColors.grey800, height: 1.5),
                 ),
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
                 Row(
                   children: [
                     Text(
@@ -195,7 +190,7 @@ class WritingResultPage extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
           ],
         ],
       ),
@@ -264,19 +259,16 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
         nextLabel: index == _items.length - 1 ? 'Hoàn tất' : 'Tiếp theo',
       ),
       child: ListView(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.horizontal(context),
-          vertical: AppSpacing.md,
-        ),
+        padding: AppSpacing.symmetric(horizontal: AppSpacing.horizontal(context), vertical: AppSpacing.md),
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: AppSpacing.chipSmPadding,
                 decoration: BoxDecoration(
                   color: AppColors.primary50,
                   borderRadius: AppRadius.tagRadius,
-                  border: Border.all(color: AppColors.primary200),
+                  border: AppBorders.primaryLight,
                 ),
                 child: Text(
                   'Bậc ${currentItem.cefrLevel}',
@@ -287,7 +279,7 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Expanded(
                 child: Text(
                   currentItem.skillTitle,
@@ -300,14 +292,14 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           learningBody('Đề bài từ Ngân hàng đề:', size: 16),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           ContextualLookupText.plain(
             currentItem.prompt,
             style: designHeading(20, height: 1.35),
           ),
-          const SizedBox(height: 20),
+          AppSpacing.gapH20,
           Row(
             children: [
               learningBody('Bài viết của bạn:', size: 16),
@@ -318,12 +310,12 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           Container(
             padding: AppSpacing.cardPadding,
             decoration: BoxDecoration(
               color: AppColors.grey50,
-              border: Border.all(color: AppColors.grey100),
+              border: AppBorders.subtle,
               borderRadius: AppRadius.tagRadius,
             ),
             child: ContextualLookupText.plain(
@@ -333,7 +325,7 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
               style: designText(16, height: 1.5),
             ),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           CustomAppButton(
             text: 'Chấm bài này với AI (CEFR)',
             onPressed: () async {
@@ -361,7 +353,7 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
                         const CircularProgressIndicator(
                           color: AppColors.primary500,
                         ),
-                        const SizedBox(height: AppSpacing.md),
+                        AppSpacing.gapH16,
                         Text(
                           'AI đang đánh giá theo chuẩn CEFR...',
                           textAlign: TextAlign.center,
@@ -404,7 +396,7 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
               }
             },
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           LearningCard(
             children: [
               learningHeading('Thông tin tiêu chí Rubric CEFR', size: 16),

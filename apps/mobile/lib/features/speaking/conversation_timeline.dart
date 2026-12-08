@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_spacing.dart';
 
 class ConversationTimeline extends StatefulWidget {
   const ConversationTimeline({
@@ -46,7 +47,10 @@ class _ConversationTimelineState extends State<ConversationTimeline> {
       controller: scroll,
       reverse: true,
       shrinkWrap: true,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: AppSpacing.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       children: widget.children.reversed.toList(),
     ),
   );

@@ -11,6 +11,7 @@ Hệ thống được chia thành 4 phần chính:
 | Mobile App    | Flutter + Dart (Dùng `provider` & `GoRouter`) | Dành cho Học viên (Learner)     |
 | Web Admin     | ReactJS / Next.js                             | Dành cho Quản trị viên (Admin)  |
 | Backend API   | NestJS + TypeScript                           | Xử lý logic nghiệp vụ lõi       |
+| AI/ML Service | Python 3.12 + FastAPI + PyTorch + LLM/Speech  | Chấm điểm, CAT/KT, AI Tutor/AWE |
 | Cơ sở dữ liệu | PostgreSQL 16 (Quản lý schema qua Prisma)     | Nguồn dữ liệu duy nhất          |
 | Bộ nhớ đệm    | Redis                                         | Dành cho Bảng xếp hạng, Session |
 
@@ -41,7 +42,9 @@ Hệ thống được chia thành 4 phần chính:
 
 ### 2.4. Infrastructure (Hạ tầng)
 
-- Triển khai toàn bộ Backend và Database thông qua **Docker Container** (sử dụng `docker-compose`).
+- Triển khai các dịch vụ thông qua **Docker Container** (`docker-compose.yml`) hoặc **Google Cloud Run + Firebase Hosting** (`deploy_cloud.ps1`, `cloudbuild.backend.yaml`, `apps/ml/cloudbuild.ml.yaml`, `firebase.json`).
+- **Giao tiếp nội bộ Backend ↔ ML Service**: Bảo vệ bằng `x-internal-token` (fail-closed), hỗ trợ hot-reload cấu hình AI Runtime (mã hóa AES-256-GCM trong PostgreSQL) và tự động đồng bộ lúc cold-start.
+- **Lưu trữ Media**: Kiến trúc provider tách biệt (`FirebaseMediaProvider`, `AzureMediaProvider`, `LocalMediaProvider`) chọn động theo cấu hình môi trường.
 - Truy vấn N+1 được kiểm soát nghiêm ngặt.
 - Các tác vụ cần tốc độ đọc cực thấp (như Bảng xếp hạng điểm số - Leaderboards) sẽ đẩy xuống cấu trúc Sorted Sets của Redis.
 

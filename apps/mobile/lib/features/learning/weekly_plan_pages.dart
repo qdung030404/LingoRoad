@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import 'learning_widgets.dart';
@@ -25,11 +27,11 @@ Widget learningSegments(
             onTap: () => onChange(i),
             borderRadius: pillRadius,
             child: Container(
-              padding: EdgeInsets.symmetric(vertical: icons == null ? 11.5 : 8),
+              padding: AppSpacing.symmetric(vertical: icons == null ? 11.5 : 8),
               decoration: slideSelection
                   ? null
                   : BoxDecoration(
-                      color: selected == i ? Colors.white : Colors.transparent,
+                      color: selected == i ? AppColors.white : AppColors.transparent,
                       borderRadius: pillRadius,
                       boxShadow: selected == i ? AppShadows.level1 : null,
                     ),
@@ -37,7 +39,7 @@ Widget learningSegments(
                 children: [
                   if (icons != null) ...[
                     FigmaAsset('practice/${icons[i]}', size: 20),
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                   ],
                   Text(
                     labels[i],
@@ -57,7 +59,7 @@ Widget learningSegments(
     ],
   );
   return Container(
-    padding: const EdgeInsets.all(4),
+    padding: AppSpacing.allXs,
     decoration: BoxDecoration(
       color: AppColors.grey50,
       borderRadius: icons == null ? AppRadius.buttonRadius : AppRadius.cardSm,
@@ -83,7 +85,7 @@ Widget learningSegments(
                       heightFactor: 1,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.white,
                           borderRadius: pillRadius,
                           boxShadow: AppShadows.level1,
                         ),
@@ -113,7 +115,7 @@ Widget learningCatalogCard(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         learningHeading(title),
-        const SizedBox(height: 8),
+        AppSpacing.gapH8,
         learningBody(description),
       ],
     ),
@@ -134,12 +136,12 @@ Widget learningCatalogCard(
                 fill: index == 0
                     ? AppColors.primary25
                     : index == 1
-                    ? const Color(0xFFFFF7EA)
-                    : Colors.white,
+                    ? AppColors.warning0
+                    : AppColors.white,
                 color: index == 0
-                    ? const Color(0xFF1F452A)
+                    ? AppColors.heroGradientStart
                     : index == 1
-                    ? const Color(0xFFE28A00)
+                    ? AppColors.amber550
                     : AppColors.grey900,
               ),
               LearningPill(
@@ -154,7 +156,7 @@ Widget learningCatalogCard(
             ],
           ),
         ),
-        const SizedBox(width: 8),
+        AppSpacing.gapW8,
         FigmaAsset(
           '$source/imgFrame${index == 0
               ? 74
@@ -211,7 +213,7 @@ class WeeklyPlanPage extends StatelessWidget {
               onPressed: () =>
                   previewPush(context, VocabularyLessonPage(model: model)),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             CustomAppButton(
               text: 'Điều chỉnh kế hoạch',
               isSecondary: true,
@@ -221,14 +223,14 @@ class WeeklyPlanPage extends StatelessWidget {
           ],
         ),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          padding: AppSpacing.fromLTRB(16, 16, 16, 8),
           children: [
             learningHeading('Lộ trình tuần đầu tiên', size: 28),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             learningBody(
               'Dựa trên đánh giá và mục tiêu, chúng tôi thiết kế kế hoạch phù hợp để bạn bắt đầu.',
             ),
-            const SizedBox(height: 24),
+            AppSpacing.gapH24,
             LearningCard(
               children: [
                 learningHeading('Trọng tâm tuần này'),
@@ -239,7 +241,7 @@ class WeeklyPlanPage extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             LearningCard(
               children: [
                 learningHeading('Thời gian học mỗi ngày'),
@@ -250,7 +252,7 @@ class WeeklyPlanPage extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             LearningCard(
               children: [
                 learningHeading('Bắt đầu ngay hôm nay'),
@@ -270,20 +272,20 @@ class WeeklyPlanPage extends StatelessWidget {
   Widget _planRow(String icon, String title, String subtitle) => Row(
     children: [
       Container(
-        padding: const EdgeInsets.all(12),
+        padding: AppSpacing.all12,
         decoration: const BoxDecoration(
           color: AppColors.primary25,
           shape: BoxShape.circle,
         ),
         child: FigmaAsset(icon, size: 20),
       ),
-      const SizedBox(width: 12),
+      AppSpacing.gapW12,
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title, style: designText(14, weight: FontWeight.w500)),
-            const SizedBox(height: 4),
+            AppSpacing.gapH4,
             learningBody(subtitle, size: 12),
           ],
         ),
@@ -337,7 +339,7 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
                     }
                   },
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           CustomAppButton(
             text: 'Lưu kế hoạch',
             isSecondary: true,
@@ -346,7 +348,7 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
         ],
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: AppSpacing.fromLTRB(16, 16, 16, 8),
         children: [
           LearningCard(
             children: [
@@ -373,7 +375,7 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
               if (focus.isEmpty) const Text('Chọn ít nhất một kỹ năng.'),
             ],
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           LearningCard(
             children: [
               learningHeading('Thời gian học mỗi ngày'),
@@ -391,31 +393,31 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.allMd,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF7EA),
-              border: Border.all(color: const Color(0xFFE28A00)),
+              color: AppColors.warning0,
+              border: AppBorders.solid(AppColors.amber550),
               borderRadius: AppRadius.cardRadius,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const FigmaAsset('adjust/imgVuesaxOutlineInfoCircle', size: 28),
-                const SizedBox(width: 12),
+                AppSpacing.gapW12,
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Lưu ý',
-                        style: designText(16, color: const Color(0xFFE28A00)),
+                        style: designText(16, color: AppColors.amber550),
                       ),
-                      const SizedBox(height: 8),
+                      AppSpacing.gapH8,
                       Text(
                         'Thay đổi này chỉ điều chỉnh nội dung và thời lượng học được đề xuất. Kết quả đánh giá trình độ của bạn vẫn được giữ nguyên.',
-                        style: designText(14, color: const Color(0xFFE28A00)),
+                        style: designText(14, color: AppColors.amber550),
                       ),
                     ],
                   ),

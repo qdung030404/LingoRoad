@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -54,17 +56,22 @@ class _PlacementHomeState extends State<PlacementHome> {
         isLoading: busy,
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: AppSpacing.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.lg,
+        ),
         children: [
           Text(
             resume
                 ? 'Tiếp tục bài kiểm tra'
                 : 'Cùng tìm điểm xuất phát của bạn',
-            style: designHeading(28, height: 1),
+            style: designHeading(AppTextSizes.hero, height: 1),
           ),
-          const SizedBox(height: 24),
+          AppSpacing.gapH24,
           FigmaCard(
-            padding: const EdgeInsets.all(12),
+            padding: AppSpacing.all12,
             child: Column(
               children: [
                 _introLine(
@@ -73,12 +80,12 @@ class _PlacementHomeState extends State<PlacementHome> {
                       ? 'Đã làm ${widget.session.placement['currentIndex'] ?? 0}/10 câu'
                       : 'Khoảng 10-15 phút',
                 ),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 _introLine('intro/imgVuesaxBulkTask', '2 phần: Đọc - Nghe'),
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          AppSpacing.gapH24,
           for (final entry in [
             (
               'intro/imgVuesaxBulkSetting5',
@@ -97,23 +104,33 @@ class _PlacementHomeState extends State<PlacementHome> {
             ),
           ])
             Padding(
-              padding: const EdgeInsets.only(left: 8, right: 16, bottom: 24),
+              padding: AppSpacing.only(
+                left: AppSpacing.sm,
+                right: AppSpacing.md,
+                bottom: AppSpacing.lg,
+              ),
               child: Row(
                 children: [
                   FigmaAsset(entry.$1, size: 20),
-                  const SizedBox(width: 12),
+                  AppSpacing.gapW12,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           entry.$2,
-                          style: designText(14, weight: FontWeight.w500),
+                          style: designText(
+                            AppTextSizes.base,
+                            weight: FontWeight.w500,
+                          ),
                         ),
-                        const SizedBox(height: 4),
+                        AppSpacing.gapH4,
                         Text(
                           entry.$3,
-                          style: designText(12, color: AppColors.grey800),
+                          style: designText(
+                            AppTextSizes.sm,
+                            color: AppColors.grey800,
+                          ),
                         ),
                       ],
                     ),
@@ -131,16 +148,19 @@ class _PlacementHomeState extends State<PlacementHome> {
   Widget _introLine(String icon, String text) => Row(
     children: [
       Container(
-        padding: const EdgeInsets.all(12),
+        padding: AppSpacing.all12,
         decoration: const BoxDecoration(
           color: AppColors.primary25,
           shape: BoxShape.circle,
         ),
         child: FigmaAsset(icon, size: 20),
       ),
-      const SizedBox(width: 8),
+      AppSpacing.gapW8,
       Expanded(
-        child: Text(text, style: designText(16, weight: FontWeight.w500)),
+        child: Text(
+          text,
+          style: designText(AppTextSizes.xl, weight: FontWeight.w500),
+        ),
       ),
     ],
   );
@@ -235,30 +255,33 @@ class _QuestionPageState extends State<QuestionPage> {
             onPressed: () => setState(() => listeningReady = true),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.allMd,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SectionProgress(index: 5),
-                const SizedBox(height: 32),
+                AppSpacing.gapH32,
                 Text(
                   'Sẵn sàng cho phần Nghe?',
-                  style: designHeading(28, height: 1),
+                  style: designHeading(AppTextSizes.hero, height: 1),
                 ),
-                const SizedBox(height: 24),
+                AppSpacing.gapH24,
                 FigmaCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         '5 câu hỏi · Nghe và chọn đáp án',
-                        style: designText(16, weight: FontWeight.w500),
+                        style: designText(
+                          AppTextSizes.xl,
+                          weight: FontWeight.w500,
+                        ),
                       ),
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH12,
                       Text(
                         'Đáp án phần Đọc đã được lưu. Hãy bật âm lượng hoặc dùng tai nghe.',
                         style: designText(
-                          14,
+                          AppTextSizes.base,
                           color: AppColors.grey800,
                           height: 1.5,
                         ),
@@ -287,7 +310,7 @@ class _QuestionPageState extends State<QuestionPage> {
             context: context,
             showDragHandle: true,
             builder: (_) => const Padding(
-              padding: EdgeInsets.all(24),
+              padding: AppSpacing.allLg,
               child: Text(
                 'Chọn đáp án rồi bấm Tiếp theo. Đáp án đã nộp được khóa; bạn có thể xem lại bằng nút danh sách câu hỏi.',
               ),
@@ -304,24 +327,29 @@ class _QuestionPageState extends State<QuestionPage> {
         ),
         child: ListView(
           key: ValueKey(item['id']),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          padding: AppSpacing.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
           children: [
             SectionProgress(index: index),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             Semantics(
               label: 'Câu ${index + 1}/${controller.totalItems}',
               child: Text(
                 'Câu ${sectionIndex + 1}/5',
                 key: const Key('questionNumber'),
                 style: designText(
-                  16,
+                  AppTextSizes.xl,
                   weight: FontWeight.w500,
                   color: AppColors.grey800,
                   height: 1.5,
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             if (item['passage'] is String &&
                 (item['passage'] as String).isNotEmpty)
               PassageCard(passage: item['passage'] as String),
@@ -332,15 +360,19 @@ class _QuestionPageState extends State<QuestionPage> {
                   widget.session.api.config.apiBaseUrl,
                 ).resolve(item['mediaUrl'] as String).toString(),
               ),
-            const SizedBox(height: 32),
+            AppSpacing.gapH32,
             Text(
               item['prompt'] as String,
-              style: designText(18, weight: FontWeight.w600, height: 1.2),
+              style: designText(
+                AppTextSizes.title,
+                weight: FontWeight.w600,
+                height: 1.2,
+              ),
             ),
-            const SizedBox(height: 24),
+            AppSpacing.gapH24,
             for (var i = 0; i < options.length; i++)
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: AppSpacing.bottom12,
                 child: AnswerOption(
                   key: ValueKey('option-$i'),
                   index: i,
@@ -385,7 +417,7 @@ class QuestionToolbar extends StatelessWidget {
           onPressed: canReview ? onReview : null,
         ),
       ),
-      const SizedBox(width: 8),
+      AppSpacing.gapW8,
       Expanded(
         child: CustomAppButton(
           text: progress,
@@ -395,13 +427,13 @@ class QuestionToolbar extends StatelessWidget {
           onPressed: busy ? null : onReview,
         ),
       ),
-      const SizedBox(width: 8),
+      AppSpacing.gapW8,
       Expanded(
         child: CustomAppButton(
           key: const Key('submitAnswer'),
           text: label,
           borderRadius: AppRadius.tagRadius,
-          fontSize: 18,
+          fontSize: AppTextSizes.title,
           onPressed: onNext,
           isLoading: busy,
         ),

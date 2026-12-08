@@ -19,7 +19,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
 
   Widget _swipeFeedback(double width) {
     final skipWord = dragOffset < 0;
-    final color = skipWord ? const Color(0xFFDC2626) : const Color(0xFF16A34A);
+    final color = skipWord ? AppColors.error150 : AppColors.emeraldGreen600;
     final progress = (dragOffset.abs() / (width * .25)).clamp(0.0, 1.0);
     return Positioned.fill(
       child: IgnorePointer(
@@ -28,21 +28,18 @@ extension _SrsReviewCards on _SrsReviewPageState {
             key: const Key('flashcardSwipeFeedback'),
             opacity: progress,
             child: Container(
-              padding: const EdgeInsets.all(20),
+              padding: AppSpacing.all20,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: .14),
-                border: Border.all(color: color, width: 2),
+                border: AppBorders.solid(color, width: 2),
                 borderRadius: AppRadius.cardRadius,
               ),
               alignment: skipWord ? Alignment.topRight : Alignment.topLeft,
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
+                padding: AppSpacing.tileCompactPadding,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .95),
-                  border: Border.all(color: color, width: 2),
+                  color: AppColors.white.withValues(alpha: .95),
+                  border: AppBorders.solid(color, width: 2),
                   borderRadius: AppRadius.tagRadius,
                 ),
                 child: Text(
@@ -78,10 +75,10 @@ extension _SrsReviewCards on _SrsReviewPageState {
 
   Widget _frontCard() => Container(
     height: 400,
-    padding: const EdgeInsets.all(16),
+    padding: AppSpacing.allMd,
     decoration: BoxDecoration(
       color: AppColors.grey5,
-      border: Border.all(color: AppColors.grey100),
+      border: AppBorders.subtle,
       borderRadius: AppRadius.cardRadius,
       boxShadow: AppShadows.level1,
     ),
@@ -94,7 +91,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
           style: designHeading(36, height: 1),
         ),
         if (phonetic.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           Text(
             phonetic,
             textAlign: TextAlign.center,
@@ -105,7 +102,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
             ),
           ),
         ],
-        const SizedBox(height: 16),
+        AppSpacing.gapH16,
         _audio(),
       ],
     ),
@@ -115,7 +112,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
     constraints: const BoxConstraints(minHeight: 400),
     child: Center(
       child: FigmaCard(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -139,7 +136,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              AppSpacing.gapH16,
             ],
             Row(
               children: [
@@ -149,7 +146,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
                     children: [
                       Text(word.word, style: designHeading(36, height: 1)),
                       if (phonetic.isNotEmpty) ...[
-                        const SizedBox(height: 8),
+                        AppSpacing.gapH8,
                         Text(
                           phonetic,
                           style: designText(
@@ -159,7 +156,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 8),
+                      AppSpacing.gapH8,
                       Text(
                         'Định nghĩa : ${word.meaning}',
                         style: designText(18, weight: FontWeight.w500),
@@ -167,18 +164,18 @@ extension _SrsReviewCards on _SrsReviewPageState {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                AppSpacing.gapW8,
                 _audio(),
               ],
             ),
             if (word.example.isNotEmpty) ...[
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
+                padding: AppSpacing.vertical16,
                 child: Divider(height: 1, color: AppColors.grey100),
               ),
               _example(),
               if (translation.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
                 Text(
                   translation,
                   style: designText(
@@ -205,7 +202,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
             : [
                 TextSpan(
                   text: word.example.substring(0, offset + word.word.length),
-                  style: const TextStyle(
+                  style: AppTextStyles.custom(
                     color: AppColors.primary500,
                     decoration: TextDecoration.underline,
                   ),
@@ -263,23 +260,23 @@ extension _SrsReviewCards on _SrsReviewPageState {
         (
           'Dễ',
           'remember',
-          const Color(0xFF0A5D21),
-          const Color(0xFFEDFAF0),
-          const Color(0xFF93F3AA),
+          AppColors.emeraldForest,
+          AppColors.success0,
+          AppColors.emeraldMint280,
         ),
         (
           'Trung bình',
           'hard',
-          const Color(0xFFCA8A04),
-          const Color(0xFFFFF7EA),
-          const Color(0xFFF4DFB2),
+          AppColors.amber600,
+          AppColors.warning0,
+          AppColors.amber130,
         ),
         (
           'Khó',
           'forgot',
-          const Color(0xFF861C13),
-          const Color(0xFFFDF4F3),
-          const Color(0xFFFCD0CC),
+          AppColors.error350,
+          AppColors.error15,
+          AppColors.error35,
         ),
       ])
         Semantics(
@@ -289,19 +286,16 @@ extension _SrsReviewCards on _SrsReviewPageState {
             onPressed: busy ? null : () => rateAndAdvance(item.$2, quick: true),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(0, 40),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: AppSpacing.horizontal20,
               backgroundColor: selectedRating == item.$2 ? item.$3 : item.$4,
               disabledBackgroundColor: selectedRating == item.$2
                   ? item.$3
                   : item.$4,
               foregroundColor: item.$3,
               disabledForegroundColor: selectedRating == item.$2
-                  ? Colors.white
+                  ? AppColors.white
                   : item.$3,
-              side: BorderSide(
-                color: selectedRating == item.$2 ? item.$3 : item.$5,
-                width: selectedRating == item.$2 ? 2 : 1,
-              ),
+              side: AppBorders.side(selectedRating == item.$2 ? item.$3 : item.$5, width: selectedRating == item.$2 ? 2 : 1),
             ),
             child: Text(
               item.$1,
@@ -310,7 +304,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
                 weight: selectedRating == item.$2
                     ? FontWeight.w700
                     : FontWeight.w500,
-                color: selectedRating == item.$2 ? Colors.white : item.$3,
+                color: selectedRating == item.$2 ? AppColors.white : item.$3,
               ),
             ),
           ),
@@ -322,11 +316,11 @@ extension _SrsReviewCards on _SrsReviewPageState {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       FigmaCard(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         child: Row(
           children: [
             _audio(),
-            const SizedBox(width: 16),
+            AppSpacing.gapW16,
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -340,7 +334,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
                         color: AppColors.grey800,
                       ),
                     ),
-                  const SizedBox(height: 8),
+                  AppSpacing.gapH8,
                   Text(
                     'Định nghĩa : ${word.meaning}',
                     style: designText(18, weight: FontWeight.w500),
@@ -351,9 +345,9 @@ extension _SrsReviewCards on _SrsReviewPageState {
           ],
         ),
       ),
-      const SizedBox(height: 32),
+      AppSpacing.gapH32,
       Text('Viết lại từ', style: designHeading(18)),
-      const SizedBox(height: 24),
+      AppSpacing.gapH24,
       TextField(
         key: const Key('wordRecallAnswer'),
         controller: answer,
@@ -374,20 +368,20 @@ extension _SrsReviewCards on _SrsReviewPageState {
           hintStyle: designText(14, color: AppColors.grey800),
           errorText: inputError,
           filled: true,
-          fillColor: const Color(0xFFEDF1F6),
-          contentPadding: const EdgeInsets.all(12),
+          fillColor: AppColors.grey50,
+          contentPadding: AppSpacing.all12,
           enabledBorder: const OutlineInputBorder(
             borderRadius: AppRadius.tagRadius,
-            borderSide: BorderSide(color: AppColors.primary500),
+            borderSide: AppBorders.primarySide,
           ),
           focusedBorder: const OutlineInputBorder(
             borderRadius: AppRadius.tagRadius,
-            borderSide: BorderSide(color: AppColors.primary500),
+            borderSide: AppBorders.primarySide,
           ),
         ),
       ),
       if (checked) ...[
-        const SizedBox(height: 16),
+        AppSpacing.gapH16,
         Semantics(
           liveRegion: true,
           child: Text(
@@ -395,7 +389,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
             style: designText(
               16,
               weight: FontWeight.w500,
-              color: correct ? AppColors.primary600 : const Color(0xFF861C13),
+              color: correct ? AppColors.primary600 : AppColors.error350,
             ),
           ),
         ),
@@ -412,16 +406,16 @@ extension _SrsReviewCards on _SrsReviewPageState {
           key: const Key('wordPracticeBack'),
           onPressed: busy || (index == 0 && stage == 0) ? null : previous,
           style: OutlinedButton.styleFrom(
-            padding: EdgeInsets.zero,
+            padding: AppSpacing.zero,
             shape: const RoundedRectangleBorder(
               borderRadius: AppRadius.tagRadius,
             ),
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.white,
           ),
           child: const FigmaAsset('intro/imgVuesaxLinearArrowLeft', size: 20),
         ),
       ),
-      const SizedBox(width: 8),
+      AppSpacing.gapW8,
       Expanded(
         child: _action(
           'Bỏ từ này',
@@ -430,7 +424,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
           key: const Key('skipPracticeWord'),
         ),
       ),
-      const SizedBox(width: 8),
+      AppSpacing.gapW8,
       Expanded(
         child: _action('Tiếp theo', next, key: const Key('wordPracticeNext')),
       ),
@@ -448,10 +442,10 @@ extension _SrsReviewCards on _SrsReviewPageState {
       key: key,
       onPressed: busy ? null : onTap,
       style: FilledButton.styleFrom(
-        backgroundColor: secondary ? Colors.white : AppColors.grey900,
-        foregroundColor: secondary ? AppColors.grey900 : Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        side: secondary ? const BorderSide(color: AppColors.grey200) : null,
+        backgroundColor: secondary ? AppColors.white : AppColors.grey900,
+        foregroundColor: secondary ? AppColors.grey900 : AppColors.white,
+        padding: AppSpacing.horizontalSm,
+        side: secondary ? AppBorders.outlineSide : null,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.tagRadius),
       ),
       child: Text(
@@ -459,14 +453,14 @@ extension _SrsReviewCards on _SrsReviewPageState {
         style: designText(
           18,
           weight: FontWeight.w500,
-          color: secondary ? AppColors.grey900 : Colors.white,
+          color: secondary ? AppColors.grey900 : AppColors.white,
         ),
       ),
     ),
   );
 
   Widget _completion() => ListView(
-    padding: const EdgeInsets.all(16),
+    padding: AppSpacing.allMd,
     children: [
       FigmaCard(
         key: const Key('wordReviewCompletion'),
@@ -477,7 +471,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
               textAlign: TextAlign.center,
               style: designHeading(28, height: 1),
             ),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             Text(
               deck.words.isEmpty
                   ? 'Thêm từ vào bộ từ để bắt đầu ôn tập.'
@@ -503,7 +497,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
         text: 'Ôn lại tiếp',
         onPressed: busy || deck.words.isEmpty ? null : replay,
       ),
-      const SizedBox(height: 16),
+      AppSpacing.gapH16,
       CustomAppButton(
         key: const Key('returnToMyWords'),
         text: 'Quay về trang từ vựng',

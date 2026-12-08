@@ -7,85 +7,33 @@ import {
   Optional,
 } from '@nestjs/common';
 import axios from 'axios';
+import { mergeMeaningLists } from './dictionary-fallback.helper';
 import { PrismaService } from '../prisma/prisma.service';
 import { MlClientService } from '../ml/ml-client.service';
-import { lookupBundledWord, suggestBundledWords } from './bundled-dictionary';
+import { closeSqliteDictionary } from './sqlite-dictionary';
 import {
-  appendUniqueSuggestions,
-  groupMeaningsByPos,
-  mergeLocalLookupResults,
-  mergeMeaningLists,
-} from './dictionary-fallback.helper';
-import { closeSqliteDictionary, lookupSqliteWord, suggestSqliteWords } from './sqlite-dictionary';
+  buildCuratedMeaningsByPos,
+  CuratedTopicItem,
+  CuratedWordItem,
+  extractMorphologicalLemmaHelper,
+  lookupLocalWordHelper,
+  MinhqndApiResponse,
+  MinhqndMeaningItem,
+  normalizePhraseQueryHelper,
+  normalizeWordQueryHelper,
+  OnlineLookupMeaningItem,
+  OnlineLookupResult,
+  SuggestionItem,
+  suggestLocalWordsHelper,
+} from './curated-vocabulary.helpers';
 
-export interface CuratedTopicItem {
-  id: string;
-  slug: string;
-  titleEn: string;
-  titleVi: string;
-  description: string | null;
-  icon: string | null;
-  displayOrder: number;
-  totalWords: number;
-}
-
-export interface CuratedWordItem {
-  id: string;
-  word: string;
-  phonetic: string;
-  partOfSpeech: string;
-  meaningVi: string;
-  exampleEn: string;
-  exampleVi?: string;
-  imageUrl?: string | null;
-  audioUrl: string | null;
-}
-
-export interface OnlineLookupMeaningItem {
-  definition: string;
-  pos?: string;
-  example?: string | null;
-  translation?: string;
-}
-
-export interface OnlineLookupResult {
-  word: string;
-  lemma?: string;
-  phonetic: string;
-  partOfSpeech: string;
-  meanings: OnlineLookupMeaningItem[];
-  meaningsByPos: Record<string, Array<{ definition: string; example?: string | null }>>;
-  availablePos: string[];
-  audioUrl: string;
-  source?: 'curated' | 'wiktionary' | 'ai';
-  attribution?: { name: string; sourceUrl: string; licenseUrl: string };
-}
-
-interface MinhqndMeaningItem {
-  definition?: string;
-  pos?: string;
-  example?: string | null;
-  definition_lang?: string;
-}
-
-interface MinhqndResultItem {
-  lang_code?: string;
-  lang_name?: string;
-  audio?: string;
-  meanings?: MinhqndMeaningItem[];
-  pronunciations?: Array<{ ipa?: string; region?: string | null }>;
-}
-
-interface MinhqndApiResponse {
-  exists?: boolean;
-  word?: string;
-  results?: MinhqndResultItem[];
-}
-
-export interface SuggestionItem {
-  word: string;
-  pos: string;
-}
+export type {
+  CuratedTopicItem,
+  CuratedWordItem,
+  OnlineLookupMeaningItem,
+  OnlineLookupResult,
+  SuggestionItem,
+};
 
 interface LookupCacheEntry {
   result: OnlineLookupResult | null;
@@ -122,51 +70,12 @@ export class CuratedVocabularyService implements OnModuleDestroy {
     closeSqliteDictionary();
   }
 
-  /**
-   * Chuẩn hóa và kiểm tra hợp lệ chuỗi truy vấn từ vựng:
-   * - Áp dụng chuẩn Unicode NFKC để chuẩn hóa các ký tự homoglyph (như ʼ U+02BC thành ' U+0027).
-   * - Loại bỏ khoảng trắng đầu/cuối.
-   * - Gom các ký tự khoảng trắng thừa (kể cả tab \t, xuống dòng \r, \n) thành 1 dấu cách duy nhất.
-   * - Chỉ nhận chữ cái Latin, dấu phụ, khoảng trắng, dấu nháy và gạch nối.
-   */
   private normalizeWordQuery(input: string): string | null {
-    if (!input || typeof input !== 'string') return null;
-    const clean = input
-      .normalize('NFKC')
-      .replace(/[\u2018\u2019\u02BC\u02BB]/g, "'")
-      .replace(/[\u2010\u2011]/g, '-')
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, ' ');
-    if (!clean || clean.length > 60 || !/^[\p{Script=Latin}\p{M} '-]+$/u.test(clean)) {
-      return null;
-    }
-    return clean;
+    return normalizeWordQueryHelper(input);
   }
 
-  /**
-   * Chuẩn hóa cụm từ / mệnh đề ngắn tiếng Anh (tối đa 60 ký tự) để hỗ trợ kéo quét nhiều từ.
-   * Cho phép dấu phẩy, số, dấu gạch nối, dấu nháy bên trong cụm nhưng từ chối ký tự lạ ($#@!).
-   */
   private normalizePhraseQuery(input: string): string | null {
-    if (!input || typeof input !== 'string') return null;
-    const clean = input
-      .normalize('NFKC')
-      .replace(/[\u2018\u2019\u02BC\u02BB]/g, "'")
-      .replace(/[\u2010\u2011]/g, '-')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .replace(/^[.,;:"'«»“”()[\]{}]+|[.,;:"'«»“”()[\]{}]+$/g, '')
-      .trim();
-    if (
-      !clean ||
-      clean.length > 60 ||
-      !/\p{Script=Latin}/u.test(clean) ||
-      !/^[\p{Script=Latin}\p{M}0-9 ',;:/&%()–—-]+$/u.test(clean)
-    ) {
-      return null;
-    }
-    return clean;
+    return normalizePhraseQueryHelper(input);
   }
 
   /**
@@ -461,7 +370,7 @@ export class CuratedVocabularyService implements OnModuleDestroy {
       }
 
       const ipa = primary.pronunciations?.[0]?.ipa || '';
-      const grouped = groupMeaningsByPos(meanings);
+      const grouped = buildCuratedMeaningsByPos(meanings);
 
       let lookupResult: OnlineLookupResult = {
         word: cleanWord,
@@ -474,7 +383,7 @@ export class CuratedVocabularyService implements OnModuleDestroy {
       };
 
       if (depth === 0) {
-        const morphLemma = this.extractMorphologicalLemma(meanings, cleanWord);
+        const morphLemma = extractMorphologicalLemmaHelper(meanings, cleanWord);
         const localEntry = morphLemma ? null : await this.lookupLocalWord(cleanWord);
         const rootTarget = morphLemma ?? (localEntry?.lemma ? this.normalizeWordQuery(localEntry.lemma) : null);
 
@@ -485,7 +394,7 @@ export class CuratedVocabularyService implements OnModuleDestroy {
             const combinedMeanings = morphLemma
               ? rootResult.meanings
               : mergeMeaningLists(meanings, rootResult.meanings);
-            const combinedGrouped = groupMeaningsByPos(combinedMeanings);
+            const combinedGrouped = buildCuratedMeaningsByPos(combinedMeanings);
             lookupResult = {
               ...lookupResult,
               lemma: resolvedLemma,
@@ -519,39 +428,6 @@ export class CuratedVocabularyService implements OnModuleDestroy {
     }
   }
 
-  private extractMorphologicalLemma(
-    meanings: OnlineLookupMeaningItem[],
-    cleanWord: string,
-  ): string | null {
-    const nonEmpty = meanings.map(m => m.definition.trim()).filter(Boolean);
-    if (nonEmpty.length === 0 || nonEmpty.length > 3) {
-      return null;
-    }
-    const patterns = [
-      /^(?:(?:dạng|thể|hình thái|ngôi)\s+)?(?:số nhiều|quá khứ(?:\s+đơn)?(?:\s+và\s+quá khứ phân từ)?|quá khứ phân từ|phân từ quá khứ|phân từ hiện tại|hiện tại phân từ|danh động từ|ngôi thứ ba số ít|so sánh hơn|so sánh nhất|dạng khác|biến thể|dạng)\s+(?:hiện tại\s+)?(?:(?:của(?:\s+(?:từ|động từ|danh từ|tính từ|trạng từ))?)|từ)\s+["'«“]?([a-zA-Z][a-zA-Z'-]{0,39})["'»”]?\.?$/i,
-      /^(?:(?:simple\s+)?past(?:\s+tense)?(?:\s+and\s+past\s+participle)?|past\s+participle|present\s+participle|plural|third[- ]person\s+singular(?:\s+(?:simple\s+)?present(?:\s+indicative)?)?|comparative|superlative|inflection|gerund)\s+(?:form\s+)?of\s+["'«“]?([a-zA-Z][a-zA-Z'-]{0,39})["'»”]?\.?$/i,
-    ];
-    let detectedLemma: string | null = null;
-    for (const def of nonEmpty) {
-      if (def.length > 80) return null;
-      let matched: string | null = null;
-      for (const pattern of patterns) {
-        const m = def.match(pattern);
-        if (m?.[1]) {
-          matched = this.normalizeWordQuery(m[1]);
-          break;
-        }
-      }
-      if (!matched || matched === cleanWord) {
-        return null;
-      }
-      if (detectedLemma && detectedLemma !== matched) {
-        return null;
-      }
-      detectedLemma = matched;
-    }
-    return detectedLemma;
-  }
 
   private async lookupViaMl(
     phrase: string,
@@ -591,7 +467,7 @@ export class CuratedVocabularyService implements OnModuleDestroy {
       if (meanings.length === 0) {
         return null;
       }
-      const grouped = groupMeaningsByPos(meanings);
+      const grouped = buildCuratedMeaningsByPos(meanings);
       const lemma = (mlRes.lemma ?? '').trim();
       const result: OnlineLookupResult = {
         word: (mlRes.word ?? '').trim() || phrase,
@@ -633,48 +509,8 @@ export class CuratedVocabularyService implements OnModuleDestroy {
     }
   }
 
-  private async lookupLocalWord(word: string): Promise<OnlineLookupResult | null> {
-    const [curated, bundled, sqlite] = await Promise.all([
-      this.lookupCuratedWord(word).catch(() => null),
-      lookupBundledWord(word).catch(() => null),
-      lookupSqliteWord(word).catch(() => null),
-    ]);
-    return mergeLocalLookupResults(curated, bundled, sqlite);
-  }
-
-  private async lookupCuratedWord(word: string): Promise<OnlineLookupResult | null> {
-    const entry = await this.prisma.curatedTopicWord.findFirst({
-      where: {
-        word: { equals: word, mode: 'insensitive' },
-        meaningVi: { not: '' },
-      },
-      orderBy: [{ topic: { displayOrder: 'asc' } }, { id: 'asc' }],
-      select: {
-        phonetic: true,
-        partOfSpeech: true,
-        meaningVi: true,
-        exampleEn: true,
-        exampleVi: true,
-      },
-    });
-    if (!entry?.meaningVi.trim()) return null;
-    const pos = entry.partOfSpeech || 'Từ vựng';
-    const meaning = {
-      definition: entry.meaningVi,
-      pos,
-      example: entry.exampleEn || null,
-      ...(entry.exampleVi ? { translation: entry.exampleVi } : {}),
-    };
-    return {
-      word,
-      phonetic: entry.phonetic,
-      partOfSpeech: pos,
-      meanings: [meaning],
-      meaningsByPos: { [pos]: [meaning] },
-      availablePos: [pos],
-      audioUrl: '',
-      source: 'curated',
-    };
+  private lookupLocalWord(word: string): Promise<OnlineLookupResult | null> {
+    return lookupLocalWordHelper(this.prisma, word);
   }
 
   /**
@@ -730,48 +566,11 @@ export class CuratedVocabularyService implements OnModuleDestroy {
   }
 
   private async suggestLocalAndCache(clean: string): Promise<SuggestionItem[]> {
-    const fallback = await this.suggestLocalWords(clean);
+    const fallback = await suggestLocalWordsHelper(this.prisma, clean);
     if (fallback.length > 0) {
       this.cacheSuggest(clean, fallback);
     }
     return fallback;
-  }
-
-  private async suggestLocalWords(clean: string, limit = 5): Promise<SuggestionItem[]> {
-    const collected: SuggestionItem[] = [];
-    const seen = new Set<string>();
-
-    const sqliteItems = await suggestSqliteWords(clean, limit).catch(() => []);
-    appendUniqueSuggestions(collected, seen, sqliteItems, limit);
-
-    if (collected.length < limit) {
-      const bundledItems = await suggestBundledWords(clean, limit).catch(() => []);
-      appendUniqueSuggestions(collected, seen, bundledItems, limit);
-    }
-
-    if (collected.length < limit) {
-      const curatedRows = await this.prisma.curatedTopicWord
-        .findMany({
-          where: {
-            word: { startsWith: clean, mode: 'insensitive' },
-          },
-          orderBy: { word: 'asc' },
-          take: limit,
-          select: { word: true, partOfSpeech: true },
-        })
-        .catch(() => []);
-      appendUniqueSuggestions(
-        collected,
-        seen,
-        curatedRows.map((row) => ({
-          word: row.word,
-          pos: row.partOfSpeech || '',
-        })),
-        limit,
-      );
-    }
-
-    return collected;
   }
 
   private cacheSuggest(query: string, result: SuggestionItem[]): void {

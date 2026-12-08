@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 
@@ -32,11 +34,11 @@ class SpeakingReviewHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasImage = imageUrl != null && imageUrl!.trim().isNotEmpty;
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      margin: AppSpacing.bottom12,
+      padding: AppSpacing.allMd,
+      decoration: const BoxDecoration(
         color: AppColors.primary25,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadius.lgRadius,
       ),
       child: Row(
         spacing: 12,
@@ -84,10 +86,7 @@ class SpeakingReviewHeader extends StatelessWidget {
                     children: [
                       if (statusLabel.isNotEmpty)
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
+                          padding: AppSpacing.chipSmPadding,
                           decoration: const BoxDecoration(
                             color: AppColors.grey0,
                             borderRadius: AppRadius.tagRadius,
@@ -133,11 +132,11 @@ class SpeakingReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
+    padding: AppSpacing.allMd,
+    decoration: const BoxDecoration(
       color: AppColors.grey0,
       borderRadius: AppRadius.cardRadius,
-      border: Border.all(color: AppColors.grey100),
+      border: AppBorders.subtle,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -170,7 +169,7 @@ class SpeakingReviewExpansionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     const shape = RoundedRectangleBorder(
       borderRadius: AppRadius.cardRadius,
-      side: BorderSide(color: AppColors.grey100),
+      side: AppBorders.subtleSide,
     );
     return ExpansionTile(
       shape: shape,
@@ -181,8 +180,16 @@ class SpeakingReviewExpansionTile extends StatelessWidget {
       collapsedIconColor: AppColors.grey800,
       clipBehavior: Clip.antiAlias,
       initiallyExpanded: initiallyExpanded,
-      tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      tilePadding: AppSpacing.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      childrenPadding: AppSpacing.fromLTRB(
+        AppSpacing.s12,
+        0,
+        AppSpacing.s12,
+        AppSpacing.s12,
+      ),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       leading: Icon(icon, color: AppColors.primary700),
       title: Text(title, style: designHeading(16)),

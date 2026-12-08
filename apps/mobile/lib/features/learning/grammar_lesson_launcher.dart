@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/app_spacing.dart';
 import '../grammar/grammar_controller.dart';
 import '../grammar/grammar_repository.dart';
 import '../grammar/grammar_topic_detail_page.dart';
@@ -348,7 +349,7 @@ class _GrammarTopicLaunchPageState extends State<_GrammarTopicLaunchPage> {
                 child: CircularProgressIndicator(color: AppColors.primary500),
               )
             : Padding(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.allMd,
                 child: LearningError(
                   _error ?? 'Không tải được dữ liệu ngữ pháp.',
                   retry: () => _prepare(force: true),

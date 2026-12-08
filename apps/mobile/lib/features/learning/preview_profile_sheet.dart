@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_borders.dart';
 import '../../shared/app_button.dart';
 import '../auth/session_controller.dart';
 import '../dictionary/dictionary_settings_tile.dart';
@@ -35,12 +36,7 @@ void showPreviewProfileSheet({
     builder: (sheetContext) => SafeArea(
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
-            AppSpacing.lg,
-          ),
+          padding: AppSpacing.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,7 +57,7 @@ void showPreviewProfileSheet({
                   decoration: BoxDecoration(
                     color: AppColors.grey0,
                     borderRadius: AppRadius.cardRadius,
-                    border: Border.all(color: AppColors.grey200),
+                    border: AppBorders.outline,
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: DictionarySettingsTile(

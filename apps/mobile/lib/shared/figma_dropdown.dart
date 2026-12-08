@@ -1,7 +1,11 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_radius.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import 'figma_widgets.dart';
 
 /// Components / Dropdown / Radio Button from LingoRoad2.
@@ -31,15 +35,19 @@ class FigmaDropdown extends StatelessWidget {
       children: [
         Text(
           label,
-          style: designText(14, weight: FontWeight.w500, height: 1.5),
+          style: designText(
+            AppTextSizes.base,
+            weight: FontWeight.w500,
+            height: 1.5,
+          ),
         ),
-        const SizedBox(height: 6),
+        AppSpacing.gapH6,
         Builder(
           builder: (anchorContext) => Material(
             color: AppColors.grey50,
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: AppRadius.buttonRadius,
             child: InkWell(
-              borderRadius: BorderRadius.circular(99),
+              borderRadius: AppRadius.buttonRadius,
               onTap: onChanged == null
                   ? null
                   : () async {
@@ -82,22 +90,20 @@ class FigmaDropdown extends StatelessWidget {
                         ),
                         constraints: BoxConstraints.tightFor(width: rect.width),
                         color: AppColors.grey0,
-                        surfaceTintColor: Colors.transparent,
+                        surfaceTintColor: AppColors.transparent,
                         elevation: 8,
-                        shadowColor: const Color(0x260D0D12),
-                        menuPadding: const EdgeInsets.all(8),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: AppColors.grey200),
+                        shadowColor: AppColors.darkScrim15,
+                        menuPadding: AppSpacing.allSm,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: AppRadius.cardSm,
+                          side: AppBorders.outlineSide,
                         ),
                         items: [
                           for (final entry in items.entries)
                             PopupMenuItem<String>(
                               value: entry.key,
                               height: 40,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
+                              padding: AppSpacing.horizontal12,
                               child: Semantics(
                                 selected: entry.key == field.value,
                                 child: Row(
@@ -111,19 +117,20 @@ class FigmaDropdown extends StatelessWidget {
                                         : Container(
                                             width: 20,
                                             height: 20,
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
+                                            decoration: const BoxDecoration(
+                                              color: AppColors.white,
                                               shape: BoxShape.circle,
-                                              border: Border.all(
-                                                color: AppColors.grey100,
-                                              ),
+                                              border: AppBorders.subtle,
                                             ),
                                           ),
-                                    const SizedBox(width: 12),
+                                    AppSpacing.gapW12,
                                     Expanded(
                                       child: Text(
                                         entry.value,
-                                        style: designText(16, height: 1.5),
+                                        style: designText(
+                                          AppTextSizes.xl,
+                                          height: 1.5,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -138,11 +145,16 @@ class FigmaDropdown extends StatelessWidget {
                     },
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
-                padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                padding: AppSpacing.fromLTRB(
+                  AppSpacing.s12,
+                  AppSpacing.s12,
+                  AppSpacing.md,
+                  AppSpacing.s12,
+                ),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: AppRadius.buttonRadius,
                   border: field.hasError
-                      ? Border.all(color: AppColors.error100)
+                      ? AppBorders.solid(AppColors.error100)
                       : null,
                 ),
                 child: Row(
@@ -151,7 +163,7 @@ class FigmaDropdown extends StatelessWidget {
                       child: Text(
                         items[field.value] ?? 'Chọn một mục',
                         style: designText(
-                          16,
+                          AppTextSizes.xl,
                           color: onChanged == null
                               ? AppColors.grey300
                               : field.value == null
@@ -160,7 +172,7 @@ class FigmaDropdown extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     SvgPicture.asset(
                       'assets/figma/dropdown_chevron.svg',
                       width: 16,
@@ -174,10 +186,10 @@ class FigmaDropdown extends StatelessWidget {
         ),
         if (field.hasError)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: AppSpacing.top6,
             child: Text(
               field.errorText!,
-              style: designText(14, color: AppColors.error100),
+              style: designText(AppTextSizes.base, color: AppColors.error100),
             ),
           ),
       ],

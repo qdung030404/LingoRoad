@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_spacing.dart';
 import 'curated_vocabulary_photos.dart';
 
 class CuratedPhotoCreditsButton extends StatelessWidget {
@@ -41,14 +42,19 @@ class CuratedPhotoCreditsButton extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                padding: AppSpacing.fromLTRB(
+                  AppSpacing.s20,
+                  0,
+                  AppSpacing.s20,
+                  AppSpacing.sm,
+                ),
                 child: Text(
                   'Nguồn ảnh',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
               const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
+                padding: AppSpacing.horizontal20,
                 child: Text('Ảnh được thu nhỏ và chuyển sang định dạng WebP.'),
               ),
               Expanded(
@@ -65,13 +71,13 @@ class CuratedPhotoCreditsButton extends StatelessWidget {
                       return const Center(child: CircularProgressIndicator());
                     }
                     return ListView(
-                      padding: const EdgeInsets.all(20),
+                      padding: AppSpacing.all20,
                       children: <Widget>[
                         for (final String key in keys)
                           if (records[key]
                               case final Map<String, dynamic> credit)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 16),
+                              padding: AppSpacing.bottom16,
                               child: SelectableText(
                                 <String>[
                                   credit['title'] as String,

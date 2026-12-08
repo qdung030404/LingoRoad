@@ -320,10 +320,7 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
     final maxSeconds = prompt.maxDurationSeconds;
 
     return ListView(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.horizontal(context),
-        vertical: AppSpacing.md,
-      ),
+      padding: AppSpacing.screenHorizontal(context).add(AppSpacing.vertical16),
       children: [
         Container(
           padding: AppSpacing.cardPadding,
@@ -348,7 +345,7 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
                 AppSpacing.gapXs,
                 for (final hint in prompt.hints)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    padding: AppSpacing.bottom4,
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -403,7 +400,7 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
                 ),
                 AppSpacing.gapMd,
                 SizedBox(
-                  height: 48,
+                  height: AppSpacing.xxl,
                   width: double.infinity,
                   child: _recording
                       ? RecordingWaveform(amplitudes: _recorder.amplitudes)
@@ -446,7 +443,7 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
                   decoration: BoxDecoration(
                     color: AppColors.error0,
                     borderRadius: AppRadius.cardSm,
-                    border: Border.all(color: AppColors.error50),
+                    border: AppBorders.solid(AppColors.error50),
                   ),
                   child: Text(
                     _errorMessage!,
@@ -482,18 +479,15 @@ class _CompletedSpeakingView extends StatelessWidget {
     final contentOverall = (summary['contentOverall'] as num?)?.toDouble();
 
     return ListView(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.horizontal(context),
-        vertical: AppSpacing.md,
-      ),
+      padding: AppSpacing.screenHorizontal(context).add(AppSpacing.vertical16),
       children: [
         Container(
           padding: AppSpacing.allLg,
           decoration: BoxDecoration(
             color: passed ? AppColors.success0 : AppColors.warning0,
             borderRadius: AppRadius.cardRadius,
-            border: Border.all(
-              color: passed ? AppColors.primary300 : AppColors.warning200,
+            border: AppBorders.solid(
+              passed ? AppColors.primary300 : AppColors.warning200,
             ),
           ),
           child: Column(

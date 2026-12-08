@@ -4,6 +4,7 @@ import React from 'react';
 import { CheckCircle2, Copy, Image as ImageIcon, MessageSquare, Mic, Plus, RotateCcw, Search, X } from 'lucide-react';
 import { GlobalPagination } from '@/components/admin/GlobalPagination';
 import { LegacyStatCard } from '@/components/admin/LegacyStatCard';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
 import { resolveAdminMediaUrl } from '@/lib/admin-api';
 import {
   MAX_BULK_SELECTION,
@@ -96,7 +97,7 @@ export function SpeakingPromptsTab({
             }}
             className={
               promptModeFilter === item.value
-                ? 'rounded-xl bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white'
+                ? 'rounded-xl bg-brand-700 px-3.5 py-1.5 text-xs font-semibold !text-white hover:bg-brand-800 hover:!text-white active:!text-white'
                 : 'rounded-xl bg-slateDark-50 px-3.5 py-1.5 text-xs font-semibold text-slateDark-800 hover:bg-slateDark-100'
             }
           >
@@ -169,7 +170,7 @@ export function SpeakingPromptsTab({
             type="button"
             disabled={bulkBusy}
             onClick={() => void handleBulkPublishPrompts(true)}
-            className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+            className="btn-primary rounded-xl px-3.5 py-1.5 text-xs font-semibold !text-white hover:!text-white active:!text-white disabled:opacity-50"
           >
             {bulkBusy ? 'Đang xử lý...' : 'Xuất bản hàng loạt'}
           </button>
@@ -177,7 +178,7 @@ export function SpeakingPromptsTab({
             type="button"
             disabled={bulkBusy}
             onClick={() => void handleBulkPublishPrompts(false)}
-            className="rounded-xl bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-50"
+            className="rounded-xl bg-amber-700 px-3.5 py-1.5 text-xs font-semibold !text-white transition hover:bg-amber-800 hover:!text-white active:!text-white disabled:opacity-50"
           >
             {bulkBusy ? 'Đang xử lý...' : 'Chuyển nháp hàng loạt'}
           </button>
@@ -193,10 +194,10 @@ export function SpeakingPromptsTab({
       </div>
     )}
 
-    <div className="overflow-hidden rounded-2xl border border-slateDark-100 bg-white shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase text-slateDark-700">
+    <div className={ADMIN_TABLE_CLASSES.card}>
+      <div className={ADMIN_TABLE_CLASSES.scroll}>
+        <table className={ADMIN_TABLE_CLASSES.tableXs}>
+          <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
               <th className="w-10 px-4 py-3.5">
                 <input
@@ -215,7 +216,7 @@ export function SpeakingPromptsTab({
               <th className="px-5 py-3.5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slateDark-100">
+          <tbody className={ADMIN_TABLE_CLASSES.tbody}>
             {promptsLoading ? (
               <tr>
                 <td
@@ -242,8 +243,8 @@ export function SpeakingPromptsTab({
                     key={p.id}
                     className={
                       isSelected
-                        ? 'bg-brand-25/40 hover:bg-brand-25/70'
-                        : 'hover:bg-slateDark-25'
+                        ? 'bg-brand-25/40 transition-colors hover:bg-brand-25/70'
+                        : ADMIN_TABLE_CLASSES.row
                     }
                   >
                     <td className="px-4 py-3.5">

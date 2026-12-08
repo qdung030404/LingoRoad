@@ -58,12 +58,15 @@ export function useImportAdminState(deps: ImportAdminStateDeps) {
     null,
   );
   const [applyError, setApplyError] = useState<string | null>(null);
+  const [previewPage, setPreviewPage] = useState(1);
+  const [previewLimit, setPreviewLimit] = useState(10);
 
   const resetProgress = (): void => {
     revision.current += 1;
     validatedSignature.current = null;
     setValidating(false);
     setStep(1);
+    setPreviewPage(1);
     setParsedBundle(null);
     setValidationResult(null);
     setApplyResult(null);
@@ -105,6 +108,7 @@ export function useImportAdminState(deps: ImportAdminStateDeps) {
     setApplyError(null);
     setApplyResult(null);
     setConfirmedAtomic(false);
+    setPreviewPage(1);
 
     let parsed: unknown;
     try {
@@ -228,6 +232,10 @@ export function useImportAdminState(deps: ImportAdminStateDeps) {
     validationResult,
     applyResult,
     applyError,
+    previewPage,
+    setPreviewPage,
+    previewLimit,
+    setPreviewLimit,
     resetProgress,
     handleLoadSample,
     handleFileChange,

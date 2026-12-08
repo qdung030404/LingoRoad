@@ -138,7 +138,7 @@ export function SpeakingSubmissionDrawer({
                 <button
                   type="button"
                   onClick={() => setExpireSubTarget(subDetail)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold !text-white hover:bg-red-700 hover:!text-white active:!text-white"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
                   <span>Đóng job kẹt</span>

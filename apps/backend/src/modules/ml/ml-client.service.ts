@@ -28,15 +28,13 @@ import {
 } from './interfaces/ml-client.interface';
 import { InProcessCatFallback } from './fallbacks/in-process-cat.fallback';
 import { ReadAloudResult } from '../speaking/speaking.dto';
+import {
+  buildUnreachableReadiness,
+  MlReadinessResult,
+  parseMlReadinessResponse,
+} from './ml-client-readiness.helper';
 
-export interface MlReadinessResult {
-  reachable: boolean;
-  httpStatus: number | null;
-  status: string;
-  components: Record<string, unknown>;
-  speakingProfiles?: unknown;
-  error?: string;
-}
+export type { MlReadinessResult };
 
 @Injectable()
 export class MlClientService {
@@ -104,49 +102,9 @@ export class MlClientService {
           validateStatus: (s) => s === 200 || s === 503,
         }),
       );
-      const payload =
-        res.data && typeof res.data === 'object' && !Array.isArray(res.data)
-          ? (res.data as Record<string, unknown>)
-          : {};
-      const rawComponents = payload.components;
-      const components =
-        rawComponents &&
-        typeof rawComponents === 'object' &&
-        !Array.isArray(rawComponents)
-          ? (rawComponents as Record<string, unknown>)
-          : {};
-      const status =
-        typeof payload.status === 'string' && payload.status.trim().length > 0
-          ? payload.status
-          : res.status === 200
-            ? 'ready'
-            : 'not_ready';
-      return {
-        reachable: true,
-        httpStatus: res.status,
-        status,
-        components,
-        ...(payload.speakingProfiles !== undefined
-          ? { speakingProfiles: payload.speakingProfiles }
-          : {}),
-      };
+      return parseMlReadinessResponse(res.status, res.data);
     } catch (error: unknown) {
-      const axiosErr = error as {
-        response?: { status?: number };
-        message?: string;
-      } | null;
-      const httpStatus =
-        typeof axiosErr?.response?.status === 'number'
-          ? axiosErr.response.status
-          : null;
-      const message = error instanceof Error ? error.message : String(error);
-      return {
-        reachable: false,
-        httpStatus,
-        status: 'unreachable',
-        components: {},
-        error: message,
-      };
+      return buildUnreachableReadiness(error);
     }
   }
 

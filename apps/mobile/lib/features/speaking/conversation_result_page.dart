@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import 'conversation_assessment.dart';
 import 'conversation_audio.dart';
@@ -79,7 +80,7 @@ class _ConversationResultPageState extends State<ConversationResultPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF4F7FB),
+    backgroundColor: AppColors.grey25,
     appBar: AppBar(
       centerTitle: true,
       backgroundColor: AppColors.grey25,
@@ -101,14 +102,19 @@ class _ConversationResultPageState extends State<ConversationResultPage> {
     bottomNavigationBar: SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+        padding: AppSpacing.fromLTRB(
+          AppSpacing.s12,
+          AppSpacing.s6,
+          AppSpacing.s12,
+          AppSpacing.sm,
+        ),
         child: Row(
           children: [
             IconButton.outlined(
               tooltip: 'Quay lại',
               onPressed: () => Navigator.of(context).pop(),
               style: IconButton.styleFrom(
-                backgroundColor: Colors.white,
+                backgroundColor: AppColors.white,
                 minimumSize: const Size(48, 48),
                 shape: const RoundedRectangleBorder(
                   borderRadius: AppRadius.tagRadius,
@@ -116,12 +122,12 @@ class _ConversationResultPageState extends State<ConversationResultPage> {
               ),
               icon: const Icon(Icons.chevron_left),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             Expanded(
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.grey900,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.white,
                   minimumSize: const Size.fromHeight(48),
                   textStyle: designText(18, weight: FontWeight.w500),
                   shape: const RoundedRectangleBorder(

@@ -13,13 +13,13 @@ class _ProfileHeroBackdrop extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF1B3F26),
-              Color(0xFF255B37),
-              Color(0xFF357D4C),
-              Color(0xFF54A56C),
-              Color(0xFF8EC99F),
-              Color(0xFFC8E6D2),
-              Color(0xFFE7F3ED),
+              AppColors.emeraldDeep700,
+              AppColors.emeraldDeep500,
+              AppColors.emeraldDeep300,
+              AppColors.emeraldSoft520,
+              AppColors.emeraldMint340,
+              AppColors.mint195,
+              AppColors.mint100,
               ProfilePalette.background,
             ],
             stops: [0.0, 0.24, 0.43, 0.57, 0.71, 0.84, 0.93, 1.0],
@@ -31,7 +31,7 @@ class _ProfileHeroBackdrop extends StatelessWidget {
           gradient: RadialGradient(
             center: Alignment(0.72, -0.82),
             radius: 0.72,
-            colors: [Color(0x36A6F0C0), Color(0x00A6F0C0)],
+            colors: [AppColors.heroGlowMint21, AppColors.heroGlowMint00],
           ),
         ),
       ),
@@ -40,7 +40,10 @@ class _ProfileHeroBackdrop extends StatelessWidget {
           gradient: RadialGradient(
             center: Alignment(-0.78, -0.88),
             radius: 0.68,
-            colors: [Color(0x28102B19), Color(0x00102B19)],
+            colors: [
+              AppColors.emeraldDeepShadow16,
+              AppColors.emeraldDeepShadow00,
+            ],
           ),
         ),
       ),
@@ -59,7 +62,12 @@ class _HeroTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
+    padding: AppSpacing.fromLTRB(
+      AppSpacing.sm,
+      AppSpacing.s6,
+      AppSpacing.sm,
+      AppSpacing.xs,
+    ),
     child: SizedBox(
       height: 48,
       child: Row(
@@ -70,7 +78,7 @@ class _HeroTopBar extends StatelessWidget {
             child: canPop
                 ? IconButton(
                     tooltip: 'Quay lại',
-                    padding: EdgeInsets.zero,
+                    padding: AppSpacing.zero,
                     constraints: const BoxConstraints(
                       minWidth: 48,
                       minHeight: 48,
@@ -82,8 +90,8 @@ class _HeroTopBar extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ProfilePalette.heroGlassBg,
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: ProfilePalette.heroGlassBorder,
+                        border: AppBorders.solid(
+                          ProfilePalette.heroGlassBorder,
                         ),
                       ),
                       alignment: Alignment.center,
@@ -107,7 +115,7 @@ class _HeroTopBar extends StatelessWidget {
               ).copyWith(letterSpacing: -0.4),
             ),
           ),
-          const SizedBox(width: 48, height: 48),
+          AppSpacing.gapXxl,
         ],
       ),
     ),
@@ -159,7 +167,7 @@ class _CenteredIdentityHero extends StatelessWidget {
       button: true,
       label: 'Đổi ảnh đại diện',
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         child: InkWell(
           key: const Key('changeAvatarButton'),
           customBorder: const CircleBorder(),
@@ -178,14 +186,12 @@ class _CenteredIdentityHero extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: ProfilePalette.avatarBg,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 3),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.grey900.withValues(alpha: 0.18),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                      border: AppBorders.solid(AppColors.white, width: 3),
+                      boxShadow: AppShadows.single(
+                        color: AppColors.grey900.withValues(alpha: 0.18),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: ClipOval(
@@ -214,7 +220,7 @@ class _CenteredIdentityHero extends StatelessWidget {
                         height: 22,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.2,
-                          color: Colors.white,
+                          color: AppColors.white,
                         ),
                       ),
                     ),
@@ -227,13 +233,13 @@ class _CenteredIdentityHero extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ProfilePalette.ink,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
+                        border: AppBorders.solid(AppColors.white, width: 2),
                       ),
                       alignment: Alignment.center,
                       child: const ConceptSvgIcon(
                         ConceptGlyph.camera,
                         size: 14,
-                        color: Colors.white,
+                        color: AppColors.white,
                       ),
                     ),
                   ),
@@ -251,7 +257,7 @@ class _CenteredIdentityHero extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.center,
     children: [
       _avatarButton(),
-      const SizedBox(height: 12),
+      AppSpacing.gapH12,
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
@@ -273,7 +279,7 @@ class _CenteredIdentityHero extends StatelessWidget {
             key: const Key('editIdentityButton'),
             tooltip: 'Sửa họ và tên',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            padding: EdgeInsets.zero,
+            padding: AppSpacing.zero,
             onPressed: onStartEdit,
             icon: Container(
               width: 32,
@@ -281,7 +287,7 @@ class _CenteredIdentityHero extends StatelessWidget {
               decoration: BoxDecoration(
                 color: ProfilePalette.heroGlassBg,
                 shape: BoxShape.circle,
-                border: Border.all(color: ProfilePalette.heroGlassBorder),
+                border: AppBorders.solid(ProfilePalette.heroGlassBorder),
               ),
               alignment: Alignment.center,
               child: const ConceptSvgIcon(
@@ -307,7 +313,7 @@ class _CenteredIdentityHero extends StatelessWidget {
                       width: 20,
                       height: 20,
                       decoration: const BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.white,
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
@@ -320,7 +326,7 @@ class _CenteredIdentityHero extends StatelessWidget {
                     ),
             ),
           ),
-          const SizedBox(width: 6),
+          AppSpacing.gapW6,
           Flexible(
             child: Text(
               email.isEmpty ? (isGoogle ? 'Google' : 'Email') : email,
@@ -359,9 +365,9 @@ class _ProfileStatsStrip extends StatelessWidget {
     Color valueColor = ProfilePalette.ink,
   }) => Expanded(
     child: Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: isNarrow ? 4 : 8,
-        vertical: 4,
+      padding: AppSpacing.symmetric(
+        horizontal: isNarrow ? AppSpacing.xs : AppSpacing.sm,
+        vertical: AppSpacing.xs,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -372,7 +378,7 @@ class _ProfileStatsStrip extends StatelessWidget {
               value,
               style:
                   designHeading(
-                    isNarrow ? 20 : 23,
+                    isNarrow ? AppTextSizes.headline : 23,
                     color: valueColor,
                     height: 1.15,
                   ).copyWith(
@@ -381,14 +387,14 @@ class _ProfileStatsStrip extends StatelessWidget {
                   ),
             ),
           ),
-          const SizedBox(height: 4),
+          AppSpacing.gapH4,
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
               label,
               maxLines: 1,
               style: designText(
-                isNarrow ? 12 : 13.5,
+                isNarrow ? AppTextSizes.sm : AppTextSizes.md,
                 weight: FontWeight.w600,
                 color: ProfilePalette.muted,
                 height: 1.2,
@@ -403,18 +409,19 @@ class _ProfileStatsStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     key: const Key('profileStatsStrip'),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+    padding: AppSpacing.symmetric(
+      horizontal: AppSpacing.sm,
+      vertical: AppSpacing.s14,
+    ),
     decoration: BoxDecoration(
       color: ProfilePalette.paper,
       borderRadius: AppRadius.cardRadius,
-      border: Border.all(color: ProfilePalette.heroBorder),
-      boxShadow: [
-        BoxShadow(
-          color: ProfilePalette.heroShadow,
-          blurRadius: 16,
-          offset: const Offset(0, 6),
-        ),
-      ],
+      border: AppBorders.solid(ProfilePalette.heroBorder),
+      boxShadow: AppShadows.single(
+        color: ProfilePalette.heroShadow,
+        blurRadius: 16,
+        offset: const Offset(0, 6),
+      ),
     ),
     child: IntrinsicHeight(
       child: Row(
@@ -459,7 +466,7 @@ class ProfileSectionHeader extends StatelessWidget {
         ),
       ),
       if (trailing != null) ...[
-        const SizedBox(width: 8),
+        AppSpacing.gapW8,
         trailing!,
       ],
     ],
@@ -504,21 +511,24 @@ class _CefrOverviewCard extends StatelessWidget {
   }
 
   Widget _gapPill() => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    padding: AppSpacing.symmetric(
+      horizontal: AppSpacing.s12,
+      vertical: AppSpacing.s6,
+    ),
     decoration: BoxDecoration(
       color: hasPlacement
           ? ProfilePalette.cefrGapBg
           : ProfilePalette.cefrChipBg,
       borderRadius: AppRadius.tagRadius,
       border: hasPlacement
-          ? Border.all(color: ProfilePalette.cefrGapBorder)
+          ? AppBorders.solid(ProfilePalette.cefrGapBorder)
           : null,
     ),
     child: Text(
       _gapPillLabel(),
       style:
           designText(
-            13,
+            AppTextSizes.mdSm,
             weight: FontWeight.w700,
             color: hasPlacement
                 ? ProfilePalette.accent
@@ -538,21 +548,19 @@ class _CefrOverviewCard extends StatelessWidget {
         title: 'Lộ trình tiếng Anh',
         trailing: _gapPill(),
       ),
-      const SizedBox(height: 12),
+      AppSpacing.gapH12,
       Container(
         key: const Key('cefrOverviewCard'),
-        padding: EdgeInsets.all(isNarrow ? 14 : 16),
+        padding: isNarrow ? AppSpacing.all14 : AppSpacing.allMd,
         decoration: BoxDecoration(
           color: ProfilePalette.paper,
           borderRadius: AppRadius.cardRadius,
-          border: Border.all(color: ProfilePalette.heroBorder),
-          boxShadow: [
-            BoxShadow(
-              color: ProfilePalette.heroShadow,
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          border: AppBorders.solid(ProfilePalette.heroBorder),
+          boxShadow: AppShadows.single(
+            color: ProfilePalette.heroShadow,
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -563,17 +571,17 @@ class _CefrOverviewCard extends StatelessWidget {
               targetLevel: targetCefr,
             ),
             if (!hasPlacement) ...[
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
               Text(
                 'Chưa có kết quả đầu vào',
                 key: const Key('cefrPlacementSummary'),
                 style: designText(
-                  15,
+                  AppTextSizes.lg,
                   weight: FontWeight.w600,
                   color: ProfilePalette.muted,
                 ),
               ),
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
               SizedBox(
                 height: 50,
                 width: double.infinity,
@@ -581,11 +589,11 @@ class _CefrOverviewCard extends StatelessWidget {
                   key: const Key('startPlacementButton'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ProfilePalette.unassessedCta,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.white,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                    padding: AppSpacing.screenPadding,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppRadius.cardSm,
                     ),
                   ),
                   onPressed: onStartPlacement,
@@ -598,23 +606,23 @@ class _CefrOverviewCard extends StatelessWidget {
                           style: designText(
                             15.5,
                             weight: FontWeight.w700,
-                            color: Colors.white,
+                            color: AppColors.white,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      AppSpacing.gapW8,
                       const ConceptSvgIcon(
                         ConceptGlyph.arrow,
                         size: 20,
-                        color: Colors.white,
+                        color: AppColors.white,
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              AppSpacing.gapH18,
             ] else ...[
-              const SizedBox(height: 4),
+              AppSpacing.gapH4,
               if (onOpenLevelUp == null)
                 _buildPlacementResultButton()
               else if (isNarrow)
@@ -637,7 +645,7 @@ class _CefrOverviewCard extends StatelessWidget {
                     _buildSecondaryRetakeButton(),
                   ],
                 ),
-              const SizedBox(height: 10),
+              AppSpacing.gapH10,
             ],
             _SkillsSection(
               hasPlacement: hasPlacement,
@@ -669,7 +677,7 @@ class _CefrOverviewCard extends StatelessWidget {
     key: const Key('viewPlacementResultButton'),
     style: TextButton.styleFrom(
       minimumSize: const Size(double.infinity, 50),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: AppSpacing.symmetric(horizontal: AppSpacing.xs),
       foregroundColor: ProfilePalette.routeGreen,
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadius.cardSm,
@@ -702,7 +710,7 @@ class _CefrOverviewCard extends StatelessWidget {
     key: const Key('retakePlacementButton'),
     style: TextButton.styleFrom(
       minimumSize: const Size(0, 48),
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: AppSpacing.horizontal10,
       foregroundColor: ProfilePalette.muted,
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadius.buttonRadius,

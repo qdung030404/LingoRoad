@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
@@ -113,7 +115,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
               ),
       ),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         children: [
           if (c.processing)
             LearningCard(
@@ -144,17 +146,17 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
           if (c.busy) const Center(child: CircularProgressIndicator()),
           if (choosing)
             Padding(
-              padding: const EdgeInsets.only(bottom: 16),
+              padding: AppSpacing.bottom16,
               child: LearningCard(
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
+                        padding: AppSpacing.all12,
+                        decoration: const BoxDecoration(
                           color: AppColors.primary25,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: AppRadius.cardSm,
                         ),
                         child: const Icon(
                           Icons.record_voice_over_rounded,
@@ -162,13 +164,13 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                           color: AppColors.primary700,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      AppSpacing.gapW12,
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             learningHeading('Hội thoại AI', size: 20),
-                            const SizedBox(height: 8),
+                            AppSpacing.gapH8,
                             learningBody(
                               'Trò chuyện theo chủ đề cùng lingoRoad trong 3 phút.',
                               size: 14,
@@ -182,7 +184,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                     key: const ValueKey('speaking-mode-CONVERSATION'),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.grey900,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.white,
                       minimumSize: const Size.fromHeight(48),
                     ),
                     onPressed: c.busy || c.processing || !c.active
@@ -198,17 +200,17 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
             ),
           if (choosing)
             Padding(
-              padding: const EdgeInsets.only(bottom: 16),
+              padding: AppSpacing.bottom16,
               child: LearningCard(
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
+                        padding: AppSpacing.all12,
+                        decoration: const BoxDecoration(
                           color: AppColors.primary25,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: AppRadius.cardSm,
                         ),
                         child: const Icon(
                           Icons.theater_comedy_outlined,
@@ -216,13 +218,13 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                           color: AppColors.primary700,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      AppSpacing.gapW12,
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             learningHeading('Nhập vai tình huống', size: 20),
-                            const SizedBox(height: 8),
+                            AppSpacing.gapH8,
                             learningBody(
                               'Hóa thân vào ngữ cảnh đời thực và chinh phục 3 nhiệm vụ giao tiếp.',
                               size: 14,
@@ -236,7 +238,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                     key: const ValueKey('speaking-mode-ROLEPLAY'),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.grey900,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.white,
                       minimumSize: const Size.fromHeight(48),
                     ),
                     onPressed: c.busy || c.processing || !c.active
@@ -253,17 +255,17 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
           if (choosing)
             for (final entry in speakingModes.entries)
               Padding(
-                padding: const EdgeInsets.only(bottom: 16),
+                padding: AppSpacing.bottom16,
                 child: LearningCard(
                   children: [
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
+                          padding: AppSpacing.all12,
+                          decoration: const BoxDecoration(
                             color: AppColors.primary25,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: AppRadius.cardSm,
                           ),
                           child: Icon(
                             entry.value.$3,
@@ -271,13 +273,13 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                             color: AppColors.primary700,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        AppSpacing.gapW12,
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               learningHeading(entry.value.$1, size: 20),
-                              const SizedBox(height: 8),
+                              AppSpacing.gapH8,
                               learningBody(entry.value.$2, size: 14),
                             ],
                           ),
@@ -287,7 +289,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                     FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.grey900,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.white,
                         minimumSize: const Size.fromHeight(48),
                       ),
                       key: ValueKey('speaking-mode-${entry.key}'),
@@ -311,7 +313,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
               ),
             if (c.mode == 'TONGUE_TWISTER')
               Padding(
-                padding: const EdgeInsets.only(bottom: 16),
+                padding: AppSpacing.bottom16,
                 child: learningBody(
                   'Đạt 60 điểm và đọc đủ ít nhất 80% để mở màn tiếp. Mốc sao là 60, 80 và 90 điểm.',
                 ),
@@ -329,12 +331,12 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                   final promptImage = prompt['imageUrl']?.toString().trim() ?? '';
                   final promptTitle = prompt['title']?.toString().trim() ?? '';
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: AppSpacing.bottom12,
                     child: LearningCard(
                       children: [
                         if (promptImage.isNotEmpty)
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: AppRadius.cardSm,
                             child: AspectRatio(
                               aspectRatio: 16 / 9,
                               child: LearningMediaImage(
@@ -371,7 +373,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                             ),
                             if (!unlocked)
                               const Padding(
-                                padding: EdgeInsets.only(left: 8),
+                                padding: AppSpacing.left8,
                                 child: Icon(Icons.lock_outline),
                               ),
                           ],
@@ -384,7 +386,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                         FilledButton(
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.grey900,
-                            foregroundColor: Colors.white,
+                            foregroundColor: AppColors.white,
                             minimumSize: const Size.fromHeight(48),
                           ),
                           onPressed:

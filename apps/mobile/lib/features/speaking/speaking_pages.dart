@@ -2,6 +2,9 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -104,11 +107,11 @@ class _SpeakingCatalogueState extends State<SpeakingCatalogue> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         learningHeading('Luyện đọc câu', size: 24),
-        const SizedBox(height: 8),
+        AppSpacing.gapH8,
         learningBody(
           'Thu giọng của bạn, nhận phản hồi phát âm và lưu kết quả. Mỗi bản thu tối đa 30 giây.',
         ),
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
         OutlinedButton.icon(
           onPressed: () =>
               previewPush(context, SpeakingHistoryPage(controller: controller)),
@@ -136,7 +139,7 @@ class _SpeakingCatalogueState extends State<SpeakingCatalogue> {
           ),
         for (final prompt in controller.prompts)
           Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: AppSpacing.top12,
             child: LearningCard(
               children: [
                 Text(
@@ -279,7 +282,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
             icon: const Icon(Icons.chevron_left),
           ),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.allMd,
             children: [
               if (showReviewHeader)
                 SpeakingSubmissionReviewHeader(submission: c.submission!)
@@ -289,7 +292,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                     children: [
                       InkWell(
                         key: const ValueKey('speaking-record-picture-preview'),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppRadius.cardSm,
                         onTap: () => showZoomableIllustrationDialog(
                           context,
                           imageUrl: pictureUrl,
@@ -299,7 +302,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                           caption: c.sentence,
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: AppRadius.cardSm,
                           child: AspectRatio(
                             aspectRatio: 4 / 3,
                             child: LearningMediaImage(
@@ -315,7 +318,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  AppSpacing.gapH12,
                 ],
                 LearningCard(
                   children: [
@@ -325,7 +328,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                AppSpacing.gapH16,
               ],
               if (!c.active)
                 learningBody('Phiên đăng nhập đã thay đổi. Vui lòng quay lại.'),
@@ -334,14 +337,14 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                   'Đang ghi âm · ${c.seconds}/${c.maxSeconds} giây',
                   style: designHeading(20),
                 ),
-                const SizedBox(height: 16),
+                AppSpacing.gapH16,
                 CustomAppButton(text: 'Dừng ghi âm', onPressed: c.stop),
               ] else if (c.busy)
                 const Center(
                   child: Column(
                     children: [
                       CircularProgressIndicator(),
-                      SizedBox(height: 12),
+                      AppSpacing.gapH12,
                       Text('Đang xử lý bản thu…'),
                     ],
                   ),
@@ -350,7 +353,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                 if (c.submission != null) ...[
                   if (!showReviewHeader) ...[
                     Text(speakingStatus(c.status), style: designHeading(20)),
-                    const SizedBox(height: 12),
+                    AppSpacing.gapH12,
                   ],
                   if (c.status == 'SUCCEEDED' && c.result != null)
                     SpeakingResult(
@@ -397,7 +400,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                           ? null
                           : () => _send(newAttempt: c.terminal),
                     ),
-                  const SizedBox(height: 12),
+                  AppSpacing.gapH12,
                 ],
                 if (!c.processing)
                   CustomAppButton(
@@ -407,13 +410,13 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
               ],
               if (c.error != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 16),
+                  padding: AppSpacing.top16,
                   child: Text(
                     c.error!,
-                    style: designText(14, color: const Color(0xFFB42318)),
+                    style: designText(14, color: AppColors.error220),
                   ),
                 ),
-              const SizedBox(height: 20),
+              AppSpacing.gapH20,
               learningBody(
                 'Bản thu chỉ được dùng tạm để nghe lại và chấm phát âm. Lịch sử lưu điểm và transcript, không lưu audio.',
                 size: 14,
@@ -563,7 +566,7 @@ class _SpeakingResultState extends State<SpeakingResult> {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 8),
+                AppSpacing.gapH8,
                 if (error != null) learningBody(error!),
                 OutlinedButton.icon(
                   onPressed: retrying ? null : retryContent,
@@ -719,7 +722,7 @@ class _SpeakingHistoryDetailState extends State<SpeakingHistoryDetail> {
         icon: const Icon(Icons.chevron_left),
       ),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.allMd,
         children: [
           if (error != null) ...[
             learningBody(error!),
@@ -729,7 +732,7 @@ class _SpeakingHistoryDetailState extends State<SpeakingHistoryDetail> {
           else ...[
             if (_submissionMode(submission!) == 'TONGUE_TWISTER') ...[
               Text(speakingSentence(submission!), style: designHeading(24)),
-              const SizedBox(height: 16),
+              AppSpacing.gapH16,
               learningBody(
                 speakingStatus(submission!['status']?.toString() ?? ''),
               ),

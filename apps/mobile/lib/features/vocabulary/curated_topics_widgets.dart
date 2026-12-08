@@ -208,10 +208,12 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
         final List<Map<String, dynamic>> topics = ctrl.curatedTopics;
 
         if (loading && topics.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 36),
-              child: CircularProgressIndicator(color: AppColors.primary500),
+              padding: AppSpacing.symmetric(vertical: 36),
+              child: const CircularProgressIndicator(
+                color: AppColors.primary500,
+              ),
             ),
           );
         }
@@ -255,17 +257,13 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       learningHeading('Chủ đề từ vựng', size: 19),
-                      const SizedBox(height: 2),
+                      AppSpacing.gapH2,
                       Text(
                         countNote,
-                        style: const TextStyle(
-                          fontFamily: AppTextStyles.fontFamily,
-                          fontFamilyFallback: AppTextStyles.fontFallback,
-                          fontSize: 12.5,
+                        style: AppTextStyles.tabular(
+                          size: AppTextSizes.smPlus,
+                          weight: FontWeight.w400,
                           color: AppColors.grey700,
-                          fontFeatures: <FontFeature>[
-                            FontFeature.tabularFigures(),
-                          ],
                         ),
                       ),
                     ],
@@ -284,18 +282,18 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
                       color: _showSearch
                           ? AppColors.primary700
                           : AppColors.primary25,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: AppRadius.smRadius,
                       child: InkWell(
                         key: const ValueKey<String>('vocab-search-toggle'),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: AppRadius.smRadius,
                         onTap: _toggleSearch,
                         child: Container(
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: _showSearch
+                            borderRadius: AppRadius.smRadius,
+                            border: AppBorders.solid(
+                              _showSearch
                                   ? AppColors.primary700
                                   : AppColors.primary100,
                             ),
@@ -315,19 +313,19 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
               ],
             ),
             if (_showSearch) ...<Widget>[
-              const SizedBox(height: 10),
+              AppSpacing.gapH10,
               TextField(
                 key: const ValueKey<String>('vocab-search-input'),
                 controller: _searchController,
                 focusNode: _searchFocusNode,
                 onChanged: (String value) =>
                     setState(() => _searchQuery = value),
-                style: AppTextStyles.body.copyWith(fontSize: 13.5),
+                style: AppTextStyles.body.copyWith(fontSize: AppTextSizes.md),
                 decoration: InputDecoration(
                   hintText: 'Tìm chủ đề hoặc từ tiếng Anh...',
                   hintStyle: AppTextStyles.body.copyWith(
                     color: AppColors.grey500,
-                    fontSize: 13.5,
+                    fontSize: AppTextSizes.md,
                   ),
                   prefixIcon: const Icon(
                     Icons.search_rounded,
@@ -355,26 +353,26 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
                         ),
                   filled: true,
                   fillColor: AppColors.surfaceLight,
-                  contentPadding: const EdgeInsets.symmetric(
+                  contentPadding: AppSpacing.symmetric(
                     horizontal: AppSpacing.sm,
-                    vertical: 10,
+                    vertical: AppSpacing.s10,
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.grey200),
+                  border: const OutlineInputBorder(
+                    borderRadius: AppRadius.cardSm,
+                    borderSide: AppBorders.outlineSide,
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.grey200),
+                  enabledBorder: const OutlineInputBorder(
+                    borderRadius: AppRadius.cardSm,
+                    borderSide: AppBorders.outlineSide,
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.primary500),
+                  focusedBorder: const OutlineInputBorder(
+                    borderRadius: AppRadius.cardSm,
+                    borderSide: AppBorders.primarySide,
                   ),
                 ),
               ),
             ],
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             if (filtered.isEmpty)
               _buildEmptySearchState()
             else
@@ -426,7 +424,7 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
   }) {
     final List<Widget> rows = <Widget>[];
     for (int i = 0; i < topics.length; i += 2) {
-      if (i > 0) rows.add(const SizedBox(height: 10));
+      if (i > 0) rows.add(AppSpacing.gapH10);
       rows.add(
         IntrinsicHeight(
           child: Row(
@@ -435,7 +433,7 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
               Expanded(
                 child: _buildTopicGridItem(ctrl, topics[i], compact: compact),
               ),
-              const SizedBox(width: 10),
+              AppSpacing.gapW10,
               Expanded(
                 child: i + 1 < topics.length
                     ? _buildTopicGridItem(ctrl, topics[i + 1], compact: compact)
@@ -512,7 +510,7 @@ class _CuratedTopicGridCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       clipBehavior: Clip.antiAlias,
@@ -521,7 +519,7 @@ class _CuratedTopicGridCard extends StatelessWidget {
         children: <Widget>[
           Expanded(
             child: Material(
-              color: Colors.transparent,
+              color: AppColors.transparent,
               child: InkWell(
                 key: ValueKey<String>('vocab-topic-$slug'),
                 onTap: onTap,
@@ -546,9 +544,9 @@ class _CuratedTopicGridCard extends StatelessWidget {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: <Color>[
-                                  Color(0x380D2115),
-                                  Colors.transparent,
-                                  Color(0x290D2115),
+                                  AppColors.forestShadow22,
+                                  AppColors.transparent,
+                                  AppColors.forestShadow16,
                                 ],
                               ),
                             ),
@@ -560,11 +558,9 @@ class _CuratedTopicGridCard extends StatelessWidget {
                               width: 28,
                               height: 28,
                               decoration: BoxDecoration(
-                                color: const Color(0x73122B1B),
-                                borderRadius: BorderRadius.circular(9),
-                                border: Border.all(
-                                  color: const Color(0x47FFFFFF),
-                                ),
+                                color: AppColors.emeraldMist45,
+                                borderRadius: AppRadius.controlSmRadius,
+                                border: AppBorders.solid(AppColors.white28),
                               ),
                               child: Icon(
                                 iconData,
@@ -578,22 +574,16 @@ class _CuratedTopicGridCard extends StatelessWidget {
                               top: 8,
                               right: 8,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
+                                padding: AppSpacing.pillXsPadding,
+                                decoration: const BoxDecoration(
                                   color: AppColors.primary700,
-                                  borderRadius: BorderRadius.circular(99),
+                                  borderRadius: AppRadius.buttonRadius,
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'Đã lưu',
-                                  style: TextStyle(
-                                    fontFamily: AppTextStyles.fontFamily,
-                                    fontFamilyFallback:
-                                        AppTextStyles.fontFallback,
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
+                                  style: AppTextStyles.custom(
+                                    size: AppTextSizes.xsPlus,
+                                    weight: FontWeight.w700,
                                     color: AppColors.grey0,
                                   ),
                                 ),
@@ -603,11 +593,9 @@ class _CuratedTopicGridCard extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        compact ? 9 : 11,
-                        8,
-                        compact ? 9 : 11,
-                        8,
+                      padding: AppSpacing.symmetric(
+                        horizontal: compact ? AppSpacing.s9 : AppSpacing.s11,
+                        vertical: AppSpacing.sm,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -616,26 +604,22 @@ class _CuratedTopicGridCard extends StatelessWidget {
                             titleVi,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: AppTextStyles.fontFamily,
-                              fontFamilyFallback: AppTextStyles.fontFallback,
-                              fontSize: compact ? 13.5 : 14.0,
-                              fontWeight: FontWeight.w700,
+                            style: AppTextStyles.custom(
+                              size: compact
+                                  ? AppTextSizes.md
+                                  : AppTextSizes.base,
+                              weight: FontWeight.w700,
                               height: 1.25,
                               color: AppColors.grey900,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          AppSpacing.gapH3,
                           Text(
                             '$totalWords từ',
-                            style: const TextStyle(
-                              fontFamily: AppTextStyles.fontFamily,
-                              fontFamilyFallback: AppTextStyles.fontFallback,
-                              fontSize: 12,
+                            style: AppTextStyles.tabular(
+                              size: AppTextSizes.sm,
+                              weight: FontWeight.w400,
                               color: AppColors.grey700,
-                              fontFeatures: <FontFeature>[
-                                FontFeature.tabularFigures(),
-                              ],
                             ),
                           ),
                         ],
@@ -648,20 +632,20 @@ class _CuratedTopicGridCard extends StatelessWidget {
           ),
           DecoratedBox(
             decoration: const BoxDecoration(
-              color: Color(0xFFFAFDFB),
-              border: Border(top: BorderSide(color: AppColors.grey100)),
+              color: AppColors.mint10,
+              border: Border(top: AppBorders.subtleSide),
             ),
             child: Material(
-              color: Colors.transparent,
+              color: AppColors.transparent,
               child: InkWell(
                 key: ValueKey<String>('vocab-action-$slug'),
                 onTap: isCloning ? null : (isCloned ? onOpenCloned : onClone),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 44),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: compact ? 6 : 10,
-                      vertical: 6,
+                    padding: AppSpacing.symmetric(
+                      horizontal: compact ? AppSpacing.s6 : AppSpacing.s10,
+                      vertical: AppSpacing.s6,
                     ),
                     child: isCloning
                         ? const Center(
@@ -688,26 +672,22 @@ class _CuratedTopicGridCard extends StatelessWidget {
                                       ),
                                     ),
                                   )
-                                : const FittedBox(
+                                : FittedBox(
                                     fit: BoxFit.scaleDown,
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: <Widget>[
-                                        Icon(
+                                        const Icon(
                                           Icons.bookmark_add_outlined,
                                           size: 15,
                                           color: AppColors.primary700,
                                         ),
-                                        SizedBox(width: 5),
+                                        AppSpacing.gapW5,
                                         Text(
                                           'Lưu bộ từ',
-                                          style: TextStyle(
-                                            fontFamily:
-                                                AppTextStyles.fontFamily,
-                                            fontFamilyFallback:
-                                                AppTextStyles.fontFallback,
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w700,
+                                          style: AppTextStyles.custom(
+                                            size: AppTextSizes.smPlus,
+                                            weight: FontWeight.w700,
                                             color: AppColors.primary700,
                                           ),
                                         ),

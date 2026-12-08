@@ -57,7 +57,7 @@ class ConversationStudyMaterials extends StatelessWidget {
                       ),
                     ),
                     if (goalEn != null && goalEn!.trim().isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                      AppSpacing.gapH4,
                       Text(
                         goalEn!.trim(),
                         style: designText(
@@ -71,7 +71,7 @@ class ConversationStudyMaterials extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
         ],
         if (vocabulary.isNotEmpty)
           LessonVocabularySection(
@@ -100,7 +100,7 @@ class ConversationStudyMaterials extends StatelessWidget {
               ),
             ],
           ),
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
         _PreparationSection(
           collapsible: collapsible,
           title: 'Mẫu câu thông dụng',
@@ -121,7 +121,7 @@ class ConversationStudyMaterials extends StatelessWidget {
           ],
         ),
         if (questions.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           _PreparationSection(
             collapsible: collapsible,
             title: 'Câu hỏi có thể gặp',
@@ -139,7 +139,7 @@ class ConversationStudyMaterials extends StatelessWidget {
                         weight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    AppSpacing.gapW12,
                     Expanded(
                       child: ContextualLookupText.plain(
                         questions[i].toString(),
@@ -152,7 +152,7 @@ class ConversationStudyMaterials extends StatelessWidget {
           ),
         ],
         if (help.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           _PreparationSection(
             collapsible: collapsible,
             title: 'Khi cần hỗ trợ',
@@ -161,7 +161,7 @@ class ConversationStudyMaterials extends StatelessWidget {
           ),
         ],
         if (tips.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           _PreparationSection(
             collapsible: collapsible,
             title: tipsTitle,
@@ -176,7 +176,7 @@ class ConversationStudyMaterials extends StatelessWidget {
                       size: 18,
                       color: AppColors.primary700,
                     ),
-                    const SizedBox(width: 10),
+                    AppSpacing.gapW10,
                     Expanded(
                       child: learningBody(tip.toString(), size: 14),
                     ),
@@ -207,23 +207,28 @@ class _PreparationSection extends StatelessWidget {
     final header = PracticeSectionHeader(icon: icon, title: title);
     return collapsible
         ? FigmaCard(
-            padding: EdgeInsets.zero,
+            padding: AppSpacing.zero,
             child: Material(
               type: MaterialType.transparency,
               child: ExpansionTile(
                 shape: const Border(),
                 collapsedShape: const Border(),
-                tilePadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 6,
+                tilePadding: AppSpacing.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.s6,
                 ),
                 title: header,
-                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                childrenPadding: AppSpacing.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
                 expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final item in children)
                     Padding(
-                      padding: const EdgeInsets.only(top: 12),
+                      padding: AppSpacing.top12,
                       child: item,
                     ),
                 ],
@@ -231,16 +236,21 @@ class _PreparationSection extends StatelessWidget {
             ),
           )
         : FigmaCard(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            padding: AppSpacing.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.s14,
+              AppSpacing.md,
+              AppSpacing.s14,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 header,
                 for (var i = 0; i < children.length; i++) ...[
-                  SizedBox(height: i == 0 ? 12 : 16),
+                  AppSpacing.gapH(i == 0 ? AppSpacing.s12 : AppSpacing.md),
                   if (i > 0) ...[
                     const Divider(height: 1, color: AppColors.grey100),
-                    const SizedBox(height: 12),
+                    AppSpacing.gapH12,
                   ],
                   children[i],
                 ],
@@ -284,7 +294,7 @@ class _PreparationListState extends State<_PreparationList> {
         alignment: Alignment.centerLeft,
         child: PracticeCountBadge(widget.caption),
       ),
-      const SizedBox(height: 10),
+      AppSpacing.gapH10,
       ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 288),
         child: Scrollbar(
@@ -296,9 +306,9 @@ class _PreparationListState extends State<_PreparationList> {
             primary: false,
             shrinkWrap: true,
             physics: const ClampingScrollPhysics(),
-            padding: const EdgeInsets.only(right: 12),
+            padding: AppSpacing.only(right: AppSpacing.s12),
             itemCount: widget.itemCount,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => AppSpacing.gapH8,
             itemBuilder: widget.itemBuilder,
           ),
         ),
@@ -314,13 +324,13 @@ class _PreparationListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
+    decoration: const BoxDecoration(
       color: AppColors.grey0,
-      border: Border.all(color: AppColors.grey100),
-      borderRadius: BorderRadius.circular(12),
+      border: AppBorders.subtle,
+      borderRadius: AppRadius.cardSm,
     ),
     child: Padding(
-      padding: const EdgeInsets.all(12),
+      padding: AppSpacing.all12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,
@@ -341,7 +351,7 @@ class _SentenceCard extends StatelessWidget {
         item['text'].toString(),
         style: designText(16, weight: FontWeight.w600, height: 1.45),
       ),
-      const SizedBox(height: 6),
+      AppSpacing.gapH6,
       Text(
         item['meaningVi'].toString(),
         style: designText(14, color: AppColors.grey800, height: 1.45),
@@ -362,7 +372,7 @@ class _Phrase extends StatelessWidget {
         item['text'].toString(),
         style: designText(15, weight: FontWeight.w500),
       ),
-      const SizedBox(height: 4),
+      AppSpacing.gapH4,
       learningBody(item['meaningVi'].toString(), size: 14),
     ],
   );

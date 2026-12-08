@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/notched_step_slider.dart';
@@ -155,25 +157,22 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
 
     return DashboardCard(
       radius: AppRadius.cardRadius,
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.allMd,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Expanded(child: learningHeading('Lộ trình hôm nay', size: 24)),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               InkWell(
                 key: const Key('dailyPreferences'),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppRadius.tagRadius,
                 onTap: daily.preferences == null
                     ? null
                     : () => showDailyPreferencesSheet(context, learning),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 6,
-                  ),
+                  padding: AppSpacing.symmetric(horizontal: 6, vertical: 6),
                   child: Text(
                     'Điều chỉnh',
                     style: designText(
@@ -181,31 +180,31 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                       weight: FontWeight.w700,
                       color: daily.preferences == null
                           ? AppColors.grey400
-                          : const Color(0xFF1E713B),
+                          : AppColors.primary700,
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           if (daily.loading && plan == null) ...[
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+              padding: AppSpacing.vertical12,
               child: Center(child: CircularProgressIndicator()),
             ),
           ],
           if (daily.error != null) ...[
             LearningError(daily.error!, retry: daily.refresh),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
           ],
           if (showActivitySummary) ...[
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: AppSpacing.all12,
               decoration: BoxDecoration(
-                color: const Color(0xFFF5FBF7),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFD7EFE0)),
+                color: AppColors.mint30,
+                borderRadius: AppRadius.cardSm,
+                border: AppBorders.solid(AppColors.mint165),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -222,18 +221,18 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                   ),
-                  const SizedBox(height: 8),
+                  AppSpacing.gapH8,
                   ClipRRect(
                     borderRadius: AppRadius.pill,
                     child: LinearProgressIndicator(
                       value: ratio,
                       minHeight: 7,
-                      backgroundColor: const Color(0xFFDCEEE3),
+                      backgroundColor: AppColors.mint150,
                       color: AppColors.primary500,
                     ),
                   ),
                   if (today['goalMet'] == true) ...[
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                     Row(
                       children: [
                         const Icon(
@@ -241,7 +240,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                           size: 16,
                           color: AppColors.primary700,
                         ),
-                        const SizedBox(width: 6),
+                        AppSpacing.gapW6,
                         Flexible(
                           child: Text(
                             'Đã đạt mục tiêu hôm nay',
@@ -260,7 +259,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
               ),
             ),
             if (plan != null) ...[
-              const SizedBox(height: 14),
+              AppSpacing.gapH14,
               Text(
                 '${plan['completedCount']}/${plan['totalCount']} bài kế hoạch hoàn thành · ${plan['estimatedMinutes']} phút dự kiến',
                 key: const Key('dailyTaskProgress'),
@@ -270,7 +269,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                   color: AppColors.grey700,
                 ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
               ),
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
             ],
           ],
           if (plan != null)
@@ -301,19 +300,19 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                     ),
                   if (canCollapse && _expanded)
                     Padding(
-                      padding: const EdgeInsets.only(top: 12),
+                      padding: AppSpacing.top12,
                       child: Center(
                         child: Material(
-                          color: const Color(0xFFF4F7FA),
-                          shape: const StadiumBorder(
-                            side: BorderSide(color: Color(0xFFE2E8F0)),
+                          color: AppColors.slate35,
+                          shape: StadiumBorder(
+                            side: AppBorders.side(AppColors.slate115),
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: InkWell(
                             key: const Key('dailyCollapseSteps'),
                             onTap: () => setState(() => _expanded = false),
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+                              padding: AppSpacing.fromLTRB(14, 8, 10, 8),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -322,14 +321,14 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                                     style: designText(
                                       13.5,
                                       weight: FontWeight.w700,
-                                      color: const Color(0xFF475569),
+                                      color: AppColors.slate600,
                                     ),
                                   ),
-                                  const SizedBox(width: 4),
+                                  AppSpacing.gapW4,
                                   const Icon(
                                     Icons.keyboard_arrow_up_rounded,
                                     size: 19,
-                                    color: Color(0xFF475569),
+                                    color: AppColors.slate600,
                                   ),
                                 ],
                               ),
@@ -345,7 +344,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                     ),
                   if (showActivitySummary &&
                       (plan['estimatedMinutes'] as num? ?? 0) < goal) ...[
-                    const SizedBox(height: 10),
+                    AppSpacing.gapH10,
                     learningBody(
                       'Nội dung hiện có ít hơn mục tiêu. Bạn có thể học thêm từ lộ trình.',
                       size: 12,
@@ -356,14 +355,14 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
             ),
           if (showActivitySummary &&
               (learning.activity?.pendingSeconds ?? 0) > 0) ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Text(
               'Chờ đồng bộ: ${learning.activity!.pendingSeconds} giây',
               style: designText(12, color: AppColors.grey700),
             ),
           ],
           if (learning.activity?.error != null) ...[
-            const SizedBox(height: 10),
+            AppSpacing.gapH10,
             LearningError(
               learning.activity!.error!,
               retry: () => learning.activity!.flush(),
@@ -424,14 +423,14 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
 
     if (completed) {
       return Material(
-        color: const Color(0xFFF4F7FB),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.grey25,
+        borderRadius: AppRadius.cardRadius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: ValueKey('daily-plan-$lessonId'),
           onTap: handleOpen,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: AppSpacing.inputPadding,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -441,19 +440,19 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                       designText(
                         16.5,
                         weight: FontWeight.w700,
-                        color: const Color(0xFF5B6574),
+                        color: AppColors.grey800,
                         height: 1.3,
                       ).copyWith(
                         decoration: TextDecoration.lineThrough,
-                        decorationColor: const Color(0xFF5B6574),
+                        decorationColor: AppColors.grey800,
                       ),
                 ),
-                const SizedBox(height: 4),
+                AppSpacing.gapH4,
                 Text(
                   '$kindLabel · Đã hoàn thành',
                   style: designText(
                     14,
-                    color: const Color(0xFF7B8799),
+                    color: AppColors.grey500,
                     height: 1.3,
                   ),
                 ),
@@ -471,17 +470,17 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
           reason != 'Chủ đề luyện nói' &&
           reason != 'Tiếp tục lộ trình';
       return Material(
-        color: const Color(0xFFF5FBF7),
+        color: AppColors.mint30,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: Color(0xFF59B070), width: 1.5),
+          borderRadius: AppRadius.cardLgRadius,
+          side: AppBorders.side(AppColors.primary500, width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: ValueKey('daily-plan-$lessonId'),
           onTap: handleOpen,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.allMd,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -495,21 +494,18 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                         style: designText(
                           13,
                           weight: FontWeight.w800,
-                          color: const Color(0xFF1E713B),
+                          color: AppColors.primary700,
                         ).copyWith(letterSpacing: 0.3),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 140),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 5,
-                        ),
+                        padding: AppSpacing.pillMdPadding,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDCF1E0),
-                          borderRadius: BorderRadius.circular(8),
+                          color: AppColors.primary50,
+                          borderRadius: AppRadius.tagRadius,
                         ),
                         child: Text(
                           badgeLabel,
@@ -518,37 +514,37 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                           style: designText(
                             13,
                             weight: FontWeight.w700,
-                            color: const Color(0xFF1E713B),
+                            color: AppColors.primary700,
                           ),
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 Text(title, style: designHeading(19.5, height: 1.3)),
                 if (hasFocusReason) ...[
-                  const SizedBox(height: 6),
+                  AppSpacing.gapH6,
                   Text(
                     reason,
                     style: designText(
                       14,
-                      color: const Color(0xFF5B6574),
+                      color: AppColors.grey800,
                       height: 1.3,
                     ),
                   ),
                 ],
-                const SizedBox(height: 16),
+                AppSpacing.gapH16,
                 SizedBox(
                   height: 48,
                   child: FilledButton(
                     onPressed: handleOpen,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF1A2029),
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.grey900,
+                      foregroundColor: AppColors.white,
                       elevation: 0,
                       shape: const StadiumBorder(),
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      padding: AppSpacing.horizontal18,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -566,15 +562,15 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                             style: designText(
                               15.5,
                               weight: FontWeight.w700,
-                              color: Colors.white,
+                              color: AppColors.white,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.gapW8,
                         const Icon(
                           Icons.arrow_forward_rounded,
                           size: 18,
-                          color: Colors.white,
+                          color: AppColors.white,
                         ),
                       ],
                     ),
@@ -598,27 +594,27 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
         : '$kindLabel · ~$minutes phút';
 
     return Material(
-      color: Colors.white,
+      color: AppColors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE4E9F0), width: 1.2),
+        borderRadius: AppRadius.cardRadius,
+        side: AppBorders.side(AppColors.grey100, width: 1.2),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('daily-plan-$lessonId'),
         onTap: handleOpen,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: AppSpacing.inputPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title, style: designHeading(16.5, height: 1.3)),
-              const SizedBox(height: 4),
+              AppSpacing.gapH4,
               Text(
                 subtitle,
                 style: designText(
                   14,
-                  color: const Color(0xFF657482),
+                  color: AppColors.grey700,
                   height: 1.3,
                 ),
               ),
@@ -636,17 +632,17 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
   }) {
     if (isActive) {
       return Material(
-        color: const Color(0xFFF5FBF7),
+        color: AppColors.mint30,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: Color(0xFF59B070), width: 1.5),
+          borderRadius: AppRadius.cardLgRadius,
+          side: AppBorders.side(AppColors.primary500, width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: const Key('daily-plan-srs-due'),
           onTap: onReviewVocabulary,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.allMd,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -660,47 +656,44 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                         style: designText(
                           13,
                           weight: FontWeight.w800,
-                          color: const Color(0xFF1E713B),
+                          color: AppColors.primary700,
                         ).copyWith(letterSpacing: 0.3),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 5,
-                      ),
+                      padding: AppSpacing.pillMdPadding,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFDCF1E0),
-                        borderRadius: BorderRadius.circular(8),
+                        color: AppColors.primary50,
+                        borderRadius: AppRadius.tagRadius,
                       ),
                       child: Text(
                         'Thẻ SRS',
                         style: designText(
                           13,
                           weight: FontWeight.w700,
-                          color: const Color(0xFF1E713B),
+                          color: AppColors.primary700,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 Text(
                   'Ôn $dueWords từ vựng đến hạn',
                   style: designHeading(19.5, height: 1.3),
                 ),
-                const SizedBox(height: 16),
+                AppSpacing.gapH16,
                 SizedBox(
                   height: 48,
                   child: FilledButton(
                     onPressed: onReviewVocabulary,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF1A2029),
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.grey900,
+                      foregroundColor: AppColors.white,
                       elevation: 0,
                       shape: const StadiumBorder(),
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      padding: AppSpacing.horizontal18,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -714,15 +707,15 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                             style: designText(
                               15.5,
                               weight: FontWeight.w700,
-                              color: Colors.white,
+                              color: AppColors.white,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.gapW8,
                         const Icon(
                           Icons.arrow_forward_rounded,
                           size: 18,
-                          color: Colors.white,
+                          color: AppColors.white,
                         ),
                       ],
                     ),
@@ -736,17 +729,17 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
     }
 
     return Material(
-      color: Colors.white,
+      color: AppColors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE4E9F0), width: 1.2),
+        borderRadius: AppRadius.cardRadius,
+        side: AppBorders.side(AppColors.grey100, width: 1.2),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: const Key('daily-plan-srs-due'),
         onTap: onReviewVocabulary,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: AppSpacing.inputPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -754,12 +747,12 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                 'Ôn $dueWords từ vựng đến hạn',
                 style: designHeading(16.5, height: 1.3),
               ),
-              const SizedBox(height: 4),
+              AppSpacing.gapH4,
               Text(
                 'Thẻ ghi nhớ SRS · ~$estimatedMinutes phút',
                 style: designText(
                   14,
-                  color: const Color(0xFF657482),
+                  color: AppColors.grey700,
                   height: 1.3,
                 ),
               ),

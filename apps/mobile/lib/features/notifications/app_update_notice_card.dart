@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
 import '../profile/app_update.dart';
 
@@ -36,7 +39,12 @@ class AppUpdateNoticeSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 2, right: 2, bottom: 8),
+          padding: AppSpacing.fromLTRB(
+            AppSpacing.xxs,
+            0,
+            AppSpacing.xxs,
+            AppSpacing.sm,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -45,23 +53,26 @@ class AppUpdateNoticeSection extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: designText(
-                    13,
+                    AppTextSizes.mdSm,
                     weight: FontWeight.w600,
                     color: AppColors.primary700,
                   ),
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
+                padding: AppSpacing.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.s3,
+                ),
+                decoration: const BoxDecoration(
                   color: AppColors.primary25,
                   borderRadius: AppRadius.pill,
-                  border: Border.all(color: AppColors.primary100),
+                  border: AppBorders.primarySoft,
                 ),
                 child: Text(
                   'Cập nhật ứng dụng',
                   style: designText(
-                    11,
+                    AppTextSizes.xs,
                     weight: FontWeight.w600,
                     color: AppColors.primary700,
                   ),
@@ -77,13 +88,11 @@ class AppUpdateNoticeSection extends StatelessWidget {
             decoration: BoxDecoration(
               color: isUnread ? AppColors.grey0 : AppColors.grey5,
               borderRadius: AppRadius.cardRadius,
-              border: Border.all(
-                color: isUnread ? AppColors.primary200 : AppColors.primary100,
-              ),
+              border: isUnread ? AppBorders.primaryLight : AppBorders.primarySoft,
               boxShadow: isUnread ? AppShadows.level1 : null,
             ),
             child: Material(
-              color: Colors.transparent,
+              color: AppColors.transparent,
               borderRadius: AppRadius.cardRadius,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -91,7 +100,7 @@ class AppUpdateNoticeSection extends StatelessWidget {
                 borderRadius: AppRadius.cardRadius,
                 onTap: enabled ? onInstall : null,
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: AppSpacing.all14,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -99,10 +108,10 @@ class AppUpdateNoticeSection extends StatelessWidget {
                         width: 42,
                         height: 42,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: AppColors.primary25,
                           borderRadius: AppRadius.cardSm,
-                          border: Border.all(color: AppColors.primary100),
+                          border: AppBorders.primarySoft,
                         ),
                         child: const Icon(
                           Icons.system_update_rounded,
@@ -110,7 +119,7 @@ class AppUpdateNoticeSection extends StatelessWidget {
                           color: AppColors.primary600,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      AppSpacing.gapW12,
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,7 +131,7 @@ class AppUpdateNoticeSection extends StatelessWidget {
                                   child: Text(
                                     title,
                                     style: designText(
-                                      15,
+                                      AppTextSizes.lg,
                                       weight: FontWeight.w600,
                                       color: AppColors.grey900,
                                       height: 1.3,
@@ -130,12 +139,12 @@ class AppUpdateNoticeSection extends StatelessWidget {
                                   ),
                                 ),
                                 if (isUnread) ...[
-                                  const SizedBox(width: 8),
+                                  AppSpacing.gapW8,
                                   Container(
                                     key: const Key('appUpdateUnreadDot'),
                                     width: 8,
                                     height: 8,
-                                    margin: const EdgeInsets.only(top: 6),
+                                    margin: AppSpacing.top6,
                                     decoration: const BoxDecoration(
                                       color: AppColors.primary500,
                                       shape: BoxShape.circle,
@@ -144,16 +153,16 @@ class AppUpdateNoticeSection extends StatelessWidget {
                                 ],
                               ],
                             ),
-                            const SizedBox(height: 4),
+                            AppSpacing.gapH4,
                             Text(
                               description,
                               style: designText(
-                                14,
+                                AppTextSizes.base,
                                 color: AppColors.grey800,
                                 height: 1.45,
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            AppSpacing.gapH12,
                             Align(
                               alignment: Alignment.centerLeft,
                               child: FilledButton.icon(
@@ -163,15 +172,12 @@ class AppUpdateNoticeSection extends StatelessWidget {
                                   backgroundColor: AppColors.primary500,
                                   foregroundColor: AppColors.grey0,
                                   minimumSize: const Size(48, 42),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 10,
-                                  ),
+                                  padding: AppSpacing.listTileSmPadding,
                                   shape: const RoundedRectangleBorder(
                                     borderRadius: AppRadius.buttonRadius,
                                   ),
                                   textStyle: designText(
-                                    13,
+                                    AppTextSizes.mdSm,
                                     weight: FontWeight.w600,
                                     color: AppColors.grey0,
                                   ),

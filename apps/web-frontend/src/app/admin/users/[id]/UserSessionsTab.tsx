@@ -1,5 +1,8 @@
 import React from 'react';
 import { RefreshCw, ShieldAlert, Smartphone, Trash2 } from 'lucide-react';
+import { GlobalPagination } from '@/components/admin/GlobalPagination';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
+import { useClientPagination } from '@/lib/use-client-pagination';
 import { formatDateTime } from './user-detail.helpers';
 import type { UserDetailState } from './useUserDetailState';
 
@@ -19,6 +22,16 @@ export function UserSessionsTab({
     setRevokeTarget,
     setConfirmRevokeAllOpen,
   } = state;
+
+  const {
+    page,
+    limit,
+    total,
+    totalPages,
+    paginatedItems: visibleSessions,
+    setPage,
+    setLimit,
+  } = useClientPagination(sessions, 10);
 
   return (
     <section className="rounded-2xl border border-slateDark-100 bg-white p-6 shadow-sm">
@@ -49,7 +62,7 @@ export function UserSessionsTab({
             type="button"
             disabled={revokingAll}
             onClick={() => setConfirmRevokeAllOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3.5 py-2 text-xs font-semibold !text-white hover:bg-red-700 hover:!text-white active:!text-white disabled:opacity-50"
           >
             <ShieldAlert className="h-3.5 w-3.5" />
             <span>Thu hồi tất cả phiên</span>
@@ -72,20 +85,21 @@ export function UserSessionsTab({
           Không có phiên đăng nhập nào đang hoạt động.
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase text-slateDark-700">
-              <tr>
-                <th className="px-4 py-3">Thiết bị</th>
-                <th className="px-4 py-3">Địa chỉ IP</th>
-                <th className="px-4 py-3">Tạo lúc</th>
-                <th className="px-4 py-3">Hết hạn</th>
-                <th className="px-4 py-3 text-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slateDark-100">
-              {sessions.map((session) => (
-                <tr key={session.id} className="hover:bg-slateDark-25">
+        <div className={ADMIN_TABLE_CLASSES.card}>
+          <div className={ADMIN_TABLE_CLASSES.scroll}>
+            <table className={ADMIN_TABLE_CLASSES.tableXs}>
+              <thead className={ADMIN_TABLE_CLASSES.thead}>
+                <tr>
+                  <th className="px-4 py-3.5">Thiết bị</th>
+                  <th className="px-4 py-3.5">Địa chỉ IP</th>
+                  <th className="px-4 py-3.5">Tạo lúc</th>
+                  <th className="px-4 py-3.5">Hết hạn</th>
+                  <th className="px-4 py-3.5 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className={ADMIN_TABLE_CLASSES.tbody}>
+                {visibleSessions.map((session) => (
+                  <tr key={session.id} className={ADMIN_TABLE_CLASSES.row}>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <Smartphone className="h-4 w-4 shrink-0 text-slateDark-500" />
@@ -123,6 +137,15 @@ export function UserSessionsTab({
               ))}
             </tbody>
           </table>
+          </div>
+          <GlobalPagination
+            page={page}
+            limit={limit}
+            total={total}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+          />
         </div>
       )}
     </section>

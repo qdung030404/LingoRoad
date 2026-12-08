@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_spacing.dart';
 import '../vocabulary/curated_topics_widgets.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import 'learning_widgets.dart';
@@ -54,7 +55,7 @@ List<Widget> buildSampleRoadSections({
           learningBody(vocabulary ? '1/4' : '1/3', size: 20),
         ],
       ),
-      const SizedBox(height: 12),
+      AppSpacing.gapH12,
       for (var i = 0; i < names.length; i++) ...[
         learningCatalogCard(
           names[i],
@@ -68,7 +69,7 @@ List<Widget> buildSampleRoadSections({
           ),
           source: vocabulary ? 'vocabulary-road' : 'grammar-road',
         ),
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
       ],
     ],
   ];
@@ -86,7 +87,7 @@ List<Widget> buildSamplePracticeSections({
       learningBody('1/3', size: 20),
     ],
   ),
-  const SizedBox(height: 12),
+  AppSpacing.gapH12,
   for (var i = 0; i < 3; i++) ...[
     learningCatalogCard(
       i == 0
@@ -105,6 +106,6 @@ List<Widget> buildSamplePracticeSections({
         PracticeIntroPage(skill: skill, model: model),
       ),
     ),
-    const SizedBox(height: 12),
+    AppSpacing.gapH12,
   ],
 ];

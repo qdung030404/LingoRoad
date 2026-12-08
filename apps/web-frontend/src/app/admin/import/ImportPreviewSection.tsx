@@ -10,7 +10,10 @@ import {
   ShieldCheck,
   Tags,
 } from 'lucide-react';
+import { GlobalPagination } from '@/components/admin/GlobalPagination';
 import type { LegacyStatCard as LegacyStatCardType } from '@/components/admin/LegacyStatCard';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
+import { sliceClientPage } from '@/lib/use-client-pagination';
 import { ENTITY_LABELS, EXPORT_ENTITIES } from './import-samples';
 import type { ImportAdminState } from './useImportAdminState';
 
@@ -27,9 +30,21 @@ export function renderImportPreviewAndApply(
     setConfirmedAtomic,
     applyError,
     applyResult,
+    previewPage,
+    setPreviewPage,
+    previewLimit,
+    setPreviewLimit,
     resetProgress,
     handleApply,
   } = state;
+
+  const previewSlice = validationResult?.isValid
+    ? sliceClientPage(
+        validationResult.preview.records,
+        previewPage,
+        previewLimit,
+      )
+    : null;
 
   return (
     <>
@@ -84,7 +99,7 @@ export function renderImportPreviewAndApply(
             />
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-slateDark-100 bg-white shadow-sm">
+          <div className={ADMIN_TABLE_CLASSES.card}>
             <div className="flex items-center justify-between border-b border-slateDark-100 px-6 py-4">
               <div>
                 <h3 className="text-sm font-extrabold text-slateDark-900">
@@ -107,19 +122,22 @@ export function renderImportPreviewAndApply(
               )}
             </div>
 
-            <div className="max-h-72 overflow-y-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase tracking-wider text-slateDark-700">
+            <div className={ADMIN_TABLE_CLASSES.scroll}>
+              <table className={ADMIN_TABLE_CLASSES.tableXs}>
+                <thead className={ADMIN_TABLE_CLASSES.thead}>
                   <tr>
-                    <th className="px-6 py-3">Loại dữ liệu</th>
-                    <th className="px-4 py-3">Mã định danh</th>
-                    <th className="px-4 py-3">Tên / Nội dung</th>
-                    <th className="px-6 py-3 text-right">Hành động</th>
+                    <th className="px-6 py-3.5">Loại dữ liệu</th>
+                    <th className="px-4 py-3.5">Mã định danh</th>
+                    <th className="px-4 py-3.5">Tên / Nội dung</th>
+                    <th className="px-6 py-3.5 text-right">Hành động</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slateDark-100">
-                  {validationResult.preview.records.map((rec, idx) => (
-                    <tr key={`${rec.entity}-${rec.identifier}-${idx}`}>
+                <tbody className={ADMIN_TABLE_CLASSES.tbody}>
+                  {(previewSlice?.paginatedItems ?? []).map((rec, idx) => (
+                    <tr
+                      key={`${rec.entity}-${rec.identifier}-${previewSlice ? (previewSlice.page - 1) * previewSlice.limit + idx : idx}`}
+                      className={ADMIN_TABLE_CLASSES.row}
+                    >
                       <td className="px-6 py-3 font-semibold text-slateDark-900">
                         {ENTITY_LABELS[rec.entity]}
                       </td>
@@ -145,6 +163,19 @@ export function renderImportPreviewAndApply(
                 </tbody>
               </table>
             </div>
+            {previewSlice && (
+              <GlobalPagination
+                page={previewSlice.page}
+                limit={previewSlice.limit}
+                total={previewSlice.total}
+                totalPages={previewSlice.totalPages}
+                onPageChange={setPreviewPage}
+                onLimitChange={(nextLimit) => {
+                  setPreviewLimit(nextLimit);
+                  setPreviewPage(1);
+                }}
+              />
+            )}
           </div>
 
           {step === 3 && (

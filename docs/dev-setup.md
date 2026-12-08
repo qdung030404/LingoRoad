@@ -54,6 +54,8 @@ docker compose up -d postgres redis
 # Bước 1: Tạo file .env từ template (trong apps/backend)
 cd apps/backend
 cp .env.example .env   # (hoặc: Copy-Item .env.example .env trên PowerShell)
+# Lưu ý: đặt `ML_INTERNAL_TOKEN` trùng khớp với `LINGOROAD_ML_INTERNAL_TOKEN` trong `apps/ml/.env`
+# và tùy chọn `AI_CONFIG_ENCRYPTION_KEY` (khuyến nghị 32 bytes hex) để mã hóa API keys lưu trong DB.
 
 # Bước 2: Áp dụng migration cho database local
 npx prisma generate
@@ -64,6 +66,9 @@ npm run seed:demo
 npm run seed:learning
 npm run seed:grammar
 npm run seed:topic-vocab -- --from-json
+
+# Tạo tài khoản Quản trị viên (Admin Portal) nếu chưa có:
+node scripts/create-admin.cjs
 
 # Bước 3: Khởi chạy ứng dụng Backend:
 # Cách A - Từ thư mục apps/backend:
@@ -96,6 +101,7 @@ npm run ml:dev
 Hoặc thiết lập thủ công từ thư mục `apps/ml`:
 ```powershell
 cd apps/ml
+Copy-Item .env.example .env   # Đặt LINGOROAD_ML_INTERNAL_TOKEN khớp với ML_INTERNAL_TOKEN của Backend (bắt buộc cho /internal/*)
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -112,10 +118,11 @@ python -m venv .venv
 ### 4. Cấu hình & Chạy Web Admin Portal (Next.js)
 
 ```powershell
+Copy-Item apps/web-frontend/.env.example apps/web-frontend/.env.local
 npm run frontend:dev
 ```
 
-> 🌐 **Web Admin Portal chạy tại:** `http://localhost:3001`
+> 🌐 **Web Admin Portal chạy tại:** `http://localhost:3001` (quản trị cấu hình AI runtime tại `/admin/ai-config`).
 
 ---
 
@@ -165,6 +172,15 @@ cd apps/mobile
 flutter pub get
 flutter run --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://10.0.2.2:3000
 ```
+
+---
+
+### 6. Triển khai Cloud Run & Firebase Hosting
+
+Hệ thống cung cấp bộ script và cấu hình triển khai tự động lên Google Cloud Run (Backend + ML Service) và Firebase Hosting (Web Admin):
+
+- **Script điều phối**: `deploy_cloud.ps1` / `deploy_cloud.cmd` (tự động build qua `cloudbuild.backend.yaml` và `apps/ml/cloudbuild.ml.yaml`, kiểm tra `/health` và hỗ trợ `--WithHosting` với `firebase.json` / `.firebaserc`).
+- **Docker Compose**: Dùng `docker-compose.yml` để chạy đồng bộ `postgres`, `redis`, `ml` (có healthcheck) và `backend` trên máy chủ VM/Cloud bất kỳ (Azure, Oracle Cloud, VPS).
 
 ---
 

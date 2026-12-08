@@ -122,10 +122,7 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
     final validWordCount = words >= _minWords && !tooLong;
 
     return ListView(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.horizontal(context),
-        vertical: AppSpacing.md,
-      ),
+      padding: AppSpacing.screenHorizontal(context).add(AppSpacing.vertical16),
       children: [
         Container(
           padding: AppSpacing.cardPadding,
@@ -153,7 +150,7 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
                 AppSpacing.gapXs,
                 for (final g in prompt.targetGrammars)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    padding: AppSpacing.bottom4,
                     child: Text(
                       '• $g',
                       style: AppTextStyles.caption.copyWith(
@@ -189,10 +186,7 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
                   AppSpacing.gapSm,
                   Container(
                     key: const Key('levelUpWritingWordCounter'),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: AppSpacing.xs,
-                    ),
+                    padding: AppSpacing.chipSmPadding,
                     decoration: BoxDecoration(
                       color: tooLong
                           ? AppColors.error0
@@ -237,21 +231,21 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
                     borderRadius: AppRadius.cardSm,
                     borderSide: AppBorders.hairlineSide(),
                   ),
-                  focusedBorder: const OutlineInputBorder(
+                  focusedBorder: OutlineInputBorder(
                     borderRadius: AppRadius.cardSm,
-                    borderSide: BorderSide(
-                      color: AppColors.primary600,
+                    borderSide: AppBorders.side(
+                      AppColors.primary600,
                       width: 1.5,
                     ),
                   ),
                   errorBorder: const OutlineInputBorder(
                     borderRadius: AppRadius.cardSm,
-                    borderSide: BorderSide(color: AppColors.error200),
+                    borderSide: AppBorders.errorSide,
                   ),
-                  focusedErrorBorder: const OutlineInputBorder(
+                  focusedErrorBorder: OutlineInputBorder(
                     borderRadius: AppRadius.cardSm,
-                    borderSide: BorderSide(
-                      color: AppColors.error200,
+                    borderSide: AppBorders.side(
+                      AppColors.error200,
                       width: 1.5,
                     ),
                   ),
@@ -265,7 +259,7 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
                   decoration: BoxDecoration(
                     color: AppColors.error0,
                     borderRadius: AppRadius.cardSm,
-                    border: Border.all(color: AppColors.error50),
+                    border: AppBorders.solid(AppColors.error50),
                   ),
                   child: Text(
                     _errorMessage!,
@@ -310,18 +304,15 @@ class _CompletedWritingView extends StatelessWidget {
     final summaryVi = levelEval['summaryVi']?.toString() ?? '';
 
     return ListView(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.horizontal(context),
-        vertical: AppSpacing.md,
-      ),
+      padding: AppSpacing.screenHorizontal(context).add(AppSpacing.vertical16),
       children: [
         Container(
           padding: AppSpacing.allLg,
           decoration: BoxDecoration(
             color: passed ? AppColors.success0 : AppColors.warning0,
             borderRadius: AppRadius.cardRadius,
-            border: Border.all(
-              color: passed ? AppColors.primary300 : AppColors.warning200,
+            border: AppBorders.solid(
+              passed ? AppColors.primary300 : AppColors.warning200,
             ),
           ),
           child: Column(

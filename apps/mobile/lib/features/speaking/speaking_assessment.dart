@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../learning/learning_widgets.dart';
 import 'speaking_repository.dart';
@@ -91,10 +94,10 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
       children: [
         Container(
           key: const Key('speaking-summary'),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
+          padding: AppSpacing.allMd,
+          decoration: const BoxDecoration(
             color: AppColors.primary25,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.cardRadius,
           ),
           child: Row(
             children: [
@@ -106,7 +109,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                       InkWell(
                         key: const Key('speakingScorePolicy'),
                         onTap: showScoringPolicy,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: AppRadius.tagRadius,
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 48),
                           child: Row(
@@ -117,7 +120,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                                   style: designHeading(18),
                                 ),
                               ),
-                              const SizedBox(width: 4),
+                              AppSpacing.gapW4,
                               const Icon(
                                 Icons.info_outline_rounded,
                                 size: 18,
@@ -129,17 +132,14 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                       )
                     else
                       Text('Kết quả phát âm', style: designHeading(18)),
-                    const SizedBox(height: 12),
+                    AppSpacing.gapH12,
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
+                      padding: AppSpacing.chipSmPadding,
                       decoration: BoxDecoration(
                         color: flagged > 0
                             ? AppColors.warning0
                             : AppColors.primary100,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: AppRadius.tagRadius,
                       ),
                       child: Text(
                         '$flagged từ cần luyện',
@@ -155,7 +155,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                   ],
                 ),
               ),
-              const SizedBox(width: 16),
+              AppSpacing.gapW16,
               SizedBox(
                 key: const Key('speaking-summary-circle'),
                 width: 92,
@@ -173,7 +173,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: AppSpacing.all12,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Column(
@@ -203,13 +203,16 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        AppSpacing.gapH16,
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.grey100),
+          padding: AppSpacing.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          decoration: const BoxDecoration(
+            color: AppColors.white,
+            borderRadius: AppRadius.cardRadius,
+            border: AppBorders.subtle,
           ),
           child: Column(
             children: [
@@ -225,7 +228,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                 Container(
                   key: ValueKey('speaking-score-${entry.key}'),
                   constraints: const BoxConstraints(minHeight: 48),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: AppSpacing.symmetric(vertical: AppSpacing.sm),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -239,7 +242,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                                 style: designText(14, color: AppColors.grey800),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            AppSpacing.gapW12,
                             Expanded(
                               child: Text(
                                 assessmentScoreText(result[entry.key]),
@@ -258,9 +261,9 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      AppSpacing.gapH8,
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: AppRadius.xxsRadius,
                         child: LinearProgressIndicator(
                           key: ValueKey('speaking-score-bar-${entry.key}'),
                           value: (score(entry.key) ?? 0) / 100,
@@ -275,7 +278,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
         if (result['assessmentCompleteness'] == 'partial') ...[
           Text(
             'Đánh giá chưa đầy đủ',
@@ -285,18 +288,18 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
               color: AppColors.warning300,
             ),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
         ],
         if (result['schemaVersion'] != 2 && result['schemaVersion'] != 3) ...[
           Text(
             'Kết quả theo phiên bản đánh giá trước',
             style: designText(12, color: AppColors.grey800),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
         ],
         if (widget.audioPath != null) ...[
           resultAudio(),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
         ],
         if (isTopic && widget.showContent) ...[
           SpeakingContentAssessment(
@@ -305,7 +308,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                 : {},
           ),
           if (widget.contentAction != null) widget.contentAction!,
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
         ],
         if (widget.showDetails) referenceCard(words, feedback),
       ],
@@ -398,20 +401,20 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
     return InkWell(
       key: ValueKey('speaking-word-$index'),
       onTap: () => showWord(word, index),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadius.cardSm,
       child: Container(
         constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: AppSpacing.tilePadding,
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadius.cardSm,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (needsPractice) ...[
               Icon(Icons.info_outline_rounded, size: 16, color: foreground),
-              const SizedBox(width: 6),
+              AppSpacing.gapW6,
             ],
             Flexible(
               child: Text(
@@ -423,7 +426,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             Text(
               detail,
               style: designText(
@@ -510,19 +513,19 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
         ),
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: AppSpacing.all12,
             decoration: speakingReviewSpeechDecoration,
             child: annotatedText,
           ),
           if (showTranscript) ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             SpeakingReviewExpansionTile(
               key: const Key('speakingTranscript'),
               title: 'Xem lời nhận diện',
               icon: Icons.short_text_rounded,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: AppSpacing.all12,
                   decoration: speakingReviewSpeechDecoration,
                   child: recognizedText,
                 ),
@@ -556,12 +559,12 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
       if (monotone)
         Text(
           compactAnnotations ? '≈ Giọng đều' : '~ Giọng đều',
-          style: designText(12, color: const Color(0xFF70539A)),
+          style: designText(12, color: AppColors.violet500),
         ),
       if (showTranscript)
         ExpansionTile(
           key: const Key('speakingTranscript'),
-          tilePadding: EdgeInsets.zero,
+          tilePadding: AppSpacing.zero,
           shape: const Border(),
           collapsedShape: const Border(),
           title: Text(
@@ -574,10 +577,10 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
         ),
       if (feedback.isNotEmpty && !widget.inlineDetails)
         Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
+          padding: AppSpacing.all12,
+          decoration: const BoxDecoration(
             color: AppColors.grey25,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.cardSm,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -587,7 +590,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                 color: AppColors.primary700,
                 size: 20,
               ),
-              const SizedBox(width: 8),
+              AppSpacing.gapW8,
               Expanded(
                 child: Text(
                   feedback,
@@ -643,10 +646,13 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
           token.wordIndex!,
           allowMissingBreak: allowMissingBreak,
         ),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: AppRadius.xxsRadius,
         child: Container(
           constraints: BoxConstraints(minHeight: 48, maxWidth: maxWidth),
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+          padding: AppSpacing.symmetric(
+            horizontal: AppSpacing.xxs,
+            vertical: AppSpacing.sm,
+          ),
           decoration: BoxDecoration(
             color: marked
                 ? (insertion
@@ -654,8 +660,8 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                       : omission
                       ? AppColors.grey50
                       : AppColors.warning0)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(4),
+                : AppColors.transparent,
+            borderRadius: AppRadius.xxsRadius,
           ),
           child: Text.rich(
             TextSpan(
@@ -663,7 +669,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                 if (breakIssues.contains('UnexpectedBreak'))
                   TextSpan(
                     text: compactAnnotations ? '| ' : '│ ',
-                    style: designText(18, color: const Color(0xFFB66A00)),
+                    style: designText(18, color: AppColors.amber700),
                   ),
                 if (breakIssues.contains('MissingBreak'))
                   TextSpan(
@@ -672,7 +678,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                       18,
                       color: compactAnnotations
                           ? AppColors.primary700
-                          : const Color(0xFF70539A),
+                          : AppColors.violet500,
                     ),
                   ),
                 TextSpan(

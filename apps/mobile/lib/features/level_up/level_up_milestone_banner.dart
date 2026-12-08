@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -38,8 +39,8 @@ class LevelUpHomeCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isInProgress ? AppColors.warning0 : AppColors.primary25,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(
-          color: isInProgress ? AppColors.warning200 : AppColors.primary300,
+        border: AppBorders.solid(
+          isInProgress ? AppColors.warning200 : AppColors.primary300,
         ),
         boxShadow: AppShadows.level1,
       ),
@@ -181,8 +182,8 @@ class LevelUpMilestoneBanner extends StatelessWidget {
     }
 
     final List<Color> gradientColors = onCooldown
-        ? const [AppColors.grey0, Color(0xFFFFFAF0)]
-        : const [AppColors.grey0, Color(0xFFF1FBF5)];
+        ? const [AppColors.grey0, AppColors.amber15]
+        : const [AppColors.grey0, AppColors.mint60];
     final Color borderColor = onCooldown
         ? AppColors.warning200
         : (isReady || hasActive ? AppColors.primary300 : AppColors.primary200);
@@ -198,7 +199,12 @@ class LevelUpMilestoneBanner extends StatelessWidget {
     return Container(
       key: const Key('levelUpMilestoneBanner'),
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.s14,
+        AppSpacing.s13,
+        AppSpacing.s14,
+        AppSpacing.s13,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -206,9 +212,9 @@ class LevelUpMilestoneBanner extends StatelessWidget {
           colors: gradientColors,
         ),
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: borderColor, width: 1.2),
+        border: AppBorders.solid(borderColor, width: 1.2),
         boxShadow: [
-          BoxShadow(
+          AppShadows.box(
             color: AppColors.primary900.withValues(alpha: 0.06),
             blurRadius: 14,
             offset: const Offset(0, 4),
@@ -233,9 +239,9 @@ class LevelUpMilestoneBanner extends StatelessWidget {
                         ? const [AppColors.warning200, AppColors.warning300]
                         : const [AppColors.primary600, AppColors.primary800],
                   ),
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: AppRadius.cardCompactRadius,
                   boxShadow: [
-                    BoxShadow(
+                    AppShadows.box(
                       color: (onCooldown
                               ? AppColors.warning200
                               : AppColors.primary700)
@@ -247,7 +253,7 @@ class LevelUpMilestoneBanner extends StatelessWidget {
                 ),
                 child: Icon(badgeIcon, color: AppColors.grey0, size: 22),
               ),
-              const SizedBox(width: 12),
+              AppSpacing.gapW12,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -258,17 +264,17 @@ class LevelUpMilestoneBanner extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: AppSpacing.symmetric(
                             horizontal: 8.5,
-                            vertical: 3,
+                            vertical: AppSpacing.s3,
                           ),
                           decoration: BoxDecoration(
                             color: onCooldown
                                 ? AppColors.warning0
                                 : AppColors.primary25,
                             borderRadius: AppRadius.pill,
-                            border: Border.all(
-                              color: onCooldown
+                            border: AppBorders.solid(
+                              onCooldown
                                   ? AppColors.warning200
                                   : AppColors.primary200,
                             ),
@@ -300,7 +306,7 @@ class LevelUpMilestoneBanner extends StatelessWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 5),
+                    AppSpacing.gapH5,
                     Text(
                       title,
                       style: AppTextStyles.bodyStrong.copyWith(
@@ -310,7 +316,7 @@ class LevelUpMilestoneBanner extends StatelessWidget {
                         height: 1.25,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    AppSpacing.gapH3,
                     Text(
                       subtitle,
                       style: AppTextStyles.caption.copyWith(
@@ -325,7 +331,7 @@ class LevelUpMilestoneBanner extends StatelessWidget {
             ],
           ),
           if (effectiveTotal > 0 || hasActive) ...[
-            const SizedBox(height: 11),
+            AppSpacing.gapH11,
             ClipRRect(
               borderRadius: AppRadius.pill,
               child: LinearProgressIndicator(
@@ -340,9 +346,9 @@ class LevelUpMilestoneBanner extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           SizedBox(
-            height: 44,
+            height: AppSpacing.s44,
             width: double.infinity,
             child: onCooldown
                 ? OutlinedButton(
@@ -351,18 +357,18 @@ class LevelUpMilestoneBanner extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       backgroundColor: AppColors.grey0,
                       foregroundColor: AppColors.grey900,
-                      side: const BorderSide(color: AppColors.grey200),
-                      shape: RoundedRectangleBorder(
+                      side: AppBorders.outlineSide,
+                      shape: const RoundedRectangleBorder(
                         borderRadius: AppRadius.buttonRadius,
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: AppSpacing.screenPadding,
                     ),
                     child: Text(
                       buttonText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.button.copyWith(
-                        fontSize: 14,
+                        fontSize: AppTextSizes.base,
                         fontWeight: FontWeight.w600,
                         color: AppColors.grey900,
                       ),
@@ -375,12 +381,12 @@ class LevelUpMilestoneBanner extends StatelessWidget {
                       backgroundColor: isReady || hasActive
                           ? AppColors.primary700
                           : AppColors.grey900,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.white,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(
+                      shape: const RoundedRectangleBorder(
                         borderRadius: AppRadius.buttonRadius,
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      padding: AppSpacing.horizontal18,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -392,10 +398,10 @@ class LevelUpMilestoneBanner extends StatelessWidget {
                               : Icons.bolt_rounded,
                           size: 17,
                           color: isReady
-                              ? const Color(0xFFFDE68A)
+                              ? AppColors.amber90
                               : AppColors.primary300,
                         ),
-                        const SizedBox(width: 7),
+                        AppSpacing.gapW7,
                         Flexible(
                           child: Text(
                             buttonText,
@@ -404,16 +410,16 @@ class LevelUpMilestoneBanner extends StatelessWidget {
                             style: AppTextStyles.button.copyWith(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              color: AppColors.white,
                               height: 1.2,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        AppSpacing.gapW6,
                         Icon(
                           Icons.arrow_forward_rounded,
                           size: 17,
-                          color: Colors.white.withValues(alpha: 0.85),
+                          color: AppColors.white.withValues(alpha: 0.85),
                         ),
                       ],
                     ),

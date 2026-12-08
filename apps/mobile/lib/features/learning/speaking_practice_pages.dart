@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../speaking/speaking_controller.dart';
@@ -69,7 +71,7 @@ class MicrophonePreviewPage extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           CustomAppButton(
             text: 'Không tiện nói lúc này',
             isSecondary: true,
@@ -78,7 +80,7 @@ class MicrophonePreviewPage extends StatelessWidget {
         ],
       ),
       child: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 80),
+        padding: AppSpacing.symmetric(horizontal: 24, vertical: 80),
         children: [
           Center(
             child: Container(
@@ -86,9 +88,9 @@ class MicrophonePreviewPage extends StatelessWidget {
               height: 96,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.grey200, width: 2),
+                border: AppBorders.solid(AppColors.grey200, width: 2),
               ),
               child: const FigmaAsset(
                 'microphone/imgVuesaxOutlineMicrophone2',
@@ -96,13 +98,13 @@ class MicrophonePreviewPage extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          AppSpacing.gapH24,
           Text(
             'Cho phép dùng micro\nđể luyện nói',
             textAlign: TextAlign.center,
             style: designHeading(24),
           ),
-          const SizedBox(height: 28),
+          AppSpacing.gapH28,
           Text(
             speaking == null
                 ? 'Bản xem trước dùng bản thu mẫu. Micro của thiết bị không được sử dụng.'
@@ -110,7 +112,7 @@ class MicrophonePreviewPage extends StatelessWidget {
             textAlign: TextAlign.center,
             style: designText(18, color: AppColors.grey800, height: 1.5),
           ),
-          const SizedBox(height: 24),
+          AppSpacing.gapH24,
           for (final s in [
             speaking == null
                 ? 'Chỉ ghi âm khi bạn chạm nút trong bản chính thức'
@@ -120,12 +122,12 @@ class MicrophonePreviewPage extends StatelessWidget {
                 : 'Chấm phát âm và lưu kết quả theo tài khoản',
           ])
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: AppSpacing.bottom12,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const FigmaAsset('microphone/imgCheck', size: 20),
-                  const SizedBox(width: 12),
+                  AppSpacing.gapW12,
                   Expanded(child: learningBody(s, size: 18)),
                 ],
               ),
@@ -277,7 +279,7 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                         ),
                         child: IntrinsicHeight(
                           child: Padding(
-                            padding: const EdgeInsets.all(16),
+                            padding: AppSpacing.allMd,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
@@ -293,7 +295,7 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                     style: designHeading(32, height: 1),
                                   ),
                                 ),
-                                const SizedBox(height: 12),
+                                AppSpacing.gapH12,
                                 if (index < 3 && stage == _SpeakingStage.ready)
                                   Center(
                                     child: SampleAudio(
@@ -303,7 +305,7 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                   ),
                                 if (index >= 3 &&
                                     stage != _SpeakingStage.recorded) ...[
-                                  const SizedBox(height: 24),
+                                  AppSpacing.gapH24,
                                   Center(
                                     child: _PreparationClock(
                                       recording:
@@ -312,9 +314,9 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                     ),
                                   ),
                                   if (stage == _SpeakingStage.ready) ...[
-                                    const SizedBox(height: 24),
+                                    AppSpacing.gapH24,
                                     learningHeading('Gợi ý từ', size: 18),
-                                    const SizedBox(height: 12),
+                                    AppSpacing.gapH12,
                                     Wrap(
                                       spacing: 8,
                                       runSpacing: 8,
@@ -327,14 +329,14 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                           LearningPill(t),
                                       ],
                                     ),
-                                    const SizedBox(height: 12),
+                                    AppSpacing.gapH12,
                                     learningBody(
                                       'Cấu trúc: First...Then..Finally',
                                     ),
                                   ],
                                 ],
                                 if (stage == _SpeakingStage.recorded) ...[
-                                  const SizedBox(height: 12),
+                                  AppSpacing.gapH12,
                                   LearningCard(
                                     children: [
                                       learningHeading('Bản ghi mẫu', size: 18),
@@ -355,13 +357,13 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                   ),
                                 ],
                                 const Spacer(),
-                                const SizedBox(height: 32),
+                                AppSpacing.gapH32,
                                 if (stage != _SpeakingStage.recorded &&
                                     !(index >= 3 &&
                                         stage == _SpeakingStage.ready)) ...[
                                   if (stage == _SpeakingStage.recording) ...[
                                     const PreviewWaveform(),
-                                    const SizedBox(height: 24),
+                                    AppSpacing.gapH24,
                                   ],
                                   Center(
                                     child: Tooltip(
@@ -384,11 +386,8 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                                 stage ==
                                                     _SpeakingStage.recording
                                                 ? AppColors.grey900
-                                                : Colors.white,
-                                            border: Border.all(
-                                              color: AppColors.grey900,
-                                              width: 2,
-                                            ),
+                                                : AppColors.white,
+                                            border: AppBorders.solid(AppColors.grey900, width: 2),
                                           ),
                                           child: FigmaAsset(
                                             stage == _SpeakingStage.recording
@@ -404,7 +403,7 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 24),
+                                  AppSpacing.gapH24,
                                   Text(
                                     stage == _SpeakingStage.recording
                                         ? 'Chạm để dừng'
@@ -417,7 +416,7 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                       weight: FontWeight.w600,
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
+                                  AppSpacing.gapH4,
                                   if (stage == _SpeakingStage.ready)
                                     TextButton(
                                       onPressed: next,
@@ -425,7 +424,7 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                         'Không tiện nói lúc này',
                                         style: designText(
                                           18,
-                                          color: const Color(0xFFDE1B0C),
+                                          color: AppColors.error180,
                                         ),
                                       ),
                                     ),
@@ -442,7 +441,7 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
     );
   }
   Widget feedback() => ListView(
-    padding: const EdgeInsets.all(16),
+    padding: AppSpacing.allMd,
     children: [
       PreviewProgress(
         index: index,
@@ -463,7 +462,7 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
           ),
         ],
       ),
-      const SizedBox(height: 24),
+      AppSpacing.gapH24,
       const FeedbackRow(title: 'Đúng chủ đề'),
       const FeedbackRow(title: 'Có 2 ý', detail: 'Thử thêm một ý về buổi tối'),
       const FeedbackRow(
@@ -471,7 +470,7 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
         detail: 'Thêm từ nối để nói tự nhiên hơn',
         warning: true,
       ),
-      const SizedBox(height: 12),
+      AppSpacing.gapH12,
       learningBody(
         'Phản hồi mẫu, không phân tích giọng nói của bạn. Nếu hệ thống nghe sai, đánh giá có thể lệch.',
         size: 16,
@@ -520,7 +519,7 @@ class _PreparationClock extends StatelessWidget {
                 recording ? '0:${seconds.toString().padLeft(2, '0')}' : '0:12',
                 style: designHeading(32, height: 1),
               ),
-              const SizedBox(height: 4),
+              AppSpacing.gapH4,
               Text(
                 recording ? 'Còn ${30 - seconds} giây' : 'Chuẩn bị',
                 style: designText(16, color: AppColors.grey800, height: 1.5),
@@ -546,9 +545,9 @@ class FeedbackRow extends StatelessWidget {
   final bool warning, colored;
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(8, 16, 16, 16),
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: AppColors.grey500)),
+    padding: AppSpacing.fromLTRB(8, 16, 16, 16),
+    decoration: BoxDecoration(
+      border: Border(bottom: AppBorders.side(AppColors.grey500)),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,14 +556,14 @@ class FeedbackRow extends StatelessWidget {
           '${colored ? 'writing-result' : 'speaking-feedback'}/${warning ? 'imgVuesaxOutlineInfoCircle' : 'imgVuesaxOutlineTickCircle'}',
           size: 28,
         ),
-        const SizedBox(width: 12),
+        AppSpacing.gapW12,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title, style: designText(16, weight: FontWeight.w500)),
               if (detail != null) ...[
-                const SizedBox(height: 4),
+                AppSpacing.gapH4,
                 learningBody(detail!, size: 14),
               ],
             ],

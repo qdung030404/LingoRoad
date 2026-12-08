@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/history_controls.dart';
@@ -55,7 +58,7 @@ Future<void> showNotificationsSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  backgroundColor: Colors.transparent,
+  backgroundColor: AppColors.transparent,
   barrierColor: AppColors.grey900.withValues(alpha: .36),
   sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
       ? AnimationStyle.noAnimation
@@ -215,7 +218,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           },
           child: Material(
             color: AppColors.grey25,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: AppRadius.topXl,
             clipBehavior: Clip.antiAlias,
             child: ScaffoldMessenger(
               key: _messengerKey,
@@ -231,7 +234,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                       Expanded(child: _buildBody(context, ctrl)),
                       if (_selecting)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+                          padding: AppSpacing.fromLTRB(AppSpacing.s12, AppSpacing.s6, AppSpacing.s12, AppSpacing.sm),
                           child: HistorySelectionBar(
                             count: _selected.length,
                             itemLabel: 'thông báo',
@@ -258,7 +261,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
     final header = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(height: 10),
+        AppSpacing.gapH10,
         Center(
           child: Container(
             key: const Key('notificationsSheetHandle'),
@@ -283,7 +286,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
 
   Widget _buildHeader(BuildContext context, NotificationController ctrl) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+      padding: AppSpacing.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.s12, AppSpacing.sm),
       child: Row(
         children: [
           Expanded(
@@ -291,7 +294,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
               'Thông báo',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: designHeading(20, color: AppColors.grey900, height: 1.25),
+              style: designHeading(AppTextSizes.headline, color: AppColors.grey900, height: 1.25),
             ),
           ),
           if (!_selecting && (ctrl.unreadCount > 0 || ctrl.markingAll)) ...[
@@ -309,11 +312,11 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                 fixedSize: const Size.square(48),
                 backgroundColor: AppColors.grey0,
                 foregroundColor: AppColors.primary700,
-                side: const BorderSide(color: AppColors.grey100),
+                side: AppBorders.subtleSide,
               ),
               icon: const Icon(Icons.done_all_rounded),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
           ],
           if (_selecting || ctrl.items.isNotEmpty)
             HistorySelectionAction(
@@ -326,7 +329,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                   : () => setState(() => _selecting = true),
             ),
           if (!_selecting) ...[
-            const SizedBox(width: 4),
+            AppSpacing.gapW4,
             IconButton(
               key: const Key('notificationsCloseButton'),
               tooltip: 'Đóng thông báo',
@@ -344,27 +347,23 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
 
   Widget _buildPreviewNotice() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: AppSpacing.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.s12),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
+        padding: AppSpacing.tileSmPadding,
+        decoration: const BoxDecoration(
           color: AppColors.primary25,
           borderRadius: AppRadius.cardSm,
-          border: Border.all(color: AppColors.primary100),
+          border: AppBorders.primarySoft,
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.info_outline_rounded,
-              size: 16,
-              color: AppColors.primary700,
-            ),
-            const SizedBox(width: 8),
+            const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.primary700),
+            AppSpacing.gapW8,
             Expanded(
               child: Text(
                 'Chế độ xem trước · Thông báo minh họa dữ liệu mẫu',
                 style: designText(
-                  12,
+                  AppTextSizes.sm,
                   weight: FontWeight.w500,
                   color: AppColors.primary800,
                   height: 1.35,
@@ -385,10 +384,10 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const CircularProgressIndicator(color: AppColors.primary500),
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             Text(
               'Đang tải thông báo...',
-              style: designText(14, color: AppColors.grey800),
+              style: designText(AppTextSizes.base, color: AppColors.grey800),
             ),
           ],
         ),
@@ -401,7 +400,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
         onRefresh: ctrl.refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
+          padding: AppSpacing.fromLTRB(AppSpacing.md, AppSpacing.xl, AppSpacing.md, AppSpacing.lg),
           children: [_buildErrorState(ctrl)],
         ),
       );
@@ -413,7 +412,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
         onRefresh: ctrl.refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 48, 16, 24),
+          padding: AppSpacing.fromLTRB(AppSpacing.md, AppSpacing.xxl, AppSpacing.md, AppSpacing.lg),
           children: [_buildEmptyState()],
         ),
       );
@@ -426,7 +425,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
       onRefresh: ctrl.refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: AppSpacing.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
         children: [
           if (update != null) ...[
             AppUpdateNoticeSection(
@@ -435,22 +434,20 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
               enabled: !ctrl.hiding,
               onInstall: () => _handleTapAppUpdate(context, ctrl, update),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
           ],
           if (ctrl.loading && ctrl.items.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 32),
+              padding: AppSpacing.symmetric(vertical: AppSpacing.xl),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const CircularProgressIndicator(
-                      color: AppColors.primary500,
-                    ),
-                    const SizedBox(height: 12),
+                    const CircularProgressIndicator(color: AppColors.primary500),
+                    AppSpacing.gapH12,
                     Text(
                       'Đang tải thông báo...',
-                      style: designText(14, color: AppColors.grey800),
+                      style: designText(AppTextSizes.base, color: AppColors.grey800),
                     ),
                   ],
                 ),
@@ -463,14 +460,14 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           else ...[
             if (ctrl.error != null) ...[
               _buildInlineError(ctrl),
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
             ],
             for (var i = 0; i < ctrl.items.length; i++) ...[
-              if (i > 0) const SizedBox(height: 10),
+              if (i > 0) AppSpacing.gapH10,
               _buildNotificationCard(ctrl.items[i]),
             ],
             if (ctrl.hasMore) ...[
-              const SizedBox(height: 16),
+              AppSpacing.gapH16,
               CustomAppButton(
                 key: const Key('notificationsLoadMore'),
                 text: 'Tải thêm',
@@ -489,11 +486,11 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
 
   Widget _buildErrorState(NotificationController ctrl) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: AppSpacing.allLg,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -513,22 +510,22 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
               color: AppColors.error200,
             ),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           Text(
             'Không tải được thông báo',
             textAlign: TextAlign.center,
-            style: designHeading(18, color: AppColors.grey900),
+            style: designHeading(AppTextSizes.title, color: AppColors.grey900),
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           Semantics(
             liveRegion: true,
             child: Text(
               ctrl.error ?? 'Vui lòng kiểm tra kết nối mạng và thử lại.',
               textAlign: TextAlign.center,
-              style: designText(14, color: AppColors.grey800, height: 1.45),
+              style: designText(AppTextSizes.base, color: AppColors.grey800, height: 1.45),
             ),
           ),
-          const SizedBox(height: 20),
+          AppSpacing.gapH20,
           CustomAppButton(
             key: const Key('notificationsRetryButton'),
             text: 'Thử lại',
@@ -541,24 +538,20 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
 
   Widget _buildInlineError(NotificationController ctrl) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
+      padding: AppSpacing.tileCompactPadding,
+      decoration: const BoxDecoration(
         color: AppColors.error0,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: AppColors.error25),
+        border: AppBorders.errorSoft,
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.error_outline_rounded,
-            size: 18,
-            color: AppColors.error200,
-          ),
-          const SizedBox(width: 8),
+          const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.error200),
+          AppSpacing.gapW8,
           Expanded(
             child: Text(
               ctrl.error ?? 'Có lỗi xảy ra. Vui lòng thử lại.',
-              style: designText(13, color: AppColors.error300, height: 1.35),
+              style: designText(AppTextSizes.mdSm, color: AppColors.error300, height: 1.35),
             ),
           ),
           TextButton(
@@ -566,7 +559,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.error200,
               minimumSize: const Size(48, 48),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: AppSpacing.horizontalSm,
             ),
             child: const Text('Thử lại'),
           ),
@@ -577,11 +570,11 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
 
   Widget _buildEmptyState() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      decoration: BoxDecoration(
+      padding: AppSpacing.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xl),
+      decoration: const BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -590,27 +583,20 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             width: 64,
             height: 64,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: AppColors.primary25,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.notifications_none_rounded,
-              size: 32,
-              color: AppColors.primary600,
-            ),
+            decoration: const BoxDecoration(color: AppColors.primary25, shape: BoxShape.circle),
+            child: const Icon(Icons.notifications_none_rounded, size: 32, color: AppColors.primary600),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           Text(
             'Chưa có thông báo nào',
             textAlign: TextAlign.center,
-            style: designHeading(18, color: AppColors.grey900),
+            style: designHeading(AppTextSizes.title, color: AppColors.grey900),
           ),
-          const SizedBox(height: 8),
+          AppSpacing.gapH8,
           Text(
             'Lộ trình học mỗi ngày, nhắc ôn từ vựng và kết quả bài luyện sẽ hiện tại đây.',
             textAlign: TextAlign.center,
-            style: designText(14, color: AppColors.grey800, height: 1.45),
+            style: designText(AppTextSizes.base, color: AppColors.grey800, height: 1.45),
           ),
         ],
       ),
@@ -647,17 +633,11 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
               ? AppColors.grey0
               : AppColors.grey5,
           borderRadius: AppRadius.cardRadius,
-          border: Border.all(
-            color: selected
-                ? AppColors.primary200
-                : unread
-                ? AppColors.primary100
-                : AppColors.grey100,
-          ),
+          border: selected ? AppBorders.primaryLight : unread ? AppBorders.primarySoft : AppBorders.subtle,
           boxShadow: unread ? AppShadows.level1 : null,
         ),
         child: Material(
-          color: Colors.transparent,
+          color: AppColors.transparent,
           borderRadius: AppRadius.cardRadius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -678,12 +658,12 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: AppSpacing.all14,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     NotificationTypeIcon(type: item.type, size: 42),
-                    const SizedBox(width: 12),
+                    AppSpacing.gapW12,
                     Expanded(
                       child: ExcludeSemantics(
                         excluding: !_selecting,
@@ -697,7 +677,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                   child: Text(
                                     item.title,
                                     style: designText(
-                                      15,
+                                      AppTextSizes.lg,
                                       weight: unread
                                           ? FontWeight.w600
                                           : FontWeight.w500,
@@ -707,12 +687,12 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                   ),
                                 ),
                                 if (unread) ...[
-                                  const SizedBox(width: 8),
+                                  AppSpacing.gapW8,
                                   Container(
                                     key: Key('notificationUnreadDot_${item.id}'),
                                     width: 8,
                                     height: 8,
-                                    margin: const EdgeInsets.only(top: 6),
+                                    margin: AppSpacing.top6,
                                     decoration: const BoxDecoration(
                                       color: AppColors.primary500,
                                       shape: BoxShape.circle,
@@ -721,18 +701,18 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                 ],
                               ],
                             ),
-                            const SizedBox(height: 4),
+                            AppSpacing.gapH4,
                             Text(
                               item.body,
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: designText(
-                                14,
+                                AppTextSizes.base,
                                 color: AppColors.grey800,
                                 height: 1.45,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            AppSpacing.gapH8,
                             Row(
                               children: [
                                 Expanded(
@@ -741,7 +721,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: designText(
-                                      12,
+                                      AppTextSizes.sm,
                                       color: AppColors.grey500,
                                       height: 1.3,
                                     ),
@@ -762,7 +742,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                       ),
                     ),
                     if (_selecting) ...[
-                      const SizedBox(width: 12),
+                      AppSpacing.gapW12,
                       SizedBox.square(
                         dimension: 24,
                         child: HistorySelectionMark(

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -69,9 +71,9 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
     if (phonetic.isEmpty && pos.isEmpty && cefr.isEmpty) {
       return const SizedBox.shrink();
     }
-    const pad = EdgeInsets.symmetric(horizontal: 8, vertical: 3);
+    const pad = AppSpacing.pillSmPadding;
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: AppSpacing.top6,
       child: Wrap(
         spacing: 6,
         runSpacing: 6,
@@ -81,27 +83,27 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
             Container(
               key: const Key('tutorVocabPhoneticPill'),
               padding: pad,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.grey25,
                 borderRadius: AppRadius.pill,
-                border: Border.all(color: AppColors.grey100),
+                border: AppBorders.subtle,
               ),
               child: Text(
                 phonetic,
-                style: designText(
-                  12.5,
+                style: AppTextStyles.ipa(
+                  fontSize: AppTextSizes.smPlus,
                   color: AppColors.grey700,
-                ).copyWith(fontFamily: 'Inter'),
+                ),
               ),
             ),
           if (pos.isNotEmpty)
             Container(
               key: const Key('tutorVocabPosBadge'),
               padding: pad,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.primary25,
                 borderRadius: AppRadius.pill,
-                border: Border.all(color: AppColors.primary100),
+                border: AppBorders.primarySoft,
               ),
               child: Text(
                 pos,
@@ -115,10 +117,10 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
           if (cefr.isNotEmpty)
             Container(
               padding: pad,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.grey25,
                 borderRadius: AppRadius.pill,
-                border: Border.all(color: AppColors.grey200),
+                border: AppBorders.outline,
               ),
               child: Text(
                 cefr,
@@ -144,11 +146,11 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
     return Container(
       key: const Key('tutorVocabExampleBox'),
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
+      padding: AppSpacing.all12,
+      decoration: const BoxDecoration(
         color: AppColors.grey25,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,12 +235,12 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
     final exampleEn = card.exampleEn.trim();
 
     return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: AppSpacing.top8,
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.grey0,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -348,11 +350,11 @@ class TutorLessonCardView extends StatelessWidget {
       };
 
   Widget _pill(String text, Color bg, Color fg, [Color? border]) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    padding: AppSpacing.pillSmPadding,
     decoration: BoxDecoration(
       color: bg,
       borderRadius: AppRadius.pill,
-      border: border == null ? null : Border.all(color: border),
+      border: border == null ? null : AppBorders.solid(border),
     ),
     child: Text(text, style: designText(12, weight: FontWeight.w600, color: fg)),
   );
@@ -366,12 +368,12 @@ class TutorLessonCardView extends StatelessWidget {
         : 'CEFR ${rawCefr.isEmpty ? 'A1' : rawCefr}';
 
     return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: AppSpacing.top8,
       padding: AppSpacing.cardPadding,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColors.grey5,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.grey100),
+        border: AppBorders.subtle,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -382,13 +384,13 @@ class TutorLessonCardView extends StatelessWidget {
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.primary25,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: AppRadius.smRadius,
                 ),
                 child: Icon(meta.icon, size: 20, color: AppColors.primary700),
               ),
-              const SizedBox(width: 12),
+              AppSpacing.gapW12,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

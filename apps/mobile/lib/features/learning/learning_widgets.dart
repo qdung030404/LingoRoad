@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -53,7 +55,7 @@ class PreviewSurface extends StatelessWidget {
               right: 16,
               child: IgnorePointer(
                 child: Material(
-                  color: Colors.transparent,
+                  color: AppColors.transparent,
                   child: Text(
                     'Dữ liệu mẫu',
                     style: designText(10, color: AppColors.grey800),
@@ -80,12 +82,12 @@ class LearningCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = FigmaCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      padding: AppSpacing.sheetPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) SizedBox(height: gap),
+            if (i > 0) AppSpacing.gapH(gap),
             children[i],
           ],
         ],
@@ -123,25 +125,20 @@ class LearningPill extends StatelessWidget {
   final Color? color, fill;
   @override
   Widget build(BuildContext context) => Material(
-    color: fill ?? (selected ? AppColors.primary25 : Colors.white),
+    color: fill ?? (selected ? AppColors.primary25 : AppColors.white),
     shape: RoundedRectangleBorder(
       borderRadius: small ? AppRadius.tagRadius : AppRadius.buttonRadius,
-      side: BorderSide(
-        color: selected ? AppColors.primary500 : (fill ?? AppColors.grey200),
-      ),
+      side: AppBorders.side(selected ? AppColors.primary500 : (fill ?? AppColors.grey200)),
     ),
     child: InkWell(
       onTap: onTap,
       borderRadius: small ? AppRadius.tagRadius : AppRadius.buttonRadius,
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: small ? 12 : 20,
-          vertical: small ? 9 : 11,
-        ),
+        padding: AppSpacing.symmetric(horizontal: small ? 12 : 20, vertical: small ? 9 : 11),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[icon!, const SizedBox(width: 8)],
+            if (icon != null) ...[icon!, AppSpacing.gapW8],
             Flexible(
               child: Text(
                 text,
@@ -170,16 +167,16 @@ class PreviewLevelBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
-    borderRadius: const BorderRadius.all(Radius.circular(AppRadius.xs)),
+    borderRadius: const BorderRadius.all(AppRadius.xsPoint),
     child: Container(
       height: 40,
       width: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: AppSpacing.horizontal10,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.primary25,
-        border: Border.all(color: AppColors.primary200),
-        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.xs)),
+        border: AppBorders.primaryLight,
+        borderRadius: const BorderRadius.all(AppRadius.xsPoint),
       ),
       child: Text(
         label,
@@ -225,7 +222,7 @@ class PreviewToolbar extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(width: 8),
+      AppSpacing.gapW8,
       Expanded(
         child: CustomAppButton(
           text: '${index + 1}/$total',
@@ -240,7 +237,7 @@ class PreviewToolbar extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(width: 8),
+      AppSpacing.gapW8,
       Expanded(
         child: CustomAppButton(
           key: const Key('previewNext'),
@@ -279,7 +276,7 @@ class PreviewProgress extends StatelessWidget {
                 backgroundColor: AppColors.grey200,
               ),
             ),
-            const SizedBox(width: 12),
+            AppSpacing.gapW12,
             Expanded(child: Container(height: 4, color: AppColors.grey200)),
           ],
         )
@@ -293,7 +290,7 @@ class PreviewProgress extends StatelessWidget {
             color: AppColors.primary500,
           ),
         ),
-      const SizedBox(height: 12),
+      AppSpacing.gapH12,
       Text(
         label,
         style: designText(
@@ -303,7 +300,7 @@ class PreviewProgress extends StatelessWidget {
           height: 1.5,
         ),
       ),
-      const SizedBox(height: 12),
+      AppSpacing.gapH12,
     ],
   );
 }
@@ -317,7 +314,7 @@ class DashboardCard extends StatelessWidget {
   const DashboardCard({
     super.key,
     required this.child,
-    this.padding = EdgeInsets.zero,
+    this.padding = AppSpacing.zero,
     this.radius,
     this.clipBehavior = Clip.none,
   });
@@ -330,9 +327,9 @@ class DashboardCard extends StatelessWidget {
     clipBehavior: clipBehavior,
     padding: padding,
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AppColors.white,
       borderRadius: radius ?? AppRadius.dialogRadius,
-      border: Border.all(color: AppColors.grey100),
+      border: AppBorders.subtle,
       boxShadow: AppShadows.level1,
     ),
     child: child,
@@ -367,13 +364,13 @@ class LearningGradientBackdrop extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Color(0xFF1B3F26),
-                      Color(0xFF255B37),
-                      Color(0xFF357D4C),
-                      Color(0xFF54A56C),
-                      Color(0xFF8EC99F),
-                      Color(0xFFC8E6D2),
-                      Color(0xFFE7F3ED),
+                      AppColors.emeraldDeep700,
+                      AppColors.emeraldDeep500,
+                      AppColors.emeraldDeep300,
+                      AppColors.emeraldSoft520,
+                      AppColors.emeraldMint340,
+                      AppColors.mint195,
+                      AppColors.mint100,
                       AppColors.grey25,
                     ],
                     stops: [0.0, 0.22, 0.40, 0.55, 0.70, 0.83, 0.93, 1.0],
@@ -385,7 +382,7 @@ class LearningGradientBackdrop extends StatelessWidget {
                   gradient: RadialGradient(
                     center: Alignment(0.74, -0.82),
                     radius: 0.75,
-                    colors: [Color(0x36A6F0C0), Color(0x00A6F0C0)],
+                    colors: [AppColors.heroGlowMint21, AppColors.heroGlowMint00],
                   ),
                 ),
               ),
@@ -412,7 +409,7 @@ class LevelCupBadge extends StatelessWidget {
     onTap: onTap,
     borderRadius: AppRadius.pill,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: AppSpacing.tileSmPadding,
       decoration: BoxDecoration(
         color: AppColors.primary25,
         borderRadius: AppRadius.pill,
@@ -421,7 +418,7 @@ class LevelCupBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const FigmaAsset('home-v3/cup', size: 22),
-          const SizedBox(width: 4),
+          AppSpacing.gapW4,
           Text(
             label,
             style: designText(
@@ -453,17 +450,17 @@ class _FeedbackStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    padding: AppSpacing.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(
       color: backgroundColor,
       borderRadius: AppRadius.pill,
-      border: Border.all(color: borderColor),
+      border: AppBorders.solid(borderColor),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 15, color: textColor),
-        const SizedBox(width: 5),
+        AppSpacing.gapW5,
         Text(
           label,
           style: designText(12, weight: FontWeight.w600, color: textColor),
@@ -497,17 +494,15 @@ class LearningResultQuestionCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.allMd,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: AppRadius.cardRadius,
-        border: Border.all(
-          color: !checked
+        border: AppBorders.solid(!checked
               ? AppColors.grey100
               : isCorrect
               ? AppColors.primary200
-              : AppColors.error25,
-        ),
+              : AppColors.error25),
         boxShadow: AppShadows.level1,
       ),
       child: Column(
@@ -516,14 +511,11 @@ class LearningResultQuestionCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
+                padding: AppSpacing.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: AppColors.grey25,
                   borderRadius: AppRadius.pill,
-                  border: Border.all(color: AppColors.grey200),
+                  border: AppBorders.outline,
                 ),
                 child: Text(
                   'Câu ${index + 1}',
@@ -561,7 +553,7 @@ class LearningResultQuestionCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           ContextualLookupText.plain(
             prompt,
             style: designText(
@@ -571,7 +563,7 @@ class LearningResultQuestionCard extends StatelessWidget {
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           if (hasVisualImageOptions(options))
             PracticeImageAnswerGrid(
               options: options,
@@ -583,7 +575,7 @@ class LearningResultQuestionCard extends StatelessWidget {
             )
           else
             for (final (optIndex, option) in options.indexed) ...[
-              if (optIndex > 0) const SizedBox(height: 8),
+              if (optIndex > 0) AppSpacing.gapH8,
               _ReviewOptionRow(
                 letter: String.fromCharCode(65 + optIndex),
                 text: option['text'] as String,
@@ -592,14 +584,14 @@ class LearningResultQuestionCard extends StatelessWidget {
               ),
             ],
           if (explanation.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             ReadingFormattedText(
               explanation,
               style: designText(14, color: AppColors.grey800, height: 1.5),
             ),
           ],
           if (evidence.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             ReadingEvidenceQuote(evidence),
           ],
         ],
@@ -642,11 +634,11 @@ class _ReviewOptionRow extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: AppSpacing.tilePadding,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: border),
+        border: AppBorders.solid(border),
       ),
       child: Row(
         children: [
@@ -656,15 +648,15 @@ class _ReviewOptionRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white,
-              border: Border.all(color: border),
+              color: AppColors.white,
+              border: AppBorders.solid(border),
             ),
             child: Text(
               letter,
               style: designText(12, weight: FontWeight.w600, color: tone),
             ),
           ),
-          const SizedBox(width: 10),
+          AppSpacing.gapW10,
           Expanded(
             child: ContextualLookupText.plain(
               text,
@@ -677,7 +669,7 @@ class _ReviewOptionRow extends StatelessWidget {
             ),
           ),
           if (correct || wrongChoice) ...[
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             Text(
               correct ? 'Đáp án' : 'Bạn chọn',
               style: designText(12, weight: FontWeight.w600, color: tone),

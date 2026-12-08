@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 
 class AssessmentAnnotation extends StatelessWidget {
@@ -19,46 +21,46 @@ class AssessmentAnnotation extends StatelessWidget {
       (
         'Aa',
         'Phát âm cần luyện',
-        const Color(0xFFB66A00),
-        const Color(0xFFFFF6E5),
+        AppColors.amber700,
+        AppColors.amber40,
         null,
       ),
       if (reading) ...[
         (
           'Aa',
           'Bỏ sót',
-          const Color(0xFF5B6574),
-          const Color(0xFFEDF1F6),
+          AppColors.grey800,
+          AppColors.grey50,
           TextDecoration.underline,
         ),
         (
           'Aa',
           'Đọc thêm',
-          const Color(0xFFB3261E),
-          const Color(0xFFFFECEA),
+          AppColors.error240,
+          AppColors.error20,
           TextDecoration.lineThrough,
         ),
       ],
       (
         compact ? '|' : '│',
         compact ? 'Ngắt nghỉ sai' : 'Ngắt nghỉ ngoài dự kiến',
-        const Color(0xFFB66A00),
-        const Color(0xFFFFF6E5),
+        AppColors.amber700,
+        AppColors.amber40,
         null,
       ),
       (
         compact ? '~' : '⌁',
         'Cần ngắt nghỉ',
-        compact ? AppColors.primary700 : const Color(0xFF70539A),
-        compact ? AppColors.primary25 : const Color(0xFFF2ECF8),
+        compact ? AppColors.primary700 : AppColors.violet500,
+        compact ? AppColors.primary25 : AppColors.violet175,
         null,
       ),
       if (showMonotone)
         (
           compact ? '≈' : '~',
           'Giọng đều',
-          const Color(0xFF70539A),
-          const Color(0xFFF2ECF8),
+          AppColors.violet500,
+          AppColors.violet175,
           null,
         ),
     ];
@@ -66,15 +68,18 @@ class AssessmentAnnotation extends StatelessWidget {
       final chips = [
         for (final entry in entries)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.grey200),
+            padding: AppSpacing.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.s6,
+            ),
+            decoration: const BoxDecoration(
+              border: AppBorders.outline,
               borderRadius: AppRadius.tagRadius,
             ),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: AppSpacing.symmetric(horizontal: AppSpacing.xs),
                   color: entry.$4,
                   child: Text(
                     entry.$1,
@@ -84,7 +89,7 @@ class AssessmentAnnotation extends StatelessWidget {
                     ).copyWith(decoration: entry.$5),
                   ),
                 ),
-                const SizedBox(width: 6),
+                AppSpacing.gapW6,
                 Expanded(
                   child: Text(
                     entry.$2,
@@ -121,12 +126,12 @@ class AssessmentAnnotation extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Annotation', style: designHeading(18)),
-        const SizedBox(height: 4),
+        AppSpacing.gapH4,
         Text(
           'Chú thích màu và ký hiệu',
-          style: designText(12, color: const Color(0xFF5B6574)),
+          style: designText(12, color: AppColors.grey800),
         ),
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
         LayoutBuilder(
           builder: (context, bounds) {
             final columns =
@@ -160,13 +165,13 @@ class AssessmentAnnotation extends StatelessWidget {
                             ).copyWith(decoration: entry.$5),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.gapW8,
                         Expanded(
                           child: Text(
                             entry.$2,
                             style: designText(
                               12,
-                              color: const Color(0xFF5B6574),
+                              color: AppColors.grey800,
                               height: 1.4,
                             ),
                           ),

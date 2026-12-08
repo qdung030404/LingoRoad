@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
@@ -235,7 +238,7 @@ class _SrsReviewPageState extends State<SrsReviewPage>
               ? _completion()
               : ListView(
                   key: ValueKey('word-practice-$index'),
-                  padding: const EdgeInsets.all(16),
+                  padding: AppSpacing.allMd,
                   children: [
                     if (stage == 2)
                       _recall()
@@ -332,9 +335,9 @@ class _SrsReviewPageState extends State<SrsReviewPage>
                           ),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH12,
                       _difficultyChoices(),
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH12,
                       Text(
                         dragging && dragOffset.abs() > 16
                             ? (dragOffset < 0

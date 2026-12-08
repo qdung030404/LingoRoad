@@ -2,8 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../ai_tutor/ai_tutor_settings_tile.dart';
@@ -66,7 +70,7 @@ class _ProfileSettingsSectionState extends State<ProfileSettingsSection> {
           backgroundColor: isError ? ProfilePalette.danger : ProfilePalette.ink,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(milliseconds: 2500),
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          margin: AppSpacing.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.s12),
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.cardRadius,
           ),
@@ -110,19 +114,17 @@ class _ProfileSettingsSectionState extends State<ProfileSettingsSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const ProfileSectionHeader(title: 'Cài đặt & Tài khoản'),
-        const SizedBox(height: 10),
+        AppSpacing.gapH10,
         Container(
           decoration: BoxDecoration(
             color: ProfilePalette.paper,
             borderRadius: AppRadius.cardRadius,
-            border: Border.all(color: ProfilePalette.heroBorder),
-            boxShadow: [
-              BoxShadow(
-                color: ProfilePalette.cardShadow,
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: AppBorders.solid(ProfilePalette.heroBorder),
+            boxShadow: AppShadows.single(
+              color: ProfilePalette.cardShadow,
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -208,14 +210,14 @@ class _ProfileSettingsSectionState extends State<ProfileSettingsSection> {
           ),
         ),
         if (rem.errorMessage != null) ...[
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           _ReminderErrorCard(
             message: rem.errorMessage!,
             saving: rem.saving,
             onRetry: widget.reminderCoordinator.retryLastFailed,
           ),
         ],
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
         _LogoutCard(busy: _busy, onTap: _logout),
       ],
     );
@@ -238,15 +240,15 @@ class _ReminderToggleTile extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: AppSpacing.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.s14),
           child: Row(
             children: [
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.primary25,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.cardSm,
                 ),
                 alignment: Alignment.center,
                 child: const ConceptSvgIcon(
@@ -255,7 +257,7 @@ class _ReminderToggleTile extends StatelessWidget {
                   color: ProfilePalette.accent,
                 ),
               ),
-              const SizedBox(width: 13),
+              AppSpacing.gapW13,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,21 +271,21 @@ class _ReminderToggleTile extends StatelessWidget {
                         color: ProfilePalette.ink,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    AppSpacing.gapH3,
                     Text(
                       reminder.enabled
                           ? 'Đang bật lúc ${reminder.time}'
                           : 'Đang tắt',
                       key: const Key('reminderToggleSubtitle'),
                       style: designText(
-                        14,
+                        AppTextSizes.base,
                         color: ProfilePalette.muted,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
+              AppSpacing.gapW10,
               ConceptSwitchPill(checked: reminder.enabled),
             ],
           ),
@@ -304,14 +306,14 @@ class _PermissionWarningCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+    padding: AppSpacing.fromLTRB(AppSpacing.s14, 0, AppSpacing.s14, AppSpacing.s12),
     child: Container(
       key: const Key('notificationPermissionBox'),
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      padding: AppSpacing.fromLTRB(AppSpacing.s12, AppSpacing.s12, AppSpacing.s12, AppSpacing.xs),
       decoration: BoxDecoration(
         color: ProfilePalette.permissionBg,
         borderRadius: AppRadius.cardSm,
-        border: Border.all(color: ProfilePalette.permissionBorder),
+        border: AppBorders.solid(ProfilePalette.permissionBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -321,8 +323,8 @@ class _PermissionWarningCard extends StatelessWidget {
             height: 34,
             decoration: BoxDecoration(
               color: ProfilePalette.permissionIconBg,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(color: ProfilePalette.permissionIconBorder),
+              borderRadius: AppRadius.controlSmRadius,
+              border: AppBorders.solid(ProfilePalette.permissionIconBorder),
             ),
             alignment: Alignment.center,
             child: const ConceptSvgIcon(
@@ -331,7 +333,7 @@ class _PermissionWarningCard extends StatelessWidget {
               color: ProfilePalette.permissionIconFg,
             ),
           ),
-          const SizedBox(width: 10),
+          AppSpacing.gapW10,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,24 +341,24 @@ class _PermissionWarningCard extends StatelessWidget {
                 Text(
                   'Chưa có quyền thông báo',
                   style: designText(
-                    14,
+                    AppTextSizes.base,
                     weight: FontWeight.w700,
                     color: ProfilePalette.ink,
                     height: 1.35,
                   ),
                 ),
-                const SizedBox(height: 3),
+                AppSpacing.gapH3,
                 Text(
                   'Cấp quyền để nhận nhắc học lúc $reminderTime.',
                   style: designText(
-                    12.5,
+                    AppTextSizes.smPlus,
                     color: ProfilePalette.muted,
                     height: 1.4,
                   ),
                 ),
                 InkWell(
                   key: const Key('openNotificationSettingsButton'),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: AppRadius.xsRadius,
                   onTap: onOpenSystemSettings,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 48),
@@ -366,12 +368,12 @@ class _PermissionWarningCard extends StatelessWidget {
                         Text(
                           'Bật quyền thông báo',
                           style: designText(
-                            13.5,
+                            AppTextSizes.md,
                             weight: FontWeight.w700,
                             color: ProfilePalette.accent,
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        AppSpacing.gapW6,
                         const ConceptSvgIcon(
                           ConceptGlyph.arrow,
                           size: 15,
@@ -403,15 +405,15 @@ class _ReminderTimeTile extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 62),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: AppSpacing.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.s12),
         child: Row(
           children: [
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: ProfilePalette.skillIconBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.cardSm,
               ),
               alignment: Alignment.center,
               child: const ConceptSvgIcon(
@@ -420,7 +422,7 @@ class _ReminderTimeTile extends StatelessWidget {
                 color: ProfilePalette.skillIconFg,
               ),
             ),
-            const SizedBox(width: 13),
+            AppSpacing.gapW13,
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -435,11 +437,11 @@ class _ReminderTimeTile extends StatelessWidget {
                     ),
                   ),
                   if (reminder.failedTime != null) ...[
-                    const SizedBox(height: 3),
+                    AppSpacing.gapH3,
                     Text(
                       'Đang giữ ${reminder.serverTime} · Chưa lưu được ${reminder.failedTime}',
                       style: designText(
-                        13.5,
+                        AppTextSizes.md,
                         color: ProfilePalette.danger,
                       ),
                     ),
@@ -447,10 +449,10 @@ class _ReminderTimeTile extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
+              padding: AppSpacing.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.s6),
+              decoration: const BoxDecoration(
                 color: AppColors.primary25,
                 borderRadius: AppRadius.tagRadius,
               ),
@@ -459,7 +461,7 @@ class _ReminderTimeTile extends StatelessWidget {
                 key: const Key('reminderTimeValue'),
                 style:
                     designText(
-                      15,
+                      AppTextSizes.lg,
                       weight: FontWeight.w700,
                       color: ProfilePalette.accent,
                     ).copyWith(
@@ -467,7 +469,7 @@ class _ReminderTimeTile extends StatelessWidget {
                     ),
               ),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             const ConceptSvgIcon(
               ConceptGlyph.chevron,
               size: 19,
@@ -490,15 +492,15 @@ class _VersionCheckTile extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 62),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: AppSpacing.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.s12),
         child: Row(
           children: [
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: ProfilePalette.skillIconBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.cardSm,
               ),
               child: const Icon(
                 Icons.system_update_rounded,
@@ -506,7 +508,7 @@ class _VersionCheckTile extends StatelessWidget {
                 color: ProfilePalette.skillIconFg,
               ),
             ),
-            const SizedBox(width: 13),
+            AppSpacing.gapW13,
             Expanded(
               child: Text(
                 'Kiểm tra phiên bản',
@@ -517,7 +519,7 @@ class _VersionCheckTile extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             const ConceptSvgIcon(
               ConceptGlyph.chevron,
               size: 19,
@@ -548,15 +550,15 @@ class _PasswordActionTile extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 62),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: AppSpacing.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.s12),
         child: Row(
           children: [
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: ProfilePalette.skillIconBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.cardSm,
               ),
               alignment: Alignment.center,
               child: const ConceptSvgIcon(
@@ -565,7 +567,7 @@ class _PasswordActionTile extends StatelessWidget {
                 color: ProfilePalette.skillIconFg,
               ),
             ),
-            const SizedBox(width: 13),
+            AppSpacing.gapW13,
             Expanded(
               child: Text(
                 hasFirebaseIdentity ? 'Đặt lại mật khẩu' : 'Đổi mật khẩu',
@@ -602,11 +604,11 @@ class _ReminderErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     key: const Key('reminderErrorBanner'),
-    padding: const EdgeInsets.all(14),
+    padding: AppSpacing.all14,
     decoration: BoxDecoration(
       color: ProfilePalette.dangerBg,
       borderRadius: AppRadius.cardSm,
-      border: Border.all(color: ProfilePalette.dangerBorder),
+      border: AppBorders.solid(ProfilePalette.dangerBorder),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -619,12 +621,12 @@ class _ReminderErrorCard extends StatelessWidget {
               size: 20,
               color: ProfilePalette.danger,
             ),
-            const SizedBox(width: 8),
+            AppSpacing.gapW8,
             Expanded(
               child: Text(
                 message,
                 style: designText(
-                  13.5,
+                  AppTextSizes.md,
                   color: ProfilePalette.danger,
                   height: 1.4,
                 ),
@@ -632,12 +634,12 @@ class _ReminderErrorCard extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        AppSpacing.gapH10,
         CustomAppButton(
           key: const Key('retryReminderSaveButton'),
           text: 'Thử lại lưu giờ nhắc',
           isSecondary: true,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: AppRadius.smRadius,
           onPressed: saving ? null : onRetry,
         ),
       ],
@@ -655,18 +657,16 @@ class _LogoutCard extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       borderRadius: AppRadius.pill,
-      boxShadow: [
-        BoxShadow(
-          color: ProfilePalette.cardShadow,
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ],
+      boxShadow: AppShadows.single(
+        color: ProfilePalette.cardShadow,
+        blurRadius: 8,
+        offset: const Offset(0, 2),
+      ),
     ),
     child: Material(
       color: ProfilePalette.paper,
-      shape: const StadiumBorder(
-        side: BorderSide(color: ProfilePalette.logoutBorder),
+      shape: StadiumBorder(
+        side: AppBorders.side(ProfilePalette.logoutBorder),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -678,7 +678,7 @@ class _LogoutCard extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: AppSpacing.symmetric(horizontal: AppSpacing.s20, vertical: AppSpacing.s12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -696,7 +696,7 @@ class _LogoutCard extends StatelessWidget {
                     size: 17,
                     color: ProfilePalette.danger,
                   ),
-                const SizedBox(width: 8),
+                AppSpacing.gapW8,
                 Text(
                   'Đăng xuất',
                   style: designText(
@@ -752,7 +752,7 @@ class ConceptSwitchPill extends StatelessWidget {
       duration: disableAnim ? Duration.zero : const Duration(milliseconds: 180),
       width: 48,
       height: 28,
-      padding: const EdgeInsets.all(3),
+      padding: AppSpacing.all3,
       decoration: BoxDecoration(
         color: checked ? ProfilePalette.toggleOn : ProfilePalette.toggleOff,
         borderRadius: AppRadius.pill,
@@ -765,7 +765,7 @@ class ConceptSwitchPill extends StatelessWidget {
           width: 22,
           height: 22,
           decoration: const BoxDecoration(
-            color: Colors.white,
+            color: AppColors.white,
             shape: BoxShape.circle,
           ),
         ),

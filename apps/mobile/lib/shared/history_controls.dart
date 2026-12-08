@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import 'figma_widgets.dart';
 
 String formatVietnamHistoryDate(String? value, {bool compact = false}) {
@@ -25,10 +28,10 @@ TextStyle historyText(
 
 ButtonStyle historyButtonStyle(Color color) => FilledButton.styleFrom(
   minimumSize: const Size(0, 48),
-  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+  padding: AppSpacing.listTileSmPadding,
   backgroundColor: color,
   foregroundColor: AppColors.grey0,
-  textStyle: historyText(16, weight: FontWeight.w500),
+  textStyle: historyText(AppTextSizes.xl, weight: FontWeight.w500),
 );
 
 class _HistoryConfirmSheet extends StatelessWidget {
@@ -49,13 +52,18 @@ class _HistoryConfirmSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
     top: false,
-    minimum: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+    minimum: AppSpacing.fromLTRB(AppSpacing.sm, 0, AppSpacing.sm, AppSpacing.sm),
     child: Material(
       color: AppColors.grey0,
       borderRadius: AppRadius.dialogRadius,
       clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+        padding: AppSpacing.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.s18,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -66,30 +74,30 @@ class _HistoryConfirmSheet extends StatelessWidget {
                 width: 40,
                 height: 40,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.error0,
                   borderRadius: AppRadius.cardSm,
                 ),
                 child: const HistoryIcon(HistoryIcon.trash),
               ),
             ),
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Semantics(
               header: true,
               child: Text(
                 'Xóa $count $itemLabel khỏi $destinationLabel?',
-                style: historyHeading(24),
+                style: historyHeading(AppTextSizes.display),
               ),
             ),
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             Text(
               retentionMessage,
-              style: historyText(14, color: AppColors.grey800),
+              style: historyText(AppTextSizes.base, color: AppColors.grey800),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-              decoration: BoxDecoration(
+              padding: AppSpacing.tileTallPadding,
+              decoration: const BoxDecoration(
                 color: AppColors.grey25,
                 borderRadius: AppRadius.cardSm,
               ),
@@ -98,54 +106,65 @@ class _HistoryConfirmSheet extends StatelessWidget {
                 children: [
                   for (final (index, item) in preview.indexed)
                     Padding(
-                      padding: EdgeInsets.only(top: index == 0 ? 0 : 9),
+                      padding: index == 0
+                          ? AppSpacing.zero
+                          : AppSpacing.only(top: AppSpacing.s9),
                       child: Row(
                         children: [
                           Expanded(
                             child: Text(
                               item.title,
-                              style: historyText(14, weight: FontWeight.w600),
+                              style: historyText(
+                                AppTextSizes.base,
+                                weight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          AppSpacing.gapW8,
                           Text(
                             item.date,
-                            style: historyText(12, color: AppColors.grey800),
+                            style: historyText(
+                              AppTextSizes.sm,
+                              color: AppColors.grey800,
+                            ),
                           ),
                         ],
                       ),
                     ),
                   if (count > preview.length)
                     Padding(
-                      padding: const EdgeInsets.only(top: 9),
+                      padding: AppSpacing.only(top: AppSpacing.s9),
                       child: Text(
                         'Và ${count - preview.length} $itemLabel khác',
-                        style: historyText(12, color: AppColors.grey800),
+                        style: historyText(
+                          AppTextSizes.sm,
+                          color: AppColors.grey800,
+                        ),
                       ),
                     ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapH16,
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
+                      padding: AppSpacing.tilePadding,
                       foregroundColor: AppColors.grey900,
-                      side: const BorderSide(color: AppColors.grey100),
-                      textStyle: historyText(16, weight: FontWeight.w500),
+                      side: AppBorders.subtleSide,
+                      textStyle: historyText(
+                        AppTextSizes.xl,
+                        weight: FontWeight.w500,
+                      ),
                     ),
                     onPressed: () => Navigator.of(context).pop(false),
                     child: const Text('Hủy'),
                   ),
                 ),
-                const SizedBox(width: 10),
+                AppSpacing.gapW10,
                 Expanded(
                   child: FilledButton(
                     style: historyButtonStyle(AppColors.error200),
@@ -236,8 +255,8 @@ class HistorySelectionAction extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.padded,
         backgroundColor: selecting ? AppColors.error0 : AppColors.grey0,
         foregroundColor: selecting ? AppColors.error300 : AppColors.grey900,
-        side: BorderSide(
-          color: selecting ? AppColors.error25 : AppColors.grey100,
+        side: AppBorders.side(
+          selecting ? AppColors.error25 : AppColors.grey100,
         ),
       ),
       icon: HistoryIcon(selecting ? HistoryIcon.close : HistoryIcon.trash),
@@ -305,12 +324,17 @@ class HistorySelectionBar extends StatelessWidget {
       ),
     ),
     child: Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.fromLTRB(16, 9, 10, 9),
-      decoration: BoxDecoration(
+      margin: AppSpacing.symmetric(horizontal: AppSpacing.xs),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.s9,
+        AppSpacing.s10,
+        AppSpacing.s9,
+      ),
+      decoration: const BoxDecoration(
         color: AppColors.grey0,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.grey100),
+        borderRadius: AppRadius.lgRadius,
+        border: AppBorders.subtle,
       ),
       child: Row(
         children: [
@@ -322,14 +346,14 @@ class HistorySelectionBar extends StatelessWidget {
                     ? 'Chưa chọn $itemLabel nào'
                     : 'Đã chọn $count $itemLabel',
                 style: historyText(
-                  14,
+                  AppTextSizes.base,
                   color: count == 0 ? AppColors.grey800 : AppColors.grey900,
                   weight: FontWeight.w600,
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          AppSpacing.gapW12,
           FilledButton(
             style: historyButtonStyle(
               AppColors.grey900,
@@ -359,7 +383,7 @@ Future<bool?> confirmHistoryHide(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  backgroundColor: Colors.transparent,
+  backgroundColor: AppColors.transparent,
   barrierColor: AppColors.grey900.withValues(alpha: .36),
   sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
       ? AnimationStyle.noAnimation
@@ -383,10 +407,15 @@ SnackBar historyHiddenMessage(
 }) => SnackBar(
   content: Text(
     'Đã xóa $count $itemLabel khỏi $destinationLabel',
-    style: historyText(14, color: AppColors.grey0),
+    style: historyText(AppTextSizes.base, color: AppColors.grey0),
   ),
   backgroundColor: AppColors.primary900,
   behavior: SnackBarBehavior.floating,
-  margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-  shape: RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
+  margin: AppSpacing.fromLTRB(
+    AppSpacing.md,
+    0,
+    AppSpacing.md,
+    AppSpacing.s12,
+  ),
+  shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
 );

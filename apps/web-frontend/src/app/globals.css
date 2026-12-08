@@ -19,9 +19,9 @@ body {
   overflow-x: hidden;
 }
 
-/* AGENTS.md Rule Compliance: Primary buttons text MUST remain white in normal, hover, and active states */
+/* AGENTS.md Rule Compliance: Primary buttons achieve WCAG AA contrast and keep white text in all states */
 .btn-primary {
-  background-color: #59b070 !important;
+  background-color: #1e713b !important;
   color: #ffffff !important;
   font-weight: 600;
   transition: all 0.2s ease-in-out;
@@ -29,9 +29,17 @@ body {
 
 .btn-primary:hover,
 .btn-primary:focus,
-.btn-primary:active {
-  background-color: #418a54 !important;
+.btn-primary:focus-visible,
+.btn-primary:active,
+.btn-primary:disabled {
   color: #ffffff !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:focus-visible,
+.btn-primary:active {
+  background-color: #20623f !important;
 }
 
 /* Subtle custom scrollbar */

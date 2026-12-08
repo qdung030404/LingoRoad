@@ -4,8 +4,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/figma_widgets.dart';
 import 'app_update.dart';
 
@@ -172,29 +175,33 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 style: designText(14, color: AppColors.grey700),
               ),
             if (release != null) ...[
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
               Text(
                 'Bản mới v${release.version} · ${release.downloadSize}',
                 style: designText(
-                  15,
+                  AppTextSizes.lg,
                   weight: FontWeight.w600,
                   color: AppColors.primary700,
                 ),
               ),
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
               Text(
                 'Bạn có thể tải và cài đặt phiên bản mới ngay bây giờ, hoặc chọn Để sau để tiếp tục học bình thường.',
-                style: designText(14, color: AppColors.grey800, height: 1.45),
+                style: designText(
+                  AppTextSizes.base,
+                  color: AppColors.grey800,
+                  height: 1.45,
+                ),
               ),
               if (notes != null && notes.isNotEmpty) ...[
-                const SizedBox(height: 12),
+                AppSpacing.gapH12,
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
+                  padding: AppSpacing.all12,
+                  decoration: const BoxDecoration(
                     color: AppColors.grey25,
                     borderRadius: AppRadius.cardSm,
-                    border: Border.all(color: AppColors.grey100),
+                    border: AppBorders.subtle,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,16 +209,16 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                       Text(
                         'Điểm mới trong phiên bản này',
                         style: designText(
-                          12,
+                          AppTextSizes.sm,
                           weight: FontWeight.w600,
                           color: AppColors.grey700,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      AppSpacing.gapH4,
                       Text(
                         notes,
                         style: designText(
-                          13,
+                          AppTextSizes.mdSm,
                           color: AppColors.grey800,
                           height: 1.4,
                         ),
@@ -221,33 +228,37 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 ),
               ],
             ] else if (check != null) ...[
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
               Text(
                 'Bạn đang dùng phiên bản mới nhất.',
-                style: designText(14, color: AppColors.grey800),
+                style: designText(AppTextSizes.base, color: AppColors.grey800),
               ),
             ],
             if (_busy) ...[
-              if (check != null) const SizedBox(height: 16),
+              if (check != null) AppSpacing.gapH16,
               Text(
                 _installing
                     ? 'Đang xác minh APK…'
                     : progress != null
                     ? 'Đang tải · $progress%'
                     : 'Đang kiểm tra…',
-                style: designText(13, color: AppColors.grey800),
+                style: designText(AppTextSizes.mdSm, color: AppColors.grey800),
               ),
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
               LinearProgressIndicator(
                 color: AppColors.primary500,
                 value: progress == null ? null : progress / 100,
               ),
             ],
             if (message != null) ...[
-              if (check != null) const SizedBox(height: 12),
+              if (check != null) AppSpacing.gapH12,
               Text(
                 message,
-                style: designText(13, color: AppColors.error200, height: 1.4),
+                style: designText(
+                  AppTextSizes.mdSm,
+                  color: AppColors.error200,
+                  height: 1.4,
+                ),
               ),
             ],
           ],

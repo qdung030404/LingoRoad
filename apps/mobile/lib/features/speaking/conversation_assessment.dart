@@ -1,7 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import 'speaking_controller.dart';
 import 'speaking_assessment.dart';
 import 'speaking_repository.dart';
@@ -13,6 +17,7 @@ import 'conversation_review_audio.dart';
 import 'conversation_recording_store.dart';
 import 'assessment_details.dart';
 import 'speaking_review_widgets.dart';
+part 'conversation_answer_assessment.dart';
 
 class ConversationAssessment extends StatefulWidget {
   const ConversationAssessment({
@@ -271,13 +276,13 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
                   ),
                 ),
         ),
-        const SizedBox(height: 24),
+        AppSpacing.gapH24,
         Text(
           failed ? 'Chưa tải được kết quả' : 'Đang chấm hội thoại',
           style: designHeading(24),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 8),
+        AppSpacing.gapH8,
         Text(
           failed
               ? 'App sẽ tự kiểm tra lại nếu kết nối bị gián đoạn. Bạn cũng có thể kiểm tra ngay.'
@@ -288,7 +293,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
           style: designText(15, color: AppColors.grey800, height: 1.45),
         ),
         if (failed) ...[
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           OutlinedButton(
             onPressed: refresh,
             style: OutlinedButton.styleFrom(
@@ -300,13 +305,13 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
       ],
     );
     if (!widget.fullPage) {
-      return Padding(padding: const EdgeInsets.all(24), child: child);
+      return Padding(padding: AppSpacing.allLg, child: child);
     }
     return SafeArea(
       top: false,
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: AppSpacing.allLg,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
             child: child,
@@ -413,14 +418,14 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
             widget.audioPath == null
                 ? 'Bản thu của phiên này đã được dọn. Bạn có thể chấm nội dung từ lời thoại đã lưu.'
                 : 'Nhận điểm phát âm và phản hồi nội dung từ phần bạn đã nói.',
-            style: const TextStyle(color: Color(0xFF5B6574), height: 1.5),
+            style: AppTextStyles.custom(color: AppColors.grey800, height: 1.5),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           FilledButton.icon(
             onPressed: busy || !widget.controller.active ? null : assess,
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF1A2029),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.grey900,
+              foregroundColor: AppColors.white,
               minimumSize: const Size.fromHeight(48),
             ),
             icon: const Icon(Icons.fact_check_outlined),
@@ -439,10 +444,10 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
             pronunciation: pronunciation,
           ),
           if (taskResults.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            AppSpacing.gapH12,
             FigmaCard(
               key: const ValueKey('roleplay-task-results-card'),
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.allMd,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -450,7 +455,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
                     'Nhiệm vụ tình huống (${taskResults.where((t) => t['completed'] == true).length}/${taskResults.length})',
                     style: designHeading(18),
                   ),
-                  const SizedBox(height: 14),
+                  AppSpacing.gapH14,
                   for (var i = 0; i < taskResults.length; i++) ...[
                     if (i > 0)
                       const Divider(height: 20, color: AppColors.grey100),
@@ -460,13 +465,13 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
               ),
             ),
           ],
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           ConversationScoreDetails(
             pronunciation: pronunciation,
             content: content,
           ),
           if (!processing && content['status'] != 'succeeded') ...[
-            const SizedBox(height: 8),
+            AppSpacing.gapH8,
             OutlinedButton.icon(
               onPressed: busy ? null : retryContent,
               icon: const Icon(Icons.refresh_rounded),
@@ -476,7 +481,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          AppSpacing.gapH16,
           if (pronunciation == null)
             const Text('Chưa có điểm phát âm cho phiên này.')
           else if (row['assessmentStatus'] == 'PARTIAL' &&
@@ -517,7 +522,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
         ] else if (!unassessed && !processing)
           const Text('Lần chấm bị gián đoạn.'),
         if (canRetryPronunciation) ...[
-          const SizedBox(height: 12),
+          AppSpacing.gapH12,
           OutlinedButton.icon(
             onPressed: refreshing ? null : retryPronunciation,
             icon: const Icon(Icons.refresh_rounded),
@@ -525,8 +530,8 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
           ),
         ],
         if (error != null) ...[
-          const SizedBox(height: 12),
-          Text(error!, style: const TextStyle(color: Color(0xFFB34B29))),
+          AppSpacing.gapH12,
+          Text(error!, style: AppTextStyles.custom(color: AppColors.terracotta600)),
           if (!unassessed)
             TextButton(
               onPressed: refresh,
@@ -537,379 +542,11 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
     );
     if (!widget.fullPage) return results;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.allMd,
       children: [
         if (widget.resultHeader != null) widget.resultHeader!,
         results,
         if (widget.resultFooter != null) widget.resultFooter!,
-      ],
-    );
-  }
-}
-
-class ConversationAnswerAssessment extends StatelessWidget {
-  const ConversationAnswerAssessment({
-    super.key,
-    required this.answer,
-    required this.index,
-    this.audio,
-    this.segments = const [],
-    this.quotedSuggestions = const [],
-  });
-  final Json answer;
-  final int index;
-  final ConversationReviewAudio? audio;
-  final List<Json> segments;
-  final List<String> quotedSuggestions;
-
-  @override
-  Widget build(BuildContext context) {
-    final pronunciation = answer['pronunciation'] is Map
-        ? Map<String, dynamic>.from(answer['pronunciation'] as Map)
-        : null;
-    final words = speakingItems(pronunciation?['words']);
-    final reference =
-        (pronunciation?['transcript']?.toString().isNotEmpty == true
-                ? pronunciation!['transcript']
-                : answer['answer'] ?? '')
-            .toString();
-    final issues = speakingWordIssuesForReference(reference, words);
-    final count =
-        issues.fold<int>(
-          0,
-          (sum, item) => sum + item.difference({'Monotone'}).length,
-        ) +
-        (issues.any((item) => item.contains('Monotone')) ? 1 : 0);
-    final content = answer['content'];
-    final turnSuggestions = content is Map && content['status'] == 'succeeded'
-        ? speakingItems(
-            content['improvements'],
-          ).map((e) => e['suggestion']?.toString() ?? '')
-        : const <String>[];
-    final suggestion = [
-      ...turnSuggestions,
-      ...quotedSuggestions,
-    ].map(conversationSuggestionSentence).nonNulls.firstOrNull;
-    final id = answer['itemId'] as String?;
-    final canPlay = audio?.hasTurn(segments, id) ?? false;
-    final question = answer['question']?.toString().trim() ?? '';
-    Future<void> play(Future<void> Function() action) async {
-      try {
-        await action();
-      } catch (_) {
-        if (context.mounted) {
-          await showDialog<void>(
-            context: context,
-            builder: (context) => AlertDialog(
-              content: const Text('Chưa phát được bản thu. Hãy thử lại.'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Đóng'),
-                ),
-              ],
-            ),
-          );
-        }
-      }
-    }
-
-    Future<void> playSample(String text) async {
-      try {
-        await audio!.playSample(text);
-      } catch (_) {
-        if (!context.mounted) return;
-        await showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Chưa phát được giọng mẫu'),
-            content: const Text('Kiểm tra kết nối mạng rồi thử lại.'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Đóng'),
-              ),
-            ],
-          ),
-        );
-      }
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Câu ${index + 1}',
-                style: designText(
-                  16,
-                  weight: FontWeight.w500,
-                  color: AppColors.grey800,
-                ),
-              ),
-            ),
-            if (words.isNotEmpty)
-              Text(
-                '$count lỗi',
-                style: designText(
-                  14,
-                  weight: FontWeight.w500,
-                  color: count == 0
-                      ? AppColors.primary700
-                      : const Color(0xff955800),
-                ),
-              ),
-          ],
-        ),
-        if (question.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 15,
-                backgroundColor: AppColors.primary25,
-                child: Text(
-                  'AI',
-                  style: designText(
-                    14,
-                    color: AppColors.primary700,
-                    weight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  question,
-                  style: designText(16, height: 1.5, color: AppColors.grey800),
-                ),
-              ),
-            ],
-          ),
-        ],
-        const SizedBox(height: 12),
-        Container(
-          decoration: speakingReviewSpeechDecoration,
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Bạn nói',
-                style: designText(
-                  16,
-                  weight: FontWeight.w500,
-                  height: 1.5,
-                  color: AppColors.grey800,
-                ),
-              ),
-              const SizedBox(height: 6),
-              if (pronunciation != null && words.isNotEmpty)
-                SpeakingAssessment(
-                  result: pronunciation,
-                  referenceText: answer['answer']?.toString(),
-                  detailsOnly: true,
-                  inlineDetails: true,
-                  onSample: audio == null ? null : playSample,
-                  onWordAudio: canPlay
-                      ? (start, length) => play(
-                          () => audio!.playTurn(
-                            segments,
-                            id!,
-                            offset: start,
-                            duration: length,
-                          ),
-                        )
-                      : null,
-                  onSheetClosed: audio?.stop,
-                )
-              else
-                Text(
-                  answer['answer']?.toString() ?? '',
-                  style: designHeading(20),
-                ),
-              if (canPlay)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    onPressed: () => play(() => audio!.playTurn(segments, id!)),
-                    icon: const FigmaAsset(
-                      'conversation-review-play.svg',
-                      width: 16,
-                      height: 16,
-                    ),
-                    label: Text(
-                      'Giọng của bạn',
-                      style: designText(12, weight: FontWeight.w500),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (suggestion != null) ...[
-          const SizedBox(height: 8),
-          Container(
-            decoration: speakingReviewSpeechDecoration,
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Câu gợi ý',
-                        style: designText(
-                          16,
-                          weight: FontWeight.w500,
-                          height: 1.5,
-                          color: AppColors.primary700,
-                        ),
-                      ),
-                    ),
-                    if (audio != null)
-                      IconButton(
-                        tooltip: 'Nghe câu gợi ý',
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(color: AppColors.grey100),
-                        ),
-                        icon: const FigmaAsset(
-                          'conversation-review-suggestion.svg',
-                          width: 16,
-                          height: 16,
-                        ),
-                        onPressed: () => playSample(suggestion),
-                      ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary25,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    suggestion,
-                    style: designHeading(20, color: AppColors.primary700),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-final RegExp _negativeRoleplayFeedbackPattern = RegExp(
-  r'^(bạn\s+chưa|chưa\s+(hoàn\s+thành|thực\s+hiện|đề\s+xuất|đề\s+cập|hỏi|giới\s+thiệu|trả\s+lời)|nhiệm\s+vụ\s+này\s+chưa)\b',
-  caseSensitive: false,
-  unicode: true,
-);
-
-/// Reconciles legacy persisted roleplay task results where an optimistic live
-/// completion flag conflicted with a grounded negative post-session evaluation.
-List<Json> normalizeRoleplayTaskResults(List<Json> raw) => [
-  for (final item in raw)
-    if (item['completed'] == true &&
-        (item['quote']?.toString().trim().isEmpty ?? true) &&
-        _negativeRoleplayFeedbackPattern.hasMatch(
-          item['feedbackVi']?.toString().trim() ?? '',
-        ))
-      <String, dynamic>{...item, 'completed': false}
-    else
-      item,
-];
-
-class _RoleplayTaskResultRow extends StatelessWidget {
-  const _RoleplayTaskResultRow({required this.item});
-
-  final Json item;
-
-  @override
-  Widget build(BuildContext context) {
-    final completed = item['completed'] == true;
-    final titleVi = item['titleVi']?.toString() ?? '';
-    final titleEn = item['titleEn']?.toString() ?? '';
-    final quote = item['quote']?.toString().trim() ?? '';
-    final feedbackVi = item['feedbackVi']?.toString().trim() ?? '';
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          completed
-              ? Icons.check_circle_rounded
-              : Icons.radio_button_unchecked_rounded,
-          size: 22,
-          color: completed ? AppColors.primary600 : AppColors.grey500,
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (titleVi.isNotEmpty)
-                Text(
-                  titleVi,
-                  style: designText(
-                    15,
-                    weight: FontWeight.w600,
-                    color: AppColors.grey900,
-                    height: 1.35,
-                  ),
-                ),
-              if (titleEn.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
-                  titleEn,
-                  style: designText(
-                    13,
-                    color: AppColors.grey700,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-              if (quote.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary25,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '“$quote”',
-                    style: designText(
-                      13.5,
-                      weight: FontWeight.w500,
-                      color: AppColors.primary700,
-                    ),
-                  ),
-                ),
-              ],
-              if (feedbackVi.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  feedbackVi,
-                  style: designText(
-                    13.5,
-                    color: AppColors.grey800,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
       ],
     );
   }

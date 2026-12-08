@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
@@ -287,7 +289,7 @@ class ListeningAudioControls extends StatelessWidget {
         foregroundColor: AppColors.grey900,
         disabledBackgroundColor: AppColors.grey25,
         minimumSize: const Size(40, 36),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: AppSpacing.pillPadding,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.tagRadius),
       );
       return Column(
@@ -302,7 +304,7 @@ class ListeningAudioControls extends StatelessWidget {
                   backgroundColor: AppColors.grey0,
                   foregroundColor: AppColors.grey900,
                   disabledBackgroundColor: AppColors.grey0,
-                  side: const BorderSide(color: AppColors.grey200),
+                  side: AppBorders.outlineSide,
                   fixedSize: const Size(48, 48),
                 ),
                 icon: c.busy
@@ -322,7 +324,7 @@ class ListeningAudioControls extends StatelessWidget {
                         size: 20,
                       ),
               ),
-              const SizedBox(width: 12),
+              AppSpacing.gapW12,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -378,9 +380,9 @@ class ListeningAudioControls extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           const Divider(height: 1, color: AppColors.grey100),
-          const SizedBox(height: 10),
+          AppSpacing.gapH10,
           SizedBox(
             width: double.infinity,
             child: Wrap(
@@ -398,7 +400,7 @@ class ListeningAudioControls extends StatelessWidget {
                       style: skipStyle,
                       icon: const Icon(Icons.replay_5_rounded, size: 20),
                     ),
-                    const SizedBox(width: 8),
+                    AppSpacing.gapW8,
                     IconButton(
                       tooltip: 'Tiến 5 giây',
                       onPressed: c.busy || !c.loaded ? null : () => c.skip(5),
@@ -436,13 +438,10 @@ class ListeningAudioControls extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.grey0,
                         borderRadius: AppRadius.tagRadius,
-                        border: Border.all(color: AppColors.grey200),
+                        border: AppBorders.outline,
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 7,
-                        ),
+                        padding: AppSpacing.symmetric(horizontal: 10, vertical: 7),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -451,7 +450,7 @@ class ListeningAudioControls extends StatelessWidget {
                               '${c.rate == 1 ? '1' : '0.75'}×',
                               style: designText(13, weight: FontWeight.w600),
                             ),
-                            const SizedBox(width: 4),
+                            AppSpacing.gapW4,
                             const Icon(Icons.keyboard_arrow_down, size: 16),
                           ],
                         ),
@@ -464,7 +463,7 @@ class ListeningAudioControls extends StatelessWidget {
           ),
           if (c.error != null)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: AppSpacing.top8,
               child: Text(
                 c.error!,
                 style: designText(12, color: AppColors.error200),
@@ -524,12 +523,9 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
           children: [
             if (audio != null || hasTranslation)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                padding: AppSpacing.fromLTRB(16, 8, 16, 12),
                 child: FigmaCard(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
+                  padding: AppSpacing.tileSmPadding,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -554,10 +550,7 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
                                         ? AppColors.primary25
                                         : AppColors.grey25,
                                     minimumSize: const Size(0, 44),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 8,
-                                    ),
+                                    padding: AppSpacing.symmetric(horizontal: 14, vertical: 8),
                                     shape: const StadiumBorder(),
                                   ),
                                   icon: Icon(
@@ -587,7 +580,7 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
                         Material(
                           type: MaterialType.transparency,
                           child: SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
+                            contentPadding: AppSpacing.zero,
                             activeTrackColor: AppColors.primary500,
                             title: Text(
                               'Hiện bản dịch tiếng Việt',
@@ -608,9 +601,9 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
                 child: ListView.separated(
                   key: const Key('listeningTranscriptMessages'),
                   controller: _scroll,
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  padding: AppSpacing.fromLTRB(16, 4, 16, 16),
                   itemCount: segments.isEmpty ? 1 : segments.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => AppSpacing.gapH10,
                   itemBuilder: (context, index) {
                     if (segments.isEmpty) {
                       return FigmaCard(
@@ -648,8 +641,8 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
         elapsed >= start &&
         elapsed < (segment['endMs'] as num);
     final translation = segment['translationVi'] as String? ?? '';
-    final corner = const Radius.circular(AppRadius.lg);
-    final speakerCorner = const Radius.circular(AppRadius.xxs);
+    final corner = AppRadius.lgPoint;
+    final speakerCorner = AppRadius.xxsPoint;
     final borderColor = highlighted
         ? AppColors.primary500
         : isFirstSpeaker
@@ -667,7 +660,7 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
         bottomLeft: corner,
         bottomRight: corner,
       ),
-      side: BorderSide(color: borderColor, width: highlighted ? 1.5 : 1),
+      side: AppBorders.side(borderColor, width: highlighted ? 1.5 : 1),
     );
     return LayoutBuilder(
       builder: (context, constraints) => Align(
@@ -686,7 +679,7 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
                   ? null
                   : () => audio.playSegments([segment]),
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: AppSpacing.all12,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 4,
@@ -701,9 +694,9 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
                           ),
                           width: 24,
                           height: 24,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: AppRadius.cardSm,
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.gapW8,
                         Expanded(
                           child: Text(
                             "${segment['speaker']} · ${ListeningAudioControls._time(Duration(milliseconds: start))}",
@@ -716,7 +709,7 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        AppSpacing.gapW6,
                         Icon(
                           highlighted
                               ? Icons.volume_up_rounded
@@ -740,11 +733,11 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
                     if (_translated && translation.isNotEmpty)
                       Container(
                         width: double.infinity,
-                        margin: const EdgeInsets.only(top: 4),
-                        padding: const EdgeInsets.only(top: 6),
+                        margin: AppSpacing.top4,
+                        padding: AppSpacing.top6,
                         decoration: const BoxDecoration(
                           border: Border(
-                            top: BorderSide(color: AppColors.grey100),
+                            top: AppBorders.subtleSide,
                           ),
                         ),
                         child: Text(

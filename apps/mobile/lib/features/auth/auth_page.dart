@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../shared/app_button.dart';
 import '../../shared/app_text_field.dart';
 import '../../shared/figma_widgets.dart';
@@ -92,7 +94,7 @@ class _AuthPageState extends State<AuthPage> {
       await Navigator.of(context).push<void>(
         PageRouteBuilder<void>(
           opaque: false,
-          barrierColor: const Color(0x66000000),
+          barrierColor: AppColors.scrimDark,
           barrierDismissible: false,
           transitionDuration: reduceMotion
               ? Duration.zero
@@ -101,8 +103,8 @@ class _AuthPageState extends State<AuthPage> {
               ? Duration.zero
               : const Duration(milliseconds: 260),
           pageBuilder: (context, animation, secondaryAnimation) => Padding(
-            padding: EdgeInsets.only(
-              top: MediaQuery.paddingOf(context).top + 12,
+            padding: AppSpacing.only(
+              top: MediaQuery.paddingOf(context).top + AppSpacing.s12,
             ),
             child: ClipRRect(
               key: const Key('authSheet'),
@@ -227,7 +229,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
   @override
   Widget build(BuildContext context) {
     final overlayStyle = SystemUiOverlayStyle.dark.copyWith(
-      statusBarColor: Colors.transparent,
+      statusBarColor: AppColors.transparent,
       systemNavigationBarColor: AppColors.grey5,
       systemNavigationBarDividerColor: AppColors.grey5,
       systemNavigationBarIconBrightness: Brightness.dark,
@@ -244,7 +246,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
             automaticallyImplyLeading: false,
             backgroundColor: AppColors.grey5,
             foregroundColor: AppColors.grey900,
-            surfaceTintColor: Colors.transparent,
+            surfaceTintColor: AppColors.transparent,
             elevation: 0,
             scrolledUnderElevation: 0,
             systemOverlayStyle: overlayStyle,
@@ -252,26 +254,32 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
             centerTitle: true,
             title: Text(
               register ? 'Đăng ký' : 'Đăng nhập',
-              style: designText(18, weight: FontWeight.w600),
+              style: designText(AppTextSizes.title, weight: FontWeight.w600),
             ),
             leadingWidth: 112,
             leading: TextButton(
               onPressed: busy ? null : () => Navigator.of(context).maybePop(),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.grey900,
-                padding: const EdgeInsets.only(left: 12, right: 4),
+                padding: AppSpacing.only(
+                  left: AppSpacing.s12,
+                  right: AppSpacing.xs,
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const FigmaAsset('login/imgVuesaxLinearArrowLeft', size: 16),
-                  const SizedBox(width: 8),
+                  AppSpacing.gapW8,
                   Flexible(
                     child: Text(
                       'Quay lại',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: designText(12, weight: FontWeight.w500),
+                      style: designText(
+                        AppTextSizes.sm,
+                        weight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -286,13 +294,13 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: LayoutBuilder(
                   builder: (context, bounds) {
-                    final padding = EdgeInsets.fromLTRB(
-                      16,
-                      32,
-                      16,
+                    final padding = AppSpacing.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.xl,
+                      AppSpacing.md,
                       math.max(
-                        register ? 32 : 48,
-                        MediaQuery.paddingOf(context).bottom + 24,
+                        register ? AppSpacing.xl : AppSpacing.xxl,
+                        MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
                       ),
                     );
                     return SingleChildScrollView(
@@ -316,7 +324,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                       : 'Tiếp tục hành trình học tiếng Anh của bạn.',
                                   style: designHeading(32, height: 1),
                                 ),
-                                const SizedBox(height: 32),
+                                AppSpacing.gapH32,
                                 if (register) ...[
                                   CustomAppTextField(
                                     key: const Key('name'),
@@ -326,7 +334,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                     validator: requiredName,
                                     enabled: !busy,
                                   ),
-                                  const SizedBox(height: 12),
+                                  AppSpacing.gapH12,
                                 ],
                                 CustomAppTextField(
                                   key: const Key('email'),
@@ -337,7 +345,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                   validator: validEmail,
                                   enabled: !busy,
                                 ),
-                                const SizedBox(height: 12),
+                                AppSpacing.gapH12,
                                 CustomAppTextField(
                                   key: const Key('password'),
                                   label: 'Mật khẩu',
@@ -353,7 +361,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                             : null,
                                 ),
                                 if (register) ...[
-                                  const SizedBox(height: 12),
+                                  AppSpacing.gapH12,
                                   CustomAppTextField(
                                     key: const Key('confirmPassword'),
                                     label: 'Xác nhận mật khẩu',
@@ -373,13 +381,13 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                     alignment: Alignment.centerLeft,
                                     child: TextButton(
                                       style: TextButton.styleFrom(
-                                        padding: EdgeInsets.zero,
+                                        padding: AppSpacing.zero,
                                       ),
                                       onPressed: busy ? null : resetPassword,
                                       child: Text(
                                         'Quên mật khẩu?',
                                         style: designText(
-                                          12,
+                                          AppTextSizes.sm,
                                           weight: FontWeight.w500,
                                           color: AppColors.primary600,
                                         ),
@@ -388,10 +396,10 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                   ),
                                 if (error != null)
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 12),
+                                    padding: AppSpacing.top12,
                                     child: ErrorNotice(error!),
                                   ),
-                                const SizedBox(height: 24),
+                                AppSpacing.gapH24,
                                 const Spacer(),
                                 CustomAppButton(
                                   key: const Key('authSubmit'),
@@ -399,19 +407,17 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                   onPressed: submit,
                                   isLoading: busy,
                                 ),
-                                const SizedBox(height: 16),
+                                AppSpacing.gapH16,
                                 Row(
                                   children: [
                                     const Expanded(
                                       child: Divider(color: AppColors.grey100),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                      ),
+                                      padding: AppSpacing.horizontal10,
                                       child: Text(
                                         'Hoặc',
-                                        style: designText(14),
+                                        style: designText(AppTextSizes.base),
                                       ),
                                     ),
                                     const Expanded(
@@ -419,7 +425,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 16),
+                                AppSpacing.gapH16,
                                 CustomAppButton(
                                   key: const Key('authSwitch'),
                                   text: register
@@ -431,7 +437,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                       : () => switchMode(!register),
                                 ),
                                 if (register) ...[
-                                  const SizedBox(height: 16),
+                                  AppSpacing.gapH16,
                                   const TermsCaption(),
                                 ],
                               ],

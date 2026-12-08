@@ -5,6 +5,7 @@ import { Download, Eye, RotateCcw, Search, ShieldCheck } from 'lucide-react';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { NOOP_ADMIN_TOAST, useAdminToast, type AdminToastApi } from '@/components/admin/AdminToast';
 import { GlobalPagination } from '@/components/admin/GlobalPagination';
+import { ADMIN_TABLE_CLASSES } from '@/lib/admin-table-styles';
 import { downloadAdminExport, listAdminAuditLogs } from '@/lib/admin-api';
 import {
   useSyncAdminQueryParams,
@@ -284,10 +285,10 @@ export default function AdminAuditLogsPage(): React.ReactElement {
             )}
           </form>
 
-          <div className="overflow-hidden rounded-2xl border border-slateDark-100 bg-white shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-slateDark-100 bg-slateDark-25 text-[11px] font-bold uppercase text-slateDark-700">
+          <div className={ADMIN_TABLE_CLASSES.card}>
+            <div className={ADMIN_TABLE_CLASSES.scroll}>
+              <table className={ADMIN_TABLE_CLASSES.tableXs}>
+                <thead className={ADMIN_TABLE_CLASSES.thead}>
                   <tr>
                     <th className="px-5 py-3.5">Thời gian</th>
                     <th className="px-4 py-3.5">Quản trị viên</th>
@@ -297,7 +298,7 @@ export default function AdminAuditLogsPage(): React.ReactElement {
                     <th className="px-5 py-3.5 text-right">Payload</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slateDark-100">
+                <tbody className={ADMIN_TABLE_CLASSES.tbody}>
                   {loading ? (
                     <tr>
                       <td colSpan={6} className="py-12 text-center text-slateDark-700">
@@ -312,7 +313,7 @@ export default function AdminAuditLogsPage(): React.ReactElement {
                     </tr>
                   ) : (
                     logs.map((log) => (
-                      <tr key={log.id} className="hover:bg-slateDark-25">
+                      <tr key={log.id} className={ADMIN_TABLE_CLASSES.row}>
                         <td className="whitespace-nowrap px-5 py-3.5 font-mono text-[11px] text-slateDark-700">
                           {formatAuditDateTime(log.createdAt)}
                         </td>

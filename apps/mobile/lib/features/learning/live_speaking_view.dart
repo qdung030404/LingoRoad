@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_borders.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
@@ -301,7 +303,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                     constraints: BoxConstraints(minHeight: bounds.maxHeight),
                     child: IntrinsicHeight(
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: AppSpacing.allMd,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -313,7 +315,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                             ),
                             if (c.promptImageUrl case final String pictureUrl) ...[
                               FigmaCard(
-                                padding: const EdgeInsets.all(12),
+                                padding: AppSpacing.all12,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
@@ -321,7 +323,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                       key: const ValueKey(
                                         'speaking-picture-preview',
                                       ),
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: AppRadius.cardSm,
                                       onTap: () => showZoomableIllustrationDialog(
                                         context,
                                         imageUrl: pictureUrl,
@@ -330,7 +332,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                         caption: c.sentence,
                                       ),
                                       child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius: AppRadius.cardSm,
                                         child: AspectRatio(
                                           aspectRatio: 4 / 3,
                                           child: LearningMediaImage(
@@ -344,7 +346,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(height: 8),
+                                    AppSpacing.gapH8,
                                     Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
@@ -354,7 +356,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                           size: 16,
                                           color: AppColors.primary700,
                                         ),
-                                        const SizedBox(width: 6),
+                                        AppSpacing.gapW6,
                                         Text(
                                           'Chạm vào tranh để phóng to',
                                           style: designText(
@@ -368,7 +370,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              AppSpacing.gapH12,
                             ],
                             FigmaCard(
                               child: Text(
@@ -385,9 +387,9 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                               ),
                             ),
                             if (c.isFreeSpeech && c.prompt?['hints'] is List) ...[
-                              const SizedBox(height: 12),
+                              AppSpacing.gapH12,
                               FigmaCard(
-                                padding: const EdgeInsets.all(16),
+                                padding: AppSpacing.allMd,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -395,7 +397,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                     for (final hint
                                         in c.prompt!['hints'] as List)
                                       Padding(
-                                        padding: const EdgeInsets.only(top: 8),
+                                        padding: AppSpacing.top8,
                                         child: learningBody(
                                           '• $hint',
                                           size: 15,
@@ -413,7 +415,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                 ),
                               ),
                             ],
-                            const SizedBox(height: 12),
+                            AppSpacing.gapH12,
                             if (!c.recording &&
                                 c.audioPath == null &&
                                 sample != null)
@@ -440,7 +442,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                                 size: 20,
                                               ),
                                       ),
-                                      const SizedBox(width: 12),
+                                      AppSpacing.gapW12,
                                       Expanded(
                                         child: Column(
                                           children: [
@@ -457,7 +459,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                               backgroundColor:
                                                   AppColors.grey200,
                                             ),
-                                            const SizedBox(height: 8),
+                                            AppSpacing.gapH8,
                                             Row(
                                               mainAxisAlignment:
                                                   MainAxisAlignment
@@ -499,7 +501,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                               ),
                             ],
                             if (c.busy || c.processing) ...[
-                              const SizedBox(height: 24),
+                              AppSpacing.gapH24,
                               LearningCard(
                                 children: [
                                   Row(
@@ -511,7 +513,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                           strokeWidth: 3,
                                         ),
                                       ),
-                                      const SizedBox(width: 16),
+                                      AppSpacing.gapW16,
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
@@ -521,7 +523,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                               'Đang chấm phát âm',
                                               style: designHeading(18),
                                             ),
-                                            const SizedBox(height: 8),
+                                            AppSpacing.gapH8,
                                             Text(
                                               'Đang phân tích bản thu của bạn. Kết quả sẽ hiện tại đây.',
                                               style: designText(
@@ -539,12 +541,12 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                               ),
                             ],
                             if (c.error != null) ...[
-                              const SizedBox(height: 12),
+                              AppSpacing.gapH12,
                               learningBody(c.error!),
                             ],
                             if (c.status == 'FAILED' ||
                                 c.status == 'UNKNOWN') ...[
-                              const SizedBox(height: 16),
+                              AppSpacing.gapH16,
                               learningBody(
                                 speakingErrorMessage(
                                   c.submission?['errorCode']?.toString(),
@@ -556,13 +558,13 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                               ),
                             ],
                             const Spacer(flex: 2),
-                            const SizedBox(height: 32),
+                            AppSpacing.gapH32,
                             if (c.audioPath == null &&
                                 !c.busy &&
                                 !c.processing) ...[
                               if (c.recording) ...[
                                 RecordingWaveform(amplitudes: amplitudes),
-                                const SizedBox(height: 24),
+                                AppSpacing.gapH24,
                                 Center(
                                   child: Text(
                                     'Đang thu âm · ${c.seconds.toString().padLeft(2, '0')} / ${c.maxSeconds} giây',
@@ -572,7 +574,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 16),
+                                AppSpacing.gapH16,
                               ],
                               Center(
                                 child: Tooltip(
@@ -601,22 +603,19 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                         shape: BoxShape.circle,
                                         color: c.recording
                                             ? AppColors.primary700
-                                            : Colors.white,
+                                            : AppColors.white,
                                         boxShadow: c.recording
                                             ? AppShadows.recordingRing
                                             : const [],
-                                        border: Border.all(
-                                          color: c.recording
+                                        border: AppBorders.solid(c.recording
                                               ? AppColors.primary700
-                                              : AppColors.grey900,
-                                          width: 2,
-                                        ),
+                                              : AppColors.grey900, width: 2),
                                       ),
                                       child: c.recording
                                           ? const Icon(
                                               Icons.stop_rounded,
                                               size: 40,
-                                              color: Colors.white,
+                                              color: AppColors.white,
                                             )
                                           : const FigmaAsset(
                                               'speaking/imgVuesaxOutlineMicrophone2',
@@ -626,7 +625,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 24),
+                              AppSpacing.gapH24,
                               Text(
                                 c.recording
                                     ? 'Chạm để dừng'
@@ -650,7 +649,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
     ),
   );
   Widget result() => ListView(
-    padding: const EdgeInsets.all(16),
+    padding: AppSpacing.allMd,
     children: [
       if (c.mode != 'TONGUE_TWISTER' && c.submission != null)
         SpeakingSubmissionReviewHeader(submission: c.submission!),
@@ -659,7 +658,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
         total: total,
         label: 'Xem lại câu ${index + 1}/$total',
       ),
-      const SizedBox(height: 16),
+      AppSpacing.gapH16,
       if (c.mode == 'TONGUE_TWISTER') ...[
         LearningCard(
           children: [
@@ -675,7 +674,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
       ],
       SpeakingResult(
         result: c.result!,
@@ -685,7 +684,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
         audioPath: c.resultAudioPath(c.submission?['id'] as String?),
         isCurrent: () => c.active,
       ),
-      const SizedBox(height: 16),
+      AppSpacing.gapH16,
       OutlinedButton.icon(
         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
         onPressed: locked ? null : () => c.select(c.prompt!),
