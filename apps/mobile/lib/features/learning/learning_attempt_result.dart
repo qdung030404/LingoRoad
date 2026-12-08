@@ -6,6 +6,7 @@ import '../../core/theme/app_radius.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
 import '../../shared/figma_widgets.dart';
+import '../ai_tutor/ai_tutor_controller.dart';
 import '../ai_tutor/ai_tutor_overlay_host.dart';
 import '../ai_tutor/ai_tutor_sheet.dart';
 import 'learning_controller.dart';

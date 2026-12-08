@@ -1,0 +1,671 @@
+part of 'roleplay_pages.dart';
+
+Future<void> showRoleplaySupportSheet(
+  BuildContext context, {
+  required SpeakingController controller,
+  required String title,
+  required Json preparation,
+  Json roleplay = const {},
+  List<dynamic> questions = const [],
+  Future<Json> Function()? loadTopicFallback,
+  bool lookupEnabled = true,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: AppColors.grey25,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+  ),
+  builder: (sheetContext) {
+    final fallbackFuture = preparation.isEmpty && loadTopicFallback != null
+        ? loadTopicFallback().catchError((Object _) => const <String, dynamic>{})
+        : null;
+    return LookupScope(
+      enabled: lookupEnabled,
+      defaultSource: 'speaking',
+      vocabulary: controller.vocabulary,
+      child: DraggableScrollableSheet(
+        initialChildSize: 0.74,
+        minChildSize: 0.45,
+        maxChildSize: 0.92,
+        expand: false,
+        builder: (_, scrollController) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary25,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.headset_mic_outlined,
+                      size: 18,
+                      color: AppColors.primary700,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Hỗ trợ · $title',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: designHeading(17),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Đóng',
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: AppColors.grey100),
+            Expanded(
+              child: fallbackFuture == null
+                  ? ListView(
+                      controller: scrollController,
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                      children: [
+                        ConversationStudyMaterials(
+                          controller: controller,
+                          preparation: preparation,
+                          questions: questions,
+                          collapsible: true,
+                          situationVi: roleplay['situationVi']?.toString(),
+                          goalVi:
+                              roleplay['goalVi']?.toString() ??
+                              preparation['goal']?.toString(),
+                          goalEn: roleplay['goalEn']?.toString(),
+                        ),
+                      ],
+                    )
+                  : FutureBuilder<Json>(
+                      future: fallbackFuture,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.primary600,
+                            ),
+                          );
+                        }
+                        final loaded = snapshot.data ?? const {};
+                        final loadedPrep = Map<String, dynamic>.from(
+                          loaded['preparation'] as Map? ?? preparation,
+                        );
+                        final loadedQuestions = questions.isNotEmpty
+                            ? questions
+                            : (loaded['hints'] as List? ?? const []);
+                        return ListView(
+                          controller: scrollController,
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                          children: [
+                            ConversationStudyMaterials(
+                              controller: controller,
+                              preparation: loadedPrep,
+                              questions: loadedQuestions,
+                              collapsible: true,
+                              situationVi: roleplay['situationVi']?.toString(),
+                              goalVi:
+                                  roleplay['goalVi']?.toString() ??
+                                  loadedPrep['goal']?.toString(),
+                              goalEn: roleplay['goalEn']?.toString(),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  },
+);
+
+Future<void> showRoleplayTasksSheet(
+  BuildContext context, {
+  required List<Json> tasks,
+  required Set<String> completedIds,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: AppColors.grey25,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+  ),
+  builder: (sheetContext) => ConstrainedBox(
+    constraints: BoxConstraints(
+      maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.82,
+    ),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.task_alt_rounded,
+                size: 20,
+                color: AppColors.primary700,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Nhiệm vụ trong cuộc gọi (${completedIds.length}/${tasks.length})',
+                  style: designHeading(17),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Đóng',
+                onPressed: () => Navigator.of(sheetContext).pop(),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Flexible(
+            child: SingleChildScrollView(
+              child: FigmaCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < tasks.length; i++) ...[
+                      if (i > 0)
+                        const Divider(height: 1, color: AppColors.grey100),
+                      RoleplayTaskTile(
+                        task: tasks[i],
+                        completed: completedIds.contains(
+                          tasks[i]['id']?.toString(),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+
+const List<({String label, String prompt, String cefr})>
+_kCustomRoleplayPresets = [
+  (
+    label: 'Phỏng vấn Frontend Dev',
+    prompt:
+        'Phỏng vấn xin việc vị trí Frontend Developer tại một công ty công nghệ quốc tế.',
+    cefr: 'B2',
+  ),
+  (
+    label: 'Gọi món quán ăn Nhật',
+    prompt: 'Gọi mì ramen, hỏi mức độ mặn và gọi trà xanh tại quán ăn Nhật Bản.',
+    cefr: 'A2',
+  ),
+  (
+    label: 'Đổi hàng giao nhầm mẫu',
+    prompt:
+        'Gọi cho nhân viên chăm sóc khách hàng vì đơn hàng quần áo bị giao nhầm size và xin đổi mới miễn phí.',
+    cefr: 'B1',
+  ),
+  (
+    label: 'Thuyết phục duyệt ngân sách',
+    prompt:
+        'Trình bày đề xuất xin thêm ngân sách marketing quý tới với Giám đốc tài chính khó tính.',
+    cefr: 'C1',
+  ),
+];
+
+Future<Json?> showCustomRoleplayCreatorSheet(
+  BuildContext context, {
+  required SpeakingController controller,
+}) => showModalBottomSheet<Json>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: AppColors.grey25,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  ),
+  builder: (sheetContext) =>
+      _CustomRoleplayCreatorSheet(controller: controller),
+);
+
+class _CustomRoleplayCreatorSheet extends StatefulWidget {
+  const _CustomRoleplayCreatorSheet({required this.controller});
+
+  final SpeakingController controller;
+
+  @override
+  State<_CustomRoleplayCreatorSheet> createState() =>
+      _CustomRoleplayCreatorSheetState();
+}
+
+class _CustomRoleplayCreatorSheetState
+    extends State<_CustomRoleplayCreatorSheet> {
+  final TextEditingController _promptController = TextEditingController();
+  final TextEditingController _learnerController = TextEditingController();
+  final TextEditingController _aiController = TextEditingController();
+  String _cefr = 'B1';
+  String _voice = 'ava';
+  bool _submitting = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _promptController.dispose();
+    _learnerController.dispose();
+    _aiController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final text = _promptController.text.trim();
+    if (text.length < 5) {
+      setState(
+        () => _error = 'Hãy mô tả ngắn gọn tình huống (ít nhất 5 ký tự).',
+      );
+      return;
+    }
+    if (_submitting || !widget.controller.active) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      final created = await widget.controller.repository.createCustomRoleplay(
+        prompt: text,
+        learnerRole: _learnerController.text.trim(),
+        aiRole: _aiController.text.trim(),
+        cefrLevel: _cefr,
+        defaultVoice: _voice,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(created);
+    } catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _error = failure is ApiFailure
+            ? failure.message
+            : 'Chưa tạo được tình huống lúc này. Hãy thử lại.';
+      });
+    }
+  }
+
+  InputDecoration _inputDecoration(String hint) => InputDecoration(
+    hintText: hint,
+    hintStyle: designText(13.5, color: AppColors.grey600, height: 1.4),
+    filled: true,
+    fillColor: AppColors.grey0,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.grey200),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.grey200),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.primary500, width: 1.5),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboardBottom = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboardBottom),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.90,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 10),
+              child: Row(
+                children: [
+                  Image.asset(
+                    'assets/illustrations/roleplay-custom.png',
+                    width: 36,
+                    height: 36,
+                    fit: BoxFit.contain,
+                    cacheWidth: 128,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Tự tạo tình huống nhập vai',
+                          style: designHeading(17),
+                        ),
+                        Text(
+                          'AI tự sinh bối cảnh, 3 nhiệm vụ & học liệu theo cấp độ',
+                          style: designText(12, color: AppColors.grey700),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Đóng',
+                    onPressed: _submitting
+                        ? null
+                        : () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: AppColors.grey100),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Gợi ý nhanh',
+                      style: designText(
+                        13,
+                        weight: FontWeight.w700,
+                        color: AppColors.grey800,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final preset in _kCustomRoleplayPresets)
+                          ActionChip(
+                            backgroundColor: AppColors.grey0,
+                            side: const BorderSide(color: AppColors.grey200),
+                            label: Text(
+                              preset.label,
+                              style: designText(
+                                12.5,
+                                weight: FontWeight.w600,
+                                color: AppColors.grey800,
+                              ),
+                            ),
+                            onPressed: _submitting
+                                ? null
+                                : () => setState(() {
+                                    _promptController.text = preset.prompt;
+                                    _cefr = preset.cefr;
+                                    _error = null;
+                                  }),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Mô tả tình huống bạn muốn hóa thân *',
+                      style: designText(
+                        13.5,
+                        weight: FontWeight.w700,
+                        color: AppColors.grey900,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TextField(
+                      key: const ValueKey('custom-roleplay-prompt-input'),
+                      controller: _promptController,
+                      enabled: !_submitting,
+                      minLines: 2,
+                      maxLines: 4,
+                      maxLength: 400,
+                      style: designText(14.5, color: AppColors.grey900),
+                      decoration: _inputDecoration(
+                        'VD: Hỏi đường đến ga tàu điện ngầm ở Tokyo, hoặc thương lượng gia hạn deadline với khách hàng...',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Vai của bạn (tùy chọn)',
+                                style: designText(
+                                  12.5,
+                                  weight: FontWeight.w600,
+                                  color: AppColors.grey800,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              TextField(
+                                key: const ValueKey(
+                                  'custom-roleplay-learner-input',
+                                ),
+                                controller: _learnerController,
+                                enabled: !_submitting,
+                                style: designText(14, color: AppColors.grey900),
+                                decoration: _inputDecoration('VD: Ứng viên'),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Vai của AI (tùy chọn)',
+                                style: designText(
+                                  12.5,
+                                  weight: FontWeight.w600,
+                                  color: AppColors.grey800,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              TextField(
+                                key: const ValueKey('custom-roleplay-ai-input'),
+                                controller: _aiController,
+                                enabled: !_submitting,
+                                style: designText(14, color: AppColors.grey900),
+                                decoration: _inputDecoration(
+                                  'VD: Nhà tuyển dụng',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Cấp độ ngôn ngữ (CEFR)',
+                      style: designText(
+                        13.5,
+                        weight: FontWeight.w700,
+                        color: AppColors.grey900,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final lvl in kRoleplayCefrLevels)
+                          ChoiceChip(
+                            key: ValueKey('custom-roleplay-cefr-$lvl'),
+                            label: Text(lvl),
+                            selected: _cefr == lvl,
+                            selectedColor: AppColors.primary700,
+                            backgroundColor: AppColors.grey0,
+                            checkmarkColor: Colors.white,
+                            side: BorderSide(
+                              color: _cefr == lvl
+                                  ? AppColors.primary700
+                                  : AppColors.grey200,
+                            ),
+                            labelStyle: designText(
+                              13,
+                              weight: FontWeight.w700,
+                              color: _cefr == lvl
+                                  ? Colors.white
+                                  : AppColors.grey800,
+                            ),
+                            onSelected: _submitting
+                                ? null
+                                : (_) => setState(() => _cefr = lvl),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Giọng nhân vật AI',
+                      style: designText(
+                        13.5,
+                        weight: FontWeight.w700,
+                        color: AppColors.grey900,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const SizedBox(
+                              width: double.infinity,
+                              child: Text(
+                                'Ava (Nữ)',
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            selected: _voice == 'ava',
+                            selectedColor: AppColors.primary25,
+                            backgroundColor: AppColors.grey0,
+                            checkmarkColor: AppColors.primary700,
+                            side: BorderSide(
+                              color: _voice == 'ava'
+                                  ? AppColors.primary500
+                                  : AppColors.grey200,
+                            ),
+                            labelStyle: designText(
+                              13.5,
+                              weight: FontWeight.w600,
+                              color: _voice == 'ava'
+                                  ? AppColors.primary700
+                                  : AppColors.grey800,
+                            ),
+                            onSelected: _submitting
+                                ? null
+                                : (_) => setState(() => _voice = 'ava'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const SizedBox(
+                              width: double.infinity,
+                              child: Text(
+                                'Brian (Nam)',
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            selected: _voice == 'brian',
+                            selectedColor: AppColors.primary25,
+                            backgroundColor: AppColors.grey0,
+                            checkmarkColor: AppColors.primary700,
+                            side: BorderSide(
+                              color: _voice == 'brian'
+                                  ? AppColors.primary500
+                                  : AppColors.grey200,
+                            ),
+                            labelStyle: designText(
+                              13.5,
+                              weight: FontWeight.w600,
+                              color: _voice == 'brian'
+                                  ? AppColors.primary700
+                                  : AppColors.grey800,
+                            ),
+                            onSelected: _submitting
+                                ? null
+                                : (_) => setState(() => _voice = 'brian'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        _error!,
+                        style: designText(
+                          13,
+                          weight: FontWeight.w500,
+                          color: AppColors.error200,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: AppColors.grey100)),
+              ),
+              child: FilledButton.icon(
+                key: const ValueKey('custom-roleplay-submit-button'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.grey900,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                onPressed: _submitting ? null : _submit,
+                icon: _submitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.auto_awesome_rounded, size: 19),
+                label: Text(
+                  _submitting
+                      ? 'AI đang thiết kế tình huống...'
+                      : 'Tạo tình huống với AI',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

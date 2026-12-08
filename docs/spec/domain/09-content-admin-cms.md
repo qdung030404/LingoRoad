@@ -80,6 +80,15 @@ Phân hệ Content Administration & Analytics là trung tâm điều hành nội
 - **Mở rộng trong Phase 2 (Web Admin Portal & HTTP Endpoints)**:
   - Các HTTP endpoint `/api/v1/admin/*` (`POST /admin/imports/validate`, `POST /admin/imports/apply`, `GET /admin/audit-logs`, `GET /api/v1/admin/analytics/dashboard`), bảng `AuditLog` và `ContentImportJob`.
 
+### 4.4. Quyết định 4: Quản trị Cấu hình AI Runtime (`/admin/ai-config`) & Lưu trữ Media Đa nhà cung cấp
+- **Cấu hình AI Runtime động (`AiRuntimeConfig`)**:
+  - Lưu trữ trong bảng `ai_runtime_configs` (migration `20261205173000_add_ai_runtime_config`) cho phép Admin cấu hình trực tiếp LLM provider (`auto`, `gemini`, `openai`, `azure_openai`), model versions, Embedding và Azure Speech từ giao diện Web Admin `/admin/ai-config`.
+  - **Bảo mật Secret at-rest & Audit**: Các API key (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `AZURE_OPENAI_API_KEY`, `AZURE_SPEECH_KEY`) được mã hóa **AES-256-GCM** qua `AiSecretCipherService` (dùng `AI_CONFIG_ENCRYPTION_KEY`, fallback `JWT_SECRET`), chỉ trả về trạng thái nguồn hiệu lực (`database` | `env` | `none`) + `last4`, và được redaction tự động trong `AdminAuditInterceptor`.
+  - **Đồng bộ 2 chiều Backend ↔ ML Service**: Mọi route `/internal/*` của ML Service và `/internal/ai-config/runtime` của Backend đều áp dụng xác thực **fail-closed** qua header `x-internal-token` (`ML_INTERNAL_TOKEN` / `LINGOROAD_ML_INTERNAL_TOKEN`). ML Service hỗ trợ hot-reload nguyên tử qua `get_env_snapshot()`, kéo cấu hình lúc cold-start có retry/backoff 3 lần, kiểm tra chống SSRF (`is_safe_ai_url`, chặn IP nội bộ và tắt redirect khi probe) và che secret trong thông báo lỗi (`sanitize_error_detail`).
+- **Lưu trữ Media đa provider (`MediaStorageService`)**:
+  - Tách biệt logic lưu trữ thành các provider độc lập trong `apps/backend/src/modules/media/providers/`: `FirebaseMediaProvider`, `AzureMediaProvider`, `LocalMediaProvider`.
+  - Kiểm tra đầy đủ cặp credential (`FIREBASE_STORAGE_BUCKET` kèm đủ `FIREBASE_CLIENT_EMAIL`/`FIREBASE_PRIVATE_KEY` hoặc ADC) trước khi báo trạng thái sẵn sàng trên `/admin/system`.
+
 ---
 
 # 5. Domain Model & Entities (Mô hình Miền & Thực thể)
@@ -264,6 +273,17 @@ sequenceDiagram
     }
   }
   ```
+
+## 8.3 Quản trị Cấu hình AI Runtime (`/admin/ai-config` & `/internal/ai-config`)
+- **Admin Endpoints (`AdminAiConfigController`, bảo vệ bởi `AdminJwtGuard` + `AdminAuditInterceptor`)**:
+  - `GET /admin/ai-config` (và `/api/v1/admin/ai-config`): Lấy trạng thái cấu hình hiện tại (masked secrets, nguồn `database` / `env` / `none`, trạng thái đồng bộ ML).
+  - `PUT /admin/ai-config`: Lưu cấu hình mã hóa AES-256-GCM vào DB (có guard `updatedAt` chống race condition) và đẩy sang ML Service (`POST /internal/ai-config/reload`).
+  - `POST /admin/ai-config/test`: Kiểm thử kết nối trực tiếp tới LLM hoặc Azure Speech qua ML Service (`POST /internal/ai-config/test`).
+  - `POST /admin/ai-config/models`: Lấy danh sách model khả dụng từ provider qua ML Service (`POST /internal/ai-config/models`).
+  - `POST /admin/ai-config/sync`: Đồng bộ lại cấu hình DB hiện hành sang ML Service.
+  - `DELETE /admin/ai-config/reset`: Xóa override trong DB và khôi phục ML Service về biến môi trường `.env`.
+- **Internal Sync Endpoint (`InternalAiConfigController`, bảo vệ bởi `x-internal-token`)**:
+  - `GET /internal/ai-config/runtime`: Cho phép ML Service kéo bản cấu hình giải mã lúc khởi động / cold-start.
 
 ---
 
