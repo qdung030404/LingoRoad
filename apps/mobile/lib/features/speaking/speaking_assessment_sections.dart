@@ -9,6 +9,7 @@ extension _SpeakingAssessmentWordSheet on _SpeakingAssessmentState {
     final config = result['assessmentConfig'];
     final isIpa = config is Map && config['phonemeAlphabet'] == 'IPA';
     final offset = word['offsetMs'], duration = word['durationMs'];
+    final maxMs = ((result['durationSeconds'] as num? ?? 30) * 1000) + 100;
     final canPlay =
         widget.audioPath != null &&
         offset is num &&
@@ -17,35 +18,24 @@ extension _SpeakingAssessmentWordSheet on _SpeakingAssessmentState {
         duration.isFinite &&
         offset >= 0 &&
         duration > 0 &&
-        offset + duration <= ((result['durationSeconds'] as num? ?? 30) * 1000);
+        offset + duration <= maxMs;
     final localAudio = audioKey.currentState;
-    if (compactAnnotations) {
-      showCompactWordSheet(
-        context,
-        word: word,
-        issues: issues,
-        isIpa: isIpa,
-        inlineDetails: widget.inlineDetails,
-        useSharedScoreLayout: widget.useSharedScoreLayout,
-        canPlayLocal: canPlay,
-        onSample: widget.onSample,
-        onWordAudio: widget.onWordAudio,
-        onSheetClosed: widget.onSheetClosed,
-        onPlayLocalSegment: localAudio == null
-            ? null
-            : (num start, num length) =>
-                  localAudio.playSegment(start.toDouble(), length.toDouble()),
-        onStopLocalSegment: localAudio?.stopSegment,
-      );
-      return;
-    }
-    showLegacyWordSheet(
+    showCompactWordSheet(
       context,
       word: word,
       issues: issues,
       isIpa: isIpa,
-      canPlay: canPlay,
-      onPlaySegment: localAudio?.playSegment,
+      inlineDetails: widget.inlineDetails,
+      useSharedScoreLayout: widget.useSharedScoreLayout,
+      canPlayLocal: canPlay,
+      onSample: widget.onSample,
+      onWordAudio: widget.onWordAudio,
+      onSheetClosed: widget.onSheetClosed,
+      onPlayLocalSegment: localAudio == null
+          ? null
+          : (num start, num length) =>
+                localAudio.playSegment(start.toDouble(), length.toDouble()),
+      onStopLocalSegment: localAudio?.stopSegment,
     );
   }
 }

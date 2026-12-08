@@ -299,7 +299,7 @@ void main() {
   });
 
   testWidgets(
-    'showCompactWordSheet Hỏi AI opens contextual lookup without Navigator errors',
+    'showCompactWordSheet renders pronunciation details cleanly without Nghĩa nhanh card',
     (tester) async {
       _usePhoneViewport(tester);
       final vocabRepo = _CovVocabularyRepository()
@@ -358,16 +358,15 @@ void main() {
 
       await tester.tap(find.text('Inspect word'));
       await tester.pumpAndSettle();
-      expect(find.text('Hỏi AI'), findsOneWidget);
+      expect(find.text('friends'), findsOneWidget);
+      expect(find.text('68.0'), findsOneWidget);
+      expect(find.text('Nghĩa nhanh'), findsNothing);
+      expect(find.text('Hỏi AI'), findsNothing);
+      expect(vocabRepo.lookedUp, isEmpty);
 
-      await tester.tap(find.text('Hỏi AI'));
+      await tester.tap(find.byTooltip('Đóng chi tiết'));
       await tester.pumpAndSettle();
-
       expect(tester.takeException(), isNull);
-      expect(find.text('Giải thích “friends”'), findsOneWidget);
-
-      await tester.tap(find.byTooltip('Đóng').last);
-      await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
       vocab.dispose();
       tutor.dispose();

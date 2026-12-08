@@ -8,11 +8,28 @@ import '../../core/api/api_client.dart';
 
 /// Playback for the open review, including learner audio when available locally.
 class ConversationReviewAudio with WidgetsBindingObserver {
-  ConversationReviewAudio(this.isCurrent, {this.fetchSample}) {
+  ConversationReviewAudio(
+    this.isCurrent, {
+    this.fetchSample,
+    this.playerFactory,
+    this.ttsFactory,
+  }) {
     WidgetsBinding.instance.addObserver(this);
   }
+
+  static const int _maxCachedSamples = 24;
+  static final AudioContext _speechAudioContext = AudioContext(
+    android: const AudioContextAndroid(
+      audioMode: AndroidAudioMode.normal,
+      usageType: AndroidUsageType.media,
+      contentType: AndroidContentType.speech,
+    ),
+  );
+
   final bool Function() isCurrent;
   final Future<Uint8List> Function(String)? fetchSample;
+  final AudioPlayer Function()? playerFactory;
+  final FlutterTts Function()? ttsFactory;
   final _samples = <String, Future<Uint8List>>{};
   Uint8List? _wav;
   AudioPlayer? _player;
@@ -29,37 +46,54 @@ class ConversationReviewAudio with WidgetsBindingObserver {
 
   Future<void> playSample(String text) async {
     final generation = ++_generation;
-    await _player?.stop();
+    await Future.wait([
+      if (_voice != null) _voice!.stop(),
+      if (_player != null) _player!.stop(),
+    ]);
     if (!_active(generation)) return;
-    var useSystemVoice = true;
+
+    final load = fetchSample;
+    Object? neuralError;
+    StackTrace? neuralStack;
+    if (load != null) {
+      final request = _samples.putIfAbsent(text, () => load(text));
+      while (_samples.length > _maxCachedSamples) {
+        final oldest = _samples.keys.first;
+        if (oldest == text && _samples.length == 1) break;
+        _samples.remove(oldest);
+      }
+      try {
+        final bytes = await request;
+        if (!_active(generation)) return;
+        final player = _player ??= (playerFactory ?? AudioPlayer.new)();
+        await player.setAudioContext(_speechAudioContext);
+        if (!_active(generation)) return;
+        await player.play(BytesSource(bytes, mimeType: 'audio/mpeg'));
+        return;
+      } catch (error, stackTrace) {
+        if (identical(_samples[text], request)) _samples.remove(text);
+        if (!_active(generation)) return;
+        neuralError = error;
+        neuralStack = stackTrace;
+      }
+    }
+
     try {
       await _playSystemSample(
         text,
-        () => useSystemVoice && _active(generation),
-      ).timeout(const Duration(seconds: 5));
-    } catch (_) {
-      useSystemVoice = false;
+        () => _active(generation),
+      ).timeout(const Duration(seconds: 10));
+    } catch (ttsError, ttsStack) {
       if (!_active(generation)) return;
-      final load = fetchSample;
-      if (load == null) rethrow;
-      final request = _samples.putIfAbsent(text, () => load(text));
-      if (_samples.length > 12) _samples.remove(_samples.keys.first);
-      final Uint8List bytes;
-      try {
-        bytes = await request;
-      } catch (_) {
-        if (identical(_samples[text], request)) _samples.remove(text);
-        if (!_active(generation)) return;
-        rethrow;
+      if (neuralError != null && neuralStack != null) {
+        Error.throwWithStackTrace(neuralError, neuralStack);
       }
-      if (!_active(generation)) return;
-      final player = _player ??= AudioPlayer();
-      await player.play(BytesSource(bytes, mimeType: 'audio/mpeg'));
+      Error.throwWithStackTrace(ttsError, ttsStack);
     }
   }
 
   Future<void> _playSystemSample(String text, bool Function() isActive) async {
-    final voice = _voice ?? FlutterTts();
+    final voice = _voice ?? (ttsFactory ?? FlutterTts.new)();
     if (Platform.isAndroid) {
       final engines = await voice.getEngines.timeout(
         const Duration(seconds: 4),
@@ -72,11 +106,18 @@ class ConversationReviewAudio with WidgetsBindingObserver {
     _voice = voice;
     await voice.stop();
     if (!isActive()) return;
-    if (await voice.isLanguageAvailable('en-US') != true) {
+    final available = await voice.isLanguageAvailable('en-US');
+    if (available != true && available != 1) {
       throw const FormatException('English voice unavailable');
     }
     await voice.setLanguage('en-US');
-    if (isActive() && await voice.speak(text) != 1) {
+    final isSingleWord = !text.trim().contains(RegExp(r'\s'));
+    await voice.setSpeechRate(isSingleWord ? 0.40 : 0.46);
+    await voice.setPitch(1.0);
+    await voice.awaitSpeakCompletion(true);
+    if (!isActive()) return;
+    final spoken = await voice.speak(text);
+    if (isActive() && spoken != 1 && spoken != true) {
       throw StateError('Sample playback failed');
     }
   }
@@ -92,12 +133,15 @@ class ConversationReviewAudio with WidgetsBindingObserver {
       segments.where((s) => s['itemId'] == id),
       offset: offset,
       duration: duration,
+      padForDevicePlayback: offset != null && duration != null,
     );
     final generation = ++_generation;
     await _voice?.stop();
     if (!_active(generation)) return;
-    final player = _player ??= AudioPlayer();
+    final player = _player ??= (playerFactory ?? AudioPlayer.new)();
     await player.stop();
+    if (!_active(generation)) return;
+    await player.setAudioContext(_speechAudioContext);
     if (_active(generation)) {
       await player.play(BytesSource(clip, mimeType: 'audio/wav'));
     }
@@ -138,6 +182,7 @@ Uint8List conversationClip(
   Iterable<Json> segments, {
   num? offset,
   num? duration,
+  bool padForDevicePlayback = false,
 }) {
   final pcm = BytesBuilder(copy: false);
   for (final segment in segments) {
@@ -153,11 +198,62 @@ Uint8List conversationClip(
   if (start < 0 || start >= end) {
     throw const FormatException('Invalid audio interval');
   }
-  final clip = Uint8List(44 + end - start)
+  if (!padForDevicePlayback) {
+    final clip = Uint8List(44 + end - start)
+      ..setRange(0, 44, wav)
+      ..setRange(44, 44 + end - start, joined, start);
+    ByteData.sublistView(clip)
+      ..setUint32(4, clip.length - 8, Endian.little)
+      ..setUint32(40, clip.length - 44, Endian.little);
+    return clip;
+  }
+
+  const preMarginSamples = 15 * 16;
+  const postMarginSamples = 30 * 16;
+  const leadingSilenceSamples = 90 * 16; // 2880 zero bytes
+  const trailingSilenceSamples = 45 * 16; // 1440 zero bytes
+  const maxFadeSamples = 8 * 16;
+
+  final totalSamples = joined.length ~/ 2;
+  final rawStartSample = start ~/ 2;
+  final rawEndSample = (end ~/ 2).clamp(0, totalSamples);
+  if (rawStartSample >= rawEndSample) {
+    throw const FormatException('Invalid audio interval');
+  }
+  final sliceStartSample =
+      (rawStartSample - preMarginSamples).clamp(0, totalSamples);
+  final sliceEndSample =
+      (rawEndSample + postMarginSamples).clamp(0, totalSamples);
+  final sliceSamples = sliceEndSample - sliceStartSample;
+  final leadingBytes = leadingSilenceSamples * 2;
+  final sliceBytes = sliceSamples * 2;
+  final trailingBytes = trailingSilenceSamples * 2;
+  final dataBytes = leadingBytes + sliceBytes + trailingBytes;
+
+  final clip = Uint8List(44 + dataBytes)
     ..setRange(0, 44, wav)
-    ..setRange(44, 44 + end - start, joined, start);
-  ByteData.sublistView(clip)
+    ..setRange(
+      44 + leadingBytes,
+      44 + leadingBytes + sliceBytes,
+      joined,
+      sliceStartSample * 2,
+    );
+  final view = ByteData.sublistView(clip);
+  final fadeSamples = sliceSamples < maxFadeSamples * 2
+      ? sliceSamples ~/ 2
+      : maxFadeSamples;
+  for (var i = 0; i < fadeSamples; i++) {
+    final gain = i / fadeSamples;
+    final inOffset = 44 + leadingBytes + i * 2;
+    final inSample = (view.getInt16(inOffset, Endian.little) * gain).round();
+    view.setInt16(inOffset, inSample.clamp(-32768, 32767), Endian.little);
+
+    final outOffset = 44 + leadingBytes + (sliceSamples - 1 - i) * 2;
+    final outSample = (view.getInt16(outOffset, Endian.little) * gain).round();
+    view.setInt16(outOffset, outSample.clamp(-32768, 32767), Endian.little);
+  }
+  view
     ..setUint32(4, clip.length - 8, Endian.little)
-    ..setUint32(40, clip.length - 44, Endian.little);
+    ..setUint32(40, dataBytes, Endian.little);
   return clip;
 }
