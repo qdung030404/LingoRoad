@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -187,12 +188,16 @@ class ConversationWelcome extends StatelessWidget {
               width: 68,
               height: 68,
               borderRadius: AppRadius.heroRadius,
-              semanticLabel: isRoleplay ? 'Nhân vật nhập vai AI' : 'Nhân vật gia sư AI',
+              semanticLabel: isRoleplay
+                  ? context.tr('speaking.voice.roleplayAvatarSemantic')
+                  : context.tr('speaking.voice.tutorAvatarSemantic'),
             ),
           ),
           AppSpacing.gapH16,
           Text(
-            isRoleplay ? 'Sẵn sàng hóa thân' : 'Cùng bắt đầu câu chuyện',
+            isRoleplay
+                ? context.tr('speaking.voice.roleplayWelcomeTitle')
+                : context.tr('speaking.voice.welcomeTitle'),
             textAlign: TextAlign.center,
             style: designText(24, weight: FontWeight.w500, height: 1.25),
           ),
@@ -200,9 +205,12 @@ class ConversationWelcome extends StatelessWidget {
           Text(
             isRoleplay
                 ? (goalText != null && goalText!.trim().isNotEmpty
-                      ? '${goalText!.trim()}. Nhân vật AI sẽ mở lời trước ngay khi kết nối.'
-                      : 'Nhân vật AI sẽ mở lời trước theo đúng tình huống. Hãy hoàn thành đủ 3 nhiệm vụ nhé!')
-                : 'Trả lời từng câu hỏi bằng tiếng Anh. Chạm nút dịch dưới lời AI khi bạn cần hỗ trợ.',
+                      ? context.tr(
+                          'speaking.voice.roleplayWelcomeGoal',
+                          args: <String, Object?>{'goal': goalText!.trim()},
+                        )
+                      : context.tr('speaking.voice.roleplayWelcomeDefault'))
+                : context.tr('speaking.voice.welcomeDefault'),
             textAlign: TextAlign.center,
             style: _bodyStyle(16, AppColors.grey700),
           ),
@@ -244,7 +252,15 @@ class RoleplayLiveToolbar extends StatelessWidget {
                       size: 18,
                       color: allDone ? AppColors.primary700 : AppColors.grey800,
                     ),
-                    label: Text('Nhiệm vụ $completedCount/$totalCount'),
+                    label: Text(
+                      context.tr(
+                        'speaking.voice.tasksBtn',
+                        args: <String, Object?>{
+                          'done': completedCount,
+                          'total': totalCount,
+                        },
+                      ),
+                    ),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 44),
                       padding: AppSpacing.horizontal12,
@@ -275,7 +291,7 @@ class RoleplayLiveToolbar extends StatelessWidget {
                     size: 18,
                     color: AppColors.primary700,
                   ),
-                  label: const Text('Hỗ trợ'),
+                  label: Text(context.tr('speaking.voice.supportBtn')),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 44),
                     padding: AppSpacing.horizontal14,
@@ -312,7 +328,7 @@ class RoleplayLiveToolbar extends StatelessWidget {
                   ),
                   AppSpacing.gapW8,
                   Text(
-                    'Hỗ trợ',
+                    context.tr('speaking.voice.supportBtn'),
                     style: designText(
                       14,
                       weight: FontWeight.w600,
@@ -322,7 +338,7 @@ class RoleplayLiveToolbar extends StatelessWidget {
                   AppSpacing.gapW8,
                   Expanded(
                     child: Text(
-                      'Từ vựng, mẫu câu & gợi ý',
+                      context.tr('speaking.voice.supportSubtitle'),
                       textAlign: TextAlign.right,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -383,7 +399,9 @@ class ConversationCallActions extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: IconButton(
                 onPressed: onToggleMic,
-                tooltip: recording ? 'Dừng ghi âm' : 'Bắt đầu ghi âm',
+                tooltip: recording
+                    ? context.tr('speaking.voice.stopMicTooltip')
+                    : context.tr('speaking.voice.startMicTooltip'),
                 constraints: const BoxConstraints.tightFor(
                   width: 56,
                   height: 56,
@@ -398,8 +416,10 @@ class ConversationCallActions extends StatelessWidget {
           AppSpacing.gapH12,
           Text(
             recording
-                ? (draft.isEmpty ? 'Đang ghi âm…' : draft)
-                : 'Chạm để bắt đầu ghi âm',
+                ? (draft.isEmpty
+                      ? context.tr('speaking.voice.recordingDraft')
+                      : draft)
+                : context.tr('speaking.voice.tapToRecord'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,

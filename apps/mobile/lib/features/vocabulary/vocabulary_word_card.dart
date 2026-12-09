@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -10,41 +11,41 @@ import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
 
-String _formatPartOfSpeech(String? pos) {
+String _formatPartOfSpeech(BuildContext context, String? pos) {
   if (pos == null || pos.trim().isEmpty) return '';
   final String clean = pos.trim().toLowerCase();
   switch (clean) {
     case 'noun':
     case 'n':
     case 'danh từ':
-      return 'Danh từ';
+      return context.tr('vocabulary.pos.noun');
     case 'verb':
     case 'v':
     case 'động từ':
-      return 'Động từ';
+      return context.tr('vocabulary.pos.verb');
     case 'adjective':
     case 'adj':
     case 'tính từ':
-      return 'Tính từ';
+      return context.tr('vocabulary.pos.adjective');
     case 'adverb':
     case 'adv':
     case 'trạng từ':
-      return 'Trạng từ';
+      return context.tr('vocabulary.pos.adverb');
     case 'preposition':
     case 'prep':
     case 'giới từ':
-      return 'Giới từ';
+      return context.tr('vocabulary.pos.preposition');
     case 'conjunction':
     case 'conj':
     case 'liên từ':
-      return 'Liên từ';
+      return context.tr('vocabulary.pos.conjunction');
     case 'pronoun':
     case 'pron':
     case 'đại từ':
-      return 'Đại từ';
+      return context.tr('vocabulary.pos.pronoun');
     case 'interjection':
     case 'thán từ':
-      return 'Thán từ';
+      return context.tr('vocabulary.pos.interjection');
     default:
       return pos.trim();
   }
@@ -52,21 +53,21 @@ String _formatPartOfSpeech(String? pos) {
 
 ({Color bg, Color border, Color fg}) _posColors(String label) {
   final String lower = label.toLowerCase();
-  if (lower.contains('danh')) {
+  if (lower.contains('danh') || lower.contains('noun')) {
     return const (
       bg: AppColors.primary25,
       border: AppColors.mint215,
       fg: AppColors.primary800,
     );
   }
-  if (lower.contains('động')) {
+  if (lower.contains('động') || lower.contains('verb')) {
     return const (
       bg: AppColors.blue60,
       border: AppColors.blue225,
       fg: AppColors.blue700,
     );
   }
-  if (lower.contains('tính')) {
+  if (lower.contains('tính') || lower.contains('adj')) {
     return const (
       bg: AppColors.warning0,
       border: AppColors.amber100,
@@ -122,7 +123,7 @@ class VocabularyWordCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
     final double mediaHeight = isNarrow ? 126 : 148;
-    final String posLabel = _formatPartOfSpeech(partOfSpeech);
+    final String posLabel = _formatPartOfSpeech(context, partOfSpeech);
     final String phoneticText = phonetic?.trim() ?? '';
     final double dpr = (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0)
         .clamp(1.0, 3.0);
@@ -274,8 +275,12 @@ class VocabularyWordCard extends StatelessWidget {
                             if (learningState != null)
                               LearningPill(
                                 learningState == 'REMEMBERED'
-                                    ? 'Đã nhớ'
-                                    : 'Cần ôn',
+                                    ? context.tr(
+                                        'vocabulary.deckDetail.statusRemembered',
+                                      )
+                                    : context.tr(
+                                        'vocabulary.deckDetail.statusNeedsReview',
+                                      ),
                                 small: true,
                                 fill: learningState == 'REMEMBERED'
                                     ? AppColors.primary50
@@ -335,7 +340,9 @@ class VocabularyWordCard extends StatelessWidget {
                       ),
                       children: <InlineSpan>[
                         TextSpan(
-                          text: 'Định nghĩa: ',
+                          text: context.tr(
+                            'vocabulary.wordCard.definitionLabel',
+                          ),
                           style: designText(
                             isNarrow ? AppTextSizes.base : AppTextSizes.lg,
                             height: 1.52,
@@ -515,7 +522,7 @@ class _CircleSpeakerButton extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: Tooltip(
-            message: 'Phát âm',
+            message: context.tr('vocabulary.wordCard.pronounceTooltip'),
             child: Center(
               child: isPlaying
                   ? const SizedBox(
@@ -568,7 +575,7 @@ class _RevealMeaningButton extends StatelessWidget {
             AppSpacing.gapW6,
             Flexible(
               child: Text(
-                'Chạm để xem nghĩa tiếng Việt',
+                context.tr('vocabulary.wordCard.tapToReveal'),
                 style: AppTextStyles.custom(
                   size: AppTextSizes.mdSm,
                   weight: FontWeight.w600,

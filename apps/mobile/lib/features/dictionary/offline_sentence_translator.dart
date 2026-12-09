@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import 'offline_dictionary_models.dart';
 
 @immutable
@@ -305,7 +306,9 @@ class MlKitSentenceTranslator implements OfflineSentenceTranslator {
     }
     if (!_isSupportedPlatform) {
       throw UnsupportedError(
-        'Dịch câu ngoại tuyến chỉ hỗ trợ trên thiết bị Android và iOS.',
+        AppLocalizations.current.tr(
+          'dictionary.translator.unsupportedPlatform',
+        ),
       );
     }
 

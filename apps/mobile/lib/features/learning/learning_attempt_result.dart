@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_borders.dart';
@@ -74,7 +75,10 @@ class LearningAttemptResultView extends StatelessWidget {
       padding: AppSpacing.top12,
       child: CustomAppButton(
         key: const Key('learningAskAiMistakesButton'),
-        text: 'Nhờ AI giải thích $wrong câu sai & luyện bù',
+        text: context.tr(
+          'learning.attempt.askAiMistakes',
+          args: {'count': wrong},
+        ),
         isSecondary: true,
         icon: const Icon(Icons.auto_awesome_outlined, size: 18),
         borderRadius: AppRadius.pill,
@@ -98,9 +102,14 @@ class LearningAttemptResultView extends StatelessWidget {
       bottomClearance: 164,
       screenContext: wrong > 0
           ? (
-              screenLabel: '${attempt.lesson.title} ($wrong câu sai)',
-              promptSuggestion:
-                  'Giải thích giúp mình các câu làm sai trong bài "${attempt.lesson.title}" và cho câu luyện bù nhé.',
+              screenLabel: context.tr(
+                'learning.attempt.mistakesScreenLabel',
+                args: {'title': attempt.lesson.title, 'count': wrong},
+              ),
+              promptSuggestion: context.tr(
+                'learning.attempt.mistakesPromptSuggestion',
+                args: {'title': attempt.lesson.title},
+              ),
             )
           : null,
       child: LookupScope(
@@ -125,13 +134,13 @@ class LearningAttemptResultView extends StatelessWidget {
     final result = attempt.json['result'] as Map;
     final levelChange = attempt.levelChange;
     return FigmaPage(
-      title: 'Kết quả bài học',
+      title: context.tr('learning.attempt.resultTitle'),
       leading: IconButton(onPressed: onLeave, icon: const Icon(Icons.arrow_back)),
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           CustomAppButton(
-            text: 'Làm lại',
+            text: context.tr('learning.attempt.retry'),
             isLoading: controller.loading,
             onPressed: controller.loading ? null : onRetryStandard,
           ),
@@ -146,7 +155,7 @@ class LearningAttemptResultView extends StatelessWidget {
               retry: () => controller.load(lessonId: attempt.lesson.id),
             ),
           if (levelChange != null) ...[
-            _levelChangeBanner(levelChange),
+            _levelChangeBanner(context, levelChange),
             AppSpacing.gapH16,
           ],
           learningHeading(attempt.lesson.title, size: 28),
@@ -157,13 +166,22 @@ class LearningAttemptResultView extends StatelessWidget {
           ],
           LearningCard(
             children: [
-              learningHeading('Đã hoàn thành', size: 24),
               learningHeading(
-                '${result['correctCount']}/${result['totalQuestions']} câu đúng',
+                context.tr('learning.attempt.completedTitle'),
+                size: 24,
+              ),
+              learningHeading(
+                context.tr(
+                  'learning.attempt.correctCount',
+                  args: {
+                    'correct': result['correctCount'],
+                    'total': result['totalQuestions'],
+                  },
+                ),
                 size: 28,
               ),
               learningBody(
-                'Kết quả đã lưu vào lịch sử học tập. Bài luyện tập không thay đổi mức CEFR đầu vào.',
+                context.tr('learning.attempt.standardResultNote'),
               ),
               _buildAiMistakeCoachButton(context),
             ],
@@ -172,7 +190,7 @@ class LearningAttemptResultView extends StatelessWidget {
           if (attempt.content['transcript'] case final String transcript) ...[
             LearningCard(
               children: [
-                learningHeading('Bản chép lời'),
+                learningHeading(context.tr('learning.attempt.transcriptTitle')),
                 ContextualLookupText.plain(
                   transcript,
                   style: designText(
@@ -212,10 +230,10 @@ class LearningAttemptResultView extends StatelessWidget {
     final next = nextLessons.isNotEmpty ? nextLessons.first : null;
     final levelChange = attempt.levelChange;
     return FigmaPage(
-      title: 'Kết quả bài học',
+      title: context.tr('learning.attempt.resultTitle'),
       titleStyle: designHeading(18),
       leading: IconButton(
-        tooltip: 'Quay lại',
+        tooltip: context.tr('learning.attempt.backTooltip'),
         onPressed: onLeave,
         icon: isListening
             ? const FigmaAsset('intro/imgVuesaxLinearArrowLeft', size: 24)
@@ -225,7 +243,7 @@ class LearningAttemptResultView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           CustomAppButton(
-            text: 'Xem lại đáp án',
+            text: context.tr('learning.attempt.reviewAnswers'),
             onPressed: controller.loading
                 ? null
                 : () => previewPush<void>(
@@ -241,7 +259,7 @@ class LearningAttemptResultView extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final retry = CustomAppButton(
-                text: 'Làm lại',
+                text: context.tr('learning.attempt.retry'),
                 fontSize: 14,
                 isSecondary: true,
                 onPressed: controller.loading
@@ -249,7 +267,9 @@ class LearningAttemptResultView extends StatelessWidget {
                     : () => controller.load(lessonId: attempt.lesson.id),
               );
               final nextAction = CustomAppButton(
-                text: next == null ? 'Về danh sách' : 'Bài tiếp theo',
+                text: next == null
+                    ? context.tr('learning.attempt.backToList')
+                    : context.tr('learning.attempt.nextLesson'),
                 fontSize: 14,
                 isSecondary: true,
                 onPressed: controller.loading
@@ -290,15 +310,15 @@ class LearningAttemptResultView extends StatelessWidget {
               retry: () => controller.load(lessonId: attempt.lesson.id),
             ),
           if (levelChange != null) ...[
-            _levelChangeBanner(levelChange),
+            _levelChangeBanner(context, levelChange),
             AppSpacing.gapH16,
           ],
           learningHeading(attempt.lesson.title, size: 28),
           AppSpacing.gapH6,
           learningBody(
             isListening
-                ? 'Kết quả lượt luyện tập đã được lưu. Bạn có thể xem lại đáp án và nghe lại từng đoạn hội thoại.'
-                : 'Kết quả lượt luyện tập đã được lưu. Bạn có thể xem lại đáp án và dẫn chứng trong bài.',
+                ? context.tr('learning.attempt.listeningResultNote')
+                : context.tr('learning.attempt.readingResultNote'),
             size: 14,
           ),
           AppSpacing.gapH16,
@@ -325,7 +345,7 @@ class LearningAttemptResultView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Đã hoàn thành',
+                            context.tr('learning.attempt.completedTitle'),
                             style: designText(
                               14,
                               weight: FontWeight.w500,
@@ -334,7 +354,13 @@ class LearningAttemptResultView extends StatelessWidget {
                           ),
                           AppSpacing.gapH4,
                           learningHeading(
-                            '${result['correctCount']}/${result['totalQuestions']} câu đúng',
+                            context.tr(
+                              'learning.attempt.correctCount',
+                              args: {
+                                'correct': result['correctCount'],
+                                'total': result['totalQuestions'],
+                              },
+                            ),
                             size: 26,
                           ),
                         ],
@@ -357,6 +383,7 @@ class LearningAttemptResultView extends StatelessWidget {
                     children: [
                       for (final (qIdx, q) in attempt.questions.indexed)
                         _resultQuestionChip(
+                          context,
                           qIdx + 1,
                           attempt.answer(q['id'] as String)?['isCorrect'] ==
                               true,
@@ -379,29 +406,29 @@ class LearningAttemptResultView extends StatelessWidget {
                       _resultGuideRow(
                         'listen-intro/imgVuesaxBulkRefresh',
                         22,
-                        'Nghe lại từng đoạn dẫn chứng theo câu hỏi',
+                        context.tr('learning.attempt.listeningGuide1'),
                       ),
                       _resultGuideRow(
                         'practice/imgVuesaxLinearHeadphone',
                         20,
-                        'Đối chiếu bản chép lời và bản dịch tiếng Việt',
+                        context.tr('learning.attempt.listeningGuide2'),
                       ),
                       _resultGuideRow(
                         'reading/imgVuesaxLinearMessageQuestion',
                         20,
-                        'Hỏi AI vì sao đáp án đúng và đối chiếu với lựa chọn của bạn',
+                        context.tr('learning.attempt.listeningGuide3'),
                       ),
                     ]
                   : [
                       _resultGuideRow(
                         'home-v2/imgVuesaxBulkBook',
                         22,
-                        'Xem lại đoạn dẫn chứng được đánh dấu trong bài đọc',
+                        context.tr('learning.attempt.readingGuide1'),
                       ),
                       _resultGuideRow(
                         'reading/imgVuesaxLinearMessageQuestion',
                         20,
-                        'Đọc lời giải chi tiết và sử dụng Giải thích AI từng câu',
+                        context.tr('learning.attempt.readingGuide2'),
                       ),
                     ],
             ),
@@ -411,7 +438,8 @@ class LearningAttemptResultView extends StatelessWidget {
     );
   }
 
-  Widget _resultQuestionChip(int number, bool isRight) => Container(
+  Widget _resultQuestionChip(BuildContext context, int number, bool isRight) =>
+      Container(
     padding: AppSpacing.pillPadding,
     decoration: BoxDecoration(
       color: isRight ? AppColors.primary25 : AppColors.warning0,
@@ -429,7 +457,10 @@ class LearningAttemptResultView extends StatelessWidget {
         ),
         AppSpacing.gapW6,
         Text(
-          'Câu $number',
+          context.tr(
+            'learning.attempt.questionNumber',
+            args: {'number': number},
+          ),
           style: designText(
             13,
             weight: FontWeight.w500,
@@ -467,7 +498,7 @@ class LearningAttemptResultView extends StatelessWidget {
     ],
   );
 
-  Widget _levelChangeBanner(Json change) {
+  Widget _levelChangeBanner(BuildContext context, Json change) {
     final isUp = change['direction'] == 'UP';
     final kindLabel = learningKindLabel(change['kind'] as String? ?? 'READING');
     final toCefr = change['to'] as String? ?? '';
@@ -493,8 +524,14 @@ class LearningAttemptResultView extends StatelessWidget {
               children: [
                 Text(
                   isUp
-                      ? 'Mức luyện tập đề xuất: $kindLabel $toCefr ↑'
-                      : 'Điều chỉnh mức luyện tập đề xuất: $kindLabel $toCefr ↓',
+                      ? context.tr(
+                          'learning.attempt.levelUpTitle',
+                          args: {'kind': kindLabel, 'cefr': toCefr},
+                        )
+                      : context.tr(
+                          'learning.attempt.levelDownTitle',
+                          args: {'kind': kindLabel, 'cefr': toCefr},
+                        ),
                   style: designText(
                     16,
                     weight: FontWeight.w700,
@@ -504,8 +541,14 @@ class LearningAttemptResultView extends StatelessWidget {
                 AppSpacing.gapH4,
                 Text(
                   isUp
-                      ? '2 bài Đọc khác nhau đạt từ 80%. Kế hoạch tiếp theo sẽ ưu tiên mức $toCefr.'
-                      : '2 bài Đọc khác nhau đạt dưới 50%. Hệ thống ưu tiên củng cố mức $toCefr.',
+                      ? context.tr(
+                          'learning.attempt.levelUpBody',
+                          args: {'cefr': toCefr},
+                        )
+                      : context.tr(
+                          'learning.attempt.levelDownBody',
+                          args: {'cefr': toCefr},
+                        ),
                   style: designText(14, color: AppColors.grey800, height: 1.4),
                 ),
               ],

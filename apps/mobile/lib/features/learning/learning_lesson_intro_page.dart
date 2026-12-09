@@ -4,6 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_borders.dart';
@@ -127,11 +128,11 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
     final isListening = lesson?.kind == 'LISTENING';
     final isReading = lesson?.kind == 'READING';
     final pageTitle = isListening
-        ? 'Luyện nghe'
+        ? context.tr('learning.intro.listeningTitle')
         : isReading
-        ? 'Luyện đọc'
+        ? context.tr('learning.intro.readingTitle')
         : lesson == null
-        ? 'Bài học'
+        ? context.tr('learning.intro.lessonTitle')
         : learningKindLabel(lesson.kind);
     final rawCover =
         (_introContent['coverImageUrl'] as String?) ?? lesson?.coverImageUrl;
@@ -245,7 +246,13 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                       ),
                                                     ),
                                                     child: Text(
-                                                      'Trình độ ${lesson.cefrLevel}',
+                                                      context.tr(
+                                                        'learning.intro.levelBadge',
+                                                        args: {
+                                                          'level': lesson
+                                                              .cefrLevel,
+                                                        },
+                                                      ),
                                                       style: designText(
                                                         11.5,
                                                         weight: FontWeight.w700,
@@ -257,7 +264,10 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                   AppSpacing.gapH10,
                                                 ],
                                                 Text(
-                                                  lesson?.title ?? 'Bài học',
+                                                  lesson?.title ??
+                                                      context.tr(
+                                                        'learning.intro.lessonTitle',
+                                                      ),
                                                   textAlign: TextAlign.center,
                                                   style:
                                                       designHeading(
@@ -322,7 +332,17 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                           size: 14,
                                                         ),
                                                       Text(
-                                                        '${lesson?.minutes ?? '—'} phút · ${lesson?.questionCount ?? 5} câu luyện tập',
+                                                        context.tr(
+                                                          'learning.intro.minutesAndQuestions',
+                                                          args: {
+                                                            'minutes':
+                                                                lesson?.minutes ??
+                                                                '—',
+                                                            'questions':
+                                                                lesson?.questionCount ??
+                                                                5,
+                                                          },
+                                                        ),
                                                         style: designText(
                                                           14,
                                                           weight:
@@ -335,21 +355,34 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                               ?.json['audioDurationMs']
                                                           case final num ms)
                                                         learningBody(
-                                                          'Audio ${(ms / 1000).ceil()} giây',
+                                                          context.tr(
+                                                            'learning.intro.audioSeconds',
+                                                            args: {
+                                                              'seconds':
+                                                                  (ms / 1000)
+                                                                      .ceil(),
+                                                            },
+                                                          ),
                                                           size: 14,
                                                         ),
                                                       learningBody(
-                                                        'Chọn đáp án rồi bấm Kiểm tra để xem giải thích. Làm đủ câu và bấm Nộp bài để lưu kết quả.',
+                                                        context.tr(
+                                                          'learning.intro.checkAndSubmitHint',
+                                                        ),
                                                         size: 14,
                                                       ),
                                                       if (lesson?.kind ==
                                                           'VOCABULARY')
                                                         learningBody(
-                                                          'Học 10 từ về gia đình trước phần luyện tập.',
+                                                          context.tr(
+                                                            'learning.intro.vocabStudyHint',
+                                                          ),
                                                           size: 14,
                                                         ),
                                                       learningBody(
-                                                        'Nếu thoát trước khi nộp bài, tiến độ và thời gian lượt này sẽ bị hủy để lần sau làm lại từ đầu.',
+                                                        context.tr(
+                                                          'learning.intro.exitCancelWarning',
+                                                        ),
                                                         size: 13,
                                                       ),
                                                     ],
@@ -376,7 +409,9 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                                           padding:
                                                               AppSpacing.top16,
                                                           child: LearningError(
-                                                            'Không tải được từ vựng trọng tâm.',
+                                                            context.tr(
+                                                              'learning.intro.loadVocabFailed',
+                                                            ),
                                                             retry: () => setState(
                                                               () {
                                                                 _keyVocabulary =
@@ -479,16 +514,16 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                   child: CustomAppButton(
                     key: const Key('learningStart'),
                     text: isListening
-                        ? 'Bắt đầu luyện nghe'
+                        ? context.tr('learning.intro.startListening')
                         : isReading
-                        ? 'Bắt đầu luyện đọc'
+                        ? context.tr('learning.intro.startReading')
                         : widget.skipStudy
                         ? (lesson?.state == 'COMPLETED'
-                              ? 'Làm lại bài tập'
-                              : 'Bắt đầu luyện tập')
+                              ? context.tr('learning.intro.retryPractice')
+                              : context.tr('learning.intro.startPractice'))
                         : lesson?.state == 'COMPLETED'
-                        ? 'Học lại'
-                        : 'Bắt đầu học',
+                        ? context.tr('learning.intro.restudy')
+                        : context.tr('learning.intro.startLearning'),
                     isLoading: opening,
                     onPressed: opening
                         ? null

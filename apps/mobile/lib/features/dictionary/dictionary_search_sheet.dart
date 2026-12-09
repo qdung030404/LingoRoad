@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -221,7 +222,7 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(content: Text(VocabularyTtsHelper.unavailableMessage)),
+            SnackBar(content: Text(VocabularyTtsHelper.unavailableMessage)),
           );
       }
     } finally {
@@ -256,7 +257,10 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
           borderRadius: AppRadius.dialogRadius,
         ),
         title: Text(
-          'Lưu “${detail.word}” vào bộ từ',
+          dialogCtx.tr(
+            'dictionary.saveDialog.title',
+            args: {'word': detail.word},
+          ),
           style: designHeading(17, color: AppColors.grey900),
         ),
         content: ConstrainedBox(
@@ -271,8 +275,12 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                     Icons.bookmark_added_outlined,
                     color: AppColors.petrolInk,
                   ),
-                  title: const Text('Từ đã lưu'),
-                  subtitle: const Text('Bộ từ mặc định'),
+                  title: Text(
+                    dialogCtx.tr('dictionary.saveDialog.defaultDeckTitle'),
+                  ),
+                  subtitle: Text(
+                    dialogCtx.tr('dictionary.saveDialog.defaultDeckSubtitle'),
+                  ),
                   onTap: () => Navigator.of(dialogCtx).pop('__default__'),
                 ),
                 for (final deck in personalDecks)
@@ -283,7 +291,12 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                       color: AppColors.grey700,
                     ),
                     title: Text(deck.name),
-                    subtitle: Text('${deck.totalWords} từ'),
+                    subtitle: Text(
+                      dialogCtx.tr(
+                        'dictionary.saveDialog.deckWordCount',
+                        args: {'count': deck.totalWords},
+                      ),
+                    ),
                     onTap: () => Navigator.of(dialogCtx).pop(deck.id),
                   ),
               ],
@@ -293,7 +306,7 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(),
-            child: const Text('Đóng'),
+            child: Text(dialogCtx.tr('dictionary.saveDialog.close')),
           ),
         ],
       ),
@@ -322,15 +335,18 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
       final resolved = (deckName != null && deckName.isNotEmpty)
           ? deckName
           : (chosen == '__default__'
-                ? 'Từ đã lưu'
+                ? context.tr('dictionary.saveDialog.defaultDeckTitle')
                 : personalDecks
                           .where((d) => d.id == chosen)
                           .firstOrNull
                           ?.name ??
-                      'Bộ từ');
+                      context.tr('dictionary.saveDialog.fallbackDeckName'));
       setState(() {
         _savedDeckByKey[saveKey] = resolved;
-        _saveFeedback = 'Đã lưu vào “$resolved”';
+        _saveFeedback = context.tr(
+          'dictionary.saveDialog.savedFeedback',
+          args: {'deck': resolved},
+        );
       });
     } catch (e) {
       if (mounted) {
@@ -431,7 +447,7 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Từ điển LingoRoad',
+                                    context.tr('dictionary.sheet.title'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: designHeading(
@@ -441,7 +457,7 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                   ),
                                   AppSpacing.gapH1,
                                   Text(
-                                    'Anh ↔ Việt · Ngoại tuyến, không cần AI',
+                                    context.tr('dictionary.sheet.subtitle'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: designText(
@@ -453,7 +469,9 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Đóng từ điển',
+                              tooltip: context.tr(
+                                'dictionary.sheet.closeTooltip',
+                              ),
                               visualDensity: VisualDensity.compact,
                               onPressed: () => Navigator.of(context).pop(),
                               icon: const Icon(
@@ -536,8 +554,9 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                           color: AppColors.grey900,
                                         ),
                                         decoration: InputDecoration(
-                                          hintText:
-                                              'Tra từ tiếng Anh, tiếng Việt hoặc câu…',
+                                          hintText: context.tr(
+                                            'dictionary.sheet.searchHint',
+                                          ),
                                           hintStyle: designText(
                                             AppTextSizes.base,
                                             color: AppColors.grey500,
@@ -557,7 +576,9 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                                     val.text.isEmpty
                                                     ? const SizedBox.shrink()
                                                     : IconButton(
-                                                        tooltip: 'Xóa từ khóa',
+                                                        tooltip: context.tr(
+                                                          'dictionary.sheet.clearSearchTooltip',
+                                                        ),
                                                         icon: const Icon(
                                                           Icons.close_rounded,
                                                           size: 18,
@@ -612,21 +633,27 @@ class _OfflineDictionarySheetState extends State<_OfflineDictionarySheet> {
                                         child: Row(
                                           children: [
                                             _dirPill(
-                                              'Tự động',
+                                              context.tr(
+                                                'dictionary.direction.auto',
+                                              ),
                                               DictionaryDirection.auto,
                                               const Key('dictDirAuto'),
                                               switchDuration,
                                             ),
                                             AppSpacing.gapW6,
                                             _dirPill(
-                                              'Anh → Việt',
+                                              context.tr(
+                                                'dictionary.direction.enToVi',
+                                              ),
                                               DictionaryDirection.enToVi,
                                               const Key('dictDirEnVi'),
                                               switchDuration,
                                             ),
                                             AppSpacing.gapW6,
                                             _dirPill(
-                                              'Việt → Anh',
+                                              context.tr(
+                                                'dictionary.direction.viToEn',
+                                              ),
                                               DictionaryDirection.viToEn,
                                               const Key('dictDirViEn'),
                                               switchDuration,

@@ -2,6 +2,10 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/l10n_keys.dart';
+import '../../core/l10n/language_toggle_chip.dart';
+import '../../core/l10n/locale_controller.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -21,11 +25,13 @@ class WelcomePage extends StatefulWidget {
     this.onLogout,
     this.onGoogle,
     this.authBusy = false,
+    this.localeController,
   });
   final bool authBusy;
   final VoidCallback onEmail;
   final VoidCallback? onGoogle;
   final Future<void> Function()? onLogout;
+  final LocaleController? localeController;
   @override
   State<WelcomePage> createState() => _WelcomePageState();
 }
@@ -70,15 +76,15 @@ class _WelcomePageState extends State<WelcomePage> {
     super.dispose();
   }
 
-  static const titles = [
-    'Ứng dụng học\ntiếng Anh',
-    'Học tiếng anh\nmọi nơi',
-    'Lộ trình thiết kế\nriêng cho bạn',
+  static const List<String> _titleKeys = <String>[
+    L10nKeys.authWelcomeSlide0Title,
+    L10nKeys.authWelcomeSlide1Title,
+    L10nKeys.authWelcomeSlide2Title,
   ];
-  static const subtitles = [
-    'Khóa học và tài liệu được tổ chức rõ ràng, sẵn sàng cho bạn bắt đầu.',
-    'Rèn luyện toàn diện 4 kỹ năng: nói, đọc, viết và nghe dành cho bạn',
-    'Nâng cao trình độ tiếng Anh phù hợp với phong cách riêng của bạn',
+  static const List<String> _subtitleKeys = <String>[
+    L10nKeys.authWelcomeSlide0Subtitle,
+    L10nKeys.authWelcomeSlide1Subtitle,
+    L10nKeys.authWelcomeSlide2Subtitle,
   ];
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -133,6 +139,14 @@ class _WelcomePageState extends State<WelcomePage> {
                             ),
                           ),
                         ),
+                        if ((widget.localeController ??
+                                LocaleScope.maybeOf(context))
+                            case final LocaleController localeCtrl)
+                          Positioned(
+                            top: MediaQuery.paddingOf(context).top + 12,
+                            left: 16,
+                            child: LanguageToggleChip(controller: localeCtrl),
+                          ),
                         Positioned(
                           top: MediaQuery.paddingOf(context).top + 12,
                           right: 16,
@@ -164,7 +178,7 @@ class _WelcomePageState extends State<WelcomePage> {
                               if (signIn == true && mounted) widget.onEmail();
                             },
                             child: Text(
-                              'Khám phá giao diện',
+                              context.tr(L10nKeys.authWelcomeExploreUi),
                               style: designText(12, weight: FontWeight.w500),
                             ),
                           ),
@@ -219,7 +233,7 @@ class _WelcomePageState extends State<WelcomePage> {
                                   SizedBox(
                                     width: 300,
                                     child: Text(
-                                      titles[page],
+                                      context.tr(_titleKeys[page]),
                                       textAlign: TextAlign.center,
                                       style: designHeading(32, height: 1),
                                     ),
@@ -228,7 +242,7 @@ class _WelcomePageState extends State<WelcomePage> {
                                   SizedBox(
                                     width: 270,
                                     child: Text(
-                                      subtitles[page],
+                                      context.tr(_subtitleKeys[page]),
                                       textAlign: TextAlign.center,
                                       style: designText(
                                         AppTextSizes.xl,
@@ -271,7 +285,9 @@ class _WelcomePageState extends State<WelcomePage> {
                                   ),
                                   AppSpacing.gapH24,
                                   _SocialButton(
-                                    label: 'Tiếp tục với Apple',
+                                    label: context.tr(
+                                      'auth.welcome.continueWithApple',
+                                    ),
                                     icon: 'apple/imgLogos',
                                     dark: true,
                                     onPressed: widget.authBusy
@@ -280,7 +296,9 @@ class _WelcomePageState extends State<WelcomePage> {
                                   ),
                                   AppSpacing.gapH12,
                                   _SocialButton(
-                                    label: 'Tiếp tục với Google',
+                                    label: context.tr(
+                                      'auth.welcome.continueWithGoogle',
+                                    ),
                                     icon: 'google/imgLogos',
                                     isLoading: widget.authBusy,
                                     onPressed: widget.authBusy
@@ -290,7 +308,9 @@ class _WelcomePageState extends State<WelcomePage> {
                                   ),
                                   AppSpacing.gapH12,
                                   _SocialButton(
-                                    label: 'Tiếp tục với Email',
+                                    label: context.tr(
+                                      'auth.welcome.continueWithEmail',
+                                    ),
                                     muted: true,
                                     onPressed: widget.authBusy
                                         ? null
@@ -316,8 +336,8 @@ class _WelcomePageState extends State<WelcomePage> {
   );
   void _emailNotice(BuildContext context) =>
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Bản demo hiện hỗ trợ đăng nhập bằng email.'),
+        SnackBar(
+          content: Text(context.tr('auth.welcome.demoEmailOnly')),
         ),
       );
 }
@@ -374,9 +394,9 @@ class TermsCaption extends StatelessWidget {
     TextSpan(
       style: designText(AppTextSizes.sm, color: AppColors.grey800),
       children: [
-        const TextSpan(text: 'Tiếp tục đồng ý '),
+        TextSpan(text: context.tr('auth.welcome.termsPrefix')),
         TextSpan(
-          text: 'Điều khoản Sử dụng',
+          text: context.tr('auth.welcome.termsLink'),
           style: AppTextStyles.custom(
             decoration: TextDecoration.underline,
             weight: FontWeight.w600,
@@ -384,7 +404,7 @@ class TermsCaption extends StatelessWidget {
             fallback: null,
           ),
         ),
-        const TextSpan(text: ' của LingoRoad'),
+        TextSpan(text: context.tr('auth.welcome.termsSuffix')),
       ],
     ),
     textAlign: TextAlign.center,
@@ -423,6 +443,7 @@ class _SocialButton extends StatelessWidget {
       onPressed: isLoading ? null : onPressed,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           if (isLoading) ...[
             SizedBox(
@@ -438,12 +459,16 @@ class _SocialButton extends StatelessWidget {
             FigmaAsset(icon!, size: 20),
             AppSpacing.gapW8,
           ],
-          Text(
-            label,
-            style: designText(
-              AppTextSizes.base,
-              weight: FontWeight.w500,
-              color: dark ? AppColors.white : AppColors.grey900,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              style: designText(
+                AppTextSizes.base,
+                weight: FontWeight.w500,
+                color: dark ? AppColors.white : AppColors.grey900,
+              ),
             ),
           ),
         ],
@@ -492,8 +517,8 @@ class _WelcomeArt extends StatelessWidget {
           50,
           130.51,
           293,
-          'Tăng cường từ vựng',
-          'Mở rộng vốn từ',
+          context.tr('auth.welcome.artVocabTitle'),
+          context.tr('auth.welcome.artVocabSubtitle'),
           'welcome/imgVuesaxLinearBook',
         ),
         _artCard(
@@ -501,7 +526,7 @@ class _WelcomeArt extends StatelessWidget {
           228.51,
           269,
           'Mindspeak',
-          'Luyện tập hội thoại',
+          context.tr('auth.welcome.artSpeakingSubtitle'),
           'welcome/imgVuesaxLinearMicrophone',
         ),
       ],

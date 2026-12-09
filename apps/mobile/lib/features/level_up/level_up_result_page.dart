@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -55,7 +56,10 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
       widget.onTargetCefrRaised?.call(nextGoal);
       showAppFeedback(
         context,
-        'Đã nâng mục tiêu học tập lên $nextGoal.',
+        context.tr(
+          'level_up.result.targetUpdated',
+          args: <String, Object?>{'cefr': nextGoal},
+        ),
         icon: Icons.check_circle_outline_rounded,
         success: true,
       );
@@ -63,7 +67,7 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
       if (!mounted) return;
       final message = e is ApiFailure
           ? e.message
-          : 'Không cập nhật được mục tiêu mới.';
+          : context.tr('level_up.result.targetUpdateFailed');
       showAppFeedback(context, message);
     } finally {
       if (mounted) setState(() => _updatingTarget = false);
@@ -82,7 +86,10 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: AppColors.surfaceLight,
         elevation: 0,
-        title: const Text('Kết quả đánh giá nâng bậc', style: AppTextStyles.heading2),
+        title: Text(
+          context.tr('level_up.result.title'),
+          style: AppTextStyles.heading2,
+        ),
       ),
       body: SafeArea(
         child: ListView(
@@ -120,8 +127,14 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
                   AppSpacing.gapMd,
                   Text(
                     passed
-                        ? 'Chúc mừng đạt trình độ ${widget.session.toCefr}!'
-                        : 'Chưa đạt yêu cầu lên ${widget.session.toCefr}',
+                        ? context.tr(
+                            'level_up.result.passedHeadline',
+                            args: <String, Object?>{'cefr': widget.session.toCefr},
+                          )
+                        : context.tr(
+                            'level_up.result.failedHeadline',
+                            args: <String, Object?>{'cefr': widget.session.toCefr},
+                          ),
                     textAlign: TextAlign.center,
                     style: AppTextStyles.heading1.copyWith(
                       color: AppColors.grey900,
@@ -130,8 +143,20 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
                   AppSpacing.gapSm,
                   Text(
                     avg != null
-                        ? 'Điểm trung bình 4 kỹ năng: ${avg.toStringAsFixed(1)}/100 (yêu cầu ≥ ${widget.session.passThreshold})'
-                        : 'Đã hoàn thành phiên đánh giá ${widget.session.fromCefr} → ${widget.session.toCefr}.',
+                        ? context.tr(
+                            'level_up.result.averageScore',
+                            args: <String, Object?>{
+                              'score': avg.toStringAsFixed(1),
+                              'pass': widget.session.passThreshold,
+                            },
+                          )
+                        : context.tr(
+                            'level_up.result.completedSummary',
+                            args: <String, Object?>{
+                              'from': widget.session.fromCefr,
+                              'to': widget.session.toCefr,
+                            },
+                          ),
                     textAlign: TextAlign.center,
                     style: AppTextStyles.body.copyWith(
                       color: AppColors.grey800,
@@ -147,7 +172,14 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
                         border: AppBorders.hairline(),
                       ),
                       child: Text(
-                        'Bạn có thể thi lại từ: ${formatVietnamDateTime(widget.session.cooldownUntil)} (GMT+7)',
+                        context.tr(
+                          'level_up.result.retryFrom',
+                          args: <String, Object?>{
+                            'until': formatVietnamDateTime(
+                              widget.session.cooldownUntil,
+                            ),
+                          },
+                        ),
                         textAlign: TextAlign.center,
                         style: AppTextStyles.caption.copyWith(
                           color: AppColors.error300,
@@ -160,7 +192,10 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
               ),
             ),
             AppSpacing.gapMd,
-            Text('Chi tiết từng kỹ năng', style: AppTextStyles.heading2),
+            Text(
+              context.tr('level_up.result.skillBreakdownTitle'),
+              style: AppTextStyles.heading2,
+            ),
             AppSpacing.gapSm,
             for (final stage in widget.session.stages) ...[
               _StageScoreRow(stage: stage),
@@ -180,12 +215,18 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Cập nhật mục tiêu CEFR mới?',
+                      context.tr('level_up.result.raiseTargetTitle'),
                       style: AppTextStyles.bodyStrong,
                     ),
                     AppSpacing.gapXs,
                     Text(
-                      'Bạn đã đạt mức ${widget.session.toCefr}. Nhấn bên dưới nếu muốn nâng mục tiêu lộ trình lên $nextGoal.',
+                      context.tr(
+                        'level_up.result.raiseTargetBody',
+                        args: <String, Object?>{
+                          'current': widget.session.toCefr,
+                          'next': nextGoal,
+                        },
+                      ),
                       style: AppTextStyles.body.copyWith(
                         color: AppColors.grey700,
                       ),
@@ -193,7 +234,10 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
                     AppSpacing.gapMd,
                     CustomAppButton(
                       key: const Key('levelUpRaiseTargetBtn'),
-                      text: 'Nâng mục tiêu lên $nextGoal',
+                      text: context.tr(
+                        'level_up.result.raiseTargetButton',
+                        args: <String, Object?>{'next': nextGoal},
+                      ),
                       isSecondary: true,
                       isLoading: _updatingTarget,
                       onPressed: _raiseTargetCefr,
@@ -205,7 +249,7 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
             AppSpacing.gapMd,
             CustomAppButton(
               key: const Key('levelUpResultDoneBtn'),
-              text: 'Quay về trang chính',
+              text: context.tr('level_up.result.backHome'),
               onPressed: () => Navigator.of(context).pop(true),
             ),
           ],
@@ -245,7 +289,13 @@ class _StageScoreRow extends StatelessWidget {
                 ),
                 AppSpacing.gapXs,
                 Text(
-                  'Chuẩn đạt: ≥ ${stage.passThreshold} · Điểm sàn: ≥ ${stage.floorThreshold}',
+                  context.tr(
+                    'level_up.result.stageThresholds',
+                    args: <String, Object?>{
+                      'pass': stage.passThreshold,
+                      'floor': stage.floorThreshold,
+                    },
+                  ),
                   style: AppTextStyles.caption.copyWith(
                     color: AppColors.grey700,
                   ),
@@ -253,7 +303,10 @@ class _StageScoreRow extends StatelessWidget {
                 if (belowFloor) ...[
                   AppSpacing.gapXs,
                   Text(
-                    'Dưới điểm sàn (${stage.floorThreshold})',
+                    context.tr(
+                      'level_up.result.belowFloor',
+                      args: <String, Object?>{'floor': stage.floorThreshold},
+                    ),
                     style: AppTextStyles.caption.copyWith(
                       color: AppColors.error200,
                       fontWeight: FontWeight.w600,

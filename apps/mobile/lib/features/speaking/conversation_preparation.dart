@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -94,7 +95,9 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
   Widget build(BuildContext context) {
     final pageTitle =
         widget.pageTitleOverride ??
-        (widget.activities == null ? 'Chuẩn bị hội thoại' : 'Luyện nói');
+        (widget.activities == null
+            ? context.tr('speaking.prep.title')
+            : context.tr('speaking.prep.speakingTitle'));
     final canPop = Navigator.of(context).canPop();
 
     return FutureBuilder<Json>(
@@ -112,7 +115,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
               title: Text(pageTitle),
             ),
             body: !widget.controller.active
-                ? const Center(child: Text('Phiên đăng nhập đã thay đổi.'))
+                ? Center(child: Text(context.tr('errors.api.sessionChanged')))
                 : snapshot.connectionState != ConnectionState.done
                 ? const Center(child: CircularProgressIndicator())
                 : Center(
@@ -122,13 +125,13 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           learningBody(
-                            'Chưa tải được hướng dẫn cho chủ đề này.',
+                            context.tr('speaking.prep.loadError'),
                           ),
                           TextButton(
                             onPressed: () => setState(() {
                               topic = load();
                             }),
-                            child: const Text('Thử lại'),
+                            child: Text(context.tr('common.actions.retry')),
                           ),
                         ],
                       ),
@@ -151,7 +154,7 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
         final goalText =
             roleplay['goalVi']?.toString() ??
             preparation['goal']?.toString() ??
-            'Xem câu hỏi gợi ý và chuẩn bị câu trả lời của bạn.';
+            context.tr('speaking.prep.defaultGoal');
         final heroImageUrl =
             (data['imageUrl'] ?? preparation['sceneImageUrl'])?.toString() ??
             topicIllustrationAsset(topicTitle);
@@ -348,8 +351,12 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                                   widget.heroBadgeLabel ??
                                                                       (widget.activities ==
                                                                               null
-                                                                          ? 'TRƯỚC KHI BẮT ĐẦU'
-                                                                          : 'CHỦ ĐỀ LUYỆN NÓI'),
+                                                                          ? context.tr(
+                                                                              'speaking.prep.heroBeforeStart',
+                                                                            )
+                                                                          : context.tr(
+                                                                              'speaking.prep.heroSpeakingTopic',
+                                                                            )),
                                                                   style: designText(
                                                                     11,
                                                                     weight:
@@ -432,7 +439,9 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                                 AppSpacing.gapW6,
                                                                 Flexible(
                                                                   child: Text(
-                                                                    'Tối đa 3 phút · Hỏi đáp bằng tiếng Anh',
+                                                                    context.tr(
+                                                                      'speaking.prep.durationHint',
+                                                                    ),
                                                                     style: designText(
                                                                       12.5,
                                                                       weight: FontWeight
@@ -513,7 +522,9 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                     widget.activities!(data),
                                                     AppSpacing.gapH20,
                                                     learningHeading(
-                                                      'Học liệu chủ đề',
+                                                      context.tr(
+                                                        'speaking.prep.studyMaterialsHeading',
+                                                      ),
                                                       size: 18,
                                                     ),
                                                     AppSpacing.gapH12,
@@ -529,8 +540,12 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                                     tipsTitle:
                                                         widget.activities ==
                                                             null
-                                                        ? 'Cách luyện'
-                                                        : 'Mẹo luyện tập',
+                                                        ? context.tr(
+                                                            'speaking.prep.howToPractice',
+                                                          )
+                                                        : context.tr(
+                                                            'speaking.prep.tipsTitle',
+                                                          ),
                                                   ),
                                                 ],
                                               ),
@@ -565,7 +580,9 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                   const Key('writingTopicHistoryButton'),
                               historyTooltip:
                                   widget.historyTooltip ??
-                                  'Bài đã viết chủ đề này',
+                                  context.tr(
+                                    'speaking.prep.topicHistoryTooltip',
+                                  ),
                             ),
                           ),
                         ],
@@ -588,8 +605,8 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                           children: [
                             Text(
                               data['enabled'] == true
-                                  ? 'Bạn chủ động bật và dừng micro trong cuộc gọi.'
-                                  : 'Hội thoại AI đang tạm dừng. Bạn có thể xem hướng dẫn.',
+                                  ? context.tr('speaking.prep.micControlHint')
+                                  : context.tr('speaking.prep.pausedHint'),
                               style: designText(12, color: AppColors.grey800),
                               textAlign: TextAlign.center,
                             ),
@@ -609,7 +626,11 @@ class _ConversationPreparationState extends State<ConversationPreparation> {
                                     ? () => widget.onStart?.call(data)
                                     : null,
                                 icon: const Icon(Icons.mic_rounded),
-                                label: const Text('Bắt đầu hội thoại'),
+                                label: Text(
+                                  context.tr(
+                                    'speaking.prep.startConversation',
+                                  ),
+                                ),
                               ),
                             ),
                           ],

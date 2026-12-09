@@ -75,7 +75,7 @@ class _CustomRoleplayPromoCard extends StatelessWidget {
                                 AppSpacing.gapW4,
                                 Flexible(
                                   child: Text(
-                                    'AI TỰ ĐỘNG THIẾT KẾ',
+                                    context.tr('speaking.roleplay.aiAutoDesign'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: designText(
@@ -91,14 +91,14 @@ class _CustomRoleplayPromoCard extends StatelessWidget {
                           ),
                           AppSpacing.gapH6,
                           Text(
-                            'Tự tạo tình huống riêng',
+                            context.tr('speaking.roleplay.createCustomTitle'),
                             style: designHeading(17, height: 1.25).copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           AppSpacing.gapH4,
                           Text(
-                            'Nhập bối cảnh bất kỳ để AI tạo vai diễn, 3 nhiệm vụ & học liệu.',
+                            context.tr('speaking.roleplay.createCustomDesc'),
                             style: designText(
                               13,
                               color: AppColors.grey700,
@@ -138,7 +138,7 @@ class _CustomRoleplayPromoCard extends StatelessWidget {
                         AppSpacing.gapW8,
                         Flexible(
                           child: Text(
-                            'Tạo tình huống mới',
+                            context.tr('speaking.roleplay.createNewScenario'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: designText(
@@ -237,7 +237,10 @@ class _RoleplayGridCard extends StatelessWidget {
           border: AppBorders.primaryLight,
         ),
         child: Text(
-          'TỰ TẠO · $cefr',
+          context.tr(
+            'speaking.roleplay.customShortBadge',
+            args: <String, Object?>{'cefr': cefr},
+          ),
           maxLines: 1,
           softWrap: false,
           style: designText(
@@ -372,7 +375,7 @@ class _RoleplayGridCard extends StatelessWidget {
                 right: 6,
                 child: IconButton(
                   key: ValueKey('roleplay-delete-${item['id']}'),
-                  tooltip: 'Xóa tình huống tự tạo',
+                  tooltip: context.tr('speaking.roleplay.deleteCustomTooltip'),
                   constraints: const BoxConstraints.tightFor(
                     width: 30,
                     height: 30,

@@ -1,4 +1,5 @@
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 part 'ai_tutor_message_models.dart';
 
 List<String> _stringList(dynamic raw) =>
@@ -190,7 +191,9 @@ class TutorDeckDraftCard {
   factory TutorDeckDraftCard.fromJson(Json json) {
     final rawWords = json['words'];
     return TutorDeckDraftCard(
-      deckName: (json['deck_name'] ?? json['deckName'] ?? 'Bộ từ Trợ lý AI')
+      deckName: (json['deck_name'] ??
+              json['deckName'] ??
+              AppLocalizations.current.tr('ai_tutor.deck.defaultName'))
           .toString(),
       cefr: (json['cefr'] ?? 'A1').toString(),
       words: rawWords is List
@@ -374,9 +377,14 @@ class TutorRoleplayCard {
         .toString(),
     scenarioTitle: (json['scenario_title'] ?? json['scenarioTitle'] ?? '')
         .toString(),
-    learnerRole: (json['learner_role'] ?? json['learnerRole'] ?? 'Học viên')
+    learnerRole: (json['learner_role'] ??
+            json['learnerRole'] ??
+            AppLocalizations.current.tr('ai_tutor.roleplay.defaultLearnerRole'))
         .toString(),
-    aiRole: (json['ai_role'] ?? json['aiRole'] ?? 'Đối tác').toString(),
+    aiRole: (json['ai_role'] ??
+            json['aiRole'] ??
+            AppLocalizations.current.tr('ai_tutor.roleplay.defaultAiRole'))
+        .toString(),
     aiReplyEn: (json['ai_reply_en'] ?? json['aiReplyEn'] ?? '').toString(),
     aiReplyVi: (json['ai_reply_vi'] ?? json['aiReplyVi'] ?? '').toString(),
     correctionVi: (json['correction_vi'] ?? json['correctionVi'] ?? '')

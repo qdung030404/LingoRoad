@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -66,11 +67,11 @@ class _VoiceConversationsPageState extends State<VoiceConversationsPage> {
   @override
   Widget build(BuildContext context) => widget.historyOnly || viewingHistory
       ? SpeakingHistoryList(
-          title: widget.historyTitle ?? 'Lịch sử hội thoại',
+          title: widget.historyTitle ?? context.tr('speaking.voice.historyTitle'),
           emptyMessage: widget.kind == 'ROLEPLAY'
-              ? 'Chưa có phiên nhập vai nào.'
-              : 'Chưa có phiên hội thoại nào.',
-          errorMessage: 'Chưa tải được hội thoại.',
+              ? context.tr('speaking.voice.emptyRoleplay')
+              : context.tr('speaking.voice.emptyConversation'),
+          errorMessage: context.tr('speaking.voice.loadError'),
           active: () => widget.controller.active,
           loadPage: (cursor) => widget.kind == null
               ? repository.conversations(cursor: cursor)
@@ -116,10 +117,10 @@ class _VoiceConversationsPageState extends State<VoiceConversationsPage> {
         )
       : Scaffold(
           appBar: AppBar(
-            title: const Text('Hội thoại AI'),
+            title: Text(context.tr('speaking.voice.aiConversationTitle')),
             actions: [
               IconButton(
-                tooltip: 'Lịch sử hội thoại',
+                tooltip: context.tr('speaking.voice.historyTitle'),
                 icon: const Icon(Icons.history),
                 onPressed: () => setState(() => viewingHistory = true),
               ),
@@ -132,15 +133,18 @@ class _VoiceConversationsPageState extends State<VoiceConversationsPage> {
     future: topics,
     builder: (context, snapshot) {
       if (!widget.controller.active) {
-        return const Center(child: Text('Phiên đăng nhập đã thay đổi.'));
+        return Center(child: Text(context.tr('errors.api.sessionChanged')));
       }
       if (snapshot.hasError || snapshot.data?['loadError'] == true) {
         return Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Chưa tải được hội thoại.'),
-              TextButton(onPressed: reload, child: const Text('Thử lại')),
+              Text(context.tr('speaking.voice.loadError')),
+              TextButton(
+                onPressed: reload,
+                child: Text(context.tr('common.actions.retry')),
+              ),
             ],
           ),
         );
@@ -152,14 +156,15 @@ class _VoiceConversationsPageState extends State<VoiceConversationsPage> {
       return ListView(
         padding: AppSpacing.allMd,
         children: [
-          learningHeading('Bạn muốn trò chuyện về điều gì?', size: 24),
-          AppSpacing.gapH8,
-          learningBody(
-            'Chọn chủ đề để xem hướng dẫn và chuẩn bị trước khi trò chuyện.',
+          learningHeading(
+            context.tr('speaking.voice.promptTitle'),
+            size: 24,
           ),
+          AppSpacing.gapH8,
+          learningBody(context.tr('speaking.voice.promptSubtitle')),
           AppSpacing.gapH16,
           if (data['enabled'] != true)
-            const Text('Hội thoại AI đang tạm dừng. Bạn vẫn xem được lịch sử.'),
+            Text(context.tr('speaking.voice.pausedNotice')),
           for (final item in speakingItems(data['items']))
             Padding(
               padding: AppSpacing.bottom12,
@@ -195,21 +200,23 @@ class _VoiceConversationsPageState extends State<VoiceConversationsPage> {
 }
 
 String conversationStatus(String? status) => switch (status) {
-  'CREATED' => 'Chờ kết nối',
-  'CONNECTING' => 'Đang kết nối',
-  'ACTIVE' => 'Đang hội thoại',
-  'ENDED' => 'Đã kết thúc',
-  'INTERRUPTED' => 'Phiên bị gián đoạn',
-  _ => 'Đang cập nhật',
+  'CREATED' => AppLocalizations.current.tr('speaking.voice.statusCreated'),
+  'CONNECTING' => AppLocalizations.current.tr('speaking.voice.statusConnecting'),
+  'ACTIVE' => AppLocalizations.current.tr('speaking.voice.statusActive'),
+  'ENDED' => AppLocalizations.current.tr('speaking.voice.statusEnded'),
+  'INTERRUPTED' => AppLocalizations.current.tr(
+    'speaking.voice.statusInterrupted',
+  ),
+  _ => AppLocalizations.current.tr('speaking.voice.statusUpdating'),
 };
 
 String? conversationGradeStatus(Object? status) => switch (status) {
-  'UNASSESSED' => 'Chưa chấm điểm',
-  'PROCESSING' => 'Đang chấm điểm',
-  'READY' => 'Đã chấm điểm',
-  'PARTIAL' => 'Đã chấm một phần',
-  'FAILED' => 'Chưa chấm được',
-  'UNKNOWN' => 'Lần chấm bị gián đoạn',
+  'UNASSESSED' => AppLocalizations.current.tr('speaking.voice.gradeUnassessed'),
+  'PROCESSING' => AppLocalizations.current.tr('speaking.voice.gradeProcessing'),
+  'READY' => AppLocalizations.current.tr('speaking.voice.gradeReady'),
+  'PARTIAL' => AppLocalizations.current.tr('speaking.voice.gradePartial'),
+  'FAILED' => AppLocalizations.current.tr('speaking.voice.gradeFailed'),
+  'UNKNOWN' => AppLocalizations.current.tr('speaking.voice.gradeUnknown'),
   _ => null,
 };
 
@@ -221,7 +228,7 @@ String _conversationTopicTitle(Json conversation) {
       if (value is String && value.trim().isNotEmpty) return value.trim();
     }
   }
-  return 'Hội thoại với Lingo';
+  return AppLocalizations.current.tr('speaking.voice.defaultTopicTitle');
 }
 
 class ConversationHistoryDetail extends StatefulWidget {
@@ -251,7 +258,12 @@ class _ConversationHistoryDetailState extends State<ConversationHistoryDetail> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('Xem lại hội thoại', style: designHeading(18))),
+    appBar: AppBar(
+      title: Text(
+        context.tr('speaking.voice.reviewTitle'),
+        style: designHeading(18),
+      ),
+    ),
     body: FutureBuilder<Json>(
       future: detail,
       builder: (context, snapshot) {
@@ -263,7 +275,7 @@ class _ConversationHistoryDetailState extends State<ConversationHistoryDetail> {
                   widget.id,
                 );
               }),
-              child: const Text('Tải lại hội thoại'),
+              child: Text(context.tr('speaking.voice.reloadConversation')),
             ),
           );
         }
@@ -314,16 +326,16 @@ class _ConversationHistoryDetailState extends State<ConversationHistoryDetail> {
                   } catch (_) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Chưa xác nhận được trạng thái phiên. Hãy thử lại.',
+                            context.tr('speaking.voice.finishError'),
                           ),
                         ),
                       );
                     }
                   }
                 },
-                child: const Text('Kết thúc phiên đang mở'),
+                child: Text(context.tr('speaking.voice.endOpenSession')),
               ),
             chat,
           ],

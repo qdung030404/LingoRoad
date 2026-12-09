@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'writing_evaluation_service.dart';
 
 /// Isolated, local preview data. Never writes assessment or account records.
@@ -141,8 +142,13 @@ class PreviewModel extends ChangeNotifier {
       return WritingEvaluationResult(
         levelEvaluation: LevelEvaluation(
           status: status,
-          summaryVi: 'Bài làm đạt trình độ $cefr.',
-          encouragementVi: 'Tiếp tục luyện tập để cải thiện thêm!',
+          summaryVi: AppLocalizations.current.tr(
+            'learning.preview.evalSummary',
+            args: <String, Object?>{'cefr': cefr},
+          ),
+          encouragementVi: AppLocalizations.current.tr(
+            'learning.preview.evalEncouragement',
+          ),
         ),
         scores: WritingScores(
           content: safeScore,
@@ -153,8 +159,9 @@ class PreviewModel extends ChangeNotifier {
         scaledScore10: score,
         estimatedCefr: cefr,
         feedback: const [],
-        overallCommentVi:
-            'Bài viết đã được giám khảo AI đánh giá và ghi nhận kết quả.',
+        overallCommentVi: AppLocalizations.current.tr(
+          'learning.preview.evalOverallComment',
+        ),
       );
     }
     return null;
@@ -358,7 +365,14 @@ class PreviewModel extends ChangeNotifier {
 enum PracticeSkill { listening, reading, writing, speaking }
 
 extension PracticeDetails on PracticeSkill {
-  String get label => ['Nghe', 'Đọc', 'Viết', 'Nói'][index];
+  String get label => AppLocalizations.current.tr(
+    const [
+      'learning.preview.skillListeningLabel',
+      'learning.preview.skillReadingLabel',
+      'learning.preview.skillWritingLabel',
+      'learning.preview.skillSpeakingLabel',
+    ][index],
+  );
   String get source =>
       ['listen-intro', 'read-intro', 'write-intro', 'speak-intro'][index];
   String get title => [
@@ -367,12 +381,14 @@ extension PracticeDetails on PracticeSkill {
     'Write About Yourself',
     'Introduce Yourself',
   ][index];
-  String get description => [
-    'Nghe các đoạn hội thoại ngắn về chào hỏi, giới thiệu tên và làm quen.',
-    'Đọc các đoạn văn ngắn về bản thân và xác định thông tin quan trọng như tên, tuổi, quê quán.',
-    'Luyện viết câu đơn giản giới thiệu bản thân, dùng đúng từ vựng và cấu trúc cơ bản.',
-    'Luyện giới thiệu bản thân bằng tiếng Anh qua các câu hỏi gợi ý về tên, tuổi, quê quán và sở thích.',
-  ][index];
+  String get description => AppLocalizations.current.tr(
+    const [
+      'learning.preview.skillListeningDesc',
+      'learning.preview.skillReadingDesc',
+      'learning.preview.skillWritingDesc',
+      'learning.preview.skillSpeakingDesc',
+    ][index],
+  );
 }
 
 const sampleWriting = [

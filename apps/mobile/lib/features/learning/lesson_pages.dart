@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -17,9 +18,9 @@ class GrammarLessonPage extends StatelessWidget {
   Widget build(BuildContext context) => PreviewSurface(
     child: FigmaPage(
       titleStyle: designHeading(18),
-      title: 'Bài học',
+      title: context.tr('learning.lesson.title'),
       bottom: CustomAppButton(
-        text: 'Bắt đầu học',
+        text: context.tr('learning.lesson.startLearning'),
         onPressed: () => previewPush(
           context,
           PreviewQuizPage(model: model, kind: 'grammar'),
@@ -30,12 +31,12 @@ class GrammarLessonPage extends StatelessWidget {
         children: [
           learningHeading('Subject pronouns and\nverb to be', size: 28),
           AppSpacing.gapH8,
-          learningBody('Đại từ chủ ngữ và động từ to be', size: 14),
+          learningBody(context.tr('learning.lesson.grammarSubtitle'), size: 14),
           AppSpacing.gapH24,
           LearningCard(
             gap: 12,
             children: [
-              learningHeading('Cấu trúc ngữ pháp'),
+              learningHeading(context.tr('learning.lesson.grammarStructure')),
               for (final line in [
                 'S + am/is/are + C',
                 'S + am/is/are + not + C',
@@ -51,7 +52,7 @@ class GrammarLessonPage extends StatelessWidget {
           LearningCard(
             gap: 8,
             children: [
-              learningHeading('Ví dụ mở đầu'),
+              learningHeading(context.tr('learning.lesson.openingExamples')),
               AppSpacing.gapH4,
               for (final parts in [
                 ['Hello! ', 'I am', ' Lan. ', 'I am', ' from Hanoi.'],
@@ -91,9 +92,9 @@ class VocabularyLessonPage extends StatelessWidget {
   Widget build(BuildContext context) => PreviewSurface(
     child: FigmaPage(
       titleStyle: designHeading(18),
-      title: 'Bài học',
+      title: context.tr('learning.lesson.title'),
       bottom: CustomAppButton(
-        text: 'Bắt đầu học',
+        text: context.tr('learning.lesson.startLearning'),
         onPressed: () => previewPush(context, VocabularyWordPage(model: model)),
       ),
       child: ListView(
@@ -101,7 +102,7 @@ class VocabularyLessonPage extends StatelessWidget {
         children: [
           learningHeading('Family and relationships', size: 28),
           AppSpacing.gapH8,
-          learningBody('Gia đình và các mối quan hệ', size: 14),
+          learningBody(context.tr('learning.lesson.vocabSubtitle'), size: 14),
           AppSpacing.gapH16,
           ClipRRect(
             borderRadius: AppRadius.cardRadius,
@@ -115,27 +116,33 @@ class VocabularyLessonPage extends StatelessWidget {
           AppSpacing.gapH24,
           LearningCard(
             children: [
-              learningHeading('Sau bài này bạn có thể'),
+              learningHeading(context.tr('learning.lesson.afterLessonTitle')),
               learningBody(
-                'Gọi tên các thành viên trong gia đình bằng tiếng Anh và giới thiệu người thân bằng những câu đơn giản.',
+                context.tr('learning.lesson.afterLessonDesc'),
                 size: 14,
               ),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  const LearningPill(
-                    '10 từ',
+                  LearningPill(
+                    context.tr(
+                      'learning.lesson.wordsCount',
+                      args: {'count': 10},
+                    ),
                     small: true,
-                    icon: FigmaAsset(
+                    icon: const FigmaAsset(
                       'vocabulary-lesson/imgVuesaxLinearTaskSquare',
                       size: 20,
                     ),
                   ),
-                  const LearningPill(
-                    '10 phút',
+                  LearningPill(
+                    context.tr(
+                      'learning.lesson.minutesCount',
+                      args: {'count': 10},
+                    ),
                     small: true,
-                    icon: FigmaAsset(
+                    icon: const FigmaAsset(
                       'vocabulary-lesson/imgVuesaxLinearTimer',
                       size: 20,
                     ),
@@ -227,7 +234,7 @@ class _VocabularyWordPageState extends State<VocabularyWordPage> {
     return PreviewSurface(
       child: FigmaPage(
         titleStyle: designHeading(18),
-        title: 'Phần 1 · Học từ vựng',
+        title: context.tr('learning.lesson.part1StudyVocab'),
         bottom: PreviewToolbar(
           index: index,
           total: 10,
@@ -250,7 +257,10 @@ class _VocabularyWordPageState extends State<VocabularyWordPage> {
             PreviewProgress(
               index: index,
               total: 10,
-              label: 'Từ ${index + 1}/10',
+              label: context.tr(
+                'learning.lesson.wordProgress',
+                args: {'index': index + 1, 'total': 10},
+              ),
               sections: true,
             ),
             FigmaCard(
@@ -288,14 +298,17 @@ class _VocabularyWordPageState extends State<VocabularyWordPage> {
                           children: [
                             learningHeading(word[0], size: 36),
                             AppSpacing.gapH8,
-                            learningBody('${word[1]} · danh từ', size: 18),
+                            learningBody(
+                              '${word[1]} · ${context.tr('learning.lesson.partOfSpeechNoun')}',
+                              size: 18,
+                            ),
                           ],
                         ),
                       ),
                       SampleAudio(
                         key: ValueKey(word[0]),
                         asset: word[0],
-                        label: 'Nghe phát âm',
+                        label: context.tr('learning.lesson.listenPronunciation'),
                         dark: true,
                       ),
                     ],

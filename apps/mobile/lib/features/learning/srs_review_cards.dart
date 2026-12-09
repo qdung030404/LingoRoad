@@ -43,7 +43,9 @@ extension _SrsReviewCards on _SrsReviewPageState {
                   borderRadius: AppRadius.tagRadius,
                 ),
                 child: Text(
-                  skipWord ? '← Bỏ qua' : 'Ôn lại sau →',
+                  skipWord
+                      ? context.tr('learning.srs.swipeSkip')
+                      : context.tr('learning.srs.swipeLater'),
                   key: const Key('flashcardSwipeLabel'),
                   style: designText(18, weight: FontWeight.w600, color: color),
                 ),
@@ -103,12 +105,12 @@ extension _SrsReviewCards on _SrsReviewPageState {
           ),
         ],
         AppSpacing.gapH16,
-        _audio(),
+        _audio(context),
       ],
     ),
   );
 
-  Widget _meaningCard() => ConstrainedBox(
+  Widget _meaningCard(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(minHeight: 400),
     child: Center(
       child: FigmaCard(
@@ -158,14 +160,17 @@ extension _SrsReviewCards on _SrsReviewPageState {
                       ],
                       AppSpacing.gapH8,
                       Text(
-                        'Định nghĩa : ${word.meaning}',
+                        context.tr(
+                          'learning.srs.definitionLabel',
+                          args: {'meaning': word.meaning},
+                        ),
                         style: designText(18, weight: FontWeight.w500),
                       ),
                     ],
                   ),
                 ),
                 AppSpacing.gapW8,
-                _audio(),
+                _audio(context),
               ],
             ),
             if (word.example.isNotEmpty) ...[
@@ -215,7 +220,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
     );
   }
 
-  Widget _audio() {
+  Widget _audio(BuildContext context) {
     final key = word.word.toLowerCase();
     if (const [
       'mother',
@@ -232,14 +237,22 @@ extension _SrsReviewCards on _SrsReviewPageState {
       return SampleAudio(
         key: ValueKey('review-audio-${word.id}-$stage'),
         asset: key,
-        label: 'Nghe ${word.word}',
+        label: context.tr(
+          'learning.srs.listenWord',
+          args: {'word': word.word},
+        ),
         dark: true,
       );
     }
     return IconButton(
-      tooltip: 'Nghe ${word.word}',
-      onPressed: () =>
-          previewMessage(context, 'Từ này chưa có audio trong bản mẫu.'),
+      tooltip: context.tr(
+        'learning.srs.listenWord',
+        args: {'word': word.word},
+      ),
+      onPressed: () => previewMessage(
+        context,
+        context.tr('learning.srs.noSampleAudioForWord'),
+      ),
       style: IconButton.styleFrom(
         backgroundColor: AppColors.grey900,
         fixedSize: const Size(48, 48),
@@ -251,28 +264,28 @@ extension _SrsReviewCards on _SrsReviewPageState {
     );
   }
 
-  Widget _difficultyChoices() => Wrap(
+  Widget _difficultyChoices(BuildContext context) => Wrap(
     alignment: WrapAlignment.center,
     spacing: 12,
     runSpacing: 8,
     children: [
       for (final item in [
         (
-          'Dễ',
+          context.tr('learning.srs.difficultyEasy'),
           'remember',
           AppColors.emeraldForest,
           AppColors.success0,
           AppColors.emeraldMint280,
         ),
         (
-          'Trung bình',
+          context.tr('learning.srs.difficultyMedium'),
           'hard',
           AppColors.amber600,
           AppColors.warning0,
           AppColors.amber130,
         ),
         (
-          'Khó',
+          context.tr('learning.srs.difficultyHard'),
           'forgot',
           AppColors.error350,
           AppColors.error15,
@@ -312,14 +325,14 @@ extension _SrsReviewCards on _SrsReviewPageState {
     ],
   );
 
-  Widget _recall() => Column(
+  Widget _recall(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       FigmaCard(
         padding: AppSpacing.allMd,
         child: Row(
           children: [
-            _audio(),
+            _audio(context),
             AppSpacing.gapW16,
             Expanded(
               child: Column(
@@ -336,7 +349,10 @@ extension _SrsReviewCards on _SrsReviewPageState {
                     ),
                   AppSpacing.gapH8,
                   Text(
-                    'Định nghĩa : ${word.meaning}',
+                    context.tr(
+                      'learning.srs.definitionLabel',
+                      args: {'meaning': word.meaning},
+                    ),
                     style: designText(18, weight: FontWeight.w500),
                   ),
                 ],
@@ -346,7 +362,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
         ),
       ),
       AppSpacing.gapH32,
-      Text('Viết lại từ', style: designHeading(18)),
+      Text(context.tr('learning.srs.rewriteWord'), style: designHeading(18)),
       AppSpacing.gapH24,
       TextField(
         key: const Key('wordRecallAnswer'),
@@ -364,7 +380,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
         }),
         onSubmitted: (_) => next(),
         decoration: InputDecoration(
-          hintText: 'Đáp án của bạn....',
+          hintText: context.tr('learning.srs.yourAnswerHint'),
           hintStyle: designText(14, color: AppColors.grey800),
           errorText: inputError,
           filled: true,
@@ -385,7 +401,12 @@ extension _SrsReviewCards on _SrsReviewPageState {
         Semantics(
           liveRegion: true,
           child: Text(
-            correct ? 'Chính xác!' : 'Chưa đúng. Đáp án: ${word.word}',
+            correct
+                ? context.tr('learning.srs.correctTitle')
+                : context.tr(
+                    'learning.srs.incorrectWithAnswer',
+                    args: {'word': word.word},
+                  ),
             style: designText(
               16,
               weight: FontWeight.w500,
@@ -397,7 +418,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
     ],
   );
 
-  Widget _toolbar() => Row(
+  Widget _toolbar(BuildContext context) => Row(
     children: [
       SizedBox(
         width: 48,
@@ -418,7 +439,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
       AppSpacing.gapW8,
       Expanded(
         child: _action(
-          'Bỏ từ này',
+          context.tr('learning.srs.skipWordButton'),
           skip,
           secondary: true,
           key: const Key('skipPracticeWord'),
@@ -426,7 +447,11 @@ extension _SrsReviewCards on _SrsReviewPageState {
       ),
       AppSpacing.gapW8,
       Expanded(
-        child: _action('Tiếp theo', next, key: const Key('wordPracticeNext')),
+        child: _action(
+          context.tr('learning.srs.next'),
+          next,
+          key: const Key('wordPracticeNext'),
+        ),
       ),
     ],
   );
@@ -459,7 +484,7 @@ extension _SrsReviewCards on _SrsReviewPageState {
     ),
   );
 
-  Widget _completion() => ListView(
+  Widget _completion(BuildContext context) => ListView(
     padding: AppSpacing.allMd,
     children: [
       FigmaCard(
@@ -467,15 +492,17 @@ extension _SrsReviewCards on _SrsReviewPageState {
         child: Column(
           children: [
             Text(
-              deck.words.isEmpty ? 'Bộ từ chưa có từ vựng' : 'Bạn đã ôn hết từ',
+              deck.words.isEmpty
+                  ? context.tr('learning.srs.emptyDeckTitle')
+                  : context.tr('learning.srs.allReviewedTitle'),
               textAlign: TextAlign.center,
               style: designHeading(28, height: 1),
             ),
             AppSpacing.gapH12,
             Text(
               deck.words.isEmpty
-                  ? 'Thêm từ vào bộ từ để bắt đầu ôn tập.'
-                  : 'Không còn từ vựng mới để ôn tập nữa',
+                  ? context.tr('learning.srs.emptyDeckSubtitle')
+                  : context.tr('learning.srs.allReviewedSubtitle'),
               textAlign: TextAlign.center,
               style: designText(
                 18,
@@ -489,18 +516,18 @@ extension _SrsReviewCards on _SrsReviewPageState {
     ],
   );
 
-  Widget _completionActions() => Column(
+  Widget _completionActions(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
       CustomAppButton(
         key: const Key('replayWordDeck'),
-        text: 'Ôn lại tiếp',
+        text: context.tr('learning.srs.replayDeck'),
         onPressed: busy || deck.words.isEmpty ? null : replay,
       ),
       AppSpacing.gapH16,
       CustomAppButton(
         key: const Key('returnToMyWords'),
-        text: 'Quay về trang từ vựng',
+        text: context.tr('learning.srs.returnToWords'),
         isSecondary: true,
         onPressed: busy ? null : returnToWords,
       ),

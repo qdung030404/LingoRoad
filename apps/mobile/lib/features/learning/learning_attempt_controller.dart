@@ -97,8 +97,9 @@ class LearningAttemptController extends ChangeNotifier {
     }
   }
 
-  String _message(Object e) =>
-      e is ApiFailure ? e.message : 'Không lưu được tiến độ. Hãy thử lại.';
+  String _message(Object e) => e is ApiFailure
+      ? e.message
+      : AppLocalizations.current.tr('learning.attempt.saveProgressFailed');
   Future<void> _persist() {
     return _writeDraft(_key, _pending == null ? null : jsonEncode(_pending));
   }
@@ -129,8 +130,9 @@ class LearningAttemptController extends ChangeNotifier {
           (pending['questionId'] == null ||
               answer?['optionId'] == pending['optionId']);
       if (!same && !attempt!.completed) {
-        notice =
-            'Tiến độ đã thay đổi trên máy chủ. Đã tải bản mới; hãy chọn lại nếu cần.';
+        notice = AppLocalizations.current.tr(
+          'learning.attempt.progressChangedReselect',
+        );
       }
       _pending = null;
       await _persist();
@@ -258,7 +260,9 @@ class LearningAttemptController extends ChangeNotifier {
           attempt = await repository.attempt(attempt!.id);
           if (!active) return;
           await _reconcile();
-          notice = 'Tiến độ đã thay đổi. Đã tải dữ liệu mới nhất.';
+          notice = AppLocalizations.current.tr(
+            'learning.attempt.progressChangedReloaded',
+          );
         } catch (reloadError) {
           if (active) {
             error = _message(reloadError);
@@ -363,7 +367,9 @@ class LearningAttemptController extends ChangeNotifier {
             attempt = await repository.attempt(current.id);
             if (!active || loadEpoch != _loadEpoch) return;
             await _reconcile();
-            notice = 'Tiến độ đã thay đổi. Đã tải dữ liệu mới nhất.';
+            notice = AppLocalizations.current.tr(
+            'learning.attempt.progressChangedReloaded',
+          );
           } catch (reloadError) {
             if (active && loadEpoch == _loadEpoch) {
               error = _message(reloadError);
@@ -402,7 +408,9 @@ class LearningAttemptController extends ChangeNotifier {
     () async {
       final option = selected(questionId);
       if (option == null) {
-        throw const ApiFailure('Chọn một đáp án trước khi kiểm tra.');
+        throw ApiFailure(
+          AppLocalizations.current.tr('learning.attempt.selectOptionFirst'),
+        );
       }
       final result = await repository.check(attempt!.id, questionId, {
         'expectedVersion': attempt!.version,
@@ -469,7 +477,9 @@ class LearningAttemptController extends ChangeNotifier {
           if (latest.completed) {
             await _reconcile();
             if (!active) return false;
-            notice = 'Bài học đã được hoàn thành trên thiết bị khác.';
+            notice = AppLocalizations.current.tr(
+              'learning.attempt.completedElsewhere',
+            );
             return false;
           }
         } catch (_) {
@@ -479,7 +489,9 @@ class LearningAttemptController extends ChangeNotifier {
       if (active) error = e.message;
       return false;
     } catch (_) {
-      if (active) error = 'Không hủy được bài học. Hãy thử lại.';
+      if (active) {
+        error = AppLocalizations.current.tr('learning.attempt.cancelFailed');
+      }
       return false;
     } finally {
       if (active) {
@@ -514,7 +526,7 @@ class LearningAttemptController extends ChangeNotifier {
       if (!active || epoch != _loadEpoch) return;
       _explainErrors[questionId] = e is ApiFailure
           ? e.message
-          : 'Không tải được giải thích AI. Hãy thử lại.';
+          : AppLocalizations.current.tr('learning.attempt.explainFailed');
     } finally {
       if (active && epoch == _loadEpoch) {
         _explainingQuestions.remove(questionId);

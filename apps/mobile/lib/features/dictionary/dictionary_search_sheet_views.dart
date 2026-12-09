@@ -96,7 +96,10 @@ extension _OfflineDictionarySheetViews on _OfflineDictionarySheetState {
               ),
               AppSpacing.gapH12,
               Text(
-                'Không tìm thấy “$query” trong từ điển đơn.',
+                context.tr(
+                  'dictionary.search.noResultTitle',
+                  args: {'query': query},
+                ),
                 textAlign: TextAlign.center,
                 style: designText(
                   14.5,
@@ -106,7 +109,7 @@ extension _OfflineDictionarySheetViews on _OfflineDictionarySheetState {
               ),
               AppSpacing.gapH6,
               Text(
-                'Thử kiểm tra chính tả hoặc chuyển sang Dịch câu để dịch cụm từ này.',
+                context.tr('dictionary.search.noResultSubtitle'),
                 textAlign: TextAlign.center,
                 style: designText(AppTextSizes.mdSm, color: AppColors.grey600),
               ),
@@ -125,7 +128,9 @@ extension _OfflineDictionarySheetViews on _OfflineDictionarySheetState {
                   seedText: query,
                 ),
                 icon: const Icon(Icons.translate_rounded, size: 17),
-                label: const Text('Dịch cụm từ này'),
+                label: Text(
+                  context.tr('dictionary.search.translatePhraseButton'),
+                ),
               ),
             ],
           ),

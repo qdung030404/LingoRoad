@@ -281,8 +281,17 @@ class _GrammarGroupHeaderBox extends StatelessWidget {
       branchesVisible ? _kExpandedCardBorder : AppColors.grey100,
     );
     final String countLabel = topics.length < totalInGroup
-        ? '${topics.length}/$totalInGroup chủ điểm'
-        : '${topics.length} chủ điểm';
+        ? context.tr(
+            'grammar.catalogue.topicCountFraction',
+            args: <String, Object?>{
+              'visible': topics.length,
+              'total': totalInGroup,
+            },
+          )
+        : context.tr(
+            'grammar.catalogue.topicCount',
+            args: <String, Object?>{'count': topics.length},
+          );
 
     return Container(
       decoration: BoxDecoration(

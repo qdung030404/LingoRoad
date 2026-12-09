@@ -1,4 +1,5 @@
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 
 const List<String> cefrOrder = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -25,29 +26,33 @@ String formatVietnamDateTime(DateTime? utc) {
 }
 
 String skillDisplayTitle(String skill) => switch (skill.toUpperCase()) {
-  'READING' => 'Đọc hiểu',
-  'LISTENING' => 'Nghe hiểu',
-  'SPEAKING' => 'Nói',
-  'WRITING' => 'Viết',
+  'READING' => AppLocalizations.current.tr('level_up.skills.reading'),
+  'LISTENING' => AppLocalizations.current.tr('level_up.skills.listening'),
+  'SPEAKING' => AppLocalizations.current.tr('level_up.skills.speaking'),
+  'WRITING' => AppLocalizations.current.tr('level_up.skills.writing'),
   _ => skill,
 };
 
 String skillFormatSummary(String skill) => switch (skill.toUpperCase()) {
-  'READING' => '10 câu trắc nghiệm · Giới hạn 10 phút',
-  'LISTENING' => '10 câu nghe · Giới hạn 10 phút',
-  'SPEAKING' => '1 chủ đề nói tự do · Tối đa 60 giây',
-  'WRITING' => '1 bài viết ngắn · Tối thiểu 30 từ',
+  'READING' => AppLocalizations.current.tr('level_up.formats.reading'),
+  'LISTENING' => AppLocalizations.current.tr('level_up.formats.listening'),
+  'SPEAKING' => AppLocalizations.current.tr('level_up.formats.speaking'),
+  'WRITING' => AppLocalizations.current.tr('level_up.formats.writing'),
   _ => '',
 };
 
 String sessionStatusDisplayLabel(String status) =>
     switch (status.toUpperCase()) {
-      'PASSED' => 'Đạt',
-      'FAILED' => 'Chưa đạt',
-      'EXPIRED' => 'Hết hạn',
-      'ABANDONED' => 'Đã hủy',
-      'AWAITING_RETRY' => 'Chờ làm lại',
-      'IN_PROGRESS' => 'Đang làm',
+      'PASSED' => AppLocalizations.current.tr('level_up.statuses.passed'),
+      'FAILED' => AppLocalizations.current.tr('level_up.statuses.failed'),
+      'EXPIRED' => AppLocalizations.current.tr('level_up.statuses.expired'),
+      'ABANDONED' => AppLocalizations.current.tr('level_up.statuses.abandoned'),
+      'AWAITING_RETRY' => AppLocalizations.current.tr(
+        'level_up.statuses.awaitingRetry',
+      ),
+      'IN_PROGRESS' => AppLocalizations.current.tr(
+        'level_up.statuses.inProgress',
+      ),
       _ => status,
     };
 

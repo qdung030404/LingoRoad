@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -157,7 +158,7 @@ class _RecordingWaveformState extends State<RecordingWaveform>
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Mức âm thanh từ micro',
+    label: context.tr('speaking.voice.micLevelSemantic'),
     child: RepaintBoundary(
       child: SizedBox(
         height: AppSpacing.xxl + AppSpacing.md,

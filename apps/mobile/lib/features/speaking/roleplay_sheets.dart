@@ -59,14 +59,17 @@ Future<void> showRoleplaySupportSheet(
                   AppSpacing.gapW10,
                   Expanded(
                     child: Text(
-                      'Hỗ trợ · $title',
+                      context.tr(
+                        'speaking.roleplay.supportTitle',
+                        args: <String, Object?>{'title': title},
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: designHeading(17),
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Đóng',
+                    tooltip: context.tr('common.actions.close'),
                     onPressed: () => Navigator.of(sheetContext).pop(),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -184,12 +187,18 @@ Future<void> showRoleplayTasksSheet(
               AppSpacing.gapW8,
               Expanded(
                 child: Text(
-                  'Nhiệm vụ trong cuộc gọi (${completedIds.length}/${tasks.length})',
+                  context.tr(
+                    'speaking.roleplay.callTasksTitle',
+                    args: <String, Object?>{
+                      'done': completedIds.length,
+                      'total': tasks.length,
+                    },
+                  ),
                   style: designHeading(17),
                 ),
               ),
               IconButton(
-                tooltip: 'Đóng',
+                tooltip: context.tr('common.actions.close'),
                 onPressed: () => Navigator.of(sheetContext).pop(),
                 icon: const Icon(Icons.close_rounded),
               ),
@@ -224,29 +233,42 @@ Future<void> showRoleplayTasksSheet(
   ),
 );
 
-const List<({String label, String prompt, String cefr})>
-_kCustomRoleplayPresets = [
+List<({String label, String prompt, String cefr})>
+get _kCustomRoleplayPresets => [
   (
-    label: 'Phỏng vấn Frontend Dev',
-    prompt:
-        'Phỏng vấn xin việc vị trí Frontend Developer tại một công ty công nghệ quốc tế.',
+    label: AppLocalizations.current.tr(
+      'speaking.roleplay.presets.frontendLabel',
+    ),
+    prompt: AppLocalizations.current.tr(
+      'speaking.roleplay.presets.frontendPrompt',
+    ),
     cefr: 'B2',
   ),
   (
-    label: 'Gọi món quán ăn Nhật',
-    prompt: 'Gọi mì ramen, hỏi mức độ mặn và gọi trà xanh tại quán ăn Nhật Bản.',
+    label: AppLocalizations.current.tr(
+      'speaking.roleplay.presets.japaneseLabel',
+    ),
+    prompt: AppLocalizations.current.tr(
+      'speaking.roleplay.presets.japanesePrompt',
+    ),
     cefr: 'A2',
   ),
   (
-    label: 'Đổi hàng giao nhầm mẫu',
-    prompt:
-        'Gọi cho nhân viên chăm sóc khách hàng vì đơn hàng quần áo bị giao nhầm size và xin đổi mới miễn phí.',
+    label: AppLocalizations.current.tr(
+      'speaking.roleplay.presets.exchangeLabel',
+    ),
+    prompt: AppLocalizations.current.tr(
+      'speaking.roleplay.presets.exchangePrompt',
+    ),
     cefr: 'B1',
   ),
   (
-    label: 'Thuyết phục duyệt ngân sách',
-    prompt:
-        'Trình bày đề xuất xin thêm ngân sách marketing quý tới với Giám đốc tài chính khó tính.',
+    label: AppLocalizations.current.tr(
+      'speaking.roleplay.presets.budgetLabel',
+    ),
+    prompt: AppLocalizations.current.tr(
+      'speaking.roleplay.presets.budgetPrompt',
+    ),
     cefr: 'C1',
   ),
 ];
@@ -298,7 +320,7 @@ class _CustomRoleplayCreatorSheetState
     final text = _promptController.text.trim();
     if (text.length < 5) {
       setState(
-        () => _error = 'Hãy mô tả ngắn gọn tình huống (ít nhất 5 ký tự).',
+        () => _error = context.tr('speaking.roleplay.promptTooShort'),
       );
       return;
     }
@@ -324,7 +346,7 @@ class _CustomRoleplayCreatorSheetState
         _submitting = false;
         _error = failure is ApiFailure
             ? failure.message
-            : 'Chưa tạo được tình huống lúc này. Hãy thử lại.';
+            : context.tr('speaking.roleplay.createError');
       });
     }
   }
@@ -384,18 +406,18 @@ class _CustomRoleplayCreatorSheetState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Tự tạo tình huống nhập vai',
+                          context.tr('speaking.roleplay.creatorTitle'),
                           style: designHeading(17),
                         ),
                         Text(
-                          'AI tự sinh bối cảnh, 3 nhiệm vụ & học liệu theo cấp độ',
+                          context.tr('speaking.roleplay.creatorSubtitle'),
                           style: designText(12, color: AppColors.grey700),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Đóng',
+                    tooltip: context.tr('common.actions.close'),
                     onPressed: _submitting
                         ? null
                         : () => Navigator.of(context).pop(),
@@ -417,7 +439,7 @@ class _CustomRoleplayCreatorSheetState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Gợi ý nhanh',
+                      context.tr('speaking.roleplay.quickPresets'),
                       style: designText(
                         13,
                         weight: FontWeight.w700,
@@ -453,7 +475,7 @@ class _CustomRoleplayCreatorSheetState
                     ),
                     AppSpacing.gapH14,
                     Text(
-                      'Mô tả tình huống bạn muốn hóa thân *',
+                      context.tr('speaking.roleplay.promptLabelRequired'),
                       style: designText(
                         13.5,
                         weight: FontWeight.w700,
@@ -470,7 +492,7 @@ class _CustomRoleplayCreatorSheetState
                       maxLength: 400,
                       style: designText(14.5, color: AppColors.grey900),
                       decoration: _inputDecoration(
-                        'VD: Hỏi đường đến ga tàu điện ngầm ở Tokyo, hoặc thương lượng gia hạn deadline với khách hàng...',
+                        context.tr('speaking.roleplay.promptHint'),
                       ),
                     ),
                     AppSpacing.gapH8,
@@ -481,7 +503,7 @@ class _CustomRoleplayCreatorSheetState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Vai của bạn (tùy chọn)',
+                                context.tr('speaking.roleplay.learnerRoleLabel'),
                                 style: designText(
                                   12.5,
                                   weight: FontWeight.w600,
@@ -496,7 +518,11 @@ class _CustomRoleplayCreatorSheetState
                                 controller: _learnerController,
                                 enabled: !_submitting,
                                 style: designText(14, color: AppColors.grey900),
-                                decoration: _inputDecoration('VD: Ứng viên'),
+                                decoration: _inputDecoration(
+                                  context.tr(
+                                    'speaking.roleplay.learnerRoleHint',
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -507,7 +533,7 @@ class _CustomRoleplayCreatorSheetState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Vai của AI (tùy chọn)',
+                                context.tr('speaking.roleplay.aiRoleLabel'),
                                 style: designText(
                                   12.5,
                                   weight: FontWeight.w600,
@@ -521,7 +547,7 @@ class _CustomRoleplayCreatorSheetState
                                 enabled: !_submitting,
                                 style: designText(14, color: AppColors.grey900),
                                 decoration: _inputDecoration(
-                                  'VD: Nhà tuyển dụng',
+                                  context.tr('speaking.roleplay.aiRoleHint'),
                                 ),
                               ),
                             ],
@@ -531,7 +557,7 @@ class _CustomRoleplayCreatorSheetState
                     ),
                     AppSpacing.gapH14,
                     Text(
-                      'Cấp độ ngôn ngữ (CEFR)',
+                      context.tr('speaking.roleplay.cefrLabel'),
                       style: designText(
                         13.5,
                         weight: FontWeight.w700,
@@ -571,7 +597,7 @@ class _CustomRoleplayCreatorSheetState
                     ),
                     AppSpacing.gapH14,
                     Text(
-                      'Giọng nhân vật AI',
+                      context.tr('speaking.roleplay.aiVoiceLabel'),
                       style: designText(
                         13.5,
                         weight: FontWeight.w700,
@@ -583,10 +609,10 @@ class _CustomRoleplayCreatorSheetState
                       children: [
                         Expanded(
                           child: ChoiceChip(
-                            label: const SizedBox(
+                            label: SizedBox(
                               width: double.infinity,
                               child: Text(
-                                'Ava (Nữ)',
+                                context.tr('speaking.roleplay.voiceAva'),
                                 textAlign: TextAlign.center,
                               ),
                             ),
@@ -614,10 +640,10 @@ class _CustomRoleplayCreatorSheetState
                         AppSpacing.gapW10,
                         Expanded(
                           child: ChoiceChip(
-                            label: const SizedBox(
+                            label: SizedBox(
                               width: double.infinity,
                               child: Text(
-                                'Brian (Nam)',
+                                context.tr('speaking.roleplay.voiceBrian'),
                                 textAlign: TextAlign.center,
                               ),
                             ),
@@ -693,8 +719,8 @@ class _CustomRoleplayCreatorSheetState
                     : const Icon(Icons.auto_awesome_rounded, size: 19),
                 label: Text(
                   _submitting
-                      ? 'AI đang thiết kế tình huống...'
-                      : 'Tạo tình huống với AI',
+                      ? context.tr('speaking.roleplay.submitting')
+                      : context.tr('speaking.roleplay.createWithAi'),
                 ),
               ),
             ),

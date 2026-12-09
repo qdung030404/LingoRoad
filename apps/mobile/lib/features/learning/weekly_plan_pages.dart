@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -101,6 +102,14 @@ Widget learningSegments(
   );
 }
 
+String _focusLabel(BuildContext context, String key) => switch (key) {
+  'Đọc: Ngữ pháp' => context.tr('learning.weekly.focusReadingGrammar'),
+  'Nghe' => context.tr('learning.weekly.focusListening'),
+  'Nói' => context.tr('learning.weekly.focusSpeaking'),
+  'Viết' => context.tr('learning.weekly.focusWriting'),
+  _ => key,
+};
+
 Widget learningCatalogCard(
   String title,
   String description,
@@ -128,10 +137,16 @@ Widget learningCatalogCard(
             children: [
               LearningPill(
                 index == 0
-                    ? 'Hoàn thành'
+                    ? AppLocalizations.current.tr(
+                        'learning.weekly.statusCompleted',
+                      )
                     : index == 1
-                    ? 'Đang học'
-                    : 'Chưa học',
+                    ? AppLocalizations.current.tr(
+                        'learning.weekly.statusInProgress',
+                      )
+                    : AppLocalizations.current.tr(
+                        'learning.weekly.statusNotStarted',
+                      ),
                 small: true,
                 fill: index == 0
                     ? AppColors.primary25
@@ -145,11 +160,16 @@ Widget learningCatalogCard(
                     : AppColors.grey900,
               ),
               LearningPill(
-                '${index == 0
-                    ? 8
-                    : index == 1
-                    ? 5
-                    : 10} phút',
+                AppLocalizations.current.tr(
+                  'learning.weekly.durationMinutes',
+                  args: <String, Object?>{
+                    'minutes': index == 0
+                        ? 8
+                        : index == 1
+                        ? 5
+                        : 10,
+                  },
+                ),
                 small: true,
                 icon: FigmaAsset('$source/imgVuesaxLinearTimer', size: 20),
               ),
@@ -209,13 +229,13 @@ class WeeklyPlanPage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             CustomAppButton(
-              text: 'Bắt đầu học',
+              text: context.tr('learning.weekly.startLearning'),
               onPressed: () =>
                   previewPush(context, VocabularyLessonPage(model: model)),
             ),
             AppSpacing.gapH16,
             CustomAppButton(
-              text: 'Điều chỉnh kế hoạch',
+              text: context.tr('learning.weekly.adjustPlan'),
               isSecondary: true,
               onPressed: () =>
                   previewPush(context, AdjustPlanPage(model: model)),
@@ -225,41 +245,47 @@ class WeeklyPlanPage extends StatelessWidget {
         child: ListView(
           padding: AppSpacing.fromLTRB(16, 16, 16, 8),
           children: [
-            learningHeading('Lộ trình tuần đầu tiên', size: 28),
-            AppSpacing.gapH16,
-            learningBody(
-              'Dựa trên đánh giá và mục tiêu, chúng tôi thiết kế kế hoạch phù hợp để bạn bắt đầu.',
+            learningHeading(
+              context.tr('learning.weekly.firstWeekTitle'),
+              size: 28,
             ),
+            AppSpacing.gapH16,
+            learningBody(context.tr('learning.weekly.planIntro')),
             AppSpacing.gapH24,
             LearningCard(
               children: [
-                learningHeading('Trọng tâm tuần này'),
+                learningHeading(context.tr('learning.weekly.thisWeekFocus')),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: model.focus.map((s) => LearningPill(s)).toList(),
+                  children: model.focus
+                      .map((s) => LearningPill(_focusLabel(context, s)))
+                      .toList(),
                 ),
               ],
             ),
             AppSpacing.gapH12,
             LearningCard(
               children: [
-                learningHeading('Thời gian học mỗi ngày'),
+                learningHeading(context.tr('learning.weekly.dailyStudyTime')),
                 _planRow(
                   'plan/imgVuesaxBulkTimer',
-                  '${model.dailyMinutes} phút/ngày',
-                  'Bắt đầu với những phiên học ngắn, duy trì thói quen mỗi ngày.',
+                  context.tr(
+                    'learning.weekly.minutesPerDay',
+                    args: <String, Object?>{'minutes': model.dailyMinutes},
+                  ),
+                  context.tr('learning.weekly.shortSessionsHint'),
                 ),
               ],
             ),
             AppSpacing.gapH12,
             LearningCard(
               children: [
-                learningHeading('Bắt đầu ngay hôm nay'),
+                learningHeading(context.tr('learning.weekly.startTodayTitle')),
                 _planRow(
                   'plan/imgTaskSquare',
-                  'Phiên khởi động: Đọc và Nghe',
-                  'Làm quen với bài tập và giúp hệ thống hiểu rõ hơn về năng lực của bạn.',
+                  context.tr('learning.weekly.warmupSessionTitle'),
+                  context.tr('learning.weekly.warmupSessionSubtitle'),
                 ),
               ],
             ),
@@ -315,12 +341,12 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
     child: PreviewSurface(
       child: FigmaPage(
       titleStyle: designHeading(18),
-      title: 'Điều chỉnh kế hoạch',
+      title: context.tr('learning.weekly.adjustPlan'),
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           CustomAppButton(
-            text: 'Bắt đầu học',
+            text: context.tr('learning.weekly.startLearning'),
             onPressed: focus.isEmpty
                 ? null
                 : () async {
@@ -341,7 +367,7 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
           ),
           AppSpacing.gapH16,
           CustomAppButton(
-            text: 'Lưu kế hoạch',
+            text: context.tr('learning.weekly.savePlan'),
             isSecondary: true,
             onPressed: focus.isEmpty ? null : save,
           ),
@@ -352,9 +378,9 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
         children: [
           LearningCard(
             children: [
-              learningHeading('Kỹ năng muốn tập trung'),
+              learningHeading(context.tr('learning.weekly.skillsToFocus')),
               learningBody(
-                'Dựa trên đánh giá và mục tiêu, chúng tôi thiết kế kế hoạch phù hợp để bạn bắt đầu.',
+                context.tr('learning.weekly.planIntro'),
                 size: 14,
               ),
               Wrap(
@@ -363,7 +389,7 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
                 children: [
                   for (final s in ['Đọc: Ngữ pháp', 'Nghe', 'Nói', 'Viết'])
                     LearningPill(
-                      s,
+                      _focusLabel(context, s),
                       selected: focus.contains(s),
                       onTap: () => setState(
                         () =>
@@ -372,20 +398,24 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
                     ),
                 ],
               ),
-              if (focus.isEmpty) const Text('Chọn ít nhất một kỹ năng.'),
+              if (focus.isEmpty)
+                Text(context.tr('learning.weekly.selectAtLeastOneSkill')),
             ],
           ),
           AppSpacing.gapH12,
           LearningCard(
             children: [
-              learningHeading('Thời gian học mỗi ngày'),
+              learningHeading(context.tr('learning.weekly.dailyStudyTime')),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   for (final n in [5, 10, 20])
                     LearningPill(
-                      '$n phút',
+                      context.tr(
+                        'learning.weekly.durationMinutes',
+                        args: <String, Object?>{'minutes': n},
+                      ),
                       selected: minutes == n,
                       onTap: () => setState(() => minutes = n),
                     ),
@@ -411,12 +441,12 @@ class _AdjustPlanPageState extends State<AdjustPlanPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Lưu ý',
+                        context.tr('learning.weekly.noteTitle'),
                         style: designText(16, color: AppColors.amber550),
                       ),
                       AppSpacing.gapH8,
                       Text(
-                        'Thay đổi này chỉ điều chỉnh nội dung và thời lượng học được đề xuất. Kết quả đánh giá trình độ của bạn vẫn được giữ nguyên.',
+                        context.tr('learning.weekly.noteBody'),
                         style: designText(14, color: AppColors.amber550),
                       ),
                     ],

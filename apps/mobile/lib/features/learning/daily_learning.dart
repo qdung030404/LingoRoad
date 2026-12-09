@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 
 typedef TodayDurationChange = ({
   String date,
@@ -184,7 +185,7 @@ class DailyLearningController extends ChangeNotifier {
       if (active && epoch == _detailsEpoch) {
         error = e is ApiFailure
             ? e.message
-            : 'Không tải được tiến độ. Hãy thử lại.';
+            : AppLocalizations.current.tr('learning.daily.loadProgressFailed');
       }
     } finally {
       if (active && epoch == _detailsEpoch) {
@@ -216,8 +217,8 @@ class DailyLearningController extends ChangeNotifier {
           results[1]['today'] is! Map ||
           results[1]['totals'] is! Map ||
           results[1]['days'] is! List) {
-        throw const ApiFailure(
-          'Phản hồi kế hoạch chưa đầy đủ. Hãy thử lại.',
+        throw ApiFailure(
+          AppLocalizations.current.tr('learning.daily.incompletePlanResponse'),
           code: 'LEARNING_RESPONSE_INVALID',
         );
       }
@@ -230,7 +231,7 @@ class DailyLearningController extends ChangeNotifier {
       if (active && epoch == _epoch) {
         error = e is ApiFailure
             ? e.message
-            : 'Không tải được kế hoạch. Hãy thử lại.';
+            : AppLocalizations.current.tr('learning.daily.loadPlanFailed');
       }
     } finally {
       if (active && epoch == _epoch) {

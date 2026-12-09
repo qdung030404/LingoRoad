@@ -6,10 +6,16 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
     final bool selected = ctrl.selectedCefr != null;
     final Color fg = selected ? AppColors.grey0 : AppColors.grey900;
     final String buttonLabel = selected
-        ? 'Cấp độ ${ctrl.selectedCefr}'
+        ? context.tr(
+            'grammar.controls.levelLabel',
+            args: <String, Object?>{'level': ctrl.selectedCefr},
+          )
         : _hidingPreviousLevels
-        ? 'Bậc ${widget.placementCefr}–C2'
-        : 'Tất cả';
+        ? context.tr(
+            'grammar.controls.levelRangeLabel',
+            args: <String, Object?>{'level': widget.placementCefr},
+          )
+        : context.tr('grammar.controls.all');
     final Duration animDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 220);
@@ -177,8 +183,11 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
         .where((String l) => GrammarController.cefrRank(l) >= minRank)
         .toList();
     final String allRangeLabel = _hidingPreviousLevels
-        ? 'Bậc ${widget.placementCefr}–C2 (mặc định)'
-        : 'Tất cả';
+        ? context.tr(
+            'grammar.controls.levelRangeDefault',
+            args: <String, Object?>{'level': widget.placementCefr},
+          )
+        : context.tr('grammar.controls.all');
     final int prevCount = kCefrLevels
         .where(
           (String l) =>
@@ -238,7 +247,10 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
                 for (final String lvl in visibleLevels)
                   _DropdownOptionRow(
                     key: ValueKey<String>('grammar-filter-$lvl'),
-                    label: 'Cấp độ $lvl',
+                    label: context.tr(
+                      'grammar.controls.levelLabel',
+                      args: <String, Object?>{'level': lvl},
+                    ),
                     count: ctrl.countForLevel(lvl),
                     selected: ctrl.selectedCefr == lvl,
                     onTap: () {
@@ -267,9 +279,15 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
                           children: <Widget>[
                             Expanded(
                               child: Text(
-                                widget.showPreviousLevels
-                                    ? 'Ẩn ${_previousRangeLabel()} ($prevCount)'
-                                    : 'Hiện ${_previousRangeLabel()} ($prevCount)',
+                                context.tr(
+                                  widget.showPreviousLevels
+                                      ? 'grammar.controls.hideRange'
+                                      : 'grammar.controls.showRange',
+                                  args: <String, Object?>{
+                                    'range': _previousRangeLabel(),
+                                    'count': prevCount,
+                                  },
+                                ),
                                 style: AppTextStyles.custom(
                                   size: AppTextSizes.mdSm,
                                   weight: FontWeight.w600,
@@ -326,7 +344,7 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
       onChanged: (String value) => ctrl.setSearchQuery(value, debounce: true),
       style: AppTextStyles.body.copyWith(fontSize: 13.5),
       decoration: InputDecoration(
-        hintText: 'Tìm cấu trúc (VD: Hiện tại hoàn thành, Bị động...)',
+        hintText: context.tr('grammar.controls.searchHint'),
         hintStyle: AppTextStyles.body.copyWith(
           color: AppColors.grey500,
           fontSize: 13.5,
@@ -388,7 +406,10 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
     return Align(
       alignment: Alignment.centerRight,
       child: Text(
-        'Đang ẩn ${_previousRangeLabel()}',
+        context.tr(
+          'grammar.controls.hidingRange',
+          args: <String, Object?>{'range': _previousRangeLabel()},
+        ),
         style: AppTextStyles.custom(
           size: AppTextSizes.sm,
           color: AppColors.grey600,
@@ -408,21 +429,21 @@ extension _GrammarCatalogueControls on _GrammarCatalogueViewState {
       ),
       child: Column(
         children: <Widget>[
-          const Text(
-            'Không tìm thấy cấu trúc phù hợp',
+          Text(
+            context.tr('grammar.controls.emptyFilterTitle'),
             style: AppTextStyles.bodyStrong,
             textAlign: TextAlign.center,
           ),
           AppSpacing.gapXs,
           Text(
-            'Thử từ khóa khác hoặc đặt lại bộ lọc bậc CEFR.',
+            context.tr('grammar.controls.emptyFilterSubtitle'),
             style: AppTextStyles.caption.copyWith(color: AppColors.grey600),
             textAlign: TextAlign.center,
           ),
           AppSpacing.gapMd,
           CustomAppButton(
             key: const ValueKey<String>('grammar-reset-filters'),
-            text: 'Xóa bộ lọc',
+            text: context.tr('grammar.controls.resetFilters'),
             isSecondary: true,
             onPressed: () {
               _searchTextController.clear();

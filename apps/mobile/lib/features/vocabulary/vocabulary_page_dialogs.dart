@@ -36,7 +36,7 @@ class _QuickDictionarySearchCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Tra nhanh từ điển',
+          context.tr('vocabulary.wordsTab.quickLookupTitle'),
           style: designText(
             AppTextSizes.mdSm,
             weight: FontWeight.w700,
@@ -90,7 +90,9 @@ class _QuickDictionarySearchCard extends StatelessWidget {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Nghe phát âm',
+                        tooltip: context.tr(
+                          'vocabulary.wordsTab.listenPronunciation',
+                        ),
                         onPressed: speaking ? null : () => onSpeak(word),
                         icon: speaking
                             ? const SizedBox.square(
@@ -129,7 +131,7 @@ class _QuickDictionarySearchCard extends StatelessWidget {
                       ),
                       AppSpacing.gapW6,
                       Text(
-                        'Xem chi tiết & Lưu vào bộ từ',
+                        context.tr('vocabulary.wordsTab.viewDetailsAndSave'),
                         style: designText(
                           AppTextSizes.mdSm,
                           weight: FontWeight.w600,
@@ -201,13 +203,13 @@ class _DeckCoverDialogState extends State<_DeckCoverDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Đổi ảnh bìa'),
+      title: Text(context.tr('vocabulary.deckForm.changeCoverTitle')),
       scrollable: true,
       content: SizedBox(
         width: 320,
         child: VocabularyImageField(
           imageUrl: _imageUrl,
-          semanticLabel: 'Ảnh bìa bộ từ',
+          semanticLabel: context.tr('vocabulary.deckForm.coverSemantic'),
           isUploading: _uploading,
           onChoose: _busy ? null : _choose,
           onRemove: _busy ? null : () => setState(() => _imageUrl = null),
@@ -216,12 +218,16 @@ class _DeckCoverDialogState extends State<_DeckCoverDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('Hủy'),
+          child: Text(context.tr('common.actions.cancel')),
         ),
         FilledButton(
           onPressed:
               _busy || _imageUrl == widget.deck.coverImageUrl ? null : _save,
-          child: Text(_saving ? 'Đang lưu…' : 'Lưu ảnh bìa'),
+          child: Text(
+            _saving
+                ? context.tr('common.actions.saving')
+                : context.tr('vocabulary.deckForm.saveCover'),
+          ),
         ),
       ],
     );
@@ -248,7 +254,7 @@ class _DeckFormState extends State<_DeckForm> {
 
   Future<void> save() async {
     if (name.text.trim().isEmpty) {
-      setState(() => error = 'Nhập tên bộ từ.');
+      setState(() => error = context.tr('vocabulary.deckForm.enterDeckName'));
       return;
     }
     setState(() {
@@ -273,7 +279,11 @@ class _DeckFormState extends State<_DeckForm> {
   Widget build(BuildContext context) => PopScope(
     canPop: !busy,
     child: AlertDialog(
-      title: Text(widget.deck == null ? 'Tạo bộ từ' : 'Đổi tên bộ từ'),
+      title: Text(
+        widget.deck == null
+            ? context.tr('vocabulary.deckForm.createTitle')
+            : context.tr('vocabulary.deckForm.renameTitle'),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -283,7 +293,9 @@ class _DeckFormState extends State<_DeckForm> {
               controller: name,
               maxLength: 60,
               enabled: !busy,
-              decoration: const InputDecoration(labelText: 'Tên bộ từ'),
+              decoration: InputDecoration(
+                labelText: context.tr('vocabulary.deckForm.nameLabel'),
+              ),
             ),
             if (error != null)
               Text(
@@ -298,7 +310,7 @@ class _DeckFormState extends State<_DeckForm> {
                         await widget.controller.resolveConflict();
                         if (context.mounted) Navigator.pop(context, true);
                       },
-                child: const Text('Bỏ thao tác cũ và tải dữ liệu mới'),
+                child: Text(context.tr('vocabulary.pending.discardAndReload')),
               ),
           ],
         ),
@@ -306,12 +318,16 @@ class _DeckFormState extends State<_DeckForm> {
       actions: [
         TextButton(
           onPressed: busy ? null : () => Navigator.pop(context, false),
-          child: const Text('Đóng'),
+          child: Text(context.tr('common.actions.close')),
         ),
         TextButton(
           key: const Key('vocabularySaveDeck'),
           onPressed: busy ? null : save,
-          child: Text(busy ? 'Đang lưu…' : 'Lưu'),
+          child: Text(
+            busy
+                ? context.tr('common.actions.saving')
+                : context.tr('common.actions.save'),
+          ),
         ),
       ],
     ),

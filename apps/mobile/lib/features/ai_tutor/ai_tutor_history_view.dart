@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -75,18 +76,21 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
           borderRadius: AppRadius.dialogRadius,
         ),
         title: Text(
-          'Xóa đoạn chat?',
+          dialogContext.tr('ai_tutor.history.deleteTitle'),
           style: designHeading(18, color: AppColors.grey900),
         ),
         content: Text(
-          'Đoạn chat "${session.title}" sẽ bị xóa khỏi thiết bị này và không thể khôi phục.',
+          dialogContext.tr(
+            'ai_tutor.history.deleteMessage',
+            args: {'title': session.title},
+          ),
           style: designText(14, color: AppColors.grey700, height: 1.45),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(
-              'Hủy',
+              dialogContext.tr('ai_tutor.history.cancel'),
               style: designText(
                 14,
                 weight: FontWeight.w600,
@@ -97,7 +101,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
-              'Xóa',
+              dialogContext.tr('ai_tutor.history.delete'),
               style: designText(
                 14,
                 weight: FontWeight.w700,
@@ -123,18 +127,21 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
           borderRadius: AppRadius.dialogRadius,
         ),
         title: Text(
-          'Xóa toàn bộ lịch sử?',
+          dialogContext.tr('ai_tutor.history.clearAllTitle'),
           style: designHeading(18, color: AppColors.grey900),
         ),
         content: Text(
-          'Toàn bộ ${sessions.length} đoạn chat lưu trên thiết bị này sẽ bị xóa vĩnh viễn.',
+          dialogContext.tr(
+            'ai_tutor.history.clearAllMessage',
+            args: {'count': sessions.length},
+          ),
           style: designText(14, color: AppColors.grey700, height: 1.45),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(
-              'Hủy',
+              dialogContext.tr('ai_tutor.history.cancel'),
               style: designText(
                 14,
                 weight: FontWeight.w600,
@@ -145,7 +152,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
-              'Xóa tất cả',
+              dialogContext.tr('ai_tutor.history.clearAllAction'),
               style: designText(
                 14,
                 weight: FontWeight.w700,
@@ -161,7 +168,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
     }
   }
 
-  String _formatUpdatedAtVn(DateTime utcTime) {
+  String _formatUpdatedAtVn(BuildContext context, DateTime utcTime) {
     final vn = utcTime.toUtc().add(const Duration(hours: 7));
     final nowVn = DateTime.now().toUtc().add(const Duration(hours: 7));
     final hh = vn.hour.toString().padLeft(2, '0');
@@ -169,7 +176,10 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
     final isToday =
         vn.year == nowVn.year && vn.month == nowVn.month && vn.day == nowVn.day;
     if (isToday) {
-      return 'Hôm nay · $hh:$mm';
+      return context.tr(
+        'ai_tutor.history.todayTime',
+        args: {'time': '$hh:$mm'},
+      );
     }
     final yesterdayVn = nowVn.subtract(const Duration(days: 1));
     final isYesterday =
@@ -177,7 +187,10 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
         vn.month == yesterdayVn.month &&
         vn.day == yesterdayVn.day;
     if (isYesterday) {
-      return 'Hôm qua · $hh:$mm';
+      return context.tr(
+        'ai_tutor.history.yesterdayTime',
+        args: {'time': '$hh:$mm'},
+      );
     }
     final dd = vn.day.toString().padLeft(2, '0');
     final mo = vn.month.toString().padLeft(2, '0');
@@ -213,7 +226,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
           child: Row(
             children: [
               IconButton(
-                tooltip: 'Quay lại đoạn chat',
+                tooltip: context.tr('ai_tutor.history.backTooltip'),
                 visualDensity: VisualDensity.compact,
                 onPressed: onBack,
                 icon: const Icon(
@@ -228,12 +241,18 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Lịch sử hội thoại',
+                      context.tr('ai_tutor.history.title'),
                       style: designHeading(17, color: AppColors.grey900),
                     ),
                     AppSpacing.gapH1,
                     Text(
-                      '${sessions.length}/${AiTutorController.maxStoredSessions} đoạn chat trên thiết bị',
+                      context.tr(
+                        'ai_tutor.history.deviceCount',
+                        args: {
+                          'count': sessions.length,
+                          'max': AiTutorController.maxStoredSessions,
+                        },
+                      ),
                       style: designText(12, color: AppColors.grey600),
                     ),
                   ],
@@ -243,7 +262,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                 TextButton(
                   onPressed: isSending ? null : () => _confirmClearAll(context),
                   child: Text(
-                    'Xóa tất cả',
+                    context.tr('ai_tutor.history.clearAllAction'),
                     style: designText(
                       13,
                       weight: FontWeight.w600,
@@ -252,7 +271,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                   ),
                 ),
               IconButton(
-                tooltip: 'Đóng',
+                tooltip: context.tr('ai_tutor.sheet.closeTooltip'),
                 visualDensity: VisualDensity.compact,
                 onPressed: onClose,
                 icon: const Icon(Icons.close_rounded, color: AppColors.grey700),
@@ -278,7 +297,10 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                 Expanded(
                   child: _HistoryTabPill(
                     key: const Key('aiTutorHistorySessionsTab'),
-                    label: 'Đoạn chat (${sessions.length})',
+                    label: context.tr(
+                      'ai_tutor.history.sessionsTab',
+                      args: {'count': sessions.length},
+                    ),
                     icon: Icons.history_rounded,
                     selected: !_showingBookmarks,
                     onTap: () => setState(() => _showingBookmarks = false),
@@ -287,7 +309,10 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                 Expanded(
                   child: _HistoryTabPill(
                     key: const Key('aiTutorHistoryBookmarksTab'),
-                    label: 'Sổ tay ghim (${widget.bookmarks.length})',
+                    label: context.tr(
+                      'ai_tutor.history.bookmarksTab',
+                      args: {'count': widget.bookmarks.length},
+                    ),
                     icon: Icons.bookmark_outline_rounded,
                     selected: _showingBookmarks,
                     onTap: () => setState(() => _showingBookmarks = true),
@@ -307,7 +332,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
               AppSpacing.sm,
             ),
             child: CustomAppButton(
-              text: 'Đoạn chat mới',
+              text: context.tr('ai_tutor.history.newChat'),
               icon: const Icon(Icons.add_comment_outlined, size: 18),
               borderRadius: AppRadius.pill,
               onPressed: isSending ? null : onNewChat,
@@ -316,7 +341,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
           ),
         Expanded(
           child: _showingBookmarks
-              ? _buildBookmarksPane()
+              ? _buildBookmarksPane(context)
               : sessions.isEmpty
               ? Center(
                   child: Padding(
@@ -327,13 +352,16 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                         const AiTutorBrandAvatar(size: 60, showHeroRing: true),
                         AppSpacing.gapMd,
                         Text(
-                          'Chưa có lịch sử hội thoại',
+                          context.tr('ai_tutor.history.emptyTitle'),
                           style: designHeading(16, color: AppColors.grey900),
                           textAlign: TextAlign.center,
                         ),
                         AppSpacing.gapXs,
                         Text(
-                          'Tối đa ${AiTutorController.maxStoredSessions} đoạn chat gần nhất sẽ được tự động lưu trên thiết bị này cho tài khoản hiện tại.',
+                          context.tr(
+                            'ai_tutor.history.emptySubtitle',
+                            args: {'max': AiTutorController.maxStoredSessions},
+                          ),
                           style: designText(
                             13,
                             color: AppColors.grey600,
@@ -416,7 +444,9 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                                         Expanded(
                                           child: Text(
                                             session.title.isEmpty
-                                                ? 'Đoạn chat mới'
+                                                ? context.tr(
+                                                    'ai_tutor.history.newChat',
+                                                  )
                                                 : session.title,
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
@@ -440,7 +470,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                                               borderRadius: AppRadius.pill,
                                             ),
                                             child: Text(
-                                              'Đang mở',
+                                              context.tr('ai_tutor.history.activeBadge'),
                                               style: designText(
                                                 11,
                                                 weight: FontWeight.w700,
@@ -465,7 +495,16 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                                     ],
                                     AppSpacing.gapXs,
                                     Text(
-                                      '${_formatUpdatedAtVn(session.updatedAtUtc)} · ${session.messages.length} tin nhắn',
+                                      context.tr(
+                                        'ai_tutor.history.messageCount',
+                                        args: {
+                                          'time': _formatUpdatedAtVn(
+                                            context,
+                                            session.updatedAtUtc,
+                                          ),
+                                          'count': session.messages.length,
+                                        },
+                                      ),
                                       style: designText(
                                         11,
                                         color: AppColors.grey500,
@@ -475,7 +514,9 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'Xóa đoạn chat',
+                                tooltip: context.tr(
+                                  'ai_tutor.history.deleteTooltip',
+                                ),
                                 onPressed: isSending
                                     ? null
                                     : () => _confirmDeleteSession(
@@ -502,7 +543,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
     );
   }
 
-  Widget _buildBookmarksPane() {
+  Widget _buildBookmarksPane(BuildContext context) {
     final items = widget.bookmarks;
     if (items.isEmpty) {
       return Center(
@@ -526,13 +567,13 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
               ),
               AppSpacing.gapMd,
               Text(
-                'Sổ tay AI chưa có mục ghim',
+                context.tr('ai_tutor.bookmark.emptyTitle'),
                 style: designHeading(16, color: AppColors.grey900),
                 textAlign: TextAlign.center,
               ),
               AppSpacing.gapXs,
               Text(
-                'Bấm nút "Ghim" dưới câu trả lời của AI để lưu vĩnh viễn công thức ngữ pháp, từ vựng hoặc mẫu câu hay.',
+                context.tr('ai_tutor.bookmark.emptySubtitle'),
                 style: designText(13, color: AppColors.grey600, height: 1.45),
                 textAlign: TextAlign.center,
               ),
@@ -571,7 +612,7 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                   Expanded(
                     child: Text(
                       bm.sessionTitle.isEmpty
-                          ? 'Ghi chú đã ghim'
+                          ? context.tr('ai_tutor.bookmark.defaultPinnedTitle')
                           : bm.sessionTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -583,13 +624,13 @@ class _AiTutorHistoryViewState extends State<AiTutorHistoryView> {
                     ),
                   ),
                   Text(
-                    _formatUpdatedAtVn(bm.createdAtUtc),
+                    _formatUpdatedAtVn(context, bm.createdAtUtc),
                     style: designText(11, color: AppColors.grey500),
                   ),
                   if (widget.onRemoveBookmark != null)
                     IconButton(
                       key: ValueKey('aiTutorUnpin_${bm.messageKey}'),
-                      tooltip: 'Bỏ ghim',
+                      tooltip: context.tr('ai_tutor.bookmark.unpinTooltip'),
                       visualDensity: VisualDensity.compact,
                       onPressed: () => widget.onRemoveBookmark!(bm.messageKey),
                       icon: const Icon(

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../auth/session_controller.dart';
 
 enum NotificationPermissionState { granted, denied }
@@ -443,8 +444,11 @@ class ReminderCoordinator extends ChangeNotifier {
       enabled: _state.serverEnabled,
       time: _state.serverTime,
       errorMessage: timedAttempted != null
-          ? 'Không thể lưu giờ nhắc $timedAttempted do kết nối gián đoạn.'
-          : 'Không thể cập nhật cài đặt nhắc học do kết nối gián đoạn.',
+          ? AppLocalizations.current.tr(
+              'profile.reminder.saveTimeError',
+              args: {'time': timedAttempted},
+            )
+          : AppLocalizations.current.tr('profile.reminder.saveSettingError'),
       failedTime: timedAttempted,
     );
     _desired = null;
@@ -480,8 +484,10 @@ class ReminderCoordinator extends ChangeNotifier {
         _state = _state.copyWith(
           enabled: srvEnabled,
           time: srvTime,
-          errorMessage:
-              'Cài đặt nhắc học vừa thay đổi trên thiết bị khác ($srvTime). Đã cập nhật theo máy chủ.',
+          errorMessage: AppLocalizations.current.tr(
+            'profile.reminder.remoteConflict',
+            args: {'time': srvTime},
+          ),
           clearFailedTime: true,
         );
         _desired = null;

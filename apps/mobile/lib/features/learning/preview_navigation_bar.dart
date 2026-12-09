@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -27,17 +28,24 @@ class PreviewNavigationBar extends StatelessWidget {
 
   static double feedbackInsetOf(BuildContext context) =>
       bottomInsetOf(context) + height + bottomPadding;
-  static const labels = [
-    'Trang chủ',
-    'Học',
-    'Từ của tôi',
-    'Luyện tập',
-    'Tiến độ',
+  static const _labelKeys = [
+    'learning.preview.navHome',
+    'learning.preview.navLearn',
+    'learning.preview.navMyWords',
+    'learning.preview.navPractice',
+    'learning.preview.navProgress',
+  ];
+  static List<String> get labels => [
+    for (final key in _labelKeys) AppLocalizations.current.tr(key),
   ];
   static const icons = ['home', 'book', 'words', 'practice', 'progress'];
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final localizedLabels = [
+      for (final key in _labelKeys) context.tr(key),
+    ];
+    return Padding(
     padding: AppSpacing.symmetric(horizontal: horizontalInset),
     child: Container(
       key: const Key('previewNavigationBar'),
@@ -56,18 +64,18 @@ class PreviewNavigationBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          for (var i = 0; i < labels.length; i++)
+          for (var i = 0; i < localizedLabels.length; i++)
             SizedBox(
               width: 48,
               child: Semantics(
                 key: Key('previewDestination$i'),
                 selected: selectedIndex == i,
                 button: true,
-                label: labels[i],
+                label: localizedLabels[i],
                 excludeSemantics: true,
                 onTap: () => onSelected(i),
                 child: Tooltip(
-                  message: labels[i],
+                  message: localizedLabels[i],
                   child: InkWell(
                     key: Key('previewTab$i'),
                     onTap: () => onSelected(i),
@@ -101,4 +109,5 @@ class PreviewNavigationBar extends StatelessWidget {
       ),
     ),
   );
+  }
 }

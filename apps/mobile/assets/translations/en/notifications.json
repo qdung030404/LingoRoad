@@ -1,0 +1,62 @@
+{
+  "title": "Notifications",
+  "markAllRead": "Mark all as read",
+  "closeTooltip": "Close notification",
+  "previewNotice": "Preview mode · Sample notifications",
+  "loading": "Loading notifications...",
+  "loadMore": "Load more",
+  "unread": "Unread",
+  "itemLabel": "notification",
+  "destinationLabel": "inbox",
+  "hideRetention": "You will no longer see these notifications in your list.",
+  "hideFailed": "Could not delete notifications. Please try again.",
+  "errorTitle": "Could not load notifications",
+  "errorSubtitle": "Please check your internet connection and try again.",
+  "inlineErrorFallback": "Something went wrong. Please try again.",
+  "emptyTitle": "No notifications yet",
+  "emptySubtitle": "Your daily learning plan, vocabulary review reminders, and practice results will appear here.",
+  "time": {
+    "justNow": "Just now",
+    "minutesAgo": "{minutes} min ago",
+    "hoursAgo": "{hours} hr ago",
+    "yesterday": "Yesterday"
+  },
+  "update": {
+    "sectionTitle": "New version",
+    "badge": "App update",
+    "title": "New version v{version} available",
+    "description": "Currently on v{currentVersion} · {size}. Tap to download and install.",
+    "unreadSemantic": " Unread.",
+    "installNow": "Install now"
+  },
+  "banners": {
+    "dailyGoalMetTitle": "Daily goal completed!",
+    "dailyGoalMetBody": "You reached {minutes} study minutes today. Tap to view your plan.",
+    "skillReading": "Reading",
+    "skillListening": "Listening",
+    "skillGrammar": "Grammar",
+    "skillVocabulary": "Vocabulary",
+    "skillDefault": "Skill",
+    "skillLevelUpTitle": "{skill} leveled up to {to}!",
+    "skillLevelAdjustTitle": "{skill} level adjusted",
+    "skillLevelChangedBody": "Your recommended {skill} level moved from {from} to {to}.",
+    "skillLevelUpdatedBody": "Your recommended practice level has been updated.",
+    "levelUpReadyTitle": "Ready to level up to {toCefr}!",
+    "levelUpReadyBody": "You completed ≥ 80% of {fromCefr} lessons. Tap to start the 4-skill assessment."
+  },
+  "errors": {
+    "loadFailed": "Could not load notifications. Please try again.",
+    "loadMoreFailed": "Could not load more notifications. Please try again.",
+    "markAllReadFailed": "Could not mark all as read. Please try again.",
+    "invalidResponse": "Invalid notification response.",
+    "notFound": "Notification not found."
+  },
+  "preview": {
+    "dailyPlanTitle": "Today's sample plan is ready",
+    "dailyPlanBody": "This is a preview notification. Open the sample plan to see daily recommended lessons.",
+    "vocabDueTitle": "Sample vocabulary due for review",
+    "vocabDueBody": "The preview includes 5 sample cards so you can try spaced repetition review.",
+    "dailyGoalTitle": "Sample daily goal notification",
+    "dailyGoalBody": "Once signed in, LingoRoad will record your daily study goal achievements here."
+  }
+}

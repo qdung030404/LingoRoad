@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 
 class PlacementController extends ChangeNotifier {
   PlacementController(this.api);
@@ -76,8 +77,8 @@ class PlacementController extends ChangeNotifier {
       } else {
         final next = data['nextItem'] as Map?;
         if (next == null) {
-          throw const ApiFailure(
-            'Không tải được câu tiếp theo. Vui lòng thử lại.',
+          throw ApiFailure(
+            AppLocalizations.current.tr('placement.errors.nextItemFailed'),
           );
         }
         _setItem(next);

@@ -33,7 +33,7 @@ class _LessonCoverHeroBackdrop extends StatelessWidget {
                 width: double.infinity,
                 height: photoHeight,
                 fit: BoxFit.cover,
-                semanticLabel: 'Ảnh minh họa bài học',
+                semanticLabel: context.tr('learning.intro.coverSemanticLabel'),
               ),
               const DecoratedBox(
                 decoration: BoxDecoration(
@@ -205,7 +205,9 @@ class _LearningAudioState extends State<LearningAudio>
       if (mounted && d != null) setState(() => duration = d);
     } catch (_) {
       if (mounted) {
-        setState(() => error = 'Không tải được audio. Bấm phát để thử lại.');
+        setState(
+          () => error = context.tr('learning.intro.audioLoadFailed'),
+        );
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -218,7 +220,9 @@ class _LearningAudioState extends State<LearningAudio>
       Row(
         children: [
           IconButton(
-            tooltip: playing ? 'Tạm dừng' : 'Phát audio',
+            tooltip: playing
+                ? context.tr('learning.intro.audioPause')
+                : context.tr('learning.intro.audioPlay'),
             onPressed: busy ? null : toggle,
             icon: Icon(
               playing ? Icons.pause_circle : Icons.play_circle,
@@ -245,7 +249,9 @@ class _LearningAudioState extends State<LearningAudio>
                       } catch (_) {
                         if (mounted) {
                           setState(
-                            () => error = 'Không tua được audio. Hãy thử lại.',
+                            () => error = context.tr(
+                              'learning.intro.audioSeekFailed',
+                            ),
                           );
                         }
                       }

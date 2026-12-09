@@ -7,7 +7,12 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
     final bool practicedNoScore = vocab.isPracticedWithoutScore;
     final bool activeVisual = hasData || practicedNoScore;
     final int score = (vocab.score ?? 0).clamp(0, 100);
-    final String countMeta = vocab.countLabel ?? '${vocab.attemptsCount} từ';
+    final String countMeta =
+        vocab.countLabel ??
+        context.tr(
+          'learning.progress.wordsCount',
+          args: <String, Object?>{'count': vocab.attemptsCount},
+        );
 
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Duration animDur = reduceMotion
@@ -71,7 +76,7 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Ghi nhớ từ vựng',
+                              context.tr('learning.progress.vocabMemoryTitle'),
                               maxLines: 1,
                               softWrap: false,
                               overflow: TextOverflow.ellipsis,
@@ -84,8 +89,13 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                             AppSpacing.gapH3,
                             Text(
                               activeVisual
-                                  ? 'Tiến độ SRS · $countMeta'
-                                  : 'Ôn tập theo hệ thống SRS',
+                                  ? context.tr(
+                                      'learning.progress.srsProgressMeta',
+                                      args: <String, Object?>{
+                                        'meta': countMeta,
+                                      },
+                                    )
+                                  : context.tr('learning.progress.srsReviewSub'),
                               maxLines: 1,
                               softWrap: false,
                               overflow: TextOverflow.ellipsis,
@@ -117,18 +127,20 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                       else if (practicedNoScore)
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 168),
-                          child: const FittedBox(
+                          child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerRight,
                             child: ProgressTonePill(
-                              label: 'Đã luyện · Chưa có điểm',
+                              label: context.tr(
+                                'learning.progress.practicedNoScore',
+                              ),
                               tone: ProgressPillTone.emerald,
                             ),
                           ),
                         )
                       else
-                        const ProgressTonePill(
-                          label: 'Chưa luyện',
+                        ProgressTonePill(
+                          label: context.tr('learning.progress.notPracticed'),
                           tone: ProgressPillTone.neutral,
                         ),
                     ],
@@ -167,8 +179,15 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                                       Expanded(
                                         child: Text(
                                           hasData
-                                              ? 'Từ vựng · $score% đã thuộc'
-                                              : 'Từ vựng · Chưa ôn tập',
+                                              ? context.tr(
+                                                  'learning.progress.vocabMasteredDetail',
+                                                  args: <String, Object?>{
+                                                    'score': score,
+                                                  },
+                                                )
+                                              : context.tr(
+                                                  'learning.progress.vocabNotReviewed',
+                                                ),
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                           style: designText(
@@ -217,15 +236,32 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
     );
     final int score = (sel.score ?? 0).clamp(0, 100);
     final String pillText = sel.isVocabularySrs
-        ? 'SRS · Đã thuộc $score%'
+        ? context.tr(
+            'learning.progress.srsMasteredPill',
+            args: <String, Object?>{'score': score},
+          )
         : (sel.skillKey == 'WRITING' || sel.skillKey == 'SPEAKING')
-        ? 'Đã chấm ${sel.attemptsCount} bài'
-        : 'Gợi ý luyện ${sel.adaptiveLabel ?? (sel.cefr ?? widget.targetCefr)}';
+        ? context.tr(
+            'learning.progress.gradedLessonsCount',
+            args: <String, Object?>{'count': sel.attemptsCount},
+          )
+        : context.tr(
+            'learning.progress.suggestedPracticeLevel',
+            args: <String, Object?>{
+              'level': sel.adaptiveLabel ?? (sel.cefr ?? widget.targetCefr),
+            },
+          );
     final String countText =
         sel.countLabel ??
         (sel.isVocabularySrs
-            ? '${sel.attemptsCount} từ đã ôn'
-            : '${sel.attemptsCount} bài đã làm');
+            ? context.tr(
+                'learning.progress.wordsReviewedCount',
+                args: <String, Object?>{'count': sel.attemptsCount},
+              )
+            : context.tr(
+                'learning.progress.lessonsCompletedCount',
+                args: <String, Object?>{'count': sel.attemptsCount},
+              ));
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Widget headerContent = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -284,7 +320,10 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: ProgressTonePill(
-                        label: 'Ít dữ liệu · ${sel.attemptsCount}/3 bài',
+                        label: context.tr(
+                          'learning.progress.lowSampleFraction',
+                          args: <String, Object?>{'count': sel.attemptsCount},
+                        ),
                         tone: ProgressPillTone.warn,
                       ),
                     ),
@@ -511,7 +550,12 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
     final bool practicedNoScore = item.isPracticedWithoutScore;
     final bool activeVisual = hasData || practicedNoScore;
     final int score = (item.score ?? 0).clamp(0, 100);
-    final String countMeta = item.countLabel ?? '${item.attemptsCount} bài';
+    final String countMeta =
+        item.countLabel ??
+        context.tr(
+          'learning.progress.lessonsCount',
+          args: <String, Object?>{'count': item.attemptsCount},
+        );
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Material(
       color: AppColors.transparent,
@@ -618,18 +662,20 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                   else if (practicedNoScore)
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 168),
-                      child: const FittedBox(
+                      child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
                         child: ProgressTonePill(
-                          label: 'Đã luyện · Chưa có điểm',
+                          label: context.tr(
+                            'learning.progress.practicedNoScore',
+                          ),
                           tone: ProgressPillTone.emerald,
                         ),
                       ),
                     )
                   else
-                    const ProgressTonePill(
-                      label: 'Chưa luyện',
+                    ProgressTonePill(
+                      label: context.tr('learning.progress.notPracticed'),
                       tone: ProgressPillTone.neutral,
                     ),
                 ],
@@ -650,7 +696,10 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: ProgressTonePill(
-                        label: 'Ít dữ liệu · ${item.attemptsCount} bài',
+                        label: context.tr(
+                          'learning.progress.lowSampleCount',
+                          args: <String, Object?>{'count': item.attemptsCount},
+                        ),
                         tone: ProgressPillTone.warn,
                       ),
                     ),
@@ -669,22 +718,26 @@ extension _ProgressSkillsCardDetail on _ProgressSkillsCardState {
     final String leftText;
     if (sel.isVocabularySrs) {
       leftText = sel.hasData
-          ? 'Từ vựng · ${(sel.score ?? 0).clamp(0, 100)}% đã thuộc'
-          : 'Từ vựng · Chưa ôn tập';
+          ? context.tr(
+              'learning.progress.vocabMasteredDetail',
+              args: <String, Object?>{'score': (sel.score ?? 0).clamp(0, 100)},
+            )
+          : context.tr('learning.progress.vocabNotReviewed');
     } else if (sel.isPracticedWithoutScore) {
-      leftText = '${pal.label} · Đã luyện · Chưa có điểm';
+      leftText =
+          '${pal.label} · ${context.tr('learning.progress.practicedNoScore')}';
     } else if (!sel.hasData) {
-      leftText = '${pal.label} · Chưa luyện';
+      leftText = '${pal.label} · ${context.tr('learning.progress.notPracticed')}';
     } else if (sel.skillKey == 'WRITING' || sel.skillKey == 'SPEAKING') {
       leftText = sel.isLowSample
-          ? '${pal.label} · Ít dữ liệu (${sel.attemptsCount}/3 bài)'
-          : '${pal.label} · Đã chấm ${sel.attemptsCount} bài';
+          ? '${pal.label} · ${context.tr('learning.progress.lowSampleFraction', args: <String, Object?>{'count': sel.attemptsCount})}'
+          : '${pal.label} · ${context.tr('learning.progress.gradedLessonsCount', args: <String, Object?>{'count': sel.attemptsCount})}';
     } else {
       final String levelLabel =
           sel.adaptiveLabel ?? (sel.cefr ?? widget.targetCefr);
       leftText = sel.isLowSample
-          ? '${pal.label} · Gợi ý luyện $levelLabel · Ít dữ liệu'
-          : '${pal.label} · Gợi ý luyện $levelLabel';
+          ? '${pal.label} · ${context.tr('learning.progress.suggestedPracticeLevel', args: <String, Object?>{'level': levelLabel})} · ${context.tr('learning.progress.lowSampleShort')}'
+          : '${pal.label} · ${context.tr('learning.progress.suggestedPracticeLevel', args: <String, Object?>{'level': levelLabel})}';
     }
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Widget stripRow = Row(

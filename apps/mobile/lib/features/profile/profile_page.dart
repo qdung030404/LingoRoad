@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -219,7 +220,11 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
             ? null
             : _onboardingLevel,
       });
-      if (mounted) setState(() => _onboardingNotice = 'Đã lưu hồ sơ.');
+      if (mounted) {
+        setState(
+          () => _onboardingNotice = context.tr('profile.onboarding.savedNotice'),
+        );
+      }
     } catch (e) {
       if (mounted) setState(() => _onboardingError = errorMessage(e));
     } finally {
@@ -398,7 +403,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         );
 
   Widget _buildOnboardingScaffold() => FigmaPage(
-    title: 'Mục tiêu của bạn',
+    title: context.tr('profile.onboarding.pageTitle'),
     color: ProfilePalette.background,
     titleStyle: designText(
       19,
@@ -433,10 +438,9 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                       offset: const Offset(0, 3),
                     ),
                   ),
-                  child: const BrandHeading(
-                    title: 'Học theo cách của bạn',
-                    description:
-                        'Một vài thông tin để bắt đầu hành trình phù hợp.',
+                  child: BrandHeading(
+                    title: context.tr('profile.onboarding.headingTitle'),
+                    description: context.tr('profile.onboarding.headingDesc'),
                   ),
                 ),
                 AppSpacing.gapH14,
@@ -456,7 +460,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       CustomAppTextField(
-                        label: 'Họ tên',
+                        label: context.tr('profile.onboarding.nameLabel'),
                         controller: _nameController,
                         validator: requiredName,
                         enabled: !_onboardingBusy,
@@ -464,19 +468,20 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                       AppSpacing.gapH14,
                       FigmaDropdown(
                         key: const Key('learningPurpose'),
-                        label: 'Bạn học tiếng Anh để làm gì?',
+                        label: context.tr('profile.onboarding.purposeLabel'),
                         value: _onboardingPurpose,
-                        items: learningPurposes,
+                        items: localizedLearningPurposes(context.l10n),
                         onChanged: _onboardingBusy
                             ? null
                             : (value) =>
                                   setState(() => _onboardingPurpose = value),
-                        validator: (value) =>
-                            value == null ? 'Chọn mục đích học.' : null,
+                        validator: (value) => value == null
+                            ? context.tr('profile.onboarding.purposeRequired')
+                            : null,
                       ),
                       AppSpacing.gapH14,
                       Text(
-                        'Thời gian học mỗi ngày',
+                        context.tr('profile.onboarding.dailyDurationLabel'),
                         style: designText(
                           AppTextSizes.base,
                           weight: FontWeight.w600,
@@ -490,7 +495,12 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                         children: [
                           for (final value in [5, 10, 20])
                             ChoiceChip(
-                              label: Text('$value phút'),
+                              label: Text(
+                                context.tr(
+                                  'profile.onboarding.minuteOption',
+                                  args: {'minutes': value},
+                                ),
+                              ),
                               selected: _onboardingMinutes == value,
                               selectedColor: ProfilePalette.skillAdaptiveBg,
                               onSelected: _onboardingBusy
@@ -503,11 +513,13 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                       ),
                       AppSpacing.gapH14,
                       FigmaDropdown(
-                        label: 'Trình độ tự đánh giá',
+                        label: context.tr('profile.onboarding.selfAssessedLabel'),
                         value: _onboardingLevel,
                         items: {
                           for (final value in ['UNKNOWN', 'A1', 'A2', 'B1', 'B2'])
-                            value: value == 'UNKNOWN' ? 'Chưa biết' : value,
+                            value: value == 'UNKNOWN'
+                                ? context.tr('profile.onboarding.unknownLevel')
+                                : value,
                         },
                         onChanged: _onboardingBusy
                             ? null
@@ -549,7 +561,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                             ),
                           )
                         : Text(
-                            'Lưu và tiếp tục',
+                            context.tr('profile.onboarding.saveAndContinue'),
                             style: designText(
                               AppTextSizes.lg,
                               weight: FontWeight.w700,

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../common.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -38,7 +39,7 @@ class _AudioControlsState extends State<AudioControls>
         if (mounted) {
           setState(() {
             loading = false;
-            error = 'Không phát được audio. Hãy thử lại.';
+            error = AppLocalizations.current.tr('placement.audio.playFailed');
           });
         }
       },
@@ -76,7 +77,9 @@ class _AudioControlsState extends State<AudioControls>
     } catch (_) {
       if (mounted) {
         setState(
-          () => error = 'Không tải được audio. Kiểm tra kết nối và thử lại.',
+          () => error = AppLocalizations.current.tr(
+            'placement.audio.loadFailed',
+          ),
         );
       }
     } finally {
@@ -106,7 +109,11 @@ class _AudioControlsState extends State<AudioControls>
               width: 48,
               height: 48,
               child: IconButton(
-                tooltip: playing ? 'Tạm dừng' : 'Nghe audio',
+                tooltip: context.tr(
+                  playing
+                      ? 'placement.audio.pauseTooltip'
+                      : 'placement.audio.playTooltip',
+                ),
                 style: IconButton.styleFrom(
                   backgroundColor: AppColors.white,
                   side: AppBorders.outlineSide,
@@ -141,8 +148,13 @@ class _AudioControlsState extends State<AudioControls>
                           : 0,
                       color: AppColors.primary500,
                       backgroundColor: AppColors.grey200,
-                      semanticsLabel:
-                          'Tiến độ audio, ${_time(position)} trên ${_time(duration)}',
+                      semanticsLabel: context.tr(
+                        'placement.audio.progressSemantic',
+                        args: <String, Object?>{
+                          'position': _time(position),
+                          'duration': _time(duration),
+                        },
+                      ),
                     ),
                   ),
                   AppSpacing.gapH8,
@@ -176,7 +188,7 @@ class _AudioControlsState extends State<AudioControls>
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: loading ? null : () => play(replay: true),
-            child: const Text('Nghe lại từ đầu'),
+            child: Text(context.tr('placement.audio.replay')),
           ),
         ),
       if (error != null) ErrorNotice(error!, onRetry: () => play(replay: true)),

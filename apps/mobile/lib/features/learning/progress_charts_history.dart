@@ -21,7 +21,7 @@ class ProgressRecentActivitiesCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProgressCardHeader(
-            title: 'Hoạt động gần đây',
+            title: context.tr('learning.progress.recentActivities'),
             icon: Icons.fact_check_outlined,
             iconBackgroundColor: ProgressPalette.petrolIconBg,
             iconColor: ProgressPalette.petrolInk,
@@ -37,7 +37,7 @@ class ProgressRecentActivitiesCard extends StatelessWidget {
                     child: Center(
                       widthFactor: 1,
                       child: Text(
-                        'Tất cả →',
+                        context.tr('learning.progress.allArrow'),
                         maxLines: 1,
                         style: designText(
                           13,
@@ -63,7 +63,7 @@ class ProgressRecentActivitiesCard extends StatelessWidget {
                 border: AppBorders.solid(ProgressPalette.slate100),
               ),
               child: Text(
-                'Chưa có hoạt động học tập gần đây',
+                context.tr('learning.progress.noRecentActivities'),
                 textAlign: TextAlign.center,
                 style: designText(
                   13,
@@ -91,7 +91,13 @@ class ProgressRecentActivitiesCard extends StatelessWidget {
 bool _activityScoreMetGoal(String scoreText) {
   final String trimmed = scoreText.trim();
   if (trimmed.isEmpty) return false;
-  if (trimmed.toLowerCase() == 'hoàn thành') return true;
+  if (trimmed.toLowerCase() == 'hoàn thành' ||
+      trimmed.toLowerCase() ==
+          AppLocalizations.current
+              .tr('learning.progress.completed')
+              .toLowerCase()) {
+    return true;
+  }
   if (trimmed.endsWith('%')) {
     final double? pct = double.tryParse(
       trimmed.substring(0, trimmed.length - 1).replaceAll(',', '.').trim(),
@@ -246,29 +252,31 @@ class _ProgressHistorySheet extends StatefulWidget {
 }
 
 class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
-  static const List<(String key, String label)> _filters = [
-    ('ALL', 'Tất cả'),
-    ('READING', 'Đọc'),
-    ('LISTENING', 'Nghe'),
-    ('GRAMMAR', 'Ngữ pháp'),
-    ('VOCABULARY', 'Từ vựng'),
-    ('SPEAKING', 'Nói AI'),
-    ('WRITING', 'Viết AI'),
-  ];
+  static List<(String key, String label)> _buildFilters(BuildContext context) =>
+      <(String key, String label)>[
+        ('ALL', context.tr('learning.progress.filterAll')),
+        ('READING', context.tr('learning.progress.skillShortReading')),
+        ('LISTENING', context.tr('learning.progress.skillShortListening')),
+        ('GRAMMAR', context.tr('learning.progress.skillShortGrammar')),
+        ('VOCABULARY', context.tr('learning.progress.skillShortVocabulary')),
+        ('SPEAKING', context.tr('learning.progress.skillShortSpeaking')),
+        ('WRITING', context.tr('learning.progress.skillShortWriting')),
+      ];
 
   String _selectedFilter = 'ALL';
 
   @override
   Widget build(BuildContext context) {
+    final List<(String key, String label)> filters = _buildFilters(context);
     final List<ProgressActivityItem> filtered = _selectedFilter == 'ALL'
         ? widget.activities
         : widget.activities
               .where((a) => a.skillKey.toUpperCase() == _selectedFilter)
               .toList(growable: false);
-    final String activeFilterLabel = _filters
+    final String activeFilterLabel = filters
         .firstWhere(
           (f) => f.$1 == _selectedFilter,
-          orElse: () => ('ALL', 'Tất cả'),
+          orElse: () => ('ALL', context.tr('learning.progress.filterAll')),
         )
         .$2;
 
@@ -276,7 +284,7 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: 'Lịch sử học tập',
+      label: context.tr('learning.progress.historyTitle'),
       child: FractionallySizedBox(
         heightFactor: 0.84,
         child: Container(
@@ -323,7 +331,7 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Lịch sử học tập',
+                                context.tr('learning.progress.historyTitle'),
                                 maxLines: 1,
                                 style: designHeading(
                                   17,
@@ -333,7 +341,12 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                               ),
                               AppSpacing.gapH2,
                               Text(
-                                '${widget.activities.length} hoạt động gần đây',
+                                context.tr(
+                                  'learning.progress.recentActivitiesCount',
+                                  args: <String, Object?>{
+                                    'count': widget.activities.length,
+                                  },
+                                ),
                                 maxLines: 1,
                                 style: designText(
                                   12,
@@ -347,7 +360,7 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                         AppSpacing.gapW10,
                         Semantics(
                           button: true,
-                          label: 'Đóng bảng lịch sử',
+                          label: context.tr('learning.progress.closeHistory'),
                           child: Material(
                             color: ProgressPalette.slate50,
                             borderRadius: AppRadius.cardSm,
@@ -374,9 +387,9 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          for (var i = 0; i < _filters.length; i++) ...[
+                          for (var i = 0; i < filters.length; i++) ...[
                             if (i > 0) AppSpacing.gapW6,
-                            _buildFilterChip(_filters[i].$1, _filters[i].$2),
+                            _buildFilterChip(filters[i].$1, filters[i].$2),
                           ],
                         ],
                       ),
@@ -403,7 +416,12 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                             padding: AppSpacing.all20,
                             child: ProgressSurfaceCard(
                               child: Text(
-                                'Chưa có bài $activeFilterLabel',
+                                context.tr(
+                                  'learning.progress.emptyFilteredHistory',
+                                  args: <String, Object?>{
+                                    'skill': activeFilterLabel,
+                                  },
+                                ),
                                 textAlign: TextAlign.center,
                                 style: designText(
                                   13,
@@ -441,7 +459,7 @@ class _ProgressHistorySheetState extends State<_ProgressHistorySheet> {
                       alignment: Alignment.centerRight,
                       child: ProgressActionPillButton(
                         key: const Key('learningHistory'),
-                        label: 'Xem toàn bộ lịch sử →',
+                        label: context.tr('learning.progress.viewFullHistory'),
                         secondary: true,
                         onPressed: () {
                           Navigator.of(context).pop();

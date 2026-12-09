@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -165,7 +166,10 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
       }
     } catch (_) {
       if (mounted) {
-        previewMessage(context, 'Không phát được bản thu. Vui lòng ghi lại.');
+        previewMessage(
+          context,
+          context.tr('learning.speaking.playRecordingFailed'),
+        );
       }
     }
   }
@@ -190,7 +194,10 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
           await c.refreshGameProgress();
         } catch (_) {
           if (mounted) {
-            previewMessage(context, 'Chưa tải được thành tích. Hãy thử lại.');
+            previewMessage(
+              context,
+              context.tr('learning.speaking.loadProgressFailed'),
+            );
           }
           return;
         }
@@ -201,7 +208,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
           if (mounted) {
             previewMessage(
               context,
-              'Đạt 60 điểm và đọc đủ 80% để mở màn tiếp.',
+              context.tr('learning.speaking.tongueTwisterUnlockHint'),
             );
           }
           return;
@@ -237,14 +244,14 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
       canPop: !c.busy,
       child: FigmaPage(
         titleStyle: designHeading(18),
-        title: 'Luyện Nói',
+        title: context.tr('learning.speaking.title'),
         leading: IconButton(
-          tooltip: 'Quay lại',
+          tooltip: context.tr('learning.speaking.backTooltip'),
           onPressed: c.busy ? null : () => Navigator.pop(context),
           icon: const Icon(Icons.chevron_left),
         ),
         trailing: IconButton(
-          tooltip: 'Lịch sử Speaking',
+          tooltip: context.tr('learning.speaking.historyTooltip'),
           icon: const Icon(Icons.history),
           onPressed: locked
               ? null
@@ -257,7 +264,9 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
             ? null
             : feedback
             ? CustomAppButton(
-                text: index == total - 1 ? 'Hoàn thành' : 'Câu tiếp',
+                text: index == total - 1
+                    ? context.tr('learning.speaking.finish')
+                    : context.tr('learning.speaking.nextSentence'),
                 onPressed: locked ? null : () => move(1),
                 borderRadius: AppRadius.tagRadius,
               )
@@ -271,12 +280,12 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                     ? record
                     : submit,
                 nextLabel: c.busy || c.processing
-                    ? 'Đang chấm…'
+                    ? context.tr('learning.speaking.grading')
                     : c.audioPath == null
-                    ? 'Bắt đầu'
+                    ? context.tr('learning.speaking.start')
                     : c.terminal
-                    ? 'Nộp lần mới'
-                    : 'Nộp bản thu',
+                    ? context.tr('learning.speaking.submitNewAttempt')
+                    : context.tr('learning.speaking.submitRecording'),
               ),
         child: total == 0
             ? Center(
@@ -285,18 +294,21 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                     : Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(c.error ?? 'Chưa có câu luyện được mở.'),
+                          Text(
+                            c.error ??
+                                context.tr('learning.speaking.noPrompts'),
+                          ),
                           TextButton(
                             onPressed: c.initialized
                                 ? c.loadPrompts
                                 : c.initialize,
-                            child: const Text('Thử lại'),
+                            child: Text(context.tr('learning.speaking.retry')),
                           ),
                         ],
                       ),
               )
             : feedback
-            ? result()
+            ? result(context)
             : LayoutBuilder(
                 builder: (context, bounds) => SingleChildScrollView(
                   child: ConstrainedBox(
@@ -310,8 +322,20 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                             PreviewProgress(
                               index: index,
                               total: total,
-                              label:
-                                  '${c.isPictureDescription ? 'Tranh' : c.isTopic ? 'Chủ đề' : 'Câu'} ${index + 1}/$total',
+                              label: c.isPictureDescription
+                                  ? context.tr(
+                                      'learning.speaking.pictureProgress',
+                                      args: {'index': index + 1, 'total': total},
+                                    )
+                                  : c.isTopic
+                                  ? context.tr(
+                                      'learning.speaking.topicProgress',
+                                      args: {'index': index + 1, 'total': total},
+                                    )
+                                  : context.tr(
+                                      'learning.speaking.sentenceProgress',
+                                      args: {'index': index + 1, 'total': total},
+                                    ),
                             ),
                             if (c.promptImageUrl case final String pictureUrl) ...[
                               FigmaCard(
@@ -328,7 +352,9 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                         context,
                                         imageUrl: pictureUrl,
                                         title: c.prompt?['title']?.toString() ??
-                                            'Quan sát tranh',
+                                            context.tr(
+                                              'learning.speaking.observePictureTitle',
+                                            ),
                                         caption: c.sentence,
                                       ),
                                       child: ClipRRect(
@@ -341,7 +367,9 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                             fit: BoxFit.cover,
                                             semanticLabel:
                                                 c.prompt?['title']?.toString() ??
-                                                'Bức tranh luyện nói',
+                                                context.tr(
+                                                  'learning.speaking.pictureSemantic',
+                                                ),
                                           ),
                                         ),
                                       ),
@@ -358,7 +386,9 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                         ),
                                         AppSpacing.gapW6,
                                         Text(
-                                          'Chạm vào tranh để phóng to',
+                                          context.tr(
+                                            'learning.speaking.tapToZoomPicture',
+                                          ),
                                           style: designText(
                                             13,
                                             weight: FontWeight.w500,
@@ -393,7 +423,12 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    learningHeading('Câu hỏi gợi ý', size: 18),
+                                    learningHeading(
+                                      context.tr(
+                                        'learning.speaking.suggestedQuestions',
+                                      ),
+                                      size: 18,
+                                    ),
                                     for (final hint
                                         in c.prompt!['hints'] as List)
                                       Padding(
@@ -408,7 +443,9 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                       color: AppColors.grey100,
                                     ),
                                     learningBody(
-                                      'Tối đa 60 giây. Nói ít nhất 10 giây và khoảng 20 từ để nhận phản hồi nội dung.',
+                                      context.tr(
+                                        'learning.speaking.freeSpeechDurationHint',
+                                      ),
                                       size: 13,
                                     ),
                                   ],
@@ -428,12 +465,19 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                             if (c.audioPath != null) ...[
                               LearningCard(
                                 children: [
-                                  learningHeading('Bản ghi của bạn', size: 18),
+                                  learningHeading(
+                                    context.tr(
+                                      'learning.speaking.yourRecording',
+                                    ),
+                                    size: 18,
+                                  ),
                                   Row(
                                     children: [
                                       IconButton(
                                         key: const Key('speakingPlayback'),
-                                        tooltip: 'Nghe bản thu của bạn',
+                                        tooltip: context.tr(
+                                          'learning.speaking.playYourRecording',
+                                        ),
                                         onPressed: c.busy ? null : play,
                                         icon: playing
                                             ? const Icon(Icons.pause)
@@ -495,7 +539,11 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                     ),
                                     onPressed: locked ? null : record,
                                     icon: const Icon(Icons.mic_none, size: 20),
-                                    label: const Text('Ghi lại'),
+                                    label: Text(
+                                      context.tr(
+                                        'learning.speaking.rerecord',
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -520,12 +568,16 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              'Đang chấm phát âm',
+                                              context.tr(
+                                                'learning.speaking.gradingTitle',
+                                              ),
                                               style: designHeading(18),
                                             ),
                                             AppSpacing.gapH8,
                                             Text(
-                                              'Đang phân tích bản thu của bạn. Kết quả sẽ hiện tại đây.',
+                                              context.tr(
+                                                'learning.speaking.gradingBody',
+                                              ),
                                               style: designText(
                                                 14,
                                                 height: 1.5,
@@ -554,7 +606,9 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                               ),
                               TextButton(
                                 onPressed: c.checking ? null : c.check,
-                                child: const Text('Kiểm tra trạng thái'),
+                                child: Text(
+                                  context.tr('learning.speaking.checkStatus'),
+                                ),
                               ),
                             ],
                             const Spacer(flex: 2),
@@ -567,7 +621,16 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                                 AppSpacing.gapH24,
                                 Center(
                                   child: Text(
-                                    'Đang thu âm · ${c.seconds.toString().padLeft(2, '0')} / ${c.maxSeconds} giây',
+                                    context.tr(
+                                      'learning.speaking.recordingTimer',
+                                      args: {
+                                        'seconds': c.seconds.toString().padLeft(
+                                          2,
+                                          '0',
+                                        ),
+                                        'maxSeconds': c.maxSeconds,
+                                      },
+                                    ),
                                     style: designText(
                                       14,
                                       color: AppColors.primary700,
@@ -579,8 +642,12 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                               Center(
                                 child: Tooltip(
                                   message: c.recording
-                                      ? 'Dừng ghi âm'
-                                      : 'Bắt đầu ghi âm',
+                                      ? context.tr(
+                                          'learning.speaking.stopRecordingTooltip',
+                                        )
+                                      : context.tr(
+                                          'learning.speaking.startRecordingTooltip',
+                                        ),
                                   child: InkWell(
                                     key: const Key('previewRecord'),
                                     onTap: !c.active || !c.enabled
@@ -628,8 +695,8 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
                               AppSpacing.gapH24,
                               Text(
                                 c.recording
-                                    ? 'Chạm để dừng'
-                                    : 'Chạm để bắt đầu ghi âm',
+                                    ? context.tr('learning.speaking.tapToStop')
+                                    : context.tr('learning.speaking.tapToRecord'),
                                 textAlign: TextAlign.center,
                                 style: designText(
                                   c.recording ? 20 : 24,
@@ -648,7 +715,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
       ),
     ),
   );
-  Widget result() => ListView(
+  Widget result(BuildContext context) => ListView(
     padding: AppSpacing.allMd,
     children: [
       if (c.mode != 'TONGUE_TWISTER' && c.submission != null)
@@ -656,21 +723,29 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
       PreviewProgress(
         index: index,
         total: total,
-        label: 'Xem lại câu ${index + 1}/$total',
+        label: context.tr(
+          'learning.speaking.reviewSentenceProgress',
+          args: {'index': index + 1, 'total': total},
+        ),
       ),
       AppSpacing.gapH16,
       if (c.mode == 'TONGUE_TWISTER') ...[
         LearningCard(
           children: [
             learningHeading(
-              gameStars == null ? 'Chưa đủ dữ liệu xếp sao' : '$gameStars sao',
+              gameStars == null
+                  ? context.tr('learning.speaking.notEnoughStarData')
+                  : context.tr(
+                      'learning.speaking.starsCount',
+                      args: {'count': gameStars},
+                    ),
             ),
             learningBody(
               c.result?['overall'] is num &&
                       (c.result!['overall'] as num) >= 60 &&
                       (c.result?['completeness'] as num? ?? 0) >= 80
-                  ? 'Đã vượt màn. Bạn có thể luyện lại để cải thiện thành tích.'
-                  : 'Đạt 60 điểm và đọc đủ ít nhất 80% để mở màn tiếp.',
+                  ? context.tr('learning.speaking.levelPassedHint')
+                  : context.tr('learning.speaking.levelUnlockHint'),
             ),
           ],
         ),
@@ -689,7 +764,7 @@ class _LiveSpeakingViewState extends State<LiveSpeakingView>
         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
         onPressed: locked ? null : () => c.select(c.prompt!),
         icon: const Icon(Icons.replay),
-        label: const Text('Luyện lại'),
+        label: Text(context.tr('learning.speaking.practiceAgain')),
       ),
     ],
   );

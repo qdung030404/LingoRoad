@@ -29,185 +29,200 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
     ReconciledWritingProgress reconciledWriting,
   ) {
     if (_isSample) {
-      return const {
+      String qFrac(int done, int total) => AppLocalizations.current.tr(
+        'learning.progress.questionsFraction',
+        args: <String, Object?>{'done': done, 'total': total},
+      );
+      String wFrac(int done, int total) => AppLocalizations.current.tr(
+        'learning.progress.wordsFraction',
+        args: <String, Object?>{'done': done, 'total': total},
+      );
+      final String mon = AppLocalizations.current.tr('learning.progress.weekdayMon');
+      final String tue = AppLocalizations.current.tr('learning.progress.weekdayTue');
+      final String wed = AppLocalizations.current.tr('learning.progress.weekdayWed');
+      final String thu = AppLocalizations.current.tr('learning.progress.weekdayThu');
+      final String fri = AppLocalizations.current.tr('learning.progress.weekdayFri');
+      final String sat = AppLocalizations.current.tr('learning.progress.weekdaySat');
+      final String sun = AppLocalizations.current.tr('learning.progress.weekdaySun');
+      return {
         'READING': [
           ProgressTrendPoint(
             id: 's-r1',
-            title: 'Văn phòng xanh',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendR1'),
             score: 76,
-            rawDisplay: '15/20 câu',
+            rawDisplay: qFrac(15, 20),
             dateShort: '14/11',
-            weekdayLabel: 'T7',
+            weekdayLabel: sat,
           ),
           ProgressTrendPoint(
             id: 's-r2',
-            title: 'Xe đạp đô thị',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendR2'),
             score: 80,
-            rawDisplay: '16/20 câu',
+            rawDisplay: qFrac(16, 20),
             dateShort: '20/11',
-            weekdayLabel: 'T6',
+            weekdayLabel: fri,
           ),
           ProgressTrendPoint(
             id: 's-r3',
-            title: 'Cai nghiện số',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendR3'),
             score: 82,
-            rawDisplay: '16/20 câu',
+            rawDisplay: qFrac(16, 20),
             dateShort: '26/11',
-            weekdayLabel: 'T5',
+            weekdayLabel: thu,
           ),
           ProgressTrendPoint(
             id: 's-r4',
-            title: 'Du lịch bền vững',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendR4'),
             score: 85,
-            rawDisplay: '17/20 câu',
+            rawDisplay: qFrac(17, 20),
             dateShort: '01/12',
-            weekdayLabel: 'T3',
+            weekdayLabel: tue,
           ),
           ProgressTrendPoint(
             id: 's-r5',
-            title: 'Làm việc từ xa',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendR5'),
             score: 88,
-            rawDisplay: '9/10 câu',
+            rawDisplay: qFrac(9, 10),
             dateShort: '03/12',
-            weekdayLabel: 'T5',
+            weekdayLabel: thu,
           ),
         ],
         'GRAMMAR': [
           ProgressTrendPoint(
             id: 's-g1',
-            title: 'Mệnh đề quan hệ',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendG1'),
             score: 72,
-            rawDisplay: '7/10 câu',
+            rawDisplay: qFrac(7, 10),
             dateShort: '16/11',
-            weekdayLabel: 'T2',
+            weekdayLabel: mon,
           ),
           ProgressTrendPoint(
             id: 's-g2',
-            title: 'Câu bị động cơ bản',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendG2'),
             score: 76,
-            rawDisplay: '8/10 câu',
+            rawDisplay: qFrac(8, 10),
             dateShort: '22/11',
-            weekdayLabel: 'CN',
+            weekdayLabel: sun,
           ),
           ProgressTrendPoint(
             id: 's-g3',
-            title: 'Điều kiện loại 2',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendG3'),
             score: 78,
-            rawDisplay: '8/10 câu',
+            rawDisplay: qFrac(8, 10),
             dateShort: '28/11',
-            weekdayLabel: 'T7',
+            weekdayLabel: sat,
           ),
           ProgressTrendPoint(
             id: 's-g4',
-            title: 'Thì HT hoàn thành',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendG4'),
             score: 84,
-            rawDisplay: '10/12 câu',
+            rawDisplay: qFrac(10, 12),
             dateShort: '02/12',
-            weekdayLabel: 'T4',
+            weekdayLabel: wed,
           ),
         ],
         'LISTENING': [
           ProgressTrendPoint(
             id: 's-l1',
-            title: 'Thông báo sân bay',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendL1'),
             score: 62,
-            rawDisplay: '6/10 câu',
+            rawDisplay: qFrac(6, 10),
             dateShort: '15/11',
-            weekdayLabel: 'CN',
+            weekdayLabel: sun,
           ),
           ProgressTrendPoint(
             id: 's-l2',
-            title: 'Đặt lịch bác sĩ',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendL2'),
             score: 65,
-            rawDisplay: '13/20 câu',
+            rawDisplay: qFrac(13, 20),
             dateShort: '21/11',
-            weekdayLabel: 'T7',
+            weekdayLabel: sat,
           ),
           ProgressTrendPoint(
             id: 's-l3',
-            title: 'Giao thông đô thị',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendL3'),
             score: 74,
-            rawDisplay: '7/10 câu',
+            rawDisplay: qFrac(7, 10),
             dateShort: '27/11',
-            weekdayLabel: 'T6',
+            weekdayLabel: fri,
           ),
         ],
         'VOCABULARY': [
           ProgressTrendPoint(
             id: 's-v1',
-            title: 'Từ vựng Giao tiếp',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendV1'),
             score: 60,
-            rawDisplay: '6/10 từ',
+            rawDisplay: wFrac(6, 10),
             dateShort: '18/11',
-            weekdayLabel: 'T4',
+            weekdayLabel: wed,
           ),
           ProgressTrendPoint(
             id: 's-v2',
-            title: 'Từ vựng Công sở',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendV2'),
             score: 75,
-            rawDisplay: '9/12 từ',
+            rawDisplay: wFrac(9, 12),
             dateShort: '25/11',
-            weekdayLabel: 'T4',
+            weekdayLabel: wed,
           ),
           ProgressTrendPoint(
             id: 's-v3',
-            title: 'Từ vựng Du lịch',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendV3'),
             score: 85,
-            rawDisplay: '17/20 từ',
+            rawDisplay: wFrac(17, 20),
             dateShort: '02/12',
-            weekdayLabel: 'T4',
+            weekdayLabel: wed,
           ),
         ],
         'WRITING': [
           ProgressTrendPoint(
             id: 's-w1',
-            title: 'Kỳ nghỉ cuối tuần',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendW1'),
             score: 70,
             rawDisplay: '7.0/10 AI',
             dateShort: '13/11',
-            weekdayLabel: 'T6',
+            weekdayLabel: fri,
           ),
           ProgressTrendPoint(
             id: 's-w2',
-            title: 'Review quán ăn',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendW2'),
             score: 74,
             rawDisplay: '7.4/10 AI',
             dateShort: '19/11',
-            weekdayLabel: 'T5',
+            weekdayLabel: thu,
           ),
           ProgressTrendPoint(
             id: 's-w3',
-            title: 'Email nghỉ phép',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendW3'),
             score: 82,
             rawDisplay: '8.2/10 AI',
             dateShort: '30/11',
-            weekdayLabel: 'T2',
+            weekdayLabel: mon,
           ),
         ],
         'SPEAKING': [
           ProgressTrendPoint(
             id: 's-s1',
-            title: 'Đặt phòng nghỉ',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendS1'),
             score: 68,
             rawDisplay: '6.8/10 AI',
             dateShort: '12/11',
-            weekdayLabel: 'T5',
+            weekdayLabel: thu,
           ),
           ProgressTrendPoint(
             id: 's-s2',
-            title: 'Giới thiệu dự án',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendS2'),
             score: 73,
             rawDisplay: '7.3/10 AI',
             dateShort: '24/11',
-            weekdayLabel: 'T3',
+            weekdayLabel: tue,
           ),
           ProgressTrendPoint(
             id: 's-s3',
-            title: 'Hội thoại cà phê',
+            title: AppLocalizations.current.tr('learning.progress.sampleTrendS3'),
             score: 76,
             rawDisplay: '7.6/10 AI',
             dateShort: '29/11',
-            weekdayLabel: 'CN',
+            weekdayLabel: sun,
           ),
         ],
       };
@@ -268,7 +283,13 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
               title: m.title,
               score: m.score100!,
               rawDisplay: (m.correctCount != null && m.totalQuestions != null)
-                  ? '${m.correctCount}/${m.totalQuestions} câu'
+                  ? AppLocalizations.current.tr(
+                      'learning.progress.questionsFraction',
+                      args: <String, Object?>{
+                        'done': m.correctCount,
+                        'total': m.totalQuestions,
+                      },
+                    )
                   : '',
               dateShort: m.submittedAt != null
                   ? _shortDate(m.submittedAt!)
@@ -303,7 +324,10 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
           final total = int.tryParse(frac.group(2)!) ?? 0;
           if (total > 0) {
             score100 = ((done * 100) / total).round().clamp(0, 100);
-            rawDisplay = '$done/$total từ';
+            rawDisplay = AppLocalizations.current.tr(
+              'learning.progress.wordsFraction',
+              args: <String, Object?>{'done': done, 'total': total},
+            );
           }
         } else if (pct != null) {
           score100 = (int.tryParse(pct.group(1)!) ?? 0).clamp(0, 100);
@@ -319,7 +343,7 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
             id: row['id']?.toString() ?? '',
             title: (row['title'] as String?)?.trim().isNotEmpty == true
                 ? (row['title'] as String).trim()
-                : 'Ôn tập từ vựng',
+                : AppLocalizations.current.tr('learning.progress.vocabReviewFallback'),
             score: score100,
             rawDisplay: rawDisplay,
             dateShort: dt != null ? _shortDate(dt) : rawDate,
@@ -379,7 +403,9 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
               title: a.title,
               score: a.score100,
               rawDisplay: '${a.score10.toStringAsFixed(1)}/10 AI',
-              dateShort: dt != null ? _shortDate(dt) : 'Gần đây',
+              dateShort: dt != null
+                  ? _shortDate(dt)
+                  : AppLocalizations.current.tr('learning.progress.recently'),
               weekdayLabel: dt != null ? _weekdayOf(dt) : '',
               cefrLevel: a.cefrLevel,
             );
@@ -483,11 +509,11 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
     ReconciledWritingProgress reconciledWriting,
   ) {
     if (_isSample) {
-      return const [
+      return [
         ProgressActivityItem(
           id: 'sample-1',
           skillKey: 'READING',
-          title: 'Hội thoại chào hỏi',
+          title: AppLocalizations.current.tr('learning.progress.sampleAct1'),
           dateShort: '03/12',
           scoreText: '88%',
           cefrLevel: 'A1',
@@ -495,7 +521,7 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
         ProgressActivityItem(
           id: 'sample-2',
           skillKey: 'VOCABULARY',
-          title: 'Bộ từ Công việc',
+          title: AppLocalizations.current.tr('learning.progress.sampleAct2'),
           dateShort: '03/12',
           scoreText: '14/15',
           cefrLevel: 'A1',
@@ -503,7 +529,7 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
         ProgressActivityItem(
           id: 'sample-3',
           skillKey: 'GRAMMAR',
-          title: 'Đại từ & To Be',
+          title: AppLocalizations.current.tr('learning.progress.sampleAct3'),
           dateShort: '02/12',
           scoreText: '84%',
           cefrLevel: 'A1',
@@ -511,7 +537,7 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
         ProgressActivityItem(
           id: 'sample-4',
           skillKey: 'WRITING',
-          title: 'Email nghỉ phép',
+          title: AppLocalizations.current.tr('learning.progress.sampleTrendW3'),
           dateShort: '30/11',
           scoreText: '8.2',
           cefrLevel: 'A1',
@@ -519,7 +545,7 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
         ProgressActivityItem(
           id: 'sample-5',
           skillKey: 'SPEAKING',
-          title: 'Hội thoại cà phê',
+          title: AppLocalizations.current.tr('learning.progress.sampleTrendS3'),
           dateShort: '29/11',
           scoreText: '76%',
           cefrLevel: 'A1',
@@ -527,7 +553,7 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
         ProgressActivityItem(
           id: 'sample-6',
           skillKey: 'LISTENING',
-          title: 'Chào hỏi cơ bản',
+          title: AppLocalizations.current.tr('learning.progress.sampleAct6'),
           dateShort: '27/11',
           scoreText: '74%',
           cefrLevel: 'A1',
@@ -587,7 +613,9 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
               e.totalQuestions != null &&
               e.totalQuestions! > 0)
           ? '${e.correctCount}/${e.totalQuestions}'
-          : (e.score100 != null ? '${e.score100}%' : 'Hoàn thành');
+          : (e.score100 != null
+                ? '${e.score100}%'
+                : AppLocalizations.current.tr('learning.progress.completed'));
       addCandidate(
         ProgressActivityItem(
           id: e.id,
@@ -637,7 +665,9 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
           skillKey: 'SPEAKING',
           title: s.title,
           dateShort: s.submittedAt != null ? _shortDate(s.submittedAt!) : '',
-          scoreText: s.score100 != null ? '${s.score100}%' : 'Hoàn thành',
+          scoreText: s.score100 != null
+              ? '${s.score100}%'
+              : AppLocalizations.current.tr('learning.progress.completed'),
           cefrLevel: s.cefrLevel,
           timestamp: s.submittedAt,
         ),
@@ -654,7 +684,9 @@ extension _ProgressDashboardTrendData on _ProgressDashboardState {
           id: 'writing:${a.id}',
           skillKey: 'WRITING',
           title: a.title,
-          dateShort: dt != null ? _shortDate(dt) : 'Gần đây',
+          dateShort: dt != null
+              ? _shortDate(dt)
+              : AppLocalizations.current.tr('learning.progress.recently'),
           scoreText: '${a.score10.toStringAsFixed(1)}/10',
           cefrLevel: a.cefrLevel,
           timestamp: dt,

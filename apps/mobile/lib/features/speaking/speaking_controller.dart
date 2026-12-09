@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../vocabulary/vocabulary_controller.dart';
 import 'conversation_recording_store.dart';
 import 'speaking_recorder.dart';
@@ -25,8 +26,8 @@ class SpeakingController extends ChangeNotifier {
        _validateSpeechSignal =
            validateSpeechSignal ?? (recorder is DeviceSpeakingRecorder);
 
-  static const String silentRecordingMessage =
-      'Chưa thu được giọng nói từ micro. Hãy kiểm tra micro trên thiết bị (hoặc cài đặt micro của MuMu Player) rồi ghi lại.';
+  static String get silentRecordingMessage =>
+      AppLocalizations.current.tr('speaking.controller.micNoSpeech');
 
   final SpeakingRepository repository;
   final SpeakingRecorder recorder;
@@ -115,7 +116,9 @@ class SpeakingController extends ChangeNotifier {
 
   String _message(Object e) => e is ApiFailure
       ? e.message
-      : 'Không thể xử lý bản thu. Vui lòng thử lại.';
+      : AppLocalizations.current.tr(
+          'speaking.controller.cannotProcessRecording',
+        );
 
   Future<void> initialize() async {
     if (initialized || busy) return;
@@ -267,8 +270,10 @@ class SpeakingController extends ChangeNotifier {
     _changed();
     try {
       if (!await recorder.hasPermission()) {
-        throw const ApiFailure(
-          'Chưa có quyền micro. Cho phép micro trong cài đặt ứng dụng rồi thử lại.',
+        throw ApiFailure(
+          AppLocalizations.current.tr(
+            'speaking.controller.micPermissionDenied',
+          ),
         );
       }
       if (!active) return;
@@ -331,12 +336,19 @@ class SpeakingController extends ChangeNotifier {
         return;
       }
       if (path == null || !await File(path).exists()) {
-        throw const ApiFailure('Không tạo được bản thu. Vui lòng ghi lại.');
+        throw ApiFailure(
+          AppLocalizations.current.tr(
+            'speaking.controller.cannotCreateRecording',
+          ),
+        );
       }
       final length = await File(path).length();
       if (length <= 44 || length > 2 * 1024 * 1024) {
         throw ApiFailure(
-          'Bản thu rỗng hoặc quá lớn. Vui lòng ghi lại tối đa $maxSeconds giây.',
+          AppLocalizations.current.tr(
+            'speaking.controller.recordingEmptyOrTooLarge',
+            args: <String, Object?>{'maxSeconds': maxSeconds},
+          ),
         );
       }
       var hasSignal = true;

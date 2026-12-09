@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/l10n/app_localizations.dart';
 import 'package:mobile/core/theme/app_borders.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_radius.dart';
@@ -8,14 +9,14 @@ import 'package:mobile/shared/figma_widgets.dart';
 import 'package:mobile/features/learning/learning_widgets.dart';
 import 'package:mobile/features/vocabulary/vocabulary_models.dart';
 
-String _ratingLabel(String rating) {
+String _ratingLabel(BuildContext context, String rating) {
   switch (rating) {
     case 'EASY':
-      return 'Dễ';
+      return context.tr('vocabulary.review.ratingEasy');
     case 'MEDIUM':
-      return 'Trung bình';
+      return context.tr('vocabulary.review.ratingMedium');
     case 'HARD':
-      return 'Khó';
+      return context.tr('vocabulary.review.ratingHard');
     default:
       return rating;
   }
@@ -50,10 +51,19 @@ Future<void> showVocabularyReviewDetailsSheet(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        learningHeading('Chi tiết lượt ôn', size: 22),
+                        learningHeading(
+                          context.tr('vocabulary.review.detailsTitle'),
+                          size: 22,
+                        ),
                         AppSpacing.gapXs,
                         Text(
-                          'Đã xử lý ${items.length}/${attempt.items.length} từ trong bộ',
+                          context.tr(
+                            'vocabulary.review.processedCount',
+                            args: <String, Object?>{
+                              'done': items.length,
+                              'total': attempt.items.length,
+                            },
+                          ),
                           style: designText(
                             AppTextSizes.base,
                             color: AppColors.grey600,
@@ -63,7 +73,7 @@ Future<void> showVocabularyReviewDetailsSheet(
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Đóng chi tiết lượt ôn',
+                    tooltip: context.tr('vocabulary.review.closeDetailsTooltip'),
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
                   ),
@@ -86,7 +96,7 @@ Future<void> showVocabularyReviewDetailsSheet(
                             ),
                             AppSpacing.gapMd,
                             Text(
-                              'Chưa có từ nào được hoàn thành trong lượt này.',
+                              context.tr('vocabulary.review.noCompletedWords'),
                               textAlign: TextAlign.center,
                               style: designText(
                                 AppTextSizes.base,
@@ -134,8 +144,12 @@ Future<void> showVocabularyReviewDetailsSheet(
                                     ),
                                     child: Text(
                                       item.state == 'REVIEWED'
-                                          ? 'Đã ôn'
-                                          : 'Bỏ qua',
+                                          ? context.tr(
+                                              'vocabulary.review.stateReviewed',
+                                            )
+                                          : context.tr(
+                                              'vocabulary.review.stateSkipped',
+                                            ),
                                       style: designText(
                                         AppTextSizes.sm,
                                         weight: FontWeight.w600,
@@ -166,7 +180,15 @@ Future<void> showVocabularyReviewDetailsSheet(
                                     ),
                                     AppSpacing.gapW4,
                                     Text(
-                                      'Đánh giá: ${_ratingLabel(item.rating!)}',
+                                      context.tr(
+                                        'vocabulary.review.ratingLabel',
+                                        args: <String, Object?>{
+                                          'rating': _ratingLabel(
+                                            context,
+                                            item.rating!,
+                                          ),
+                                        },
+                                      ),
                                       style: designText(
                                         AppTextSizes.sm,
                                         color: AppColors.grey600,

@@ -1,0 +1,76 @@
+{
+  "actions": {
+    "retry": "Thử lại",
+    "save": "Lưu",
+    "saving": "Đang lưu...",
+    "saved": "Đã lưu",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "back": "Quay lại",
+    "delete": "Xóa",
+    "logout": "Đăng xuất",
+    "viewAll": "Xem toàn bộ",
+    "all": "Tất cả",
+    "selectItem": "Chọn một mục"
+  },
+  "status": {
+    "loading": "Đang tải…",
+    "loadingApp": "Đang tải ứng dụng",
+    "syncing": "Đang đồng bộ dữ liệu mới",
+    "unselected": "Chưa chọn"
+  },
+  "language": {
+    "title": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "viShort": "VI",
+    "enShort": "EN",
+    "chooseTitle": "Chọn ngôn ngữ hiển thị",
+    "chooseSubtitle": "Áp dụng cho giao diện ứng dụng. Nội dung học tiếng Anh giữ nguyên."
+  },
+  "time": {
+    "minutes": "{minutes} phút",
+    "minutesHours": "{minutes} phút ({hours} giờ)",
+    "minutesHoursMinutes": "{minutes} phút ({hours}h{rem})",
+    "recordedMinutes": "{minutes} phút đã ghi nhận"
+  },
+  "history": {
+    "confirmDeleteTitle": "Xóa {count} {itemLabel} khỏi {destinationLabel}?",
+    "moreItems": "Và {count} {itemLabel} khác",
+    "deleteCount": "Xóa {count} {itemLabel}",
+    "exitSelection": "Thoát chế độ chọn",
+    "selectToDelete": "Chọn {itemLabel} để xóa",
+    "selectItemLabel": "Chọn {itemLabel} {title}",
+    "noneSelected": "Chưa chọn {itemLabel} nào",
+    "selectedCount": "Đã chọn {count} {itemLabel}",
+    "defaultRetention": "Điểm và tiến độ học đã ghi nhận vẫn được giữ.",
+    "defaultItemLabel": "lượt",
+    "defaultDestinationLabel": "lịch sử",
+    "deletedMessage": "Đã xóa {count} {itemLabel} khỏi {destinationLabel}"
+  },
+  "shared": {
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "passage": "Đoạn văn",
+    "closePassage": "Đóng đoạn văn",
+    "backToQuestion": "Quay lại câu hỏi",
+    "wordCount": "{count} từ",
+    "lookupHint": "Nhấn giữ từ hoặc kéo chọn cụm để tra nghĩa",
+    "evidenceInPassage": "Dẫn chứng trong bài",
+    "answerLabel": "Đáp án {letter}",
+    "correct": "Đúng",
+    "wrong": "Sai",
+    "correctAnswer": "Đáp án",
+    "yourChoice": "Bạn chọn",
+    "correctBadge": "Đáp án đúng",
+    "correctAndYourChoice": "Đáp án đúng · Bạn chọn",
+    "answerSemantic": "Đáp án {letter}: {text}",
+    "readingProgress": "Tiến độ phần Đọc",
+    "listeningProgress": "Tiến độ phần Nghe",
+    "observeImage": "Quan sát tranh",
+    "closeZoomImage": "Đóng ảnh phóng to",
+    "zoomedImageSemantic": "Ảnh minh họa phóng to",
+    "pinchOrDragHint": "Chụm hoặc kéo để phóng to chi tiết trong tranh.",
+    "levelLabel": "Cấp độ {level}"
+  }
+}

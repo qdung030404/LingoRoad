@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
@@ -35,11 +36,11 @@ class PracticeIntroPage extends StatelessWidget {
   Widget _build(BuildContext context) => speakingSurface(
     FigmaPage(
       titleStyle: designHeading(18),
-      title: 'Bài tập',
+      title: context.tr('learning.practice.exercisesTitle'),
       trailing: speaking == null
           ? null
           : IconButton(
-              tooltip: 'Lịch sử Speaking',
+              tooltip: context.tr('learning.speaking.historyTooltip'),
               icon: const Icon(Icons.history),
               onPressed: speaking!.busy
                   ? null
@@ -49,7 +50,9 @@ class PracticeIntroPage extends StatelessWidget {
                     ),
             ),
       bottom: CustomAppButton(
-        text: speaking?.busy == true ? 'Đang tải…' : 'Bắt đầu',
+        text: speaking?.busy == true
+            ? context.tr('learning.practice.loading')
+            : context.tr('learning.practice.start'),
         onPressed: speaking?.busy == true
             ? null
             : () async {
@@ -89,13 +92,15 @@ class PracticeIntroPage extends StatelessWidget {
         padding: AppSpacing.allMd,
         children: [
           learningHeading(
-            speaking != null ? 'Luyện nói mỗi ngày' : skill.title,
+            speaking != null
+                ? context.tr('learning.practice.dailySpeakingTitle')
+                : skill.title,
             size: 28,
           ),
           AppSpacing.gapH16,
           learningBody(
             speaking != null
-                ? 'Luyện đọc, nói theo chủ đề và vượt thử thách phát âm cùng lingoRoad.'
+                ? context.tr('learning.practice.dailySpeakingSubtitle')
                 : skill.description,
           ),
           AppSpacing.gapH32,
@@ -105,18 +110,18 @@ class PracticeIntroPage extends StatelessWidget {
               _row(
                 '${skill.source}/imgVuesaxBulkTimer',
                 speaking != null
-                    ? '30 giây–3 phút mỗi lượt'
-                    : 'Khoảng 10-15 phút',
+                    ? context.tr('learning.practice.speakingTurnDuration')
+                    : context.tr('learning.practice.previewDuration'),
               ),
               _row(
                 '${skill.source}/imgVuesaxBulkTask',
                 skill == PracticeSkill.writing
-                    ? 'Làm xong 2 bài viết'
+                    ? context.tr('learning.practice.writingTaskCount')
                     : skill == PracticeSkill.speaking
                     ? (speaking == null
-                          ? 'Làm xong 5 câu'
-                          : 'Bốn chế độ luyện nói')
-                    : 'Làm xong 5 câu',
+                          ? context.tr('learning.practice.fiveQuestions')
+                          : context.tr('learning.practice.fourSpeakingModes'))
+                    : context.tr('learning.practice.fiveQuestions'),
               ),
               _row(
                 '${skill.source}/${switch (skill) {
@@ -126,13 +131,19 @@ class PracticeIntroPage extends StatelessWidget {
                   PracticeSkill.speaking => 'imgVuesaxBulkMicrophone',
                 }}',
                 switch (skill) {
-                  PracticeSkill.listening => 'Được nghe lại 2 lần mỗi câu',
-                  PracticeSkill.reading => 'Đọc đoạn văn và trả lời câu hỏi',
-                  PracticeSkill.writing => 'Viết câu và kiểm tra lỗi',
+                  PracticeSkill.listening => context.tr(
+                    'learning.practice.listeningReplayHint',
+                  ),
+                  PracticeSkill.reading => context.tr(
+                    'learning.practice.readingFact',
+                  ),
+                  PracticeSkill.writing => context.tr(
+                    'learning.practice.writingFact',
+                  ),
                   PracticeSkill.speaking =>
                     speaking == null
-                        ? 'Bản thu mẫu và phản hồi minh họa'
-                        : 'Ghi âm và nhận phản hồi phát âm',
+                        ? context.tr('learning.practice.speakingPreviewFact')
+                        : context.tr('learning.practice.speakingLiveFact'),
                 },
               ),
             ],
@@ -267,10 +278,16 @@ class _PreviewQuizPageState extends State<PreviewQuizPage> {
           ];
 
   String get title => switch (widget.kind) {
-    'vocabulary' => 'Phần 2 · Luyện tập',
-    'grammar' => 'Luyện ngữ pháp',
-    'listening' => 'Luyện Nghe',
-    _ => 'Luyện Đọc',
+    'vocabulary' => AppLocalizations.current.tr(
+      'learning.practice.vocabPart2Title',
+    ),
+    'grammar' => AppLocalizations.current.tr(
+      'learning.practice.grammarTitle',
+    ),
+    'listening' => AppLocalizations.current.tr(
+      'learning.practice.listeningTitle',
+    ),
+    _ => AppLocalizations.current.tr('learning.practice.readingTitle'),
   };
   Future<void> next() async {
     if (selected == null || _submitting) return;
@@ -332,8 +349,10 @@ class _PreviewQuizPageState extends State<PreviewQuizPage> {
                 }),
           onNext: _submitting || selected == null ? null : next,
           nextLabel: reveal
-              ? (index == questions.length - 1 ? 'Kết quả' : 'Tiếp theo')
-              : 'Kiểm tra',
+              ? (index == questions.length - 1
+                    ? context.tr('learning.practice.resultAction')
+                    : context.tr('learning.practice.next'))
+              : context.tr('learning.practice.check'),
         ),
         child: ListView(
           padding: AppSpacing.allMd,
@@ -341,7 +360,10 @@ class _PreviewQuizPageState extends State<PreviewQuizPage> {
             PreviewProgress(
               index: index,
               total: questions.length,
-              label: 'Câu ${index + 1}/${questions.length}',
+              label: context.tr(
+                'learning.practice.questionProgress',
+                args: {'index': index + 1, 'total': questions.length},
+              ),
             ),
             if (widget.kind == 'listening') ...[
               LearningCard(
@@ -349,7 +371,7 @@ class _PreviewQuizPageState extends State<PreviewQuizPage> {
                   SampleAudio(
                     key: ValueKey(index),
                     asset: 'listening',
-                    label: 'Nghe đoạn hội thoại',
+                    label: context.tr('learning.practice.listenDialogue'),
                     player: true,
                   ),
                 ],
@@ -360,7 +382,10 @@ class _PreviewQuizPageState extends State<PreviewQuizPage> {
               LearningCard(
                 gap: 12,
                 children: [
-                  learningHeading('Đoạn văn', size: 18),
+                  learningHeading(
+                    context.tr('learning.practice.passageTitle'),
+                    size: 18,
+                  ),
                   learningBody(
                     'Hello! My name is Anna. I am twenty years old. I am from Hanoi. I am a student. I like reading books with my friends.',
                     size: 16,
@@ -389,10 +414,15 @@ class _PreviewQuizPageState extends State<PreviewQuizPage> {
                 gap: 12,
                 children: [
                   learningHeading(
-                    selected == q[2] ? 'Chính xác!' : 'Cùng xem lại đáp án',
+                    selected == q[2]
+                        ? context.tr('learning.practice.correctTitle')
+                        : context.tr('learning.practice.reviewAnswerTitle'),
                   ),
                   learningBody(
-                    'Đáp án: ${options[q[2] as int]}. Đây là câu hỏi mẫu để bạn thử giao diện.',
+                    context.tr(
+                      'learning.practice.sampleAnswerNote',
+                      args: {'answer': options[q[2] as int]},
+                    ),
                   ),
                 ],
               ),
@@ -418,9 +448,9 @@ class QuizSummaryPage extends StatelessWidget {
   Widget build(BuildContext context) => PreviewSurface(
     child: FigmaPage(
       titleStyle: designHeading(18),
-      title: 'Kết quả',
+      title: context.tr('learning.practice.resultTitle'),
       bottom: CustomAppButton(
-        text: 'Về trang chủ',
+        text: context.tr('learning.practice.backHome'),
         onPressed: () => Navigator.of(context).popUntil(
           (route) =>
               route.settings.name == learningHomeRouteName || route.isFirst,
@@ -431,14 +461,20 @@ class QuizSummaryPage extends StatelessWidget {
         children: [
           LearningCard(
             children: [
-              learningHeading('Đã hoàn thành bài tập', size: 28),
+              learningHeading(
+                context.tr('learning.practice.completedExercises'),
+                size: 28,
+              ),
               learningBody(title),
               Text(
-                '$correct/$total câu đúng',
+                context.tr(
+                  'learning.practice.correctCount',
+                  args: {'correct': correct, 'total': total},
+                ),
                 style: designHeading(36, color: AppColors.primary500),
               ),
               learningBody(
-                'Điểm bài mẫu không cập nhật CEFR hoặc kết quả kiểm tra đầu vào.',
+                context.tr('learning.practice.sampleScoreNote'),
               ),
             ],
           ),

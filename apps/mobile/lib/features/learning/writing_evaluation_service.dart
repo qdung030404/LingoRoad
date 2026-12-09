@@ -3,6 +3,7 @@ import '../../core/api/api_client.dart';
 import '../../core/auth/auth_identity.dart';
 import '../../core/auth/firebase_identity.dart';
 import '../../core/config/app_config.dart';
+import '../../core/l10n/app_localizations.dart';
 
 part 'writing_evaluation_models.dart';
 part 'writing_practice_item.dart';

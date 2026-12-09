@@ -35,7 +35,7 @@ class _RoleplayBriefingPageState extends State<RoleplayBriefingPage> {
           controller: widget.controller,
           historyOnly: true,
           kind: 'ROLEPLAY',
-          historyTitle: 'Lịch sử nhập vai',
+          historyTitle: context.tr('speaking.roleplay.historyTitle'),
         ),
       ),
     );
@@ -72,15 +72,21 @@ class _RoleplayBriefingPageState extends State<RoleplayBriefingPage> {
         key: ValueKey('roleplay-prep-$topicId-$_refreshEpoch'),
       controller: widget.controller,
       topicId: topicId,
-      pageTitleOverride: 'Nhập vai tình huống',
+      pageTitleOverride: context.tr('speaking.roleplay.title'),
       heroBadgeLabel: isCustom
-          ? 'TÌNH HUỐNG TỰ TẠO · $cefr'
-          : 'TÌNH HUỐNG NHẬP VAI · $cefr',
+          ? context.tr(
+              'speaking.roleplay.customBadge',
+              args: <String, Object?>{'cefr': cefr},
+            )
+          : context.tr(
+              'speaking.roleplay.defaultBadge',
+              args: <String, Object?>{'cefr': cefr},
+            ),
       heroCartoonAsset: roleplayCartoonAsset(code, iconKey: iconKey),
       loadTopic: () => widget.controller.repository.roleplayScenario(topicId),
       onOpenHistory: _openHistory,
       historyButtonKey: const ValueKey('roleplay-briefing-history-button'),
-      historyTooltip: 'Lịch sử nhập vai',
+      historyTooltip: context.tr('speaking.roleplay.historyTitle'),
       activities: (data) => _RoleplayActivitiesCard(data: data),
       bottomBarBuilder: (data) => _RoleplayBottomActionSheet(
         controller: widget.controller,
@@ -148,7 +154,10 @@ class _RoleplayActivitiesCard extends StatelessWidget {
                           ),
                         ),
                         AppSpacing.gapW10,
-                        Text('Tình huống', style: designHeading(16)),
+                        Text(
+                          context.tr('speaking.roleplay.situation'),
+                          style: designHeading(16),
+                        ),
                       ],
                     ),
                     AppSpacing.gapH10,
@@ -168,7 +177,7 @@ class _RoleplayActivitiesCard extends StatelessWidget {
                       AppSpacing.gapH12,
                     ],
                     Text(
-                      'Mục tiêu',
+                      context.tr('speaking.roleplay.goal'),
                       style: designText(
                         12.5,
                         weight: FontWeight.w700,
@@ -232,7 +241,10 @@ class _RoleplayActivitiesCard extends StatelessWidget {
                         ),
                         AppSpacing.gapW10,
                         Expanded(
-                          child: Text('Nhiệm vụ', style: designHeading(16)),
+                          child: Text(
+                            context.tr('speaking.roleplay.tasks'),
+                            style: designHeading(16),
+                          ),
                         ),
                         Container(
                           padding: AppSpacing.symmetric(
@@ -297,10 +309,10 @@ class _RoleplayBottomActionSheet extends StatelessWidget {
           !controller.processing &&
           !controller.recording;
       final helperText = controller.processing
-          ? 'Một bài nói đang được chấm. Bạn có thể mở lại từ trang Nói.'
+          ? context.tr('speaking.roleplay.gradingInProgress')
           : data['enabled'] == true
-          ? 'Nhân vật AI sẽ mở lời trước · Tối đa 3 phút'
-          : 'Nhập vai AI đang tạm dừng. Bạn vẫn xem được học liệu.';
+          ? context.tr('speaking.roleplay.aiOpensFirst')
+          : context.tr('speaking.roleplay.pausedNotice');
       return Container(
         key: const ValueKey('roleplay-bottom-action-sheet'),
         width: double.infinity,
@@ -349,7 +361,7 @@ class _RoleplayBottomActionSheet extends StatelessWidget {
                     ),
                     onPressed: canCall ? onStart : null,
                     icon: const Icon(Icons.mic_rounded),
-                    label: const Text('Bắt đầu nhập vai'),
+                    label: Text(context.tr('speaking.roleplay.startRoleplay')),
                   ),
                 ),
               ],

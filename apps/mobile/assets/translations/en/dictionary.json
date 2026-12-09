@@ -1,0 +1,131 @@
+{
+  "bubble": {
+    "dragToHide": "Drag here to hide dictionary",
+    "openTooltip": "Open Offline Dictionary"
+  },
+  "settings": {
+    "title": "Offline Dictionary",
+    "deleteDialogTitle": "Delete offline dictionary pack?",
+    "deleteDialogBody": "This will free {size} of storage (including word lookup & sentence translation data) and disable the floating dictionary button. You can re-download it anytime.",
+    "cancel": "Cancel",
+    "deleteConfirm": "Delete pack",
+    "statusDownloading": "Downloading pack ({percent}%)…",
+    "statusVerifying": "Verifying integrity…",
+    "statusExtracting": "Extracting data…",
+    "statusChecking": "Checking pack…",
+    "statusReady": "En ↔ Vi · {size}",
+    "statusError": "Download failed · Tap to retry",
+    "statusNotInstalled": "Tap to download En ↔ Vi pack",
+    "updateBadge": "Update",
+    "deleteTooltip": "Delete dictionary pack"
+  },
+  "download": {
+    "title": "Download Offline Dictionary Pack",
+    "description": "Download the bidirectional English ↔ Vietnamese dictionary pack to look up words and translate sentences instantly without AI or Internet.",
+    "stageChecking": "Checking dictionary pack…",
+    "stageDownloading": "Downloading dictionary pack ({percent}%)…",
+    "stageVerifying": "Verifying SHA-256 checksum…",
+    "stageExtracting": "Extracting dictionary database…",
+    "downloadSizeLabel": "Download size",
+    "uncompressedSizeLabel": "Extracted size",
+    "wordCountLabel": "Database",
+    "wordCountValue": "{count} words · En ↔ Vi",
+    "cancelDownload": "Cancel",
+    "later": "Later",
+    "retry": "Retry",
+    "downloadAndActivate": "Download & Activate"
+  },
+  "sheet": {
+    "title": "LingoRoad Dictionary",
+    "subtitle": "En ↔ Vi · Offline, no AI needed",
+    "closeTooltip": "Close dictionary",
+    "searchHint": "Look up English, Vietnamese words or sentences…",
+    "clearSearchTooltip": "Clear query"
+  },
+  "mode": {
+    "lookup": "Lookup",
+    "translate": "Translate"
+  },
+  "direction": {
+    "auto": "Auto",
+    "enToVi": "En → Vi",
+    "viToEn": "Vi → En"
+  },
+  "welcome": {
+    "title": "Look up 126,000+ words & translate sentences offline",
+    "subtitle": "Type an English or Vietnamese word (with or without diacritics) for IPA & examples, or switch to Translate to translate full sentences.",
+    "openTranslateBanner": "Want to translate a full sentence? Open Translate mode",
+    "recentTitle": "Recent lookups",
+    "clearAll": "Clear all"
+  },
+  "search": {
+    "noResultTitle": "No single-word entry found for “{query}”.",
+    "noResultSubtitle": "Check your spelling or switch to Translate to translate this phrase.",
+    "translatePhraseButton": "Translate this phrase"
+  },
+  "inlineSentence": {
+    "title": "Sentence translation (offline)",
+    "openFull": "Open Translate mode & extract vocabulary",
+    "translateOffline": "Translate this sentence offline"
+  },
+  "word": {
+    "rootWord": "Root: {lemma}",
+    "listenPronunciation": "Listen to pronunciation"
+  },
+  "detail": {
+    "backToTranslate": "Back to sentence translation",
+    "backToList": "Back to results",
+    "wiktionaryAttribution": "Source: Wiktionary · CC BY-SA 4.0",
+    "askAiWord": "Ask AI for usage & synonyms",
+    "saving": "Saving…",
+    "savedInDeck": "Saved ({deck})",
+    "saveToDeck": "Save to deck"
+  },
+  "saveDialog": {
+    "title": "Save “{word}” to deck",
+    "defaultDeckTitle": "Saved Words",
+    "defaultDeckSubtitle": "Default deck",
+    "deckWordCount": "{count} words",
+    "close": "Close",
+    "fallbackDeckName": "Deck",
+    "savedFeedback": "Saved to “{deck}”"
+  },
+  "translate": {
+    "autoVi": "Auto · Vietnamese",
+    "autoEn": "Auto · English",
+    "langVi": "Vietnamese",
+    "langEn": "English",
+    "sourceVi": "Vietnamese text",
+    "sourceEn": "English text",
+    "sourcePrompt": "Text to translate",
+    "inputHint": "Enter or paste an English or Vietnamese sentence…",
+    "paste": "Paste",
+    "translating": "Translating…",
+    "translateButton": "Translate",
+    "errorGeneric": "Unable to translate right now. Check the sentence pack and try again.",
+    "modelTitle": "Download offline sentence translation pack (~30 MB)",
+    "modelDescription": "Download once to translate English ↔ Vietnamese sentences instantly without AI or Internet.",
+    "modelDownloading": "Downloading sentence translation model…",
+    "modelDownloadButton": "Download sentence model now",
+    "offlineBadge": "Offline translation",
+    "listenEnglish": "Listen in English",
+    "copied": "Copied",
+    "copy": "Copy",
+    "swapDirection": "Swap direction",
+    "askAiUpgrade": "Ask AI to refine & explain",
+    "keywordsTitle": "Quick word lookup from sentence",
+    "samplesTitle": "Try a quick translation"
+  },
+  "controller": {
+    "cannotConnectServer": "Unable to connect to the server to check the dictionary pack.",
+    "invalidManifest": "Dictionary pack manifest from the server is invalid.",
+    "downloadFailed": "Failed to download dictionary pack. Check your network connection and try again.",
+    "installFailed": "Failed to install dictionary pack. Check available storage and try again.",
+    "sentenceModelDownloadFailed": "Failed to download offline sentence translation model. Check your network connection and try again.",
+    "sentenceModelUnsupported": "Unable to download the sentence translation model on this device.",
+    "sentenceModelRequired": "Please download the offline sentence translation model (~30 MB) before translating."
+  },
+  "translator": {
+    "unsupportedPlatform": "Offline sentence translation is only supported on Android and iOS devices."
+  }
+}

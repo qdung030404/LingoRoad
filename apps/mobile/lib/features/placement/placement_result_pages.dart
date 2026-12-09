@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -21,7 +22,7 @@ void openProfile(BuildContext context, SessionController session) =>
 
 Widget profileAction(BuildContext context, SessionController session) =>
     IconButton(
-      tooltip: 'Hồ sơ của tôi',
+      tooltip: context.tr('placement.result.profileTooltip'),
       onPressed: () => openProfile(context, session),
       icon: const FigmaAsset('register/imgVuesaxBulkUserSquare', size: 20),
     );
@@ -77,7 +78,7 @@ class _ResultPageState extends State<ResultPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             CustomAppButton(
-              text: 'Bắt đầu học',
+              text: context.tr('placement.result.startLearning'),
               onPressed: () {
                 widget.session.acceptPlacementResult(widget.sessionId, result);
                 Navigator.of(context).pushAndRemoveUntil(
@@ -96,7 +97,7 @@ class _ResultPageState extends State<ResultPage> {
             ),
             AppSpacing.gapH12,
             CustomAppButton(
-              text: 'Xem lại bài làm',
+              text: context.tr('placement.result.reviewAnswers'),
               isSecondary: true,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -122,7 +123,7 @@ class _ResultPageState extends State<ResultPage> {
               children: [
                 Expanded(
                   child: Text(
-                    'Đây là điểm\nxuất phát của bạn',
+                    context.tr('placement.result.headline'),
                     style: designHeading(AppTextSizes.hero, height: 1),
                   ),
                 ),
@@ -131,15 +132,15 @@ class _ResultPageState extends State<ResultPage> {
             ),
             AppSpacing.gapH16,
             Text(
-              'Đây là đánh giá ban đầu về năng lực tiếng Anh của bạn dựa trên bài kiểm tra vừa rồi.',
+              context.tr('placement.result.subtitle'),
               style: designText(AppTextSizes.xl, color: AppColors.grey800),
             ),
             AppSpacing.gapH32,
             for (final skill in {
-              'reading': 'Đọc',
-              'listening': 'Nghe',
-              'speaking': 'Nói',
-              'writing': 'Viết',
+              'reading': context.tr('placement.result.skills.reading'),
+              'listening': context.tr('placement.result.skills.listening'),
+              'speaking': context.tr('placement.result.skills.speaking'),
+              'writing': context.tr('placement.result.skills.writing'),
             }.entries)
               Padding(
                 padding: AppSpacing.bottom12,
@@ -153,12 +154,19 @@ class _ResultPageState extends State<ResultPage> {
                 ),
               ),
             Text(
-              'CEFR ${result['estimatedCefr']} · ${result['correctCount']}/${result['totalItems']} câu đúng',
+              context.tr(
+                'placement.result.summaryLine',
+                args: <String, Object?>{
+                  'cefr': result['estimatedCefr'],
+                  'correct': result['correctCount'],
+                  'total': result['totalItems'],
+                },
+              ),
               style: designText(AppTextSizes.sm, color: AppColors.grey800),
             ),
             AppSpacing.gapH8,
             Text(
-              'Kết quả sơ bộ theo tỷ lệ trả lời đúng; chưa phải chứng nhận CEFR.',
+              context.tr('placement.result.preliminaryDisclaimer'),
               style: designText(AppTextSizes.sm, color: AppColors.grey800),
             ),
           ],
@@ -203,8 +211,14 @@ class _SkillCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   assessed
-                      ? 'Sơ bộ · ${data['correctCount']}/${data['totalItems']}'
-                      : 'Chưa đánh giá',
+                      ? context.tr(
+                          'placement.result.skillPreliminary',
+                          args: <String, Object?>{
+                            'correct': data['correctCount'],
+                            'total': data['totalItems'],
+                          },
+                        )
+                      : context.tr('placement.result.skillNotAssessed'),
                   style: designText(AppTextSizes.sm),
                   textAlign: TextAlign.right,
                 ),
@@ -246,7 +260,10 @@ class _SkillCard extends StatelessWidget {
           ] else ...[
             AppSpacing.gapH8,
             Text(
-              'Đánh giá kỹ năng $name →',
+              context.tr(
+                'placement.result.assessSkillCta',
+                args: <String, Object?>{'skill': name},
+              ),
               style: designText(
                 AppTextSizes.base,
                 color: AppColors.primary500,
@@ -287,7 +304,7 @@ class _ReviewPageState extends State<ReviewPage> {
     builder: (context, snapshot) {
       if (!snapshot.hasData) {
         return FigmaPage(
-          title: 'Xem lại bài làm',
+          title: context.tr('placement.review.title'),
           child: snapshot.hasError
               ? PageBody(
                   children: [
@@ -311,18 +328,20 @@ class _ReviewPageState extends State<ReviewPage> {
       final items = mistakesOnly ? wrong : all;
       if (items.isEmpty) {
         return FigmaPage(
-          title: 'Xem lại bài làm',
+          title: context.tr('placement.review.title'),
           child: PageBody(
             children: [
               Text(
-                mistakesOnly
-                    ? 'Không có câu sai.'
-                    : 'Bạn chưa nộp câu trả lời nào.',
+                context.tr(
+                  mistakesOnly
+                      ? 'placement.review.noMistakes'
+                      : 'placement.review.noSubmissions',
+                ),
               ),
               if (mistakesOnly)
                 TextButton(
                   onPressed: () => setState(() => mistakesOnly = false),
-                  child: const Text('Tất cả'),
+                  child: Text(context.tr('common.actions.all')),
                 ),
             ],
           ),
@@ -332,7 +351,13 @@ class _ReviewPageState extends State<ReviewPage> {
       final item = items[current];
       final options = (item['options'] as List).cast<String>();
       return FigmaPage(
-        title: 'Xem lại câu ${(item['index'] as int) + 1}/${all.length}',
+        title: context.tr(
+          'placement.review.titleQuestion',
+          args: <String, Object?>{
+            'current': (item['index'] as int) + 1,
+            'total': all.length,
+          },
+        ),
         bottom: Row(
           children: [
             SizedBox(
@@ -354,7 +379,11 @@ class _ReviewPageState extends State<ReviewPage> {
             Expanded(
               child: CustomAppButton(
                 key: const Key('nextReview'),
-                text: mistakesOnly ? 'Câu sai tiếp theo' : 'Câu tiếp theo',
+                text: context.tr(
+                  mistakesOnly
+                      ? 'placement.review.nextWrong'
+                      : 'placement.review.nextQuestion',
+                ),
                 borderRadius: AppRadius.tagRadius,
                 onPressed: () =>
                     setState(() => position = (current + 1) % items.length),
@@ -374,7 +403,7 @@ class _ReviewPageState extends State<ReviewPage> {
             Row(
               children: [
                 _filter(
-                  'Tất cả',
+                  context.tr('common.actions.all'),
                   !mistakesOnly,
                   () => setState(() {
                     mistakesOnly = false;
@@ -384,7 +413,10 @@ class _ReviewPageState extends State<ReviewPage> {
                 if (completed) ...[
                   AppSpacing.gapW12,
                   _filter(
-                    'Câu sai (${wrong.length})',
+                    context.tr(
+                      'placement.review.wrongFilter',
+                      args: <String, Object?>{'count': wrong.length},
+                    ),
                     mistakesOnly,
                     () => setState(() {
                       mistakesOnly = true;
@@ -434,7 +466,7 @@ class _ReviewPageState extends State<ReviewPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Lời giải',
+                        context.tr('placement.review.explanation'),
                         style: designText(
                           AppTextSizes.title,
                           weight: FontWeight.w500,
@@ -455,9 +487,11 @@ class _ReviewPageState extends State<ReviewPage> {
               ),
             AppSpacing.gapH16,
             Text(
-              completed
-                  ? 'Đáp án đã nộp được khóa.'
-                  : 'Các câu đã nộp được khóa. Đáp án và giải thích sẽ mở sau khi hoàn tất toàn bài.',
+              context.tr(
+                completed
+                    ? 'placement.review.lockedCompleted'
+                    : 'placement.review.lockedInProgress',
+              ),
               style: designText(AppTextSizes.sm, color: AppColors.grey800),
             ),
           ],

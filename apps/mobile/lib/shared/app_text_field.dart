@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../core/l10n/app_localizations.dart';
+import '../core/l10n/l10n_keys.dart';
 import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
@@ -128,7 +130,9 @@ class _CustomAppTextFieldState extends State<CustomAppTextField> {
             ),
             suffixIcon: widget.isPassword
                 ? IconButton(
-                    tooltip: _obscureText ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                    tooltip: _obscureText
+                        ? context.tr(L10nKeys.commonSharedShowPassword)
+                        : context.tr(L10nKeys.commonSharedHidePassword),
                     icon: const FigmaAsset(
                       'login/imgVuesaxBulkFrame',
                       size: 20,

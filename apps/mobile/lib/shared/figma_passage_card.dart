@@ -206,12 +206,12 @@ class PassageCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Đoạn văn',
+                  context.tr(L10nKeys.commonSharedPassage),
                   style: designHeading(AppTextSizes.headline),
                 ),
               ),
               IconButton(
-                tooltip: 'Đóng đoạn văn',
+                tooltip: context.tr(L10nKeys.commonSharedClosePassage),
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.pop(context),
               ),
@@ -230,7 +230,7 @@ class PassageCard extends StatelessWidget {
             ),
           ),
           CustomAppButton(
-            text: 'Quay lại câu hỏi',
+            text: context.tr(L10nKeys.commonSharedBackToQuestion),
             onPressed: () => Navigator.pop(context),
           ),
         ],
@@ -278,7 +278,7 @@ class PassageCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Đoạn văn',
+                              sheetContext.tr(L10nKeys.commonSharedPassage),
                               style: designHeading(AppTextSizes.headline),
                             ),
                             AppSpacing.gapH24,
@@ -319,7 +319,7 @@ class PassageCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Đoạn văn',
+                  context.tr(L10nKeys.commonSharedPassage),
                   style: practice
                       ? designHeading(AppTextSizes.title, height: 1.2)
                       : designText(AppTextSizes.title, weight: FontWeight.w500),
@@ -327,10 +327,19 @@ class PassageCard extends StatelessWidget {
               ),
               AppSpacing.gapW8,
               if (practice)
-                PracticeCountBadge('$wordsCount từ', accent: false)
+                PracticeCountBadge(
+                  context.tr(
+                    L10nKeys.commonSharedWordCount,
+                    args: <String, Object?>{'count': wordsCount},
+                  ),
+                  accent: false,
+                )
               else
                 Text(
-                  '$wordsCount từ',
+                  context.tr(
+                    L10nKeys.commonSharedWordCount,
+                    args: <String, Object?>{'count': wordsCount},
+                  ),
                   style: designText(AppTextSizes.sm, color: AppColors.grey600),
                 ),
             ],
@@ -340,14 +349,14 @@ class PassageCard extends StatelessWidget {
           if (hasLookup && passage.trim().isNotEmpty) ...[
             practice ? AppSpacing.gapH4 : AppSpacing.gapH8,
             Text(
-              'Nhấn giữ từ hoặc kéo chọn cụm để tra nghĩa',
+              context.tr(L10nKeys.commonSharedLookupHint),
               style: designText(AppTextSizes.sm, color: AppColors.grey700),
             ),
           ],
           if (evidencePreview && _evidenceStart >= 0) ...[
             AppSpacing.gapH8,
             Text(
-              'Dẫn chứng trong bài',
+              context.tr(L10nKeys.commonSharedEvidenceInPassage),
               style: designText(
                 AppTextSizes.sm,
                 weight: FontWeight.w500,
@@ -374,7 +383,7 @@ class PassageCard extends StatelessWidget {
                   'reading/imgVuesaxLinearMaximize4',
                   size: 16,
                 ),
-                label: const Text('Xem toàn bộ'),
+                label: Text(context.tr(L10nKeys.commonActionsViewAll)),
               ),
             ),
           ] else ...[
@@ -390,7 +399,7 @@ class PassageCard extends StatelessWidget {
                   ),
                   AppSpacing.gapW8,
                   Text(
-                    'Xem toàn bộ',
+                    context.tr(L10nKeys.commonActionsViewAll),
                     style: designText(
                       AppTextSizes.base,
                       weight: FontWeight.w500,

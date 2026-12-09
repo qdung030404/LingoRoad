@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../ai_tutor/ai_tutor_controller.dart';
 import '../grammar/grammar_controller.dart';
 import '../level_up/level_up_models.dart';
@@ -162,8 +163,10 @@ class LearningController extends ChangeNotifier {
         if (!active || epoch != _epoch) return;
         if (value != null) {
           if (!validHomeSnapshot(value)) {
-            throw const ApiFailure(
-              'Phản hồi Trang chủ chưa đầy đủ.',
+            throw ApiFailure(
+              AppLocalizations.current.tr(
+                'learning.controller.homeResponseInvalid',
+              ),
               code: 'LEARNING_RESPONSE_INVALID',
             );
           }
@@ -226,7 +229,9 @@ class LearningController extends ChangeNotifier {
             daily!.loading = false;
             daily!.error = e is ApiFailure
                 ? e.message
-                : 'Không tải được kế hoạch. Hãy thử lại.';
+                : AppLocalizations.current.tr(
+                    'learning.controller.loadPlanFailed',
+                  );
             daily!.notifyListeners();
           }
           return;
@@ -257,7 +262,9 @@ class LearningController extends ChangeNotifier {
         }
         error = e is ApiFailure
             ? e.message
-            : 'Không tải được bài học. Hãy thử lại.';
+            : AppLocalizations.current.tr(
+                'learning.controller.loadLessonsFailed',
+              );
       }
     } finally {
       if (epoch == _epoch) {
@@ -305,7 +312,9 @@ class LearningController extends ChangeNotifier {
       if (active && epoch == _catalogueEpoch) {
         catalogueError = e is ApiFailure
             ? e.message
-            : 'Không tải được danh mục.';
+            : AppLocalizations.current.tr(
+                'learning.controller.loadCatalogueFailed',
+              );
       }
     } finally {
       if (epoch == _catalogueEpoch) {

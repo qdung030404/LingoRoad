@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/l10n_keys.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -91,7 +93,7 @@ class _ConversationHistoryChatState extends State<ConversationHistoryChat> {
           ),
           leading: const Icon(Icons.forum_outlined, color: AppColors.emeraldPine),
           title: Text(
-            'Lịch sử chat',
+            context.tr('speaking.conversation.chatHistory'),
             style: AppTextStyles.custom(
               size: AppTextSizes.xl,
               weight: FontWeight.w600,
@@ -109,12 +111,20 @@ class _ConversationHistoryChatState extends State<ConversationHistoryChat> {
                   if (snapshot.hasError || snapshot.data?['loadError'] == true) {
                     return Column(
                       children: [
-                        const Text('Chưa tải được lời thoại.'),
+                        Text(
+                          context.tr(
+                            'speaking.conversation.transcriptLoadError',
+                          ),
+                        ),
                         TextButton(
                           onPressed: () => setState(() {
                             transcript = load();
                           }),
-                          child: const Text('Tải lại lời thoại'),
+                          child: Text(
+                            context.tr(
+                              'speaking.conversation.reloadTranscript',
+                            ),
+                          ),
                         ),
                       ],
                     );
@@ -132,9 +142,11 @@ class _ConversationHistoryChatState extends State<ConversationHistoryChat> {
                   final turns = speakingItems(snapshot.data!['items']);
                   final voice = snapshot.data!['voice']?.toString() ?? 'standard';
                   if (turns.isEmpty) {
-                    return const Padding(
+                    return Padding(
                       padding: AppSpacing.allMd,
-                      child: Text('Phiên này chưa ghi nhận lượt nói nào.'),
+                      child: Text(
+                        context.tr('speaking.conversation.noTurnsRecorded'),
+                      ),
                     );
                   }
                   return Column(
@@ -154,8 +166,12 @@ class _ConversationHistoryChatState extends State<ConversationHistoryChat> {
                               ? null
                               : () {
                                   if (!widget.controller.active) {
-                                    throw const ApiFailure(
-                                      'Phiên đăng nhập đã thay đổi.',
+                                    throw ApiFailure(
+                                      AppLocalizations.current.tr(
+                                        L10nKeys.errorsApiSessionChanged,
+                                      ),
+                                      code: 'AUTH_SESSION_CHANGED',
+                                      l10nKey: L10nKeys.errorsApiSessionChanged,
                                     );
                                   }
                                   return widget.controller.repository

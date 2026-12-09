@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -63,7 +64,9 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
   bool _ignoreInitialEvalForRewrite = false;
   String? _evaluatedDraft;
   String? _validationError;
-  String _autosaveStatus = 'Tự động lưu nháp';
+  String _autosaveStatus = AppLocalizations.current.tr(
+    'learning.writing.task.autosave_default',
+  );
   final Set<String> _checkedPoints = {};
 
   late final WritingEvaluationService service =
@@ -120,7 +123,7 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
       _activeTab = 0;
       _checkedPoints.clear();
       _validationError = null;
-      _autosaveStatus = 'Tự động lưu nháp';
+      _autosaveStatus = context.tr('learning.writing.task.autosave_default');
       _syncEvaluationStateFromModel(draft);
     }
   }
@@ -160,13 +163,13 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
     _autoSaveTimer?.cancel();
     setState(() {
       _validationError = null;
-      _autosaveStatus = 'Đang lưu nháp...';
+      _autosaveStatus = context.tr('learning.writing.task.autosave_saving');
     });
     _autoSaveTimer = Timer(const Duration(milliseconds: 450), () async {
       await save();
       if (mounted) {
         setState(() {
-          _autosaveStatus = 'Đã tự lưu nháp';
+          _autosaveStatus = context.tr('learning.writing.task.autosave_saved');
         });
       }
     });
@@ -182,11 +185,17 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
         _currentItemIndex,
       );
       if (announce && mounted) {
-        previewMessage(context, 'Đã lưu bản nháp trên thiết bị.');
+        previewMessage(
+          context,
+          context.tr('learning.writing.task.draft_saved'),
+        );
       }
     } catch (_) {
       if (mounted) {
-        previewMessage(context, 'Không lưu được bản nháp. Vui lòng thử lại.');
+        previewMessage(
+          context,
+          context.tr('learning.writing.task.draft_save_failed'),
+        );
       }
     } finally {
       _saving = false;
@@ -235,7 +244,7 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
       _activeTab = 0;
       _checkedPoints.clear();
       _validationError = null;
-      _autosaveStatus = 'Tự động lưu nháp';
+      _autosaveStatus = context.tr('learning.writing.task.autosave_default');
       _syncEvaluationStateFromModel(nextDraft);
     });
     if (_scrollController.hasClients) {
@@ -243,7 +252,10 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
     }
     previewMessage(
       context,
-      'Chuyển sang đề tiếp theo: ${nextItem.displayTitle}',
+      context.tr(
+        'learning.writing.task.switched_next',
+        args: {'title': nextItem.displayTitle},
+      ),
     );
   }
 
@@ -332,11 +344,17 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
       setState(() {
         _activeTab = 0;
         _validationError = null;
-        _autosaveStatus = 'Đã tải lại Lần ${record.attemptNumber}';
+        _autosaveStatus = context.tr(
+          'learning.writing.task.reloaded_attempt_status',
+          args: {'number': record.attemptNumber},
+        );
       });
       previewMessage(
         context,
-        'Đã đưa nội dung Lần ${record.attemptNumber} vào khung viết.',
+        context.tr(
+          'learning.writing.task.reloaded_attempt_toast',
+          args: {'number': record.attemptNumber},
+        ),
       );
     }
     unawaited(save());
@@ -346,8 +364,10 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
     final text = controller.text.trim();
     final words = wordCount(text);
     if (words < 20) {
-      final errMsg =
-          'Bài viết cần tối thiểu 20 từ để AI đánh giá (hiện có $words từ).';
+      final errMsg = context.tr(
+        'learning.writing.task.min_words_error',
+        args: {'words': words},
+      );
       setState(() {
         _activeTab = 0;
         _validationError = errMsg;
@@ -379,13 +399,16 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
                 const CircularProgressIndicator(color: AppColors.primary500),
                 AppSpacing.gapH16,
                 Text(
-                  'AI đang đánh giá bài viết...',
+                  context.tr('learning.writing.task.ai_evaluating_title'),
                   textAlign: TextAlign.center,
                   style: designHeading(17),
                 ),
                 AppSpacing.gapH4,
                 Text(
-                  'AI đang phân tích bài viết theo trình độ ${_currentItem.cefrLevel} và checklist ngữ pháp.',
+                  context.tr(
+                    'learning.writing.task.ai_evaluating_body',
+                    args: {'cefr': _currentItem.cefrLevel},
+                  ),
                   textAlign: TextAlign.center,
                   style: designText(
                     14,
@@ -432,7 +455,7 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
           _evaluatedDraft = text;
           _ignoreInitialEvalForRewrite = false;
           _validationError = null;
-          _autosaveStatus = 'Tự động lưu nháp';
+          _autosaveStatus = context.tr('learning.writing.task.autosave_default');
         });
         await _openResultPage(
           result: result,
@@ -445,7 +468,10 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
         Navigator.of(context, rootNavigator: true).pop();
         previewMessage(
           context,
-          'Không thể chấm điểm AI: ${e.toString().replaceAll("Exception: ", "")}',
+          context.tr(
+            'learning.writing.task.ai_error',
+            args: {'error': e.toString().replaceAll("Exception: ", "")},
+          ),
         );
       }
     }
@@ -476,7 +502,7 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
     controller.selection = TextSelection.collapsed(offset: sample.length);
     setState(() {
       _validationError = null;
-      _autosaveStatus = 'Đã điền bài mẫu';
+      _autosaveStatus = context.tr('learning.writing.task.sample_filled_status');
     });
     unawaited(save());
   }
@@ -486,7 +512,7 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
     controller.clear();
     setState(() {
       _validationError = null;
-      _autosaveStatus = 'Tự động lưu nháp';
+      _autosaveStatus = context.tr('learning.writing.task.autosave_default');
     });
     unawaited(save());
   }
@@ -525,13 +551,23 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
             );
             return WritingHeroScaffold(
               scrollController: _scrollController,
-              topBarTitle: 'Luyện viết',
+              topBarTitle: context.tr('learning.writing.task.top_bar_title'),
               scrolledTitle: _currentItem.displayTitle,
               coverImageUrl: _currentItem.coverImageAsset,
               heroImageKey: const ValueKey('writing-task-hero-image'),
               heroPills: [
-                'Trình độ ${_currentItem.cefrLevel}',
-                '${_currentItem.taskPillLabel} · ${_currentItem.minWords}–${_currentItem.maxWords} từ',
+                context.tr(
+                  'learning.writing.task.hero_level_pill',
+                  args: {'cefr': _currentItem.cefrLevel},
+                ),
+                context.tr(
+                  'learning.writing.task.hero_meta_pill',
+                  args: {
+                    'type': _currentItem.taskPillLabel,
+                    'min': _currentItem.minWords,
+                    'max': _currentItem.maxWords,
+                  },
+                ),
               ],
               heroTitle: _currentItem.displayTitle,
               onBack: Navigator.of(context).canPop()
@@ -555,14 +591,14 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
                       setState(() => _activeTab = index);
                     },
                     tabs: [
-                      const WritingSegmentTab(
-                        key: Key('writingTabCompose'),
-                        label: 'Soạn bài',
+                      WritingSegmentTab(
+                        key: const Key('writingTabCompose'),
+                        label: context.tr('learning.writing.task.tab_compose'),
                         icon: Icons.edit_note_rounded,
                       ),
                       WritingSegmentTab(
                         key: const Key('writingHints'),
-                        label: 'Dàn ý',
+                        label: context.tr('learning.writing.task.tab_guide'),
                         icon: Icons.menu_book_rounded,
                         badgeText: ep.isNotEmpty
                             ? '${_checkedPoints.length}/${ep.length}'

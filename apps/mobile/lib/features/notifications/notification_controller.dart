@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../profile/app_update.dart';
 import 'notification_models.dart';
 import 'notification_repository.dart';
@@ -122,7 +123,7 @@ class NotificationController extends ChangeNotifier {
       }
     } catch (_) {
       if (!active || epoch != _epoch) return;
-      _error = 'Không tải được thông báo. Vui lòng thử lại.';
+      _error = AppLocalizations.current.tr('notifications.errors.loadFailed');
     } finally {
       if (active && epoch == _epoch) {
         _loading = false;
@@ -165,7 +166,9 @@ class NotificationController extends ChangeNotifier {
       }
     } catch (_) {
       if (!active || epoch != _epoch) return;
-      _error = 'Không tải thêm được thông báo. Vui lòng thử lại.';
+      _error = AppLocalizations.current.tr(
+        'notifications.errors.loadMoreFailed',
+      );
     } finally {
       if (active && epoch == _epoch) {
         _loadingMore = false;
@@ -295,7 +298,9 @@ class NotificationController extends ChangeNotifier {
       if (!active || epoch != _epoch) return;
       _items = previousItems;
       _unreadCount = previousUnread;
-      _error = 'Chưa đánh dấu đã đọc tất cả được. Vui lòng thử lại.';
+      _error = AppLocalizations.current.tr(
+        'notifications.errors.markAllReadFailed',
+      );
     } finally {
       if (active && epoch == _epoch) {
         _markingAll = false;

@@ -56,8 +56,8 @@ class DictionaryWordDetailView extends StatelessWidget {
             icon: const Icon(Icons.arrow_back_rounded, size: 18),
             label: Text(
               returnToTranslate
-                  ? 'Quay lại bản dịch câu'
-                  : 'Quay lại danh sách',
+                  ? context.tr('dictionary.detail.backToTranslate')
+                  : context.tr('dictionary.detail.backToList'),
               style: designText(
                 AppTextSizes.mdSm,
                 weight: FontWeight.w600,
@@ -110,7 +110,10 @@ class DictionaryWordDetailView extends StatelessWidget {
                                 if (detail.lemma != null &&
                                     detail.lemma!.isNotEmpty)
                                   Text(
-                                    'Từ gốc: ${detail.lemma}',
+                                    context.tr(
+                                      'dictionary.word.rootWord',
+                                      args: {'lemma': detail.lemma},
+                                    ),
                                     style: designText(
                                       AppTextSizes.mdSm,
                                       weight: FontWeight.w600,
@@ -124,7 +127,7 @@ class DictionaryWordDetailView extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Nghe phát âm',
+                    tooltip: context.tr('dictionary.word.listenPronunciation'),
                     onPressed: speakingWord != null
                         ? null
                         : () => unawaited(onSpeak(detail.word)),
@@ -271,7 +274,7 @@ class DictionaryWordDetailView extends StatelessWidget {
               bottom: AppSpacing.s12,
             ),
             child: Text(
-              'Nguồn: Wiktionary · CC BY-SA 4.0',
+              context.tr('dictionary.detail.wiktionaryAttribution'),
               style: designText(AppTextSizes.xsLg, color: AppColors.grey600),
             ),
           ),
@@ -305,7 +308,7 @@ class DictionaryWordDetailView extends StatelessWidget {
                 color: AppColors.primary700,
               ),
               label: Text(
-                'Hỏi AI cách dùng & từ đồng nghĩa',
+                context.tr('dictionary.detail.askAiWord'),
                 style: designText(
                   AppTextSizes.md,
                   weight: FontWeight.w700,
@@ -336,10 +339,13 @@ class DictionaryWordDetailView extends StatelessWidget {
               ),
               label: Text(
                 saving
-                    ? 'Đang lưu…'
+                    ? context.tr('dictionary.detail.saving')
                     : (savedDeckName != null
-                          ? 'Đã lưu ($savedDeckName)'
-                          : 'Lưu vào bộ từ'),
+                          ? context.tr(
+                              'dictionary.detail.savedInDeck',
+                              args: {'deck': savedDeckName},
+                            )
+                          : context.tr('dictionary.detail.saveToDeck')),
                 style: designText(
                   14.5,
                   weight: FontWeight.w700,

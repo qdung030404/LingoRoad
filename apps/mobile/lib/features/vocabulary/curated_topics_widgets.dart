@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -199,11 +200,16 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
       final Object? count = res['importedWordsCount'] ?? topic['totalWords'];
       showAppFeedback(
         context,
-        res['alreadySaved'] == true ? 'Bộ từ đã được lưu' : 'Đã lưu $count từ',
+        res['alreadySaved'] == true
+            ? context.tr('vocabulary.curated.alreadySaved')
+            : context.tr(
+                'vocabulary.curated.savedWordsCount',
+                args: <String, Object?>{'count': count},
+              ),
         icon: Icons.check_circle_outline_rounded,
         success: true,
         bottomInset: PreviewNavigationBar.feedbackInsetOf(context),
-        actionLabel: 'Mở bộ từ',
+        actionLabel: context.tr('vocabulary.curated.openDeck'),
         onAction: deckId != null && widget.onOpenDeck != null
             ? () => widget.onOpenDeck!(deckId)
             : null,
@@ -239,7 +245,7 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
     if (ctrl == null) {
       return Padding(
         padding: AppSpacing.allMd,
-        child: learningBody('Đăng nhập để xem và lưu các chủ đề từ vựng.'),
+        child: learningBody(context.tr('vocabulary.curated.loginToBrowse')),
       );
     }
 
@@ -271,11 +277,11 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
               padding: AppSpacing.allLg,
               child: Column(
                 children: <Widget>[
-                  learningBody('Chưa có chủ đề từ vựng nào.'),
+                  learningBody(context.tr('vocabulary.curated.emptyTopics')),
                   AppSpacing.gapSm,
                   TextButton(
                     onPressed: () => _load(force: true),
-                    child: const Text('Tải lại'),
+                    child: Text(context.tr('vocabulary.curated.reload')),
                   ),
                 ],
               ),
@@ -287,8 +293,17 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
         final List<Map<String, dynamic>> filtered = _filterTopics(topics);
         final bool searching = _searchQuery.trim().isNotEmpty;
         final String countNote = searching
-            ? '${filtered.length}/${topics.length} chủ đề khớp'
-            : '${topics.length} chủ đề';
+            ? context.tr(
+                'vocabulary.curated.topicMatchCount',
+                args: <String, Object?>{
+                  'visible': filtered.length,
+                  'total': topics.length,
+                },
+              )
+            : context.tr(
+                'vocabulary.curated.topicCount',
+                args: <String, Object?>{'count': topics.length},
+              );
 
         final Duration animDuration = MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
@@ -306,7 +321,10 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      learningHeading('Chủ đề từ vựng', size: 19),
+                      learningHeading(
+                        context.tr('vocabulary.curated.title'),
+                        size: 19,
+                      ),
                       AppSpacing.gapH2,
                       Text(
                         countNote,
@@ -322,13 +340,13 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
                 if (widget.externalSearchOpen == null)
                   Tooltip(
                     message: _showSearch
-                        ? 'Ẩn ô tìm chủ đề từ vựng'
-                        : 'Tìm chủ đề từ vựng',
+                        ? context.tr('vocabulary.curated.hideSearchTooltip')
+                        : context.tr('vocabulary.curated.showSearchTooltip'),
                     child: Semantics(
                       button: true,
                       label: _showSearch
-                          ? 'Ẩn ô tìm chủ đề từ vựng'
-                          : 'Tìm chủ đề từ vựng',
+                          ? context.tr('vocabulary.curated.hideSearchTooltip')
+                          : context.tr('vocabulary.curated.showSearchTooltip'),
                       child: Material(
                         color: _showSearch
                             ? AppColors.primary700
@@ -383,7 +401,9 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
                               setState(() => _searchQuery = value),
                           style: AppTextStyles.body.copyWith(fontSize: 13.5),
                           decoration: InputDecoration(
-                            hintText: 'Tìm chủ đề hoặc từ tiếng Anh...',
+                            hintText: context.tr(
+                              'vocabulary.curated.searchHint',
+                            ),
                             hintStyle: AppTextStyles.body.copyWith(
                               color: AppColors.grey500,
                               fontSize: 13.5,
@@ -469,21 +489,21 @@ class _CuratedTopicsCatalogueState extends State<CuratedTopicsCatalogue> {
       ),
       child: Column(
         children: <Widget>[
-          const Text(
-            'Không tìm thấy chủ đề từ vựng',
+          Text(
+            context.tr('vocabulary.curated.emptySearchTitle'),
             style: AppTextStyles.bodyStrong,
             textAlign: TextAlign.center,
           ),
           AppSpacing.gapXs,
           Text(
-            'Thử từ khóa tiếng Việt hoặc tiếng Anh khác.',
+            context.tr('vocabulary.curated.emptySearchSubtitle'),
             style: AppTextStyles.caption.copyWith(color: AppColors.grey600),
             textAlign: TextAlign.center,
           ),
           AppSpacing.gapMd,
           CustomAppButton(
             key: const ValueKey<String>('vocab-reset-search'),
-            text: 'Xóa tìm kiếm',
+            text: context.tr('vocabulary.curated.clearSearch'),
             isSecondary: true,
             onPressed: _clearSearch,
           ),
@@ -655,7 +675,7 @@ class _CuratedTopicGridCard extends StatelessWidget {
                                   borderRadius: AppRadius.buttonRadius,
                                 ),
                                 child: Text(
-                                  'Đã lưu',
+                                  context.tr('vocabulary.curated.savedBadge'),
                                   style: AppTextStyles.custom(
                                     size: AppTextSizes.xsPlus,
                                     weight: FontWeight.w700,
@@ -690,7 +710,10 @@ class _CuratedTopicGridCard extends StatelessWidget {
                           ),
                           AppSpacing.gapH3,
                           Text(
-                            '$totalWords từ',
+                            context.tr(
+                              'common.shared.wordCount',
+                              args: <String, Object?>{'count': totalWords},
+                            ),
                             style: AppTextStyles.tabular(
                               size: AppTextSizes.sm,
                               weight: FontWeight.w400,
@@ -736,9 +759,13 @@ class _CuratedTopicGridCard extends StatelessWidget {
                         : Center(
                             child: isCloned
                                 ? Tooltip(
-                                    message: 'Mở bộ từ đã lưu',
+                                    message: context.tr(
+                                      'vocabulary.curated.openSavedDeck',
+                                    ),
                                     child: Semantics(
-                                      label: 'Mở bộ từ',
+                                      label: context.tr(
+                                        'vocabulary.curated.openDeck',
+                                      ),
                                       button: true,
                                       child: const Icon(
                                         Icons.bookmark_added_rounded,
@@ -759,7 +786,9 @@ class _CuratedTopicGridCard extends StatelessWidget {
                                         ),
                                         AppSpacing.gapW5,
                                         Text(
-                                          'Lưu bộ từ',
+                                          context.tr(
+                                            'vocabulary.curated.saveDeck',
+                                          ),
                                           style: AppTextStyles.custom(
                                             size: AppTextSizes.smPlus,
                                             weight: FontWeight.w700,

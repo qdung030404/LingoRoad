@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../shared/figma_widgets.dart';
 import 'vocabulary_controller.dart';
 
@@ -12,14 +13,14 @@ class LessonVocabularySection extends StatefulWidget {
     required this.items,
     required this.controller,
     required this.source,
-    this.title = 'Từ vựng trọng tâm',
+    this.title,
     this.collapsible = false,
   });
 
   final List<Json> items;
   final VocabularyController? controller;
   final String source;
-  final String title;
+  final String? title;
   final bool collapsible;
 
   @override
@@ -89,7 +90,7 @@ class _LessonVocabularySectionState extends State<LessonVocabularySection> {
           content: Text(
             error is ApiFailure
                 ? error.message
-                : 'Không lưu được từ vựng. Hãy thử lại.',
+                : context.tr('vocabulary.lessonSection.saveError'),
           ),
         ),
       );
@@ -104,8 +105,13 @@ class _LessonVocabularySectionState extends State<LessonVocabularySection> {
     compact: true,
     header: PracticeSectionHeader(
       icon: 'home-v2/imgVuesaxBulkBook',
-      title: widget.title,
-      trailing: PracticeCountBadge('${widget.items.length} từ'),
+      title: widget.title ?? context.tr('vocabulary.lessonSection.defaultTitle'),
+      trailing: PracticeCountBadge(
+        context.tr(
+          'common.shared.wordCount',
+          args: <String, Object?>{'count': widget.items.length},
+        ),
+      ),
     ),
     savedWordKeysListenable: _saved,
     savingWordKeysListenable: _saving,

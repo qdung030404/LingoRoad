@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -121,7 +122,7 @@ class _ConversationMessageState extends State<ConversationMessage> {
                     AppSpacing.gapW8,
                     Expanded(
                       child: Text(
-                        'Bạn',
+                        context.tr('speaking.conversation.you'),
                         style: _messageStyle(
                           16,
                           AppColors.primary900,
@@ -162,17 +163,17 @@ class _ConversationMessageState extends State<ConversationMessage> {
                         : const ConversationLiveIcon('translate', size: 20),
                     label: Text(
                       loading
-                          ? 'Đang dịch…'
+                          ? context.tr('speaking.conversation.translating')
                           : failed
-                          ? 'Dịch lại'
+                          ? context.tr('speaking.conversation.retryTranslate')
                           : visible
-                          ? 'Ẩn bản dịch'
-                          : 'Dịch sang tiếng Việt',
+                          ? context.tr('speaking.conversation.hideTranslation')
+                          : context.tr('speaking.conversation.translateToVi'),
                     ),
                   ),
                 if (failed)
                   Text(
-                    'Chưa dịch được. Bạn có thể thử lại.',
+                    context.tr('speaking.conversation.translateError'),
                     style: _messageStyle(12, AppColors.error300),
                   ),
                 if (visible)

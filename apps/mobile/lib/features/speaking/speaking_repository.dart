@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 
 List<Json> speakingItems(dynamic value) => (value as List? ?? [])
     .map((item) => Map<String, dynamic>.from(item as Map))
@@ -18,18 +19,25 @@ bool speakingServiceUnavailable(String? code) => const {
 }.contains(code);
 
 String speakingErrorMessage(String? code) => switch (code) {
-  'azure_quota_exceeded' =>
-    'Dịch vụ chấm đang hết hạn mức. Vui lòng quay lại sau.',
+  'azure_quota_exceeded' => AppLocalizations.current.tr(
+    'speaking.repository.quotaExceeded',
+  ),
   'azure_auth_failed' ||
   'auth_failed' ||
   'azure_missing_config' ||
-  'missing_config' => 'Dịch vụ chấm chưa sẵn sàng. Vui lòng quay lại sau.',
-  'speech_not_recognized' =>
-    'Chưa nhận diện được lời nói. Đọc rõ câu mẫu và ghi lại ở nơi yên tĩnh.',
-  'audio_silent' => 'Bản thu chưa có tiếng nói. Kiểm tra micro và ghi lại.',
-  'speaking_disabled' => 'Luyện nói đang tạm dừng. Bạn vẫn xem được lịch sử.',
-  _ =>
-    'Bản thu chưa được chấm thành công. Bạn có thể ghi lại hoặc chủ động nộp một lần mới.',
+  'missing_config' => AppLocalizations.current.tr(
+    'speaking.repository.missingConfig',
+  ),
+  'speech_not_recognized' => AppLocalizations.current.tr(
+    'speaking.repository.noSpeechRecognized',
+  ),
+  'audio_silent' => AppLocalizations.current.tr(
+    'speaking.repository.audioSilent',
+  ),
+  'speaking_disabled' => AppLocalizations.current.tr(
+    'speaking.repository.speakingDisabled',
+  ),
+  _ => AppLocalizations.current.tr('speaking.repository.gradingFailed'),
 };
 
 String speakingRequestId() {
@@ -156,7 +164,9 @@ class ApiSpeakingRepository extends SpeakingRepository {
   Uint8List _decodeSampleAudio(Json response) {
     final encoded = response['audioBase64'];
     if (encoded is! String || encoded.isEmpty || encoded.length > 350000) {
-      throw const ApiFailure('Chưa phát được giọng mẫu. Hãy thử lại.');
+      throw ApiFailure(
+        AppLocalizations.current.tr('speaking.repository.sampleUnavailable'),
+      );
     }
     return base64Decode(encoded);
   }

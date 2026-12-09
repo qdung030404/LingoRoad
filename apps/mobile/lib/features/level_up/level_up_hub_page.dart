@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -117,7 +118,8 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
     if (updated == null) {
       showAppFeedback(
         context,
-        widget.controller.error ?? 'Không mở được chặng kiểm tra.',
+        widget.controller.error ??
+            context.tr('level_up.errors.startStage'),
       );
       return;
     }
@@ -158,22 +160,27 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.dialogRadius,
         ),
-        title: const Text('Hủy phiên đánh giá?', style: AppTextStyles.heading2),
+        title: Text(
+          dialogContext.tr('level_up.hub.abandonTitle'),
+          style: AppTextStyles.heading2,
+        ),
         content: Text(
-          triggersCooldown
-              ? 'Bạn đã có ít nhất 1 kỹ năng chưa đạt trong phiên này. Nếu hủy bây giờ, hệ thống sẽ áp dụng thời gian chờ 7 ngày trước khi thi lại.'
-              : 'Chưa có kỹ năng nào trượt, vì vậy bạn có thể hủy phiên này mà không bị phạt thời gian chờ.',
+          dialogContext.tr(
+            triggersCooldown
+                ? 'level_up.hub.abandonCooldownBody'
+                : 'level_up.hub.abandonFreeBody',
+          ),
           style: AppTextStyles.body,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Giữ lại'),
+            child: Text(dialogContext.tr('level_up.hub.abandonKeep')),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
-              'Hủy phiên',
+              dialogContext.tr('level_up.hub.abandonConfirm'),
               style: AppTextStyles.bodyStrong.copyWith(
                 color: AppColors.error200,
               ),
@@ -203,7 +210,10 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: AppColors.surfaceLight,
         elevation: 0,
-        title: const Text('Đánh giá nâng bậc CEFR', style: AppTextStyles.heading2),
+        title: Text(
+          context.tr('level_up.hub.title'),
+          style: AppTextStyles.heading2,
+        ),
       ),
       body: SafeArea(
         child:
@@ -241,12 +251,13 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
         child: Column(
           children: [
             Text(
-              widget.controller.error ?? 'Chưa tải được thông tin đánh giá.',
+              widget.controller.error ??
+                  context.tr('level_up.hub.overviewLoadFallback'),
               style: AppTextStyles.body,
             ),
             AppSpacing.gapMd,
             CustomAppButton(
-              text: 'Thử lại',
+              text: context.tr('common.actions.retry'),
               onPressed: widget.controller.loadOverview,
             ),
           ],
@@ -274,19 +285,36 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
             children: [
               Text(
                 next != null
-                    ? 'Lộ trình nâng bậc ${overview.currentCefr} → $next'
-                    : 'Bạn đã đạt trình độ cao nhất ${overview.currentCefr}',
+                    ? context.tr(
+                        'level_up.hub.roadmapTitle',
+                        args: <String, Object?>{
+                          'from': overview.currentCefr,
+                          'to': next,
+                        },
+                      )
+                    : context.tr(
+                        'level_up.hub.highestLevelTitle',
+                        args: <String, Object?>{'cefr': overview.currentCefr},
+                      ),
                 style: AppTextStyles.heading2,
               ),
               AppSpacing.gapSm,
               Text(
-                'Bài kiểm tra gồm 4 chặng độc lập trong vòng 7 ngày. Trung bình 4 kỹ năng đạt ≥ 70/100 và không kỹ năng nào dưới điểm sàn.',
+                context.tr('level_up.hub.rulesDescription'),
                 style: AppTextStyles.body.copyWith(color: AppColors.grey700),
               ),
               if (milestone != null) ...[
                 AppSpacing.gapMd,
                 Text(
-                  'Tiến độ mốc ${milestone.cefrLevel}: ${milestone.completedLessons}/${milestone.totalLessons} bài học (${milestone.percent}%)',
+                  context.tr(
+                    'level_up.hub.milestoneProgress',
+                    args: <String, Object?>{
+                      'cefr': milestone.cefrLevel,
+                      'completed': milestone.completedLessons,
+                      'total': milestone.totalLessons,
+                      'percent': milestone.percent,
+                    },
+                  ),
                   style: AppTextStyles.bodyStrong,
                 ),
                 AppSpacing.gapSm,
@@ -313,22 +341,33 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
               border: AppBorders.solid(AppColors.error50),
             ),
             child: Text(
-              'Bạn đang trong thời gian chờ 7 ngày. Mở khóa lại vào ${formatVietnamDateTime(cooldown)} (GMT+7).',
+              context.tr(
+                'level_up.hub.cooldownNotice',
+                args: <String, Object?>{
+                  'until': formatVietnamDateTime(cooldown),
+                },
+              ),
               style: AppTextStyles.body.copyWith(color: AppColors.error300),
             ),
           )
         else if (next != null)
           CustomAppButton(
             key: const Key('levelUpStartSessionBtn'),
-            text: overview.recommendedTriggerType == 'MILESTONE_PROGRESS'
-                ? 'Bắt đầu đánh giá nâng bậc $next'
-                : 'Thi vượt cấp lên $next ngay',
+            text: context.tr(
+              overview.recommendedTriggerType == 'MILESTONE_PROGRESS'
+                  ? 'level_up.hub.startMilestoneExam'
+                  : 'level_up.hub.startChallengeExam',
+              args: <String, Object?>{'next': next},
+            ),
             isLoading: widget.controller.busy,
             onPressed: overview.eligible ? _startSession : null,
           ),
         if (overview.latestCompletedSession != null) ...[
           AppSpacing.gapLg,
-          Text('Lần đánh giá gần nhất', style: AppTextStyles.heading2),
+          Text(
+            context.tr('level_up.hub.latestCompletedTitle'),
+            style: AppTextStyles.heading2,
+          ),
           AppSpacing.gapSm,
           Container(
             padding: AppSpacing.cardPadding,
@@ -349,8 +388,8 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
                       ),
                       AppSpacing.gapXs,
                       Text(
-                        'Trạng thái: ${sessionStatusDisplayLabel(overview.latestCompletedSession!.status)}'
-                        '${overview.latestCompletedSession!.overallScore != null ? ' · Điểm TB: ${overview.latestCompletedSession!.overallScore!.toStringAsFixed(1)}/100' : ''}',
+                        '${context.tr('level_up.hub.latestCompletedStatus', args: <String, Object?>{'status': sessionStatusDisplayLabel(overview.latestCompletedSession!.status)})}'
+                        '${overview.latestCompletedSession!.overallScore != null ? context.tr('level_up.hub.latestCompletedScoreSuffix', args: <String, Object?>{'score': overview.latestCompletedSession!.overallScore!.toStringAsFixed(1)}) : ''}',
                         style: AppTextStyles.caption.copyWith(
                           color: AppColors.grey700,
                         ),
@@ -361,7 +400,7 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
                 TextButton(
                   onPressed: () =>
                       _openResultPage(overview.latestCompletedSession!),
-                  child: const Text('Xem lại'),
+                  child: Text(context.tr('level_up.hub.review')),
                 ),
               ],
             ),
@@ -392,18 +431,36 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Phiên nâng bậc ${session.fromCefr} → ${session.toCefr}',
+                context.tr(
+                  'level_up.hub.activeSessionTitle',
+                  args: <String, Object?>{
+                    'from': session.fromCefr,
+                    'to': session.toCefr,
+                  },
+                ),
                 style: AppTextStyles.heading2,
               ),
               AppSpacing.gapXs,
               Text(
-                'Đã hoàn thành ${session.completedStagesCount}/4 kỹ năng · Hạn chót: ${formatVietnamDateTime(session.expiresAt)} (GMT+7)',
+                context.tr(
+                  'level_up.hub.activeSessionSubtitle',
+                  args: <String, Object?>{
+                    'done': session.completedStagesCount,
+                    'deadline': formatVietnamDateTime(session.expiresAt),
+                  },
+                ),
                 style: AppTextStyles.caption.copyWith(color: AppColors.grey800),
               ),
               if (awaitingRetry) ...[
                 AppSpacing.gapSm,
                 Text(
-                  'Một hoặc nhiều kỹ năng chưa đạt ngưỡng (${session.overallScore?.toStringAsFixed(1) ?? '—'}/100). Bạn có thể làm lại kỹ năng còn lượt hoặc tổng kết ngay.',
+                  context.tr(
+                    'level_up.hub.awaitingRetryNotice',
+                    args: <String, Object?>{
+                      'score':
+                          session.overallScore?.toStringAsFixed(1) ?? '—',
+                    },
+                  ),
                   style: AppTextStyles.body.copyWith(color: AppColors.error300),
                 ),
               ],
@@ -424,7 +481,7 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
           AppSpacing.gapSm,
           CustomAppButton(
             key: const Key('levelUpFinalizeBtn'),
-            text: 'Tổng kết kết quả ngay',
+            text: context.tr('level_up.hub.finalizeNow'),
             isLoading: widget.controller.busy,
             onPressed: widget.controller.busy
                 ? null
@@ -441,7 +498,7 @@ class _LevelUpHubPageState extends State<LevelUpHubPage> {
         AppSpacing.gapMd,
         CustomAppButton(
           key: const Key('levelUpAbandonBtn'),
-          text: 'Hủy phiên đánh giá',
+          text: context.tr('level_up.hub.abandonSession'),
           isSecondary: true,
           onPressed:
               widget.controller.busy ? null : () => _confirmAbandon(session),
@@ -471,12 +528,18 @@ class _HubStageCard extends StatelessWidget {
     final isInProgress = stage.status == 'IN_PROGRESS';
 
     final statusLabel = isPassed
-        ? 'Đạt (${formatStageScore(stage.score)}/100)'
+        ? context.tr(
+            'level_up.hub.stagePassed',
+            args: <String, Object?>{'score': formatStageScore(stage.score)},
+          )
         : isFailed
-        ? 'Chưa đạt (${formatStageScore(stage.score)}/100)'
+        ? context.tr(
+            'level_up.hub.stageFailed',
+            args: <String, Object?>{'score': formatStageScore(stage.score)},
+          )
         : isInProgress
-        ? 'Đang làm dở'
-        : 'Chưa bắt đầu';
+        ? context.tr('level_up.hub.stageInProgress')
+        : context.tr('level_up.hub.stageNotStarted');
 
     final badgeBg = isPassed
         ? AppColors.success0
@@ -538,7 +601,15 @@ class _HubStageCard extends StatelessWidget {
           ),
           AppSpacing.gapXs,
           Text(
-            'Đạt ≥ ${stage.passThreshold}/100 · Sàn ≥ ${stage.floorThreshold} · Đã dùng ${stage.attemptsUsed}/${stage.maxAttempts} lượt',
+            context.tr(
+              'level_up.hub.stageThresholds',
+              args: <String, Object?>{
+                'pass': stage.passThreshold,
+                'floor': stage.floorThreshold,
+                'used': stage.attemptsUsed,
+                'max': stage.maxAttempts,
+              },
+            ),
             style: AppTextStyles.caption.copyWith(color: AppColors.grey600),
           ),
           if (!isPassed) ...[
@@ -546,15 +617,24 @@ class _HubStageCard extends StatelessWidget {
             if (isFailed && stage.canRetry)
               CustomAppButton(
                 key: Key('levelUpRetryBtn_${stage.skill}'),
-                text:
-                    'Làm lại chặng (còn ${(stage.maxAttempts - stage.attemptsUsed).clamp(1, stage.maxAttempts)} lượt)',
+                text: context.tr(
+                  'level_up.hub.retryStage',
+                  args: <String, Object?>{
+                    'remaining': (stage.maxAttempts - stage.attemptsUsed)
+                        .clamp(1, stage.maxAttempts),
+                  },
+                ),
                 isSecondary: true,
                 onPressed: busy ? null : onRetry,
               )
             else if (!isFailed)
               CustomAppButton(
                 key: Key('levelUpStartBtn_${stage.skill}'),
-                text: isInProgress ? 'Tiếp tục làm bài' : 'Bắt đầu chặng',
+                text: context.tr(
+                  isInProgress
+                      ? 'level_up.hub.resumeStage'
+                      : 'level_up.hub.startStage',
+                ),
                 onPressed: busy ? null : onEnter,
               ),
           ],

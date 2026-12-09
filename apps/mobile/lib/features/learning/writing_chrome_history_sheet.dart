@@ -86,7 +86,7 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Bài đã viết · Chủ đề này',
+                              context.tr('learning.writing.history_sheet.title'),
                               style: designHeading(
                                 18,
                                 height: 1.25,
@@ -94,7 +94,13 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
                             ),
                             AppSpacing.gapH2,
                             Text(
-                              '${item.displayTitle} · ${submissions.length} lần viết',
+                              context.tr(
+                                'learning.writing.history_sheet.subtitle',
+                                args: {
+                                  'title': item.displayTitle,
+                                  'count': submissions.length,
+                                },
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: designText(
@@ -111,7 +117,9 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
                         width: 44,
                         height: 44,
                         child: IconButton(
-                          tooltip: 'Đóng',
+                          tooltip: context.tr(
+                            'learning.writing.history_sheet.close_tooltip',
+                          ),
                           padding: AppSpacing.zero,
                           onPressed: () => Navigator.of(context).pop(),
                           icon: Container(
@@ -142,7 +150,7 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
               child: SingleChildScrollView(
                 padding: AppSpacing.fromLTRB(16, 14, 16, 20),
                 child: submissions.isEmpty
-                    ? _buildEmptyState()
+                    ? _buildEmptyState(context)
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -164,7 +172,7 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
     return Container(
       padding: AppSpacing.sheetPadding,
       decoration: BoxDecoration(
@@ -176,7 +184,7 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Chưa có bài viết nào cho chủ đề này',
+            context.tr('learning.writing.history_sheet.empty_title'),
             textAlign: TextAlign.center,
             style: designText(
               15,
@@ -186,7 +194,7 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
           ),
           AppSpacing.gapH6,
           Text(
-            'Sau khi gửi bài để AI đánh giá, tất cả các lần viết của chủ đề này sẽ được lưu tại đây để bạn theo dõi tiến bộ.',
+            context.tr('learning.writing.history_sheet.empty_body'),
             textAlign: TextAlign.center,
             style: designText(13.5, color: AppColors.grey800, height: 1.45),
           ),
@@ -235,7 +243,10 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Lần ${sub.attemptNumber}',
+                      context.tr(
+                        'learning.writing.history_sheet.attempt_number',
+                        args: {'number': sub.attemptNumber},
+                      ),
                       style: designHeading(
                         14.5,
                         height: 1.25,
@@ -250,7 +261,9 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
                           borderRadius: AppRadius.xsRadius,
                         ),
                         child: Text(
-                          'Mới nhất',
+                          context.tr(
+                            'learning.writing.history_sheet.latest_badge',
+                          ),
                           style: designText(
                             11,
                             weight: FontWeight.w700,
@@ -283,7 +296,12 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
           ),
           AppSpacing.gapH4,
           Text(
-            trimmedEssay.isEmpty ? timeLabel : '$timeLabel · $words từ',
+            trimmedEssay.isEmpty
+                ? timeLabel
+                : context.tr(
+                    'learning.writing.history_sheet.time_and_words',
+                    args: {'time': timeLabel, 'count': words},
+                  ),
             style: designText(12.5, color: AppColors.grey700, height: 1.35),
           ),
           AppSpacing.gapH8,
@@ -298,7 +316,9 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
             child: Text(
               trimmedEssay.isNotEmpty
                   ? trimmedEssay
-                  : 'Không còn nội dung bài nộp này.',
+                  : context.tr(
+                      'learning.writing.history_sheet.no_essay_content',
+                    ),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: designText(13.5, color: AppColors.grey900, height: 1.48),
@@ -312,7 +332,9 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
               _SheetActionChip(
                 key: ValueKey('topicHistoryView_${sub.id}'),
                 icon: Icons.auto_awesome_rounded,
-                label: 'Xem đánh giá AI',
+                label: context.tr(
+                  'learning.writing.history_sheet.view_ai_eval',
+                ),
                 primary: true,
                 onTap: () => Navigator.of(context).pop(
                   WritingHistorySheetAction(
@@ -325,7 +347,9 @@ class _WritingTopicHistorySheetContent extends StatelessWidget {
                 _SheetActionChip(
                   key: ValueKey('topicHistoryLoad_${sub.id}'),
                   icon: Icons.replay_rounded,
-                  label: 'Đưa vào khung viết',
+                  label: context.tr(
+                    'learning.writing.history_sheet.load_into_editor',
+                  ),
                   primary: false,
                   onTap: () => Navigator.of(context).pop(
                     WritingHistorySheetAction(

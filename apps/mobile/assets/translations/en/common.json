@@ -1,0 +1,76 @@
+{
+  "actions": {
+    "retry": "Retry",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "delete": "Delete",
+    "logout": "Log out",
+    "viewAll": "View all",
+    "all": "All",
+    "selectItem": "Select an item"
+  },
+  "status": {
+    "loading": "Loading…",
+    "loadingApp": "Loading application",
+    "syncing": "Syncing latest data",
+    "unselected": "Not selected"
+  },
+  "language": {
+    "title": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "viShort": "VI",
+    "enShort": "EN",
+    "chooseTitle": "Choose display language",
+    "chooseSubtitle": "Applies to the app interface. English learning content stays unchanged."
+  },
+  "time": {
+    "minutes": "{minutes} min",
+    "minutesHours": "{minutes} min ({hours} hr)",
+    "minutesHoursMinutes": "{minutes} min ({hours}h{rem})",
+    "recordedMinutes": "{minutes} min recorded"
+  },
+  "history": {
+    "confirmDeleteTitle": "Delete {count} {itemLabel} from {destinationLabel}?",
+    "moreItems": "And {count} more {itemLabel}",
+    "deleteCount": "Delete {count} {itemLabel}",
+    "exitSelection": "Exit selection mode",
+    "selectToDelete": "Select {itemLabel} to delete",
+    "selectItemLabel": "Select {itemLabel} {title}",
+    "noneSelected": "No {itemLabel} selected",
+    "selectedCount": "Selected {count} {itemLabel}",
+    "defaultRetention": "Recorded scores and learning progress will be kept.",
+    "defaultItemLabel": "items",
+    "defaultDestinationLabel": "history",
+    "deletedMessage": "Removed {count} {itemLabel} from {destinationLabel}"
+  },
+  "shared": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "passage": "Passage",
+    "closePassage": "Close passage",
+    "backToQuestion": "Back to question",
+    "wordCount": "{count} words",
+    "lookupHint": "Long-press a word or drag to look up meaning",
+    "evidenceInPassage": "Evidence in passage",
+    "answerLabel": "Option {letter}",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "correctAnswer": "Answer",
+    "yourChoice": "Your choice",
+    "correctBadge": "Correct answer",
+    "correctAndYourChoice": "Correct answer · Your choice",
+    "answerSemantic": "Option {letter}: {text}",
+    "readingProgress": "Reading progress",
+    "listeningProgress": "Listening progress",
+    "observeImage": "Inspect image",
+    "closeZoomImage": "Close zoomed image",
+    "zoomedImageSemantic": "Zoomed illustration",
+    "pinchOrDragHint": "Pinch or drag to zoom in on details.",
+    "levelLabel": "Level {level}"
+  }
+}

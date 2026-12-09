@@ -58,10 +58,10 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
         : 0.0;
     showAppFeedback(
       navigatorContext,
-      'Đã ẩn Từ điển nổi',
+      navigatorContext.tr('learning.preview.dictionaryHidden'),
       icon: Icons.visibility_off_outlined,
       bottomInset: bottomInset,
-      actionLabel: 'Hoàn tác',
+      actionLabel: navigatorContext.tr('learning.preview.undo'),
       onAction: () => unawaited(offlineDictionary.setBubbleEnabled(true)),
     );
   }
@@ -182,7 +182,13 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
             final highlights = <String>[
               ...result.improvementSteps.take(3),
               if (result.feedback.isNotEmpty)
-                'Gợi ý sửa: "${result.feedback.first.originalSentence}" → "${result.feedback.first.suggestion}"',
+                AppLocalizations.current.tr(
+                  'learning.preview.tutorSuggestionPrefix',
+                  args: <String, Object?>{
+                    'original': result.feedback.first.originalSentence,
+                    'suggestion': result.feedback.first.suggestion,
+                  },
+                ),
             ];
             final detailedErrors = result.feedback
                 .take(5)
@@ -202,8 +208,10 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
                 highlights: highlights,
                 submittedText: essay.trim(),
                 detailedErrors: detailedErrors,
-                followUpPrompt:
-                    'Giải thích kỹ hơn các lỗi ngữ pháp tiếng Anh và cách cải thiện cho bài viết tiếng Anh "${card.title}" giúp mình.',
+                followUpPrompt: AppLocalizations.current.tr(
+                  'learning.preview.aiTutorWritingFollowUp',
+                  args: <String, Object?>{'title': card.title},
+                ),
               ),
             );
           },
@@ -354,10 +362,10 @@ extension _LearningPreviewAiTutor on _LearningPreviewState {
         : 0.0;
     showAppFeedback(
       navigatorContext,
-      'Đã ẩn Trợ lý LingoRoad',
+      navigatorContext.tr('learning.preview.aiTutorHidden'),
       icon: Icons.visibility_off_outlined,
       bottomInset: bottomInset,
-      actionLabel: 'Hoàn tác',
+      actionLabel: navigatorContext.tr('learning.preview.undo'),
       onAction: () => unawaited(ctrl.setBubbleEnabled(true)),
     );
   }

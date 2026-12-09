@@ -20,11 +20,17 @@ class LevelEvaluation {
   String get labelVi {
     switch (status) {
       case LevelEvaluationStatus.exceedsExpectations:
-        return 'Vượt kỳ vọng';
+        return AppLocalizations.current.tr(
+          'learning.writing.models.exceeds_expectations',
+        );
       case LevelEvaluationStatus.meetsExpectations:
-        return 'Đạt chuẩn kỳ vọng';
+        return AppLocalizations.current.tr(
+          'learning.writing.models.meets_expectations',
+        );
       case LevelEvaluationStatus.needsImprovement:
-        return 'Cần cải thiện thêm';
+        return AppLocalizations.current.tr(
+          'learning.writing.models.needs_improvement',
+        );
     }
   }
 
@@ -79,11 +85,17 @@ class GrammarChecklistItem {
   String get statusLabelVi {
     switch (status) {
       case GrammarStatus.mastered:
-        return 'Đã áp dụng tốt';
+        return AppLocalizations.current.tr(
+          'learning.writing.models.grammar_mastered',
+        );
       case GrammarStatus.attemptedWithErrors:
-        return 'Có cố gắng nhưng sai lỗi';
+        return AppLocalizations.current.tr(
+          'learning.writing.models.grammar_attempted_with_errors',
+        );
       case GrammarStatus.notUsed:
-        return 'Chưa sử dụng';
+        return AppLocalizations.current.tr(
+          'learning.writing.models.grammar_not_used',
+        );
     }
   }
 
@@ -286,9 +298,13 @@ class WritingEvaluationResult {
           : LevelEvaluationStatus.needsImprovement;
       levelEval = LevelEvaluation(
         status: status,
-        summaryVi: 'Bài viết đạt chuẩn mức độ $cefr.',
-        encouragementVi:
-            'Tiếp tục rèn luyện để nâng cao kỹ năng diễn đạt tự nhiên!',
+        summaryVi: AppLocalizations.current.tr(
+          'learning.writing.models.fallback_summary',
+          args: {'cefr': cefr},
+        ),
+        encouragementVi: AppLocalizations.current.tr(
+          'learning.writing.models.fallback_encouragement',
+        ),
       );
     }
 

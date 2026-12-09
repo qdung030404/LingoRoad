@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -41,19 +42,22 @@ class DictionarySettingsTile extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.grey0,
         surfaceTintColor: AppColors.transparent,
-        title: const Text('Xóa gói từ điển ngoại tuyến?'),
+        title: Text(ctx.tr('dictionary.settings.deleteDialogTitle')),
         content: Text(
-          'Hành động này sẽ giải phóng $sizeLabel bộ nhớ (gồm dữ liệu tra từ & dịch câu) và tắt nút từ điển nổi. Bạn có thể tải lại bất cứ lúc nào.',
+          ctx.tr(
+            'dictionary.settings.deleteDialogBody',
+            args: {'size': sizeLabel},
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Hủy'),
+            child: Text(ctx.tr('dictionary.settings.cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: TextButton.styleFrom(foregroundColor: ProfilePalette.danger),
-            child: const Text('Xóa gói'),
+            child: Text(ctx.tr('dictionary.settings.deleteConfirm')),
           ),
         ],
       ),
@@ -73,20 +77,29 @@ class DictionarySettingsTile extends StatelessWidget {
         final busy = controller.isBusy;
 
         final subtitle = switch (controller.state) {
-          DictionaryPackState.downloading =>
-            'Đang tải gói (${(controller.downloadProgress * 100).round()}%)…',
-          DictionaryPackState.verifying => 'Đang kiểm tra toàn vẹn…',
-          DictionaryPackState.extracting => 'Đang giải nén dữ liệu…',
-          DictionaryPackState.checking => 'Đang kiểm tra gói…',
-          DictionaryPackState.ready =>
-            'Anh ↔ Việt · ${formatDictionaryBytes(controller.installedBytes)}',
-          DictionaryPackState.error => 'Tải thất bại · Chạm để thử lại',
-          DictionaryPackState.notInstalled => 'Chạm để tải gói Anh ↔ Việt',
+          DictionaryPackState.downloading => context.tr(
+            'dictionary.settings.statusDownloading',
+            args: {'percent': (controller.downloadProgress * 100).round()},
+          ),
+          DictionaryPackState.verifying =>
+            context.tr('dictionary.settings.statusVerifying'),
+          DictionaryPackState.extracting =>
+            context.tr('dictionary.settings.statusExtracting'),
+          DictionaryPackState.checking =>
+            context.tr('dictionary.settings.statusChecking'),
+          DictionaryPackState.ready => context.tr(
+            'dictionary.settings.statusReady',
+            args: {'size': formatDictionaryBytes(controller.installedBytes)},
+          ),
+          DictionaryPackState.error =>
+            context.tr('dictionary.settings.statusError'),
+          DictionaryPackState.notInstalled =>
+            context.tr('dictionary.settings.statusNotInstalled'),
         };
 
         return Semantics(
           toggled: enabled,
-          label: 'Từ điển ngoại tuyến',
+          label: context.tr('dictionary.settings.title'),
           child: InkWell(
             key: const Key('dictionarySettingsTile'),
             onTap: () => unawaited(_handleToggle(context)),
@@ -117,7 +130,7 @@ class DictionarySettingsTile extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Từ điển ngoại tuyến',
+                            context.tr('dictionary.settings.title'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: designText(
@@ -161,7 +174,9 @@ class DictionarySettingsTile extends StatelessWidget {
                                         borderRadius: AppRadius.xsRadius,
                                       ),
                                       child: Text(
-                                        'Cập nhật',
+                                        context.tr(
+                                          'dictionary.settings.updateBadge',
+                                        ),
                                         style: designText(
                                           AppTextSizes.xsLg,
                                           weight: FontWeight.w700,
@@ -179,7 +194,7 @@ class DictionarySettingsTile extends StatelessWidget {
                     if (installed && !busy) ...[
                       AppSpacing.gapW6,
                       Tooltip(
-                        message: 'Xóa gói từ điển',
+                        message: context.tr('dictionary.settings.deleteTooltip'),
                         child: Material(
                           color: AppColors.grey50,
                           borderRadius: AppRadius.smRadius,

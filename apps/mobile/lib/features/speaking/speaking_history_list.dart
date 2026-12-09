@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -43,12 +44,13 @@ class SpeakingHistoryList extends StatefulWidget {
     required this.hide,
     required this.describe,
     required this.open,
-    this.errorMessage = 'Chưa tải được lịch sử. Hãy thử lại.',
+    this.errorMessage,
     this.filter,
     this.onBack,
   });
 
-  final String title, emptyMessage, errorMessage;
+  final String title, emptyMessage;
+  final String? errorMessage;
   final bool Function() active;
   final Future<Json> Function(String? cursor) loadPage;
   final Future<void> Function(List<String>) hide;
@@ -89,7 +91,10 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
       });
     } catch (_) {
       if (mounted && widget.active()) {
-        setState(() => _error = widget.errorMessage);
+        setState(
+          () => _error =
+              widget.errorMessage ?? context.tr('speaking.history.loadError'),
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -107,7 +112,7 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
     final confirmed = await confirmHistoryHide(
       context,
       count: count,
-      retentionMessage: 'Điểm, tiến độ và bản thu đã lưu vẫn được giữ.',
+      retentionMessage: context.tr('speaking.history.retentionMessage'),
       preview: [
         for (final entry in entries.take(2))
           (title: entry.title, date: entry.dateLabel(compact: true)),
@@ -134,7 +139,7 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
           content: Text(
             error is ApiFailure
                 ? error.message
-                : 'Chưa xóa được lượt luyện. Hãy thử lại.',
+                : context.tr('speaking.history.deleteError'),
           ),
         ),
       );
@@ -148,7 +153,9 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
     if (!widget.active()) {
       return FigmaPage(
         title: widget.title,
-        child: const Center(child: Text('Phiên đăng nhập đã thay đổi.')),
+        child: Center(
+          child: Text(context.tr('errors.api.sessionChanged')),
+        ),
       );
     }
     final duration = MediaQuery.disableAnimationsOf(context)
@@ -171,7 +178,7 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
                 2,
         headerPadding: AppSpacing.horizontal12,
         leading: IconButton(
-          tooltip: 'Quay lại',
+          tooltip: context.tr('common.actions.back'),
           icon: const HistoryIcon(HistoryIcon.back),
           onPressed: _hiding
               ? null
@@ -222,7 +229,7 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
                   onPressed: _hiding
                       ? null
                       : () => _load(more: _selecting && _cursor != null),
-                  child: const Text('Thử lại'),
+                  child: Text(context.tr('common.actions.retry')),
                 ),
               ],
               if (!_loading && _error == null && _entries.isEmpty)
@@ -236,7 +243,7 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
               if (!_loading && _cursor != null)
                 TextButton(
                   onPressed: _hiding ? null : () => _load(more: true),
-                  child: const Text('Xem thêm'),
+                  child: Text(context.tr('speaking.history.loadMore')),
                 ),
             ],
           ),

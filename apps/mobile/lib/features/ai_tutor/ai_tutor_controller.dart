@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../dictionary/offline_dictionary_controller.dart';
 import '../dictionary/offline_dictionary_models.dart';
 import '../dictionary/offline_sentence_translator.dart';
@@ -101,11 +102,17 @@ class AiTutorController extends ChangeNotifier {
     final recent = recentDictionaryLookupWords;
     if (recent.length < 2) return suggestions;
     final sample = recent.take(5).toList();
+    final l10n = AppLocalizations.current;
     final recentChip = TutorSuggestion(
       id: 'recent_lookup_drill',
-      label: 'Ôn ${sample.length} từ vừa tra',
-      prompt:
-          'Tạo giúp mình 1 đoạn truyện ngắn điền từ để ôn các từ mình vừa tra từ điển gần đây: ${sample.join(', ')}.',
+      label: l10n.tr(
+        'ai_tutor.suggestions.recentLookupLabel',
+        args: {'count': sample.length},
+      ),
+      prompt: l10n.tr(
+        'ai_tutor.suggestions.recentLookupPrompt',
+        args: {'words': sample.join(', ')},
+      ),
       quickAction: 'FSRS_STORY_DRILL',
     );
     return [recentChip, ...suggestions.where((s) => s.id != recentChip.id)];
@@ -164,7 +171,7 @@ class AiTutorController extends ChangeNotifier {
   List<TutorBookmarkItem> bookmarks = [];
   String? activeSessionId;
   List<TutorMessage> messages = [];
-  List<TutorSuggestion> suggestions = _defaultSuggestions;
+  List<TutorSuggestion> suggestions = _buildDefaultSuggestions();
   String currentCefr = 'A1';
   int remainingDailyQuota = 30;
   int dailyLimit = 30;
@@ -197,57 +204,59 @@ class AiTutorController extends ChangeNotifier {
   int _sessionSeq = 0;
   int _messageSeq = 0;
 
-  static const List<TutorSuggestion> _defaultSuggestions = [
-    TutorSuggestion(
-      id: 'review_yesterday',
-      label: 'Ôn bài hôm qua',
-      prompt: 'Kiểm tra giúp mình bài đã học hôm trước hoặc từ vựng cần ôn.',
-      quickAction: 'REVIEW_YESTERDAY',
-    ),
-    TutorSuggestion(
-      id: 'fsrs_story_drill',
-      label: 'Ôn từ hay quên (Truyện ngắn)',
-      prompt:
-          'Tạo giúp mình 1 đoạn truyện ngắn điền từ từ những từ vựng mình hay quên hoặc cần ôn tập.',
-      quickAction: 'FSRS_STORY_DRILL',
-    ),
-    TutorSuggestion(
-      id: 'deck_generate',
-      label: 'Tạo bộ từ chủ đề',
-      prompt: 'Tạo giúp mình một bộ từ vựng theo chủ đề phù hợp trình độ.',
-      quickAction: 'DECK_GENERATE',
-    ),
-    TutorSuggestion(
-      id: 'translate_drill',
-      label: 'Luyện dịch câu',
-      prompt: 'Cho mình 1 câu tiếng Việt sát thực tế để mình luyện dịch sang tiếng Anh.',
-      quickAction: 'TRANSLATE_DRILL',
-    ),
-    TutorSuggestion(
-      id: 'text_roleplay',
-      label: 'Roleplay nhắn tin',
-      prompt: 'Luyện hội thoại nhắn tin tiếng Anh theo tình huống thực tế.',
-      quickAction: 'TEXT_ROLEPLAY',
-    ),
-    TutorSuggestion(
-      id: 'lesson_recommend',
-      label: 'Hôm nay nên học gì?',
-      prompt: 'Hôm nay mình nên học bài nào phù hợp với trình độ hiện tại?',
-      quickAction: 'LESSON_RECOMMEND',
-    ),
-    TutorSuggestion(
-      id: 'vocab_explain',
-      label: 'Giải thích từ vựng',
-      prompt: 'Giải thích giúp mình một từ vựng hữu ích theo trình độ hiện tại.',
-      quickAction: 'VOCAB_EXPLAIN',
-    ),
-    TutorSuggestion(
-      id: 'practice_prompt',
-      label: 'Tạo đề Viết / Nói',
-      prompt: 'Tạo đề luyện Viết hoặc Nói phù hợp với trình độ hiện tại.',
-      quickAction: 'PRACTICE_PROMPT',
-    ),
-  ];
+  static List<TutorSuggestion> _buildDefaultSuggestions() {
+    final l10n = AppLocalizations.current;
+    return [
+      TutorSuggestion(
+        id: 'review_yesterday',
+        label: l10n.tr('ai_tutor.suggestions.reviewYesterdayLabel'),
+        prompt: l10n.tr('ai_tutor.suggestions.reviewYesterdayPrompt'),
+        quickAction: 'REVIEW_YESTERDAY',
+      ),
+      TutorSuggestion(
+        id: 'fsrs_story_drill',
+        label: l10n.tr('ai_tutor.suggestions.fsrsStoryLabel'),
+        prompt: l10n.tr('ai_tutor.suggestions.fsrsStoryPrompt'),
+        quickAction: 'FSRS_STORY_DRILL',
+      ),
+      TutorSuggestion(
+        id: 'deck_generate',
+        label: l10n.tr('ai_tutor.suggestions.deckGenerateLabel'),
+        prompt: l10n.tr('ai_tutor.suggestions.deckGeneratePrompt'),
+        quickAction: 'DECK_GENERATE',
+      ),
+      TutorSuggestion(
+        id: 'translate_drill',
+        label: l10n.tr('ai_tutor.suggestions.translateDrillLabel'),
+        prompt: l10n.tr('ai_tutor.suggestions.translateDrillPrompt'),
+        quickAction: 'TRANSLATE_DRILL',
+      ),
+      TutorSuggestion(
+        id: 'text_roleplay',
+        label: l10n.tr('ai_tutor.suggestions.textRoleplayLabel'),
+        prompt: l10n.tr('ai_tutor.suggestions.textRoleplayPrompt'),
+        quickAction: 'TEXT_ROLEPLAY',
+      ),
+      TutorSuggestion(
+        id: 'lesson_recommend',
+        label: l10n.tr('ai_tutor.suggestions.lessonRecommendLabel'),
+        prompt: l10n.tr('ai_tutor.suggestions.lessonRecommendPrompt'),
+        quickAction: 'LESSON_RECOMMEND',
+      ),
+      TutorSuggestion(
+        id: 'vocab_explain',
+        label: l10n.tr('ai_tutor.suggestions.vocabExplainLabel'),
+        prompt: l10n.tr('ai_tutor.suggestions.vocabExplainPrompt'),
+        quickAction: 'VOCAB_EXPLAIN',
+      ),
+      TutorSuggestion(
+        id: 'practice_prompt',
+        label: l10n.tr('ai_tutor.suggestions.practicePromptLabel'),
+        prompt: l10n.tr('ai_tutor.suggestions.practicePromptPrompt'),
+        quickAction: 'PRACTICE_PROMPT',
+      ),
+    ];
+  }
 
   bool get active => !_disposed && isCurrent();
 
@@ -522,15 +531,22 @@ class AiTutorController extends ChangeNotifier {
       if (sessions.any((s) => s.id == sessionId)) return;
 
       final now = _nowProvider().toUtc();
+      final l10n = AppLocalizations.current;
       final digestMsg = TutorMessage(
         id: 'd_${digest.weekKey}',
         isUser: false,
-        text: 'Tổng kết học tập tuần ${digest.weekKey} của bạn đã sẵn sàng!',
+        text: l10n.tr(
+          'ai_tutor.digest.readyMessage',
+          args: {'weekKey': digest.weekKey},
+        ),
         weeklyDigestCard: digest,
       );
       final digestSession = TutorChatSession(
         id: sessionId,
-        title: 'Tổng kết tuần ${digest.weekKey}',
+        title: l10n.tr(
+          'ai_tutor.digest.sessionTitle',
+          args: {'weekKey': digest.weekKey},
+        ),
         createdAtUtc: now,
         updatedAtUtc: now,
         messages: [digestMsg],
@@ -611,8 +627,10 @@ class AiTutorController extends ChangeNotifier {
           isUser: false,
           isOfflineAnswer: true,
           deepAiFollowUpWord: detail.word,
-          text:
-              'Đã tra nhanh “${detail.word}” từ gói Từ điển ngoại tuyến (0 lượt AI). Bấm bên dưới nếu bạn muốn AI phân tích sâu cách dùng & từ đồng nghĩa nhé.',
+          text: AppLocalizations.current.tr(
+            'ai_tutor.offline.quickLookupReply',
+            args: {'word': detail.word},
+          ),
           vocabCard: _vocabCardFromDictionaryDetail(detail),
         );
         _commitToActiveSession([...messages, userMsg, botMsg]);
@@ -793,7 +811,7 @@ class AiTutorController extends ChangeNotifier {
       } else {
         errorMessage = e is ApiFailure
             ? e.message
-            : 'Không thể kết nối Trợ lý AI. Vui lòng thử lại.';
+            : AppLocalizations.current.tr('ai_tutor.errors.connectFailed');
       }
     } finally {
       if (active) {

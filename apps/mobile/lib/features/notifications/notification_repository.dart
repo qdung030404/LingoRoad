@@ -1,4 +1,5 @@
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'notification_models.dart';
 
 abstract class NotificationRepository {
@@ -34,8 +35,8 @@ class ApiNotificationRepository implements NotificationRepository {
     final res = await api.request('PATCH', '/notifications/$encodedId/read');
     final rawItem = res['item'];
     if (rawItem is! Map) {
-      throw const ApiFailure(
-        'Phản hồi thông báo không hợp lệ.',
+      throw ApiFailure(
+        AppLocalizations.current.tr('notifications.errors.invalidResponse'),
         code: 'NOTIFICATION_RESPONSE_INVALID',
       );
     }
@@ -77,39 +78,39 @@ class PreviewNotificationRepository implements NotificationRepository {
   final _hiddenIds = <String>{};
   late final List<AppNotification> _items;
 
-  static List<AppNotification> _defaultPreviewItems(DateTime now) => [
-    AppNotification(
-      id: 'preview-daily-plan',
-      type: AppNotificationType.dailyPlanReady,
-      title: 'Lộ trình mẫu hôm nay đã sẵn sàng',
-      body:
-          'Đây là thông báo xem thử. Mở lộ trình mẫu để xem các bài học gợi ý theo ngày.',
-      targetType: AppNotificationTargetType.dailyPlan,
-      targetPayload: const {'preview': true},
-      createdAt: now.subtract(const Duration(minutes: 15)),
-    ),
-    AppNotification(
-      id: 'preview-vocab-due',
-      type: AppNotificationType.vocabularyReviewDue,
-      title: 'Từ vựng mẫu đến hạn ôn tập',
-      body:
-          'Bản xem thử có 5 thẻ từ mẫu giúp bạn trải nghiệm tính năng ôn tập ngắt quãng.',
-      targetType: AppNotificationTargetType.vocabularyReview,
-      targetPayload: const {'preview': true, 'needsReviewCount': 5},
-      createdAt: now.subtract(const Duration(hours: 2)),
-    ),
-    AppNotification(
-      id: 'preview-daily-goal',
-      type: AppNotificationType.dailyGoalMet,
-      title: 'Ví dụ thông báo đạt mục tiêu ngày',
-      body:
-          'Khi đăng nhập và hoàn thành thời lượng học mỗi ngày, LingoRoad sẽ ghi nhận thành tích tại đây.',
-      targetType: AppNotificationTargetType.dailyPlan,
-      targetPayload: const {'preview': true},
-      readAt: now.subtract(const Duration(hours: 20)),
-      createdAt: now.subtract(const Duration(days: 1)),
-    ),
-  ];
+  static List<AppNotification> _defaultPreviewItems(DateTime now) {
+    final l10n = AppLocalizations.current;
+    return [
+      AppNotification(
+        id: 'preview-daily-plan',
+        type: AppNotificationType.dailyPlanReady,
+        title: l10n.tr('notifications.preview.dailyPlanTitle'),
+        body: l10n.tr('notifications.preview.dailyPlanBody'),
+        targetType: AppNotificationTargetType.dailyPlan,
+        targetPayload: const {'preview': true},
+        createdAt: now.subtract(const Duration(minutes: 15)),
+      ),
+      AppNotification(
+        id: 'preview-vocab-due',
+        type: AppNotificationType.vocabularyReviewDue,
+        title: l10n.tr('notifications.preview.vocabDueTitle'),
+        body: l10n.tr('notifications.preview.vocabDueBody'),
+        targetType: AppNotificationTargetType.vocabularyReview,
+        targetPayload: const {'preview': true, 'needsReviewCount': 5},
+        createdAt: now.subtract(const Duration(hours: 2)),
+      ),
+      AppNotification(
+        id: 'preview-daily-goal',
+        type: AppNotificationType.dailyGoalMet,
+        title: l10n.tr('notifications.preview.dailyGoalTitle'),
+        body: l10n.tr('notifications.preview.dailyGoalBody'),
+        targetType: AppNotificationTargetType.dailyPlan,
+        targetPayload: const {'preview': true},
+        readAt: now.subtract(const Duration(hours: 20)),
+        createdAt: now.subtract(const Duration(days: 1)),
+      ),
+    ];
+  }
 
   int get _unreadCount => _items
       .where((item) => item.isUnread && !_hiddenIds.contains(item.id))
@@ -154,8 +155,8 @@ class PreviewNotificationRepository implements NotificationRepository {
   Future<({AppNotification item, int unreadCount})> markRead(String id) async {
     final index = _items.indexWhere((item) => item.id == id);
     if (index == -1 || _hiddenIds.contains(id)) {
-      throw const ApiFailure(
-        'Không tìm thấy thông báo.',
+      throw ApiFailure(
+        AppLocalizations.current.tr('notifications.errors.notFound'),
         code: 'NOTIFICATION_NOT_FOUND',
         status: 404,
       );

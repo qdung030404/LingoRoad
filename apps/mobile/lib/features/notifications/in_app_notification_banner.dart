@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -321,7 +322,7 @@ class _InAppNotificationBannerHostState
                     ),
                     IconButton(
                       key: const Key('inAppNotificationBannerClose'),
-                      tooltip: 'Đóng thông báo',
+                      tooltip: context.tr('notifications.closeTooltip'),
                       constraints: const BoxConstraints(
                         minWidth: 48,
                         minHeight: 48,

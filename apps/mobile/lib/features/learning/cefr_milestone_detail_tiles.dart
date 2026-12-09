@@ -5,25 +5,70 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
     final String lvl = widget.milestoneCefr;
     return switch (skill) {
       _MilestoneFilter.grammar => <(String, String, String, bool)>[
-        ('g1', 'Cấu trúc trọng tâm $lvl · Phần 1', 'Grammar Focus $lvl', lvl == 'A1'),
-        ('g2', 'Cấu trúc trọng tâm $lvl · Phần 2', 'Sentence Patterns $lvl', false),
+        (
+          'g1',
+          AppLocalizations.current.tr('learning.cefr.sampleGrammar1', args: <String, Object?>{'level': lvl}),
+          'Grammar Focus $lvl',
+          lvl == 'A1',
+        ),
+        (
+          'g2',
+          AppLocalizations.current.tr('learning.cefr.sampleGrammar2', args: <String, Object?>{'level': lvl}),
+          'Sentence Patterns $lvl',
+          false,
+        ),
       ],
       _MilestoneFilter.vocabulary => <(String, String, String, bool)>[
-        ('v1', 'Từ vựng cốt lõi $lvl', '20 từ vựng', lvl == 'A1'),
-        ('v2', 'Cụm từ giao tiếp $lvl', '16 từ vựng', false),
+        (
+          'v1',
+          AppLocalizations.current.tr('learning.cefr.sampleVocab1', args: <String, Object?>{'level': lvl}),
+          AppLocalizations.current.tr('learning.cefr.wordCount', args: <String, Object?>{'count': 20}),
+          lvl == 'A1',
+        ),
+        (
+          'v2',
+          AppLocalizations.current.tr('learning.cefr.sampleVocab2', args: <String, Object?>{'level': lvl}),
+          AppLocalizations.current.tr('learning.cefr.wordCount', args: <String, Object?>{'count': 16}),
+          false,
+        ),
       ],
       _MilestoneFilter.listening => <(String, String, String, bool)>[
-        ('l1', 'Nghe hiểu ngữ cảnh $lvl', 'Nghe · 8 phút', false),
+        (
+          'l1',
+          AppLocalizations.current.tr('learning.cefr.sampleListening1', args: <String, Object?>{'level': lvl}),
+          AppLocalizations.current.tr('learning.cefr.sampleListeningSub', args: <String, Object?>{'minutes': 8}),
+          false,
+        ),
       ],
       _MilestoneFilter.speaking => <(String, String, String, bool)>[
-        ('s1', 'Hội thoại chủ đề $lvl', 'Hội thoại AI', false),
-        ('s2', 'Luyện phát âm câu mẫu $lvl', 'Luyện phát âm', false),
+        (
+          's1',
+          AppLocalizations.current.tr('learning.cefr.sampleSpeaking1', args: <String, Object?>{'level': lvl}),
+          AppLocalizations.current.tr('learning.cefr.speakingSubTopic'),
+          false,
+        ),
+        (
+          's2',
+          AppLocalizations.current.tr('learning.cefr.sampleSpeaking2', args: <String, Object?>{'level': lvl}),
+          AppLocalizations.current.tr('learning.cefr.speakingSubReadAloud'),
+          false,
+        ),
       ],
       _MilestoneFilter.reading => <(String, String, String, bool)>[
-        ('r1', 'Đọc hiểu đoạn văn $lvl', 'Đọc · 9 phút', lvl == 'A1'),
+        (
+          'r1',
+          AppLocalizations.current.tr('learning.cefr.sampleReading1', args: <String, Object?>{'level': lvl}),
+          AppLocalizations.current.tr('learning.cefr.sampleReadingSub', args: <String, Object?>{'minutes': 9}),
+          lvl == 'A1',
+        ),
       ],
       _MilestoneFilter.writing => <(String, String, String, bool)>[
-        ('w1', 'Bài viết thực hành $lvl', 'Email · 80–120 từ', false),
+        (
+          'w1',
+          AppLocalizations.current.tr('learning.cefr.sampleWriting1', args: <String, Object?>{'level': lvl}),
+          AppLocalizations.current.tr('learning.cefr.sampleWritingSub', args: <String, Object?>{'min': 80, 'max': 120}),
+          false,
+        ),
       ],
     };
   }
@@ -43,18 +88,21 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
           status: milestoneLocked
               ? _lockedMilestonePill
               : (done
-                    ? const _StatusPillSpec(
-                        'Đã xong',
+                    ? _StatusPillSpec(
+                        context.tr('learning.cefr.statusDone'),
                         _MilestoneStatusTone.positive,
                       )
-                    : const _StatusPillSpec(
-                        'Sẵn sàng',
+                    : _StatusPillSpec(
+                        context.tr('learning.cefr.statusReady'),
                         _MilestoneStatusTone.neutral,
                       )),
           onTap: milestoneLocked
               ? _showLockedMilestoneMessage
               : () => _showSheetMessage(
-                  'Nội dung minh họa cho mốc ${widget.milestoneCefr}.',
+                  context.tr(
+                    'learning.cefr.sampleMessage',
+                    args: <String, Object?>{'level': widget.milestoneCefr},
+                  ),
                 ),
         ),
     ];
@@ -75,7 +123,10 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
           title: t.titleVi,
           subtitle: t.titleEn.trim().isNotEmpty
               ? t.titleEn.trim()
-              : 'Ngữ pháp · ${t.cefrLevel}',
+              : context.tr(
+                  'learning.cefr.grammarLevelPrefix',
+                  args: <String, Object?>{'level': t.cefrLevel},
+                ),
           status: milestoneLocked
               ? _lockedMilestonePill
               : _grammarStatus(t.learnerStatus),
@@ -103,10 +154,13 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
           visual: visual,
           title: l.title,
           subtitle: l.minutes > 0
-              ? 'Từ vựng · ${l.minutes} phút'
+              ? context.tr(
+                  'learning.cefr.vocabMinutes',
+                  args: <String, Object?>{'minutes': l.minutes},
+                )
               : (l.description.trim().isNotEmpty
                     ? l.description.trim()
-                    : 'Bài từ vựng'),
+                    : context.tr('learning.cefr.vocabLessonFallback')),
           locked: milestoneLocked,
           status: milestoneLocked
               ? _lockedMilestonePill
@@ -134,20 +188,27 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
               visual: visual,
               title: titleVi.isNotEmpty
                   ? titleVi
-                  : (titleEn.isNotEmpty ? titleEn : 'Chủ đề từ vựng'),
+                  : (titleEn.isNotEmpty
+                        ? titleEn
+                        : context.tr('learning.cefr.vocabTopicFallback')),
               subtitle: totalWords > 0
-                  ? '$totalWords từ vựng'
-                  : (titleEn.isNotEmpty ? titleEn : 'Chủ đề từ vựng'),
+                  ? context.tr(
+                      'learning.cefr.wordCount',
+                      args: <String, Object?>{'count': totalWords},
+                    )
+                  : (titleEn.isNotEmpty
+                        ? titleEn
+                        : context.tr('learning.cefr.vocabTopicFallback')),
               locked: milestoneLocked,
               status: milestoneLocked
                   ? _lockedMilestonePill
                   : (saved
-                        ? const _StatusPillSpec(
-                            'Đã lưu',
+                        ? _StatusPillSpec(
+                            context.tr('learning.cefr.statusSaved'),
                             _MilestoneStatusTone.positive,
                           )
-                        : const _StatusPillSpec(
-                            'Sẵn sàng',
+                        : _StatusPillSpec(
+                            context.tr('learning.cefr.statusReady'),
                             _MilestoneStatusTone.neutral,
                           )),
               onTap: milestoneLocked
@@ -175,7 +236,13 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
           visual: visual,
           title: l.title,
           subtitle: l.minutes > 0
-              ? '$skillPrefix · ${l.minutes} phút'
+              ? context.tr(
+                  'learning.cefr.skillMinutes',
+                  args: <String, Object?>{
+                    'skill': skillPrefix,
+                    'minutes': l.minutes,
+                  },
+                )
               : (l.description.trim().isNotEmpty
                     ? l.description.trim()
                     : skillPrefix),
@@ -201,7 +268,7 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
         context,
         fallbackLessons,
         _MilestoneFilter.speaking,
-        'Nói',
+        context.tr('learning.cefr.skillSpeak'),
       );
     }
     final _SkillVisual visual = _skillVisuals[_MilestoneFilter.speaking]!;
@@ -219,12 +286,12 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
           status: milestoneLocked
               ? _lockedMilestonePill
               : (_isSpeakingPracticed(item)
-                    ? const _StatusPillSpec(
-                        'Đã luyện',
+                    ? _StatusPillSpec(
+                        context.tr('learning.cefr.statusPracticed'),
                         _MilestoneStatusTone.positive,
                       )
-                    : const _StatusPillSpec(
-                        'Sẵn sàng',
+                    : _StatusPillSpec(
+                        context.tr('learning.cefr.statusReady'),
                         _MilestoneStatusTone.neutral,
                       )),
           onTap: milestoneLocked
@@ -247,7 +314,7 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
         context,
         fallbackLessons,
         _MilestoneFilter.writing,
-        'Viết',
+        context.tr('learning.cefr.skillWrite'),
       );
     }
     final _SkillVisual visual = _skillVisuals[_MilestoneFilter.writing]!;
@@ -263,8 +330,14 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
               tileKey: Key('milestoneWriting_${item.id}'),
               visual: visual,
               title: item.displayTitle,
-              subtitle:
-                  '${item.taskPillLabel} · ${item.minWords}–${item.maxWords} từ',
+              subtitle: context.tr(
+                'learning.cefr.writingWordRange',
+                args: <String, Object?>{
+                  'pill': item.taskPillLabel,
+                  'min': item.minWords,
+                  'max': item.maxWords,
+                },
+              ),
               locked: milestoneLocked,
               status: milestoneLocked
                   ? _lockedMilestonePill
@@ -316,76 +389,111 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
           (
             _MilestoneFilter.grammar,
             const Key('milestoneFilterGrammar'),
-            'Ngữ pháp ($grammarCount)',
+            context.tr(
+              'learning.cefr.filterGrammar',
+              args: <String, Object?>{'count': grammarCount},
+            ),
           ),
           (
             _MilestoneFilter.vocabulary,
             const Key('milestoneFilterVocabulary'),
-            'Từ vựng ($vocabularyCount)',
+            context.tr(
+              'learning.cefr.filterVocabulary',
+              args: <String, Object?>{'count': vocabularyCount},
+            ),
           ),
           (
             _MilestoneFilter.listening,
             const Key('milestoneFilterListening'),
-            'Nghe ($listeningCount)',
+            context.tr(
+              'learning.cefr.filterListening',
+              args: <String, Object?>{'count': listeningCount},
+            ),
           ),
           (
             _MilestoneFilter.speaking,
             const Key('milestoneFilterSpeaking'),
-            'Nói ($speakingCount)',
+            context.tr(
+              'learning.cefr.filterSpeaking',
+              args: <String, Object?>{'count': speakingCount},
+            ),
           ),
           (
             _MilestoneFilter.reading,
             const Key('milestoneFilterReading'),
-            'Đọc ($readingCount)',
+            context.tr(
+              'learning.cefr.filterReading',
+              args: <String, Object?>{'count': readingCount},
+            ),
           ),
           (
             _MilestoneFilter.writing,
             const Key('milestoneFilterWriting'),
-            'Viết ($writingCount)',
+            context.tr(
+              'learning.cefr.filterWriting',
+              args: <String, Object?>{'count': writingCount},
+            ),
           ),
         ];
 
     final List<_SkillSectionData> sections = <_SkillSectionData>[
       _SkillSectionData(
         filter: _MilestoneFilter.grammar,
-        title: 'Ngữ pháp',
-        emptyMessage:
-            'Chưa có chủ điểm ngữ pháp ở mốc ${widget.milestoneCefr}.',
+        title: context.tr('learning.cefr.skillGrammar'),
+        emptyMessage: context.tr(
+          'learning.cefr.emptyGrammar',
+          args: <String, Object?>{'level': widget.milestoneCefr},
+        ),
         tiles: grammarTiles,
         loading: waitingGrammar,
       ),
       _SkillSectionData(
         filter: _MilestoneFilter.vocabulary,
-        title: 'Từ vựng',
-        emptyMessage: 'Chưa có chủ đề từ vựng ở mốc ${widget.milestoneCefr}.',
+        title: context.tr('learning.cefr.skillVocabulary'),
+        emptyMessage: context.tr(
+          'learning.cefr.emptyVocabulary',
+          args: <String, Object?>{'level': widget.milestoneCefr},
+        ),
         tiles: vocabularyTiles,
         loading: waitingVocab,
       ),
       _SkillSectionData(
         filter: _MilestoneFilter.listening,
-        title: 'Nghe',
-        emptyMessage: 'Chưa có bài nghe ở mốc ${widget.milestoneCefr}.',
+        title: context.tr('learning.cefr.skillListen'),
+        emptyMessage: context.tr(
+          'learning.cefr.emptyListening',
+          args: <String, Object?>{'level': widget.milestoneCefr},
+        ),
         tiles: listeningTiles,
         loading: waitingLearning,
       ),
       _SkillSectionData(
         filter: _MilestoneFilter.speaking,
-        title: 'Nói',
-        emptyMessage: 'Chưa có bài nói ở mốc ${widget.milestoneCefr}.',
+        title: context.tr('learning.cefr.skillSpeak'),
+        emptyMessage: context.tr(
+          'learning.cefr.emptySpeaking',
+          args: <String, Object?>{'level': widget.milestoneCefr},
+        ),
         tiles: speakingTiles,
         loading: _speakingLoading,
       ),
       _SkillSectionData(
         filter: _MilestoneFilter.reading,
-        title: 'Đọc',
-        emptyMessage: 'Chưa có bài đọc ở mốc ${widget.milestoneCefr}.',
+        title: context.tr('learning.cefr.skillRead'),
+        emptyMessage: context.tr(
+          'learning.cefr.emptyReading',
+          args: <String, Object?>{'level': widget.milestoneCefr},
+        ),
         tiles: readingTiles,
         loading: waitingLearning,
       ),
       _SkillSectionData(
         filter: _MilestoneFilter.writing,
-        title: 'Viết',
-        emptyMessage: 'Chưa có bài viết ở mốc ${widget.milestoneCefr}.',
+        title: context.tr('learning.cefr.skillWrite'),
+        emptyMessage: context.tr(
+          'learning.cefr.emptyWriting',
+          args: <String, Object?>{'level': widget.milestoneCefr},
+        ),
         tiles: writingTiles,
         loading: _writingLoading,
       ),
@@ -443,7 +551,12 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
                             children: <Widget>[
                               Flexible(
                                 child: Text(
-                                  'Mốc ${widget.milestoneCefr}',
+                                  context.tr(
+                                    'learning.cefr.milestoneLabel',
+                                    args: <String, Object?>{
+                                      'level': widget.milestoneCefr,
+                                    },
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTextStyles.heading2.copyWith(
@@ -476,7 +589,7 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
                     AppSpacing.gapW10,
                     Semantics(
                       button: true,
-                      label: 'Đóng chi tiết mốc',
+                      label: context.tr('learning.cefr.closeLabel'),
                       child: Material(
                         color: AppColors.grey50,
                         borderRadius: AppRadius.cardSm,
@@ -553,7 +666,17 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
                   AppSpacing.gapW8,
                   Expanded(
                     child: Text(
-                      'Mốc $_normalizedCefr đang khóa · Hoàn thành mốc ${(widget.unlockRequirementCefr ?? '').trim().isNotEmpty ? widget.unlockRequirementCefr!.trim() : 'hiện tại'} trước để mở khóa làm bài.',
+                      context.tr(
+                        'learning.cefr.lockedBanner',
+                        args: <String, Object?>{
+                          'level': _normalizedCefr,
+                          'req': (widget.unlockRequirementCefr ?? '')
+                                  .trim()
+                                  .isNotEmpty
+                              ? widget.unlockRequirementCefr!.trim()
+                              : context.tr('learning.cefr.currentMilestone'),
+                        },
+                      ),
                       style: AppTextStyles.caption.copyWith(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,

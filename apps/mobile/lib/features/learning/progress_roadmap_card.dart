@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -10,13 +11,13 @@ import 'progress_charts_widgets.dart';
 
 part 'progress_roadmap_views.dart';
 
-const Map<String, String> _cefrNames = {
-    'A1': 'Khởi đầu',
-    'A2': 'Sơ cấp',
-    'B1': 'Trung cấp',
-    'B2': 'Trung cao',
-    'C1': 'Cao cấp',
-    'C2': 'Thành thạo',
+Map<String, String> get _cefrNames => {
+    'A1': AppLocalizations.current.tr('learning.progress.cefrShortA1'),
+    'A2': AppLocalizations.current.tr('learning.progress.cefrShortA2'),
+    'B1': AppLocalizations.current.tr('learning.progress.cefrShortB1'),
+    'B2': AppLocalizations.current.tr('learning.progress.cefrShortB2'),
+    'C1': AppLocalizations.current.tr('learning.progress.cefrShortC1'),
+    'C2': AppLocalizations.current.tr('learning.progress.cefrShortC2'),
   };
 const List<String> _cefrOrder = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -309,7 +310,7 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProgressCardHeader(
-            title: 'Lộ trình CEFR',
+            title: context.tr('learning.progress.cefrRoadmapTitle'),
             icon: Icons.route_rounded,
             trailing: Container(
               padding: AppSpacing.badgePadding,
@@ -328,7 +329,10 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                   ),
                   AppSpacing.gapW4,
                   Text(
-                    'Mục tiêu $target',
+                    context.tr(
+                      'learning.progress.targetCefrPill',
+                      args: <String, Object?>{'target': target},
+                    ),
                     maxLines: 1,
                     softWrap: false,
                     style: designText(
@@ -482,8 +486,8 @@ class _ProgressRoadmapCardState extends State<ProgressRoadmapCard>
                       alignment: Alignment.center,
                       child: Text(
                         widget.showPreviousLevels
-                            ? 'Ẩn các bậc trước đó'
-                            : 'Xem các bậc trước đó',
+                            ? context.tr('learning.progress.hidePreviousLevels')
+                            : context.tr('learning.progress.showPreviousLevels'),
                         maxLines: 1,
                         softWrap: false,
                         style: designText(

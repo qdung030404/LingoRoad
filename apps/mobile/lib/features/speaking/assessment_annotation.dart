@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -20,7 +21,7 @@ class AssessmentAnnotation extends StatelessWidget {
     final entries = [
       (
         'Aa',
-        'Phát âm cần luyện',
+        context.tr('speaking.annotation.needsPractice'),
         AppColors.amber700,
         AppColors.amber40,
         null,
@@ -28,14 +29,14 @@ class AssessmentAnnotation extends StatelessWidget {
       if (reading) ...[
         (
           'Aa',
-          'Bỏ sót',
+          context.tr('speaking.annotation.omission'),
           AppColors.grey800,
           AppColors.grey50,
           TextDecoration.underline,
         ),
         (
           'Aa',
-          'Đọc thêm',
+          context.tr('speaking.annotation.insertion'),
           AppColors.error240,
           AppColors.error20,
           TextDecoration.lineThrough,
@@ -43,14 +44,16 @@ class AssessmentAnnotation extends StatelessWidget {
       ],
       (
         compact ? '|' : '│',
-        compact ? 'Ngắt nghỉ sai' : 'Ngắt nghỉ ngoài dự kiến',
+        compact
+            ? context.tr('speaking.annotation.unexpectedBreakCompact')
+            : context.tr('speaking.annotation.unexpectedBreak'),
         AppColors.amber700,
         AppColors.amber40,
         null,
       ),
       (
         compact ? '~' : '⌁',
-        'Cần ngắt nghỉ',
+        context.tr('speaking.annotation.missingBreak'),
         compact ? AppColors.primary700 : AppColors.violet500,
         compact ? AppColors.primary25 : AppColors.violet175,
         null,
@@ -58,7 +61,7 @@ class AssessmentAnnotation extends StatelessWidget {
       if (showMonotone)
         (
           compact ? '≈' : '~',
-          'Giọng đều',
+          context.tr('speaking.annotation.monotone'),
           AppColors.violet500,
           AppColors.violet175,
           null,
@@ -125,10 +128,10 @@ class AssessmentAnnotation extends StatelessWidget {
       key: const Key('speakingAnnotation'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Annotation', style: designHeading(18)),
+        Text(context.tr('speaking.annotation.title'), style: designHeading(18)),
         AppSpacing.gapH4,
         Text(
-          'Chú thích màu và ký hiệu',
+          context.tr('speaking.annotation.subtitle'),
           style: designText(12, color: AppColors.grey800),
         ),
         AppSpacing.gapH12,

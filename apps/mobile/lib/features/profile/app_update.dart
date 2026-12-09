@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/app_localizations.dart';
+
 typedef UpdateCheck = ({String currentVersion, AppUpdateRelease? release});
 
 class AppUpdateRelease {
@@ -56,7 +58,9 @@ class AppUpdateService {
     final cacheDirectory = info?['cacheDirectory'];
     final abis = info?['abis'];
     if (version is! String || cacheDirectory is! String || abis is! List) {
-      throw const FormatException('Không đọc được phiên bản trên thiết bị.');
+      throw FormatException(
+        AppLocalizations.current.tr('profile.update.errorReadDevice'),
+      );
     }
     _cacheDirectory = cacheDirectory;
     final response = await _dio.get<Map<String, dynamic>>(
@@ -74,7 +78,9 @@ class AppUpdateService {
 
   static List<int> _versionParts(String version) {
     if (!_versionPattern.hasMatch(version)) {
-      throw const FormatException('Định dạng phiên bản không hợp lệ.');
+      throw FormatException(
+        AppLocalizations.current.tr('profile.update.errorInvalidVersion'),
+      );
     }
     return version.split('.').map(int.parse).toList();
   }
@@ -89,7 +95,9 @@ class AppUpdateService {
         json['prerelease'] != false ||
         tag is! String ||
         !tag.startsWith('v')) {
-      throw const FormatException('Không đọc được bản phát hành chính thức.');
+      throw FormatException(
+        AppLocalizations.current.tr('profile.update.errorInvalidRelease'),
+      );
     }
     final version = tag.substring(1);
     final available = _versionParts(version);
@@ -131,8 +139,8 @@ class AppUpdateService {
         }
       }
     }
-    throw const FormatException(
-      'Chưa có gói cập nhật phù hợp cho thiết bị này.',
+    throw FormatException(
+      AppLocalizations.current.tr('profile.update.errorNoCompatibleApk'),
     );
   }
 
@@ -158,7 +166,9 @@ class AppUpdateService {
     final info = await _platform.invokeMapMethod<String, Object?>('getInfo');
     final cacheDirectory = info?['cacheDirectory'];
     if (cacheDirectory is! String || cacheDirectory.isEmpty) {
-      throw const FormatException('Không đọc được phiên bản trên thiết bị.');
+      throw FormatException(
+        AppLocalizations.current.tr('profile.update.errorReadDevice'),
+      );
     }
     _cacheDirectory = cacheDirectory;
     return cacheDirectory;
@@ -190,7 +200,9 @@ class AppUpdateService {
       if (location == null) break;
       url = url.resolve(location);
     }
-    throw const FormatException('Đường dẫn tải bản cập nhật không hợp lệ.');
+    throw FormatException(
+      AppLocalizations.current.tr('profile.update.errorInvalidDownloadUrl'),
+    );
   }
 
   Future<File> download(
@@ -211,7 +223,9 @@ class AppUpdateService {
           response.stream.map((chunk) {
             written += chunk.length;
             if (written > release.size) {
-              throw const FormatException('Kích thước APK tải về không khớp.');
+              throw FormatException(
+                AppLocalizations.current.tr('profile.update.errorSizeMismatch'),
+              );
             }
             final next = written * 100 ~/ release.size;
             if (next != percent) {
@@ -226,7 +240,9 @@ class AppUpdateService {
         await sink.close();
       }
       if (written != release.size) {
-        throw const FormatException('Kích thước APK tải về không khớp.');
+        throw FormatException(
+          AppLocalizations.current.tr('profile.update.errorSizeMismatch'),
+        );
       }
       return file;
     } catch (_) {

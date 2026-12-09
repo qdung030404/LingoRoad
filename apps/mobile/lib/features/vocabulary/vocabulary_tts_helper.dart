@@ -10,6 +10,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/l10n/app_localizations.dart';
 
 /// Calibrated on-device [FlutterTts] pronunciation player (`0.44` single-word /
 /// `0.48` multi-word speech rate, locked `1.0` pitch) for Vocabulary, Dictionary
@@ -49,8 +50,8 @@ class VocabularyTtsHelper {
     this._cacheDirectoryProvider,
   );
 
-  static const String unavailableMessage =
-      'Không thể phát âm thanh. Thiết bị chưa có bộ đọc tiếng Anh (TTS).';
+  static String get unavailableMessage =>
+      AppLocalizations.current.tr('vocabulary.tts.unavailable');
 
   static const double singleWordSpeechRate = 0.44;
   static const double multiWordSpeechRate = 0.48;

@@ -50,7 +50,7 @@ class GrammarUsageSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GrammarDetailSectionCard(
-      title: 'Cách dùng & Lưu ý',
+      title: context.tr('grammar.detail.usageTitle'),
       icon: Icons.lightbulb_outline_rounded,
       iconBackground: AppColors.warning0,
       iconColor: AppColors.warning300,
@@ -110,7 +110,7 @@ class GrammarUsageSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Dấu hiệu nhận biết',
+                    context.tr('grammar.detail.signalWords'),
                     style: designText(
                       _detailAnnotationSize,
                       weight: FontWeight.w700,
@@ -184,7 +184,7 @@ class GrammarUsageSection extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Lỗi thường gặp',
+                          context.tr('grammar.detail.commonMistake'),
                           style: designText(
                             _detailAnnotationSize,
                             weight: FontWeight.w700,
@@ -236,7 +236,7 @@ class GrammarExamplesSection extends StatelessWidget {
     );
 
     return GrammarDetailSectionCard(
-      title: 'Ví dụ minh họa',
+      title: context.tr('grammar.detail.examplesTitle'),
       icon: Icons.format_quote_rounded,
       elevated: elevated,
       children: <Widget>[
@@ -311,15 +311,20 @@ class GrammarRelatedRoadmapSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final int total = prerequisites.length + dependents.length;
     return GrammarDetailSectionCard(
-      title: 'Mạch kiến thức liên quan',
+      title: context.tr('grammar.detail.roadmapTitle'),
       icon: Icons.alt_route_rounded,
       iconBackground: AppColors.grey50,
       iconColor: AppColors.grey800,
-      trailingBadge: '$total bài',
+      trailingBadge: context.tr(
+        'grammar.detail.roadmapCount',
+        args: <String, Object?>{'count': total},
+      ),
       elevated: elevated,
       children: <Widget>[
         if (prerequisites.isNotEmpty) ...<Widget>[
-          _buildSubsectionHeader('Kiến thức cần nắm trước'),
+          _buildSubsectionHeader(
+            context.tr('grammar.detail.prerequisitesHeader'),
+          ),
           AppSpacing.gapH8,
           _buildGroupedRows(prerequisites),
         ],
@@ -330,8 +335,11 @@ class GrammarRelatedRoadmapSection extends StatelessWidget {
         ],
         if (dependents.isNotEmpty) ...<Widget>[
           _buildSubsectionHeader(
-            'Cấu trúc mở rộng tiếp theo',
-            countLabel: '${dependents.length} cấu trúc',
+            context.tr('grammar.detail.dependentsHeader'),
+            countLabel: context.tr(
+              'grammar.detail.dependentsCount',
+              args: <String, Object?>{'count': dependents.length},
+            ),
           ),
           AppSpacing.gapH8,
           _buildGroupedRows(dependents),
@@ -429,7 +437,9 @@ class GrammarRelatedRoadmapSection extends StatelessWidget {
                           AppSpacing.gapW6,
                           if (items[i].learnerStatus == 'COMPLETED')
                             Semantics(
-                              label: 'Đã hoàn thành',
+                              label: AppLocalizations.current.tr(
+                                'grammar.detail.statusCompleted',
+                              ),
                               child: const Icon(
                                 Icons.check_rounded,
                                 size: 16,
@@ -481,11 +491,14 @@ class GrammarPracticeDock extends StatelessWidget {
     final bool isDone = lesson.state == 'COMPLETED';
     final bool isProgress = lesson.state == 'IN_PROGRESS';
     final int mins = lesson.estimatedMinutes;
-    final String label = isDone
-        ? 'Làm lại bài tập · $mins phút'
-        : isProgress
-        ? 'Tiếp tục làm bài · $mins phút'
-        : 'Làm bài kiểm tra · $mins phút';
+    final String label = context.tr(
+      isDone
+          ? 'grammar.detail.practiceRetry'
+          : isProgress
+          ? 'grammar.detail.practiceResume'
+          : 'grammar.detail.practiceStart',
+      args: <String, Object?>{'minutes': mins},
+    );
 
     return Container(
       decoration: BoxDecoration(

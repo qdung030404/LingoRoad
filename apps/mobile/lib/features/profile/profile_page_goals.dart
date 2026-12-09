@@ -76,7 +76,7 @@ class _GoalsSummaryCard extends StatelessWidget {
     ),
   );
 
-  Widget _skillPillarBadge(String kind, int rank) {
+  Widget _skillPillarBadge(BuildContext context, String kind, int rank) {
     final isPrimary = rank == 1;
     return Container(
       key: ValueKey('goalSkillBadge-$kind'),
@@ -120,7 +120,7 @@ class _GoalsSummaryCard extends StatelessWidget {
               alignment: Alignment.centerLeft,
               fit: BoxFit.scaleDown,
               child: Text(
-                learningKindLabelVi(kind),
+                learningKindLabelVi(kind, context.l10n),
                 maxLines: 1,
                 style: designText(
                   14.5,
@@ -136,11 +136,13 @@ class _GoalsSummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildKindsGrid(List<String> orderedKinds) {
+  Widget _buildKindsGrid(BuildContext context, List<String> orderedKinds) {
     if (orderedKinds.length == 1) {
       return Align(
         alignment: Alignment.centerLeft,
-        child: IntrinsicWidth(child: _skillPillarBadge(orderedKinds.first, 1)),
+        child: IntrinsicWidth(
+          child: _skillPillarBadge(context, orderedKinds.first, 1),
+        ),
       );
     }
     final rows = <Widget>[];
@@ -153,11 +155,11 @@ class _GoalsSummaryCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _skillPillarBadge(left, i + 1)),
+              Expanded(child: _skillPillarBadge(context, left, i + 1)),
               AppSpacing.gapW10,
               Expanded(
                 child: right != null
-                    ? _skillPillarBadge(right, i + 2)
+                    ? _skillPillarBadge(context, right, i + 2)
                     : const SizedBox.shrink(),
               ),
             ],
@@ -182,14 +184,17 @@ class _GoalsSummaryCard extends StatelessWidget {
     final horizontalPad = isNarrow ? 14.0 : 16.0;
     final purposeTile = _bentoTile(
       glyph: learningPurposeGlyph(purpose ?? 'WORK'),
-      label: 'Mục đích',
-      value: learningPurposeLabelVi(purpose),
+      label: context.tr('profile.goals.purposeLabel'),
+      value: learningPurposeLabelVi(purpose, context.l10n),
       valueKey: const Key('summaryPurposeValue'),
     );
     final durationTile = _bentoTile(
       glyph: ConceptGlyph.clock,
-      label: 'Thời lượng',
-      value: '$dailyMinutes phút/ngày',
+      label: context.tr('profile.goals.durationLabel'),
+      value: context.tr(
+        'profile.goals.durationPerDay',
+        args: {'minutes': dailyMinutes},
+      ),
       valueKey: const Key('summaryDurationValue'),
     );
 
@@ -197,7 +202,7 @@ class _GoalsSummaryCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ProfileSectionHeader(
-          title: 'Mục tiêu học tập',
+          title: context.tr('profile.goals.sectionTitle'),
           trailing: InkWell(
             onTap: onEditGoals,
             borderRadius: AppRadius.tagRadius,
@@ -207,7 +212,7 @@ class _GoalsSummaryCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Chỉnh sửa',
+                    context.tr('profile.goals.editAction'),
                     style: designText(
                       AppTextSizes.lg,
                       weight: FontWeight.w700,
@@ -278,7 +283,7 @@ class _GoalsSummaryCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Kỹ năng ưu tiên',
+                            context.tr('profile.goals.preferredSkillsLabel'),
                             style: designText(
                               AppTextSizes.base,
                               weight: FontWeight.w600,
@@ -288,7 +293,13 @@ class _GoalsSummaryCard extends StatelessWidget {
                         ),
                         AppSpacing.gapW8,
                         Text(
-                          '${orderedKinds.length}/${allPreferredLearningKinds.length} đã chọn',
+                          context.tr(
+                            'profile.goals.selectedCount',
+                            args: {
+                              'count': orderedKinds.length,
+                              'total': allPreferredLearningKinds.length,
+                            },
+                          ),
                           style:
                               designText(
                                 AppTextSizes.md,
@@ -305,11 +316,11 @@ class _GoalsSummaryCard extends StatelessWidget {
                     AppSpacing.gapH10,
                     if (orderedKinds.isEmpty)
                       Text(
-                        'Không đặt ưu tiên',
+                        context.tr('profile.goals.noPriority'),
                         style: designText(14.5, color: ProfilePalette.muted),
                       )
                     else
-                      _buildKindsGrid(orderedKinds),
+                      _buildKindsGrid(context, orderedKinds),
                   ],
                 ),
               ),

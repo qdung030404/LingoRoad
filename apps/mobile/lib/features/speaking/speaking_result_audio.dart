@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -354,7 +355,11 @@ class SpeakingResultAudioState extends State<SpeakingResultAudio>
       }
     } catch (_) {
       if (active) {
-        setState(() => error = 'Không phát được bản thu. Vui lòng thử lại.');
+        setState(
+          () => error = AppLocalizations.current.tr(
+            'speaking.resultAudio.playError',
+          ),
+        );
       }
     }
   }
@@ -403,7 +408,11 @@ class SpeakingResultAudioState extends State<SpeakingResultAudio>
       }
     } catch (_) {
       if (active) {
-        setState(() => error = 'Không phát được bản thu. Vui lòng thử lại.');
+        setState(
+          () => error = AppLocalizations.current.tr(
+            'speaking.resultAudio.playError',
+          ),
+        );
       }
     }
   }
@@ -441,7 +450,9 @@ class SpeakingResultAudioState extends State<SpeakingResultAudio>
           children: [
             IconButton(
               key: const Key('speakingResultPlayback'),
-              tooltip: playing ? 'Tạm dừng bản thu' : 'Nghe bản thu',
+              tooltip: playing
+                  ? context.tr('speaking.resultAudio.pauseTooltip')
+                  : context.tr('speaking.resultAudio.playTooltip'),
               onPressed: active ? toggle : null,
               style: IconButton.styleFrom(
                 backgroundColor: AppColors.primary25,
@@ -457,7 +468,7 @@ class SpeakingResultAudioState extends State<SpeakingResultAudio>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Nghe lại bản thu',
+                    context.tr('speaking.resultAudio.replayTitle'),
                     style: designText(14, weight: FontWeight.w600),
                   ),
                   AppSpacing.gapH2,

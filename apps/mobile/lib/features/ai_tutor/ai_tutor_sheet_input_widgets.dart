@@ -49,8 +49,9 @@ class _AiTutorTypingIndicatorState extends State<AiTutorTypingIndicator>
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final statusText = _isSecondStep
-        ? (widget.secondaryLabel ?? 'Đang soạn lời giải theo trình độ của bạn…')
-        : (widget.label ?? 'LingoRoad đang phân tích câu hỏi…');
+        ? (widget.secondaryLabel ??
+              context.tr('ai_tutor.input.typingSecondary'))
+        : (widget.label ?? context.tr('ai_tutor.input.typingPrimary'));
 
     return Container(
       margin: AppSpacing.bottom16,
@@ -202,7 +203,7 @@ class AiTutorChatInputBar extends StatelessWidget {
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => onSend(),
                       decoration: InputDecoration(
-                        hintText: hint ?? 'Hỏi từ vựng, ngữ pháp hoặc ôn bài…',
+                        hintText: hint ?? context.tr('ai_tutor.input.hint'),
                         hintStyle: designText(14, color: AppColors.grey500),
                         counterText: '',
                         isDense: true,
@@ -231,7 +232,7 @@ class AiTutorChatInputBar extends StatelessWidget {
                       height: AppSpacing.s22 + AppSpacing.s20,
                       child: IconButton(
                         key: const Key('aiTutorSendButton'),
-                        tooltip: 'Gửi cho LingoRoad',
+                        tooltip: context.tr('ai_tutor.input.sendTooltip'),
                         onPressed: isSending ? null : onSend,
                         style: IconButton.styleFrom(
                           backgroundColor: isActive

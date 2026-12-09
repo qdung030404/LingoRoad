@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/l10n_keys.dart';
 import '../../core/theme/app_colors.dart';
 
 /// Màu theo vai trò trong Hồ sơ, lấy từ bảng màu chung của LingoRoad.
@@ -108,21 +110,33 @@ class ProfilePalette {
 
 const List<String> allCefrLevels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
-const Map<String, String> learningPurposes = {
-  'EXAM': 'Thi chứng chỉ',
-  'WORK': 'Công việc',
-  'DAILY_COMMUNICATION': 'Giao tiếp hằng ngày',
-  'STUDY': 'Học tập ở trường',
-};
+Map<String, String> localizedLearningPurposes([AppLocalizations? l10n]) {
+  final AppLocalizations resolved = l10n ?? AppLocalizations.current;
+  return <String, String>{
+    'EXAM': resolved.tr(L10nKeys.enumsLearningPurposeExam),
+    'WORK': resolved.tr(L10nKeys.enumsLearningPurposeWork),
+    'DAILY_COMMUNICATION': resolved.tr(
+      L10nKeys.enumsLearningPurposeDailyCommunication,
+    ),
+    'STUDY': resolved.tr(L10nKeys.enumsLearningPurposeStudy),
+  };
+}
 
-const Map<String, String> cefrLevelNames = {
-  'A1': 'A1 · Khởi đầu',
-  'A2': 'A2 · Sơ cấp',
-  'B1': 'B1 · Trung cấp',
-  'B2': 'B2 · Trung cao',
-  'C1': 'C1 · Cao cấp',
-  'C2': 'C2 · Thành thạo',
-};
+Map<String, String> get learningPurposes => localizedLearningPurposes();
+
+Map<String, String> localizedCefrLevelNames([AppLocalizations? l10n]) {
+  final AppLocalizations resolved = l10n ?? AppLocalizations.current;
+  return <String, String>{
+    'A1': resolved.tr(L10nKeys.enumsCefrA1),
+    'A2': resolved.tr(L10nKeys.enumsCefrA2),
+    'B1': resolved.tr(L10nKeys.enumsCefrB1),
+    'B2': resolved.tr(L10nKeys.enumsCefrB2),
+    'C1': resolved.tr(L10nKeys.enumsCefrC1),
+    'C2': resolved.tr(L10nKeys.enumsCefrC2),
+  };
+}
+
+Map<String, String> get cefrLevelNames => localizedCefrLevelNames();
 
 const List<String> selectableTargetCefrLevels = [
   'A1',
@@ -225,15 +239,18 @@ const List<String> allPreferredLearningKinds = [
   'WRITING',
 ];
 
-String learningKindLabelVi(String kind) => switch (kind) {
-  'GRAMMAR' => 'Ngữ pháp',
-  'VOCABULARY' => 'Từ vựng',
-  'READING' => 'Đọc hiểu',
-  'LISTENING' => 'Nghe hiểu',
-  'SPEAKING' => 'Luyện nói',
-  'WRITING' => 'Luyện viết',
-  _ => kind,
-};
+String learningKindLabelVi(String kind, [AppLocalizations? l10n]) {
+  final AppLocalizations resolved = l10n ?? AppLocalizations.current;
+  return switch (kind) {
+    'GRAMMAR' => resolved.tr(L10nKeys.enumsLearningKindGrammar),
+    'VOCABULARY' => resolved.tr(L10nKeys.enumsLearningKindVocabulary),
+    'READING' => resolved.tr(L10nKeys.enumsLearningKindReading),
+    'LISTENING' => resolved.tr(L10nKeys.enumsLearningKindListening),
+    'SPEAKING' => resolved.tr(L10nKeys.enumsLearningKindSpeaking),
+    'WRITING' => resolved.tr(L10nKeys.enumsLearningKindWriting),
+    _ => kind,
+  };
+}
 
 IconData learningKindIcon(String kind) => switch (kind) {
   'READING' => Icons.menu_book_rounded,
@@ -245,16 +262,21 @@ IconData learningKindIcon(String kind) => switch (kind) {
   _ => Icons.school_outlined,
 };
 
-String learningPurposeLabelVi(String? purpose) =>
-    purpose == null ? 'Chưa chọn' : (learningPurposes[purpose] ?? purpose);
+String learningPurposeLabelVi(String? purpose, [AppLocalizations? l10n]) {
+  final AppLocalizations resolved = l10n ?? AppLocalizations.current;
+  if (purpose == null) return resolved.tr(L10nKeys.commonStatusUnselected);
+  return localizedLearningPurposes(resolved)[purpose] ?? purpose;
+}
 
-String cefrLabelWithDescriptor(String cefr) => cefrLevelNames[cefr] ?? cefr;
+String cefrLabelWithDescriptor(String cefr, [AppLocalizations? l10n]) =>
+    localizedCefrLevelNames(l10n)[cefr] ?? cefr;
 
-String formatKindsSummary(Iterable<String> kinds) {
+String formatKindsSummary(Iterable<String> kinds, [AppLocalizations? l10n]) {
+  final AppLocalizations resolved = l10n ?? AppLocalizations.current;
   final list = kinds.toList();
-  if (list.isEmpty) return 'Chưa chọn';
+  if (list.isEmpty) return resolved.tr(L10nKeys.commonStatusUnselected);
   return [
     for (var i = 0; i < list.length; i++)
-      '${i + 1}. ${learningKindLabelVi(list[i])}',
+      '${i + 1}. ${learningKindLabelVi(list[i], resolved)}',
   ].join(' → ');
 }
