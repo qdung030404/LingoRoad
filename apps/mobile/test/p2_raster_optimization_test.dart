@@ -255,8 +255,8 @@ void main() {
         SystemUiOverlayStyle.light.statusBarIconBrightness,
       );
 
-      // Crossing >180 switches to dark status style once.
-      await tester.drag(scrollable, const Offset(0, -160));
+      // Crossing >260 switches to dark status style once.
+      await tester.drag(scrollable, const Offset(0, -240));
       await tester.pump();
       expect(
         region().value.statusBarIconBrightness,

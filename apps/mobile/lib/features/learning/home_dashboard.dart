@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/l10n/app_localizations.dart';
@@ -53,6 +54,7 @@ class HomeDashboard extends StatefulWidget {
     this.level = 'A1',
     this.learning,
     this.isActive = true,
+    this.activeListenable,
     this.vocabularyWordsCount,
     this.dueVocabularyWordsCount,
     this.vocabularySection,
@@ -72,6 +74,7 @@ class HomeDashboard extends StatefulWidget {
   final String? level;
   final LearningController? learning;
   final bool isActive;
+  final ValueListenable<bool>? activeListenable;
   final int? vocabularyWordsCount;
   final int? dueVocabularyWordsCount;
   final Widget? vocabularySection;
@@ -420,6 +423,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                             daily: widget.learning?.daily,
                             fallbackGoalMinutes: model.dailyMinutes,
                             isActive: widget.isActive,
+                            activeListenable: widget.activeListenable,
                           ),
                         ),
                         AppSpacing.gapW10,
@@ -874,11 +878,13 @@ class _HomeHeroStudyRingCard extends StatefulWidget {
     required this.daily,
     required this.fallbackGoalMinutes,
     this.isActive = true,
+    this.activeListenable,
   });
 
   final DailyLearningController? daily;
   final int fallbackGoalMinutes;
   final bool isActive;
+  final ValueListenable<bool>? activeListenable;
 
   @override
   State<_HomeHeroStudyRingCard> createState() => _HomeHeroStudyRingCardState();
@@ -890,11 +896,27 @@ class _HomeHeroStudyRingCardState extends State<_HomeHeroStudyRingCard>
 
   late final AnimationController _ctrl;
   bool _started = false;
+  bool _wasActive = true;
   bool _wasRouteCurrent = true;
   double _fromFraction = 0.0;
   double _toFraction = 0.0;
   int _lastSeconds = -1;
   int _lastGoal = -1;
+
+  bool get _isActive => widget.activeListenable?.value ?? widget.isActive;
+
+  void _onActiveChanged() {
+    final next = _isActive;
+    final becameActive = !_wasActive && next;
+    _wasActive = next;
+    if (becameActive && mounted && _started) {
+      final m = _metrics();
+      final target = _visualFraction(m.seconds, m.ratio);
+      _lastSeconds = m.seconds;
+      _lastGoal = m.goal;
+      _replay(from: 0.0, to: target);
+    }
+  }
 
   ({int seconds, int goal, double ratio, int pct, bool goalMet}) _metrics() {
     final today = widget.daily?.today ?? const <String, dynamic>{};
@@ -938,6 +960,8 @@ class _HomeHeroStudyRingCardState extends State<_HomeHeroStudyRingCard>
       vsync: this,
       duration: const Duration(milliseconds: 820),
     );
+    _wasActive = _isActive;
+    widget.activeListenable?.addListener(_onActiveChanged);
   }
 
   @override
@@ -954,7 +978,7 @@ class _HomeHeroStudyRingCardState extends State<_HomeHeroStudyRingCard>
       _replay(from: 0.0, to: target);
       return;
     }
-    if (!_wasRouteCurrent && isRouteCurrent && widget.isActive) {
+    if (!_wasRouteCurrent && isRouteCurrent && _isActive) {
       _lastSeconds = m.seconds;
       _lastGoal = m.goal;
       _replay(from: 0.0, to: target);
@@ -969,9 +993,15 @@ class _HomeHeroStudyRingCardState extends State<_HomeHeroStudyRingCard>
   @override
   void didUpdateWidget(covariant _HomeHeroStudyRingCard oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.activeListenable != widget.activeListenable) {
+      oldWidget.activeListenable?.removeListener(_onActiveChanged);
+      widget.activeListenable?.addListener(_onActiveChanged);
+    }
     final m = _metrics();
     final target = _visualFraction(m.seconds, m.ratio);
-    final bool becameActive = !oldWidget.isActive && widget.isActive;
+    final bool nextActive = _isActive;
+    final bool becameActive = !_wasActive && nextActive;
+    _wasActive = nextActive;
     final bool dataChanged = m.seconds != _lastSeconds || m.goal != _lastGoal;
     if (becameActive) {
       _lastSeconds = m.seconds;
@@ -993,6 +1023,7 @@ class _HomeHeroStudyRingCardState extends State<_HomeHeroStudyRingCard>
 
   @override
   void dispose() {
+    widget.activeListenable?.removeListener(_onActiveChanged);
     _ctrl.dispose();
     super.dispose();
   }

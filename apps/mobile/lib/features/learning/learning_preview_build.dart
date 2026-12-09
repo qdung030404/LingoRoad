@@ -3,7 +3,6 @@ part of 'learning_preview.dart';
 extension _LearningPreviewBuild on _LearningPreviewState {
   Listenable _buildTabListenable(int index) => switch (index) {
     0 => Listenable.merge([
-      _isHomeTabActive,
       notifications,
       if (widget.account == null) model,
       if (vocabularyController == null) library,
@@ -162,7 +161,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
               ? 'A1'
               : (learning?.currentCefr ?? widget.account!.currentCefr),
           learning: learning,
-          isActive: _isHomeTabActive.value,
+          activeListenable: _isHomeTabActive,
           levelUpBanner: learning?.levelUpBanner,
           onOpenLevelUp: levelUpController != null ? openLevelUpHub : null,
           vocabularyWordsCount: _rememberedWordsCount.value,
