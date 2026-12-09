@@ -1,0 +1,62 @@
+{
+  "title": "Thông báo",
+  "markAllRead": "Đọc tất cả",
+  "closeTooltip": "Đóng thông báo",
+  "previewNotice": "Chế độ xem trước · Thông báo minh họa dữ liệu mẫu",
+  "loading": "Đang tải thông báo...",
+  "loadMore": "Tải thêm",
+  "unread": "Chưa đọc",
+  "itemLabel": "thông báo",
+  "destinationLabel": "hộp thông báo",
+  "hideRetention": "Bạn sẽ không còn thấy các thông báo này trong danh sách.",
+  "hideFailed": "Chưa xóa được thông báo. Hãy thử lại.",
+  "errorTitle": "Không tải được thông báo",
+  "errorSubtitle": "Vui lòng kiểm tra kết nối mạng và thử lại.",
+  "inlineErrorFallback": "Có lỗi xảy ra. Vui lòng thử lại.",
+  "emptyTitle": "Chưa có thông báo nào",
+  "emptySubtitle": "Lộ trình học mỗi ngày, nhắc ôn từ vựng và kết quả bài luyện sẽ hiện tại đây.",
+  "time": {
+    "justNow": "Vừa xong",
+    "minutesAgo": "{minutes} phút trước",
+    "hoursAgo": "{hours} giờ trước",
+    "yesterday": "Hôm qua"
+  },
+  "update": {
+    "sectionTitle": "Phiên bản mới",
+    "badge": "Cập nhật ứng dụng",
+    "title": "Đã có phiên bản mới v{version}",
+    "description": "Đang dùng v{currentVersion} · {size}. Bấm để tải và cài đặt phiên bản mới.",
+    "unreadSemantic": " Chưa đọc.",
+    "installNow": "Cài đặt ngay"
+  },
+  "banners": {
+    "dailyGoalMetTitle": "Hoàn thành mục tiêu hôm nay!",
+    "dailyGoalMetBody": "Bạn đã đạt {minutes} phút học tập hôm nay. Chạm để xem lộ trình.",
+    "skillReading": "Đọc hiểu",
+    "skillListening": "Nghe hiểu",
+    "skillGrammar": "Ngữ pháp",
+    "skillVocabulary": "Từ vựng",
+    "skillDefault": "Kỹ năng",
+    "skillLevelUpTitle": "Thăng hạng {skill} {to}!",
+    "skillLevelAdjustTitle": "Điều chỉnh mức {skill}",
+    "skillLevelChangedBody": "Mức đề xuất {skill} vừa chuyển từ {from} sang {to}.",
+    "skillLevelUpdatedBody": "Mức luyện tập đề xuất của bạn vừa được cập nhật.",
+    "levelUpReadyTitle": "Sẵn sàng nâng bậc {toCefr}!",
+    "levelUpReadyBody": "Bạn đã đạt ≥ 80% bài học bậc {fromCefr}. Chạm để bắt đầu đánh giá 4 kỹ năng."
+  },
+  "errors": {
+    "loadFailed": "Không tải được thông báo. Vui lòng thử lại.",
+    "loadMoreFailed": "Không tải thêm được thông báo. Vui lòng thử lại.",
+    "markAllReadFailed": "Chưa đánh dấu đã đọc tất cả được. Vui lòng thử lại.",
+    "invalidResponse": "Phản hồi thông báo không hợp lệ.",
+    "notFound": "Không tìm thấy thông báo."
+  },
+  "preview": {
+    "dailyPlanTitle": "Lộ trình mẫu hôm nay đã sẵn sàng",
+    "dailyPlanBody": "Đây là thông báo xem thử. Mở lộ trình mẫu để xem các bài học gợi ý theo ngày.",
+    "vocabDueTitle": "Từ vựng mẫu đến hạn ôn tập",
+    "vocabDueBody": "Bản xem thử có 5 thẻ từ mẫu giúp bạn trải nghiệm tính năng ôn tập ngắt quãng.",
+    "dailyGoalTitle": "Ví dụ thông báo đạt mục tiêu ngày",
+    "dailyGoalBody": "Khi đăng nhập và hoàn thành thời lượng học mỗi ngày, LingoRoad sẽ ghi nhận thành tích tại đây."
+  }
+}

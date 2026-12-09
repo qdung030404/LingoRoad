@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
@@ -24,14 +25,21 @@ class AssessmentCircleHeading extends StatelessWidget {
         Text(title, style: designHeading(22)),
         AppSpacing.gapH6,
         Text(
-          'Điểm tổng toàn bộ câu trả lời',
+          context.tr('speaking.assessment.circleScoreSubtitle'),
           style: designText(12, color: AppColors.grey800, height: 1.5),
         ),
       ],
     );
     final circle = Semantics(
-      label:
-          '$title ${score?.toStringAsFixed(1) ?? "chưa có dữ liệu"} trên 100',
+      label: context.tr(
+        'speaking.assessment.circleSemantic',
+        args: <String, Object?>{
+          'title': title,
+          'score':
+              score?.toStringAsFixed(1) ??
+              context.tr('speaking.assessment.noScoreYet'),
+        },
+      ),
       child: SizedBox(
         key: ValueKey(circleKey),
         width: 104,

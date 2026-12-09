@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_borders.dart';
@@ -27,8 +28,11 @@ class PracticeLessonFacts extends StatelessWidget {
     final intro = isReading ? 'read-intro' : 'listen-intro';
     final duration = lesson.json['audioDurationMs'] as num?;
     final replay = duration == null
-        ? 'Nghe lại và tua không giới hạn'
-        : 'Audio ${(duration / 1000).ceil()} giây · Nghe lại không giới hạn';
+        ? context.tr('learning.practice.unlimitedReplay')
+        : context.tr(
+            'learning.practice.audioSecondsUnlimited',
+            args: {'seconds': (duration / 1000).ceil()},
+          );
     return Container(
       width: double.infinity,
       padding: AppSpacing.allMd,
@@ -42,14 +46,28 @@ class PracticeLessonFacts extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          _fact(intro, 'Timer', 'Khoảng ${lesson.minutes} phút'),
+          _fact(
+            intro,
+            'Timer',
+            context.tr(
+              'learning.practice.aboutMinutes',
+              args: {'minutes': lesson.minutes},
+            ),
+          ),
           const Divider(height: 1, thickness: 1, color: AppColors.grey100),
-          _fact(intro, 'Task', '${lesson.questionCount} câu luyện tập'),
+          _fact(
+            intro,
+            'Task',
+            context.tr(
+              'learning.practice.questionsCount',
+              args: {'count': lesson.questionCount},
+            ),
+          ),
           const Divider(height: 1, thickness: 1, color: AppColors.grey100),
           _fact(
             intro,
             isReading ? 'BookSquare' : 'Refresh',
-            isReading ? 'Đọc đoạn văn và trả lời câu hỏi' : replay,
+            isReading ? context.tr('learning.practice.readingFact') : replay,
           ),
         ],
       ),
@@ -125,9 +143,11 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
     final attempt = widget.attempt;
     final questions = attempt.questions;
     if (questions.isEmpty) {
-      return const FigmaPage(
-        title: 'Xem lại đáp án',
-        child: Center(child: Text('Lượt học này chưa có câu hỏi để xem lại.')),
+      return FigmaPage(
+        title: context.tr('learning.practice.reviewAnswersTitle'),
+        child: Center(
+          child: Text(context.tr('learning.practice.noReviewQuestions')),
+        ),
       );
     }
     final incorrect = [
@@ -166,7 +186,10 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
         if (didPop) unawaited(audio?.pause());
       },
       child: FigmaPage(
-        title: 'Xem lại câu ${index + 1}/${questions.length}',
+        title: context.tr(
+          'learning.practice.reviewQuestionTitle',
+          args: {'index': index + 1, 'total': questions.length},
+        ),
         titleStyle: designHeading(18),
         bottom: Row(
           children: [
@@ -174,7 +197,7 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
               width: 48,
               height: 48,
               child: IconButton.outlined(
-                tooltip: 'Câu trước',
+                tooltip: context.tr('learning.practice.prevQuestionTooltip'),
                 onPressed: _position == 0
                     ? null
                     : () => _showQuestion(_position - 1, wrongOnly: _wrongOnly),
@@ -201,10 +224,10 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
             Expanded(
               child: CustomAppButton(
                 text: last
-                    ? 'Về kết quả'
+                    ? context.tr('learning.practice.backToResult')
                     : _wrongOnly
-                    ? 'Câu sai tiếp theo'
-                    : 'Câu tiếp theo',
+                    ? context.tr('learning.practice.nextWrongQuestion')
+                    : context.tr('learning.practice.nextQuestion'),
                 borderRadius: AppRadius.tagRadius,
                 onPressed: last
                     ? () => Navigator.pop(context)
@@ -221,7 +244,7 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
               spacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('Tất cả'),
+                  label: Text(context.tr('learning.practice.filterAll')),
                   padding: AppSpacing.tileSmPadding,
                   shape: const StadiumBorder(),
                   showCheckmark: false,
@@ -243,7 +266,12 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                   },
                 ),
                 ChoiceChip(
-                  label: Text('Câu sai (${incorrect.length})'),
+                  label: Text(
+                    context.tr(
+                      'learning.practice.filterWrong',
+                      args: {'count': incorrect.length},
+                    ),
+                  ),
                   padding: AppSpacing.tileSmPadding,
                   shape: const StadiumBorder(),
                   showCheckmark: false,
@@ -295,7 +323,10 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                         ),
                         AppSpacing.gapW8,
                         Expanded(
-                          child: learningHeading('Đoạn dẫn chứng', size: 16),
+                          child: learningHeading(
+                            context.tr('learning.practice.evidenceSection'),
+                            size: 16,
+                          ),
                         ),
                       ],
                     ),
@@ -384,8 +415,13 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                           ),
                           label: Text(
                             playing
-                                ? 'Tạm dừng đoạn nghe'
-                                : 'Nghe đoạn trả lời câu ${index + 1}',
+                                ? context.tr(
+                                    'learning.practice.pauseEvidenceAudio',
+                                  )
+                                : context.tr(
+                                    'learning.practice.playEvidenceAudio',
+                                    args: {'number': index + 1},
+                                  ),
                           ),
                         );
                       },
@@ -439,9 +475,15 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                     option['id'] == answer?['correctOptionId'],
                     option['id'] == answer?['optionId'],
                   )) {
-                    (true, true) => 'Đáp án đúng · Bạn chọn',
-                    (true, false) => 'Đáp án đúng',
-                    (false, true) => 'Bạn chọn',
+                    (true, true) => context.tr(
+                      'learning.practice.correctAndChosen',
+                    ),
+                    (true, false) => context.tr(
+                      'learning.practice.correctAnswer',
+                    ),
+                    (false, true) => context.tr(
+                      'learning.practice.chosenAnswer',
+                    ),
                     _ => null,
                   },
                 ),
@@ -454,7 +496,10 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 6,
                   children: [
-                    learningHeading('Lời giải', size: 16),
+                    learningHeading(
+                      context.tr('learning.practice.solutionTitle'),
+                      size: 16,
+                    ),
                     ContextualLookupText.plain(
                       explanation,
                       style: designText(
@@ -490,7 +535,7 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
                 ).isNotEmpty) ...[
               AppSpacing.gapH12,
               CustomAppButton(
-                text: 'Bản chép lời',
+                text: context.tr('learning.practice.transcriptButton'),
                 isSecondary: true,
                 icon: const Icon(Icons.receipt_long_outlined, size: 20),
                 borderRadius: AppRadius.cardSm,

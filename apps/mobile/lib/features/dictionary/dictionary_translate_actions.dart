@@ -51,7 +51,7 @@ extension _DictionaryTranslateActions on _DictionaryTranslatePaneState {
       _setState(() {
         _error = e is ApiFailure
             ? e.message
-            : 'Không thể dịch câu lúc này. Kiểm tra gói dịch câu và thử lại.';
+            : context.tr('dictionary.translate.errorGeneric');
         _translating = false;
       });
     }
@@ -144,7 +144,7 @@ extension _DictionaryTranslateActions on _DictionaryTranslatePaneState {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Tải gói dịch câu ngoại tuyến (~30 MB)',
+                      context.tr('dictionary.translate.modelTitle'),
                       style: designText(
                         AppTextSizes.md,
                         weight: FontWeight.w700,
@@ -153,7 +153,7 @@ extension _DictionaryTranslateActions on _DictionaryTranslatePaneState {
                     ),
                     AppSpacing.gapH2,
                     Text(
-                      'Tải một lần về máy để dịch cả câu Anh ↔ Việt tức thì, không cần AI hay Internet.',
+                      context.tr('dictionary.translate.modelDescription'),
                       style: designText(
                         AppTextSizes.smPlus,
                         color: AppColors.grey700,
@@ -198,8 +198,8 @@ extension _DictionaryTranslateActions on _DictionaryTranslatePaneState {
                   : const Icon(Icons.download_rounded, size: 18),
               label: Text(
                 ctrl.sentenceModelDownloading
-                    ? 'Đang tải mô hình dịch câu…'
-                    : 'Tải mô hình dịch câu ngay',
+                    ? context.tr('dictionary.translate.modelDownloading')
+                    : context.tr('dictionary.translate.modelDownloadButton'),
                 style: designText(
                   AppTextSizes.mdSm,
                   weight: FontWeight.w600,

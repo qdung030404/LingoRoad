@@ -7,7 +7,7 @@ class ConversationStudyMaterials extends StatelessWidget {
     required this.preparation,
     this.questions = const [],
     this.collapsible = true,
-    this.tipsTitle = 'Mẹo luyện tập',
+    this.tipsTitle,
     this.situationVi,
     this.goalVi,
     this.goalEn,
@@ -17,7 +17,7 @@ class ConversationStudyMaterials extends StatelessWidget {
   final Json preparation;
   final List<dynamic> questions;
   final bool collapsible;
-  final String tipsTitle;
+  final String? tipsTitle;
   final String? situationVi;
   final String? goalVi;
   final String? goalEn;
@@ -38,7 +38,7 @@ class ConversationStudyMaterials extends StatelessWidget {
         if (hasSituation) ...[
           _PreparationSection(
             collapsible: collapsible,
-            title: 'Tình huống & Mục tiêu',
+            title: context.tr('speaking.prep.situationAndGoal'),
             icon: 'speaking-prep/questions',
             children: [
               if (situationVi != null && situationVi!.trim().isNotEmpty)
@@ -75,7 +75,7 @@ class ConversationStudyMaterials extends StatelessWidget {
         ],
         if (vocabulary.isNotEmpty)
           LessonVocabularySection(
-            title: 'Từ vựng gợi ý',
+            title: context.tr('speaking.prep.suggestedVocab'),
             source: 'speaking',
             collapsible: collapsible,
             controller: controller.vocabulary,
@@ -90,12 +90,12 @@ class ConversationStudyMaterials extends StatelessWidget {
           )
         else
           _PreparationSection(
-            title: 'Từ vựng gợi ý',
+            title: context.tr('speaking.prep.suggestedVocab'),
             icon: 'home-v2/imgVuesaxBulkBook',
             collapsible: collapsible,
             children: [
               learningBody(
-                'Chưa có từ vựng gợi ý cho chủ đề này.',
+                context.tr('speaking.prep.emptyVocab'),
                 size: 14,
               ),
             ],
@@ -103,18 +103,21 @@ class ConversationStudyMaterials extends StatelessWidget {
         AppSpacing.gapH12,
         _PreparationSection(
           collapsible: collapsible,
-          title: 'Mẫu câu thông dụng',
+          title: context.tr('speaking.prep.commonSentences'),
           icon: 'speaking-prep/phrases',
           children: [
             if (phrases.isEmpty)
               learningBody(
-                'Chưa có mẫu câu gợi ý cho chủ đề này.',
+                context.tr('speaking.prep.emptyPhrases'),
                 size: 14,
               ),
             if (phrases.isNotEmpty)
               _PreparationList(
                 listKey: const ValueKey('commonSentencesList'),
-                caption: '${phrases.length} câu mẫu',
+                caption: context.tr(
+                  'speaking.prep.sampleCount',
+                  args: <String, Object?>{'count': phrases.length},
+                ),
                 itemCount: phrases.length,
                 itemBuilder: (_, index) => _SentenceCard(phrases[index]),
               ),
@@ -124,7 +127,7 @@ class ConversationStudyMaterials extends StatelessWidget {
           AppSpacing.gapH12,
           _PreparationSection(
             collapsible: collapsible,
-            title: 'Câu hỏi có thể gặp',
+            title: context.tr('speaking.prep.possibleQuestions'),
             icon: 'speaking-prep/questions',
             children: [
               for (var i = 0; i < questions.length; i++)
@@ -155,7 +158,7 @@ class ConversationStudyMaterials extends StatelessWidget {
           AppSpacing.gapH12,
           _PreparationSection(
             collapsible: collapsible,
-            title: 'Khi cần hỗ trợ',
+            title: context.tr('speaking.prep.whenNeedHelp'),
             icon: 'speaking-prep/support',
             children: [for (final item in help) _Phrase(item)],
           ),
@@ -164,7 +167,7 @@ class ConversationStudyMaterials extends StatelessWidget {
           AppSpacing.gapH12,
           _PreparationSection(
             collapsible: collapsible,
-            title: tipsTitle,
+            title: tipsTitle ?? context.tr('speaking.prep.tipsTitle'),
             icon: 'speaking-prep/tips',
             children: [
               for (final tip in tips)

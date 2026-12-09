@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -65,8 +66,8 @@ class DictionaryTranslateResultSection extends StatelessWidget {
                       ),
                       child: Text(
                         result.resolvedDirection == DictionaryDirection.viToEn
-                            ? 'Việt → Anh'
-                            : 'Anh → Việt',
+                            ? context.tr('dictionary.direction.viToEn')
+                            : context.tr('dictionary.direction.enToVi'),
                         style: designText(
                           AppTextSizes.xsLg,
                           weight: FontWeight.w700,
@@ -76,7 +77,7 @@ class DictionaryTranslateResultSection extends StatelessWidget {
                     ),
                     AppSpacing.gapW8,
                     Text(
-                      'Dịch ngoại tuyến',
+                      context.tr('dictionary.translate.offlineBadge'),
                       style: designText(
                         AppTextSizes.xsLg,
                         weight: FontWeight.w600,
@@ -104,20 +105,22 @@ class DictionaryTranslateResultSection extends StatelessWidget {
                       icon: speakingText == result.englishSegment
                           ? Icons.volume_up_rounded
                           : Icons.volume_up_outlined,
-                      label: 'Nghe tiếng Anh',
+                      label: context.tr('dictionary.translate.listenEnglish'),
                       onTap: speakingText != null
                           ? null
                           : () => unawaited(onSpeak(result.englishSegment)),
                     ),
                     _actionChip(
                       icon: copied ? Icons.check_rounded : Icons.copy_rounded,
-                      label: copied ? 'Đã sao chép' : 'Sao chép',
+                      label: copied
+                          ? context.tr('dictionary.translate.copied')
+                          : context.tr('dictionary.translate.copy'),
                       highlighted: copied,
                       onTap: () => unawaited(onCopy(result.translatedText)),
                     ),
                     _actionChip(
                       icon: Icons.swap_horiz_rounded,
-                      label: 'Đảo chiều',
+                      label: context.tr('dictionary.translate.swapDirection'),
                       onTap: onSwapDirection,
                     ),
                   ],
@@ -149,7 +152,9 @@ class DictionaryTranslateResultSection extends StatelessWidget {
                             AppSpacing.gapW6,
                             Flexible(
                               child: Text(
-                                'Nhờ AI nâng cấp & giải thích',
+                                context.tr(
+                                  'dictionary.translate.askAiUpgrade',
+                                ),
                                 style: designText(
                                   AppTextSizes.smPlus,
                                   weight: FontWeight.w700,
@@ -175,7 +180,7 @@ class DictionaryTranslateResultSection extends StatelessWidget {
           if (lookupKeywords.isNotEmpty) ...[
             AppSpacing.gapH14,
             Text(
-              'Tra nhanh từ trong câu',
+              context.tr('dictionary.translate.keywordsTitle'),
               style: designText(
                 AppTextSizes.mdSm,
                 weight: FontWeight.w700,
@@ -289,14 +294,14 @@ class DictionaryTranslateSamplesSection extends StatelessWidget {
 
   final ValueChanged<String> onSelectSample;
 
-  static const List<({String text, String badge})> _sampleSentences = [
+  static const List<({String text, bool isViToEn})> _sampleSentences = [
     (
       text: 'Could you recommend a good restaurant nearby?',
-      badge: 'Anh → Việt',
+      isViToEn: false,
     ),
     (
       text: 'Hôm nay tôi muốn luyện nghe và đọc tiếng Anh.',
-      badge: 'Việt → Anh',
+      isViToEn: true,
     ),
   ];
 
@@ -308,7 +313,7 @@ class DictionaryTranslateSamplesSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Thử dịch nhanh',
+            context.tr('dictionary.translate.samplesTitle'),
             style: designText(
               AppTextSizes.mdSm,
               weight: FontWeight.w700,
@@ -351,7 +356,9 @@ class DictionaryTranslateSamplesSection extends StatelessWidget {
                             borderRadius: AppRadius.pill,
                           ),
                           child: Text(
-                            sample.badge,
+                            sample.isViToEn
+                                ? context.tr('dictionary.direction.viToEn')
+                                : context.tr('dictionary.direction.enToVi'),
                             style: designText(
                               AppTextSizes.xs,
                               weight: FontWeight.w700,

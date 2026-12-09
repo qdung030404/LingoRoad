@@ -20,8 +20,13 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
             children: [
               _buildSectionHeader(
                 icon: Icons.edit_note_rounded,
-                title: 'Phân tích & Sửa từng câu',
-                badgeText: fbCount == 0 ? '0 lỗi' : '$fbCount câu',
+                title: context.tr('learning.writing.result.feedback_section_title'),
+                badgeText: fbCount == 0
+                    ? context.tr('learning.writing.result.feedback_zero_badge')
+                    : context.tr(
+                        'learning.writing.result.feedback_count_badge',
+                        args: {'count': fbCount},
+                      ),
                 badgeActive: fbCount == 0,
                 isNarrow: isNarrow,
               ),
@@ -61,7 +66,9 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Không phát hiện lỗi câu cần sửa',
+                              context.tr(
+                                'learning.writing.result.no_sentence_errors_title',
+                              ),
                               style: designText(
                                 15,
                                 weight: FontWeight.w700,
@@ -71,7 +78,9 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
                             ),
                             AppSpacing.gapH4,
                             Text(
-                              'Các câu văn được diễn đạt tự nhiên, chuẩn xác và bám sát ngữ cảnh bài viết.',
+                              context.tr(
+                                'learning.writing.result.no_sentence_errors_body',
+                              ),
                               style: designText(
                                 13.5,
                                 color: AppColors.primary800,
@@ -98,8 +107,13 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
               children: [
                 _buildSectionHeader(
                   icon: Icons.lightbulb_outline_rounded,
-                  title: 'Các bước cải thiện tiếp theo',
-                  badgeText: '${steps.length} gợi ý',
+                  title: context.tr(
+                    'learning.writing.result.improvement_steps_title',
+                  ),
+                  badgeText: context.tr(
+                    'learning.writing.result.improvement_steps_badge',
+                    args: {'count': steps.length},
+                  ),
                   warnIcon: true,
                   isNarrow: isNarrow,
                 ),
@@ -180,7 +194,15 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
               AppSpacing.gapW6,
               Flexible(
                 child: Text(
-                  issue.isNotEmpty ? 'Câu $indexLabel · $issue' : 'Câu $indexLabel',
+                  issue.isNotEmpty
+                      ? context.tr(
+                          'learning.writing.result.sentence_issue_title',
+                          args: {'index': indexLabel, 'issue': issue},
+                        )
+                      : context.tr(
+                          'learning.writing.result.sentence_title',
+                          args: {'index': indexLabel},
+                        ),
                   style: designText(
                     13,
                     weight: FontWeight.w600,
@@ -199,7 +221,7 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Bạn đã viết',
+                context.tr('learning.writing.result.you_wrote_label'),
                 style: designText(
                   12.5,
                   weight: FontWeight.w700,
@@ -226,7 +248,7 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Gợi ý diễn đạt chuẩn',
+                context.tr('learning.writing.result.suggestion_label'),
                 style: designText(
                   12.5,
                   color: AppColors.primary700,
@@ -279,8 +301,11 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
           children: [
             _buildSectionHeader(
               icon: Icons.checklist_rtl_rounded,
-              title: 'Đối chiếu ngữ pháp mục tiêu',
-              badgeText: '$masteredCount/$totalGrammar đạt',
+              title: context.tr('learning.writing.result.grammar_section_title'),
+              badgeText: context.tr(
+                'learning.writing.result.grammar_achieved_badge',
+                args: {'mastered': masteredCount, 'total': totalGrammar},
+              ),
               badgeActive: totalGrammar > 0 && masteredCount == totalGrammar,
               isNarrow: isNarrow,
             ),
@@ -295,7 +320,7 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
                   border: AppBorders.subtle,
                 ),
                 child: Text(
-                  'Chưa có danh sách ngữ pháp mục tiêu cho đề bài này.',
+                  context.tr('learning.writing.result.grammar_empty'),
                   style: designText(
                     14,
                     color: AppColors.grey800,
@@ -399,16 +424,21 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
     final hasOriginal = essayText.isNotEmpty;
     final displayText = _showSampleTab
         ? (hasSample ? sampleText! : widget.prompt)
-        : (hasOriginal ? essayText : 'Không còn nội dung bài nộp này.');
+        : (hasOriginal
+              ? essayText
+              : context.tr('learning.writing.history_sheet.no_essay_content'));
     final essayStyle = designText(15.5, color: AppColors.grey900, height: 1.62);
 
     final tipText = _showSampleTab
         ? (hasSample
-            ? 'Bài mẫu tham khảo chuẩn CEFR $resolvedCefr — chạm hoặc nhấn giữ từ bất kỳ để tra nghĩa.'
-            : 'Đề bài gốc — chạm hoặc nhấn giữ từ bất kỳ để tra nghĩa.')
+            ? context.tr(
+                'learning.writing.result.tip_sample',
+                args: {'cefr': resolvedCefr},
+              )
+            : context.tr('learning.writing.result.tip_prompt'))
         : (hasOriginal
-              ? 'Bài viết đã gửi chấm — chạm hoặc nhấn giữ từ bất kỳ để tra nghĩa.'
-              : 'Bạn vẫn có thể xem phần nhận xét đã lưu.');
+              ? context.tr('learning.writing.result.tip_submitted')
+              : context.tr('learning.writing.result.tip_no_content'));
 
     return KeyedSubtree(
       key: const ValueKey('result-pane-sample'),
@@ -420,8 +450,13 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
             _buildSectionHeader(
               icon: Icons.menu_book_rounded,
               title: hasSample
-                  ? 'Bài viết & Bài mẫu chuẩn $resolvedCefr'
-                  : 'Bài viết & Đề bài',
+                  ? context.tr(
+                      'learning.writing.result.sample_section_title',
+                      args: {'cefr': resolvedCefr},
+                    )
+                  : context.tr(
+                      'learning.writing.result.sample_prompt_section_title',
+                    ),
               isNarrow: isNarrow,
             ),
             AppSpacing.gapH12,
@@ -438,13 +473,20 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
                 WritingSegmentTab(
                   key: const Key('resultSubmittedEssayTab'),
                   label: essayText.isEmpty
-                      ? 'Bài đã nộp'
-                      : 'Bài đã nộp ($essayWords từ)',
+                      ? context.tr('learning.writing.result.submitted_tab_empty')
+                      : context.tr(
+                          'learning.writing.result.submitted_tab_words',
+                          args: {'count': essayWords},
+                        ),
                 ),
                 WritingSegmentTab(
                   key: const Key('resultSampleEssayTab'),
-                  label:
-                      hasSample ? 'Bài mẫu chuẩn $resolvedCefr' : 'Đề bài gốc',
+                  label: hasSample
+                      ? context.tr(
+                          'learning.writing.result.sample_tab_cefr',
+                          args: {'cefr': resolvedCefr},
+                        )
+                      : context.tr('learning.writing.result.sample_tab_prompt'),
                 ),
               ],
             ),
@@ -582,13 +624,13 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
   Widget _buildBottomActions(BuildContext context) {
     final rewriteButton = CustomAppButton(
       key: const Key('rewriteButton'),
-      text: 'Viết lại để áp dụng góp ý',
+      text: context.tr('learning.writing.result.rewrite_button'),
       onPressed: () => Navigator.of(context).pop(true),
     );
 
     final doneButton = CustomAppButton(
       key: const Key('doneWritingResultButton'),
-      text: 'Hoàn tất',
+      text: context.tr('learning.writing.result.done_button'),
       fontSize: 14,
       isSecondary: true,
       onPressed: () {
@@ -607,7 +649,7 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
             builder: (context, constraints) {
               final nextButton = CustomAppButton(
                 key: const Key('nextWritingPromptButton'),
-                text: 'Đề tiếp theo',
+                text: context.tr('learning.writing.result.next_prompt_button'),
                 fontSize: 14,
                 isSecondary: true,
                 onPressed: () {

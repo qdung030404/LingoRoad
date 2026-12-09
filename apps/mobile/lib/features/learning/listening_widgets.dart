@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_borders.dart';
@@ -50,7 +51,9 @@ class ListeningPreparation extends StatelessWidget {
                   imageUrl: coverImageUrl,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  semanticLabel: 'Minh họa bối cảnh bài nghe',
+                  semanticLabel: context.tr(
+                    'learning.listening.prepHeroSemantic',
+                  ),
                 ),
               ),
             ),
@@ -63,14 +66,14 @@ class ListeningPreparation extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const PracticeSectionHeader(
+                PracticeSectionHeader(
                   icon: 'practice/imgVuesaxLinearHeadphone',
-                  title: 'Chuẩn bị nghe',
+                  title: context.tr('learning.listening.prepTitle'),
                 ),
                 AppSpacing.gapH14,
                 if (situation.isNotEmpty)
                   _prepBox(
-                    label: 'Tình huống',
+                    label: context.tr('learning.listening.prepSituation'),
                     labelColor: AppColors.primary700,
                     text: situation,
                     weight: FontWeight.w500,
@@ -80,7 +83,7 @@ class ListeningPreparation extends StatelessWidget {
                   AppSpacing.gapH10,
                 if (objective.isNotEmpty)
                   _prepBox(
-                    label: 'Mục tiêu nghe',
+                    label: context.tr('learning.listening.prepObjective'),
                     labelColor: AppColors.grey700,
                     text: objective,
                     weight: FontWeight.w400,

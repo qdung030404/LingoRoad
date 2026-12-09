@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -16,13 +17,38 @@ import 'learning_widgets.dart';
 part 'daily_pages_timeline.dart';
 part 'daily_preferences_sheet.dart';
 
-String formatCompactDailyStudyTime(int seconds, int goalMinutes) {
-  if (seconds <= 0) return '0 / $goalMinutes phút';
-  if (seconds < 60) return '$seconds giây / $goalMinutes phút';
+String formatCompactDailyStudyTime(
+  int seconds,
+  int goalMinutes, {
+  BuildContext? context,
+}) {
+  String tr(String key, Map<String, Object?> args) => context != null
+      ? context.tr(key, args: args)
+      : AppLocalizations.current.tr(key, args: args);
+  if (seconds <= 0) {
+    return tr('learning.daily.compactTimeZero', <String, Object?>{
+      'goal': goalMinutes,
+    });
+  }
+  if (seconds < 60) {
+    return tr('learning.daily.compactTimeSeconds', <String, Object?>{
+      'seconds': seconds,
+      'goal': goalMinutes,
+    });
+  }
   final mins = seconds ~/ 60;
   final rem = seconds % 60;
-  if (rem == 0 || mins >= goalMinutes) return '$mins / $goalMinutes phút';
-  return '${mins}p ${rem}s / $goalMinutes phút';
+  if (rem == 0 || mins >= goalMinutes) {
+    return tr('learning.daily.compactTimeMinutes', <String, Object?>{
+      'minutes': mins,
+      'goal': goalMinutes,
+    });
+  }
+  return tr('learning.daily.compactTimeMinutesSeconds', <String, Object?>{
+    'minutes': mins,
+    'seconds': rem,
+    'goal': goalMinutes,
+  });
 }
 
 class DailyPlanCard extends StatefulWidget {
@@ -163,7 +189,12 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
         children: [
           Row(
             children: [
-              Expanded(child: learningHeading('Lộ trình hôm nay', size: 24)),
+              Expanded(
+                child: learningHeading(
+                  context.tr('learning.daily.todayRouteTitle'),
+                  size: 24,
+                ),
+              ),
               AppSpacing.gapW8,
               InkWell(
                 key: const Key('dailyPreferences'),
@@ -174,7 +205,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                 child: Padding(
                   padding: AppSpacing.symmetric(horizontal: 6, vertical: 6),
                   child: Text(
-                    'Điều chỉnh',
+                    context.tr('learning.daily.adjust'),
                     style: designText(
                       15,
                       weight: FontWeight.w700,
@@ -210,7 +241,14 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    '${seconds ~/ 60} phút ${seconds % 60} giây / $goal phút hoạt động đã ghi nhận',
+                    context.tr(
+                      'learning.daily.recordedMinutesSummary',
+                      args: <String, Object?>{
+                        'minutes': seconds ~/ 60,
+                        'seconds': seconds % 60,
+                        'goal': goal,
+                      },
+                    ),
                     key: const Key('dailyActiveMinutes'),
                     style:
                         designText(
@@ -243,7 +281,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                         AppSpacing.gapW6,
                         Flexible(
                           child: Text(
-                            'Đã đạt mục tiêu hôm nay',
+                            context.tr('learning.daily.goalMetToday'),
                             key: const Key('dailyGoalMet'),
                             style: designText(
                               13,
@@ -261,7 +299,14 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
             if (plan != null) ...[
               AppSpacing.gapH14,
               Text(
-                '${plan['completedCount']}/${plan['totalCount']} bài kế hoạch hoàn thành · ${plan['estimatedMinutes']} phút dự kiến',
+                context.tr(
+                  'learning.daily.taskProgressSummary',
+                  args: <String, Object?>{
+                    'completed': plan['completedCount'],
+                    'total': plan['totalCount'],
+                    'minutes': plan['estimatedMinutes'],
+                  },
+                ),
                 key: const Key('dailyTaskProgress'),
                 style: designText(
                   12.5,
@@ -317,7 +362,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    'Thu gọn lộ trình',
+                                    context.tr('learning.daily.collapseSteps'),
                                     style: designText(
                                       13.5,
                                       weight: FontWeight.w700,
@@ -339,14 +384,14 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                     ),
                   if ((plan['totalCount'] as num? ?? 0) == 0 && !showSrsStep)
                     learningBody(
-                      'Chưa có bài phù hợp được xuất bản.',
+                      context.tr('learning.daily.noMatchingLessons'),
                       size: 14,
                     ),
                   if (showActivitySummary &&
                       (plan['estimatedMinutes'] as num? ?? 0) < goal) ...[
                     AppSpacing.gapH10,
                     learningBody(
-                      'Nội dung hiện có ít hơn mục tiêu. Bạn có thể học thêm từ lộ trình.',
+                      context.tr('learning.daily.lessThanGoalHint'),
                       size: 12,
                     ),
                   ],
@@ -357,7 +402,12 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
               (learning.activity?.pendingSeconds ?? 0) > 0) ...[
             AppSpacing.gapH8,
             Text(
-              'Chờ đồng bộ: ${learning.activity!.pendingSeconds} giây',
+              context.tr(
+                'learning.daily.pendingSyncSeconds',
+                args: <String, Object?>{
+                  'seconds': learning.activity!.pendingSeconds,
+                },
+              ),
               style: designText(12, color: AppColors.grey700),
             ),
           ],
@@ -385,9 +435,9 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
     final isSpeaking = kind == 'SPEAKING';
     final isWriting = kind == 'WRITING';
     final kindLabel = isSpeaking
-        ? 'Luyện nói'
+        ? context.tr('learning.daily.speakingLabel')
         : isWriting
-        ? 'Luyện viết'
+        ? context.tr('learning.daily.writingLabel')
         : learningKindLabel(kind);
     final minutes = (item['estimatedMinutes'] as num? ?? 5).toInt();
     final reason = (item['reason'] as String? ?? '').trim();
@@ -449,7 +499,10 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                 ),
                 AppSpacing.gapH4,
                 Text(
-                  '$kindLabel · Đã hoàn thành',
+                  context.tr(
+                    'learning.daily.completedStatus',
+                    args: <String, Object?>{'kind': kindLabel},
+                  ),
                   style: designText(
                     14,
                     color: AppColors.grey500,
@@ -488,7 +541,10 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                   children: [
                     Expanded(
                       child: Text(
-                        'TIẾP THEO · $minutes PHÚT',
+                        context.tr(
+                          'learning.daily.nextStepMinutes',
+                          args: <String, Object?>{'minutes': minutes},
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: designText(
@@ -553,10 +609,10 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                         Flexible(
                           child: Text(
                             isSpeaking
-                                ? 'Bắt đầu luyện nói'
+                                ? context.tr('learning.daily.startSpeaking')
                                 : isWriting
-                                ? 'Bắt đầu luyện viết'
-                                : 'Bắt đầu bài này',
+                                ? context.tr('learning.daily.startWriting')
+                                : context.tr('learning.daily.startThisLesson'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: designText(
@@ -584,14 +640,42 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
     }
 
     final subtitle = isSpeaking
-        ? 'Luyện nói theo chủ đề · ~$minutes phút'
+        ? context.tr(
+            'learning.daily.speakingTopicSubtitle',
+            args: <String, Object?>{'minutes': minutes},
+          )
         : isWriting
-        ? '$badgeLabel${reason.isNotEmpty && reason != 'Bài mới' ? ' · $reason' : ''} · ~$minutes phút'
+        ? (reason.isNotEmpty && reason != 'Bài mới'
+              ? context.tr(
+                  'learning.daily.writingSubtitleWithReason',
+                  args: <String, Object?>{
+                    'badge': badgeLabel,
+                    'reason': reason,
+                    'minutes': minutes,
+                  },
+                )
+              : context.tr(
+                  'learning.daily.writingSubtitle',
+                  args: <String, Object?>{
+                    'badge': badgeLabel,
+                    'minutes': minutes,
+                  },
+                ))
         : reason.isNotEmpty &&
               reason != 'Bài mới' &&
               reason != 'Tiếp tục lộ trình'
-        ? '$kindLabel · $reason · ~$minutes phút'
-        : '$kindLabel · ~$minutes phút';
+        ? context.tr(
+            'learning.daily.lessonSubtitleWithReason',
+            args: <String, Object?>{
+              'kind': kindLabel,
+              'reason': reason,
+              'minutes': minutes,
+            },
+          )
+        : context.tr(
+            'learning.daily.lessonSubtitle',
+            args: <String, Object?>{'kind': kindLabel, 'minutes': minutes},
+          );
 
     return Material(
       color: AppColors.white,
@@ -650,7 +734,10 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                   children: [
                     Expanded(
                       child: Text(
-                        'TIẾP THEO · ~$estimatedMinutes PHÚT',
+                        context.tr(
+                          'learning.daily.nextStepApproxMinutes',
+                          args: <String, Object?>{'minutes': estimatedMinutes},
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: designText(
@@ -668,7 +755,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                         borderRadius: AppRadius.tagRadius,
                       ),
                       child: Text(
-                        'Thẻ SRS',
+                        context.tr('learning.daily.srsTag'),
                         style: designText(
                           13,
                           weight: FontWeight.w700,
@@ -680,7 +767,10 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                 ),
                 AppSpacing.gapH12,
                 Text(
-                  'Ôn $dueWords từ vựng đến hạn',
+                  context.tr(
+                    'learning.daily.srsDueTitle',
+                    args: <String, Object?>{'count': dueWords},
+                  ),
                   style: designHeading(19.5, height: 1.3),
                 ),
                 AppSpacing.gapH16,
@@ -701,7 +791,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                       children: [
                         Flexible(
                           child: Text(
-                            'Bắt đầu ôn từ',
+                            context.tr('learning.daily.startSrsReview'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: designText(
@@ -744,12 +834,18 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Ôn $dueWords từ vựng đến hạn',
+                context.tr(
+                  'learning.daily.srsDueTitle',
+                  args: <String, Object?>{'count': dueWords},
+                ),
                 style: designHeading(16.5, height: 1.3),
               ),
               AppSpacing.gapH4,
               Text(
-                'Thẻ ghi nhớ SRS · ~$estimatedMinutes phút',
+                context.tr(
+                  'learning.daily.srsSubtitle',
+                  args: <String, Object?>{'minutes': estimatedMinutes},
+                ),
                 style: designText(
                   14,
                   color: AppColors.grey700,

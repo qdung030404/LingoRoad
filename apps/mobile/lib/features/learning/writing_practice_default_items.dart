@@ -1,6 +1,8 @@
 part of 'writing_evaluation_service.dart';
 
-const List<WritingPracticeItem> _defaultWritingPracticeItems = [
+List<WritingPracticeItem> _buildDefaultWritingPracticeItems() {
+  final l10n = AppLocalizations.current;
+  return [
     // ==========================================
     // A1 (4 đề, 25–45 từ)
     // ==========================================
@@ -10,16 +12,20 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.personal_note',
       category: WritingPracticeItem.categoryStoryDiary,
       cefrLevel: 'A1',
-      title: 'Giới thiệu bản thân với câu lạc bộ',
+      title: l10n.tr('learning.writing.default_items.a1_001_title'),
       prompt:
           'You just joined an English club. Write a short note (25-40 words) to introduce yourself: say your name and hometown, your job or study, and one hobby you enjoy.',
       rubricCriteria: {
         'promptVocabulary': [
-          {'word': 'club', 'meaning': 'câu lạc bộ', 'partOfSpeech': 'Danh từ'},
+          {
+            'word': 'club',
+            'meaning': l10n.tr('learning.writing.default_items.a1_001_vocab_club_meaning'),
+            'partOfSpeech': l10n.tr('learning.writing.default_items.a1_001_vocab_club_pos'),
+          },
           {
             'word': 'English club',
-            'meaning': 'câu lạc bộ tiếng Anh',
-            'partOfSpeech': 'Cụm danh từ',
+            'meaning': l10n.tr('learning.writing.default_items.a1_001_vocab_english_club_meaning'),
+            'partOfSpeech': l10n.tr('learning.writing.default_items.a1_001_vocab_english_club_pos'),
           },
         ],
         'minWords': 25,
@@ -30,9 +36,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Favorite hobby',
         ],
         'targetGrammars': [
-          'Động từ to be ở hiện tại đơn (I am, My name is)',
-          'Thì hiện tại đơn tả sở thích (I like / I love + V-ing)',
-          'Liên từ đơn giản (and, also)',
+          l10n.tr('learning.writing.default_items.a1_001_grammar_1'),
+          l10n.tr('learning.writing.default_items.a1_001_grammar_2'),
+          l10n.tr('learning.writing.default_items.a1_001_grammar_3'),
         ],
       },
       sampleText:
@@ -44,7 +50,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.message_postcard',
       category: WritingPracticeItem.categoryMessageNote,
       cefrLevel: 'A1',
-      title: 'Tin nhắn rủ bạn đi uống cà phê',
+      title: l10n.tr('learning.writing.default_items.a1_002_title'),
       prompt:
           'Write a short message (25-40 words) to your friend Anna to invite her for coffee this Sunday: suggest the time, name the cafe, and ask if she can come.',
       rubricCriteria: {
@@ -56,9 +62,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Invitation question',
         ],
         'targetGrammars': [
-          'Câu rủ rê đơn giản (Let\'s meet / Would you like to...?)',
-          'Giới từ chỉ thời gian & địa điểm (on Sunday, at 9 a.m., at...)',
-          'Câu hỏi có/không với động từ khuyết thiếu (Can you come?)',
+          l10n.tr('learning.writing.default_items.a1_002_grammar_1'),
+          l10n.tr('learning.writing.default_items.a1_002_grammar_2'),
+          l10n.tr('learning.writing.default_items.a1_002_grammar_3'),
         ],
       },
       sampleText:
@@ -70,7 +76,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.message_postcard',
       category: WritingPracticeItem.categoryMessageNote,
       cefrLevel: 'A1',
-      title: 'Bưu thiếp kể về kỳ nghỉ biển',
+      title: l10n.tr('learning.writing.default_items.a1_003_title'),
       prompt:
           'You are on a beach holiday with your family. Write a short postcard (30-45 words) to your friend: say where you are, describe the weather, and mention one activity you do every day.',
       rubricCriteria: {
@@ -82,9 +88,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Daily beach activity',
         ],
         'targetGrammars': [
-          'Thì hiện tại tiếp diễn (We are staying / I am having fun)',
-          'Tính từ miêu tả thời tiết (sunny, warm, blue)',
-          'Thì hiện tại đơn với trạng từ tần suất (every morning)',
+          l10n.tr('learning.writing.default_items.a1_003_grammar_1'),
+          l10n.tr('learning.writing.default_items.a1_003_grammar_2'),
+          l10n.tr('learning.writing.default_items.a1_003_grammar_3'),
         ],
       },
       sampleText:
@@ -96,7 +102,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.personal_note',
       category: WritingPracticeItem.categoryStoryDiary,
       cefrLevel: 'A1',
-      title: 'Một ngày thường nhật của tôi',
+      title: l10n.tr('learning.writing.default_items.a1_004_title'),
       prompt:
           'Write a short diary entry (30-45 words) about your typical weekday: say what time you wake up, what you do in the morning and afternoon, and how you relax in the evening.',
       rubricCriteria: {
@@ -108,9 +114,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Evening relaxation',
         ],
         'targetGrammars': [
-          'Thì hiện tại đơn tả thói quen (I wake up, I go to work)',
-          'Trạng từ chỉ tần suất (usually, often, always)',
-          'Từ nối trình tự thời gian (First, Then, After dinner)',
+          l10n.tr('learning.writing.default_items.a1_004_grammar_1'),
+          l10n.tr('learning.writing.default_items.a1_004_grammar_2'),
+          l10n.tr('learning.writing.default_items.a1_004_grammar_3'),
         ],
       },
       sampleText:
@@ -126,7 +132,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.transactional_letter',
       category: WritingPracticeItem.categoryLetterEmail,
       cefrLevel: 'A2',
-      title: 'Email hỏi tìm áo khoác bỏ quên',
+      title: l10n.tr('learning.writing.default_items.a2_001_title'),
       prompt:
           'You recently stayed at a hotel in Hanoi and left your jacket in the room. Write an email (60-80 words) to the hotel receptionist. In your email: say who you are and when you stayed, describe your jacket, and ask how you can get it back.',
       rubricCriteria: {
@@ -134,9 +140,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
         'maxWords': 80,
         'expectedPoints': ['Identity', 'Jacket description', 'Retrieval method'],
         'targetGrammars': [
-          'Thì quá khứ đơn (Past Simple: stayed, forgot)',
-          'Câu hỏi đề nghị lịch sự (Can you / Could you)',
-          'Liên từ nối cơ bản (and, but, because)',
+          l10n.tr('learning.writing.default_items.a2_001_grammar_1'),
+          l10n.tr('learning.writing.default_items.a2_001_grammar_2'),
+          l10n.tr('learning.writing.default_items.a2_001_grammar_3'),
         ],
       },
       sampleText:
@@ -148,7 +154,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.transactional_letter',
       category: WritingPracticeItem.categoryLetterEmail,
       cefrLevel: 'A2',
-      title: 'Email xin nghỉ lớp tiếng Anh',
+      title: l10n.tr('learning.writing.default_items.a2_002_title'),
       prompt:
           'You cannot go to an English class tomorrow evening. Write an email (50-70 words) to your English teacher, Mr. David. In your email: explain why you cannot attend the class, ask what homework you need to prepare, and state when you will hand in the assignment.',
       rubricCriteria: {
@@ -160,9 +166,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Submission promise',
         ],
         'targetGrammars': [
-          'Thì tương lai đơn & khuyết thiếu (will, cannot)',
-          'Câu hỏi lịch sự trang trọng (Could you please...?)',
-          'Liên từ chỉ nguyên nhân kết quả (because, so)',
+          l10n.tr('learning.writing.default_items.a2_002_grammar_1'),
+          l10n.tr('learning.writing.default_items.a2_002_grammar_2'),
+          l10n.tr('learning.writing.default_items.a2_002_grammar_3'),
         ],
       },
       sampleText:
@@ -174,7 +180,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.message_postcard',
       category: WritingPracticeItem.categoryMessageNote,
       cefrLevel: 'A2',
-      title: 'Lời nhắn nhờ hàng xóm nhận hộ bưu phẩm',
+      title: l10n.tr('learning.writing.default_items.a2_003_title'),
       prompt:
           'A delivery will arrive at your apartment while you are at work tomorrow afternoon. Write a note (45-65 words) to your neighbor, Mrs. Lan: explain why you are away, ask if she can receive the parcel, and say when you will pick it up.',
       rubricCriteria: {
@@ -186,9 +192,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Pick-up time',
         ],
         'targetGrammars': [
-          'Câu yêu cầu lịch sự (Could you please / Would you mind)',
-          'Mệnh đề thời gian với while / when',
-          'Thì tương lai với will / be going to',
+          l10n.tr('learning.writing.default_items.a2_003_grammar_1'),
+          l10n.tr('learning.writing.default_items.a2_003_grammar_2'),
+          l10n.tr('learning.writing.default_items.a2_003_grammar_3'),
         ],
       },
       sampleText:
@@ -200,7 +206,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.review_article',
       category: WritingPracticeItem.categoryReviewArticle,
       cefrLevel: 'A2',
-      title: 'Đánh giá quán ăn yêu thích gần nhà',
+      title: l10n.tr('learning.writing.default_items.a2_004_title'),
       prompt:
           'Write a short review (55-75 words) of your favorite local restaurant for a food website: say where it is and what food it serves, explain why you like the atmosphere or service, and state who you recommend it to.',
       rubricCriteria: {
@@ -212,9 +218,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Recommendation',
         ],
         'targetGrammars': [
-          'Cấu trúc miêu tả với there is / there are',
-          'So sánh hơn cơ bản (fresher, cheaper than)',
-          'Cụm từ đưa ra gợi ý (I recommend it to...)',
+          l10n.tr('learning.writing.default_items.a2_004_grammar_1'),
+          l10n.tr('learning.writing.default_items.a2_004_grammar_2'),
+          l10n.tr('learning.writing.default_items.a2_004_grammar_3'),
         ],
       },
       sampleText:
@@ -230,7 +236,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.transactional_letter',
       category: WritingPracticeItem.categoryLetterEmail,
       cefrLevel: 'B1',
-      title: 'Email gợi ý du lịch quê hương cho bạn',
+      title: l10n.tr('learning.writing.default_items.b1_001_title'),
       prompt:
           'An English-speaking friend named Alex is planning to visit your hometown next month and has asked for your advice. Write an email (80-120 words) to Alex. In your email: suggest the best time to visit and why, recommend at least two interesting places to see, and advise on what local food to try.',
       rubricCriteria: {
@@ -242,9 +248,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Recommended food',
         ],
         'targetGrammars': [
-          'Mẫu câu gợi ý & khuyên nhủ (You should, Why don\'t you, I recommend)',
-          'Câu điều kiện loại 1 (If you visit..., you will see...)',
-          'Trạng từ chỉ thứ tự và bổ sung (First, Besides, In addition)',
+          l10n.tr('learning.writing.default_items.b1_001_grammar_1'),
+          l10n.tr('learning.writing.default_items.b1_001_grammar_2'),
+          l10n.tr('learning.writing.default_items.b1_001_grammar_3'),
         ],
       },
       sampleText:
@@ -256,7 +262,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.transactional_letter',
       category: WritingPracticeItem.categoryLetterEmail,
       cefrLevel: 'B1',
-      title: 'Email phàn nàn dịch vụ nhà hàng',
+      title: l10n.tr('learning.writing.default_items.b1_002_title'),
       prompt:
           'You recently had a birthday dinner with your friends at a local restaurant, but you were very dissatisfied with the service and the food. Write a formal email (100-140 words) to the restaurant manager. In your email: state when and why you were there, explain what went wrong with the food and service, and state what action you expect the manager to take.',
       rubricCriteria: {
@@ -268,9 +274,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Requested action',
         ],
         'targetGrammars': [
-          'Thì quá khứ tiếp diễn kết hợp quá khứ đơn (While we were having dinner, ... happened)',
-          'Cấu trúc yêu cầu lịch sự trang trọng (I would appreciate it if you could...)',
-          'Thì hiện tại hoàn thành diễn tả trải nghiệm (We have never experienced...)',
+          l10n.tr('learning.writing.default_items.b1_002_grammar_1'),
+          l10n.tr('learning.writing.default_items.b1_002_grammar_2'),
+          l10n.tr('learning.writing.default_items.b1_002_grammar_3'),
         ],
       },
       sampleText:
@@ -282,7 +288,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.story_experience',
       category: WritingPracticeItem.categoryStoryDiary,
       cefrLevel: 'B1',
-      title: 'Kể lại chuyến đi đáng nhớ ngoài dự kiến',
+      title: l10n.tr('learning.writing.default_items.b1_003_title'),
       prompt:
           'Write a short story (100-130 words) about a memorable trip that did not go as planned: describe where you were going, explain what unexpected event happened, and share what you learned or felt afterward.',
       rubricCriteria: {
@@ -294,9 +300,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Lesson or reflection',
         ],
         'targetGrammars': [
-          'Kết hợp quá khứ đơn & quá khứ tiếp diễn (While we were driving...)',
-          'Quá khứ hoàn thành cho sự việc xảy ra trước (had planned / had forgotten)',
-          'Liên từ chỉ sự bất ngờ và kết quả (Suddenly, Fortunately, In the end)',
+          l10n.tr('learning.writing.default_items.b1_003_grammar_1'),
+          l10n.tr('learning.writing.default_items.b1_003_grammar_2'),
+          l10n.tr('learning.writing.default_items.b1_003_grammar_3'),
         ],
       },
       sampleText:
@@ -308,7 +314,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.review_article',
       category: WritingPracticeItem.categoryReviewArticle,
       cefrLevel: 'B1',
-      title: 'Đánh giá ứng dụng hoặc khóa học hữu ích',
+      title: l10n.tr('learning.writing.default_items.b1_004_title'),
       prompt:
           'Write a review (100-130 words) of a learning app or online course you have used recently: introduce its main purpose, discuss two strengths and one limitation, and explain whether you would recommend it to other learners.',
       rubricCriteria: {
@@ -320,9 +326,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Overall recommendation',
         ],
         'targetGrammars': [
-          'Thì hiện tại hoàn thành cho trải nghiệm kéo dài (I have used... for three months)',
-          'Mệnh đề quan hệ cơ bản (which helps learners...)',
-          'Liên từ đối lập (Although, However, On the other hand)',
+          l10n.tr('learning.writing.default_items.b1_004_grammar_1'),
+          l10n.tr('learning.writing.default_items.b1_004_grammar_2'),
+          l10n.tr('learning.writing.default_items.b1_004_grammar_3'),
         ],
       },
       sampleText:
@@ -338,7 +344,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.opinion_essay',
       category: WritingPracticeItem.categoryEssay,
       cefrLevel: 'B2',
-      title: 'Làm việc từ xa hay tại văn phòng?',
+      title: l10n.tr('learning.writing.default_items.b2_001_title'),
       prompt:
           'Some people argue that working from home brings more benefits for employees, while others believe that working in an office fosters better collaboration. Write an essay (180-220 words) discussing both views and give your own opinion.',
       rubricCriteria: {
@@ -350,9 +356,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Personal stance',
         ],
         'targetGrammars': [
-          'Mệnh đề nhượng bộ & tương phản (While, Whereas, On the other hand)',
-          'Thể bị động khách quan (It is argued that... / can be observed)',
-          'Mệnh đề quan hệ xác định và không xác định (which, who)',
+          l10n.tr('learning.writing.default_items.b2_001_grammar_1'),
+          l10n.tr('learning.writing.default_items.b2_001_grammar_2'),
+          l10n.tr('learning.writing.default_items.b2_001_grammar_3'),
         ],
       },
       sampleText:
@@ -364,7 +370,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.opinion_essay',
       category: WritingPracticeItem.categoryEssay,
       cefrLevel: 'B2',
-      title: 'Học phí đại học: Miễn phí hay tự đóng?',
+      title: l10n.tr('learning.writing.default_items.b2_002_title'),
       prompt:
           'Some people believe that university education should be completely free for all students, while others think that students should pay tuition fees for higher education. Write an essay (180-220 words) discussing both views and give your own opinion.',
       rubricCriteria: {
@@ -376,9 +382,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Balanced personal view',
         ],
         'targetGrammars': [
-          'Cấu trúc nhượng bộ học thuật (Although, Despite the fact that)',
-          'Thể bị động trong văn phong học thuật (Higher education should be subsidized)',
-          'Câu điều kiện kết hợp (Mixed conditionals: If tuition were free...)',
+          l10n.tr('learning.writing.default_items.b2_002_grammar_1'),
+          l10n.tr('learning.writing.default_items.b2_002_grammar_2'),
+          l10n.tr('learning.writing.default_items.b2_002_grammar_3'),
         ],
       },
       sampleText:
@@ -390,7 +396,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.opinion_essay',
       category: WritingPracticeItem.categoryEssay,
       cefrLevel: 'B2',
-      title: 'Ảnh hưởng của smartphone tới giao tiếp',
+      title: l10n.tr('learning.writing.default_items.b2_003_title'),
       prompt:
           'The widespread use of smartphones and social media has negatively affected personal relationships and face-to-face communication. To what extent do you agree or disagree? Write an essay (180-220 words) supporting your position with relevant reasons and examples.',
       rubricCriteria: {
@@ -402,9 +408,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Constructive conclusion',
         ],
         'targetGrammars': [
-          'Thì hiện tại hoàn thành & tiếp diễn (have transformed, have been decreasing)',
-          'Mệnh đề quan hệ xác định và không xác định (which, who)',
-          'Trạng từ liên kết luận điểm (First and foremost, Furthermore, Consequently)',
+          l10n.tr('learning.writing.default_items.b2_003_grammar_1'),
+          l10n.tr('learning.writing.default_items.b2_003_grammar_2'),
+          l10n.tr('learning.writing.default_items.b2_003_grammar_3'),
         ],
       },
       sampleText:
@@ -416,7 +422,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.report_proposal',
       category: WritingPracticeItem.categoryReportProposal,
       cefrLevel: 'B2',
-      title: 'Đề xuất không gian xanh trong khuôn viên',
+      title: l10n.tr('learning.writing.default_items.b2_004_title'),
       prompt:
           'Your university or workplace plans to renovate an unused courtyard. Write a proposal (160-200 words) to the management team: explain the current problem, suggest two practical green-space improvements, and describe how these changes will benefit daily well-being and productivity.',
       rubricCriteria: {
@@ -428,9 +434,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Expected benefits',
         ],
         'targetGrammars': [
-          'Cấu trúc đề xuất trang trọng (It is recommended that... / I propose creating...)',
-          'Thể bị động trong văn bản đề xuất (could be transformed into...)',
-          'Liên từ tổ chức mục báo cáo (Firstly, In addition, As a result)',
+          l10n.tr('learning.writing.default_items.b2_004_grammar_1'),
+          l10n.tr('learning.writing.default_items.b2_004_grammar_2'),
+          l10n.tr('learning.writing.default_items.b2_004_grammar_3'),
         ],
       },
       sampleText:
@@ -442,7 +448,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.review_article',
       category: WritingPracticeItem.categoryReviewArticle,
       cefrLevel: 'B2',
-      title: 'Bài blog về lối sống tối giản số',
+      title: l10n.tr('learning.writing.default_items.b2_005_title'),
       prompt:
           'Write a lifestyle blog article (160-200 words) about practicing digital minimalism: hook your readers with a relatable daily habit, share two realistic strategies to reduce screen clutter, and conclude with the positive impact on focus and mental clarity.',
       rubricCriteria: {
@@ -454,9 +460,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Impact on focus and clarity',
         ],
         'targetGrammars': [
-          'Câu hỏi tu từ thu hút người đọc (Have you ever unlocked your phone...?)',
-          'Mệnh đề phân từ rút gọn (By turning off..., you can...)',
-          'Cấu trúc nhấn mạnh lợi ích (Not only does it..., but it also...)',
+          l10n.tr('learning.writing.default_items.b2_005_grammar_1'),
+          l10n.tr('learning.writing.default_items.b2_005_grammar_2'),
+          l10n.tr('learning.writing.default_items.b2_005_grammar_3'),
         ],
       },
       sampleText:
@@ -472,7 +478,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.cause_solution',
       category: WritingPracticeItem.categoryEssay,
       cefrLevel: 'C1',
-      title: 'Đô thị hóa nhanh và giao thông bền vững',
+      title: l10n.tr('learning.writing.default_items.c1_001_title'),
       prompt:
           'Rapid urbanization in developing megacities has led to severe traffic congestion and deteriorating air quality. Write an essay (220-260 words) analyzing the primary causes of this trend and proposing viable long-term solutions for sustainable urban mobility.',
       rubricCriteria: {
@@ -484,9 +490,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Cohesive long-term outlook',
         ],
         'targetGrammars': [
-          'Cấu trúc đảo ngữ nhấn mạnh (Not only has rapid migration..., but...)',
-          'Mệnh đề phân từ nguyên nhân – kết quả (Driven by..., Leading to...)',
-          'Danh từ hóa học thuật (Nominalization: expansion, reliance, implementation)',
+          l10n.tr('learning.writing.default_items.c1_001_grammar_1'),
+          l10n.tr('learning.writing.default_items.c1_001_grammar_2'),
+          l10n.tr('learning.writing.default_items.c1_001_grammar_3'),
         ],
       },
       sampleText:
@@ -498,7 +504,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.report_proposal',
       category: WritingPracticeItem.categoryReportProposal,
       cefrLevel: 'C1',
-      title: 'Báo cáo thử nghiệm làm việc 4 ngày/tuần',
+      title: l10n.tr('learning.writing.default_items.c1_002_title'),
       prompt:
           'Your company recently completed a three-month trial of a four-day workweek. Write a formal report (220-260 words) to senior leadership evaluating the trial\'s impact on productivity and employee well-being, identifying operational risks, and recommending next steps.',
       rubricCriteria: {
@@ -510,9 +516,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Evidence-based recommendation',
         ],
         'targetGrammars': [
-          'Ngôn ngữ báo cáo khách quan & bị động (It was observed that / Findings indicate)',
-          'Mệnh đề nhượng bộ nâng cao (Notwithstanding / Albeit / Whereas)',
-          'Cấu trúc khuyến nghị giả định (It is advisable that the board adopt...)',
+          l10n.tr('learning.writing.default_items.c1_002_grammar_1'),
+          l10n.tr('learning.writing.default_items.c1_002_grammar_2'),
+          l10n.tr('learning.writing.default_items.c1_002_grammar_3'),
         ],
       },
       sampleText:
@@ -524,7 +530,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.opinion_essay',
       category: WritingPracticeItem.categoryEssay,
       cefrLevel: 'C1',
-      title: 'Trí tuệ nhân tạo trong giáo dục đại học',
+      title: l10n.tr('learning.writing.default_items.c1_003_title'),
       prompt:
           'Generative artificial intelligence is reshaping university assignments and academic research. Some educators fear it undermines critical thinking, while others view it as an indispensable learning partner. Write an essay (230-270 words) evaluating both perspectives and defending your position.',
       rubricCriteria: {
@@ -536,9 +542,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Nuanced personal thesis',
         ],
         'targetGrammars': [
-          'Câu chẻ & nhấn mạnh học thuật (What determines the outcome is...)',
-          'Động từ khuyết thiếu hàm ý sắc thái (may erode, ought to redesign)',
-          'Liên kết lập luận đa tầng (Conversely, Provided that, Ultimately)',
+          l10n.tr('learning.writing.default_items.c1_003_grammar_1'),
+          l10n.tr('learning.writing.default_items.c1_003_grammar_2'),
+          l10n.tr('learning.writing.default_items.c1_003_grammar_3'),
         ],
       },
       sampleText:
@@ -554,7 +560,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.cause_solution',
       category: WritingPracticeItem.categoryEssay,
       cefrLevel: 'C2',
-      title: 'Bảo tồn bản sắc văn hóa trong toàn cầu hóa',
+      title: l10n.tr('learning.writing.default_items.c2_001_title'),
       prompt:
           'As global media platforms and transnational commerce accelerate cultural convergence, many fear that local languages and heritage traditions are being homogenized. Write an essay (260-320 words) examining the tensions between globalization and cultural identity, and argue how societies can foster dynamic preservation without sliding into insularity.',
       rubricCriteria: {
@@ -566,9 +572,9 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Vision for adaptive cultural stewardship',
         ],
         'targetGrammars': [
-          'Đảo ngữ điều kiện & nhượng bộ nâng cao (Were societies to..., Tempting though it may be...)',
-          'Mệnh đề quan hệ không xác định nâng cao (whereby, in which, by which)',
-          'Sắc thái học thuật & ngôn ngữ thận trọng (hedging: arguably, far from being)',
+          l10n.tr('learning.writing.default_items.c2_001_grammar_1'),
+          l10n.tr('learning.writing.default_items.c2_001_grammar_2'),
+          l10n.tr('learning.writing.default_items.c2_001_grammar_3'),
         ],
       },
       sampleText:
@@ -580,7 +586,7 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
       skillCode: 'writing.report_proposal',
       category: WritingPracticeItem.categoryReportProposal,
       cefrLevel: 'C2',
-      title: 'Kiến nghị đạo đức dữ liệu cho đô thị thông minh',
+      title: l10n.tr('learning.writing.default_items.c2_002_title'),
       prompt:
           'A metropolitan council is deploying ubiquitous sensors and predictive analytics to optimize energy, policing, and transit. Write a policy proposal (260-320 words) critiquing the ethical and civic risks of unchecked urban surveillance and outlining an enforceable governance framework that safeguards citizen autonomy.',
       rubricCriteria: {
@@ -592,12 +598,13 @@ const List<WritingPracticeItem> _defaultWritingPracticeItems = [
           'Balance of efficiency and civic trust',
         ],
         'targetGrammars': [
-          'Bàng thái cách & cấu trúc chính sách (It is imperative that the council mandate...)',
-          'Cấu trúc song song & nhấn mạnh tu từ (Not merely..., but fundamentally...)',
-          'Liên kết diễn ngôn chặt chẽ ở cấp độ đoạn (To that end, Absent such safeguards)',
+          l10n.tr('learning.writing.default_items.c2_002_grammar_1'),
+          l10n.tr('learning.writing.default_items.c2_002_grammar_2'),
+          l10n.tr('learning.writing.default_items.c2_002_grammar_3'),
         ],
       },
       sampleText:
           'Policy Context: While ubiquitous municipal sensors and predictive analytics promise substantial gains in grid efficiency and traffic flow, deploying them without stringent legal guardrails poses profound civic hazards. Unchecked data aggregation risks transforming public spaces into environments of pervasive surveillance, eroding the anonymity essential to free association and democratic dissent. Equally troubling is the opacity of proprietary algorithms, whose historical training data can quietly entrench socioeconomic bias in resource allocation and predictive policing. Absent robust oversight, technical efficiency is achieved not merely at the expense of individual privacy, but fundamentally at the cost of institutional legitimacy. Proposed Governance Framework: To reconcile urban innovation with constitutional rights, it is imperative that the council mandate three binding safeguards prior to full deployment. First, strict data minimization and edge-level anonymization must be embedded by design, ensuring that telemetry collected for transit or energy optimization cannot be retroactively linked to identifiable residents. Second, all high-impact municipal algorithms should undergo mandatory independent audits and be catalogued in a public registry detailing data provenance, error margins, and vendor accountability. Third, the city should establish a permanent Civic Data Trust—comprising legal scholars, technologists, and randomly selected residents—empowered to veto disproportionate surveillance procurements and enforce sunset clauses on temporary pilots. Conclusion: Smart infrastructure succeeds only when citizens remain active stakeholders rather than passive data subjects. Embedding transparent, enforceable ethics into municipal procurement will secure both technological resilience and enduring public trust.',
     ),
   ];
+}

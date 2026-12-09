@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -81,7 +82,7 @@ class AiTutorQuickActionChips extends StatelessWidget {
                       ),
                       AppSpacing.gapW7,
                       Text(
-                        suggestions[i].label,
+                        localizedTutorSuggestionLabel(context, suggestions[i]),
                         style: designText(
                           13,
                           weight: FontWeight.w600,
@@ -160,7 +161,7 @@ class AiTutorMessageBubble extends StatelessWidget {
       onChooseRoleplayScenario;
   final VoidCallback? onAskDeepAi;
 
-  Widget _buildBubbleCard() {
+  Widget _buildBubbleCard(BuildContext context) {
     if (message.isUser) {
       return Container(
         key: ValueKey('aiTutorUserBubble_${message.id}'),
@@ -207,7 +208,7 @@ class AiTutorMessageBubble extends StatelessWidget {
                 AppSpacing.gapW6,
                 Flexible(
                   child: Text(
-                    'Ngoài phạm vi hỗ trợ học tập',
+                    context.tr('ai_tutor.bubble.refusedTitle'),
                     style: designText(
                       12,
                       weight: FontWeight.w700,
@@ -273,7 +274,7 @@ class AiTutorMessageBubble extends StatelessWidget {
                   AppSpacing.gapW4,
                   Flexible(
                     child: Text(
-                      'Từ điển ngoại tuyến · 0 lượt AI',
+                      context.tr('ai_tutor.bubble.offlineBadge'),
                       style: designText(
                         11,
                         weight: FontWeight.w700,
@@ -315,7 +316,7 @@ class AiTutorMessageBubble extends StatelessWidget {
           isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         if (message.text.trim().isNotEmpty || isUser || message.isRefused)
-          _buildBubbleCard(),
+          _buildBubbleCard(context),
         if (message.vocabCard != null)
           TutorVocabCardView(
             card: message.vocabCard!,
@@ -354,7 +355,7 @@ class AiTutorMessageBubble extends StatelessWidget {
                       AppSpacing.gapW6,
                       Flexible(
                         child: Text(
-                          'Phân tích sâu bằng AI (cách dùng & đồng nghĩa)',
+                          context.tr('ai_tutor.bubble.askDeepAi'),
                           style: designText(
                             12,
                             weight: FontWeight.w700,
@@ -548,7 +549,9 @@ class _AiMessagePinButton extends StatelessWidget {
                 ),
                 AppSpacing.gapW4,
                 Text(
-                  isPinned ? 'Đã ghim' : 'Ghim',
+                  isPinned
+                      ? context.tr('ai_tutor.bubble.pinned')
+                      : context.tr('ai_tutor.bubble.pin'),
                   style: designText(11.5, weight: FontWeight.w600, color: fg),
                 ),
               ],
@@ -625,7 +628,9 @@ class _AiMessageCopyButtonState extends State<_AiMessageCopyButton> {
                   ),
                   AppSpacing.gapW4,
                   Text(
-                    _copied ? 'Đã chép' : 'Sao chép',
+                    _copied
+                        ? context.tr('ai_tutor.bubble.copied')
+                        : context.tr('ai_tutor.bubble.copy'),
                     style: designText(11.5, weight: FontWeight.w600, color: fg),
                   ),
                 ],

@@ -22,17 +22,27 @@ class ProgressScoreTrendCard extends StatefulWidget {
 
 class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
     with TickerProviderStateMixin {
-  static const List<(String key, String label)> _skills = [
-    ('READING', 'Đọc'),
-    ('GRAMMAR', 'Ngữ pháp'),
-    ('LISTENING', 'Nghe'),
-    ('VOCABULARY', 'Từ vựng'),
-    ('WRITING', 'Viết AI'),
-    ('SPEAKING', 'Nói AI'),
+  static const List<String> _skillKeys = [
+    'READING',
+    'GRAMMAR',
+    'LISTENING',
+    'VOCABULARY',
+    'WRITING',
+    'SPEAKING',
   ];
 
+  static String _skillLabel(BuildContext context, String key) => switch (key) {
+    'READING' => context.tr('learning.progress.skillShortReading'),
+    'GRAMMAR' => context.tr('learning.progress.skillShortGrammar'),
+    'LISTENING' => context.tr('learning.progress.skillShortListening'),
+    'VOCABULARY' => context.tr('learning.progress.skillShortVocabulary'),
+    'WRITING' => context.tr('learning.progress.skillShortWriting'),
+    'SPEAKING' => context.tr('learning.progress.skillShortSpeaking'),
+    _ => key,
+  };
+
   final Map<String, GlobalKey> _chipKeys = {
-    for (final s in _skills) s.$1: GlobalKey(),
+    for (final s in _skillKeys) s: GlobalKey(),
   };
   String _selectedSkill = 'READING';
   int _selectedPointIdx = 0;
@@ -169,14 +179,26 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
     if (pts.length >= 3) {
       final int skillDelta = pts.last.score - pts[pts.length - 2].score;
       headerTrailing = ProgressTonePill(
-        label: '${skillDelta >= 0 ? '+' : ''}$skillDelta điểm %',
+        label: context.tr(
+          'learning.progress.deltaPercentPoints',
+          args: <String, Object?>{
+            'sign': skillDelta >= 0 ? '+' : '',
+            'delta': skillDelta,
+          },
+        ),
         tone: skillDelta >= 0
             ? ProgressPillTone.emerald
             : ProgressPillTone.warn,
       );
     } else {
       headerTrailing = ProgressTonePill(
-        label: '${pts.length}/3 bài ${pal.label}',
+        label: context.tr(
+          'learning.progress.trendNeedThreePill',
+          args: <String, Object?>{
+            'count': pts.length,
+            'skill': pal.label,
+          },
+        ),
         tone: ProgressPillTone.neutral,
       );
     }
@@ -187,7 +209,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProgressCardHeader(
-            title: 'Xu hướng',
+            title: context.tr('learning.progress.trendTitle'),
             icon: Icons.trending_up_rounded,
             iconBackgroundColor: pal.iconBg,
             iconColor: pal.accent,
@@ -199,11 +221,14 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
             physics: const BouncingScrollPhysics(),
             child: Row(
               children: [
-                for (var i = 0; i < _skills.length; i++) ...[
+                for (var i = 0; i < _skillKeys.length; i++) ...[
                   if (i > 0) AppSpacing.gapW6,
                   KeyedSubtree(
-                    key: _chipKeys[_skills[i].$1],
-                    child: _buildSkillChip(_skills[i].$1, _skills[i].$2),
+                    key: _chipKeys[_skillKeys[i]],
+                    child: _buildSkillChip(
+                      _skillKeys[i],
+                      _skillLabel(context, _skillKeys[i]),
+                    ),
                   ),
                 ],
               ],
@@ -295,7 +320,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
             children: [
               Expanded(
                 child: _TrendStatBlock(
-                  label: 'Điểm bài mới nhất',
+                  label: context.tr('learning.progress.trendLatestScore'),
                   value: '${pts.last.score}%',
                   valueColor: pal.accent,
                   borderColor: pal.badgeBorder,
@@ -305,7 +330,13 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
               AppSpacing.gapW(narrow ? 8 : 10),
               Expanded(
                 child: _TrendStatBlock(
-                  label: 'TB ${pts.length} bài ${pal.label}',
+                  label: context.tr(
+                    'learning.progress.trendAvgOfCount',
+                    args: <String, Object?>{
+                      'count': pts.length,
+                      'skill': pal.label,
+                    },
+                  ),
                   value: '$skillAvg%',
                   valueColor: progressScoreInkColor(skillAvg),
                   borderColor: ProgressPalette.slate200,
@@ -390,9 +421,15 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
   ) {
     final String statusText = pts.isEmpty
         ? (ungradedCount > 0
-              ? 'Đã luyện $ungradedCount phiên chưa có điểm'
-              : 'Chưa có bài chấm điểm')
-        : 'Đã có ${pts.length} bài chấm điểm';
+              ? context.tr(
+                  'learning.progress.trendPracticedUngraded',
+                  args: <String, Object?>{'count': ungradedCount},
+                )
+              : context.tr('learning.progress.noGradedLessons'))
+        : context.tr(
+            'learning.progress.trendHasGradedCount',
+            args: <String, Object?>{'count': pts.length},
+          );
     return CustomPaint(
       foregroundPainter: const _DashedRRectPainter(
         color: ProgressPalette.slateDashed,
@@ -428,7 +465,7 @@ class _ProgressScoreTrendCardState extends State<ProgressScoreTrendCard>
                 ),
                 AppSpacing.gapW8,
                 Text(
-                  'Cần đủ 3 bài',
+                  context.tr('learning.progress.trendNeedThree'),
                   maxLines: 1,
                   softWrap: false,
                   style: designText(

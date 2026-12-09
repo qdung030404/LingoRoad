@@ -91,21 +91,21 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
   List<_DonutSegment> _segments() => [
     _DonutSegment(
       key: 'mastered',
-      label: 'Đã thuộc',
+      label: context.tr('learning.progress.vocabMastered'),
       count: widget.data.mastered,
       fillColor: ProgressPalette.emerald700,
       textColor: ProgressPalette.emerald700,
     ),
     _DonutSegment(
       key: 'learning',
-      label: 'Đang ôn',
+      label: context.tr('learning.progress.vocabLearning'),
       count: widget.data.learning,
       fillColor: ProgressPalette.petrol,
       textColor: ProgressPalette.petrolInk,
     ),
     _DonutSegment(
       key: 'due',
-      label: 'Cần ôn',
+      label: context.tr('learning.progress.vocabDue'),
       count: widget.data.due,
       fillColor: ProgressPalette.amberBright,
       textColor: ProgressPalette.amberInk,
@@ -145,7 +145,7 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
     final int total = math.max(0, data.totalWords);
 
     int centerNum = total;
-    String centerLabel = 'Tổng số từ';
+    String centerLabel = context.tr('learning.progress.vocabTotalCenter');
     Color centerColor = ProgressPalette.ink;
     if (_selectedKey != null) {
       for (final s in segs) {
@@ -160,13 +160,25 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
     }
 
     final String footNote = data.reviewedLast7 > 0
-        ? '7 ngày qua: ${data.reviewedLast7} từ'
+        ? context.tr(
+            'learning.progress.vocabLast7Days',
+            args: <String, Object?>{'count': data.reviewedLast7},
+          )
         : data.reviewedWords > 0
-        ? 'Đã ôn ${data.reviewedWords} từ'
-        : 'Tổng $total từ';
+        ? context.tr(
+            'learning.progress.vocabReviewedCount',
+            args: <String, Object?>{'count': data.reviewedWords},
+          )
+        : context.tr(
+            'learning.progress.vocabTotalCount',
+            args: <String, Object?>{'count': total},
+          );
     final String ctaText = data.due > 0
-        ? 'Ôn ${data.due} từ →'
-        : 'Ôn từ vựng →';
+        ? context.tr(
+            'learning.progress.vocabReviewDueCta',
+            args: <String, Object?>{'count': data.due},
+          )
+        : context.tr('learning.progress.vocabReviewCta');
 
     return ProgressSurfaceCard(
       key: const Key('progressVocabSrsCard'),
@@ -174,9 +186,14 @@ class _ProgressVocabSrsCardState extends State<ProgressVocabSrsCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProgressCardHeader(
-            title: 'Từ vựng SRS',
+            title: context.tr('learning.progress.vocabSrsTitle'),
             icon: Icons.style_outlined,
-            trailing: ProgressTonePill(label: '${data.masteryPercent}% thuộc'),
+            trailing: ProgressTonePill(
+              label: context.tr(
+                'learning.progress.vocabMasteredShort',
+                args: <String, Object?>{'percent': data.masteryPercent},
+              ),
+            ),
           ),
           AppSpacing.gapH16,
           LayoutBuilder(

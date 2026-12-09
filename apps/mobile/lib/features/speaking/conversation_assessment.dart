@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -123,7 +124,11 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
       }
     } catch (failure) {
       if (mounted && widget.controller.active) {
-        setState(() => error = 'Chưa tải được kết quả. Hãy kiểm tra lại.');
+        setState(
+          () => error = AppLocalizations.current.tr(
+            'speaking.conversation.loadResultError',
+          ),
+        );
         final status = failure is ApiFailure ? failure.status : null;
         shouldPoll =
             processing &&
@@ -177,7 +182,9 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
         setState(
           () => error = failure is ApiFailure
               ? failure.message
-              : 'Chưa gửi được bài chấm. Hãy thử lại.',
+              : AppLocalizations.current.tr(
+                  'speaking.conversation.submitAssessError',
+                ),
         );
       }
     } finally {
@@ -199,7 +206,11 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
       if (processing) schedulePoll();
     } catch (_) {
       if (mounted) {
-        setState(() => error = 'Chưa chấm lại được nội dung. Hãy thử lại.');
+        setState(
+          () => error = AppLocalizations.current.tr(
+            'speaking.conversation.retryContentError',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -233,7 +244,9 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
         setState(
           () => error = failure is ApiFailure
               ? failure.message
-              : 'Chưa chấm lại được phát âm. Hãy thử lại.',
+              : AppLocalizations.current.tr(
+                  'speaking.conversation.retryPronunciationError',
+                ),
         );
       }
     } finally {
@@ -267,28 +280,32 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
                   Icons.cloud_off_outlined,
                   color: AppColors.primary700,
                 )
-              : const SizedBox.square(
+              : SizedBox.square(
                   dimension: 32,
                   child: CircularProgressIndicator(
                     color: AppColors.primary700,
                     strokeWidth: 3,
-                    semanticsLabel: 'Đang chấm',
+                    semanticsLabel: context.tr(
+                      'speaking.conversation.gradingSemantic',
+                    ),
                   ),
                 ),
         ),
         AppSpacing.gapH24,
         Text(
-          failed ? 'Chưa tải được kết quả' : 'Đang chấm hội thoại',
+          failed
+              ? context.tr('speaking.conversation.loadResultFailedTitle')
+              : context.tr('speaking.conversation.gradingTitle'),
           style: designHeading(24),
           textAlign: TextAlign.center,
         ),
         AppSpacing.gapH8,
         Text(
           failed
-              ? 'App sẽ tự kiểm tra lại nếu kết nối bị gián đoạn. Bạn cũng có thể kiểm tra ngay.'
+              ? context.tr('speaking.conversation.failedSubtitle')
               : row['historyStatus'] == 'PENDING'
-              ? 'Kết quả sẽ có trong lịch sử sau khi bạn lưu hội thoại.'
-              : 'Bạn có thể quay lại và xem kết quả trong lịch sử.',
+              ? context.tr('speaking.conversation.pendingHistorySubtitle')
+              : context.tr('speaking.conversation.completedSubtitle'),
           textAlign: TextAlign.center,
           style: designText(15, color: AppColors.grey800, height: 1.45),
         ),
@@ -299,7 +316,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
             ),
-            child: const Text('Kiểm tra kết quả'),
+            child: Text(context.tr('speaking.conversation.checkResult')),
           ),
         ],
       ],
@@ -324,7 +341,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
   @override
   Widget build(BuildContext context) {
     if (!widget.controller.active) {
-      return const Text('Phiên đăng nhập đã thay đổi.');
+      return Text(context.tr('errors.api.sessionChanged'));
     }
     if (busy || processing) return waitingView();
     final assessment = row['assessment'] is Map
@@ -375,8 +392,8 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
             'completed': liveDone.contains(t['id']?.toString()),
             'quote': null,
             'feedbackVi': liveDone.contains(t['id']?.toString())
-                ? 'Đã hoàn thành trong phiên trò chuyện.'
-                : 'Chưa hoàn thành nhiệm vụ này.',
+                ? context.tr('speaking.conversation.taskCompletedFallback')
+                : context.tr('speaking.conversation.taskIncompleteFallback'),
           },
       ];
     }
@@ -416,8 +433,8 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
         if (unassessed) ...[
           Text(
             widget.audioPath == null
-                ? 'Bản thu của phiên này đã được dọn. Bạn có thể chấm nội dung từ lời thoại đã lưu.'
-                : 'Nhận điểm phát âm và phản hồi nội dung từ phần bạn đã nói.',
+                ? context.tr('speaking.conversation.audioCleanedPrompt')
+                : context.tr('speaking.conversation.audioAvailablePrompt'),
             style: AppTextStyles.custom(color: AppColors.grey800, height: 1.5),
           ),
           AppSpacing.gapH12,
@@ -431,10 +448,10 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
             icon: const Icon(Icons.fact_check_outlined),
             label: Text(
               busy
-                  ? 'Đang gửi…'
+                  ? context.tr('speaking.conversation.sending')
                   : widget.audioPath == null
-                  ? 'Chấm nội dung hội thoại'
-                  : 'Chấm điểm hội thoại',
+                  ? context.tr('speaking.conversation.gradeContent')
+                  : context.tr('speaking.conversation.gradeConversation'),
             ),
           ),
         ],
@@ -452,7 +469,15 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Nhiệm vụ tình huống (${taskResults.where((t) => t['completed'] == true).length}/${taskResults.length})',
+                    context.tr(
+                      'speaking.conversation.tasksSummary',
+                      args: <String, Object?>{
+                        'done': taskResults
+                            .where((t) => t['completed'] == true)
+                            .length,
+                        'total': taskResults.length,
+                      },
+                    ),
                     style: designHeading(18),
                   ),
                   AppSpacing.gapH14,
@@ -475,7 +500,11 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
             OutlinedButton.icon(
               onPressed: busy ? null : retryContent,
               icon: const Icon(Icons.refresh_rounded),
-              label: Text(busy ? 'Đang gửi…' : 'Chấm lại nội dung'),
+              label: Text(
+                busy
+                    ? context.tr('speaking.conversation.sending')
+                    : context.tr('speaking.conversation.retryContent'),
+              ),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
@@ -483,18 +512,18 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
           ],
           AppSpacing.gapH16,
           if (pronunciation == null)
-            const Text('Chưa có điểm phát âm cho phiên này.')
+            Text(context.tr('speaking.conversation.noPronunciationScore'))
           else if (row['assessmentStatus'] == 'PARTIAL' &&
               replies.isNotEmpty &&
               replies.any((turn) => turn['pronunciation'] == null))
-            const Text('Một số lượt chưa có điểm phát âm.'),
+            Text(context.tr('speaking.conversation.partialPronunciation')),
           if (assessment['schemaVersion'] != 2 && pronunciation != null)
-            const Text(
-              'Chi tiết phát âm theo từng lượt có ở cuộc gọi mới. Bạn có thể chấm lại nội dung của phiên này.',
+            Text(
+              context.tr('speaking.conversation.legacyTurnNote'),
             ),
           if (replies.isNotEmpty)
             SpeakingReviewCard(
-              title: 'Chi tiết hội thoại',
+              title: context.tr('speaking.conversation.detailsTitle'),
               annotation: AssessmentAnnotation(
                 compact: true,
                 showMonotone: replies.any((reply) {
@@ -520,13 +549,15 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
               ],
             ),
         ] else if (!unassessed && !processing)
-          const Text('Lần chấm bị gián đoạn.'),
+          Text(context.tr('speaking.conversation.interrupted')),
         if (canRetryPronunciation) ...[
           AppSpacing.gapH12,
           OutlinedButton.icon(
             onPressed: refreshing ? null : retryPronunciation,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Chấm lại phát âm'),
+            label: Text(
+              context.tr('speaking.conversation.retryPronunciation'),
+            ),
           ),
         ],
         if (error != null) ...[
@@ -535,7 +566,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
           if (!unassessed)
             TextButton(
               onPressed: refresh,
-              child: const Text('Kiểm tra kết quả'),
+              child: Text(context.tr('speaking.conversation.checkResult')),
             ),
         ],
       ],

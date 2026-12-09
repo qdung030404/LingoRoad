@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -57,7 +58,7 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
       } else if (!await (_tts ??= VocabularyTtsHelper()).speak(text) && mounted) {
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text(VocabularyTtsHelper.unavailableMessage)));
+          ..showSnackBar(SnackBar(content: Text(VocabularyTtsHelper.unavailableMessage)));
       }
     } finally {
       if (mounted) setState(() => _speakingTarget = null);
@@ -71,7 +72,6 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
     if (phonetic.isEmpty && pos.isEmpty && cefr.isEmpty) {
       return const SizedBox.shrink();
     }
-    const pad = AppSpacing.pillSmPadding;
     return Padding(
       padding: AppSpacing.top6,
       child: Wrap(
@@ -80,56 +80,27 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (phonetic.isNotEmpty)
-            Container(
+            _cardPill(
               key: const Key('tutorVocabPhoneticPill'),
-              padding: pad,
-              decoration: const BoxDecoration(
-                color: AppColors.grey25,
-                borderRadius: AppRadius.pill,
-                border: AppBorders.subtle,
-              ),
-              child: Text(
-                phonetic,
-                style: AppTextStyles.ipa(
-                  fontSize: AppTextSizes.smPlus,
-                  color: AppColors.grey700,
-                ),
-              ),
+              text: phonetic,
+              bg: AppColors.grey25,
+              border: AppBorders.subtle,
+              style: AppTextStyles.ipa(fontSize: AppTextSizes.smPlus, color: AppColors.grey700),
             ),
           if (pos.isNotEmpty)
-            Container(
+            _cardPill(
               key: const Key('tutorVocabPosBadge'),
-              padding: pad,
-              decoration: const BoxDecoration(
-                color: AppColors.primary25,
-                borderRadius: AppRadius.pill,
-                border: AppBorders.primarySoft,
-              ),
-              child: Text(
-                pos,
-                style: designText(
-                  12,
-                  weight: FontWeight.w600,
-                  color: AppColors.primary700,
-                ),
-              ),
+              text: pos,
+              bg: AppColors.primary25,
+              border: AppBorders.primarySoft,
+              style: designText(12, weight: FontWeight.w600, color: AppColors.primary700),
             ),
           if (cefr.isNotEmpty)
-            Container(
-              padding: pad,
-              decoration: const BoxDecoration(
-                color: AppColors.grey25,
-                borderRadius: AppRadius.pill,
-                border: AppBorders.outline,
-              ),
-              child: Text(
-                cefr,
-                style: designText(
-                  12,
-                  weight: FontWeight.w700,
-                  color: AppColors.grey800,
-                ),
-              ),
+            _cardPill(
+              text: cefr,
+              bg: AppColors.grey25,
+              border: AppBorders.outline,
+              style: designText(12, weight: FontWeight.w700, color: AppColors.grey800),
             ),
         ],
       ),
@@ -177,7 +148,7 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
           AppSpacing.gapSm,
           _roundSpeakerButton(
             buttonKey: const Key('tutorVocabSpeakExampleButton'),
-            tooltip: 'Nghe câu ví dụ',
+            tooltip: context.tr('ai_tutor.vocabCard.speakExampleTooltip'),
             size: 30,
             iconSize: 16,
             active: _speakingTarget == 'example',
@@ -188,14 +159,14 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
     );
   }
 
-  Widget _buildSaveActions(bool isSaved) {
+  Widget _buildSaveActions(BuildContext context, bool isSaved) {
     if (!isSaved && widget.onSkipSave != null && widget.onSaveWord != null) {
       return Row(
         children: [
           Expanded(
             child: CustomAppButton(
               key: const Key('tutorVocabSkipButton'),
-              text: 'Để sau',
+              text: context.tr('ai_tutor.vocabCard.later'),
               isSecondary: true,
               borderRadius: AppRadius.pill,
               fontSize: 14,
@@ -206,7 +177,9 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
           Expanded(
             child: CustomAppButton(
               key: const Key('tutorVocabSaveButton'),
-              text: widget.isSaving ? 'Đang lưu…' : 'Lưu từ',
+              text: widget.isSaving
+                  ? context.tr('ai_tutor.vocabCard.saving')
+                  : context.tr('ai_tutor.vocabCard.saveWord'),
               borderRadius: AppRadius.pill,
               fontSize: 14,
               onPressed: widget.isSaving ? null : widget.onSaveWord,
@@ -218,8 +191,13 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
     return CustomAppButton(
       key: const Key('tutorVocabSaveButton'),
       text: isSaved
-          ? 'Đã lưu vào: ${widget.savedDeckName}'
-          : (widget.isSaving ? 'Đang lưu…' : 'Lưu vào từ vựng'),
+          ? context.tr(
+              'ai_tutor.vocabCard.savedToDeck',
+              args: {'deckName': widget.savedDeckName ?? ''},
+            )
+          : (widget.isSaving
+                ? context.tr('ai_tutor.vocabCard.saving')
+                : context.tr('ai_tutor.vocabCard.saveToVocab')),
       isSecondary: isSaved,
       borderRadius: AppRadius.pill,
       fontSize: 14,
@@ -264,7 +242,7 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
               AppSpacing.gapSm,
               _roundSpeakerButton(
                 buttonKey: const Key('tutorVocabSpeakWordButton'),
-                tooltip: 'Nghe phát âm từ',
+                tooltip: context.tr('ai_tutor.vocabCard.speakWordTooltip'),
                 size: 36,
                 iconSize: 19,
                 active: _speakingTarget == 'word',
@@ -288,13 +266,30 @@ class _TutorVocabCardViewState extends State<TutorVocabCardView> {
           ],
           if (widget.onSaveWord != null || isSaved) ...[
             AppSpacing.gapMd,
-            _buildSaveActions(isSaved),
+            _buildSaveActions(context, isSaved),
           ],
         ],
       ),
     );
   }
 }
+
+Widget _cardPill({
+  Key? key,
+  required String text,
+  required Color bg,
+  required TextStyle style,
+  Border? border,
+}) => Container(
+  key: key,
+  padding: AppSpacing.pillSmPadding,
+  decoration: BoxDecoration(
+    color: bg,
+    borderRadius: AppRadius.pill,
+    border: border,
+  ),
+  child: Text(text, style: style),
+);
 
 Widget _roundSpeakerButton({
   required Key buttonKey,
@@ -335,33 +330,25 @@ class TutorLessonCardView extends StatelessWidget {
   final TutorLessonCard card;
   final VoidCallback? onStartLesson;
 
-  static ({String label, IconData icon}) _resolveKindMeta(String rawKind) =>
-      switch (rawKind.trim().toUpperCase()) {
-        'GRAMMAR' => (label: 'Ngữ pháp', icon: Icons.rule_rounded),
-        'READING' => (label: 'Đọc hiểu', icon: Icons.menu_book_outlined),
-        'LISTENING' => (label: 'Nghe hiểu', icon: Icons.headphones_outlined),
-        'SPEAKING' ||
-        'SPEAKING_READ_ALOUD' ||
-        'SPEAKING_CONVERSATION' =>
-          (label: 'Luyện nói', icon: Icons.mic_none_rounded),
-        'WRITING' => (label: 'Luyện viết', icon: Icons.edit_note_rounded),
-        'VOCABULARY' => (label: 'Từ vựng', icon: Icons.translate_rounded),
-        _ => (label: 'Bài học', icon: Icons.school_outlined),
-      };
-
-  Widget _pill(String text, Color bg, Color fg, [Color? border]) => Container(
-    padding: AppSpacing.pillSmPadding,
-    decoration: BoxDecoration(
-      color: bg,
-      borderRadius: AppRadius.pill,
-      border: border == null ? null : AppBorders.solid(border),
+  static ({String label, IconData icon}) _resolveKindMeta(
+    BuildContext context,
+    String rawKind,
+  ) => switch (rawKind.trim().toUpperCase()) {
+    'GRAMMAR' => (label: context.tr('ai_tutor.lessonCard.kindGrammar'), icon: Icons.rule_rounded),
+    'READING' => (label: context.tr('ai_tutor.lessonCard.kindReading'), icon: Icons.menu_book_outlined),
+    'LISTENING' => (label: context.tr('ai_tutor.lessonCard.kindListening'), icon: Icons.headphones_outlined),
+    'SPEAKING' || 'SPEAKING_READ_ALOUD' || 'SPEAKING_CONVERSATION' => (
+      label: context.tr('ai_tutor.lessonCard.kindSpeaking'),
+      icon: Icons.mic_none_rounded,
     ),
-    child: Text(text, style: designText(12, weight: FontWeight.w600, color: fg)),
-  );
+    'WRITING' => (label: context.tr('ai_tutor.lessonCard.kindWriting'), icon: Icons.edit_note_rounded),
+    'VOCABULARY' => (label: context.tr('ai_tutor.lessonCard.kindVocabulary'), icon: Icons.translate_rounded),
+    _ => (label: context.tr('ai_tutor.lessonCard.kindDefault'), icon: Icons.school_outlined),
+  };
 
   @override
   Widget build(BuildContext context) {
-    final meta = _resolveKindMeta(card.kind);
+    final meta = _resolveKindMeta(context, card.kind);
     final rawCefr = card.cefr.trim();
     final cefrText = rawCefr.toUpperCase().startsWith('CEFR')
         ? rawCefr
@@ -399,12 +386,16 @@ class TutorLessonCardView extends StatelessWidget {
                       spacing: 6,
                       runSpacing: 6,
                       children: [
-                        _pill(meta.label, AppColors.primary25, AppColors.primary700),
-                        _pill(
-                          cefrText,
-                          AppColors.grey25,
-                          AppColors.grey800,
-                          AppColors.grey100,
+                        _cardPill(
+                          text: meta.label,
+                          bg: AppColors.primary25,
+                          style: designText(12, weight: FontWeight.w600, color: AppColors.primary700),
+                        ),
+                        _cardPill(
+                          text: cefrText,
+                          bg: AppColors.grey25,
+                          border: AppBorders.solid(AppColors.grey100),
+                          style: designText(12, weight: FontWeight.w600, color: AppColors.grey800),
                         ),
                       ],
                     ),
@@ -433,7 +424,7 @@ class TutorLessonCardView extends StatelessWidget {
             AppSpacing.gapMd,
             CustomAppButton(
               key: const Key('tutorLessonStartButton'),
-              text: 'Mở bài học',
+              text: context.tr('ai_tutor.lessonCard.openLesson'),
               borderRadius: AppRadius.pill,
               fontSize: 14,
               onPressed: onStartLesson,

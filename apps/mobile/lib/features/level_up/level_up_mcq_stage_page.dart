@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -110,13 +111,14 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
     if (updated != null) {
       showAppFeedback(
         context,
-        'Đã hết 10 phút làm bài. Hệ thống tự động nộp kết quả hiện tại.',
+        context.tr('level_up.mcq.timeoutSubmitted'),
       );
     } else {
       setState(() => _timeoutTriggered = false);
       showAppFeedback(
         context,
-        widget.controller.error ?? 'Hết giờ làm bài. Vui lòng thử lại.',
+        widget.controller.error ??
+            context.tr('level_up.mcq.timeoutFallback'),
       );
     }
   }
@@ -140,7 +142,7 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
     if (res.timedOut) {
       showAppFeedback(
         context,
-        'Hết thời gian làm bài. Kết quả đã được ghi nhận.',
+        context.tr('level_up.mcq.timedOutRecorded'),
       );
     }
   }
@@ -157,19 +159,22 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.dialogRadius,
         ),
-        title: const Text('Rời khỏi chặng đang làm?', style: AppTextStyles.heading2),
-        content: const Text(
-          'Đồng hồ đếm ngược 10 phút vẫn tiếp tục chạy trên máy chủ nếu bạn thoát ra. Bạn có thể quay lại ngay trước khi hết giờ.',
+        title: Text(
+          dialogContext.tr('level_up.mcq.leaveTitle'),
+          style: AppTextStyles.heading2,
+        ),
+        content: Text(
+          dialogContext.tr('level_up.mcq.leaveBody'),
           style: AppTextStyles.body,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Tiếp tục làm'),
+            child: Text(dialogContext.tr('level_up.mcq.leaveContinue')),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Quay lại Hub'),
+            child: Text(dialogContext.tr('level_up.mcq.leaveConfirm')),
           ),
         ],
       ),
@@ -285,13 +290,22 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
           children: [
             Expanded(
               child: Text(
-                'Câu ${question.index + 1}/$total',
+                context.tr(
+                  'level_up.mcq.questionProgress',
+                  args: <String, Object?>{
+                    'current': question.index + 1,
+                    'total': total,
+                  },
+                ),
                 key: const Key('levelUpMcqProgressText'),
                 style: AppTextStyles.bodyStrong,
               ),
             ),
             Text(
-              'Đạt ≥ ${stage.passThreshold}/100',
+              context.tr(
+                'level_up.mcq.passThreshold',
+                args: <String, Object?>{'pass': stage.passThreshold},
+              ),
               style: AppTextStyles.caption.copyWith(color: AppColors.grey700),
             ),
           ],
@@ -350,7 +364,11 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
         AppSpacing.gapMd,
         CustomAppButton(
           key: const Key('levelUpMcqSubmitBtn'),
-          text: question.index + 1 >= total ? 'Hoàn thành chặng' : 'Câu tiếp theo',
+          text: context.tr(
+            question.index + 1 >= total
+                ? 'level_up.mcq.completeStage'
+                : 'level_up.mcq.nextQuestion',
+          ),
           isLoading: widget.controller.busy,
           onPressed:
               _selectedOption == null ? null : () => _submitAnswer(question),
@@ -448,18 +466,29 @@ class _CompletedMcqView extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                passed ? 'Hoàn thành đạt chuẩn!' : 'Chặng chưa đạt điểm chuẩn',
+                context.tr(
+                  passed
+                      ? 'level_up.mcq.passedTitle'
+                      : 'level_up.mcq.failedTitle',
+                ),
                 style: AppTextStyles.heading2,
               ),
               AppSpacing.gapSm,
               Text(
-                'Điểm: ${formatStageScore(stage.score)}/100 ($correctCount/$totalQuestions câu đúng)',
+                context.tr(
+                  'level_up.mcq.scoreSummary',
+                  args: <String, Object?>{
+                    'score': formatStageScore(stage.score),
+                    'correct': correctCount,
+                    'total': totalQuestions,
+                  },
+                ),
                 style: AppTextStyles.bodyStrong,
               ),
               if (timedOut) ...[
                 AppSpacing.gapXs,
                 Text(
-                  'Hết thời gian 10 phút — các câu chưa trả lời tính 0 điểm.',
+                  context.tr('level_up.mcq.timedOutNote'),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.caption.copyWith(
                     color: AppColors.error200,
@@ -472,7 +501,7 @@ class _CompletedMcqView extends StatelessWidget {
         AppSpacing.gapLg,
         CustomAppButton(
           key: const Key('levelUpStageBackToHubBtn'),
-          text: 'Quay về bảng 4 chặng',
+          text: context.tr('level_up.mcq.backToHub'),
           onPressed: onDone,
         ),
       ],

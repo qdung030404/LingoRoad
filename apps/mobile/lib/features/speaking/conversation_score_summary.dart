@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -26,20 +27,23 @@ class ConversationScoreSummary extends StatelessWidget {
         ? (speech + meaning) / 2
         : null;
     final description = average == null
-        ? 'Cần đủ điểm phát âm và nội dung để tính trung bình.'
+        ? context.tr('speaking.scoreSummary.insufficientAverage')
         : speech! >= 80 && meaning! >= 80
-        ? 'Bạn phát âm tốt và trả lời đúng trọng tâm.'
+        ? context.tr('speaking.scoreSummary.goodBoth')
         : speech < meaning!
-        ? 'Hãy nghe lại những từ cần luyện phát âm.'
-        : 'Xem lại cách diễn đạt để cải thiện nội dung.';
+        ? context.tr('speaking.scoreSummary.practicePronunciation')
+        : context.tr('speaking.scoreSummary.improveExpression');
     return SpeakingScoreSummary(
       key: const Key('conversation-score-summary'),
       score: average,
-      scoreLabel: 'Điểm trung bình của phát âm và nội dung',
+      scoreLabel: context.tr('speaking.scoreSummary.averageLabel'),
       description: description,
       metrics: [
-        (title: 'Phát âm', value: speech),
-        (title: 'Nội dung', value: meaning),
+        (
+          title: context.tr('speaking.scoreSummary.pronunciation'),
+          value: speech,
+        ),
+        (title: context.tr('speaking.scoreSummary.content'), value: meaning),
       ],
       partial: pronunciation?['assessmentCompleteness'] == 'partial',
     );
@@ -51,7 +55,7 @@ class SpeakingScoreSummary extends StatelessWidget {
     super.key,
     required this.score,
     required this.scoreLabel,
-    this.title = 'Điểm của bạn',
+    this.title,
     this.description,
     this.metrics = const [],
     this.partial = false,
@@ -61,7 +65,7 @@ class SpeakingScoreSummary extends StatelessWidget {
 
   final double? score;
   final String scoreLabel;
-  final String title;
+  final String? title;
   final String? description;
   final List<({String title, double? value})> metrics;
   final bool partial;
@@ -161,11 +165,16 @@ class SpeakingScoreSummary extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(title, style: designHeading(24))),
+              Expanded(
+                child: Text(
+                  title ?? context.tr('speaking.scoreSummary.defaultTitle'),
+                  style: designHeading(24),
+                ),
+              ),
               if (onScoringPolicy != null)
                 IconButton(
                   key: const Key('speakingScorePolicy'),
-                  tooltip: 'Cách tính điểm tổng',
+                  tooltip: context.tr('speaking.scoringPolicy.title'),
                   onPressed: onScoringPolicy,
                   icon: const Icon(
                     Icons.info_outline_rounded,
@@ -207,7 +216,7 @@ class SpeakingScoreSummary extends StatelessWidget {
             Padding(
               padding: AppSpacing.top8,
               child: Text(
-                'Đánh giá chưa đầy đủ',
+                context.tr('speaking.assessment.partial'),
                 style: designText(13, color: AppColors.grey800),
               ),
             ),
@@ -218,10 +227,10 @@ class SpeakingScoreSummary extends StatelessWidget {
 }
 
 String _grade(double score) => score >= 80
-    ? 'Tốt'
+    ? AppLocalizations.current.tr('speaking.scoreSummary.gradeGood')
     : score >= 60
-    ? 'Khá'
-    : 'Cần luyện thêm';
+    ? AppLocalizations.current.tr('speaking.scoreSummary.gradeFair')
+    : AppLocalizations.current.tr('speaking.scoreSummary.gradeNeedsPractice');
 
 class _Metric extends StatelessWidget {
   const _Metric({required this.title, required this.value});
@@ -249,7 +258,9 @@ class _Metric extends StatelessWidget {
               style: designHeading(24, color: scoreColor(value)),
             ),
             Text(
-              value == null ? 'Chưa có điểm' : _grade(value!),
+              value == null
+                  ? context.tr('speaking.voice.noScore')
+                  : _grade(value!),
               style: designText(
                 14,
                 weight: FontWeight.w500,

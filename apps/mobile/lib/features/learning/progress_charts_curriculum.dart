@@ -47,19 +47,45 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ProgressCardHeader(
-          title: 'Giáo trình A1–C2',
+          title: context.tr('learning.progress.curriculumTitle'),
           icon: Icons.menu_book_rounded,
-          trailing: ProgressTonePill(label: '$totalDone/$totalLessons bài'),
+          trailing: ProgressTonePill(
+            label: context.tr(
+              'learning.progress.lessonsFraction',
+              args: <String, Object?>{
+                'done': totalDone,
+                'total': totalLessons,
+              },
+            ),
+          ),
         ),
         if (hasBreakdown) ...[
           AppSpacing.gapH14,
           Row(
             children: [
-              Expanded(child: _tile('GRAMMAR', 'Ngữ pháp', grammarCount!)),
+              Expanded(
+                child: _tile(
+                  'GRAMMAR',
+                  context.tr('learning.progress.skillFullGrammar'),
+                  grammarCount!,
+                ),
+              ),
               AppSpacing.gapW9,
-              Expanded(child: _tile('LISTENING', 'Nghe hiểu', listeningCount!)),
+              Expanded(
+                child: _tile(
+                  'LISTENING',
+                  context.tr('learning.progress.skillFullListening'),
+                  listeningCount!,
+                ),
+              ),
               AppSpacing.gapW9,
-              Expanded(child: _tile('READING', 'Đọc hiểu', readingCount!)),
+              Expanded(
+                child: _tile(
+                  'READING',
+                  context.tr('learning.progress.skillFullReading'),
+                  readingCount!,
+                ),
+              ),
             ],
           ),
         ],
@@ -69,7 +95,7 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
             width: double.infinity,
             child: ProgressActionPillButton(
               key: const Key('progressOpenCurriculumDistBtn'),
-              label: 'Xem phân bố A1–C2 →',
+              label: context.tr('learning.progress.viewCurriculumDist'),
               petrolSecondary: true,
               onPressed: openSheet,
             ),
@@ -92,7 +118,7 @@ class ProgressCurriculumSummaryCard extends StatelessWidget {
         padding: AppSpacing.zero,
         child: Semantics(
           button: true,
-          label: 'Giáo trình A1–C2, xem phân bố 6 bậc',
+          label: context.tr('learning.progress.curriculumSemantic'),
           child: Material(
             color: AppColors.transparent,
             borderRadius: AppRadius.cardRadius,
@@ -191,13 +217,13 @@ class _CurriculumDistributionSheet extends StatelessWidget {
     this.onSelectMilestone,
   });
 
-  static const Map<String, String> _cefrNames = {
-    'A1': 'Khởi đầu',
-    'A2': 'Sơ cấp',
-    'B1': 'Trung cấp',
-    'B2': 'Trung cao',
-    'C1': 'Cao cấp',
-    'C2': 'Thành thạo',
+  static Map<String, String> get _cefrNames => {
+    'A1': AppLocalizations.current.tr('learning.progress.cefrShortA1'),
+    'A2': AppLocalizations.current.tr('learning.progress.cefrShortA2'),
+    'B1': AppLocalizations.current.tr('learning.progress.cefrShortB1'),
+    'B2': AppLocalizations.current.tr('learning.progress.cefrShortB2'),
+    'C1': AppLocalizations.current.tr('learning.progress.cefrShortC1'),
+    'C2': AppLocalizations.current.tr('learning.progress.cefrShortC2'),
   };
 
   final List<CefrMilestoneEntry> milestones;
@@ -238,7 +264,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: 'Phân bố giáo trình A1–C2',
+      label: context.tr('learning.progress.curriculumDistTitle'),
       child: ConstrainedBox(
         key: const Key('progressCurriculumDistributionSheet'),
         constraints: BoxConstraints(maxHeight: maxHeight),
@@ -287,7 +313,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Phân bố giáo trình A1–C2',
+                                context.tr('learning.progress.curriculumDistTitle'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: designHeading(
@@ -298,7 +324,14 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                               ),
                               AppSpacing.gapH2,
                               Text(
-                                '$resolvedDone/$resolvedTotal bài cốt lõi · ${milestones.length} bậc CEFR',
+                                context.tr(
+                                  'learning.progress.curriculumDistSubtitle',
+                                  args: <String, Object?>{
+                                    'done': resolvedDone,
+                                    'total': resolvedTotal,
+                                    'count': milestones.length,
+                                  },
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: designText(
@@ -313,7 +346,7 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                         AppSpacing.gapW10,
                         Semantics(
                           button: true,
-                          label: 'Đóng bảng phân bố giáo trình',
+                          label: context.tr('learning.progress.closeCurriculumDist'),
                           child: Material(
                             color: ProgressPalette.slate50,
                             borderRadius: AppRadius.cardSm,
@@ -476,26 +509,26 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                                 runSpacing: 4,
                                                 children: [
                                                   if (completed)
-                                                    const ProgressTonePill(
-                                                      label: 'Đã xong',
+                                                    ProgressTonePill(
+                                                      label: context.tr('learning.progress.statusDone'),
                                                       tone: ProgressPillTone
                                                           .emerald,
                                                     )
                                                   else if (isActive)
-                                                    const ProgressTonePill(
-                                                      label: 'Đang học',
+                                                    ProgressTonePill(
+                                                      label: context.tr('learning.progress.statusInProgress'),
                                                       tone: ProgressPillTone
                                                           .emerald,
                                                     )
                                                   else if (isLocked)
-                                                    const ProgressTonePill(
-                                                      label: 'Chưa mở khóa',
+                                                    ProgressTonePill(
+                                                      label: context.tr('learning.progress.statusLocked'),
                                                       tone: ProgressPillTone
                                                           .neutral,
                                                     ),
                                                   if (isTarget && !completed)
-                                                    const ProgressTonePill(
-                                                      label: 'Mục tiêu',
+                                                    ProgressTonePill(
+                                                      label: context.tr('learning.progress.statusTarget'),
                                                       tone:
                                                           ProgressPillTone.warn,
                                                     ),
@@ -507,7 +540,13 @@ class _CurriculumDistributionSheet extends StatelessWidget {
                                       ),
                                       AppSpacing.gapW8,
                                       Text(
-                                        '$effectiveDone/${m.totalLessons} bài',
+                                        context.tr(
+                                          'learning.progress.lessonsFraction',
+                                          args: <String, Object?>{
+                                            'done': effectiveDone,
+                                            'total': m.totalLessons,
+                                          },
+                                        ),
                                         maxLines: 1,
                                         softWrap: false,
                                         style:

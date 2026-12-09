@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/contextual_lookup_text.dart';
@@ -145,7 +146,9 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
   Future<void> applyLiveSettings(ConversationSettings choice) async {
     final relay = socket;
     if (!connected || ending || relay == null || settingsUpdate != null) {
-      throw const ApiFailure('Cuộc gọi không còn sẵn sàng để cập nhật.');
+      throw ApiFailure(
+        AppLocalizations.current.tr('speaking.voice.callNotReady'),
+      );
     }
     final id = speakingRequestId();
     final reply = Completer<bool>();
@@ -165,7 +168,9 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
         onTimeout: () => false,
       );
       if (!applied) {
-        throw const ApiFailure('Chưa cập nhật được cài đặt. Hãy thử lại.');
+        throw ApiFailure(
+          AppLocalizations.current.tr('speaking.settings.updateError'),
+        );
       }
       settings = choice;
     } finally {
@@ -183,7 +188,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
       completedTaskIds.clear();
       hasPersistedUserTurns = false;
       seconds = 0;
-      status = 'Sẵn sàng';
+      status = AppLocalizations.current.tr('speaking.voice.readyStatus');
     });
   }
 
@@ -223,7 +228,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
             content: Text(
               error is ApiFailure
                   ? error.message
-                  : 'Chưa mở được bài chấm. Hãy thử lại.',
+                  : context.tr('speaking.voice.openAssessmentError'),
             ),
           ),
         );
@@ -273,16 +278,16 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Kết thúc hội thoại?'),
-          content: const Text('Bạn có muốn kết thúc phiên trò chuyện này?'),
+          title: Text(context.tr('speaking.voice.endDialogTitle')),
+          content: Text(context.tr('speaking.voice.endDialogContent')),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Tiếp tục trò chuyện'),
+              child: Text(context.tr('speaking.voice.continueChat')),
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Kết thúc'),
+              child: Text(context.tr('speaking.voice.endChat')),
             ),
           ],
         ),
@@ -315,7 +320,13 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
     var finishFailed = false;
     if (connected && reason == 'user_finished' && widget.controller.active) {
       // Keep the control socket open while Azure finalizes the last reply.
-      if (mounted && updateUi) setState(() => status = 'Đang kết thúc');
+      if (mounted && updateUi) {
+        setState(
+          () => status = AppLocalizations.current.tr(
+            'speaking.voice.endingStatus',
+          ),
+        );
+      }
       await Future<void>.delayed(const Duration(milliseconds: 1500));
       final wait = Stopwatch()..start();
       while (pendingTranscripts.isNotEmpty &&
@@ -351,12 +362,12 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
         connecting = false;
         final cause = remoteEndReason ?? reason;
         status = finishFailed
-            ? 'Phiên đã dừng. Bạn có thể thử mở kết quả.'
+            ? AppLocalizations.current.tr('speaking.voice.stoppedOpenResult')
             : cause == 'time_limit'
-            ? 'Đã hết 3 phút'
+            ? AppLocalizations.current.tr('speaking.voice.timeUp')
             : cause == 'user_finished'
-            ? 'Đã kết thúc'
-            : 'Phiên bị gián đoạn';
+            ? AppLocalizations.current.tr('speaking.voice.endedStatus')
+            : AppLocalizations.current.tr('speaking.voice.interruptedStatus');
       });
     }
     await oldSubscription?.cancel();
@@ -398,7 +409,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
     final current = ++generation;
     setState(() {
       connecting = true;
-      status = 'Đang kết nối';
+      status = AppLocalizations.current.tr('speaking.voice.connectingStatus');
       turns.clear();
       drafts.clear();
       completedTaskIds.clear();
@@ -484,10 +495,20 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
               'itemId': (event['item'] as Map?)?['id'],
             }),
           );
-          if (!ending) setState(() => status = 'Lingo đang trả lời');
+          if (!ending) {
+            setState(
+              () => status = AppLocalizations.current.tr(
+                'speaking.voice.lingoReplying',
+              ),
+            );
+          }
         }
         if (type == 'response.done' && !ending) {
-          setState(() => status = 'Sẵn sàng');
+          setState(
+            () => status = AppLocalizations.current.tr(
+              'speaking.voice.readyStatus',
+            ),
+          );
         }
       };
       data.onDataChannelState = (state) {
@@ -499,7 +520,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
           setState(() {
             connected = true;
             connecting = false;
-            status = 'Sẵn sàng';
+            status = AppLocalizations.current.tr('speaking.voice.readyStatus');
           });
           socket?.add(jsonEncode({'type': 'ready'}));
           timer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -527,8 +548,8 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
       }
       conversationId = id;
       if (ticket == null) {
-        throw const ApiFailure(
-          'Phiên đã kết thúc. Hãy mở lịch sử hoặc bắt đầu lại.',
+        throw ApiFailure(
+          AppLocalizations.current.tr('speaking.voice.sessionEndedNotice'),
         );
       }
       final relay = await WebSocket.connect(
@@ -630,7 +651,13 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
 
   Future<void> fail() async {
     await end(reason: 'connection_lost');
-    if (mounted) setState(() => status = 'Chưa kết nối được. Hãy thử lại.');
+    if (mounted) {
+      setState(
+        () => status = AppLocalizations.current.tr(
+          'speaking.voice.connectFailed',
+        ),
+      );
+    }
   }
 
   @override

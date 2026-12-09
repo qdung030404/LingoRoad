@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -24,24 +25,25 @@ String _twoDigits(int value) => value.toString().padLeft(2, '0');
 
 /// Định dạng thời điểm nộp bài hiển thị trong Bottom Sheet lịch sử theo chủ đề.
 String formatWritingSubmissionTime(DateTime time) {
+  final l10n = AppLocalizations.current;
   if (time.millisecondsSinceEpoch <= 0) {
-    return 'Lần nộp trước';
+    return l10n.tr('learning.writing.chrome.previous_submission');
   }
   final local = time.toLocal();
   final now = DateTime.now();
   final diff = now.difference(local);
   if (!diff.isNegative && diff.inMinutes < 2) {
-    return 'Vừa xong';
+    return l10n.tr('learning.writing.chrome.just_now');
   }
   final hhmm = '${_twoDigits(local.hour)}:${_twoDigits(local.minute)}';
   final today = DateTime(now.year, now.month, now.day);
   final targetDay = DateTime(local.year, local.month, local.day);
   final dayDiff = today.difference(targetDay).inDays;
   if (dayDiff == 0) {
-    return 'Hôm nay, $hhmm';
+    return l10n.tr('learning.writing.chrome.today_at', args: {'time': hhmm});
   }
   if (dayDiff == 1) {
-    return 'Hôm qua, $hhmm';
+    return l10n.tr('learning.writing.chrome.yesterday_at', args: {'time': hhmm});
   }
   return '${_twoDigits(local.day)}/${_twoDigits(local.month)}/${local.year}, $hhmm';
 }
@@ -482,7 +484,7 @@ class PracticeOverlayTopBar extends StatelessWidget {
     this.historyCount = 0,
     this.disableAnimations = false,
     this.historyButtonKey = const Key('writingTopicHistoryButton'),
-    this.historyTooltip = 'Bài đã viết chủ đề này',
+    this.historyTooltip,
   });
 
   final bool scrolled;
@@ -493,7 +495,7 @@ class PracticeOverlayTopBar extends StatelessWidget {
   final int historyCount;
   final bool disableAnimations;
   final Key historyButtonKey;
-  final String historyTooltip;
+  final String? historyTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -533,7 +535,7 @@ class PracticeOverlayTopBar extends StatelessWidget {
                   child: onBack == null
                       ? null
                       : IconButton(
-                          tooltip: 'Quay lại',
+                          tooltip: context.tr('learning.writing.chrome.back_tooltip'),
                           padding: AppSpacing.zero,
                           onPressed: onBack,
                           icon: AnimatedContainer(
@@ -610,7 +612,8 @@ class PracticeOverlayTopBar extends StatelessWidget {
                     height: 48,
                     child: IconButton(
                       key: historyButtonKey,
-                      tooltip: historyTooltip,
+                      tooltip: historyTooltip ??
+                          context.tr('learning.writing.chrome.history_tooltip'),
                       padding: AppSpacing.zero,
                       onPressed: onOpenHistory,
                       icon: SizedBox(

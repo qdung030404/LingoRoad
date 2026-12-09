@@ -314,8 +314,15 @@ class _SkillsRadarInteractiveChartState
                     child: Semantics(
                       button: true,
                       selected: isSel,
-                      label:
-                          '${pal.label}: $score%${skill.isLowSample ? ', ít dữ liệu' : ''}',
+                      label: skill.isLowSample
+                          ? context.tr(
+                              'learning.progress.radarSkillLowSample',
+                              args: <String, Object?>{
+                                'skill': pal.label,
+                                'score': score,
+                              },
+                            )
+                          : '${pal.label}: $score%',
                       child: AnimatedScale(
                         scale: isSel ? 1.04 : 1.0,
                         duration: chipAnimDur,

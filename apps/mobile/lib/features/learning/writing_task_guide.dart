@@ -35,7 +35,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                     AppSpacing.gapW10,
                     Expanded(
                       child: Text(
-                        'Ý chính cần có trong bài',
+                        context.tr('learning.writing.task.guide_points_title'),
                         style: designHeading(
                           isNarrow ? 16 : 17,
                           height: 1.25,
@@ -46,7 +46,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                 ),
                 AppSpacing.gapH6,
                 Text(
-                  'Chạm để đánh dấu các ý bạn đã triển khai trong bài.',
+                  context.tr('learning.writing.task.guide_points_subtitle'),
                   style: designText(
                     13.5,
                     color: AppColors.grey800,
@@ -92,7 +92,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                     AppSpacing.gapW10,
                     Expanded(
                       child: Text(
-                        'Ngữ pháp mục tiêu',
+                        context.tr('learning.writing.task.guide_grammar_title'),
                         style: designHeading(
                           isNarrow ? 16 : 17,
                           height: 1.25,
@@ -103,7 +103,7 @@ extension _WritingTaskGuide on _WritingTaskPageState {
                 ),
                 AppSpacing.gapH6,
                 Text(
-                  'Vận dụng tự nhiên các mẫu câu dưới đây để ghi điểm ngữ pháp (chạm hoặc nhấn giữ từ tiếng Anh để tra nghĩa).',
+                  context.tr('learning.writing.task.guide_grammar_subtitle'),
                   style: designText(
                     13.5,
                     color: AppColors.grey800,

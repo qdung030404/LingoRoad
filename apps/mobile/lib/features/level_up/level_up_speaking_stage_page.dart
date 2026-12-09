@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -115,8 +116,7 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
         _syncTimer?.cancel();
         _syncTimer = null;
         if (!mounted) return;
-        const msg =
-            'Hệ thống AI chấm nói phản hồi chậm. Vui lòng thử kiểm tra lại sau.';
+        final msg = AppLocalizations.current.tr('level_up.speaking.pollTimeout');
         setState(() {
           _polling = false;
           _errorMessage = msg;
@@ -133,7 +133,7 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
           _syncTimer = null;
           final msg =
               widget.controller.error ??
-              'Hệ thống AI chấm nói đang bận. Lượt thi của bạn vẫn được giữ nguyên, hãy thử ghi âm lại.';
+              AppLocalizations.current.tr('level_up.speaking.pollBusy');
           setState(() {
             _polling = false;
             _errorMessage = msg;
@@ -172,8 +172,9 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
       if (!mounted) return;
       if (!granted) {
         setState(() {
-          _errorMessage =
-              'Chưa có quyền micro. Vui lòng cấp quyền micro trong cài đặt rồi thử lại.';
+          _errorMessage = AppLocalizations.current.tr(
+            'level_up.speaking.micPermissionMissing',
+          );
         });
         return;
       }
@@ -197,7 +198,11 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _errorMessage = 'Không khởi động được bộ thu âm.');
+        setState(
+          () => _errorMessage = AppLocalizations.current.tr(
+            'level_up.speaking.recorderStartFailed',
+          ),
+        );
       }
     }
   }
@@ -217,7 +222,9 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
       if (!mounted) return;
       setState(() {
         _recording = false;
-        _errorMessage = 'Không thể lưu bản ghi âm. Vui lòng thử ghi âm lại.';
+        _errorMessage = AppLocalizations.current.tr(
+          'level_up.speaking.recorderSaveFailed',
+        );
       });
     } finally {
       _stopping = false;
@@ -239,7 +246,11 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
       );
       final submissionId = (created['id'] ?? '').toString();
       if (submissionId.isEmpty) {
-        throw const ApiFailure('Không tạo được lượt nộp Speaking.');
+        throw ApiFailure(
+          AppLocalizations.current.tr(
+            'level_up.speaking.createSubmissionFailed',
+          ),
+        );
       }
       await widget.speakingRepository.upload(submissionId, path);
       final res = await widget.controller.submitSpeaking(
@@ -251,7 +262,7 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
         setState(() {
           _errorMessage =
               widget.controller.error ??
-              'Dịch vụ AI tạm thời quá tải. Lượt thi của bạn vẫn được giữ nguyên.';
+              AppLocalizations.current.tr('level_up.speaking.aiOverloaded');
         });
         return;
       }
@@ -262,7 +273,7 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
       if (!mounted) return;
       final message = e is ApiFailure
           ? e.message
-          : 'Không gửi được bản ghi âm. Lượt thi chưa bị trừ, hãy thử lại.';
+          : AppLocalizations.current.tr('level_up.speaking.uploadFailed');
       setState(() => _errorMessage = message);
       showAppFeedback(context, message);
     } finally {
@@ -282,9 +293,11 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
         if (!didPop && mounted) {
           showAppFeedback(
             context,
-            _uploading
-                ? 'Đang tải bản thu âm lên, vui lòng chờ hoàn tất.'
-                : 'Vui lòng dừng ghi âm trước khi rời trang.',
+            context.tr(
+              _uploading
+                  ? 'level_up.speaking.uploadingWait'
+                  : 'level_up.speaking.stopBeforeLeave',
+            ),
           );
         }
       },
@@ -294,7 +307,10 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
           backgroundColor: AppColors.surfaceLight,
           surfaceTintColor: AppColors.surfaceLight,
           elevation: 0,
-          title: const Text('Đánh giá Speaking', style: AppTextStyles.heading2),
+          title: Text(
+            context.tr('level_up.speaking.title'),
+            style: AppTextStyles.heading2,
+          ),
         ),
         body: SafeArea(
           child: stage == null
@@ -341,7 +357,10 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
               ),
               if (prompt.hints.isNotEmpty) ...[
                 AppSpacing.gapMd,
-                Text('Gợi ý ý tưởng:', style: AppTextStyles.bodyStrong),
+                Text(
+                  context.tr('level_up.speaking.hintsLabel'),
+                  style: AppTextStyles.bodyStrong,
+                ),
                 AppSpacing.gapXs,
                 for (final hint in prompt.hints)
                   Padding(
@@ -364,7 +383,14 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
               ],
               AppSpacing.gapSm,
               Text(
-                'Ngưỡng đạt: ≥ ${stage.passThreshold}/100 · Sàn: ≥ ${stage.floorThreshold} · Tối đa ${maxSeconds}s',
+                context.tr(
+                  'level_up.speaking.criteria',
+                  args: <String, Object?>{
+                    'pass': stage.passThreshold,
+                    'floor': stage.floorThreshold,
+                    'maxSeconds': maxSeconds,
+                  },
+                ),
                 style: AppTextStyles.caption.copyWith(color: AppColors.grey700),
               ),
             ],
@@ -386,7 +412,7 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
                 const CircularProgressIndicator(color: AppColors.primary600),
                 AppSpacing.gapMd,
                 Text(
-                  'Đang chấm điểm phát âm và nội dung...',
+                  context.tr('level_up.speaking.grading'),
                   style: AppTextStyles.bodyStrong,
                   textAlign: TextAlign.center,
                 ),
@@ -407,8 +433,11 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
                       : Center(
                           child: Text(
                             _audioPath != null
-                                ? 'Đã ghi âm xong ($_seconds giây)'
-                                : 'Nhấn nút bên dưới để bắt đầu nói tự do',
+                                ? context.tr(
+                                    'level_up.speaking.recordedSeconds',
+                                    args: <String, Object?>{'seconds': _seconds},
+                                  )
+                                : context.tr('level_up.speaking.tapToStart'),
                             style: AppTextStyles.body.copyWith(
                               color: AppColors.grey700,
                             ),
@@ -418,9 +447,13 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
                 AppSpacing.gapLg,
                 CustomAppButton(
                   key: const Key('levelUpSpeakingRecordBtn'),
-                  text: _recording
-                      ? 'Dừng ghi âm'
-                      : (_audioPath != null ? 'Ghi âm lại' : 'Bắt đầu ghi âm'),
+                  text: context.tr(
+                    _recording
+                        ? 'level_up.speaking.stopRecording'
+                        : (_audioPath != null
+                              ? 'level_up.speaking.reRecord'
+                              : 'level_up.speaking.startRecording'),
+                  ),
                   isSecondary: !_recording && _audioPath != null,
                   onPressed:
                       _uploading ? null : () => _toggleRecord(maxSeconds),
@@ -429,7 +462,7 @@ class _LevelUpSpeakingStagePageState extends State<LevelUpSpeakingStagePage> {
                   AppSpacing.gapSm,
                   CustomAppButton(
                     key: const Key('levelUpSpeakingSubmitBtn'),
-                    text: 'Nộp bài nói để chấm điểm',
+                    text: context.tr('level_up.speaking.submitSpeaking'),
                     isLoading: _uploading,
                     onPressed: () => _submitAudio(prompt),
                   ),
@@ -493,18 +526,35 @@ class _CompletedSpeakingView extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                passed ? 'Speaking đạt chuẩn!' : 'Speaking chưa đạt chuẩn',
+                context.tr(
+                  passed
+                      ? 'level_up.speaking.passedTitle'
+                      : 'level_up.speaking.failedTitle',
+                ),
                 style: AppTextStyles.heading2,
               ),
               AppSpacing.gapSm,
               Text(
-                'Điểm tổng: ${formatStageScore(stage.score)}/100',
+                context.tr(
+                  'level_up.speaking.overallScore',
+                  args: <String, Object?>{'score': formatStageScore(stage.score)},
+                ),
                 style: AppTextStyles.bodyStrong,
               ),
               if (acoustic != null || contentOverall != null) ...[
                 AppSpacing.gapXs,
                 Text(
-                  'Phát âm & trôi chảy: ${acoustic != null ? formatStageScore(acoustic) : '—'} · Nội dung: ${contentOverall != null ? formatStageScore(contentOverall) : 'Không áp dụng'}',
+                  context.tr(
+                    'level_up.speaking.breakdown',
+                    args: <String, Object?>{
+                      'acoustic': acoustic != null
+                          ? formatStageScore(acoustic)
+                          : '—',
+                      'content': contentOverall != null
+                          ? formatStageScore(contentOverall)
+                          : context.tr('level_up.speaking.notApplicable'),
+                    },
+                  ),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.caption.copyWith(color: AppColors.grey800),
                 ),
@@ -524,7 +574,10 @@ class _CompletedSpeakingView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Nội dung nhận diện:', style: AppTextStyles.bodyStrong),
+                Text(
+                  context.tr('level_up.speaking.transcriptLabel'),
+                  style: AppTextStyles.bodyStrong,
+                ),
                 AppSpacing.gapXs,
                 Text(transcript, style: AppTextStyles.body),
               ],
@@ -534,7 +587,7 @@ class _CompletedSpeakingView extends StatelessWidget {
         AppSpacing.gapLg,
         CustomAppButton(
           key: const Key('levelUpStageBackToHubBtn'),
-          text: 'Quay về bảng 4 chặng',
+          text: context.tr('level_up.mcq.backToHub'),
           onPressed: onDone,
         ),
       ],

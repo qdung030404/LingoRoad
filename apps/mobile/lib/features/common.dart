@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
 import '../core/api/api_client.dart';
+import '../core/l10n/app_localizations.dart';
+import '../core/l10n/l10n_keys.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/theme/app_typography.dart';
 import '../shared/app_button.dart';
 
-String errorMessage(Object error) =>
-    error is ApiFailure ? error.message : 'Có lỗi xảy ra. Vui lòng thử lại.';
+String errorMessage(Object error, [AppLocalizations? l10n]) {
+  final AppLocalizations resolved = l10n ?? AppLocalizations.current;
+  if (error is! ApiFailure) {
+    return resolved.tr(L10nKeys.errorsApiGeneric);
+  }
+  if (error.l10nKey != null) {
+    return resolved.tr(error.l10nKey!, args: error.params);
+  }
+  return error.message;
+}
 
 class PageBody extends StatelessWidget {
   const PageBody({super.key, required this.children});
@@ -54,26 +64,31 @@ class ErrorNotice extends StatelessWidget {
         ),
       ),
       if (onRetry != null)
-        TextButton(onPressed: onRetry, child: const Text('Thử lại')),
+        TextButton(
+          onPressed: onRetry,
+          child: Text(context.tr(L10nKeys.commonActionsRetry)),
+        ),
     ],
   );
 }
 
-String? requiredName(String? value) =>
+String? requiredName(String? value, [AppLocalizations? l10n]) =>
     (value?.trim().length ?? 0) < 2 || value!.trim().length > 100
-    ? 'Họ tên cần từ 2 đến 100 ký tự.'
+    ? (l10n ?? AppLocalizations.current).tr(L10nKeys.errorsValidationNameLength)
     : null;
-String? validEmail(String? value) =>
+String? validEmail(String? value, [AppLocalizations? l10n]) =>
     !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value?.trim() ?? '')
-    ? 'Nhập địa chỉ email hợp lệ.'
+    ? (l10n ?? AppLocalizations.current).tr(L10nKeys.errorsValidationInvalidEmail)
     : null;
-String? validPassword(String? value) =>
+String? validPassword(String? value, [AppLocalizations? l10n]) =>
     value == null ||
         value.length < 8 ||
         value.length > 64 ||
         !RegExp(r'[a-z]').hasMatch(value) ||
         !RegExp(r'\d').hasMatch(value)
-    ? 'Mật khẩu 8–64 ký tự, có chữ thường và số.'
+    ? (l10n ?? AppLocalizations.current).tr(
+        L10nKeys.errorsValidationInvalidPassword,
+      )
     : null;
 
 class BrandHeading extends StatelessWidget {

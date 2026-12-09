@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
+import 'package:mobile/core/l10n/app_localizations.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_spacing.dart';
 import 'package:mobile/core/theme/app_typography.dart';
@@ -130,18 +131,16 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
       final leave = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Chưa đồng bộ tiến trình'),
-          content: const Text(
-            'Bản nháp và thao tác chờ vẫn được giữ trên thiết bị. Bạn muốn thoát để tiếp tục sau?',
-          ),
+          title: Text(context.tr('vocabulary.review.unsyncedTitle')),
+          content: Text(context.tr('vocabulary.review.unsyncedContent')),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Ở lại'),
+              child: Text(context.tr('vocabulary.review.stay')),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Thoát'),
+              child: Text(context.tr('vocabulary.review.leave')),
             ),
           ],
         ),
@@ -234,7 +233,10 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
         setState(() => _isPlayingAudio = false);
         previewMessage(
           context,
-          'Không thể phát âm thanh: ${widget.controller.message(e)}',
+          context.tr(
+            'vocabulary.tts.playError',
+            args: <String, Object?>{'error': widget.controller.message(e)},
+          ),
         );
       }
     }
@@ -245,18 +247,16 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Kết thúc lượt ôn sớm?'),
-        content: const Text(
-          'Kết quả đã lưu được giữ lại. Những từ chưa xử lý không được tính là đã ôn.',
-        ),
+        title: Text(context.tr('vocabulary.review.abandonTitle')),
+        content: Text(context.tr('vocabulary.review.abandonContent')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Tiếp tục ôn'),
+            child: Text(context.tr('vocabulary.review.continueReview')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Kết thúc'),
+            child: Text(context.tr('vocabulary.review.finish')),
           ),
         ],
       ),
@@ -277,10 +277,10 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
           if (!didPop) exit();
         },
         child: FigmaPage(
-        title: attempt?.deckName ?? 'Ôn từ vựng',
+        title: attempt?.deckName ?? context.tr('vocabulary.review.title'),
         leading: IconButton(
           key: const Key('vocabularySaveExit'),
-          tooltip: 'Lưu và thoát',
+          tooltip: context.tr('vocabulary.review.saveAndExitTooltip'),
           onPressed: review.busy ? null : exit,
           icon: const Icon(Icons.arrow_back_ios_new),
         ),
@@ -288,7 +288,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
             ? null
             : PopupMenuButton<String>(
                 enabled: !disabled,
-                tooltip: 'Tùy chọn lượt ôn',
+                tooltip: context.tr('vocabulary.review.optionsTooltip'),
                 onSelected: (val) {
                   if (val == 'skip') {
                     action(review.skip);
@@ -296,14 +296,14 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
                     abandon();
                   }
                 },
-                itemBuilder: (_) => const [
+                itemBuilder: (ctx) => [
                   PopupMenuItem(
                     value: 'skip',
-                    child: Text('Bỏ qua từ này'),
+                    child: Text(ctx.tr('vocabulary.review.skipWord')),
                   ),
                   PopupMenuItem(
                     value: 'abandon',
-                    child: Text('Kết thúc lượt sớm'),
+                    child: Text(ctx.tr('vocabulary.review.abandonSession')),
                   ),
                 ],
               ),
@@ -352,12 +352,19 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
                     TextButton(
                       key: const Key('vocabularyResolveConflict'),
                       onPressed: review.busy ? null : review.resolveConflict,
-                      child: const Text('Giữ bản nháp và tải tiến trình mới'),
+                      child: Text(
+                        context.tr('vocabulary.review.keepDraftReload'),
+                      ),
                     ),
                   if (review.recoveredDraft != null &&
                       review.recoveredDraft!.isNotEmpty)
                     SelectableText(
-                      'Bản nháp chưa đồng bộ của bạn: ${review.recoveredDraft}',
+                      context.tr(
+                        'vocabulary.review.recoveredDraft',
+                        args: <String, Object?>{
+                          'draft': review.recoveredDraft,
+                        },
+                      ),
                     ),
                   if (review.busy) const LinearProgressIndicator(),
 
@@ -366,28 +373,42 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
                   else if (attempt.current == null) ...[
                     const SizedBox(height: AppSpacing.xxl),
                     if (review.error != null) ...[
-                      const Center(
-                        child: Text('Chưa đồng bộ được tổng kết lượt ôn.'),
+                      Center(
+                        child: Text(
+                          context.tr('vocabulary.review.summarySyncFailed'),
+                        ),
                       ),
                       AppSpacing.gapSm,
                       Center(
                         child: TextButton(
                           key: const Key('vocabularyRetryFinalSubmit'),
                           onPressed: () => action(review.submit),
-                          child: const Text('Lưu tổng kết'),
+                          child: Text(
+                            context.tr('vocabulary.review.saveSummary'),
+                          ),
                         ),
                       ),
                     ] else ...[
                       const Center(child: CircularProgressIndicator()),
                       AppSpacing.gapMd,
-                      const Center(child: Text('Đang lưu tổng kết lượt ôn…')),
+                      Center(
+                        child: Text(
+                          context.tr('vocabulary.review.savingSummary'),
+                        ),
+                      ),
                     ],
                   ] else ...[
                     // Tiến trình ôn tập
                     Padding(
                       padding: AppSpacing.symmetric(vertical: AppSpacing.xs),
                       child: Text(
-                        '${attempt.count('reviewedCount')}/${attempt.count('totalCount')} từ đã ôn',
+                        context.tr(
+                          'vocabulary.review.progressCount',
+                          args: <String, Object?>{
+                            'reviewed': attempt.count('reviewedCount'),
+                            'total': attempt.count('totalCount'),
+                          },
+                        ),
                         style: designText(
                           AppTextSizes.base,
                           color: AppColors.grey600,
@@ -438,18 +459,24 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
       children: [
         learningHeading(
           attempt.status == 'ABANDONED'
-              ? 'Đã dừng lượt ôn'
-              : 'Đã hoàn thành lượt ôn',
+              ? context.tr('vocabulary.review.stoppedTitle')
+              : context.tr('vocabulary.review.completedTitle'),
           size: 28,
         ),
         Text(
-          '${attempt.count('reviewedCount')} từ đã ôn · ${attempt.count('skippedCount')} bỏ qua',
+          context.tr(
+            'vocabulary.history.reviewedSkipped',
+            args: <String, Object?>{
+              'reviewed': attempt.count('reviewedCount'),
+              'skipped': attempt.count('skippedCount'),
+            },
+          ),
           style: designText(18),
         ),
-        const Text('Kết quả đánh giá SRS đã được lưu tự động vào tiến trình học.'),
+        Text(context.tr('vocabulary.review.srsSavedNote')),
         TextButton(
           onPressed: () => showVocabularyReviewDetailsSheet(context, attempt),
-          child: const Text('Xem chi tiết từng từ'),
+          child: Text(context.tr('vocabulary.review.viewWordDetails')),
         ),
       ],
     );
@@ -460,7 +487,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
         children: [
           CustomAppButton(
             key: const Key('vocabularyReplay'),
-            text: 'Ôn lại tiếp',
+            text: context.tr('vocabulary.review.reviewAgain'),
             onPressed: widget.controller.busy
                 ? null
                 : () async {
@@ -471,7 +498,10 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
                       );
                       if (!mounted || !widget.controller.active) return;
                       if (next == null) {
-                        previewMessage(context, 'Bộ từ không còn từ để ôn.');
+                        previewMessage(
+                          context,
+                          context.tr('vocabulary.review.noWordsLeft'),
+                        );
                         return;
                       }
                       await Navigator.of(context).pushReplacement<void, void>(
@@ -493,7 +523,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
           AppSpacing.gapMd,
           CustomAppButton(
             key: const Key('vocabularyReturnHome'),
-            text: 'Quay về trang từ vựng',
+            text: context.tr('vocabulary.review.returnToVocabulary'),
             isSecondary: true,
             onPressed: disabled ? null : () => exit(toVocabulary: true),
           ),

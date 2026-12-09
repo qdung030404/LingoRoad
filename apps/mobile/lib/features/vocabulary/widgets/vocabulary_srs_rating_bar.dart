@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/l10n/app_localizations.dart';
 import 'package:mobile/core/theme/app_borders.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_radius.dart';
@@ -74,7 +75,7 @@ class VocabularySrsRatingBar extends StatelessWidget {
     return Row(
       children: [
         _button(
-          label: 'Dễ',
+          label: context.tr('vocabulary.review.ratingEasy'),
           ratingKey: 'EASY',
           activeColor: AppColors.success200,
           bgColor: AppColors.success0,
@@ -82,7 +83,7 @@ class VocabularySrsRatingBar extends StatelessWidget {
         ),
         AppSpacing.gapW8,
         _button(
-          label: 'Trung bình',
+          label: context.tr('vocabulary.review.ratingMedium'),
           ratingKey: 'MEDIUM',
           activeColor: AppColors.warning300,
           bgColor: AppColors.warning0,
@@ -90,7 +91,7 @@ class VocabularySrsRatingBar extends StatelessWidget {
         ),
         AppSpacing.gapW8,
         _button(
-          label: 'Khó',
+          label: context.tr('vocabulary.review.ratingHard'),
           ratingKey: 'HARD',
           activeColor: AppColors.error200,
           bgColor: AppColors.error0,

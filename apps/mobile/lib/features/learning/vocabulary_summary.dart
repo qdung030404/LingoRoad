@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -34,12 +35,14 @@ class VocabularySummary extends StatelessWidget {
       total,
     );
     final due = math.max(0, total - remembered);
-    final totalLabel = realData ? 'Tổng từ' : 'Đã học';
+    final totalLabel = realData
+        ? context.tr('learning.vocab.totalWords')
+        : context.tr('learning.vocab.studied');
     final subtitle = total == 0
-        ? 'Lưu từ mới để ôn tập ngắt quãng'
+        ? context.tr('learning.vocab.saveToReview')
         : (due > 0
-              ? 'Còn $due từ đến hạn cần ôn tập'
-              : 'Đã thuộc hết từ hiện có');
+              ? context.tr('learning.vocab.dueCount', args: {'count': due})
+              : context.tr('learning.vocab.allRemembered'));
 
     return Container(
       key: const Key('homeVocabularySummary'),
@@ -65,7 +68,10 @@ class VocabularySummary extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Từ của tôi', style: designHeading(24)),
+                        Text(
+                          context.tr('learning.vocab.myWords'),
+                          style: designHeading(24),
+                        ),
                         AppSpacing.gapH4,
                         Text(
                           subtitle,
@@ -84,7 +90,7 @@ class VocabularySummary extends StatelessWidget {
                 AppSpacing.gapW12,
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 164),
-                  child: _buildReviewAction(total: total, due: due),
+                  child: _buildReviewAction(context, total: total, due: due),
                 ),
               ],
             ),
@@ -92,8 +98,15 @@ class VocabularySummary extends StatelessWidget {
           Padding(
             padding: AppSpacing.fromLTRB(16, 0, 16, decks == null ? 16 : 6),
             child: Semantics(
-              label:
-                  '$totalLabel $total từ, đã nhớ $remembered, cần ôn $due',
+              label: context.tr(
+                'learning.vocab.summarySemantics',
+                args: {
+                  'totalLabel': totalLabel,
+                  'total': total,
+                  'remembered': remembered,
+                  'due': due,
+                },
+              ),
               child: Container(
                 padding: AppSpacing.fromLTRB(14, 18, 14, 14),
                 decoration: BoxDecoration(
@@ -171,7 +184,7 @@ class VocabularySummary extends StatelessWidget {
                           children: [
                             Expanded(
                               child: _buildMinimalStatColumn(
-                                label: 'Đã nhớ',
+                                label: context.tr('learning.vocab.remembered'),
                                 count: remembered,
                                 countKey: 'homeRememberedWords',
                                 dotColor: AppColors.emeraldActive,
@@ -184,7 +197,7 @@ class VocabularySummary extends StatelessWidget {
                             ),
                             Expanded(
                               child: _buildMinimalStatColumn(
-                                label: 'Cần ôn',
+                                label: context.tr('learning.vocab.due'),
                                 count: due,
                                 countKey: 'homeDueWords',
                                 dotColor: AppColors.slate175,
@@ -205,7 +218,11 @@ class VocabularySummary extends StatelessWidget {
     );
   }
 
-  Widget _buildReviewAction({required int total, required int due}) {
+  Widget _buildReviewAction(
+    BuildContext context, {
+    required int total,
+    required int due,
+  }) {
     if (total == 0) {
       return OutlinedButton(
         key: const Key('homeReviewWords'),
@@ -219,7 +236,7 @@ class VocabularySummary extends StatelessWidget {
           shape: const StadiumBorder(),
         ),
         child: Text(
-          'Ôn từ vựng',
+          context.tr('learning.vocab.reviewAction'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: designText(
@@ -245,7 +262,7 @@ class VocabularySummary extends StatelessWidget {
           shape: const StadiumBorder(),
         ),
         child: Text(
-          'Ôn từ vựng →',
+          context.tr('learning.vocab.reviewActionArrow'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: designText(
@@ -270,7 +287,7 @@ class VocabularySummary extends StatelessWidget {
         shape: const StadiumBorder(),
       ),
       child: Text(
-        'Ôn lại từ',
+        context.tr('learning.vocab.reviewAgainAction'),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: designText(

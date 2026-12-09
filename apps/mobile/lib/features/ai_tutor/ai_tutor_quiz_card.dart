@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -97,13 +98,9 @@ class TutorMiniQuizView extends StatelessWidget {
               Expanded(
                 child: Text(
                   quiz.topic.trim().isNotEmpty
-                      ? 'Kiểm tra nhanh · ${quiz.topic.trim()}'
-                      : 'Kiểm tra nhanh',
-                  style: designText(
-                    12,
-                    weight: FontWeight.w700,
-                    color: AppColors.primary700,
-                  ),
+                      ? context.tr('ai_tutor.quiz.headerWithTopic', args: {'topic': quiz.topic.trim()})
+                      : context.tr('ai_tutor.quiz.header'),
+                  style: designText(12, weight: FontWeight.w700, color: AppColors.primary700),
                 ),
               ),
               if (quizzes.length > 1)
@@ -115,12 +112,11 @@ class TutorMiniQuizView extends StatelessWidget {
                     border: AppBorders.outline,
                   ),
                   child: Text(
-                    'Câu ${safeIndex + 1}/${quizzes.length}',
-                    style: designText(
-                      12,
-                      weight: FontWeight.w700,
-                      color: AppColors.grey800,
+                    context.tr(
+                      'ai_tutor.quiz.questionCounter',
+                      args: {'current': safeIndex + 1, 'total': quizzes.length},
                     ),
+                    style: designText(12, weight: FontWeight.w700, color: AppColors.grey800),
                   ),
                 ),
             ],
@@ -180,7 +176,9 @@ class TutorMiniQuizView extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isCorrect ? 'Chính xác!' : 'Chưa đúng rồi, xem giải thích nhé:',
+                              isCorrect
+                                  ? context.tr('ai_tutor.quiz.correct')
+                                  : context.tr('ai_tutor.quiz.incorrect'),
                               style: designText(
                                 13,
                                 weight: FontWeight.w700,
@@ -200,7 +198,10 @@ class TutorMiniQuizView extends StatelessWidget {
                       if (!isLast) ...[
                         AppSpacing.gapMd,
                         CustomAppButton(
-                          text: 'Câu tiếp theo (${safeIndex + 2}/${quizzes.length})',
+                          text: context.tr(
+                            'ai_tutor.quiz.nextQuestion',
+                            args: {'next': safeIndex + 2, 'total': quizzes.length},
+                          ),
                           borderRadius: AppRadius.pill,
                           fontSize: 14,
                           onPressed: onNextQuestion,
@@ -219,24 +220,20 @@ class TutorMiniQuizView extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Hoàn thành: $correctTotal/${quizzes.length} câu đúng!',
-                                style: designText(
-                                  14,
-                                  weight: FontWeight.w700,
-                                  color: AppColors.grey900,
+                                context.tr(
+                                  'ai_tutor.quiz.completedSummary',
+                                  args: {'correct': correctTotal, 'total': quizzes.length},
                                 ),
+                                style: designText(14, weight: FontWeight.w700, color: AppColors.grey900),
                               ),
-                              if (correctTotal < quizzes.length &&
-                                  onAskFollowUp != null) ...[
+                              if (correctTotal < quizzes.length && onAskFollowUp != null) ...[
                                 AppSpacing.gapH10,
                                 CustomAppButton(
                                   key: const Key('miniQuizExplainWrongButton'),
-                                  text: 'Nhờ LingoRoad giải thích các câu sai',
+                                  text: context.tr('ai_tutor.quiz.explainWrongButton'),
                                   borderRadius: AppRadius.pill,
                                   fontSize: 14,
-                                  onPressed: () => onAskFollowUp!(
-                                    _buildWrongAnswersPrompt(),
-                                  ),
+                                  onPressed: () => onAskFollowUp!(_buildWrongAnswersPrompt()),
                                 ),
                               ],
                             ],
@@ -357,24 +354,11 @@ class _QuizOptionButton extends StatelessWidget {
 
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final dur = reduceMotion ? Duration.zero : const Duration(milliseconds: 180);
-    final Widget trailingIcon;
-    if (answered && isCorrectOption) {
-      trailingIcon = const Icon(
-        Icons.check_circle_rounded,
-        key: ValueKey('correct'),
-        size: 18,
-        color: AppColors.success200,
-      );
-    } else if (answered && isSelected && !isCorrectOption) {
-      trailingIcon = const Icon(
-        Icons.cancel_rounded,
-        key: ValueKey('wrong'),
-        size: 18,
-        color: AppColors.error100,
-      );
-    } else {
-      trailingIcon = const SizedBox.shrink(key: ValueKey('idle'));
-    }
+    final Widget trailingIcon = answered && isCorrectOption
+        ? const Icon(Icons.check_circle_rounded, key: ValueKey('correct'), size: 18, color: AppColors.success200)
+        : answered && isSelected && !isCorrectOption
+        ? const Icon(Icons.cancel_rounded, key: ValueKey('wrong'), size: 18, color: AppColors.error100)
+        : const SizedBox.shrink(key: ValueKey('idle'));
 
     return AnimatedContainer(
       duration: dur,

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'level_up_models.dart';
 import 'level_up_repository.dart';
 
@@ -47,7 +48,7 @@ class LevelUpController extends ChangeNotifier {
       if (_disposed) return;
       error = e is ApiFailure
           ? e.message
-          : 'Không tải được trạng thái đánh giá nâng bậc.';
+          : AppLocalizations.current.tr('level_up.errors.loadOverview');
     } finally {
       if (!_disposed) {
         loading = false;
@@ -71,7 +72,7 @@ class LevelUpController extends ChangeNotifier {
       if (_disposed) return null;
       error = e is ApiFailure
           ? e.message
-          : 'Không thể khởi tạo phiên đánh giá.';
+          : AppLocalizations.current.tr('level_up.errors.startSession');
       return null;
     } finally {
       if (!_disposed) {
@@ -94,7 +95,9 @@ class LevelUpController extends ChangeNotifier {
       return next;
     } catch (e) {
       if (_disposed) return null;
-      error = e is ApiFailure ? e.message : 'Không tải được phiên đánh giá.';
+      error = e is ApiFailure
+          ? e.message
+          : AppLocalizations.current.tr('level_up.errors.loadSession');
       return null;
     } finally {
       if (!_disposed) {
@@ -120,7 +123,9 @@ class LevelUpController extends ChangeNotifier {
       return next;
     } catch (e) {
       if (_disposed) return null;
-      error = e is ApiFailure ? e.message : 'Không mở được chặng kiểm tra.';
+      error = e is ApiFailure
+          ? e.message
+          : AppLocalizations.current.tr('level_up.errors.startStage');
       return null;
     } finally {
       if (!_disposed) {
@@ -155,7 +160,9 @@ class LevelUpController extends ChangeNotifier {
       return res;
     } catch (e) {
       if (_disposed) return null;
-      error = e is ApiFailure ? e.message : 'Không gửi được câu trả lời.';
+      error = e is ApiFailure
+          ? e.message
+          : AppLocalizations.current.tr('level_up.errors.answerMcq');
       return null;
     } finally {
       if (!_disposed) {
@@ -179,7 +186,9 @@ class LevelUpController extends ChangeNotifier {
       return next;
     } catch (e) {
       if (_disposed) return null;
-      error = e is ApiFailure ? e.message : 'Không đồng bộ được hết giờ.';
+      error = e is ApiFailure
+          ? e.message
+          : AppLocalizations.current.tr('level_up.errors.timeoutStage');
       return null;
     } finally {
       if (!_disposed) {
@@ -211,7 +220,7 @@ class LevelUpController extends ChangeNotifier {
       if (_disposed) return null;
       error = e is ApiFailure
           ? e.message
-          : 'Không chấm được bài nói lúc này. Lượt thi của bạn vẫn được giữ nguyên.';
+          : AppLocalizations.current.tr('level_up.errors.submitSpeaking');
       return null;
     } finally {
       if (!_disposed) {
@@ -237,7 +246,9 @@ class LevelUpController extends ChangeNotifier {
       return res;
     } catch (e) {
       if (_disposed) return null;
-      error = e is ApiFailure ? e.message : 'Không đồng bộ được bài nói.';
+      error = e is ApiFailure
+          ? e.message
+          : AppLocalizations.current.tr('level_up.errors.syncSpeaking');
       notifyListeners();
       return null;
     }
@@ -262,7 +273,7 @@ class LevelUpController extends ChangeNotifier {
       if (_disposed) return null;
       error = e is ApiFailure
           ? e.message
-          : 'Hệ thống AI chấm Writing tạm bận. Lượt thi vẫn được giữ nguyên.';
+          : AppLocalizations.current.tr('level_up.errors.submitWriting');
       return null;
     } finally {
       if (!_disposed) {
@@ -286,7 +297,9 @@ class LevelUpController extends ChangeNotifier {
       return next;
     } catch (e) {
       if (_disposed) return null;
-      error = e is ApiFailure ? e.message : 'Không tổng kết được phiên đánh giá.';
+      error = e is ApiFailure
+          ? e.message
+          : AppLocalizations.current.tr('level_up.errors.finalizeSession');
       return null;
     } finally {
       if (!_disposed) {
@@ -310,7 +323,9 @@ class LevelUpController extends ChangeNotifier {
       return next;
     } catch (e) {
       if (_disposed) return null;
-      error = e is ApiFailure ? e.message : 'Không hủy được phiên đánh giá.';
+      error = e is ApiFailure
+          ? e.message
+          : AppLocalizations.current.tr('level_up.errors.abandonSession');
       return null;
     } finally {
       if (!_disposed) {

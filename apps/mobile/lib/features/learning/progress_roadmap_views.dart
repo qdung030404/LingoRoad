@@ -25,13 +25,13 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
     String? roleLabel;
     Color roleColor = ProgressPalette.petrolInk;
     if (isActive) {
-      roleLabel = 'Đang học';
+      roleLabel = context.tr('learning.progress.statusInProgress');
       roleColor = ProgressPalette.emerald700;
     } else if (isTarget) {
-      roleLabel = 'Mục tiêu';
+      roleLabel = context.tr('learning.progress.statusTarget');
       roleColor = ProgressPalette.amberInk;
     } else if (isSelected) {
-      roleLabel = 'Đang xem';
+      roleLabel = context.tr('learning.progress.statusViewing');
       roleColor = ProgressPalette.petrolInk;
     }
 
@@ -98,8 +98,23 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
       button: true,
       selected: isSelected,
       label: isLocked
-          ? 'Mốc ${milestone.cefrLevel}, chưa mở khóa${roleLabel != null ? ', $roleLabel' : ''}'
-          : 'Mốc ${milestone.cefrLevel}, $pct%, ${milestone.completedLessonCount}/${milestone.totalLessons} bài${roleLabel != null ? ', $roleLabel' : ''}',
+          ? context.tr(
+              'learning.progress.milestoneLockedSemantic',
+              args: <String, Object?>{
+                'level': milestone.cefrLevel,
+                'role': roleLabel != null ? ', $roleLabel' : '',
+              },
+            )
+          : context.tr(
+              'learning.progress.milestoneOpenSemantic',
+              args: <String, Object?>{
+                'level': milestone.cefrLevel,
+                'pct': pct,
+                'done': milestone.completedLessonCount,
+                'total': milestone.totalLessons,
+                'role': roleLabel != null ? ', $roleLabel' : '',
+              },
+            ),
       child: GestureDetector(
         key: Key('progressMilestone_${milestone.cefrLevel}'),
         behavior: HitTestBehavior.opaque,
@@ -238,7 +253,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                         ? FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              'Đã xong',
+                              context.tr('learning.progress.statusDone'),
                               maxLines: 1,
                               softWrap: false,
                               style: designText(
@@ -374,13 +389,13 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                     ).copyWith(fontWeight: FontWeight.w800),
                   ),
                   if (completed)
-                    const ProgressTonePill(
-                      label: 'Đã xong',
+                    ProgressTonePill(
+                      label: context.tr('learning.progress.statusDone'),
                       tone: ProgressPillTone.emerald,
                     )
                   else if (isLocked)
-                    const ProgressTonePill(
-                      label: 'Chưa mở khóa',
+                    ProgressTonePill(
+                      label: context.tr('learning.progress.statusLocked'),
                       tone: ProgressPillTone.neutral,
                     ),
                 ],
@@ -388,7 +403,13 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
             ),
             AppSpacing.gapW8,
             ProgressTonePill(
-              label: '$displayedDone/${sel.totalLessons} bài',
+              label: context.tr(
+                'learning.progress.lessonsFraction',
+                args: <String, Object?>{
+                  'done': displayedDone,
+                  'total': sel.totalLessons,
+                },
+              ),
               tone: countPillTone,
             ),
           ],
@@ -418,7 +439,18 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
                 AppSpacing.gapW8,
                 Expanded(
                   child: Text(
-                    'Hoàn thành mốc ${widget.activeCefr}${remainActive > 0 ? ' (còn $remainActive bài)' : ''} để mở khóa tuần tự các mốc tiếp theo.',
+                    remainActive > 0
+                        ? context.tr(
+                            'learning.progress.unlockSequentialWithRemain',
+                            args: <String, Object?>{
+                              'level': widget.activeCefr,
+                              'remain': remainActive,
+                            },
+                          )
+                        : context.tr(
+                            'learning.progress.unlockSequential',
+                            args: <String, Object?>{'level': widget.activeCefr},
+                          ),
                     style: designText(
                       12.5,
                       weight: FontWeight.w500,
@@ -438,7 +470,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
               Expanded(
                 child: _buildSkillMiniCard(
                   skillKey: 'GRAMMAR',
-                  name: 'Ngữ pháp',
+                  name: context.tr('learning.progress.skillFullGrammar'),
                   done: isLocked ? 0 : breakdown.grammar.done,
                   total: breakdown.grammar.total,
                   isLocked: isLocked,
@@ -449,7 +481,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
               Expanded(
                 child: _buildSkillMiniCard(
                   skillKey: 'LISTENING',
-                  name: 'Nghe hiểu',
+                  name: context.tr('learning.progress.skillFullListening'),
                   done: isLocked ? 0 : breakdown.listening.done,
                   total: breakdown.listening.total,
                   isLocked: isLocked,
@@ -460,7 +492,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
               Expanded(
                 child: _buildSkillMiniCard(
                   skillKey: 'READING',
-                  name: 'Đọc hiểu',
+                  name: context.tr('learning.progress.skillFullReading'),
                   done: isLocked ? 0 : breakdown.reading.done,
                   total: breakdown.reading.total,
                   isLocked: isLocked,
@@ -482,7 +514,7 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
           ),
           AppSpacing.gapH9,
           Text(
-            'Giáo trình cốt lõi (Ngữ pháp · Nghe · Đọc) · Chi tiết mốc gồm đủ 6 kỹ năng',
+            context.tr('learning.progress.coreCurriculumNote'),
             style: designText(
               12,
               weight: FontWeight.w500,
@@ -496,7 +528,10 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
           width: double.infinity,
           child: ProgressActionPillButton(
             key: const Key('progressOpenMilestoneDetail'),
-            label: 'Xem chi tiết mốc ${sel.cefrLevel} →',
+            label: context.tr(
+              'learning.progress.viewMilestoneDetailCta',
+              args: <String, Object?>{'level': sel.cefrLevel},
+            ),
             petrolSecondary: true,
             onPressed: () =>
                 (widget.onOpenMilestoneDetail ?? widget.onSelectMilestone)(sel),
@@ -550,7 +585,10 @@ extension _ProgressRoadmapViews on _ProgressRoadmapCardState {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: buildProminentMetricValue(
-              '$done/$total bài',
+              context.tr(
+                'learning.progress.lessonsFraction',
+                args: <String, Object?>{'done': done, 'total': total},
+              ),
               color: isLocked ? ProgressPalette.inkTertiary : pal.accent,
               unitColor: ProgressPalette.inkSecondary,
               numSize: narrow ? 22 : 25,

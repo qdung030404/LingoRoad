@@ -79,18 +79,20 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
       final rawSource = _text(lookup['source']);
       isWiktionary = rawSource == 'wiktionary' || rawSource == 'offline';
       final srcLabel = switch (rawSource) {
-        'curated' => 'Kho từ LingoRoad',
+        'curated' => AppLocalizations.current.tr('learning.lookup.srcCurated'),
         'wiktionary' => 'Wiktionary · CC BY-SA 4.0',
-        'offline' => 'Từ điển ngoại tuyến · Wiktionary',
-        'ai' => 'Dịch & Giải nghĩa AI',
-        _ => 'Nghĩa từ điển',
+        'offline' => AppLocalizations.current.tr('learning.lookup.srcOffline'),
+        'ai' => AppLocalizations.current.tr('learning.lookup.srcAi'),
+        _ => AppLocalizations.current.tr('learning.lookup.srcDefault'),
       };
 
       for (final item in (lookup['meanings'] as List? ?? []).whereType<Map>()) {
         final meaning = _text(item['definition']);
         if (meaning.isEmpty) continue;
         final pos = _text(item['pos']);
-        final normalizedPos = pos.isEmpty ? 'Từ vựng' : pos;
+        final normalizedPos = pos.isEmpty
+            ? AppLocalizations.current.tr('learning.lookup.defaultPos')
+            : pos;
         if (!posList.contains(normalizedPos)) {
           posList.add(normalizedPos);
         }
@@ -143,7 +145,7 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(VocabularyTtsHelper.unavailableMessage),
             ),
           );
@@ -184,7 +186,9 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
               source: widget.source,
             );
       if (!vocabulary.active) {
-        throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+        throw ApiFailure(
+          AppLocalizations.current.tr('learning.lookup.sessionChanged'),
+        );
       }
       final deckName = _text((result['deck'] as Map?)?['name']);
       final resolvedName = deckName.isNotEmpty ? deckName : deckLabel;
@@ -243,12 +247,17 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Lưu vào bộ từ vựng',
+                            dialogContext.tr(
+                              'learning.lookup.saveToDeckTitle',
+                            ),
                             style: designHeading(18, color: AppColors.grey900),
                           ),
                           AppSpacing.gapH2,
                           Text(
-                            'Chọn nơi lưu “${widget.word}”',
+                            dialogContext.tr(
+                              'learning.lookup.chooseDeckSubtitle',
+                              args: {'word': widget.word},
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: designText(13, color: AppColors.grey600),
@@ -261,7 +270,9 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
                     width: 44,
                     height: 44,
                     child: IconButton(
-                      tooltip: 'Đóng chọn bộ từ',
+                      tooltip: dialogContext.tr(
+                        'learning.lookup.closeDeckPickerTooltip',
+                      ),
                       onPressed: () => Navigator.of(dialogContext).pop(),
                       icon: const Icon(
                         Icons.close_rounded,
@@ -282,8 +293,10 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
                       _SaveDeckPopupTile(
                         title: _defaultDeckName,
                         subtitle: defaultSaved
-                            ? 'Đã lưu trong bộ này'
-                            : 'Mặc định theo bài học',
+                            ? dialogContext.tr('learning.lookup.savedInThisDeck')
+                            : dialogContext.tr(
+                                'learning.lookup.defaultByLesson',
+                              ),
                         icon: Icons.auto_stories_outlined,
                         highlighted: true,
                         saved: defaultSaved,
@@ -296,7 +309,7 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
                         Padding(
                           padding: AppSpacing.only(left: 4, bottom: 6),
                           child: Text(
-                            'Bộ từ của bạn',
+                            dialogContext.tr('learning.lookup.yourDecks'),
                             style: designText(
                               12,
                               weight: FontWeight.w600,
@@ -311,8 +324,13 @@ extension _ReadingWordLookupActions on _ReadingWordLookupSheetState {
                                 _savedDeckByScopeAndKey.containsKey(
                                   '${deck.id}::${entry.key}',
                                 )
-                                ? 'Đã lưu trong bộ này'
-                                : '${deck.totalWords} từ',
+                                ? dialogContext.tr(
+                                    'learning.lookup.savedInThisDeck',
+                                  )
+                                : dialogContext.tr(
+                                    'learning.lookup.wordsCount',
+                                    args: {'count': deck.totalWords},
+                                  ),
                             icon: Icons.folder_outlined,
                             highlighted: false,
                             saved: _savedDeckByScopeAndKey.containsKey(

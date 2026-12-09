@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -227,7 +228,7 @@ class CuratedTopicControlCard extends StatelessWidget {
       'curated-topic-search-clear',
     ),
     this.tabKeyPrefix = 'topic-pos-',
-    this.hintText = 'Tìm từ vựng hoặc nghĩa...',
+    this.hintText,
   });
 
   final TextEditingController searchController;
@@ -240,7 +241,7 @@ class CuratedTopicControlCard extends StatelessWidget {
   final Key searchFieldKey;
   final Key clearSearchKey;
   final String tabKeyPrefix;
-  final String hintText;
+  final String? hintText;
 
   @override
   Widget build(BuildContext context) {
@@ -278,7 +279,8 @@ class CuratedTopicControlCard extends StatelessWidget {
                 color: AppColors.grey900,
               ),
               decoration: InputDecoration(
-                hintText: hintText,
+                hintText:
+                    hintText ?? context.tr('vocabulary.curated.searchWordsHint'),
                 hintStyle: designText(
                   AppTextSizes.md,
                   color: AppColors.grey500,
@@ -291,7 +293,7 @@ class CuratedTopicControlCard extends StatelessWidget {
                 suffixIcon: hasSearchText
                     ? IconButton(
                         key: clearSearchKey,
-                        tooltip: 'Xóa tìm kiếm',
+                        tooltip: context.tr('vocabulary.curated.clearSearch'),
                         onPressed: onClearSearch,
                         icon: Container(
                           width: 24,
@@ -542,7 +544,7 @@ class HideMeaningsToggleChip extends StatelessWidget {
               ),
               AppSpacing.gapW5,
               Text(
-                'Ẩn nghĩa',
+                context.tr('vocabulary.curated.hideMeanings'),
                 style: designText(
                   AppTextSizes.xsLg,
                   weight: FontWeight.w700,
@@ -579,8 +581,11 @@ class CuratedTopicBottomDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String saveText = totalWordsLabel.isNotEmpty
-        ? 'Lưu $totalWordsLabel từ vào Từ của tôi'
-        : 'Lưu vào Từ của tôi';
+        ? context.tr(
+            'vocabulary.curated.saveWordsToLibrary',
+            args: <String, Object?>{'count': totalWordsLabel},
+          )
+        : context.tr('vocabulary.curated.saveToLibrary');
 
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -601,7 +606,9 @@ class CuratedTopicBottomDock extends StatelessWidget {
             key: ValueKey<String>(
               isCloned ? 'topic-study-now' : 'topic-save-to-library',
             ),
-            text: isCloned ? 'Mở bộ từ đã lưu' : saveText,
+            text: isCloned
+                ? context.tr('vocabulary.curated.openSavedDeck')
+                : saveText,
             isLoading: isCloning && !isCloned,
             icon: Icon(
               isCloned

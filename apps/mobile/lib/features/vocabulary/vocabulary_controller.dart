@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'vocabulary_models.dart';
 import 'vocabulary_pending_store.dart';
 import 'vocabulary_repository.dart';
@@ -74,11 +75,11 @@ class VocabularyController extends ChangeNotifier {
   String message(Object e) => e is ApiFailure ? e.message : e.toString();
 
   Future<Json> read(String path) async {
-    if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+    if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
     final key = 'cache.${Uri.encodeComponent(path)}';
     try {
       final result = await repository.request('GET', path);
-      if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+      if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
       if (stale || error != null) {
         stale = false;
         error = null;
@@ -90,7 +91,7 @@ class VocabularyController extends ChangeNotifier {
       final cache = await store.read(key);
       if (!active || cache == null) rethrow;
       stale = true;
-      error = 'Đang xem dữ liệu đã lưu. Chưa kết nối máy chủ.';
+      error = AppLocalizations.current.tr('vocabulary.controller.staleOffline');
       notifyListeners();
       return cache;
     }
@@ -126,7 +127,9 @@ class VocabularyController extends ChangeNotifier {
       final result = await repository.request('GET', '/vocabulary/summary');
       if (!active || epoch != _epoch) return;
       if (result['totals'] is! Map || result['decks'] is! List) {
-        throw const ApiFailure('Dữ liệu từ vựng chưa đầy đủ.');
+        throw ApiFailure(
+          AppLocalizations.current.tr('vocabulary.controller.incompleteData'),
+        );
       }
       summary = result;
       _readCuratedDeckIds(result);
@@ -396,15 +399,17 @@ class VocabularyController extends ChangeNotifier {
     String slug, {
     required String topicId,
   }) async {
-    if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+    if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
     final res = await repository.request(
       'POST',
       '/vocabulary/curated-topics/$slug/clone',
     );
-    if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+    if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
     final deckId = res['deckId'];
     if (deckId is! String || deckId.isEmpty) {
-      throw const ApiFailure('Máy chủ chưa xác nhận bộ từ đã lưu.');
+      throw ApiFailure(
+        AppLocalizations.current.tr('vocabulary.controller.deckNotConfirmed'),
+      );
     }
     if (topicId.isNotEmpty) _curatedDeckIds[topicId] = deckId;
     _mutationVersion++;
@@ -447,9 +452,9 @@ class VocabularyController extends ChangeNotifier {
   }
 
   Future<VocabularyReviewAttempt?> findActiveReview() async {
-    if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+    if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
     final res = await repository.request('GET', '/vocabulary/reviews/active');
-    if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+    if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
     final rawAttempt = res['attempt'];
     if (rawAttempt is Map) {
       return VocabularyReviewAttempt(vocabularyJson(rawAttempt));
@@ -458,19 +463,25 @@ class VocabularyController extends ChangeNotifier {
   }
 
   Future<Json> mutate(String method, String path, Json body) async {
-    if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
-    if (busy || _preparing) throw const ApiFailure('Đang lưu thao tác trước.');
+    if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
+    if (busy || _preparing) {
+      throw ApiFailure(
+        AppLocalizations.current.tr('vocabulary.controller.savingPrevious'),
+      );
+    }
     _preparing = true;
     try {
       pending ??= await store.read('library.pending');
-      if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+      if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
       if (pending != null) {
         final old = vocabularyJson(pending!['body'])..remove('commandId');
         if (pending!['method'] != method ||
             pending!['path'] != path ||
             !mapEquals(old, body)) {
-          throw const ApiFailure(
-            'Có thao tác chưa xác nhận. Hãy thử lại thao tác đó trước.',
+          throw ApiFailure(
+            AppLocalizations.current.tr(
+              'vocabulary.controller.unconfirmedPending',
+            ),
           );
         }
       } else {
@@ -487,31 +498,45 @@ class VocabularyController extends ChangeNotifier {
   }
 
   Future<Json> retryPending() async {
-    if (_preparing) throw const ApiFailure('Đang chuẩn bị thao tác trước.');
+    if (_preparing) {
+      throw ApiFailure(
+        AppLocalizations.current.tr('vocabulary.controller.preparingPrevious'),
+      );
+    }
     return _retryPending();
   }
 
   Future<Json> _retryPending() async {
     if (!active || busy) {
-      throw const ApiFailure('Không thể gửi thao tác lúc này.');
+      throw ApiFailure(
+        AppLocalizations.current.tr('vocabulary.controller.cannotSendNow'),
+      );
     }
     busy = true;
     error = null;
     notifyListeners();
     try {
       pending ??= await store.read('library.pending');
-      if (pending == null) throw const ApiFailure('Không có thao tác chờ.');
+      if (pending == null) {
+        throw ApiFailure(
+          AppLocalizations.current.tr('vocabulary.controller.noPendingAction'),
+        );
+      }
       await store.write('library.pending', pending);
-      if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+      if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
       final result = await repository.request(
         pending!['method'] as String,
         pending!['path'] as String,
         body: vocabularyJson(pending!['body']),
       );
-      if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+      if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
       if ((result['receipt'] as Map?)?['commandId'] !=
           (pending!['body'] as Map)['commandId']) {
-        throw const ApiFailure('Máy chủ chưa xác nhận đúng thao tác.');
+        throw ApiFailure(
+          AppLocalizations.current.tr(
+            'vocabulary.controller.wrongActionConfirmed',
+          ),
+        );
       }
       await store.write('library.pending', null);
       pending = null;
@@ -560,13 +585,13 @@ class VocabularyController extends ChangeNotifier {
 
   /// Reads active reading-saved words so the UI reflects server deletions or edits.
   Future<Json> readingWords({String source = 'reading'}) async {
-    if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+    if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
     return repository.request('GET', _lessonWordsPath(source));
   }
 
   /// Atomically saves a reading word via commandId without blocking library.pending deck edits.
   Future<Json> saveReadingWord(Json body, {String source = 'reading'}) async {
-    if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+    if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
     final result = await repository.request(
       'POST',
       _lessonWordsPath(source),
@@ -581,7 +606,7 @@ class VocabularyController extends ChangeNotifier {
 
   /// Idempotently saves a contextual lookup word into a specific user deck.
   Future<Json> saveLookupWordToDeck(String deckId, Json body) async {
-    if (!active) throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+    if (!active) throw ApiFailure(AppLocalizations.current.tr('errors.api.sessionChanged'));
     final result = await repository.request(
       'POST',
       '/vocabulary/decks/$deckId/lookup-words',

@@ -91,38 +91,62 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
         ? null
         : widget.cells[idx];
 
-    String selSubtitle = '0 bài · Không học';
-    String selMetric = '0 phút';
+    String selSubtitle = context.tr(
+      'learning.progress.heatmapZeroLessonsNoStudy',
+    );
+    String selMetric = context.tr('learning.progress.minutesValue', args: <String, Object?>{'minutes': 0});
     Color metricColor = ProgressPalette.inkSecondary;
     if (sel != null) {
       final bool hasAct = sel.lessons > 0 || sel.hasActivity;
       if (!sel.measured) {
         if (hasAct) {
-          selSubtitle =
-              '${math.max(1, sel.lessons)} hoạt động · Chưa có dữ liệu thời lượng';
-          selMetric = 'Chưa đo phút';
+          selSubtitle = context.tr(
+            'learning.progress.heatmapActivitiesNoDuration',
+            args: <String, Object?>{'count': math.max(1, sel.lessons)},
+          );
+          selMetric = context.tr('learning.progress.unmeasuredMinutes');
           metricColor = ProgressPalette.emerald700;
         } else {
-          selSubtitle = '0 bài · Chưa có dữ liệu thời lượng';
+          selSubtitle = context.tr('learning.progress.heatmapZeroNoDuration');
           selMetric = '—';
           metricColor = ProgressPalette.inkSecondary;
         }
       } else if (sel.goalMet) {
-        selSubtitle = '${sel.lessons} bài · Đạt mục tiêu';
-        selMetric = '${sel.minutes} phút';
+        selSubtitle = context.tr(
+          'learning.progress.heatmapLessonsGoalMet',
+          args: <String, Object?>{'count': sel.lessons},
+        );
+        selMetric = context.tr(
+          'learning.progress.minutesValue',
+          args: <String, Object?>{'minutes': sel.minutes},
+        );
         metricColor = ProgressPalette.emerald700;
       } else if (sel.minutes == 0 && hasAct) {
-        selSubtitle =
-            '${math.max(1, sel.lessons)} hoạt động · Có học (chưa đo phút)';
-        selMetric = '<1 phút';
+        selSubtitle = context.tr(
+          'learning.progress.heatmapActivitiesUnderMin',
+          args: <String, Object?>{'count': math.max(1, sel.lessons)},
+        );
+        selMetric = context.tr('learning.progress.lessThanOneMinute');
         metricColor = ProgressPalette.emerald700;
       } else if (sel.minutes > 0) {
-        selSubtitle = '${sel.lessons} bài · Có học';
-        selMetric = '${sel.minutes} phút';
+        selSubtitle = context.tr(
+          'learning.progress.heatmapLessonsStudied',
+          args: <String, Object?>{'count': sel.lessons},
+        );
+        selMetric = context.tr(
+          'learning.progress.minutesValue',
+          args: <String, Object?>{'minutes': sel.minutes},
+        );
         metricColor = ProgressPalette.warningInk;
       } else {
-        selSubtitle = '${sel.lessons} bài · Không học';
-        selMetric = '0 phút';
+        selSubtitle = context.tr(
+          'learning.progress.heatmapLessonsNoStudy',
+          args: <String, Object?>{'count': sel.lessons},
+        );
+        selMetric = context.tr(
+          'learning.progress.minutesValue',
+          args: <String, Object?>{'minutes': 0},
+        );
         metricColor = ProgressPalette.inkSecondary;
       }
     }
@@ -133,14 +157,31 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
         widget.firstTrackedDateShort != null &&
         widget.firstTrackedDateShort!.isNotEmpty;
     final String headerPillLabel = widget.trackedDays28 == 0
-        ? 'Chưa có dữ liệu'
+        ? context.tr('learning.progress.noData')
         : hasPartialTrackedWindow
         ? (hasFirstDate
-              ? 'Từ ${widget.firstTrackedDateShort}'
-              : 'Đã học ${widget.activeDays28} ngày')
-        : 'Đã học ${widget.activeDays28}/28 ngày';
+              ? context.tr(
+                  'learning.progress.sinceDate',
+                  args: <String, Object?>{'date': widget.firstTrackedDateShort},
+                )
+              : context.tr(
+                  'learning.progress.studiedDays',
+                  args: <String, Object?>{'days': widget.activeDays28},
+                ))
+        : context.tr(
+            'learning.progress.studiedDaysOf28',
+            args: <String, Object?>{'days': widget.activeDays28},
+          );
 
-    const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    final List<String> weekdays = <String>[
+      context.tr('learning.progress.weekdayMon'),
+      context.tr('learning.progress.weekdayTue'),
+      context.tr('learning.progress.weekdayWed'),
+      context.tr('learning.progress.weekdayThu'),
+      context.tr('learning.progress.weekdayFri'),
+      context.tr('learning.progress.weekdaySat'),
+      context.tr('learning.progress.weekdaySun'),
+    ];
 
     return ProgressSurfaceCard(
       key: const Key('progressHeatmapCard'),
@@ -148,7 +189,7 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProgressCardHeader(
-            title: 'Chuyên cần',
+            title: context.tr('learning.progress.tabRhythm'),
             icon: Icons.calendar_month_rounded,
             trailing: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: narrow ? 136 : 190),
@@ -167,7 +208,13 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
           if (hasPartialTrackedWindow) ...[
             AppSpacing.gapH6,
             Text(
-              'Đã học ${widget.activeDays28} ngày · Có dữ liệu ${widget.trackedDays28} ngày',
+              context.tr(
+                'learning.progress.heatmapTrackedSubtitle',
+                args: <String, Object?>{
+                  'active': widget.activeDays28,
+                  'tracked': widget.trackedDays28,
+                },
+              ),
               style: designText(
                 12.5,
                 weight: FontWeight.w600,
@@ -212,36 +259,36 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
             ),
           ],
           AppSpacing.gapH12,
-          const SizedBox(
+          SizedBox(
             width: double.infinity,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Row(
-                key: Key('progressHeatmapLegendRow'),
+                key: const Key('progressHeatmapLegendRow'),
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _HeatmapLegendItem(
-                    label: 'Chưa có dữ liệu',
+                    label: context.tr('learning.progress.noData'),
                     background: AppColors.slate20,
                     borderColor: ProgressPalette.slateDashed,
                     dashed: true,
                   ),
                   AppSpacing.gapW10,
                   _HeatmapLegendItem(
-                    label: 'Không học',
+                    label: context.tr('learning.progress.noStudy'),
                     background: ProgressPalette.slate50,
                     borderColor: AppColors.slate145,
                   ),
                   AppSpacing.gapW10,
                   _HeatmapLegendItem(
-                    label: 'Có học',
+                    label: context.tr('learning.progress.studied'),
                     background: ProgressPalette.emerald50,
                     borderColor: ProgressPalette.emerald200,
                   ),
                   AppSpacing.gapW10,
                   _HeatmapLegendItem(
-                    label: 'Đạt mục tiêu',
+                    label: context.tr('learning.progress.goalMet'),
                     background: ProgressPalette.emerald700,
                     borderColor: AppColors.emeraldLeaf,
                   ),
@@ -253,7 +300,7 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
             AppSpacing.gapH14,
             ProgressReadoutStrip(
               title:
-                  '${sel.weekdayLabel}, ${sel.dateShort}${sel.isToday ? ' · Hôm nay' : ''}',
+                  '${sel.weekdayLabel}, ${sel.dateShort}${sel.isToday ? ' · ${context.tr('learning.progress.today')}' : ''}',
               subtitle: selSubtitle,
               metric: selMetric,
               metricColor: metricColor,
@@ -262,7 +309,7 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
                   Expanded(
                     child: _HeatmapNavButton(
                       key: const Key('progressHeatmapPrev'),
-                      label: '‹ Ngày trước',
+                      label: context.tr('learning.progress.prevDay'),
                       enabled: idx > 0,
                       onPressed: () => _step(-1),
                     ),
@@ -271,7 +318,7 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
                   Expanded(
                     child: _HeatmapNavButton(
                       key: const Key('progressHeatmapNext'),
-                      label: 'Ngày sau ›',
+                      label: context.tr('learning.progress.nextDay'),
                       enabled: idx < widget.cells.length - 1,
                       onPressed: () => _step(1),
                     ),
@@ -322,12 +369,12 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
         : ProgressPalette.inkSecondary;
 
     final String stateLabel = goalMet
-        ? 'Đạt mục tiêu'
+        ? context.tr('learning.progress.goalMet')
         : studied
-        ? 'Có học'
+        ? context.tr('learning.progress.studied')
         : untracked
-        ? 'Chưa có dữ liệu'
-        : 'Không học';
+        ? context.tr('learning.progress.noData')
+        : context.tr('learning.progress.noStudy');
 
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Duration cellAnimDur = reduceMotion
@@ -441,8 +488,17 @@ class _ProgressHeatmapCardState extends State<ProgressHeatmapCard>
       child: Semantics(
         button: true,
         selected: isSelected,
-        label:
-            '${cell.weekdayLabel} ${cell.dateShort}: $stateLabel${!cell.measured ? '' : ', ${cell.minutes} phút'}',
+        label: !cell.measured
+            ? '${cell.weekdayLabel} ${cell.dateShort}: $stateLabel'
+            : context.tr(
+                'learning.progress.heatmapCellMinutes',
+                args: <String, Object?>{
+                  'weekday': cell.weekdayLabel,
+                  'date': cell.dateShort,
+                  'state': stateLabel,
+                  'minutes': cell.minutes,
+                },
+              ),
         child: GestureDetector(
           key: ValueKey('heatmapCell_$cellIndex'),
           behavior: HitTestBehavior.opaque,

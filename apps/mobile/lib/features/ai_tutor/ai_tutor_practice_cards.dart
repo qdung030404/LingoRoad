@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -22,11 +23,11 @@ class TutorLessonSkillChoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const items = <(String, String, IconData)>[
-      ('GRAMMAR', 'Ngữ pháp', Icons.rule_rounded),
-      ('READING', 'Đọc hiểu', Icons.menu_book_outlined),
-      ('LISTENING', 'Nghe hiểu', Icons.headphones_outlined),
-      ('AUTO', 'AI tự chọn', Icons.tune_rounded),
+    final items = <(String, String, IconData)>[
+      ('GRAMMAR', context.tr('ai_tutor.lessonCard.kindGrammar'), Icons.rule_rounded),
+      ('READING', context.tr('ai_tutor.lessonCard.kindReading'), Icons.menu_book_outlined),
+      ('LISTENING', context.tr('ai_tutor.lessonCard.kindListening'), Icons.headphones_outlined),
+      ('AUTO', context.tr('ai_tutor.practice.aiAuto'), Icons.tune_rounded),
     ];
     return Padding(
       padding: AppSpacing.top8,
@@ -48,10 +49,18 @@ class TutorSkillChoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const items = <(String, String, IconData)>[
-      ('WRITING', 'Luyện Viết', Icons.edit_note_rounded),
-      ('SPEAKING_READ_ALOUD', 'Nói: Đọc đoạn văn', Icons.menu_book_outlined),
-      ('SPEAKING_CONVERSATION', 'Nói: Hội thoại AI', Icons.mic_none_rounded),
+    final items = <(String, String, IconData)>[
+      ('WRITING', context.tr('ai_tutor.practice.writing'), Icons.edit_note_rounded),
+      (
+        'SPEAKING_READ_ALOUD',
+        context.tr('ai_tutor.practice.speakingReadAloud'),
+        Icons.menu_book_outlined,
+      ),
+      (
+        'SPEAKING_CONVERSATION',
+        context.tr('ai_tutor.practice.speakingConversation'),
+        Icons.mic_none_rounded,
+      ),
     ];
     return Padding(
       padding: AppSpacing.top8,
@@ -75,7 +84,7 @@ class TutorTopicChoiceCard extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: AppSpacing.top8,
     child: _choiceChipButton(
-      'Chủ đề ngẫu nhiên',
+      context.tr('ai_tutor.practice.randomTopic'),
       Icons.shuffle_rounded,
       onRandomTopic,
     ),
@@ -151,13 +160,16 @@ class _TutorPracticePromptCardViewState
     super.dispose();
   }
 
-  String get _skillLabel => switch (widget.card.skill.trim().toUpperCase()) {
-    'WRITING' => 'Luyện viết',
-    'SPEAKING_READ_ALOUD' => 'Nói · Đọc đoạn văn',
-    'SPEAKING_CONVERSATION' => 'Nói · Hội thoại AI',
-    'SPEAKING' => 'Luyện nói',
-    _ => 'Luyện tập',
-  };
+  String _skillLabel(BuildContext context) =>
+      switch (widget.card.skill.trim().toUpperCase()) {
+        'WRITING' => context.tr('ai_tutor.practice.tagWriting'),
+        'SPEAKING_READ_ALOUD' =>
+          context.tr('ai_tutor.practice.tagSpeakingReadAloud'),
+        'SPEAKING_CONVERSATION' =>
+          context.tr('ai_tutor.practice.tagSpeakingConversation'),
+        'SPEAKING' => context.tr('ai_tutor.practice.tagSpeaking'),
+        _ => context.tr('ai_tutor.practice.tagDefault'),
+      };
 
   Future<void> _playPromptAudio() async {
     final text = widget.card.promptEn.trim();
@@ -193,7 +205,7 @@ class _TutorPracticePromptCardViewState
             ),
             AppSpacing.gapW5,
             Text(
-              'Nghe mẫu',
+              context.tr('ai_tutor.practice.listenSample'),
               style: designText(
                 12.5,
                 weight: FontWeight.w600,
@@ -233,7 +245,11 @@ class _TutorPracticePromptCardViewState
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    _pillTag(_skillLabel, AppColors.primary25, AppColors.primary700),
+                    _pillTag(
+                      _skillLabel(context),
+                      AppColors.primary25,
+                      AppColors.primary700,
+                    ),
                     _pillTag(
                       cefrText,
                       AppColors.grey25,
@@ -293,7 +309,7 @@ class _TutorPracticePromptCardViewState
           ],
           AppSpacing.gapMd,
           CustomAppButton(
-            text: 'Luyện ngay',
+            text: context.tr('ai_tutor.practice.startNow'),
             borderRadius: AppRadius.pill,
             fontSize: 14,
             onPressed: widget.onStartPractice,
@@ -359,7 +375,7 @@ class TutorEvaluationSummaryCardView extends StatelessWidget {
           if (onAskFollowUp != null && card.followUpPrompt.isNotEmpty) ...[
             AppSpacing.gapMd,
             CustomAppButton(
-              text: 'Hỏi LingoRoad cách cải thiện',
+              text: context.tr('ai_tutor.practice.askImprovement'),
               isSecondary: true,
               borderRadius: AppRadius.pill,
               fontSize: 14,

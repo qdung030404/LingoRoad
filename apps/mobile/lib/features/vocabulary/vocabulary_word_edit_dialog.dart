@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -57,16 +58,16 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
 
   bool _busy = false;
 
-  static const List<String> _defaultPosList = [
-    'Danh từ',
-    'Động từ',
-    'Tính từ',
-    'Trạng từ',
-    'Giới từ',
-    'Liên từ',
-    'Đại từ',
-    'Thán từ',
-    'Cụm từ',
+  static List<String> get _defaultPosList => [
+    AppLocalizations.current.tr('vocabulary.pos.noun'),
+    AppLocalizations.current.tr('vocabulary.pos.verb'),
+    AppLocalizations.current.tr('vocabulary.pos.adjective'),
+    AppLocalizations.current.tr('vocabulary.pos.adverb'),
+    AppLocalizations.current.tr('vocabulary.pos.preposition'),
+    AppLocalizations.current.tr('vocabulary.pos.conjunction'),
+    AppLocalizations.current.tr('vocabulary.pos.pronoun'),
+    AppLocalizations.current.tr('vocabulary.pos.interjection'),
+    AppLocalizations.current.tr('vocabulary.pos.phrase'),
   ];
 
   @override
@@ -257,9 +258,12 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.dialogRadius),
-        title: const Text('Cập nhật nghĩa theo loại từ?'),
+        title: Text(ctx.tr('vocabulary.wordEdit.updateMeaningTitle')),
         content: Text(
-          'Bạn vừa chọn "$pos". Bạn có muốn cập nhật định nghĩa và ví dụ từ từ điển cho loại từ này không?',
+          ctx.tr(
+            'vocabulary.wordEdit.updateMeaningContent',
+            args: <String, Object?>{'pos': pos},
+          ),
           style: AppTextStyles.custom(
             fontFamilyName: null,
             fallback: null,
@@ -270,12 +274,12 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Giữ nguyên'),
+            child: Text(ctx.tr('vocabulary.wordEdit.keepCurrent')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.primary600),
-            child: const Text('Cập nhật'),
+            child: Text(ctx.tr('vocabulary.wordEdit.update')),
           ),
         ],
       ),
@@ -313,7 +317,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                   vertical: AppSpacing.xs,
                 ),
                 child: Text(
-                  'Chọn loại từ',
+                  ctx.tr('vocabulary.wordEdit.choosePosTitle'),
                   style: designHeading(AppTextSizes.title, color: AppColors.grey900),
                 ),
               ),
@@ -385,7 +389,10 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
     final eng = _englishController.text.trim();
     final mean = _meaningController.text.trim();
     if (eng.isEmpty || mean.isEmpty) {
-      showAppFeedback(context, 'Nhập từ tiếng Anh và nghĩa tiếng Việt.');
+      showAppFeedback(
+        context,
+        context.tr('vocabulary.wordEdit.enterEnglishAndMeaning'),
+      );
       return;
     }
 
@@ -449,7 +456,9 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    widget.word == null ? 'Thêm từ' : 'Chỉnh sửa',
+                    widget.word == null
+                        ? context.tr('vocabulary.deckDetail.addWord')
+                        : context.tr('vocabulary.deckDetail.edit'),
                     style: designHeading(AppTextSizes.headline, color: AppColors.grey900),
                   ),
                   IconButton(
@@ -463,7 +472,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
               AppSpacing.gapH16,
 
               // Từ tiếng anh
-              _buildFieldLabel('Từ tiếng anh'),
+              _buildFieldLabel(context.tr('vocabulary.wordEdit.englishLabel')),
               TextField(
                 controller: _englishController,
                 focusNode: _englishFocusNode,
@@ -475,7 +484,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                   color: AppColors.grey900,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Nhập từ tiếng Anh...',
+                  hintText: context.tr('vocabulary.batchAdd.englishHint'),
                   hintStyle: AppTextStyles.custom(
                     fontFamilyName: null,
                     fallback: null,
@@ -531,7 +540,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
               AppSpacing.gapH14,
 
               // Nghĩa tiếng việt
-              _buildFieldLabel('Nghĩa tiếng việt'),
+              _buildFieldLabel(context.tr('vocabulary.wordEdit.meaningLabel')),
               TextField(
                 controller: _meaningController,
                 enabled: !_busy,
@@ -544,7 +553,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                   color: AppColors.grey900,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Nhập nghĩa tiếng Việt...',
+                  hintText: context.tr('vocabulary.batchAdd.meaningHint'),
                   hintStyle: AppTextStyles.custom(
                     fontFamilyName: null,
                     fallback: null,
@@ -571,7 +580,9 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
               AppSpacing.gapH14,
 
               // Ví dụ ( không bắt buộc )
-              _buildFieldLabel('Ví dụ ( không bắt buộc )'),
+              _buildFieldLabel(
+                context.tr('vocabulary.batchAdd.exampleLabelOptional'),
+              ),
               TextField(
                 controller: _exampleController,
                 enabled: !_busy,
@@ -584,7 +595,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                   color: AppColors.grey900,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Nhập câu ví dụ minh họa...',
+                  hintText: context.tr('vocabulary.wordEdit.exampleHint'),
                   hintStyle: AppTextStyles.custom(
                     fontFamilyName: null,
                     fallback: null,
@@ -611,7 +622,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
               AppSpacing.gapH14,
 
               // Loại từ
-              _buildFieldLabel('Loại từ'),
+              _buildFieldLabel(context.tr('vocabulary.batchAdd.posLabel')),
               InkWell(
                 onTap: (_busy || _isLoadingDict || _isSearching) ? null : _openPosPicker,
                 borderRadius: AppRadius.mdRadius,
@@ -627,10 +638,10 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                       Expanded(
                         child: Text(
                           _isLoadingDict || _isSearching
-                              ? 'Đang tải gợi ý từ điển...'
+                              ? context.tr('vocabulary.wordEdit.loadingDictPos')
                               : (_selectedPos != null && _selectedPos!.trim().isNotEmpty
                                   ? _selectedPos!.trim()
-                                  : 'Chọn loại từ'),
+                                  : context.tr('vocabulary.wordEdit.choosePosTitle')),
                           style: AppTextStyles.custom(
                             fontFamilyName: null,
                             fallback: null,
@@ -666,10 +677,14 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
               AppSpacing.gapH14,
 
               // Ảnh ( không bắt buộc )
-              _buildFieldLabel('Ảnh ( không bắt buộc )'),
+              _buildFieldLabel(
+                context.tr('vocabulary.batchAdd.imageLabelOptional'),
+              ),
               VocabularyImageField(
                 imageUrl: _imageUrl,
-                semanticLabel: 'Ảnh minh họa từ vựng',
+                semanticLabel: context.tr(
+                  'vocabulary.image.wordIllustrationSemantic',
+                ),
                 isUploading: _isUploadingImage,
                 onChoose: _imageActionsDisabled ? null : _pickImage,
                 onRemove: _imageActionsDisabled ? null : _removeImage,
@@ -702,7 +717,7 @@ class _VocabularyWordEditDialogState extends State<VocabularyWordEditDialog> {
                           ),
                         )
                       : Text(
-                          'Lưu từ',
+                          context.tr('vocabulary.batchAdd.saveWords'),
                           style: AppTextStyles.custom(
                             fontFamilyName: null,
                             fallback: null,

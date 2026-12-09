@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart' show Json;
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -277,13 +278,13 @@ String _resolveSpeakingCefr(Json item) {
 }
 
 String _cefrSubtitle(String cefr) => switch (cefr) {
-  'A1' => 'Sơ cấp · Nền tảng',
-  'A2' => 'Sơ trung cấp · Giao tiếp cơ bản',
-  'B1' => 'Trung cấp · Độc lập',
-  'B2' => 'Trung cao cấp · Tự tin',
-  'C1' => 'Cao cấp · Thành thạo',
-  'C2' => 'Tinh thông · Học thuật',
-  _ => 'Lộ trình 6 kỹ năng',
+  'A1' => AppLocalizations.current.tr('learning.cefr.subtitleA1'),
+  'A2' => AppLocalizations.current.tr('learning.cefr.subtitleA2'),
+  'B1' => AppLocalizations.current.tr('learning.cefr.subtitleB1'),
+  'B2' => AppLocalizations.current.tr('learning.cefr.subtitleB2'),
+  'C1' => AppLocalizations.current.tr('learning.cefr.subtitleC1'),
+  'C2' => AppLocalizations.current.tr('learning.cefr.subtitleC2'),
+  _ => AppLocalizations.current.tr('learning.cefr.subtitleDefault'),
 };
 
 /// Opens the CEFR milestone detail view as a modal bottom sheet covering all 6
@@ -450,7 +451,15 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
   void _showLockedMilestoneMessage() {
     final String req = (widget.unlockRequirementCefr ?? '').trim();
     _showSheetMessage(
-      'Hoàn thành mốc ${req.isNotEmpty ? req : 'hiện tại'} trước để mở khóa mốc $_normalizedCefr.',
+      AppLocalizations.current.tr(
+        'learning.cefr.lockedMessage',
+        args: <String, Object?>{
+          'req': req.isNotEmpty
+              ? req
+              : AppLocalizations.current.tr('learning.cefr.currentMilestone'),
+          'level': _normalizedCefr,
+        },
+      ),
     );
   }
 
@@ -610,7 +619,7 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
           context,
           listeningLessons,
           _MilestoneFilter.listening,
-          'Nghe',
+          context.tr('learning.cefr.skillListen'),
         );
         final List<Widget> speakingTiles = _buildSpeakingTiles(
           context,
@@ -621,7 +630,7 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
           context,
           readingLessons,
           _MilestoneFilter.reading,
-          'Đọc',
+          context.tr('learning.cefr.skillRead'),
         );
         final List<Widget> writingTiles = _buildWritingTiles(
           context,
@@ -661,14 +670,23 @@ class _CefrMilestoneDetailPageState extends State<CefrMilestoneDetailPage> {
 
         final String headerSubtitle =
             !isInitialLoading && extendedCount > 0 && coreCount > 0
-            ? '$coreCount bài giáo trình + $extendedCount mục Từ vựng · Nói · Viết AI'
+            ? context.tr(
+                'learning.cefr.headerSubtitle',
+                args: <String, Object?>{
+                  'coreCount': coreCount,
+                  'extendedCount': extendedCount,
+                },
+              )
             : _cefrSubtitle(_normalizedCefr);
 
         return Semantics(
           scopesRoute: true,
           namesRoute: true,
           explicitChildNodes: true,
-          label: 'Mốc ${widget.milestoneCefr}',
+          label: context.tr(
+            'learning.cefr.milestoneLabel',
+            args: <String, Object?>{'level': widget.milestoneCefr},
+          ),
           child: Container(
             key: const Key('cefrMilestoneDetailSheet'),
             decoration: const BoxDecoration(

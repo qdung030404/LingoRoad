@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/l10n/app_localizations.dart';
+import '../core/l10n/l10n_keys.dart';
 import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
@@ -100,7 +102,7 @@ class LearningDetailTopBar extends StatelessWidget {
                     child: onBack == null
                         ? null
                         : IconButton(
-                            tooltip: 'Quay lại',
+                            tooltip: context.tr(L10nKeys.commonActionsBack),
                             padding: AppSpacing.zero,
                             onPressed: onBack,
                             icon: Container(

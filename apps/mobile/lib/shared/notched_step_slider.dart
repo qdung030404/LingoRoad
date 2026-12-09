@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/l10n/app_localizations.dart';
+import '../core/l10n/l10n_keys.dart';
 import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
@@ -383,10 +385,28 @@ String shortDurationStopLabel(int minutes) => switch (minutes) {
   _ => '${minutes}p',
 };
 
-String formatDailyDurationLabel(int minutes) {
-  if (minutes < 60) return '$minutes phút';
-  final hours = minutes ~/ 60;
-  final rem = minutes % 60;
-  if (rem == 0) return '$minutes phút ($hours giờ)';
-  return '$minutes phút (${hours}h${rem.toString().padLeft(2, '0')})';
+String formatDailyDurationLabel(int minutes, [AppLocalizations? l10n]) {
+  final AppLocalizations resolved = l10n ?? AppLocalizations.current;
+  if (minutes < 60) {
+    return resolved.tr(
+      L10nKeys.commonTimeMinutes,
+      args: <String, Object?>{'minutes': minutes},
+    );
+  }
+  final int hours = minutes ~/ 60;
+  final int rem = minutes % 60;
+  if (rem == 0) {
+    return resolved.tr(
+      L10nKeys.commonTimeMinutesHours,
+      args: <String, Object?>{'minutes': minutes, 'hours': hours},
+    );
+  }
+  return resolved.tr(
+    L10nKeys.commonTimeMinutesHoursMinutes,
+    args: <String, Object?>{
+      'minutes': minutes,
+      'hours': hours,
+      'rem': rem.toString().padLeft(2, '0'),
+    },
+  );
 }

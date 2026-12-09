@@ -20,9 +20,9 @@ extension _LearningAttemptPageViews on _LearningAttemptPageState {
       correct: correct,
       wrong: wrong,
       label: correct
-          ? 'Đúng'
+          ? context.tr('learning.attempt.optionCorrect')
           : wrong
-          ? 'Sai'
+          ? context.tr('learning.attempt.optionWrong')
           : null,
       onTap: checked || blocked
           ? null
@@ -127,7 +127,7 @@ class _AttemptActivityStatus extends StatelessWidget {
                     !hasControllerError &&
                     (activityError != null || outboxError != null))
                   LearningError(
-                    'Chưa lưu được tiến độ. Bạn thử lại nhé.',
+                    context.tr('learning.attempt.activitySavePending'),
                     retry: () {
                       if (activityError != null) {
                         activity?.start();

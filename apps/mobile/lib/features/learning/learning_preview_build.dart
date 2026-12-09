@@ -235,7 +235,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
               if (opened == false && mounted) {
                 _updateState(() => skill = PracticeSkill.writing);
                 switchTab(3);
-                previewMessage(context, _missingWritingSuggestionMessage);
+                previewMessage(context, context.tr('learning.preview.missingWritingSuggestion'));
                 return;
               }
               if (mounted && (learning?.active ?? false)) {
@@ -291,7 +291,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
               ? openProfile
               : () => previewMessage(
                   context,
-                  'A1 là mức minh họa của bản xem trước.',
+                  context.tr('learning.preview.sampleLevelNotice'),
                 ),
           onOpenDailyPlan: learning != null && daily != null
               ? () => previewPush(context, DailyPlanPage(learning: learning!))
@@ -371,7 +371,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                   if (opened == false && mounted) {
                     _updateState(() => skill = PracticeSkill.writing);
                     switchTab(3);
-                    previewMessage(context, _missingWritingSuggestionMessage);
+                    previewMessage(context, context.tr('learning.preview.missingWritingSuggestion'));
                     return;
                   }
                   await refreshAfter();
@@ -524,7 +524,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                 if (opened == false && mounted) {
                   openMilestone(
                     initialSkill: 'WRITING',
-                    initialNotice: _missingWritingSuggestionMessage,
+                    initialNotice: context.tr('learning.preview.missingWritingSuggestion'),
                   );
                   return;
                 }
@@ -737,7 +737,9 @@ extension _LearningPreviewBuild on _LearningPreviewState {
     final ScrollController activeScroll = isRoadTab
         ? _roadScroll
         : _practiceScroll;
-    final String tabTitle = isRoadTab ? 'Học' : 'Luyện tập';
+    final String tabTitle = isRoadTab
+        ? context.tr('learning.preview.tabLearn')
+        : context.tr('learning.preview.tabPractice');
 
     final List<Widget> headerActions = isRoadTab
         ? _buildRoadHeaderActions()
@@ -823,7 +825,9 @@ extension _LearningPreviewBuild on _LearningPreviewState {
             key: const ValueKey<String>('vocab-search-toggle'),
             icon: Icons.search_rounded,
             active: open,
-            tooltip: open ? 'Ẩn ô tìm chủ đề từ vựng' : 'Tìm chủ đề từ vựng',
+            tooltip: open
+                ? context.tr('learning.preview.hideVocabSearchTooltip')
+                : context.tr('learning.preview.showVocabSearchTooltip'),
             onPressed: () => _toggleRoadSearch(_vocabSearchOpen),
           ),
         ),
@@ -837,7 +841,9 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           key: const ValueKey<String>('grammar-search-toggle'),
           icon: Icons.search_rounded,
           active: open,
-          tooltip: open ? 'Ẩn ô tìm ngữ pháp' : 'Tìm chủ điểm ngữ pháp',
+          tooltip: open
+              ? context.tr('learning.preview.hideGrammarSearchTooltip')
+              : context.tr('learning.preview.showGrammarSearchTooltip'),
           onPressed: () => _toggleRoadSearch(_grammarSearchOpen),
         ),
       ),
@@ -853,7 +859,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
         PracticeFilterIconButton(
           key: const ValueKey('practice-history'),
           icon: Icons.history_rounded,
-          tooltip: 'Lịch sử làm bài',
+          tooltip: context.tr('learning.preview.practiceHistoryTooltip'),
           headerStyle: true,
           onPressed: () => previewPush<void>(
             context,
@@ -867,7 +873,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
         PracticeFilterIconButton(
           key: const ValueKey('writing-history'),
           icon: Icons.history_rounded,
-          tooltip: 'Lịch sử làm bài',
+          tooltip: context.tr('learning.preview.practiceHistoryTooltip'),
           headerStyle: true,
           onPressed: () => _writingHistoryTrigger.value++,
         ),
@@ -878,7 +884,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
         PracticeFilterIconButton(
           key: const ValueKey('speaking-history'),
           icon: Icons.history_rounded,
-          tooltip: 'Lịch sử Speaking',
+          tooltip: context.tr('learning.preview.speakingHistoryTooltip'),
           headerStyle: true,
           onPressed: () => previewPush<void>(
             context,

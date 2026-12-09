@@ -139,6 +139,7 @@ class KeyVocabularySection extends StatelessWidget {
       trailing: onSaveWord == null
           ? null
           : _buildSaveWordButton(
+              context,
               id: id,
               word: word,
               saved: saved,
@@ -148,7 +149,8 @@ class KeyVocabularySection extends StatelessWidget {
     );
   }
 
-  Widget _buildSaveWordButton({
+  Widget _buildSaveWordButton(
+    BuildContext context, {
     required String id,
     required String word,
     required bool saved,
@@ -174,7 +176,7 @@ class KeyVocabularySection extends StatelessWidget {
         ),
         icon: const Icon(Icons.check_rounded, size: 15),
         label: Text(
-          'Đã lưu',
+          context.tr(L10nKeys.commonActionsSaved),
           style: designText(
             AppTextSizes.sm,
             weight: FontWeight.w600,
@@ -203,7 +205,9 @@ class KeyVocabularySection extends StatelessWidget {
             )
           : const Icon(Icons.bookmark_add_outlined, size: 15),
       label: Text(
-        saving ? 'Đang lưu...' : 'Lưu',
+        saving
+            ? context.tr(L10nKeys.commonActionsSaving)
+            : context.tr(L10nKeys.commonActionsSave),
         style: designText(
           AppTextSizes.sm,
           weight: FontWeight.w600,
@@ -278,7 +282,10 @@ class PracticeAnswerTile extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       selected: selected,
-      label: 'Đáp án $letter',
+      label: context.tr(
+        L10nKeys.commonSharedAnswerLabel,
+        args: <String, Object?>{'letter': letter},
+      ),
       child: Material(
         shape: shape,
         color: fillColor,
@@ -390,9 +397,9 @@ class AnswerOption extends StatelessWidget {
         wrong: correct == false && chosen,
         showSelectionCheck: showSelectionCheck,
         label: correct == true
-            ? 'Đúng'
+            ? context.tr(L10nKeys.commonSharedCorrect)
             : correct == false && chosen
-            ? 'Sai'
+            ? context.tr(L10nKeys.commonSharedWrong)
             : null,
         onTap: onTap,
       );
@@ -504,7 +511,9 @@ class AnswerOption extends StatelessWidget {
                           ),
                           AppSpacing.gapW8,
                           Text(
-                            correct == true ? 'Đáp án' : 'Bạn chọn',
+                            correct == true
+                                ? context.tr(L10nKeys.commonSharedCorrectAnswer)
+                                : context.tr(L10nKeys.commonSharedYourChoice),
                             style: designText(AppTextSizes.xl, color: tone),
                           ),
                         ],
@@ -537,8 +546,8 @@ class SectionProgress extends StatelessWidget {
               color: AppColors.primary500,
               backgroundColor: AppColors.grey200,
               semanticsLabel: part == 0
-                  ? 'Tiến độ phần Đọc'
-                  : 'Tiến độ phần Nghe',
+                  ? context.tr(L10nKeys.commonSharedReadingProgress)
+                  : context.tr(L10nKeys.commonSharedListeningProgress),
             ),
           ),
         ),
@@ -594,7 +603,11 @@ class PracticeImageAnswerGrid extends StatelessWidget {
                 for (final (colIndex, optIndex) in row.indexed) ...[
                   if (colIndex > 0) AppSpacing.gapW10,
                   Expanded(
-                    child: _buildOptionCard(optIndex, options[optIndex]),
+                    child: _buildOptionCard(
+                      context,
+                      optIndex,
+                      options[optIndex],
+                    ),
                   ),
                 ],
                 if (row.length == 1) const Expanded(child: SizedBox.shrink()),
@@ -606,7 +619,11 @@ class PracticeImageAnswerGrid extends StatelessWidget {
     );
   }
 
-  Widget _buildOptionCard(int index, Map<String, dynamic> option) {
+  Widget _buildOptionCard(
+    BuildContext context,
+    int index,
+    Map<String, dynamic> option,
+  ) {
     final optionId = option['id'] as String;
     final text = option['text'] as String? ?? '';
     final imageUrl = option['imageUrl'] as String?;
@@ -616,15 +633,17 @@ class PracticeImageAnswerGrid extends StatelessWidget {
     final letter = String.fromCharCode(65 + index);
     final label = showReviewLabels
         ? switch ((correct, selected)) {
-            (true, true) => 'Đáp án đúng · Bạn chọn',
-            (true, false) => 'Đáp án đúng',
-            (false, true) => 'Bạn chọn',
+            (true, true) => context.tr(
+              L10nKeys.commonSharedCorrectAndYourChoice,
+            ),
+            (true, false) => context.tr(L10nKeys.commonSharedCorrectBadge),
+            (false, true) => context.tr(L10nKeys.commonSharedYourChoice),
             _ => null,
           }
         : correct
-        ? 'Đúng'
+        ? context.tr(L10nKeys.commonSharedCorrect)
         : wrong
-        ? 'Sai'
+        ? context.tr(L10nKeys.commonSharedWrong)
         : null;
 
     final borderColor = wrong
@@ -659,7 +678,10 @@ class PracticeImageAnswerGrid extends StatelessWidget {
     return Semantics(
       button: onSelect != null,
       selected: selected,
-      label: 'Đáp án $letter: $text',
+      label: context.tr(
+        L10nKeys.commonSharedAnswerSemantic,
+        args: <String, Object?>{'letter': letter, 'text': text},
+      ),
       child: Material(
         color: fillColor,
         shape: RoundedRectangleBorder(

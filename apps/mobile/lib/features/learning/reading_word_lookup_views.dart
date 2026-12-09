@@ -41,7 +41,10 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
             ),
           if (_lemma case final String lemma)
             Text(
-              'Từ gốc: $lemma',
+              context.tr(
+                'learning.lookup.rootWord',
+                args: {'lemma': lemma},
+              ),
               style: designText(
                 13,
                 weight: FontWeight.w500,
@@ -124,7 +127,7 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
           color: AppColors.primary700,
         ),
         label: Text(
-          'Hỏi AI',
+          context.tr('learning.lookup.askAi'),
           style: designText(
             15,
             weight: FontWeight.w600,
@@ -189,7 +192,9 @@ extension _ReadingWordLookupViews on _ReadingWordLookupSheetState {
                         ? null
                         : () => _openSaveDeckDialog(active),
                     child: Text(
-                      _saving ? 'Đang lưu…' : 'Lưu từ',
+                      _saving
+                          ? context.tr('learning.lookup.saving')
+                          : context.tr('learning.lookup.saveWord'),
                       style: designText(
                         15,
                         weight: FontWeight.w600,

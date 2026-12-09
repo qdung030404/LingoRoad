@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'activity_clock.dart';
 import 'daily_learning.dart';
 
@@ -80,7 +81,9 @@ class ActivityOutbox extends ChangeNotifier {
     return _writes = _writes.catchError((_) {}).then((_) async {
       final prefs = await SharedPreferences.getInstance();
       if (!await prefs.setString(key, raw)) {
-        throw StateError('Không lưu được thời gian trên thiết bị.');
+        throw StateError(
+          AppLocalizations.current.tr('learning.activity.persistFailed'),
+        );
       }
     });
   }
@@ -209,9 +212,9 @@ class ActivityOutbox extends ChangeNotifier {
         }
       }
       error = entries.any((e) => e['rejected'] == true)
-          ? 'Một số bản ghi thời gian bị từ chối do xung đột dữ liệu; được giữ riêng và không cộng vào thời gian đã xác nhận.'
+          ? AppLocalizations.current.tr('learning.activity.rejectedSegments')
           : entries.any((e) => e['expired'] == true)
-          ? 'Một số bản ghi đã quá hạn đồng bộ 7 ngày và không được cộng vào thời gian đã xác nhận.'
+          ? AppLocalizations.current.tr('learning.activity.expiredSegments')
           : null;
       _notifyIfStateChanged();
       if (owner.active && goalJustMet) {
@@ -223,7 +226,7 @@ class ActivityOutbox extends ChangeNotifier {
     } catch (e) {
       error = e is ApiFailure
           ? e.message
-          : 'Chưa đồng bộ thời gian. Bản ghi vẫn được giữ.';
+          : AppLocalizations.current.tr('learning.activity.syncPending');
       _notifyIfStateChanged();
     }
   }
@@ -299,7 +302,7 @@ class ActivityCollector extends ChangeNotifier {
       _notifyIfStateChanged();
       unawaited(outbox.flush(refreshOnAck: false));
     } catch (_) {
-      error = 'Chưa bắt đầu ghi thời gian. Kết nối mạng rồi thử lại.';
+      error = AppLocalizations.current.tr('learning.activity.startFailed');
       _notifyIfStateChanged();
     }
   }
@@ -366,7 +369,7 @@ class ActivityCollector extends ChangeNotifier {
       if (++_ticks % 15 == 0) unawaited(outbox.flush(refreshOnAck: false));
       _notifyIfStateChanged();
     } catch (_) {
-      error = 'Không ghi được thời gian. Hãy thử lại.';
+      error = AppLocalizations.current.tr('learning.activity.sampleFailed');
       _notifyIfStateChanged();
     } finally {
       _sampling = false;

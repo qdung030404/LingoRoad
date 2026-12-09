@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -75,7 +76,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       if (mounted) setState(() => _check = result);
     } catch (_) {
       if (mounted) {
-        setState(() => _message = 'Chưa kiểm tra được phiên bản. Hãy thử lại.');
+        setState(
+          () => _message = context.tr('profile.update.errorCheckFailed'),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -107,9 +110,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       final opened = await _service.install(_apk!, release);
       if (mounted && !opened) {
         setState(() {
-          _message =
-              'Cho phép LingoRoad cài ứng dụng trong cài đặt Android, '
-              'rồi quay lại và bấm Cài đặt.';
+          _message = context.tr('profile.update.errorAllowInstall');
         });
       }
     } on PlatformException catch (error) {
@@ -119,11 +120,14 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         _apk = null;
       }
       setState(() {
-        _message = error.message ?? 'Chưa cài được bản cập nhật. Hãy thử lại.';
+        _message =
+            error.message ?? context.tr('profile.update.errorInstallFailed');
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _message = 'Chưa tải được bản cập nhật. Hãy thử lại.');
+        setState(
+          () => _message = context.tr('profile.update.errorDownloadFailed'),
+        );
       }
     } finally {
       if (mounted) {
@@ -162,7 +166,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           borderRadius: AppRadius.dialogRadius,
         ),
         title: Text(
-          release != null ? 'Đã có phiên bản mới' : 'Kiểm tra phiên bản',
+          release != null
+              ? context.tr('profile.update.titleAvailable')
+              : context.tr('profile.update.titleCheck'),
           style: designHeading(19, color: AppColors.grey900),
         ),
         content: Column(
@@ -171,13 +177,22 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           children: [
             if (check != null)
               Text(
-                'Đang dùng v${check.currentVersion}',
+                context.tr(
+                  'profile.update.currentVersion',
+                  args: {'version': check.currentVersion},
+                ),
                 style: designText(14, color: AppColors.grey700),
               ),
             if (release != null) ...[
               AppSpacing.gapH8,
               Text(
-                'Bản mới v${release.version} · ${release.downloadSize}',
+                context.tr(
+                  'profile.update.newVersionInfo',
+                  args: {
+                    'version': release.version,
+                    'size': release.downloadSize,
+                  },
+                ),
                 style: designText(
                   AppTextSizes.lg,
                   weight: FontWeight.w600,
@@ -186,7 +201,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               ),
               AppSpacing.gapH8,
               Text(
-                'Bạn có thể tải và cài đặt phiên bản mới ngay bây giờ, hoặc chọn Để sau để tiếp tục học bình thường.',
+                context.tr('profile.update.availableDesc'),
                 style: designText(
                   AppTextSizes.base,
                   color: AppColors.grey800,
@@ -207,7 +222,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Điểm mới trong phiên bản này',
+                        context.tr('profile.update.whatsNew'),
                         style: designText(
                           AppTextSizes.sm,
                           weight: FontWeight.w600,
@@ -230,7 +245,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
             ] else if (check != null) ...[
               AppSpacing.gapH8,
               Text(
-                'Bạn đang dùng phiên bản mới nhất.',
+                context.tr('profile.update.upToDate'),
                 style: designText(AppTextSizes.base, color: AppColors.grey800),
               ),
             ],
@@ -238,10 +253,13 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               if (check != null) AppSpacing.gapH16,
               Text(
                 _installing
-                    ? 'Đang xác minh APK…'
+                    ? context.tr('profile.update.verifyingApk')
                     : progress != null
-                    ? 'Đang tải · $progress%'
-                    : 'Đang kiểm tra…',
+                    ? context.tr(
+                        'profile.update.downloadingProgress',
+                        args: {'percent': progress},
+                      )
+                    : context.tr('profile.update.checking'),
                 style: designText(AppTextSizes.mdSm, color: AppColors.grey800),
               ),
               AppSpacing.gapH8,
@@ -269,10 +287,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
             onPressed: _installing ? null : () => Navigator.of(context).pop(),
             child: Text(
               progress != null
-                  ? 'Hủy tải'
+                  ? context.tr('profile.update.cancelDownload')
                   : release != null
-                  ? 'Để sau'
-                  : 'Đóng',
+                  ? context.tr('profile.update.later')
+                  : context.tr('profile.update.close'),
             ),
           ),
           if (release != null)
@@ -283,7 +301,11 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 backgroundColor: AppColors.primary500,
                 foregroundColor: AppColors.grey0,
               ),
-              child: Text(_apk == null ? 'Tải và cài đặt' : 'Cài đặt'),
+              child: Text(
+                _apk == null
+                    ? context.tr('profile.update.downloadAndInstall')
+                    : context.tr('profile.update.install'),
+              ),
             )
           else if (check == null && !_busy)
             FilledButton(
@@ -293,7 +315,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 backgroundColor: AppColors.primary500,
                 foregroundColor: AppColors.grey0,
               ),
-              child: const Text('Thử lại'),
+              child: Text(context.tr('profile.update.retry')),
             ),
         ],
       ),

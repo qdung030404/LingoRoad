@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -77,7 +78,7 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
     if (updated == null) {
       final msg =
           widget.controller.error ??
-          'Không chấm được bài viết lúc này. Lượt thi của bạn vẫn được giữ nguyên.';
+          context.tr('level_up.writing.submitFailed');
       setState(() => _errorMessage = msg);
       showAppFeedback(context, msg);
     }
@@ -95,7 +96,10 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: AppColors.surfaceLight,
         elevation: 0,
-        title: const Text('Đánh giá Writing', style: AppTextStyles.heading2),
+        title: Text(
+          context.tr('level_up.writing.title'),
+          style: AppTextStyles.heading2,
+        ),
       ),
       body: SafeArea(
         child: stage == null
@@ -144,7 +148,7 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
               if (prompt.targetGrammars.isNotEmpty) ...[
                 AppSpacing.gapMd,
                 Text(
-                  'Ngữ pháp khuyến nghị:',
+                  context.tr('level_up.writing.targetGrammars'),
                   style: AppTextStyles.bodyStrong,
                 ),
                 AppSpacing.gapXs,
@@ -161,7 +165,15 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
               ],
               AppSpacing.gapSm,
               Text(
-                'Độ dài gợi ý: ${prompt.wordCountMin}-${prompt.wordCountMax} từ (bắt buộc ≥ $_minWords từ) · Ngưỡng đạt ≥ ${stage.passThreshold}/100',
+                context.tr(
+                  'level_up.writing.lengthHint',
+                  args: <String, Object?>{
+                    'min': prompt.wordCountMin,
+                    'max': prompt.wordCountMax,
+                    'requiredMin': _minWords,
+                    'pass': stage.passThreshold,
+                  },
+                ),
                 style: AppTextStyles.caption.copyWith(color: AppColors.grey700),
               ),
             ],
@@ -180,8 +192,11 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
             children: [
               Row(
                 children: [
-                  const Expanded(
-                    child: Text('Bài làm của bạn', style: AppTextStyles.bodyStrong),
+                  Expanded(
+                    child: Text(
+                      context.tr('level_up.writing.yourEssay'),
+                      style: AppTextStyles.bodyStrong,
+                    ),
                   ),
                   AppSpacing.gapSm,
                   Container(
@@ -197,8 +212,20 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
                     ),
                     child: Text(
                       tooLong
-                          ? '$words / tối đa $_maxWords từ'
-                          : '$words / $_minWords+ từ',
+                          ? context.tr(
+                              'level_up.writing.wordCountMax',
+                              args: <String, Object?>{
+                                'words': words,
+                                'max': _maxWords,
+                              },
+                            )
+                          : context.tr(
+                              'level_up.writing.wordCountMin',
+                              args: <String, Object?>{
+                                'words': words,
+                                'min': _minWords,
+                              },
+                            ),
                       style: AppTextStyles.caption.copyWith(
                         color: tooLong
                             ? AppColors.error300
@@ -219,7 +246,7 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
                 maxLines: 16,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Nhập bài viết tiếng Anh của bạn tại đây...',
+                  hintText: context.tr('level_up.writing.essayHint'),
                   filled: true,
                   fillColor: AppColors.grey25,
                   contentPadding: AppSpacing.allMd,
@@ -272,7 +299,7 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
               AppSpacing.gapMd,
               CustomAppButton(
                 key: const Key('levelUpWritingSubmitBtn'),
-                text: 'Nộp bài viết cho AI chấm điểm',
+                text: context.tr('level_up.writing.submitWriting'),
                 isLoading: widget.controller.busy,
                 onPressed: validWordCount ? _submitEssay : null,
               ),
@@ -318,12 +345,19 @@ class _CompletedWritingView extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                passed ? 'Writing đạt chuẩn!' : 'Writing chưa đạt chuẩn',
+                context.tr(
+                  passed
+                      ? 'level_up.writing.passedTitle'
+                      : 'level_up.writing.failedTitle',
+                ),
                 style: AppTextStyles.heading2,
               ),
               AppSpacing.gapSm,
               Text(
-                'Điểm: ${formatStageScore(stage.score)}/100',
+                context.tr(
+                  'level_up.writing.score',
+                  args: <String, Object?>{'score': formatStageScore(stage.score)},
+                ),
                 style: AppTextStyles.bodyStrong,
               ),
               if (summaryVi.isNotEmpty) ...[
@@ -349,7 +383,10 @@ class _CompletedWritingView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Nhận xét tổng quan:', style: AppTextStyles.bodyStrong),
+                Text(
+                  context.tr('level_up.writing.overallComment'),
+                  style: AppTextStyles.bodyStrong,
+                ),
                 AppSpacing.gapXs,
                 Text(commentVi, style: AppTextStyles.body),
               ],
@@ -359,7 +396,7 @@ class _CompletedWritingView extends StatelessWidget {
         AppSpacing.gapLg,
         CustomAppButton(
           key: const Key('levelUpStageBackToHubBtn'),
-          text: 'Quay về bảng 4 chặng',
+          text: context.tr('level_up.mcq.backToHub'),
           onPressed: onDone,
         ),
       ],

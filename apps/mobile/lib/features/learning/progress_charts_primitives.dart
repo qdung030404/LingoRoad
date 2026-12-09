@@ -365,11 +365,11 @@ class ProgressActionPillButton extends StatelessWidget {
 }
 
 final RegExp _kFractionMetricPattern = RegExp(
-  r'^([0-9<>.,+-]+)(/[0-9.,]+)(\s*(?:phút|p|ngày|bài|%))?$',
+  r'^([0-9<>.,+-]+)(/[0-9.,]+)(\s*(?:phút|p|ngày|bài|min|m|days?|lessons?|words?|%))?$',
 );
 
 final RegExp _kProminentMetricPattern = RegExp(
-  r'^([0-9<>/.,+-]+)(\s*(?:phút|p|ngày|bài|%))$',
+  r'^([0-9<>/.,+-]+)(\s*(?:phút|p|ngày|bài|min|m|days?|lessons?|words?|%))$',
 );
 
 Widget buildProminentMetricValue(

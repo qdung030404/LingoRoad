@@ -28,10 +28,19 @@ class GrammarGroupProgressRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String semanticsLabel = isComplete
-        ? 'Đã hoàn thành $doneCount trên $totalCount chủ điểm'
+        ? context.tr(
+            'grammar.catalogue.progressCompleteSemantic',
+            args: <String, Object?>{'done': doneCount, 'total': totalCount},
+          )
         : (doneCount > 0 || inProgressCount > 0)
-        ? 'Đã xong $doneCount trên $totalCount chủ điểm'
-        : 'Chưa học, 0 trên $totalCount chủ điểm';
+        ? context.tr(
+            'grammar.catalogue.progressInProgressSemantic',
+            args: <String, Object?>{'done': doneCount, 'total': totalCount},
+          )
+        : context.tr(
+            'grammar.catalogue.progressEmptySemantic',
+            args: <String, Object?>{'total': totalCount},
+          );
     final Duration animDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 280);
@@ -297,7 +306,7 @@ class _GrammarLeafTile extends StatelessWidget {
                     if (isInProgress) ...<Widget>[
                       AppSpacing.gapH2,
                       Text(
-                        'Đang học',
+                        context.tr('grammar.catalogue.statusInProgress'),
                         style: AppTextStyles.custom(
                           size: AppTextSizes.xs,
                           weight: FontWeight.w600,
@@ -308,7 +317,7 @@ class _GrammarLeafTile extends StatelessWidget {
                     ] else if (isLocked) ...<Widget>[
                       AppSpacing.gapH2,
                       Text(
-                        'Cần học trước',
+                        context.tr('grammar.catalogue.statusLocked'),
                         style: AppTextStyles.custom(
                           size: AppTextSizes.xs,
                           weight: FontWeight.w500,
@@ -323,7 +332,7 @@ class _GrammarLeafTile extends StatelessWidget {
               AppSpacing.gapW(metrics.leafGap),
               if (isDone)
                 Semantics(
-                  label: 'Đã xong',
+                  label: context.tr('grammar.catalogue.statusDoneSemantic'),
                   child: Container(
                     width: metrics.leafIndSize,
                     height: metrics.leafIndSize,
@@ -343,7 +352,7 @@ class _GrammarLeafTile extends StatelessWidget {
                 )
               else if (isLocked)
                 Semantics(
-                  label: 'Cần học trước',
+                  label: context.tr('grammar.catalogue.statusLocked'),
                   child: SizedBox(
                     width: metrics.leafIndSize,
                     height: metrics.leafIndSize,

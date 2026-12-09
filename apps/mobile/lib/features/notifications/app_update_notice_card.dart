@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -28,10 +29,17 @@ class AppUpdateNoticeSection extends StatelessWidget {
     final release = update.release;
     if (release == null) return const SizedBox.shrink();
 
-    final title = 'Đã có phiên bản mới v${release.version}';
-    final description =
-        'Đang dùng v${update.currentVersion} · ${release.downloadSize}. '
-        'Bấm để tải và cài đặt phiên bản mới.';
+    final title = context.tr(
+      'notifications.update.title',
+      args: <String, Object?>{'version': release.version},
+    );
+    final description = context.tr(
+      'notifications.update.description',
+      args: <String, Object?>{
+        'currentVersion': update.currentVersion,
+        'size': release.downloadSize,
+      },
+    );
 
     return Column(
       key: const Key('appUpdateNoticeSection'),
@@ -49,7 +57,7 @@ class AppUpdateNoticeSection extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Phiên bản mới',
+                  context.tr('notifications.update.sectionTitle'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: designText(
@@ -70,7 +78,7 @@ class AppUpdateNoticeSection extends StatelessWidget {
                   border: AppBorders.primarySoft,
                 ),
                 child: Text(
-                  'Cập nhật ứng dụng',
+                  context.tr('notifications.update.badge'),
                   style: designText(
                     AppTextSizes.xs,
                     weight: FontWeight.w600,
@@ -83,7 +91,8 @@ class AppUpdateNoticeSection extends StatelessWidget {
         ),
         Semantics(
           button: enabled,
-          label: '$title. $description${isUnread ? ' Chưa đọc.' : ''}',
+          label:
+              '$title. $description${isUnread ? context.tr('notifications.update.unreadSemantic') : ''}',
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: isUnread ? AppColors.grey0 : AppColors.grey5,
@@ -186,7 +195,9 @@ class AppUpdateNoticeSection extends StatelessWidget {
                                   Icons.download_rounded,
                                   size: 17,
                                 ),
-                                label: const Text('Cài đặt ngay'),
+                                label: Text(
+                                  context.tr('notifications.update.installNow'),
+                                ),
                               ),
                             ),
                           ],

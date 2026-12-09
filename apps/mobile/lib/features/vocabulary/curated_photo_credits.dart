@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_spacing.dart';
 import 'curated_vocabulary_photos.dart';
 
@@ -20,7 +21,7 @@ class CuratedPhotoCreditsButton extends StatelessWidget {
       child: TextButton.icon(
         onPressed: () => _showCredits(context, keys),
         icon: const Icon(Icons.info_outline, size: 18),
-        label: const Text('Nguồn ảnh'),
+        label: Text(context.tr('vocabulary.photoCredits.button')),
       ),
     );
   }
@@ -49,21 +50,23 @@ class CuratedPhotoCreditsButton extends StatelessWidget {
                   AppSpacing.sm,
                 ),
                 child: Text(
-                  'Nguồn ảnh',
+                  context.tr('vocabulary.photoCredits.title'),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              const Padding(
+              Padding(
                 padding: AppSpacing.horizontal20,
-                child: Text('Ảnh được thu nhỏ và chuyển sang định dạng WebP.'),
+                child: Text(context.tr('vocabulary.photoCredits.subtitle')),
               ),
               Expanded(
                 child: FutureBuilder<Map<String, dynamic>>(
                   future: credits,
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
-                      return const Center(
-                        child: Text('Không tải được nguồn ảnh.'),
+                      return Center(
+                        child: Text(
+                          context.tr('vocabulary.photoCredits.loadError'),
+                        ),
                       );
                     }
                     final Map<String, dynamic>? records = snapshot.data;

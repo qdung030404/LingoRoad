@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/theme/app_spacing.dart';
@@ -341,7 +342,10 @@ class _GrammarTopicLaunchPageState extends State<_GrammarTopicLaunchPage> {
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: AppColors.surfaceLight,
         elevation: 0,
-        title: const Text('Chi tiết ngữ pháp', style: AppTextStyles.heading2),
+        title: Text(
+          context.tr('learning.grammar.detailTitle'),
+          style: AppTextStyles.heading2,
+        ),
       ),
       body: SafeArea(
         child: _loading
@@ -351,7 +355,7 @@ class _GrammarTopicLaunchPageState extends State<_GrammarTopicLaunchPage> {
             : Padding(
                 padding: AppSpacing.allMd,
                 child: LearningError(
-                  _error ?? 'Không tải được dữ liệu ngữ pháp.',
+                  _error ?? context.tr('learning.grammar.loadFailed'),
                   retry: () => _prepare(force: true),
                 ),
               ),

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -324,7 +325,7 @@ class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble>
                                   ),
                                   AppSpacing.gapXs,
                                   Text(
-                                    'Kéo vào đây để ẩn',
+                                    context.tr('ai_tutor.bubble.dragToHide'),
                                     style: designText(
                                       13,
                                       weight: FontWeight.w600,
@@ -514,7 +515,7 @@ class _AiTutorFloatingBubbleState extends State<AiTutorFloatingBubble>
                   child: Semantics(
                     key: const Key('aiTutorBubble'),
                     button: true,
-                    label: 'Mở Trợ lý LingoRoad',
+                    label: context.tr('ai_tutor.bubble.openSemanticLabel'),
                     child: TweenAnimationBuilder<double>(
                       tween: Tween<double>(
                         begin: disableAnimations ? 1.0 : 0.84,

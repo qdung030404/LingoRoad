@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -342,7 +343,7 @@ class _DictionaryFloatingBubbleState extends State<DictionaryFloatingBubble>
                                 ),
                                 AppSpacing.gapXs,
                                 Text(
-                                  'Kéo vào đây để ẩn từ điển',
+                                  context.tr('dictionary.bubble.dragToHide'),
                                   style: designText(
                                     AppTextSizes.mdSm,
                                     weight: FontWeight.w600,
@@ -531,7 +532,7 @@ class _DictionaryFloatingBubbleState extends State<DictionaryFloatingBubble>
                   child: Semantics(
                     key: const Key('offlineDictionaryBubble'),
                     button: true,
-                    label: 'Mở Từ điển ngoại tuyến',
+                    label: context.tr('dictionary.bubble.openTooltip'),
                     child: AnimatedScale(
                       scale: interactionScale,
                       duration: disableAnimations

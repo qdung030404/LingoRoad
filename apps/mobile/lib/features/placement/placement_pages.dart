@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -47,11 +48,15 @@ class _PlacementHomeState extends State<PlacementHome> {
     final resume = widget.session.placement['status'] == 'IN_PROGRESS';
     return LookupScope.disabled(
       child: FigmaPage(
-      title: 'Kiểm tra đầu vào',
+      title: context.tr('placement.home.title'),
       headerHeight: 42,
       trailing: profileAction(context, widget.session),
       bottom: CustomAppButton(
-        text: resume ? 'Tiếp tục bài đang làm' : 'Bắt đầu kiểm tra',
+        text: context.tr(
+          resume
+              ? 'placement.home.resumeButton'
+              : 'placement.home.startButton',
+        ),
         onPressed: begin,
         isLoading: busy,
       ),
@@ -64,9 +69,11 @@ class _PlacementHomeState extends State<PlacementHome> {
         ),
         children: [
           Text(
-            resume
-                ? 'Tiếp tục bài kiểm tra'
-                : 'Cùng tìm điểm xuất phát của bạn',
+            context.tr(
+              resume
+                  ? 'placement.home.resumeHeadline'
+                  : 'placement.home.startHeadline',
+            ),
             style: designHeading(AppTextSizes.hero, height: 1),
           ),
           AppSpacing.gapH24,
@@ -77,11 +84,19 @@ class _PlacementHomeState extends State<PlacementHome> {
                 _introLine(
                   'intro/imgVuesaxBulkTimer',
                   resume
-                      ? 'Đã làm ${widget.session.placement['currentIndex'] ?? 0}/10 câu'
-                      : 'Khoảng 10-15 phút',
+                      ? context.tr(
+                          'placement.home.resumeProgress',
+                          args: <String, Object?>{
+                            'count': widget.session.placement['currentIndex'] ?? 0,
+                          },
+                        )
+                      : context.tr('placement.home.estimatedDuration'),
                 ),
                 AppSpacing.gapH12,
-                _introLine('intro/imgVuesaxBulkTask', '2 phần: Đọc - Nghe'),
+                _introLine(
+                  'intro/imgVuesaxBulkTask',
+                  context.tr('placement.home.twoParts'),
+                ),
               ],
             ),
           ),
@@ -89,18 +104,18 @@ class _PlacementHomeState extends State<PlacementHome> {
           for (final entry in [
             (
               'intro/imgVuesaxBulkSetting5',
-              'Thích ứng với năng lực của bạn',
-              'Độ khó câu hỏi sẽ thay đổi dựa trên câu trả lời của bạn.',
+              context.tr('placement.home.feature1Title'),
+              context.tr('placement.home.feature1Subtitle'),
             ),
             (
               'intro/imgVuesaxBulkTask1',
-              'Làm bài theo từng bước',
-              'Hoàn thành từng câu hỏi và tiếp tục theo hướng dẫn trên màn hình.',
+              context.tr('placement.home.feature2Title'),
+              context.tr('placement.home.feature2Subtitle'),
             ),
             (
               'intro/imgChart',
-              'Đánh giá sát với năng lực thực tế',
-              'Hãy chọn đáp án phù hợp nhất với khả năng hiện tại của bạn.',
+              context.tr('placement.home.feature3Title'),
+              context.tr('placement.home.feature3Subtitle'),
             ),
           ])
             Padding(
@@ -233,13 +248,14 @@ class _QuestionPageState extends State<QuestionPage> {
       final item = controller.item;
       if (item == null) {
         return FigmaPage(
-          title: 'Kiểm tra đầu vào',
+          title: context.tr('placement.home.title'),
           child: controller.busy
               ? const Center(child: CircularProgressIndicator())
               : PageBody(
                   children: [
                     ErrorNotice(
-                      controller.error ?? 'Không tải được bài kiểm tra.',
+                      controller.error ??
+                          context.tr('placement.errors.loadTestFailed'),
                       onRetry: controller.start,
                     ),
                   ],
@@ -249,9 +265,9 @@ class _QuestionPageState extends State<QuestionPage> {
       final listening = item['skill'] == 'LISTENING';
       if (listening && !listeningReady) {
         return FigmaPage(
-          title: 'Phần 2 · Nghe',
+          title: context.tr('placement.question.partListening'),
           bottom: CustomAppButton(
-            text: 'Bắt đầu phần Nghe',
+            text: context.tr('placement.question.startListening'),
             onPressed: () => setState(() => listeningReady = true),
           ),
           child: Padding(
@@ -262,7 +278,7 @@ class _QuestionPageState extends State<QuestionPage> {
                 const SectionProgress(index: 5),
                 AppSpacing.gapH32,
                 Text(
-                  'Sẵn sàng cho phần Nghe?',
+                  context.tr('placement.question.listeningReadyHeadline'),
                   style: designHeading(AppTextSizes.hero, height: 1),
                 ),
                 AppSpacing.gapH24,
@@ -271,7 +287,9 @@ class _QuestionPageState extends State<QuestionPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '5 câu hỏi · Nghe và chọn đáp án',
+                        context.tr(
+                          'placement.question.listeningReadySubtitle',
+                        ),
                         style: designText(
                           AppTextSizes.xl,
                           weight: FontWeight.w500,
@@ -279,7 +297,7 @@ class _QuestionPageState extends State<QuestionPage> {
                       ),
                       AppSpacing.gapH12,
                       Text(
-                        'Đáp án phần Đọc đã được lưu. Hãy bật âm lượng hoặc dùng tai nghe.',
+                        context.tr('placement.question.listeningReadyHint'),
                         style: designText(
                           AppTextSizes.base,
                           color: AppColors.grey800,
@@ -298,9 +316,13 @@ class _QuestionPageState extends State<QuestionPage> {
       final sectionIndex = item['sectionIndex'] as int? ?? index % 5;
       final options = (item['options'] as List).cast<String>();
       return FigmaPage(
-        title: listening ? 'Phần 2 · Nghe' : 'Phần 1 · Đọc',
+        title: context.tr(
+          listening
+              ? 'placement.question.partListening'
+              : 'placement.question.partReading',
+        ),
         trailing: IconButton(
-          tooltip: 'Hướng dẫn làm bài',
+          tooltip: context.tr('placement.question.instructionsTooltip'),
           icon: FigmaAsset(
             listening
                 ? 'listening/imgVuesaxLinearFlag'
@@ -309,10 +331,10 @@ class _QuestionPageState extends State<QuestionPage> {
           onPressed: () => showModalBottomSheet<void>(
             context: context,
             showDragHandle: true,
-            builder: (_) => const Padding(
+            builder: (sheetContext) => Padding(
               padding: AppSpacing.allLg,
               child: Text(
-                'Chọn đáp án rồi bấm Tiếp theo. Đáp án đã nộp được khóa; bạn có thể xem lại bằng nút danh sách câu hỏi.',
+                sheetContext.tr('placement.question.instructionsBody'),
               ),
             ),
           ),
@@ -321,7 +343,11 @@ class _QuestionPageState extends State<QuestionPage> {
           progress: '${sectionIndex + 1}/5',
           onReview: review,
           canReview: index > 0 && !controller.busy,
-          label: index == controller.totalItems - 1 ? 'Nộp bài' : 'Tiếp theo',
+          label: context.tr(
+            index == controller.totalItems - 1
+                ? 'placement.question.submit'
+                : 'placement.question.next',
+          ),
           onNext: controller.selected == null ? null : submit,
           busy: controller.busy,
         ),
@@ -337,9 +363,18 @@ class _QuestionPageState extends State<QuestionPage> {
             SectionProgress(index: index),
             AppSpacing.gapH12,
             Semantics(
-              label: 'Câu ${index + 1}/${controller.totalItems}',
+              label: context.tr(
+                'placement.question.numberSemantic',
+                args: <String, Object?>{
+                  'current': index + 1,
+                  'total': controller.totalItems,
+                },
+              ),
               child: Text(
-                'Câu ${sectionIndex + 1}/5',
+                context.tr(
+                  'placement.question.sectionNumber',
+                  args: <String, Object?>{'current': sectionIndex + 1},
+                ),
                 key: const Key('questionNumber'),
                 style: designText(
                   AppTextSizes.xl,

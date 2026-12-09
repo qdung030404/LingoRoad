@@ -45,7 +45,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
   @override
   Widget build(BuildContext context) => FigmaPage(
-    title: 'Đổi mật khẩu',
+    title: context.tr('profile.password.title'),
     color: ProfilePalette.background,
     titleStyle: designText(
       19,
@@ -103,7 +103,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Cập nhật mật khẩu',
+                              context.tr('profile.password.cardTitle'),
                               style: designHeading(
                                 AppTextSizes.xl,
                                 color: ProfilePalette.ink,
@@ -111,7 +111,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                             ),
                             AppSpacing.gapH4,
                             Text(
-                              'Sau khi đổi mật khẩu, hãy đăng nhập lại bằng mật khẩu mới.',
+                              context.tr('profile.password.cardSubtitle'),
                               style: designText(
                                 AppTextSizes.md,
                                 color: ProfilePalette.muted,
@@ -125,17 +125,17 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   ),
                   AppSpacing.gapH16,
                   CustomAppTextField(
-                    label: 'Mật khẩu hiện tại',
+                    label: context.tr('profile.password.currentLabel'),
                     controller: oldPassword,
                     isPassword: true,
                     enabled: !busy,
                     validator: (value) => value == null || value.isEmpty
-                        ? 'Nhập mật khẩu hiện tại.'
+                        ? context.tr('profile.password.currentRequired')
                         : null,
                   ),
                   AppSpacing.gapH14,
                   CustomAppTextField(
-                    label: 'Mật khẩu mới',
+                    label: context.tr('profile.password.newLabel'),
                     controller: newPassword,
                     isPassword: true,
                     enabled: !busy,
@@ -169,7 +169,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                               ),
                             )
                           : Text(
-                              'Đổi mật khẩu',
+                              context.tr('profile.password.submitButton'),
                               style: designText(
                                 AppTextSizes.lg,
                                 weight: FontWeight.w700,

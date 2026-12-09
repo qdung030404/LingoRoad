@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -51,9 +52,21 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
         children: [
           Row(
             children: [
-              _drillPill('Truyện ngắn ôn từ', AppColors.primary25, AppColors.primary700),
+              _drillPill(
+                context.tr('ai_tutor.cloze.badge'),
+                AppColors.primary25,
+                AppColors.primary700,
+              ),
               AppSpacing.gapW6,
-              _drillPill('CEFR ${card.cefr}', AppColors.grey25, AppColors.grey800, AppColors.grey200),
+              _drillPill(
+                context.tr(
+                  'ai_tutor.deck.cefrBadge',
+                  args: {'cefr': card.cefr},
+                ),
+                AppColors.grey25,
+                AppColors.grey800,
+                AppColors.grey200,
+              ),
             ],
           ),
           AppSpacing.gapSm,
@@ -79,7 +92,9 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
                   InkWell(
                     onTap: () => setState(() => _showVi = !_showVi),
                     child: Text(
-                      _showVi ? 'Ẩn bản dịch' : 'Xem bản dịch tiếng Việt',
+                      _showVi
+                          ? context.tr('ai_tutor.cloze.hideTranslation')
+                          : context.tr('ai_tutor.cloze.showTranslation'),
                       style: designText(12.5, weight: FontWeight.w600, color: AppColors.primary700),
                     ),
                   ),
@@ -109,7 +124,10 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Chỗ trống [${index + 1}]',
+          context.tr(
+            'ai_tutor.cloze.blankLabel',
+            args: {'index': index + 1},
+          ),
           style: designText(12.5, weight: FontWeight.w700, color: AppColors.grey800),
         ),
         AppSpacing.gapH6,
@@ -124,7 +142,7 @@ class _TutorClozeStoryCardViewState extends State<TutorClozeStoryCardView> {
         if (isAnswered && blank.explanationVi.trim().isNotEmpty) ...[
           AppSpacing.gapH4,
           Text(
-            '${isRight ? 'Chính xác' : 'Đáp án: ${blank.options[blank.correctIndex]}'} · ${blank.explanationVi}',
+            '${isRight ? context.tr('ai_tutor.cloze.correct') : context.tr('ai_tutor.cloze.answerPrefix', args: {'answer': blank.options[blank.correctIndex]})} · ${blank.explanationVi}',
             style: designText(
               12,
               color: isRight ? AppColors.primary800 : AppColors.warning300,
@@ -192,12 +210,17 @@ class TutorTranslationCardView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _drillPill(
-            card.isEvaluated ? 'Kết quả luyện dịch' : 'Thử thách dịch câu',
+            card.isEvaluated
+                ? context.tr('ai_tutor.translation.evaluatedBadge')
+                : context.tr('ai_tutor.translation.challengeBadge'),
             AppColors.primary25,
             AppColors.primary700,
           ),
           AppSpacing.gapSm,
-          Text('Câu gốc:', style: designText(12, weight: FontWeight.w600, color: AppColors.grey600)),
+          Text(
+            context.tr('ai_tutor.translation.sourceLabel'),
+            style: designText(12, weight: FontWeight.w600, color: AppColors.grey600),
+          ),
           AppSpacing.gapH2,
           Text(card.sourceText, style: designText(14.5, weight: FontWeight.w700, color: AppColors.grey900)),
           if (!card.isEvaluated && card.hintsEn.isNotEmpty) ...[
@@ -214,7 +237,13 @@ class TutorTranslationCardView extends StatelessWidget {
           if (card.isEvaluated) ...[
             if (card.learnerText.trim().isNotEmpty) ...[
               AppSpacing.gapSm,
-              Text('Câu của bạn: "${card.learnerText}"', style: designText(13, color: AppColors.grey700)),
+              Text(
+                context.tr(
+                  'ai_tutor.translation.learnerLabel',
+                  args: {'text': card.learnerText},
+                ),
+                style: designText(13, color: AppColors.grey700),
+              ),
             ],
             if (card.naturalEn.trim().isNotEmpty) ...[
               AppSpacing.gapSm,
@@ -230,7 +259,7 @@ class TutorTranslationCardView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Cách nói tự nhiên:',
+                      context.tr('ai_tutor.translation.naturalLabel'),
                       style: designText(11.5, weight: FontWeight.w700, color: AppColors.primary800),
                     ),
                     AppSpacing.gapH3,
@@ -241,7 +270,10 @@ class TutorTranslationCardView extends StatelessWidget {
                     if (card.upgradeEn.trim().isNotEmpty) ...[
                       AppSpacing.gapH6,
                       ContextualLookupText.plain(
-                        'Nâng cấp: ${card.upgradeEn}',
+                        context.tr(
+                          'ai_tutor.translation.upgradeLabel',
+                          args: {'text': card.upgradeEn},
+                        ),
                         style: designText(13, color: AppColors.grey800),
                       ),
                     ],
@@ -267,14 +299,17 @@ class TutorTranslationCardView extends StatelessWidget {
                   border: AppBorders.outline,
                 ),
                 child: Text(
-                  'Dịch tiếp câu sau vào ô chat:\n"${card.nextSourceText}"',
+                  context.tr(
+                    'ai_tutor.translation.nextPromptBox',
+                    args: {'text': card.nextSourceText},
+                  ),
                   style: designText(13, weight: FontWeight.w600, color: AppColors.grey900, height: 1.4),
                 ),
               ),
             ] else if (onAskNextPrompt != null) ...[
               AppSpacing.gapMd,
               CustomAppButton(
-                text: 'Câu dịch tiếp theo',
+                text: context.tr('ai_tutor.translation.nextButton'),
                 isSecondary: true,
                 borderRadius: AppRadius.pill,
                 fontSize: 13.5,

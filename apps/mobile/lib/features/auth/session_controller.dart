@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
 import '../../core/auth/firebase_identity.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../learning/home_cache.dart';
 
 enum SessionStage { loading, signedOut, onboarding, ready, error }
@@ -279,7 +280,7 @@ class SessionController extends ChangeNotifier {
         debugPrint('[SessionController] StackTrace:\n$st');
       }
       if (_disposed) return;
-      error = 'Đăng nhập Google thất bại. Vui lòng thử lại.';
+      error = AppLocalizations.current.tr('auth.errors.googleSignInFailed');
     } finally {
       isAuthenticatingGoogle = false;
       notifyListeners();
@@ -367,7 +368,7 @@ class SessionController extends ChangeNotifier {
       notifyListeners();
     } catch (_) {
       if (_disposed || epoch != _epoch) return;
-      error = 'Không đọc được phiên đăng nhập. Vui lòng thử lại.';
+      error = AppLocalizations.current.tr('auth.errors.sessionLoadFailed');
       stage = SessionStage.error;
       notifyListeners();
     } finally {
@@ -410,7 +411,9 @@ class SessionController extends ChangeNotifier {
           '[SessionController] ❌ signInWithGoogle: api.identity == null (chưa khởi tạo Firebase)',
         );
       }
-      throw const ApiFailure('Google yêu cầu cấu hình Firebase.');
+      throw ApiFailure(
+        AppLocalizations.current.tr('auth.errors.googleRequiresFirebase'),
+      );
     }
     if (kDebugMode) {
       debugPrint('[SessionController] Gọi api.identity.signInWithGoogle()...');
@@ -426,7 +429,9 @@ class SessionController extends ChangeNotifier {
 
   Future<void> resetPassword(String email) async {
     if (api.identity == null) {
-      throw const ApiFailure('Khôi phục mật khẩu yêu cầu cấu hình Firebase.');
+      throw ApiFailure(
+        AppLocalizations.current.tr('auth.errors.resetRequiresFirebase'),
+      );
     }
     await api.identity!.resetPassword(email);
   }

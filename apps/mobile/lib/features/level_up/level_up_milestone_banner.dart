@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -23,14 +24,39 @@ class LevelUpHomeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isInProgress = banner.isInProgress;
     final title = isInProgress
-        ? 'Đang thi nâng bậc ${banner.fromCefr} → ${banner.toCefr}'
-        : 'Sẵn sàng lên bậc ${banner.toCefr}!';
+        ? context.tr(
+            'level_up.banner.homeInProgressTitle',
+            args: <String, Object?>{
+              'from': banner.fromCefr,
+              'to': banner.toCefr,
+            },
+          )
+        : context.tr(
+            'level_up.banner.homeReadyTitle',
+            args: <String, Object?>{'to': banner.toCefr},
+          );
     final subtitle = isInProgress
-        ? 'Đã xong ${banner.completedStages ?? 0}/${banner.totalStages ?? 4} kỹ năng · Tiếp tục khi sẵn sàng'
-        : 'Bạn đã hoàn thành ${banner.completedLessons ?? 0}/${banner.totalLessons ?? 0} bài học mốc ${banner.fromCefr}';
+        ? context.tr(
+            'level_up.banner.homeInProgressSubtitle',
+            args: <String, Object?>{
+              'done': banner.completedStages ?? 0,
+              'total': banner.totalStages ?? 4,
+            },
+          )
+        : context.tr(
+            'level_up.banner.homeReadySubtitle',
+            args: <String, Object?>{
+              'completed': banner.completedLessons ?? 0,
+              'total': banner.totalLessons ?? 0,
+              'from': banner.fromCefr,
+            },
+          );
     final buttonText = isInProgress
-        ? 'Tiếp tục đánh giá'
-        : 'Làm bài nâng bậc ${banner.toCefr}';
+        ? context.tr('level_up.banner.homeInProgressCta')
+        : context.tr(
+            'level_up.banner.homeReadyCta',
+            args: <String, Object?>{'to': banner.toCefr},
+          );
 
     return Container(
       key: const Key('levelUpHomeCard'),
@@ -151,33 +177,84 @@ class LevelUpMilestoneBanner extends StatelessWidget {
     final String buttonText;
     final String? progressBadgeText;
     if (hasActive) {
-      title = 'Phiên nâng bậc $milestoneCefr → $nextCefr đang mở';
-      subtitle =
-          'Đã hoàn thành $activeDone/4 kỹ năng. Bạn có thể làm tiếp bất kỳ lúc nào.';
-      buttonText = 'Tiếp tục đánh giá ($activeDone/4)';
-      progressBadgeText = '$activeDone/4 kỹ năng';
+      title = context.tr(
+        'level_up.banner.milestoneActiveTitle',
+        args: <String, Object?>{'from': milestoneCefr, 'to': nextCefr},
+      );
+      subtitle = context.tr(
+        'level_up.banner.milestoneActiveSubtitle',
+        args: <String, Object?>{'done': activeDone},
+      );
+      buttonText = context.tr(
+        'level_up.banner.milestoneActiveCta',
+        args: <String, Object?>{'done': activeDone},
+      );
+      progressBadgeText = context.tr(
+        'level_up.banner.milestoneActiveBadge',
+        args: <String, Object?>{'done': activeDone},
+      );
     } else if (onCooldown) {
       final until = formatVietnamDateTime(overview?.cooldownUntil);
-      title = 'Đang chờ mở khóa lại $milestoneCefr → $nextCefr';
-      subtitle =
-          'Bạn có thể thi lại vào $until (GMT+7) (hoặc đạt ≥ 80% bài học nếu từng thi vượt cấp).';
-      buttonText = 'Xem chi tiết đánh giá';
+      title = context.tr(
+        'level_up.banner.milestoneCooldownTitle',
+        args: <String, Object?>{'from': milestoneCefr, 'to': nextCefr},
+      );
+      subtitle = context.tr(
+        'level_up.banner.milestoneCooldownSubtitle',
+        args: <String, Object?>{'until': until},
+      );
+      buttonText = context.tr('level_up.banner.milestoneCooldownCta');
       progressBadgeText = effectiveTotal > 0
-          ? '$effectiveCompleted/$effectiveTotal bài'
+          ? context.tr(
+              'level_up.banner.milestoneLessonsBadge',
+              args: <String, Object?>{
+                'completed': effectiveCompleted,
+                'total': effectiveTotal,
+              },
+            )
           : null;
     } else if (isReady) {
-      title = 'Đủ điều kiện nâng bậc lên $nextCefr!';
-      subtitle =
-          'Đã đạt ${(ratio * 100).round()}% bài học mốc $milestoneCefr. Vượt qua 4 chặng để nâng bậc chính thức.';
-      buttonText = 'Bắt đầu đánh giá nâng bậc $nextCefr';
-      progressBadgeText = '$effectiveCompleted/$effectiveTotal bài · ${(ratio * 100).round()}%';
+      final percent = (ratio * 100).round();
+      title = context.tr(
+        'level_up.banner.milestoneReadyTitle',
+        args: <String, Object?>{'to': nextCefr},
+      );
+      subtitle = context.tr(
+        'level_up.banner.milestoneReadySubtitle',
+        args: <String, Object?>{'percent': percent, 'from': milestoneCefr},
+      );
+      buttonText = context.tr(
+        'level_up.banner.milestoneReadyCta',
+        args: <String, Object?>{'to': nextCefr},
+      );
+      progressBadgeText = context.tr(
+        'level_up.banner.milestoneLessonsPercentBadge',
+        args: <String, Object?>{
+          'completed': effectiveCompleted,
+          'total': effectiveTotal,
+          'percent': percent,
+        },
+      );
     } else {
-      title = 'Thử sức nâng bậc $milestoneCefr → $nextCefr';
-      subtitle =
-          'Đạt ≥ 80% bài học để nhận nhắc mốc, hoặc thử sức vượt cấp qua 4 kỹ năng ngay.';
-      buttonText = 'Thi thử sức lên $nextCefr';
+      final percent = (ratio * 100).round();
+      title = context.tr(
+        'level_up.banner.milestoneChallengeTitle',
+        args: <String, Object?>{'from': milestoneCefr, 'to': nextCefr},
+      );
+      subtitle = context.tr('level_up.banner.milestoneChallengeSubtitle');
+      buttonText = context.tr(
+        'level_up.banner.milestoneChallengeCta',
+        args: <String, Object?>{'to': nextCefr},
+      );
       progressBadgeText = effectiveTotal > 0
-          ? '$effectiveCompleted/$effectiveTotal bài · ${(ratio * 100).round()}%'
+          ? context.tr(
+              'level_up.banner.milestoneLessonsPercentBadge',
+              args: <String, Object?>{
+                'completed': effectiveCompleted,
+                'total': effectiveTotal,
+                'percent': percent,
+              },
+            )
           : null;
     }
 

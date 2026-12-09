@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -81,13 +82,16 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
         final pct = (ctrl.downloadProgress * 100).round().clamp(0, 100);
 
         final stageLabel = switch (ctrl.state) {
-          DictionaryPackState.checking => 'Đang kiểm tra gói từ điển…',
-          DictionaryPackState.downloading =>
-            'Đang tải gói từ điển ($pct%)…',
+          DictionaryPackState.checking =>
+            context.tr('dictionary.download.stageChecking'),
+          DictionaryPackState.downloading => context.tr(
+            'dictionary.download.stageDownloading',
+            args: {'percent': pct},
+          ),
           DictionaryPackState.verifying =>
-            'Đang kiểm tra mã toàn vẹn SHA-256…',
+            context.tr('dictionary.download.stageVerifying'),
           DictionaryPackState.extracting =>
-            'Đang giải nén cơ sở dữ liệu từ điển…',
+            context.tr('dictionary.download.stageExtracting'),
           _ => null,
         };
 
@@ -115,7 +119,7 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
               AppSpacing.gapW10,
               Expanded(
                 child: Text(
-                  'Tải gói Từ điển ngoại tuyến',
+                  context.tr('dictionary.download.title'),
                   style: designHeading(17, color: AppColors.grey900),
                 ),
               ),
@@ -126,7 +130,7 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Tải gói từ điển song chiều Anh ↔ Việt về máy để tra từ đơn và dịch cả câu tức thì không cần hỏi AI hay Internet.',
+                context.tr('dictionary.download.description'),
                 style: designText(
                   AppTextSizes.md,
                   color: AppColors.grey700,
@@ -156,19 +160,24 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _infoRow(
-                        'Dung lượng tải',
+                        context.tr('dictionary.download.downloadSizeLabel'),
                         formatDictionaryBytes(manifest.compressedBytes),
                       ),
                       AppSpacing.gapH4,
                       _infoRow(
-                        'Bộ nhớ sau giải nén',
+                        context.tr(
+                          'dictionary.download.uncompressedSizeLabel',
+                        ),
                         formatDictionaryBytes(manifest.uncompressedBytes),
                       ),
                       if (manifest.wordCount > 0) ...[
                         AppSpacing.gapH4,
                         _infoRow(
-                          'Kho dữ liệu',
-                          '${manifest.wordCount} từ · Anh ↔ Việt',
+                          context.tr('dictionary.download.wordCountLabel'),
+                          context.tr(
+                            'dictionary.download.wordCountValue',
+                            args: {'count': manifest.wordCount},
+                          ),
                         ),
                       ],
                     ],
@@ -230,12 +239,12 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
                 onPressed: ctrl.state == DictionaryPackState.downloading
                     ? ctrl.cancelDownload
                     : null,
-                child: const Text('Hủy tải'),
+                child: Text(context.tr('dictionary.download.cancelDownload')),
               )
             else ...[
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Để sau'),
+                child: Text(context.tr('dictionary.download.later')),
               ),
               FilledButton(
                 key: const Key('dictionaryConfirmDownloadButton'),
@@ -250,8 +259,8 @@ class _DictionaryDownloadDialogState extends State<_DictionaryDownloadDialog> {
                           : _startDownload),
                 child: Text(
                   _manifestError != null && manifest == null
-                      ? 'Thử lại'
-                      : 'Tải & Kích hoạt',
+                      ? context.tr('dictionary.download.retry')
+                      : context.tr('dictionary.download.downloadAndActivate'),
                 ),
               ),
             ],

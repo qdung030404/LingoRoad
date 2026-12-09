@@ -34,7 +34,10 @@ class _ProfileLevelUpAction extends StatelessWidget {
             AppSpacing.gapSm,
             Expanded(
               child: Text(
-                'Đã đạt bậc CEFR cao nhất ($normalizedCefr)',
+                context.tr(
+                  'profile.cefr.maxLevelBadge',
+                  args: {'cefr': normalizedCefr},
+                ),
                 style: designText(
                   AppTextSizes.base,
                   weight: FontWeight.w600,
@@ -60,34 +63,61 @@ class _ProfileLevelUpAction extends StatelessWidget {
 
     if (activeSession != null) {
       final done = activeSession.completedStagesCount;
-      statusText =
-          'Đang thi nâng bậc $normalizedCefr → $nextCefr · Đã xong $done/4 chặng';
-      buttonText = 'Tiếp tục nâng bậc ($done/4)';
+      statusText = context.tr(
+        'profile.cefr.levelUpInProgress',
+        args: {'from': normalizedCefr, 'to': nextCefr, 'done': done},
+      );
+      buttonText = context.tr(
+        'profile.cefr.levelUpContinue',
+        args: {'done': done},
+      );
       buttonColor = AppColors.primary700;
       isOutlined = false;
     } else if (isCooldown) {
       final until = formatVietnamDateTime(overview?.cooldownUntil);
-      statusText =
-          'Mở lại thi nâng bậc $normalizedCefr → $nextCefr sau $until (GMT+7)';
-      buttonText = 'Xem chi tiết nâng bậc';
+      statusText = context.tr(
+        'profile.cefr.levelUpCooldown',
+        args: {'from': normalizedCefr, 'to': nextCefr, 'until': until},
+      );
+      buttonText = context.tr('profile.cefr.levelUpViewDetail');
       buttonColor = null;
       isOutlined = true;
     } else if (isReady && milestone != null) {
       final pct = (milestone.ratio * 100).round();
-      statusText =
-          'Đã hoàn thành $pct% bài học mốc $normalizedCefr · Sẵn sàng nâng bậc';
-      buttonText = 'Đánh giá nâng bậc $normalizedCefr → $nextCefr';
+      statusText = context.tr(
+        'profile.cefr.levelUpReady',
+        args: {'pct': pct, 'from': normalizedCefr},
+      );
+      buttonText = context.tr(
+        'profile.cefr.levelUpAssessButton',
+        args: {'from': normalizedCefr, 'to': nextCefr},
+      );
       buttonColor = AppColors.primary700;
       isOutlined = false;
     } else if (milestone != null && milestone.totalLessons > 0) {
-      statusText =
-          'Tiến độ mốc $normalizedCefr: ${milestone.completedLessons}/${milestone.totalLessons} bài học · Có thể thi vượt cấp';
-      buttonText = 'Đánh giá nâng bậc $normalizedCefr → $nextCefr';
+      statusText = context.tr(
+        'profile.cefr.levelUpMilestoneProgress',
+        args: {
+          'from': normalizedCefr,
+          'done': milestone.completedLessons,
+          'total': milestone.totalLessons,
+        },
+      );
+      buttonText = context.tr(
+        'profile.cefr.levelUpAssessButton',
+        args: {'from': normalizedCefr, 'to': nextCefr},
+      );
       buttonColor = ProfilePalette.unassessedCta;
       isOutlined = false;
     } else {
-      statusText = 'Hoàn thành 4 chặng để nâng bậc chính thức lên $nextCefr';
-      buttonText = 'Đánh giá nâng bậc $normalizedCefr → $nextCefr';
+      statusText = context.tr(
+        'profile.cefr.levelUpDefaultStatus',
+        args: {'to': nextCefr},
+      );
+      buttonText = context.tr(
+        'profile.cefr.levelUpAssessButton',
+        args: {'from': normalizedCefr, 'to': nextCefr},
+      );
       buttonColor = ProfilePalette.unassessedCta;
       isOutlined = false;
     }

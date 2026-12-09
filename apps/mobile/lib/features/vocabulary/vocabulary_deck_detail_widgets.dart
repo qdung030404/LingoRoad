@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -172,7 +173,7 @@ class VocabularyDeckTopBar extends StatelessWidget {
         )!;
         final String displayTitle = isScrolled && deckName.trim().isNotEmpty
             ? deckName.trim()
-            : 'Bộ từ của tôi';
+            : context.tr('vocabulary.deckDetail.title');
 
         return SizedBox(
           height: totalHeight,
@@ -194,7 +195,7 @@ class VocabularyDeckTopBar extends StatelessWidget {
               middleSpacing: 8,
               leading: canPop
                   ? _TopBarCircleButton(
-                      tooltip: 'Quay lại',
+                      tooltip: context.tr('common.actions.back'),
                       backgroundColor: circleBg,
                       borderColor: circleBorder,
                       onPressed: onBack,
@@ -223,7 +224,9 @@ class VocabularyDeckTopBar extends StatelessWidget {
               trailing: showMenu
                   ? PopupMenuButton<String>(
                       key: const Key('vocabularyDeckMenu'),
-                      tooltip: 'Quản lý bộ từ',
+                      tooltip: context.tr(
+                        'vocabulary.deckDetail.manageDeckTooltip',
+                      ),
                       padding: AppSpacing.zero,
                       onSelected: onMenuSelected,
                       shape: const RoundedRectangleBorder(
@@ -244,7 +247,9 @@ class VocabularyDeckTopBar extends StatelessWidget {
                                   ),
                                   AppSpacing.gapW10,
                                   Text(
-                                    'Đổi tên bộ từ',
+                                    context.tr(
+                                      'vocabulary.deckForm.renameTitle',
+                                    ),
                                     style: designText(
                                       AppTextSizes.base,
                                       weight: FontWeight.w500,
@@ -266,7 +271,9 @@ class VocabularyDeckTopBar extends StatelessWidget {
                                     ),
                                     AppSpacing.gapW10,
                                     Text(
-                                      'Đổi ảnh bìa',
+                                      context.tr(
+                                        'vocabulary.deckForm.changeCoverTitle',
+                                      ),
                                       style: designText(
                                         AppTextSizes.base,
                                         weight: FontWeight.w500,
@@ -287,7 +294,7 @@ class VocabularyDeckTopBar extends StatelessWidget {
                                   ),
                                   AppSpacing.gapW10,
                                   Text(
-                                    'Lịch sử ôn từ',
+                                    context.tr('vocabulary.history.title'),
                                     style: designText(
                                       AppTextSizes.base,
                                       weight: FontWeight.w500,
@@ -309,7 +316,9 @@ class VocabularyDeckTopBar extends StatelessWidget {
                                   ),
                                   AppSpacing.gapW10,
                                   Text(
-                                    'Xóa bộ từ',
+                                    context.tr(
+                                      'vocabulary.deckDetail.deleteDeck',
+                                    ),
                                     style: designText(
                                       AppTextSizes.base,
                                       weight: FontWeight.w600,
@@ -422,7 +431,7 @@ class VocabularyDeckHeroHeader extends StatelessWidget {
     final int percent = (progress * 100).round();
     final String pillText = matchedTopic != null && matchedTopic!.titleEn.isNotEmpty
         ? matchedTopic!.titleEn
-        : 'Bộ từ cá nhân';
+        : context.tr('vocabulary.deckDetail.personalDeckTag');
 
     return Padding(
       padding: AppSpacing.fromLTRB(hPad, AppSpacing.sm, hPad, 0),
@@ -464,7 +473,9 @@ class VocabularyDeckHeroHeader extends StatelessWidget {
           ),
           AppSpacing.gapH10,
           Text(
-            deckName.isEmpty ? 'Bộ từ của tôi' : deckName,
+            deckName.isEmpty
+                ? context.tr('vocabulary.deckDetail.title')
+                : deckName,
             textAlign: TextAlign.center,
             style: learningDetailTitleStyle(context),
           ),
@@ -485,7 +496,7 @@ class VocabularyDeckHeroHeader extends StatelessWidget {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          'Tiến độ ghi nhớ',
+                          context.tr('vocabulary.deckDetail.memoryProgress'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: designText(
@@ -497,7 +508,14 @@ class VocabularyDeckHeroHeader extends StatelessWidget {
                       ),
                       AppSpacing.gapW8,
                       Text(
-                        '$rememberedWords/$totalWords đã nhớ · $percent%',
+                        context.tr(
+                          'vocabulary.deckDetail.rememberedPercent',
+                          args: <String, Object?>{
+                            'remembered': rememberedWords,
+                            'total': totalWords,
+                            'percent': percent,
+                          },
+                        ),
                         style: designText(
                           AppTextSizes.sm,
                           weight: FontWeight.w700,
@@ -563,7 +581,7 @@ class VocabularyDeckMetaBar extends StatelessWidget {
     final bool addEnabled = onAddWord != null;
 
     final Widget addButton = Tooltip(
-      message: 'Thêm từ',
+      message: context.tr('vocabulary.deckDetail.addWord'),
       child: Material(
         color: addEnabled ? AppColors.primary600 : AppColors.grey200,
         borderRadius: AppRadius.buttonRadius,
@@ -587,7 +605,9 @@ class VocabularyDeckMetaBar extends StatelessWidget {
                   ),
                   AppSpacing.gapW4,
                   Text(
-                    isNarrow ? 'Thêm' : 'Thêm từ',
+                    isNarrow
+                        ? context.tr('vocabulary.deckDetail.addShort')
+                        : context.tr('vocabulary.deckDetail.addWord'),
                     style: designText(
                       AppTextSizes.sm,
                       weight: FontWeight.w700,
@@ -668,16 +688,16 @@ class VocabularyDeckEmptyCard extends StatelessWidget {
           AppSpacing.gapH12,
           Text(
             hasFilter
-                ? 'Không tìm thấy từ phù hợp'
-                : 'Bộ từ chưa có từ vựng nào',
+                ? context.tr('vocabulary.curated.noMatchingWords')
+                : context.tr('vocabulary.deckDetail.emptyTitle'),
             style: designHeading(15.5),
             textAlign: TextAlign.center,
           ),
           AppSpacing.gapH6,
           Text(
             hasFilter
-                ? 'Thử từ khóa khác hoặc chuyển về bộ lọc "Tất cả".'
-                : 'Thêm từ mới hoặc lưu từ các chủ đề gợi ý để bắt đầu luyện tập.',
+                ? context.tr('vocabulary.curated.tryAnotherKeyword')
+                : context.tr('vocabulary.deckDetail.emptySubtitle'),
             style: designText(
               AppTextSizes.mdSm,
               color: AppColors.grey600,
@@ -689,7 +709,9 @@ class VocabularyDeckEmptyCard extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 220),
             child: CustomAppButton(
-              text: hasFilter ? 'Đặt lại bộ lọc' : 'Thêm từ đầu tiên',
+              text: hasFilter
+                  ? context.tr('vocabulary.deckDetail.resetFilter')
+                  : context.tr('vocabulary.deckDetail.addFirstWord'),
               fontSize: 14.5,
               icon: Icon(
                 hasFilter ? Icons.refresh_rounded : Icons.add_rounded,
@@ -737,7 +759,9 @@ class VocabularyDeckBottomDock extends StatelessWidget {
           ),
           child: CustomAppButton(
             key: const Key('vocabularyStartReview'),
-            text: hasActiveAttempt ? 'Tiếp tục học' : 'Luyện tập',
+            text: hasActiveAttempt
+                ? context.tr('vocabulary.collection.continueLearning')
+                : context.tr('vocabulary.deckDetail.practice'),
             icon: Icon(
               hasActiveAttempt
                   ? Icons.play_circle_outline_rounded

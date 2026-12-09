@@ -10,7 +10,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
       enabled: !_saving,
       itemKeyBuilder: (lvl) => ValueKey('cefr-chip-$lvl'),
       labelBuilder: (lvl) => lvl,
-      semanticLabelBuilder: cefrLabelWithDescriptor,
+      semanticLabelBuilder: (lvl) => cefrLabelWithDescriptor(lvl, context.l10n),
       onChanged: (lvl) => _updateState(() {
         _draftCefr = lvl;
         _saveError = null;
@@ -27,8 +27,10 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
       enabled: !_saving,
       itemKeyBuilder: (minutes) => ValueKey('minutes-chip-$minutes'),
       labelBuilder: shortDurationStopLabel,
-      semanticLabelBuilder: (minutes) =>
-          '${formatDailyDurationLabel(minutes)} mỗi ngày',
+      semanticLabelBuilder: (minutes) => context.tr(
+        'profile.goals.dailyDurationSemantic',
+        args: {'duration': formatDailyDurationLabel(minutes)},
+      ),
       onChanged: (minutes) => _updateState(() {
         _draftMinutes = minutes;
         _saveError = null;
@@ -66,7 +68,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
               key: ValueKey('kind-chip-${kinds[i]}'),
               kind: kinds[i],
               glyph: learningKindGlyph(kinds[i]),
-              label: learningKindLabelVi(kinds[i]),
+              label: learningKindLabelVi(kinds[i], context.l10n),
               rank: rankOf(kinds[i]),
               onTap: _saving ? null : () => toggleKind(kinds[i]),
             ),
@@ -90,7 +92,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                   key: ValueKey('kind-chip-$left'),
                   kind: left,
                   glyph: learningKindGlyph(left),
-                  label: learningKindLabelVi(left),
+                  label: learningKindLabelVi(left, context.l10n),
                   rank: rankOf(left),
                   onTap: _saving ? null : () => toggleKind(left),
                 ),
@@ -103,7 +105,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                         key: ValueKey('kind-chip-$right'),
                         kind: right,
                         glyph: learningKindGlyph(right),
-                        label: learningKindLabelVi(right),
+                        label: learningKindLabelVi(right, context.l10n),
                         rank: rankOf(right),
                         onTap: _saving ? null : () => toggleKind(right),
                       ),
@@ -175,7 +177,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                             Semantics(
                               header: true,
                               child: Text(
-                                'Mục tiêu học tập',
+                                context.tr('profile.goals.editTitle'),
                                 style: designHeading(22, color: ProfilePalette.ink)
                                     .copyWith(
                                       fontWeight: FontWeight.w700,
@@ -185,7 +187,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                             ),
                             AppSpacing.gapH4,
                             Text(
-                              'Tự động đồng bộ vào kế hoạch học mỗi ngày',
+                              context.tr('profile.goals.editSubtitle'),
                               style: designText(
                                 AppTextSizes.base,
                                 color: ProfilePalette.muted,
@@ -198,7 +200,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                       AppSpacing.gapW8,
                       IconButton(
                         key: const Key('goalsBackButton'),
-                        tooltip: 'Đóng',
+                        tooltip: context.tr('profile.goals.closeTooltip'),
                         constraints: const BoxConstraints(
                           minWidth: 48,
                           minHeight: 48,
@@ -252,7 +254,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                             AppSpacing.gapH14,
                           ],
                           Text(
-                            'Mục đích học',
+                            context.tr('profile.goals.purposeSection'),
                             style: designHeading(
                               16.5,
                               color: ProfilePalette.ink,
@@ -266,7 +268,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Trình độ mục tiêu',
+                                  context.tr('profile.goals.targetLevelSection'),
                                   style: designHeading(
                                     16.5,
                                     color: ProfilePalette.ink,
@@ -291,7 +293,10 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
                                     child: Text(
-                                      cefrLabelWithDescriptor(_draftCefr),
+                                      cefrLabelWithDescriptor(
+                                        _draftCefr,
+                                        context.l10n,
+                                      ),
                                       key: const Key('goalsCefrBadgeValue'),
                                       style: designText(
                                         AppTextSizes.md,
@@ -313,7 +318,9 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Thời lượng mỗi ngày',
+                                  context.tr(
+                                    'profile.goals.dailyDurationSection',
+                                  ),
                                   style: designHeading(
                                     16.5,
                                     color: ProfilePalette.ink,
@@ -365,7 +372,9 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Nhóm bài ưu tiên',
+                                  context.tr(
+                                    'profile.goals.preferredKindsSection',
+                                  ),
                                   style: designHeading(
                                     16.5,
                                     color: ProfilePalette.ink,
@@ -377,7 +386,14 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    'Đã chọn ${_draftKinds.length}/${allPreferredLearningKinds.length}',
+                                    context.tr(
+                                      'profile.goals.selectedRatio',
+                                      args: {
+                                        'count': _draftKinds.length,
+                                        'total':
+                                            allPreferredLearningKinds.length,
+                                      },
+                                    ),
                                     style:
                                         designText(
                                           AppTextSizes.md,
@@ -406,7 +422,7 @@ extension _LearningGoalsEditSections on _LearningGoalsEditDialogState {
                                           vertical: AppSpacing.xxs,
                                         ),
                                         child: Text(
-                                          'Đặt lại',
+                                          context.tr('profile.goals.resetOrder'),
                                           style: designText(
                                             AppTextSizes.md,
                                             weight: FontWeight.w700,

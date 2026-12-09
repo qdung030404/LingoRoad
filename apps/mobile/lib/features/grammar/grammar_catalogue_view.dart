@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -631,14 +632,14 @@ class _GrammarCatalogueViewState extends State<GrammarCatalogueView>
             ),
             child: Column(
               children: <Widget>[
-                const Text(
-                  'Chưa có dữ liệu cấu trúc ngữ pháp.',
+                Text(
+                  context.tr('grammar.catalogue.emptyData'),
                   style: AppTextStyles.body,
                   textAlign: TextAlign.center,
                 ),
                 AppSpacing.gapMd,
                 CustomAppButton(
-                  text: 'Tải lại',
+                  text: context.tr('grammar.catalogue.reload'),
                   isSecondary: true,
                   onPressed: () => ctrl.load(force: true),
                 ),

@@ -346,7 +346,9 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                                   AppSpacing.gapW8,
                                   Expanded(
                                     child: Text(
-                                      'Tải gói từ điển Anh ↔ Việt để tra từ & dịch câu không cần mạng',
+                                      context.tr(
+                                        'vocabulary.wordsTab.offlineDictBanner',
+                                      ),
                                       style: designText(
                                         AppTextSizes.smPlus,
                                         weight: FontWeight.w600,
@@ -418,7 +420,12 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
-                              'Từ đã lưu (${_matchedWords.length})',
+                              context.tr(
+                                'vocabulary.wordsTab.savedWordsCount',
+                                args: <String, Object?>{
+                                  'count': _matchedWords.length,
+                                },
+                              ),
                               style: designText(
                                 AppTextSizes.mdSm,
                                 weight: FontWeight.w700,
@@ -569,7 +576,10 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                       child: Padding(
                         padding: AppSpacing.bottom8,
                         child: Text(
-                          'Bộ từ (${decks.length})',
+                          context.tr(
+                            'vocabulary.wordsTab.decksCount',
+                            args: <String, Object?>{'count': decks.length},
+                          ),
                           style: designText(
                             AppTextSizes.mdSm,
                             weight: FontWeight.w700,
@@ -597,7 +607,9 @@ class _VocabularyWordsTabState extends State<VocabularyWordsTab> {
                     SliverToBoxAdapter(
                       child: TextButton(
                         onPressed: loading ? null : () => load(more: true),
-                        child: const Text('Xem thêm bộ từ'),
+                        child: Text(
+                          context.tr('vocabulary.wordsTab.loadMoreDecks'),
+                        ),
                       ),
                     ),
                 ],

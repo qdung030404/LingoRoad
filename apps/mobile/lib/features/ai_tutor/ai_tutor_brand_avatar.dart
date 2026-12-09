@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -129,19 +130,47 @@ IconData iconForTutorSuggestion(TutorSuggestion s) {
   };
 }
 
-String _subtitleForBentoSuggestion(TutorSuggestion s) {
-  if (s.id == 'recent_lookup_drill') {
-    return 'Ôn ngay các từ bạn vừa tra từ điển';
+String localizedTutorSuggestionLabel(
+  BuildContext context,
+  TutorSuggestion s,
+) {
+  if (s.quickAction == 'REVIEW_YESTERDAY') {
+    const String yesterdayPrefix = 'Ôn bài hôm qua:';
+    if (s.label.startsWith(yesterdayPrefix)) {
+      final String title = s.label.substring(yesterdayPrefix.length).trim();
+      final String base = context.tr('ai_tutor.suggestions.reviewYesterdayLabel');
+      return title.isEmpty ? base : '$base: $title';
+    }
+    if (s.label.trim() == 'Kiểm tra bài gần đây') {
+      return context.tr('ai_tutor.suggestions.reviewRecentLabel');
+    }
+    return context.tr('ai_tutor.suggestions.reviewYesterdayLabel');
   }
   return switch (s.quickAction) {
-    'REVIEW_YESTERDAY' => 'Làm mini-quiz củng cố bài cũ',
-    'LESSON_RECOMMEND' => 'Gợi ý bài học hợp trình độ',
-    'VOCAB_EXPLAIN' => 'Tra nghĩa, phiên âm & ví dụ',
-    'PRACTICE_PROMPT' => 'Đề luyện theo chuẩn CEFR',
-    'FSRS_STORY_DRILL' => 'Ghép từ khó nhớ thành truyện ngắn',
-    'DECK_GENERATE' => 'Tạo & lưu nhanh cả bộ từ mới',
-    'TRANSLATE_DRILL' => 'Dịch câu Việt → Anh & sửa tự nhiên',
-    'TEXT_ROLEPLAY' => 'Nhắn tin đóng vai có gợi ý mẫu',
+    'FSRS_STORY_DRILL' => context.tr('ai_tutor.suggestions.fsrsStoryLabel'),
+    'DECK_GENERATE' => context.tr('ai_tutor.suggestions.deckGenerateLabel'),
+    'TRANSLATE_DRILL' => context.tr('ai_tutor.suggestions.translateDrillLabel'),
+    'TEXT_ROLEPLAY' => context.tr('ai_tutor.suggestions.textRoleplayLabel'),
+    'LESSON_RECOMMEND' => context.tr('ai_tutor.suggestions.lessonRecommendLabel'),
+    'VOCAB_EXPLAIN' => context.tr('ai_tutor.suggestions.vocabExplainLabel'),
+    'PRACTICE_PROMPT' => context.tr('ai_tutor.suggestions.practicePromptLabel'),
+    _ => s.label,
+  };
+}
+
+String _subtitleForBentoSuggestion(BuildContext context, TutorSuggestion s) {
+  if (s.id == 'recent_lookup_drill') {
+    return context.tr('ai_tutor.welcome.bentoRecentLookup');
+  }
+  return switch (s.quickAction) {
+    'REVIEW_YESTERDAY' => context.tr('ai_tutor.welcome.bentoReviewYesterday'),
+    'LESSON_RECOMMEND' => context.tr('ai_tutor.welcome.bentoLessonRecommend'),
+    'VOCAB_EXPLAIN' => context.tr('ai_tutor.welcome.bentoVocabExplain'),
+    'PRACTICE_PROMPT' => context.tr('ai_tutor.welcome.bentoPracticePrompt'),
+    'FSRS_STORY_DRILL' => context.tr('ai_tutor.welcome.bentoFsrsStory'),
+    'DECK_GENERATE' => context.tr('ai_tutor.welcome.bentoDeckGenerate'),
+    'TRANSLATE_DRILL' => context.tr('ai_tutor.welcome.bentoTranslateDrill'),
+    'TEXT_ROLEPLAY' => context.tr('ai_tutor.welcome.bentoTextRoleplay'),
     _ => s.prompt,
   };
 }
@@ -172,13 +201,16 @@ class AiTutorWelcomeHeroBento extends StatelessWidget {
           const AiTutorBrandAvatar(size: 68, showHeroRing: true),
           AppSpacing.gapH14,
           Text(
-            'Chào bạn! Mình là LingoRoad',
+            context.tr('ai_tutor.welcome.greeting'),
             textAlign: TextAlign.center,
             style: designHeading(18, color: AppColors.grey900),
           ),
           AppSpacing.gapH6,
           Text(
-            'Hỏi từ vựng, cấu trúc ngữ pháp hoặc chọn nhanh gợi ý phù hợp trình độ $cefr bên dưới để bắt đầu.',
+            context.tr(
+              'ai_tutor.welcome.intro',
+              args: {'cefr': cefr},
+            ),
             textAlign: TextAlign.center,
             style: designText(13.5, color: AppColors.grey700, height: 1.45),
           ),
@@ -258,7 +290,7 @@ class _BentoSuggestionTile extends StatelessWidget {
               ),
               AppSpacing.gapH10,
               Text(
-                suggestion.label,
+                localizedTutorSuggestionLabel(context, suggestion),
                 style: designText(
                   14,
                   weight: FontWeight.w700,
@@ -268,7 +300,7 @@ class _BentoSuggestionTile extends StatelessWidget {
               ),
               AppSpacing.gapH4,
               Text(
-                _subtitleForBentoSuggestion(suggestion),
+                _subtitleForBentoSuggestion(context, suggestion),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: designText(12, color: AppColors.grey600, height: 1.35),
@@ -413,7 +445,10 @@ class AiTutorScreenContextBanner extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Đang xem: $screenLabel',
+                          context.tr(
+                            'ai_tutor.banner.viewingScreen',
+                            args: {'screenLabel': screenLabel},
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: designText(
@@ -424,7 +459,7 @@ class AiTutorScreenContextBanner extends StatelessWidget {
                         ),
                         AppSpacing.gapH1,
                         Text(
-                          'Chạm để hỏi nhanh chủ điểm này',
+                          context.tr('ai_tutor.banner.tapToAsk'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: designText(

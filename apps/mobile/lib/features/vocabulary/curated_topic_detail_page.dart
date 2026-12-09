@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -25,33 +26,30 @@ part 'curated_topic_save_sheet.dart';
 String _normalizePosGroup(String? raw) {
   final String clean = raw?.trim().toLowerCase() ?? '';
   if (clean.isEmpty) return '';
-  if (clean == 'noun' || clean == 'n' || clean == 'danh từ') return 'Danh từ';
-  if (clean == 'verb' || clean == 'v' || clean == 'động từ') return 'Động từ';
+  if (clean == 'noun' || clean == 'n' || clean == 'danh từ') {
+    return AppLocalizations.current.tr('vocabulary.pos.noun');
+  }
+  if (clean == 'verb' || clean == 'v' || clean == 'động từ') {
+    return AppLocalizations.current.tr('vocabulary.pos.verb');
+  }
   if (clean == 'adjective' || clean == 'adj' || clean == 'tính từ') {
-    return 'Tính từ';
+    return AppLocalizations.current.tr('vocabulary.pos.adjective');
   }
   if (clean == 'adverb' || clean == 'adv' || clean == 'trạng từ') {
-    return 'Trạng từ';
+    return AppLocalizations.current.tr('vocabulary.pos.adverb');
   }
   if (clean == 'preposition' || clean == 'prep' || clean == 'giới từ') {
-    return 'Giới từ';
+    return AppLocalizations.current.tr('vocabulary.pos.preposition');
   }
   return raw!.trim();
 }
 
 int _posSortRank(String label) {
-  switch (label) {
-    case 'Danh từ':
-      return 0;
-    case 'Động từ':
-      return 1;
-    case 'Tính từ':
-      return 2;
-    case 'Trạng từ':
-      return 3;
-    default:
-      return 4;
-  }
+  if (label == AppLocalizations.current.tr('vocabulary.pos.noun')) return 0;
+  if (label == AppLocalizations.current.tr('vocabulary.pos.verb')) return 1;
+  if (label == AppLocalizations.current.tr('vocabulary.pos.adjective')) return 2;
+  if (label == AppLocalizations.current.tr('vocabulary.pos.adverb')) return 3;
+  return 4;
 }
 
 class CuratedTopicDetailPage extends StatefulWidget {
@@ -147,7 +145,11 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
         return rankDiff != 0 ? rankDiff : a.compareTo(b);
       });
     _posTabs = <CuratedPosFilterTab>[
-      CuratedPosFilterTab(key: 'ALL', label: 'Tất cả', count: _words.length),
+      CuratedPosFilterTab(
+        key: 'ALL',
+        label: AppLocalizations.current.tr('common.actions.all'),
+        count: _words.length,
+      ),
       for (final String pos in orderedKeys)
         CuratedPosFilterTab(key: pos, label: pos, count: counts[pos]!),
     ];
@@ -271,7 +273,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(VocabularyTtsHelper.unavailableMessage),
             ),
           );
@@ -284,7 +286,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
     if (!ctrl.active) {
       previewMessage(
         context,
-        'Vui lòng đăng nhập để lưu từ vào bộ từ cá nhân.',
+        context.tr('vocabulary.curated.loginToBookmark'),
       );
       return;
     }
@@ -315,10 +317,13 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
           setState(() => _bookmarkedWordIds.add(wordId));
           showAppFeedback(
             context,
-            'Đã lưu “$eng”',
+            context.tr(
+              'vocabulary.curated.savedSingleWord',
+              args: <String, Object?>{'word': eng},
+            ),
             icon: Icons.check_circle_outline_rounded,
             success: true,
-            actionLabel: 'Mở bộ từ',
+            actionLabel: context.tr('vocabulary.curated.openDeck'),
             onAction: widget.onOpenDeck != null
                 ? () => widget.onOpenDeck!(deckId)
                 : null,
@@ -346,10 +351,15 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
           res['importedWordsCount'] ?? widget.topic['totalWords'];
       showAppFeedback(
         context,
-        res['alreadySaved'] == true ? 'Bộ từ đã được lưu' : 'Đã lưu $count từ',
+        res['alreadySaved'] == true
+            ? context.tr('vocabulary.curated.alreadySaved')
+            : context.tr(
+                'vocabulary.curated.savedWordsCount',
+                args: <String, Object?>{'count': count},
+              ),
         icon: Icons.check_circle_outline_rounded,
         success: true,
-        actionLabel: 'Mở bộ từ',
+        actionLabel: context.tr('vocabulary.curated.openDeck'),
         onAction: deckId != null && widget.onOpenDeck != null
             ? () => widget.onOpenDeck!(deckId)
             : null,
@@ -374,7 +384,10 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
         int.tryParse(widget.topic['totalWords']?.toString() ?? '') ??
         _words.length;
     final int displayTotal = _words.isNotEmpty ? _words.length : reportedTotal;
-    final String countBadgeLabel = '$displayTotal từ';
+    final String countBadgeLabel = context.tr(
+      'common.shared.wordCount',
+      args: <String, Object?>{'count': displayTotal},
+    );
 
     final bool canPop = Navigator.of(context).canPop();
     final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
@@ -533,15 +546,21 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                           children: <Widget>[
                             Text(
                               hasFilter
-                                  ? 'Không tìm thấy từ phù hợp'
-                                  : 'Chưa có từ nào trong chủ đề này.',
+                                  ? context.tr(
+                                      'vocabulary.curated.noMatchingWords',
+                                    )
+                                  : context.tr(
+                                      'vocabulary.curated.noWordsInTopic',
+                                    ),
                               style: designHeading(AppTextSizes.lg),
                               textAlign: TextAlign.center,
                             ),
                             if (hasFilter) ...<Widget>[
                               AppSpacing.gapH6,
                               Text(
-                                'Thử từ khóa khác hoặc chuyển về bộ lọc "Tất cả".',
+                                context.tr(
+                                  'vocabulary.curated.tryAnotherKeyword',
+                                ),
                                 style: designText(
                                   AppTextSizes.mdSm,
                                   color: AppColors.grey600,
@@ -655,7 +674,7 @@ class _CuratedTopicDetailPageState extends State<CuratedTopicDetailPage> {
                         scrolled: isScrolled,
                         title: isScrolled && titleVi.isNotEmpty
                             ? titleVi
-                            : 'Chi tiết từ vựng',
+                            : context.tr('vocabulary.curated.detailTitle'),
                         badgeLabel: countBadgeLabel,
                         onBack: canPop
                             ? () => Navigator.of(context).maybePop()

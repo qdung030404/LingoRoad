@@ -139,7 +139,15 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
     final int goal = _is7d
         ? (count > 0 ? widget.days7[idx].goalMinutes : 15)
         : (count > 0 ? widget.weeks4[idx].goalMinutes : 105);
-    final String goalLabel = 'Mục tiêu ${goal}p${_is7d ? '/ngày' : '/7 ngày'}';
+    final String goalLabel = _is7d
+        ? context.tr(
+            'learning.progress.rhythmGoalPerDay',
+            args: <String, Object?>{'goal': goal},
+          )
+        : context.tr(
+            'learning.progress.rhythmGoalPer7Days',
+            args: <String, Object?>{'goal': goal},
+          );
 
     final List<_RhythmBarDatum> bars = _is7d
         ? [
@@ -169,8 +177,8 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
               ),
           ];
 
-    String detailTitle = 'Chưa có dữ liệu';
-    String detailSub = '0 bài · Chưa có dữ liệu thời lượng';
+    String detailTitle = context.tr('learning.progress.noData');
+    String detailSub = context.tr('learning.progress.heatmapZeroNoDuration');
     String metricStr = '—';
     Color metricColor = ProgressPalette.inkSecondary;
 
@@ -179,26 +187,36 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
         final sel = widget.days7[idx];
         final bool hasAct = sel.lessons > 0 || sel.hasActivity;
         detailTitle =
-            '${sel.weekdayLabel}, ${sel.dateShort}${sel.isToday ? ' · Hôm nay' : ''}';
+            '${sel.weekdayLabel}, ${sel.dateShort}${sel.isToday ? ' · ${context.tr('learning.progress.today')}' : ''}';
         if (!sel.measured) {
           if (hasAct) {
-            detailSub =
-                '${math.max(1, sel.lessons)} hoạt động · Chưa có dữ liệu thời lượng';
-            metricStr = 'Chưa đo phút';
+            detailSub = context.tr(
+              'learning.progress.heatmapActivitiesNoDuration',
+              args: <String, Object?>{'count': math.max(1, sel.lessons)},
+            );
+            metricStr = context.tr('learning.progress.unmeasuredMinutes');
             metricColor = ProgressPalette.emerald700;
           } else {
-            detailSub = '0 bài · Chưa có dữ liệu thời lượng';
+            detailSub = context.tr('learning.progress.heatmapZeroNoDuration');
             metricStr = '—';
             metricColor = ProgressPalette.inkSecondary;
           }
         } else if (sel.goalMet || sel.minutes >= sel.goalMinutes) {
-          detailSub = '${sel.lessons} bài · Đạt mục tiêu';
-          metricStr = '${sel.minutes} phút';
+          detailSub = context.tr(
+            'learning.progress.heatmapLessonsGoalMet',
+            args: <String, Object?>{'count': sel.lessons},
+          );
+          metricStr = context.tr(
+            'learning.progress.minutesValue',
+            args: <String, Object?>{'minutes': sel.minutes},
+          );
           metricColor = ProgressPalette.emerald700;
         } else if (sel.minutes == 0 && hasAct) {
-          detailSub =
-              '${math.max(1, sel.lessons)} hoạt động · Có học (chưa đo phút)';
-          metricStr = '<1 phút';
+          detailSub = context.tr(
+            'learning.progress.heatmapActivitiesUnderMin',
+            args: <String, Object?>{'count': math.max(1, sel.lessons)},
+          );
+          metricStr = context.tr('learning.progress.lessThanOneMinute');
           metricColor = ProgressPalette.emerald700;
         } else if (sel.minutes > 0) {
           final missing = math.max(1, sel.goalMinutes - sel.minutes);
@@ -208,23 +226,46 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                   defaultGoal != null &&
                   defaultGoal > 0 &&
                   defaultGoal != sel.goalMinutes
-              ? ' · Mặc định ${defaultGoal}p'
+              ? ' · ${context.tr('learning.progress.rhythmDefaultGoal', args: <String, Object?>{'goal': defaultGoal})}'
               : '';
-          detailSub = '${sel.lessons} bài · Thiếu $missing phút$overrideSuffix';
-          metricStr = '${sel.minutes} phút';
+          detailSub =
+              '${context.tr('learning.progress.rhythmMissingMinutes', args: <String, Object?>{'lessons': sel.lessons, 'missing': missing})}$overrideSuffix';
+          metricStr = context.tr(
+            'learning.progress.minutesValue',
+            args: <String, Object?>{'minutes': sel.minutes},
+          );
           metricColor = ProgressPalette.warningInk;
         } else {
-          detailSub = '${sel.lessons} bài · Không học';
-          metricStr = '0 phút';
+          detailSub = context.tr(
+            'learning.progress.heatmapLessonsNoStudy',
+            args: <String, Object?>{'count': sel.lessons},
+          );
+          metricStr = context.tr(
+            'learning.progress.minutesValue',
+            args: <String, Object?>{'minutes': 0},
+          );
           metricColor = ProgressPalette.inkSecondary;
         }
       } else {
         final sel = widget.weeks4[idx];
-        detailTitle = sel.label == '7 ngày qua'
-            ? '7 ngày qua'
-            : 'Chu kỳ ${sel.label}';
-        detailSub = '${sel.activeDays}/7 ngày · ${sel.lessons} bài';
-        metricStr = '${sel.minutes} phút';
+        detailTitle = sel.label == context.tr('learning.progress.last7Days') ||
+                sel.label == '7 ngày qua'
+            ? context.tr('learning.progress.last7Days')
+            : context.tr(
+                'learning.progress.rhythmCycleLabel',
+                args: <String, Object?>{'label': sel.label},
+              );
+        detailSub = context.tr(
+          'learning.progress.rhythmCycleSub',
+          args: <String, Object?>{
+            'days': sel.activeDays,
+            'lessons': sel.lessons,
+          },
+        );
+        metricStr = context.tr(
+          'learning.progress.minutesValue',
+          args: <String, Object?>{'minutes': sel.minutes},
+        );
         if (sel.minutes >= sel.goalMinutes) {
           metricColor = ProgressPalette.emerald700;
         } else if (sel.minutes > 0) {
@@ -242,10 +283,13 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
         ) ||
         widget.weeks4.any((w) => w.minutes > 0 || w.activeDays > 0);
     final String avgHeaderLabel = widget.avgMinutesPerDay >= 1
-        ? 'TB ${widget.avgMinutesPerDay} phút/ngày'
+        ? context.tr(
+            'learning.progress.rhythmAvgPerDay',
+            args: <String, Object?>{'minutes': widget.avgMinutesPerDay},
+          )
         : hasRecordedTime
-        ? '<1 phút/ngày'
-        : '0 phút/ngày';
+        ? context.tr('learning.progress.rhythmAvgUnderOne')
+        : context.tr('learning.progress.rhythmAvgZero');
 
     final bool has7dSeconds =
         _is7d && widget.days7.any((d) => d.activeSeconds != null);
@@ -282,11 +326,23 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
         effectiveTrackedInRange > 0 &&
         effectiveTrackedInRange < totalDaysInRange;
     final String activeDaysValue = useTrackedDenominator
-        ? '$activeDaysInRange ngày'
-        : '$activeDaysInRange/$totalDaysInRange ngày';
+        ? context.tr(
+            'learning.progress.daysValue',
+            args: <String, Object?>{'days': activeDaysInRange},
+          )
+        : context.tr(
+            'learning.progress.daysFraction',
+            args: <String, Object?>{
+              'active': activeDaysInRange,
+              'total': totalDaysInRange,
+            },
+          );
     final String activeDaysSublabel = useTrackedDenominator
-        ? 'có dữ liệu $effectiveTrackedInRange ngày'
-        : 'có hoạt động';
+        ? context.tr(
+            'learning.progress.rhythmTrackedDaysSub',
+            args: <String, Object?>{'days': effectiveTrackedInRange},
+          )
+        : context.tr('learning.progress.rhythmHasActivitySub');
 
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
     final int? profileDefaultGoal = widget.defaultGoalMinutes;
@@ -296,8 +352,14 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
         profileDefaultGoal > 0 &&
         profileDefaultGoal != goal;
     final String goalInfoText = _is7d
-        ? 'Cách tính MT 7 ngày ($totalRangeGoal phút): Cộng dồn mục tiêu từng ngày đã lưu trong 7 ngày qua. Đường nét đứt thể hiện mục tiêu của ngày đang chọn ($goal phút/ngày).${hasCustomGoalNote ? ' Mục tiêu mặc định trong Hồ sơ hiện là $profileDefaultGoal phút/ngày.' : ''}${has7dSeconds && totalRangeMinutes != sumRounded7d ? ' Tổng 7 ngày tính từ tổng giây thực học để khớp Trang chủ; mỗi cột ngày làm tròn theo phút.' : ''}'
-        : 'Cách tính MT 28 ngày ($totalRangeGoal phút): Cộng dồn mục tiêu của 4 chu kỳ 7 ngày gần nhất. Đường nét đứt thể hiện mục tiêu của chu kỳ đang chọn ($goal phút/7 ngày).';
+        ? '${context.tr('learning.progress.rhythmGoalInfo7d', args: <String, Object?>{'totalGoal': totalRangeGoal, 'goal': goal})}${hasCustomGoalNote ? ' ${context.tr('learning.progress.rhythmGoalInfoCustom', args: <String, Object?>{'defaultGoal': profileDefaultGoal})}' : ''}${has7dSeconds && totalRangeMinutes != sumRounded7d ? ' ${context.tr('learning.progress.rhythmGoalInfoSecondsNote')}' : ''}'
+        : context.tr(
+            'learning.progress.rhythmGoalInfo28d',
+            args: <String, Object?>{
+              'totalGoal': totalRangeGoal,
+              'goal': goal,
+            },
+          );
 
     return ProgressSurfaceCard(
       key: const Key('progressRhythmCard'),
@@ -305,7 +367,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProgressCardHeader(
-            title: 'Thời gian học',
+            title: context.tr('learning.progress.rhythmTitle'),
             icon: Icons.schedule_rounded,
             trailing: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: narrow ? 136 : 190),
@@ -325,8 +387,8 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
           _MiniSlidingTabs(
             leftKey: const Key('progressRhythm7d'),
             rightKey: const Key('progressRhythm4w'),
-            leftLabel: '7 ngày qua',
-            rightLabel: '28 ngày qua',
+            leftLabel: context.tr('learning.progress.last7Days'),
+            rightLabel: context.tr('learning.progress.last28Days'),
             selectedIndex: _is7d ? 0 : 1,
             reduceMotion: reduceMotion,
             onSelected: (i) => _switchMode(i == 0),
@@ -338,9 +400,17 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
               children: [
                 Expanded(
                   child: _RhythmCompactStatCell(
-                    label: _is7d ? 'Tổng 7 ngày' : 'Tổng 28 ngày',
-                    value: '$totalRangeMinutes phút',
-                    sublabel: 'MT $totalRangeGoal phút',
+                    label: _is7d
+                        ? context.tr('learning.progress.rhythmTotal7d')
+                        : context.tr('learning.progress.rhythmTotal28d'),
+                    value: context.tr(
+                      'learning.progress.minutesValue',
+                      args: <String, Object?>{'minutes': totalRangeMinutes},
+                    ),
+                    sublabel: context.tr(
+                      'learning.progress.rhythmGoalSub',
+                      args: <String, Object?>{'minutes': totalRangeGoal},
+                    ),
                     narrow: narrow,
                     numberAccentColor: totalRangeMinutes > 0
                         ? ProgressPalette.emerald700
@@ -350,7 +420,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                 AppSpacing.gapW(narrow ? 8 : 10),
                 Expanded(
                   child: _RhythmCompactStatCell(
-                    label: 'Ngày học',
+                    label: context.tr('learning.progress.rhythmStudyDays'),
                     value: activeDaysValue,
                     sublabel: activeDaysSublabel,
                     narrow: narrow,
@@ -362,9 +432,12 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                 AppSpacing.gapW(narrow ? 8 : 10),
                 Expanded(
                   child: _RhythmCompactStatCell(
-                    label: 'Chuỗi ngày',
-                    value: '${widget.streakDays} ngày',
-                    sublabel: 'liên tiếp có học',
+                    label: context.tr('learning.progress.rhythmStreak'),
+                    value: context.tr(
+                      'learning.progress.daysValue',
+                      args: <String, Object?>{'days': widget.streakDays},
+                    ),
+                    sublabel: context.tr('learning.progress.rhythmConsecutive'),
                     narrow: narrow,
                     numberAccentColor: widget.streakDays > 0
                         ? ProgressPalette.amberAccent
@@ -381,7 +454,10 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
               final Widget goalBadge = Semantics(
                 button: true,
                 toggled: _showGoalInfo,
-                label: '$goalLabel, xem cách tính mục tiêu',
+                label: context.tr(
+                  'learning.progress.rhythmGoalInfoSemantic',
+                  args: <String, Object?>{'goalLabel': goalLabel},
+                ),
                 child: Material(
                   color: ProgressPalette.amberBg,
                   shape: StadiumBorder(
@@ -432,18 +508,18 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                   ),
                 ),
               );
-              const Widget legendRow = Row(
+              final Widget legendRow = Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _LegendSwatch(
                     color: ProgressPalette.emerald700,
-                    label: 'Đạt mục tiêu',
+                    label: context.tr('learning.progress.goalMet'),
                   ),
                   AppSpacing.gapW8,
                   _LegendSwatch(
                     color: ProgressPalette.emerald100,
                     borderColor: ProgressPalette.emerald200,
-                    label: 'Có học',
+                    label: context.tr('learning.progress.studied'),
                   ),
                 ],
               );
@@ -501,7 +577,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                           ),
                           Semantics(
                             button: true,
-                            label: 'Đóng giải thích mục tiêu',
+                            label: context.tr('learning.progress.rhythmCloseGoalInfo'),
                             child: Material(
                               color: AppColors.transparent,
                               shape: const CircleBorder(),
@@ -562,7 +638,7 @@ class _ProgressRhythmCardState extends State<ProgressRhythmCard>
                                 button: true,
                                 selected: i == idx,
                                 label:
-                                    '${bars[i].label}: ${!bars[i].measured && !bars[i].hasActivity ? 'Chưa có dữ liệu' : '${bars[i].minutes} phút'}',
+                                    '${bars[i].label}: ${!bars[i].measured && !bars[i].hasActivity ? context.tr('learning.progress.noData') : context.tr('learning.progress.minutesValue', args: <String, Object?>{'minutes': bars[i].minutes})}',
                                 child: GestureDetector(
                                   key: ValueKey('rhythmBar_$i'),
                                   behavior: HitTestBehavior.opaque,

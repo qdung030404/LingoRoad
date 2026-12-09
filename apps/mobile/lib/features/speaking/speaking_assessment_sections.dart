@@ -58,30 +58,38 @@ class SpeakingContentAssessment extends StatelessWidget {
       children: [
         if (circularHeading)
           AssessmentCircleHeading(
-            title: 'Nội dung',
+            title: context.tr('speaking.assessment.contentTitle'),
             value: data['overall'],
             circleKey: 'content-score-circle',
           )
         else
-          learningHeading('Nội dung bài nói', size: 20),
+          learningHeading(
+            context.tr('speaking.assessment.contentSpeakingTitle'),
+            size: 20,
+          ),
         if (status != 'succeeded')
           learningBody(
             status == 'insufficient_data'
-                ? 'Hãy nói ít nhất 10 giây và khoảng 20 từ để nhận phản hồi nội dung.'
+                ? context.tr('speaking.assessment.insufficientContentHint')
                 : status == 'processing'
-                ? 'Đang đánh giá nội dung…'
-                : 'Phản hồi nội dung tạm thời chưa khả dụng.',
+                ? context.tr('speaking.assessment.evaluatingContent')
+                : context.tr('speaking.assessment.contentUnavailable'),
           )
         else ...[
           if (showOverall && !circularHeading)
             Text(
-              'Điểm nội dung ${assessmentScoreText(data['overall'])} / 100',
+              context.tr(
+                'speaking.assessment.contentScoreLine',
+                args: <String, Object?>{
+                  'score': assessmentScoreText(data['overall']),
+                },
+              ),
               style: designHeading(20),
             ),
-          for (final entry in const {
-            'vocabulary': 'Từ vựng',
-            'grammar': 'Ngữ pháp',
-            'topic': 'Đúng chủ đề',
+          for (final entry in {
+            'vocabulary': context.tr('speaking.assessment.vocabulary'),
+            'grammar': context.tr('speaking.assessment.grammar'),
+            'topic': context.tr('speaking.assessment.topicRelevance'),
           }.entries)
             Padding(
               padding: AppSpacing.symmetric(

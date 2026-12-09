@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -40,7 +41,7 @@ class WordCollectionHeader extends StatelessWidget {
           child: Semantics(
             header: true,
             child: Text(
-              'Từ của tôi',
+              context.tr('vocabulary.collection.title'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: designHeading(
@@ -66,7 +67,7 @@ class WordCollectionHeader extends StatelessWidget {
               ),
               child: IconButton.outlined(
                 key: const Key('vocabularyHistory'),
-                tooltip: 'Lịch sử ôn từ',
+                tooltip: context.tr('vocabulary.collection.historyTooltip'),
                 onPressed: onHistory,
                 style: actionStyle,
                 icon: const Icon(Icons.history_rounded, size: 21),
@@ -87,7 +88,7 @@ class WordCollectionHeader extends StatelessWidget {
             ),
             child: IconButton.outlined(
               key: addKey,
-              tooltip: 'Tạo bộ từ',
+              tooltip: context.tr('vocabulary.collection.createDeckTooltip'),
               onPressed: onAdd,
               style: actionStyle,
               icon: const Icon(Icons.add_rounded, size: 22),
@@ -133,7 +134,7 @@ class WordCollectionSearch extends StatelessWidget {
         textInputAction: TextInputAction.search,
         style: designText(14.5),
         decoration: InputDecoration(
-          hintText: 'Tìm bộ từ, từ đã lưu hoặc tra từ điển',
+          hintText: context.tr('vocabulary.collection.searchHint'),
           hintStyle: designText(14, color: AppColors.grey700),
           prefixIcon: const Padding(
             padding: EdgeInsets.only(left: 6),
@@ -148,7 +149,7 @@ class WordCollectionSearch extends StatelessWidget {
             builder: (context, value, _) => value.text.isEmpty
                 ? const SizedBox.shrink()
                 : IconButton(
-                    tooltip: 'Xóa tìm kiếm',
+                    tooltip: context.tr('vocabulary.curated.clearSearch'),
                     icon: const Icon(Icons.close_rounded, size: 19),
                     onPressed: () {
                       controller.clear();
@@ -245,7 +246,12 @@ class WordCollectionTile extends StatelessWidget {
                           runSpacing: 4,
                           children: [
                             Text(
-                              total == 0 ? 'Chưa có từ' : '$total từ',
+                              total == 0
+                                  ? context.tr('vocabulary.collection.noWords')
+                                  : context.tr(
+                                      'common.shared.wordCount',
+                                      args: <String, Object?>{'count': total},
+                                    ),
                               style: designText(
                                 AppTextSizes.mdSm,
                                 color: AppColors.grey700,
@@ -253,7 +259,9 @@ class WordCollectionTile extends StatelessWidget {
                             ),
                             if (inProgress)
                               Text(
-                                'Tiếp tục học',
+                                context.tr(
+                                  'vocabulary.collection.continueLearning',
+                                ),
                                 style: designText(
                                   AppTextSizes.mdSm,
                                   color: AppColors.primary800,
@@ -291,7 +299,13 @@ class WordCollectionTile extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     Text(
-                      'Đã nhớ $remembered/$total',
+                      context.tr(
+                        'vocabulary.collection.rememberedProgress',
+                        args: <String, Object?>{
+                          'remembered': remembered,
+                          'total': total,
+                        },
+                      ),
                       style: designText(
                         AppTextSizes.mdSm,
                         color: AppColors.primary800,
@@ -308,7 +322,14 @@ class WordCollectionTile extends StatelessWidget {
                       child: Padding(
                         padding: AppSpacing.chipMdPadding,
                         child: Text(
-                          hasDue ? '$due cần ôn' : 'Đã ôn xong',
+                          hasDue
+                              ? context.tr(
+                                  'vocabulary.collection.dueCount',
+                                  args: <String, Object?>{'count': due},
+                                )
+                              : context.tr(
+                                  'vocabulary.collection.allReviewed',
+                                ),
                           style: designText(
                             AppTextSizes.mdSm,
                             color: hasDue
@@ -350,14 +371,16 @@ class WordCollectionEmpty extends StatelessWidget {
           size: 32,
         ),
         Text(
-          searching ? 'Không tìm thấy kết quả' : 'Chưa có bộ từ',
+          searching
+              ? context.tr('vocabulary.collection.emptySearchTitle')
+              : context.tr('vocabulary.collection.emptyTitle'),
           textAlign: TextAlign.center,
           style: designText(17, weight: FontWeight.w700),
         ),
         Text(
           searching
-              ? 'Thử tìm theo tên bộ từ, từ tiếng Anh hoặc nghĩa tiếng Việt.'
-              : 'Tạo bộ từ bằng nút + để bắt đầu.',
+              ? context.tr('vocabulary.collection.emptySearchSubtitle')
+              : context.tr('vocabulary.collection.emptySubtitle'),
           textAlign: TextAlign.center,
           style: designText(AppTextSizes.base, color: AppColors.grey700),
         ),

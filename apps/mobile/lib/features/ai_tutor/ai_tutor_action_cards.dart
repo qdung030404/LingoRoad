@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -63,22 +64,21 @@ class _TutorDeckDraftCardViewState extends State<TutorDeckDraftCardView> {
         children: [
           Row(
             children: [
-              _badge('Bộ từ gợi ý', AppColors.primary25, AppColors.primary700),
+              _badge(context.tr('ai_tutor.deck.suggestedBadge'), AppColors.primary25, AppColors.primary700),
               AppSpacing.gapW6,
               _badge(
-                'CEFR ${widget.card.cefr}',
+                context.tr('ai_tutor.deck.cefrBadge', args: {'cefr': widget.card.cefr}),
                 AppColors.grey25,
                 AppColors.grey800,
                 AppColors.grey200,
               ),
               const Spacer(),
               Text(
-                '${selectedWords.length}/${widget.card.words.length} từ',
-                style: designText(
-                  12,
-                  weight: FontWeight.w600,
-                  color: AppColors.grey700,
+                context.tr(
+                  'ai_tutor.deck.selectedCount',
+                  args: {'selected': selectedWords.length, 'total': widget.card.words.length},
                 ),
+                style: designText(12, weight: FontWeight.w600, color: AppColors.grey700),
               ),
             ],
           ),
@@ -90,7 +90,7 @@ class _TutorDeckDraftCardViewState extends State<TutorDeckDraftCardView> {
             maxLength: 60,
             style: designHeading(15, color: AppColors.grey900),
             decoration: InputDecoration(
-              labelText: 'Tên bộ từ vựng',
+              labelText: context.tr('ai_tutor.deck.nameLabel'),
               labelStyle: designText(12, color: AppColors.grey600),
               counterText: '',
               isDense: true,
@@ -193,18 +193,14 @@ class _TutorDeckDraftCardViewState extends State<TutorDeckDraftCardView> {
           CustomAppButton(
             key: const Key('tutorDeckDraftSaveButton'),
             text: isSaved
-                ? 'Đã lưu vào bộ: ${widget.savedDeckName}'
+                ? context.tr('ai_tutor.deck.savedToDeck', args: {'deckName': widget.savedDeckName ?? ''})
                 : (widget.isSaving
-                      ? 'Đang tạo bộ từ…'
-                      : 'Lưu ${selectedWords.length} từ vào Từ của tôi'),
+                      ? context.tr('ai_tutor.deck.creating')
+                      : context.tr('ai_tutor.deck.saveWords', args: {'count': selectedWords.length})),
             isSecondary: isSaved,
             borderRadius: AppRadius.pill,
             fontSize: 14,
-            onPressed:
-                isSaved ||
-                    widget.isSaving ||
-                    selectedWords.isEmpty ||
-                    widget.onSaveDeck == null
+            onPressed: isSaved || widget.isSaving || selectedWords.isEmpty || widget.onSaveDeck == null
                 ? null
                 : () {
                     final targetName = _nameCtrl.text.trim().isEmpty
@@ -233,31 +229,35 @@ class TutorScheduleActionCardView extends StatelessWidget {
   final bool isApplying;
   final VoidCallback? onApply;
 
-  static String _skillLabelVi(String kind) => switch (kind.toUpperCase()) {
-    'GRAMMAR' => 'Ngữ pháp',
-    'VOCABULARY' => 'Từ vựng',
-    'READING' => 'Đọc hiểu',
-    'LISTENING' => 'Nghe hiểu',
-    'SPEAKING' => 'Luyện nói',
-    'WRITING' => 'Luyện viết',
-    _ => kind,
-  };
+  static String _skillLabel(BuildContext context, String kind) =>
+      switch (kind.toUpperCase()) {
+        'GRAMMAR' => context.tr('ai_tutor.lessonCard.kindGrammar'),
+        'VOCABULARY' => context.tr('ai_tutor.lessonCard.kindVocabulary'),
+        'READING' => context.tr('ai_tutor.lessonCard.kindReading'),
+        'LISTENING' => context.tr('ai_tutor.lessonCard.kindListening'),
+        'SPEAKING' => context.tr('ai_tutor.lessonCard.kindSpeaking'),
+        'WRITING' => context.tr('ai_tutor.lessonCard.kindWriting'),
+        _ => kind,
+      };
 
   @override
   Widget build(BuildContext context) {
     final chips = <String>[
       if (card.todayGoalMinutes != null)
-        'Hôm nay: ${card.todayGoalMinutes} phút',
+        context.tr('ai_tutor.schedule.todayGoal', args: {'minutes': card.todayGoalMinutes!}),
       if (card.dailyGoalMinutes != null)
-        'Mặc định: ${card.dailyGoalMinutes} phút/ngày',
+        context.tr('ai_tutor.schedule.dailyGoal', args: {'minutes': card.dailyGoalMinutes!}),
       if (card.preferredKinds.isNotEmpty)
-        'Ưu tiên: ${card.preferredKinds.map(_skillLabelVi).join(', ')}',
+        context.tr(
+          'ai_tutor.schedule.preferredKinds',
+          args: {'kinds': card.preferredKinds.map((k) => _skillLabel(context, k)).join(', ')},
+        ),
       if (card.reminderEnabled == false)
-        'Nhắc học: Tắt'
+        context.tr('ai_tutor.schedule.reminderOff')
       else if (card.reminderTime != null)
-        'Nhắc học: ${card.reminderTime}'
+        context.tr('ai_tutor.schedule.reminderTime', args: {'time': card.reminderTime!})
       else if (card.reminderEnabled == true)
-        'Nhắc học: Bật',
+        context.tr('ai_tutor.schedule.reminderOn'),
     ];
 
     return Container(
@@ -283,7 +283,7 @@ class TutorScheduleActionCardView extends StatelessWidget {
               AppSpacing.gapW6,
               Expanded(
                 child: Text(
-                  'Đề xuất điều chỉnh lịch học',
+                  context.tr('ai_tutor.schedule.title'),
                   style: designHeading(15, color: AppColors.grey900),
                 ),
               ),
@@ -314,8 +314,10 @@ class TutorScheduleActionCardView extends StatelessWidget {
           CustomAppButton(
             key: const Key('tutorScheduleApplyButton'),
             text: isApplied
-                ? 'Đã áp dụng thay đổi'
-                : (isApplying ? 'Đang cập nhật…' : 'Áp dụng ngay'),
+                ? context.tr('ai_tutor.schedule.applied')
+                : (isApplying
+                      ? context.tr('ai_tutor.schedule.updating')
+                      : context.tr('ai_tutor.schedule.applyNow')),
             isSecondary: isApplied,
             borderRadius: AppRadius.pill,
             fontSize: 14,
@@ -375,19 +377,31 @@ class TutorWeeklyDigestCardView extends StatelessWidget {
         children: [
           Row(
             children: [
-              _badge('Báo cáo tuần ${card.weekKey}', AppColors.primary25, AppColors.primary700),
+              _badge(
+                context.tr('ai_tutor.digest.weeklyBadge', args: {'weekKey': card.weekKey}),
+                AppColors.primary25,
+                AppColors.primary700,
+              ),
               AppSpacing.gapW6,
-              _badge('Miễn phí quota', AppColors.grey25, AppColors.grey700, AppColors.grey200),
+              _badge(
+                context.tr('ai_tutor.digest.freeQuotaBadge'),
+                AppColors.grey25,
+                AppColors.grey700,
+                AppColors.grey200,
+              ),
             ],
           ),
           AppSpacing.gapSm,
           Row(
             children: [
-              _statBox('${card.totalMinutes}p', '7 ngày qua'),
+              _statBox(
+                context.tr('ai_tutor.digest.minutesShort', args: {'minutes': card.totalMinutes}),
+                context.tr('ai_tutor.digest.pastSevenDays'),
+              ),
               AppSpacing.gapW8,
-              _statBox('${card.completedLessons}', 'Bài học'),
+              _statBox('${card.completedLessons}', context.tr('ai_tutor.digest.lessonsLabel')),
               AppSpacing.gapW8,
-              _statBox('${card.rememberedWords}', 'Từ đã nhớ'),
+              _statBox('${card.rememberedWords}', context.tr('ai_tutor.digest.rememberedWordsLabel')),
             ],
           ),
           AppSpacing.gapSm,
@@ -405,13 +419,8 @@ class TutorWeeklyDigestCardView extends StatelessWidget {
                 borderRadius: AppRadius.cardSm,
               ),
               child: Text(
-                'Gợi ý tuần tới: ${card.focusNextWeekVi}',
-                style: designText(
-                  13,
-                  weight: FontWeight.w600,
-                  color: AppColors.primary900,
-                  height: 1.4,
-                ),
+                context.tr('ai_tutor.digest.nextWeekFocus', args: {'focus': card.focusNextWeekVi}),
+                style: designText(13, weight: FontWeight.w600, color: AppColors.primary900, height: 1.4),
               ),
             ),
           ],

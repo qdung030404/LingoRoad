@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../core/l10n/app_localizations.dart';
+import '../core/l10n/l10n_keys.dart';
 import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
@@ -161,7 +163,8 @@ class FigmaDropdown extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        items[field.value] ?? 'Chọn một mục',
+                        items[field.value] ??
+                            context.tr(L10nKeys.commonActionsSelectItem),
                         style: designText(
                           AppTextSizes.xl,
                           color: onChanged == null

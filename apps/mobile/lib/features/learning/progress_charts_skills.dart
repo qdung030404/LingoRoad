@@ -105,7 +105,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
         ? Semantics(
             button: true,
             toggled: _showRadarInfo,
-            label: 'Giải thích cách đọc biểu đồ Radar',
+            label: context.tr('learning.progress.radarExplainSemantic'),
             child: Material(
               color: _showRadarInfo
                   ? ProgressPalette.petrol
@@ -133,7 +133,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                         ),
                         AppSpacing.gapW5,
                         Text(
-                          'Giải thích',
+                          context.tr('learning.progress.explain'),
                           maxLines: 1,
                           softWrap: false,
                           style: designText(
@@ -153,7 +153,13 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
             ),
           )
         : ProgressTonePill(
-            label: '$practicedScoredCount/${scoredSkills.length} kỹ năng',
+            label: context.tr(
+              'learning.progress.skillsCountPill',
+              args: <String, Object?>{
+                'practiced': practicedScoredCount,
+                'total': scoredSkills.length,
+              },
+            ),
             tone: ProgressPillTone.neutral,
           );
 
@@ -163,7 +169,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProgressCardHeader(
-            title: 'Kỹ năng',
+            title: context.tr('learning.progress.tabSkills'),
             icon: Icons.radar_rounded,
             trailing: headerTrailing,
           ),
@@ -187,7 +193,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                     ),
                     AppSpacing.gapW6,
                     Text(
-                      'Hiện tại',
+                      context.tr('learning.progress.current'),
                       style: designText(
                         12.5,
                         weight: FontWeight.w600,
@@ -211,7 +217,12 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                     ),
                     AppSpacing.gapW6,
                     Text(
-                      'Mục tiêu ${scoredSkills.first.targetScore}%',
+                      context.tr(
+                        'learning.progress.targetScoreLabel',
+                        args: <String, Object?>{
+                          'score': scoredSkills.first.targetScore,
+                        },
+                      ),
                       style: designText(
                         12.5,
                         weight: FontWeight.w600,
@@ -242,7 +253,13 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                           children: [
                             Expanded(
                               child: Text(
-                                'Cách đọc biểu đồ: Điểm mỗi trục là trung bình các bài đã làm trong ứng dụng. Mốc ${scoredSkills.first.targetScore}% là mục tiêu luyện tập nội bộ · không đồng nghĩa đạt chuẩn ${widget.targetCefr}.',
+                                context.tr(
+                                  'learning.progress.radarExplainBody',
+                                  args: <String, Object?>{
+                                    'score': scoredSkills.first.targetScore,
+                                    'cefr': widget.targetCefr,
+                                  },
+                                ),
                                 style: designText(
                                   12.5,
                                   weight: FontWeight.w500,
@@ -253,7 +270,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                             ),
                             Semantics(
                               button: true,
-                              label: 'Đóng giải thích biểu đồ',
+                              label: context.tr('learning.progress.radarExplainClose'),
                               child: Material(
                                 color: AppColors.transparent,
                                 shape: const CircleBorder(),
@@ -302,7 +319,7 @@ class _ProgressSkillsCardState extends State<ProgressSkillsCard>
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Mở biểu đồ Radar khi đủ 5 kỹ năng có điểm',
+                  context.tr('learning.progress.radarUnlockHint'),
                   maxLines: 1,
                   softWrap: false,
                   style: designText(

@@ -1,0 +1,35 @@
+{
+  "api": {
+    "generic": "Có lỗi xảy ra. Vui lòng thử lại.",
+    "network": "Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.",
+    "timeout": "Hệ thống AI xử lý phản hồi quá thời gian chờ (timeout). Vui lòng thử lại.",
+    "streamFallback": "Không thể kết nối luồng phản hồi AI. Đang chuyển sang chế độ chuẩn.",
+    "rateLimited": "Bạn đang thao tác quá nhanh. Vui lòng đợi vài giây rồi thử lại.",
+    "rateLimitedSeconds": "Bạn đang thao tác quá nhanh. Vui lòng đợi {seconds}s rồi thử lại.",
+    "sessionChanged": "Phiên đăng nhập đã thay đổi.",
+    "unauthorized": "Vui lòng đăng nhập lại.",
+    "requestFailed": "Không thể xử lý yêu cầu. Vui lòng thử lại."
+  },
+  "validation": {
+    "nameLength": "Họ tên cần từ 2 đến 100 ký tự.",
+    "invalidEmail": "Nhập địa chỉ email hợp lệ.",
+    "invalidPassword": "Mật khẩu 8–64 ký tự, có chữ thường và số."
+  },
+  "auth": {
+    "firebaseEmulatorDevOnly": "Chỉ được dùng Firebase Auth Emulator trong môi trường dev.",
+    "firebaseNotConfigured": "Chưa cấu hình Firebase cho ứng dụng. Vui lòng cấu hình project trước khi đăng nhập.",
+    "googleTokenMissing": "Không nhận được token xác thực từ Google. Vui lòng thử lại.",
+    "googleCancelled": "Đã hủy đăng nhập Google.",
+    "googleUnknown": "Không thể hoàn tất đăng nhập Google. Vui lòng thử lại.",
+    "googleFailed": "Đăng nhập Google thất bại. Vui lòng thử lại sau.",
+    "invalidEmail": "Địa chỉ email không hợp lệ.",
+    "emailInUse": "Email đã được đăng ký.",
+    "weakPassword": "Mật khẩu chưa đủ mạnh. Hãy dùng ít nhất 8 ký tự.",
+    "wrongCredentials": "Email hoặc mật khẩu không chính xác.",
+    "firebaseNetwork": "Không thể kết nối Firebase. Kiểm tra mạng và thử lại.",
+    "tooManyRequests": "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.",
+    "userDisabled": "Tài khoản đã bị vô hiệu hóa.",
+    "operationNotAllowed": "Phương thức đăng nhập chưa được bật trong Firebase.",
+    "generic": "Không hoàn tất được xác thực. Vui lòng thử lại."
+  }
+}

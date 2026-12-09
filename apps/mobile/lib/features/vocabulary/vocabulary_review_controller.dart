@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'vocabulary_controller.dart';
 import 'vocabulary_models.dart';
 
@@ -264,7 +265,9 @@ class VocabularyReviewController extends ChangeNotifier {
 
   Future<bool> check() async {
     if (draft.trim().isEmpty) {
-      error = 'Nhập từ tiếng Anh trước khi kiểm tra.';
+      error = AppLocalizations.current.tr(
+        'vocabulary.reviewController.enterEnglishFirst',
+      );
       notifyListeners();
       return false;
     }
@@ -295,7 +298,9 @@ class VocabularyReviewController extends ChangeNotifier {
       return false;
     }
     if (current.checked && current.isCorrect == false && rating != 'HARD') {
-      error = 'Câu trả lời sai cần ôn lại.';
+      error = AppLocalizations.current.tr(
+        'vocabulary.reviewController.wrongNeedsReview',
+      );
       notifyListeners();
       return false;
     }
@@ -435,7 +440,11 @@ class VocabularyReviewController extends ChangeNotifier {
       );
 
       if ((result['receipt'] as Map?)?['commandId'] != commandId) {
-        throw const ApiFailure('Máy chủ chưa xác nhận đúng thao tác.');
+        throw ApiFailure(
+          AppLocalizations.current.tr(
+            'vocabulary.controller.wrongActionConfirmed',
+          ),
+        );
       }
 
       _inFlightBatch = null;
@@ -536,7 +545,9 @@ class VocabularyReviewController extends ChangeNotifier {
   }) async {
     if (!active || busy || attempt == null || attempt!.finished) return false;
     if (pending != null) {
-      error = 'Có thao tác chưa xác nhận. Hãy thử lại trước.';
+      error = AppLocalizations.current.tr(
+        'vocabulary.reviewController.unconfirmedRetry',
+      );
       notifyListeners();
       return false;
     }
@@ -597,7 +608,11 @@ class VocabularyReviewController extends ChangeNotifier {
       );
       if (!active) return false;
       if ((result['receipt'] as Map?)?['commandId'] != pending!['commandId']) {
-        throw const ApiFailure('Máy chủ chưa xác nhận đúng thao tác.');
+        throw ApiFailure(
+          AppLocalizations.current.tr(
+            'vocabulary.controller.wrongActionConfirmed',
+          ),
+        );
       }
       final next = VocabularyReviewAttempt(vocabularyJson(result['attempt']));
       await owner.store.write(pendingKey, null);

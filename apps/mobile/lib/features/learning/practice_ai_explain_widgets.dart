@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -113,7 +114,7 @@ class ReadingEvidenceQuote extends StatelessWidget {
                     ),
                     AppSpacing.gapW4,
                     Text(
-                      'Dẫn chứng trong bài',
+                      context.tr('learning.practice.evidenceQuoteTitle'),
                       style: designText(
                         12,
                         weight: FontWeight.w600,
@@ -185,7 +186,9 @@ class ReadingAnswerFeedbackCard extends StatelessWidget {
               AppSpacing.gapW10,
               Expanded(
                 child: Text(
-                  isCorrect ? 'Chính xác!' : 'Chưa chính xác',
+                  isCorrect
+                      ? context.tr('learning.practice.correctTitle')
+                      : context.tr('learning.practice.incorrectTitle'),
                   style: designHeading(
                     18,
                     color: isCorrect
@@ -319,8 +322,8 @@ class PracticeAiExplainCard extends StatelessWidget {
                         children: [
                           Text(
                             explaining
-                                ? 'Đang giải thích...'
-                                : 'Hỏi AI giải thích thêm',
+                                ? context.tr('learning.practice.explaining')
+                                : context.tr('learning.practice.askAiExplain'),
                             style: designText(
                               15,
                               weight: FontWeight.w600,
@@ -333,9 +336,15 @@ class PracticeAiExplainCard extends StatelessWidget {
                           Text(
                             explaining
                                 ? (listening
-                                      ? 'Trợ giảng AI đang đối chiếu bản chép lời…'
-                                      : 'Trợ giảng AI đang đối chiếu bài đọc...')
-                                : 'Phân tích chi tiết dựa trên đáp án bạn chọn',
+                                      ? context.tr(
+                                          'learning.practice.aiComparingTranscript',
+                                        )
+                                      : context.tr(
+                                          'learning.practice.aiComparingReading',
+                                        ))
+                                : context.tr(
+                                    'learning.practice.aiExplainSubtitle',
+                                  ),
                             style: designText(
                               13,
                               color: explaining
@@ -401,7 +410,7 @@ class PracticeAiExplainCard extends StatelessWidget {
                 AppSpacing.gapW10,
                 Expanded(
                   child: Text(
-                    'Giải thích AI',
+                    context.tr('learning.practice.aiExplainTitle'),
                     style: designHeading(16, color: AppColors.primary900),
                   ),
                 ),
@@ -414,7 +423,9 @@ class PracticeAiExplainCard extends StatelessWidget {
                       borderRadius: AppRadius.pill,
                     ),
                     child: Text(
-                      listening ? 'Theo bài nghe' : 'Theo bài đọc',
+                      listening
+                          ? context.tr('learning.practice.byListening')
+                          : context.tr('learning.practice.byReading'),
                       textAlign: TextAlign.center,
                       style: designText(
                         11,
@@ -470,7 +481,7 @@ class PracticeAiExplainCard extends StatelessWidget {
               AppSpacing.gapW10,
               Expanded(
                 child: Text(
-                  'Giải thích từ học liệu',
+                  context.tr('learning.practice.curriculumExplainTitle'),
                   style: designHeading(16, color: AppColors.grey900),
                 ),
               ),
@@ -479,10 +490,10 @@ class PracticeAiExplainCard extends StatelessWidget {
           AppSpacing.gapH8,
           Text(
             retryable
-                ? 'AI tạm thời chưa phản hồi. Bạn có thể giữ lời giải trên hoặc thử lại.'
+                ? context.tr('learning.practice.aiUnavailableRetry')
                 : (listening
-                      ? 'Chưa đủ dẫn chứng để tạo giải thích AI. Bạn có thể xem lời giải của bài nghe.'
-                      : 'Câu hỏi này cần toàn bộ ngữ cảnh bài đọc nên dùng lời giải từ học liệu.'),
+                      ? context.tr('learning.practice.aiNotEnoughListening')
+                      : context.tr('learning.practice.aiNeedsFullReading')),
             style: designText(14, color: AppColors.grey800, height: 1.45),
           ),
           if (showExtraText) ...[
@@ -521,7 +532,9 @@ class PracticeAiExplainCard extends StatelessWidget {
                     )
                   : const Icon(Icons.refresh_rounded, size: 18),
               label: Text(
-                explaining ? 'Đang giải thích...' : 'Thử lại giải thích AI',
+                explaining
+                    ? context.tr('learning.practice.explaining')
+                    : context.tr('learning.practice.retryAiExplain'),
                 style: designText(
                   14,
                   weight: FontWeight.w600,

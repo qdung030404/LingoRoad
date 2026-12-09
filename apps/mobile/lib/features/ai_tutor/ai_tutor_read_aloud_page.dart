@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -88,7 +89,7 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
       } else if (!await _effectiveTts.speak(clean) && mounted) {
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text(VocabularyTtsHelper.unavailableMessage)));
+          ..showSnackBar(SnackBar(content: Text(VocabularyTtsHelper.unavailableMessage)));
       }
     } finally {
       if (mounted) setState(() => _speaking = false);
@@ -148,7 +149,8 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
       });
       try {
         if (!await _recorder.hasPermission()) {
-          _failScoring('Vui lòng cấp quyền micro để ghi âm luyện nói.');
+          if (!mounted) return;
+          _failScoring(context.tr('ai_tutor.readAloud.micPermissionRequired'));
           return;
         }
         await _recorder.start();
@@ -159,7 +161,9 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
         setState(() => _recording = true);
         _startRecordingIndicators();
       } catch (e) {
-        _failScoring('Không thể bắt đầu ghi âm: $e');
+        if (mounted) {
+          _failScoring(context.tr('ai_tutor.readAloud.startRecordError', args: {'error': '$e'}));
+        }
       } finally {
         _starting = false;
         if (mounted) setState(() {});
@@ -176,7 +180,9 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
     try {
       final path = await _recorder.stop();
       if (path == null || path.isEmpty) {
-        _failScoring('Không tìm thấy bản ghi âm. Hãy thử lại nhé.');
+        if (mounted) {
+          _failScoring(context.tr('ai_tutor.readAloud.recordingNotFound'));
+        }
         return;
       }
       final scored = await widget.controller.repository.scoreReadAloud(
@@ -190,11 +196,13 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
       });
       _pushSummaryToChatbot(scored);
     } catch (e) {
-      _failScoring(
-        e is ApiFailure
-            ? e.message
-            : 'Chưa chấm được phát âm. Vui lòng thử lại.',
-      );
+      if (mounted) {
+        _failScoring(
+          e is ApiFailure
+              ? e.message
+              : context.tr('ai_tutor.readAloud.scoreFailed'),
+        );
+      }
     }
   }
 
@@ -219,21 +227,20 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
     final accuracy = (scored['accuracy'] as num?)?.round();
     final fluency = (scored['fluency'] as num?)?.round();
     final completeness = (scored['completeness'] as num?)?.round();
+    final l10n = context.l10n;
     final highlights = <String>[
-      if (accuracy != null) 'Độ chính xác phát âm: $accuracy/100',
-      if (fluency != null) 'Độ trôi chảy: $fluency/100',
-      if (completeness != null) 'Độ đầy đủ: $completeness/100',
+      if (accuracy != null) l10n.tr('ai_tutor.readAloud.highlightAccuracy', args: {'score': accuracy}),
+      if (fluency != null) l10n.tr('ai_tutor.readAloud.highlightFluency', args: {'score': fluency}),
+      if (completeness != null) l10n.tr('ai_tutor.readAloud.highlightCompleteness', args: {'score': completeness}),
     ];
     final weakWords = [
       for (final item in _extractScoredWords(scored))
         if (item.score < 70) item.word,
     ];
     if (weakWords.isNotEmpty) {
-      highlights.add('Từ cần luyện thêm: ${weakWords.take(5).join(', ')}');
+      highlights.add(l10n.tr('ai_tutor.readAloud.highlightWeakWords', args: {'words': weakWords.take(5).join(', ')}));
     }
-    final summaryVi = (scored['feedback_vi'] ?? scored['feedbackVi'] ?? '')
-        .toString()
-        .trim();
+    final summaryVi = (scored['feedback_vi'] ?? scored['feedbackVi'] ?? '').toString().trim();
     widget.controller.recordEvaluationSummary(
       TutorEvaluationSummaryCard(
         skill: 'SPEAKING_READ_ALOUD',
@@ -241,7 +248,7 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
         scoreLabel: '$overall/100',
         summaryVi: summaryVi.isNotEmpty
             ? summaryVi
-            : 'Điểm phát âm tổng thể của bạn đạt $overall/100.',
+            : l10n.tr('ai_tutor.readAloud.defaultSummary', args: {'score': overall}),
         highlights: highlights,
         followUpPrompt: weakWords.isNotEmpty
             ? 'Hướng dẫn mình cách phát âm chuẩn các từ: ${weakWords.take(5).join(', ')}.'
@@ -268,7 +275,7 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
               Icon(Icons.volume_up_rounded, size: 16, color: iconColor),
               AppSpacing.gapW5,
               Text(
-                'Nghe mẫu',
+                context.tr('ai_tutor.practice.listenSample'),
                 style: designText(13, weight: FontWeight.w600, color: textColor),
               ),
             ],
@@ -351,17 +358,20 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Kết quả phát âm: $overall/100',
+            context.tr(
+              'ai_tutor.readAloud.resultTitle',
+              args: {'score': overall},
+            ),
             style: designHeading(17, color: AppColors.grey900),
           ),
           if (acc != null || flu != null || comp != null) ...[
             AppSpacing.gapH12,
-            _metricsRow(acc, flu, comp),
+            _metricsRow(context, acc, flu, comp),
           ],
           if (words.isNotEmpty) ...[
             AppSpacing.gapMd,
             Text(
-              'Chi tiết từng từ (chạm để nghe mẫu)',
+              context.tr('ai_tutor.readAloud.wordDetailsHint'),
               style: designText(12.5, weight: FontWeight.w600, color: AppColors.grey700),
             ),
             AppSpacing.gapSm,
@@ -382,12 +392,12 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
           ],
           AppSpacing.gapH12,
           Text(
-            'Kết quả tóm tắt đã được gửi về khung chat Trợ lý AI để bạn hỏi thêm cách sửa phát âm.',
+            context.tr('ai_tutor.readAloud.sentToChatHint'),
             style: designText(13, color: AppColors.grey700, height: 1.45),
           ),
           AppSpacing.gapMd,
           CustomAppButton(
-            text: 'Quay lại Trợ lý AI',
+            text: context.tr('ai_tutor.readAloud.backToTutor'),
             borderRadius: AppRadius.pill,
             onPressed: () => Navigator.of(context).pop(true),
           ),
@@ -409,7 +419,10 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
       cefr: widget.card.cefr,
       tutor: widget.controller,
       child: FigmaPage(
-        title: 'Luyện nói · ${widget.card.cefr}',
+        title: context.tr(
+          'ai_tutor.readAloud.pageTitle',
+          args: {'cefr': widget.card.cefr},
+        ),
         color: AppColors.grey25,
         minimumTopInset: 20,
         child: SingleChildScrollView(
@@ -422,17 +435,15 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
                 child: _recording
-                    ? _liveRecordingBanner(
-                        _pulseController,
-                        elapsedLabel,
-                        _recorder.amplitudes,
-                      )
-                    : (_scoring ? _scoringBanner() : const SizedBox.shrink()),
+                    ? _liveRecordingBanner(context, _pulseController, elapsedLabel, _recorder.amplitudes)
+                    : (_scoring ? _scoringBanner(context) : const SizedBox.shrink()),
               ),
               CustomAppButton(
                 text: _scoring
-                    ? 'Đang chấm phát âm...'
-                    : (_recording ? 'Dừng & Chấm điểm' : 'Bắt đầu ghi âm'),
+                    ? context.tr('ai_tutor.readAloud.scoringButton')
+                    : (_recording
+                          ? context.tr('ai_tutor.readAloud.stopAndScore')
+                          : context.tr('ai_tutor.readAloud.startRecording')),
                 borderRadius: AppRadius.pill,
                 onPressed: (_scoring || _starting) ? null : _toggleRecord,
               ),
@@ -455,23 +466,17 @@ class _AiTutorReadAloudPageState extends State<AiTutorReadAloudPage>
   }
 }
 
-Widget _metricsRow(int? acc, int? flu, int? comp) => Row(
+Widget _metricsRow(BuildContext context, int? acc, int? flu, int? comp) => Row(
   children: [
-    Expanded(
-      child: _metricTile(const Key('readAloudMetricAccuracy'), 'Chính xác', acc),
-    ),
+    Expanded(child: _metricTile(const Key('readAloudMetricAccuracy'), context.tr('ai_tutor.readAloud.metricAccuracy'), acc)),
     AppSpacing.gapSm,
-    Expanded(
-      child: _metricTile(const Key('readAloudMetricFluency'), 'Trôi chảy', flu),
-    ),
+    Expanded(child: _metricTile(const Key('readAloudMetricFluency'), context.tr('ai_tutor.readAloud.metricFluency'), flu)),
     AppSpacing.gapSm,
-    Expanded(
-      child: _metricTile(const Key('readAloudMetricCompleteness'), 'Đầy đủ', comp),
-    ),
+    Expanded(child: _metricTile(const Key('readAloudMetricCompleteness'), context.tr('ai_tutor.readAloud.metricCompleteness'), comp)),
   ],
 );
 
-Widget _scoringBanner() => Container(
+Widget _scoringBanner(BuildContext context) => Container(
   key: const ValueKey('ai-tutor-scoring'),
   margin: AppSpacing.bottom16,
   padding: AppSpacing.cardPadding,
@@ -495,7 +500,7 @@ Widget _scoringBanner() => Container(
       AppSpacing.gapSm,
       Flexible(
         child: Text(
-          'Đang phân tích và chấm phát âm…',
+          context.tr('ai_tutor.readAloud.scoringBanner'),
           style: designText(14, weight: FontWeight.w600, color: AppColors.grey800),
         ),
       ),
@@ -618,6 +623,7 @@ Widget _pulseMicIcon(Animation<double> pulse) => AnimatedBuilder(
 );
 
 Widget _liveRecordingBanner(
+  BuildContext context,
   Animation<double> pulse,
   String elapsedLabel,
   Stream<double> amplitudes,
@@ -643,11 +649,11 @@ Widget _liveRecordingBanner(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Đang ghi âm...',
+                  context.tr('ai_tutor.readAloud.recordingTitle'),
                   style: designText(14, weight: FontWeight.w700, color: AppColors.error200),
                 ),
                 Text(
-                  'Hãy đọc to và rõ đoạn văn phía trên',
+                  context.tr('ai_tutor.readAloud.recordingSubtitle'),
                   style: designText(12, color: AppColors.grey600),
                 ),
               ],

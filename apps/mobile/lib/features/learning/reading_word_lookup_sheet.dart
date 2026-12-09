@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -106,11 +107,23 @@ Future<void> showContextualWordLookup({
     final trimmedWord = word.trim();
     final trimmedSentence = sentence.trim();
     final prompt = trimmedSentence.isNotEmpty
-        ? 'Giải thích ngắn gọn, dễ hiểu nghĩa của "$trimmedWord" sát ngữ cảnh câu này, cho ví dụ Anh–Việt tự nhiên và tạo thẻ từ vựng chuẩn.'
-        : 'Giải thích ngắn gọn, dễ hiểu nghĩa và cách dùng của "$trimmedWord", cho ví dụ Anh–Việt tự nhiên và tạo thẻ từ vựng chuẩn.';
+        ? AppLocalizations.current.tr(
+            'learning.lookup.aiPromptWithSentence',
+            args: {'word': trimmedWord},
+          )
+        : AppLocalizations.current.tr(
+            'learning.lookup.aiPromptWithoutSentence',
+            args: {'word': trimmedWord},
+          );
     final display = trimmedSentence.isNotEmpty
-        ? 'Giải thích “$trimmedWord” trong câu này.'
-        : 'Giải thích “$trimmedWord”.';
+        ? AppLocalizations.current.tr(
+            'learning.lookup.aiDisplayWithSentence',
+            args: {'word': trimmedWord},
+          )
+        : AppLocalizations.current.tr(
+            'learning.lookup.aiDisplayWithoutSentence',
+            args: {'word': trimmedWord},
+          );
 
     if (isInsideAiTutorSheet) {
       unawaited(
@@ -150,7 +163,7 @@ Future<void> showContextualWordLookup({
         partOfSpeech: _clipText(card.partOfSpeech, 50),
         example: _clipText(card.exampleEn, 1000),
         translation: _clipText(card.exampleVi, 1000),
-        sourceLabel: 'Nghĩa theo AI',
+        sourceLabel: AppLocalizations.current.tr('learning.lookup.srcAiMeaning'),
       );
     }
 
@@ -180,7 +193,11 @@ Future<void> showContextualWordLookup({
                 },
                 save: (card) async {
                   if (!vocabulary.active) {
-                    throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+                    throw ApiFailure(
+                      AppLocalizations.current.tr(
+                        'learning.lookup.sessionChanged',
+                      ),
+                    );
                   }
                   final entry = entryForCard(card);
                   final compositeKey = '$scopeKey::${entry.key}';
@@ -198,7 +215,11 @@ Future<void> showContextualWordLookup({
                           source: source,
                         );
                   if (!vocabulary.active) {
-                    throw const ApiFailure('Phiên đăng nhập đã thay đổi.');
+                    throw ApiFailure(
+                      AppLocalizations.current.tr(
+                        'learning.lookup.sessionChanged',
+                      ),
+                    );
                   }
                   final deckName = _text((result['deck'] as Map?)?['name']);
                   final resolvedName = deckName.isNotEmpty
@@ -317,7 +338,13 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
     final pos = _selectedPos;
     if (pos == null || pos.isEmpty) return _entries;
     final filtered = _entries
-        .where((e) => (e.partOfSpeech.isEmpty ? 'Từ vựng' : e.partOfSpeech) == pos)
+        .where(
+          (e) =>
+              (e.partOfSpeech.isEmpty
+                  ? AppLocalizations.current.tr('learning.lookup.defaultPos')
+                  : e.partOfSpeech) ==
+              pos,
+        )
         .toList();
     return filtered.isNotEmpty ? filtered : _entries;
   }
@@ -365,7 +392,9 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
           partOfSpeech: pos,
           example: _text(item['example']),
           translation: _text(item['translation']),
-          sourceLabel: 'Nghĩa trong bài',
+          sourceLabel: AppLocalizations.current.tr(
+            'learning.lookup.srcInLesson',
+          ),
         );
         _entries = [entry];
         _availablePos = pos.isNotEmpty ? [pos] : const <String>[];
@@ -489,7 +518,9 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                           width: 48,
                           height: 48,
                           child: IconButton(
-                            tooltip: 'Nghe phát âm',
+                            tooltip: context.tr(
+                              'learning.lookup.listenPronunciation',
+                            ),
                             onPressed: _isSpeakingAudio
                                 ? null
                                 : _playPronunciation,
@@ -514,7 +545,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                           width: 48,
                           height: 48,
                           child: IconButton(
-                            tooltip: 'Đóng tra từ',
+                            tooltip: context.tr('learning.lookup.closeLookup'),
                             onPressed: () => Navigator.pop(context),
                             icon: const Icon(
                               Icons.close_rounded,
@@ -646,8 +677,11 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                             ),
                             child: Text(
                               _meaningsExpanded
-                                  ? 'Thu gọn'
-                                  : 'Xem thêm $remainingCount nghĩa khác',
+                                  ? context.tr('learning.lookup.collapse')
+                                  : context.tr(
+                                      'learning.lookup.showMoreMeanings',
+                                      args: {'count': remainingCount},
+                                    ),
                             ),
                           ),
                         ),
@@ -662,22 +696,22 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                     ] else if (_lookingUp) ...[
                       if (widget.word.trim().contains(' ')) ...[
                         Text(
-                          'Đang dịch và giải nghĩa…',
+                          context.tr('learning.lookup.translating'),
                           style: designText(13, color: AppColors.grey600),
                         ),
                         AppSpacing.gapH8,
                       ],
-                      const LinearProgressIndicator(
+                      LinearProgressIndicator(
                         color: AppColors.primary500,
                         backgroundColor: AppColors.primary50,
-                        semanticsLabel: 'Đang tra từ',
+                        semanticsLabel: context.tr('learning.lookup.lookingUp'),
                       ),
                     ] else ...[
                       Row(
                         children: [
                           Expanded(
                             child: Text(
-                              'Chưa tra được nghĩa từ điển.',
+                              context.tr('learning.lookup.notFound'),
                               style: designText(14, color: AppColors.grey700),
                             ),
                           ),
@@ -686,7 +720,7 @@ class _ReadingWordLookupSheetState extends State<_ReadingWordLookupSheet> {
                               minimumSize: const Size(48, 48),
                             ),
                             onPressed: _lookup,
-                            child: const Text('Thử lại'),
+                            child: Text(context.tr('learning.lookup.retry')),
                           ),
                         ],
                       ),

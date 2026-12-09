@@ -122,10 +122,10 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
       if (mounted) {
         setState(
           () => error = e is ApiFailure && e.status == 409
-              ? 'Lộ trình đã thay đổi. Hãy kiểm tra lại trước khi lưu.'
+              ? context.tr('learning.daily.planChangedConflict')
               : e is ApiFailure
               ? e.message
-              : 'Không lưu được kế hoạch. Hãy thử lại.',
+              : context.tr('learning.daily.savePlanFailed'),
         );
       }
     } finally {
@@ -196,12 +196,12 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Điều chỉnh lộ trình ngày',
+                              context.tr('learning.daily.sheetTitle'),
                               style: designHeading(22),
                             ),
                             AppSpacing.gapH4,
                             Text(
-                              'Chọn thời lượng và kỹ năng ưu tiên',
+                              context.tr('learning.daily.sheetSubtitle'),
                               style: designText(
                                 14,
                                 color: AppColors.slate500,
@@ -248,7 +248,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                           children: [
                             Expanded(
                               child: Text(
-                                'Nhóm bài ưu tiên',
+                                context.tr('learning.daily.prioritySkillsTitle'),
                                 style: designHeading(17),
                               ),
                             ),
@@ -256,7 +256,13 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Đã chọn ${kinds.length}/${_skillOrder.length}',
+                                  context.tr(
+                                    'learning.daily.selectedSkillsCount',
+                                    args: <String, Object?>{
+                                      'selected': kinds.length,
+                                      'total': _skillOrder.length,
+                                    },
+                                  ),
                                   style:
                                       designText(
                                         14,
@@ -277,7 +283,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                                     child: Padding(
                                       padding: AppSpacing.symmetric(horizontal: 6, vertical: 2),
                                       child: Text(
-                                        'Đặt lại',
+                                        context.tr('learning.daily.reset'),
                                         style: designText(
                                           14,
                                           weight: FontWeight.w700,
@@ -349,8 +355,8 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
                   child: CustomAppButton(
                     key: const Key('dailySavePreferences'),
                     text: kinds.isEmpty
-                        ? 'Chọn ít nhất 1 kỹ năng'
-                        : 'Lưu lộ trình',
+                        ? context.tr('learning.daily.selectAtLeastOneSkill')
+                        : context.tr('learning.daily.savePath'),
                     isLoading: busy,
                     onPressed: busy || kinds.isEmpty ? null : save,
                   ),
@@ -375,7 +381,10 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
         Row(
           children: [
             Expanded(
-              child: Text('Thời lượng hôm nay', style: designHeading(17)),
+              child: Text(
+                context.tr('learning.daily.todayDurationTitle'),
+                style: designHeading(17),
+              ),
             ),
             AppSpacing.gapW8,
             PracticeCountBadge(
@@ -386,7 +395,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
         ),
         AppSpacing.gapH4,
         Text(
-          'Chỉ áp dụng cho hôm nay.',
+          context.tr('learning.daily.todayOnlyHint'),
           style: designText(13, color: AppColors.grey700),
         ),
         AppSpacing.gapH10,

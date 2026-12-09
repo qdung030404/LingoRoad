@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -116,7 +117,9 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Điểm tổng lingoRoad',
+                                  context.tr(
+                                    'speaking.assessment.overallTitle',
+                                  ),
                                   style: designHeading(18),
                                 ),
                               ),
@@ -131,7 +134,12 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                         ),
                       )
                     else
-                      Text('Kết quả phát âm', style: designHeading(18)),
+                      Text(
+                        context.tr(
+                          'speaking.assessment.pronunciationResultTitle',
+                        ),
+                        style: designHeading(18),
+                      ),
                     AppSpacing.gapH12,
                     Container(
                       padding: AppSpacing.chipSmPadding,
@@ -142,7 +150,10 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                         borderRadius: AppRadius.tagRadius,
                       ),
                       child: Text(
-                        '$flagged từ cần luyện',
+                        context.tr(
+                          'speaking.assessment.wordsNeedPractice',
+                          args: <String, Object?>{'count': flagged},
+                        ),
                         style: designText(
                           13,
                           weight: FontWeight.w600,
@@ -217,11 +228,13 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
           child: Column(
             children: [
               for (final entry
-                  in const {
-                    'accuracy': 'Độ chính xác',
-                    'fluency': 'Độ trôi chảy',
-                    'completeness': 'Mức độ đọc đủ',
-                    'prosody': 'Ngữ điệu',
+                  in {
+                    'accuracy': context.tr('speaking.assessment.accuracy'),
+                    'fluency': context.tr('speaking.assessment.fluency'),
+                    'completeness': context.tr(
+                      'speaking.assessment.completeness',
+                    ),
+                    'prosody': context.tr('speaking.assessment.prosody'),
                   }.entries.where(
                     (entry) => !isTopic || entry.key != 'completeness',
                   ))
@@ -281,7 +294,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
         AppSpacing.gapH12,
         if (result['assessmentCompleteness'] == 'partial') ...[
           Text(
-            'Đánh giá chưa đầy đủ',
+            context.tr('speaking.assessment.partial'),
             style: designText(
               14,
               weight: FontWeight.w600,
@@ -292,7 +305,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
         ],
         if (result['schemaVersion'] != 2 && result['schemaVersion'] != 3) ...[
           Text(
-            'Kết quả theo phiên bản đánh giá trước',
+            context.tr('speaking.assessment.legacyVersion'),
             style: designText(12, color: AppColors.grey800),
           ),
           AppSpacing.gapH12,
@@ -332,14 +345,21 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
       children: [
         SpeakingScoreSummary(
           score: overall,
-          title: 'Điểm phát âm',
-          scoreLabel: weighted ? 'Điểm phát âm tổng hợp' : 'Điểm phát âm',
-          description: flagged > 0 ? '$flagged từ cần luyện' : null,
+          title: context.tr('speaking.assessment.pronunciationTitle'),
+          scoreLabel: weighted
+              ? context.tr('speaking.assessment.overallPronunciationLabel')
+              : context.tr('speaking.assessment.pronunciationTitle'),
+          description: flagged > 0
+              ? context.tr(
+                  'speaking.assessment.wordsNeedPractice',
+                  args: <String, Object?>{'count': flagged},
+                )
+              : null,
           showDecimal: true,
           metrics: [
             if (content != null)
               (
-                title: 'Nội dung',
+                title: context.tr('speaking.assessment.contentTitle'),
                 value: content['status'] == 'succeeded'
                     ? assessmentScore(content['overall'])
                     : null,
@@ -352,14 +372,15 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
           pronunciation: result,
           content: content,
           includeCompleteness: !isTopic,
-          insufficientContentMessage:
-              'Hãy nói ít nhất 10 giây và khoảng 20 từ để nhận phản hồi nội dung.',
+          insufficientContentMessage: context.tr(
+            'speaking.assessment.insufficientContentHint',
+          ),
         ),
         if (content != null && widget.contentAction != null)
           widget.contentAction!,
         if (result['schemaVersion'] != 2 && result['schemaVersion'] != 3)
           Text(
-            'Kết quả theo phiên bản đánh giá trước',
+            context.tr('speaking.assessment.legacyVersion'),
             style: designText(12, color: AppColors.grey800),
           ),
         if (widget.audioPath != null) resultAudio(),
@@ -394,8 +415,8 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
         : AppColors.primary700;
     final value = word['accuracy'];
     final detail = switch (error) {
-      'Omission' => 'Bỏ sót',
-      'Insertion' => 'Đọc thêm',
+      'Omission' => context.tr('speaking.assessment.omission'),
+      'Insertion' => context.tr('speaking.assessment.insertion'),
       _ => assessmentScoreText(value),
     };
     return InkWell(
@@ -501,7 +522,9 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
                   : designText(18, height: 1.6),
             ),
           );
-    final title = isTopic ? 'Chi tiết bài nói' : 'Chi tiết bài đọc';
+    final title = isTopic
+        ? context.tr('speaking.assessment.speakingDetailsTitle')
+        : context.tr('speaking.assessment.readingDetailsTitle');
     final recognizedText = Text(transcript, style: designText(16, height: 1.5));
     if (widget.useSharedScoreLayout) {
       return SpeakingReviewCard(
@@ -521,7 +544,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
             AppSpacing.gapH8,
             SpeakingReviewExpansionTile(
               key: const Key('speakingTranscript'),
-              title: 'Xem lời nhận diện',
+              title: context.tr('speaking.assessment.viewTranscript'),
               icon: Icons.short_text_rounded,
               children: [
                 Container(
@@ -547,18 +570,20 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
       ],
       if (!hasProsody && !widget.inlineDetails)
         Text(
-          'Chi tiết ngữ điệu · Chưa có dữ liệu',
+          context.tr('speaking.assessment.prosodyNoData'),
           style: designText(12, color: AppColors.grey800),
         ),
       annotatedText,
       if (!widget.inlineDetails)
         Text(
-          'Chạm vào từ để xem điểm và âm vị.',
+          context.tr('speaking.assessment.tapWordHint'),
           style: designText(12, color: AppColors.grey800),
         ),
       if (monotone)
         Text(
-          compactAnnotations ? '≈ Giọng đều' : '~ Giọng đều',
+          compactAnnotations
+              ? context.tr('speaking.assessment.monotoneApprox')
+              : context.tr('speaking.assessment.monotoneTilde'),
           style: designText(12, color: AppColors.violet500),
         ),
       if (showTranscript)
@@ -568,7 +593,7 @@ class _SpeakingAssessmentState extends State<SpeakingAssessment> {
           shape: const Border(),
           collapsedShape: const Border(),
           title: Text(
-            'Xem lời nhận diện',
+            context.tr('speaking.assessment.viewTranscript'),
             style: designText(14, color: AppColors.grey800),
           ),
           children: [

@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -162,10 +163,16 @@ class CefrRoadChart extends StatelessWidget {
         ? inputLevel!.trim().toUpperCase()
         : null;
     final normalizedTarget = targetLevel.trim().toUpperCase();
-    final semanticLabel =
-        'Sáu bậc CEFR. '
-        '${normalizedInput != null ? 'Đầu vào $normalizedInput' : 'Chưa có kết quả đầu vào'}. '
-        'Mục tiêu $normalizedTarget.';
+    final inputPart = normalizedInput != null
+        ? context.tr(
+            'profile.cefr.chartInputLevel',
+            args: {'level': normalizedInput},
+          )
+        : context.tr('profile.cefr.chartNoInput');
+    final semanticLabel = context.tr(
+      'profile.cefr.chartSemantic',
+      args: {'inputPart': inputPart, 'target': normalizedTarget},
+    );
 
     return Semantics(
       label: semanticLabel,
@@ -302,7 +309,7 @@ class _CefrStopFooter extends StatelessWidget {
                       ),
                       AppSpacing.gapW3,
                       Text(
-                        'Đầu vào',
+                        context.tr('profile.cefr.inputLabel'),
                         maxLines: 1,
                         style: designText(
                           AppTextSizes.sm,
@@ -319,7 +326,7 @@ class _CefrStopFooter extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    'Mục tiêu',
+                    context.tr('profile.cefr.targetLabel'),
                     maxLines: 1,
                     style: designText(
                       AppTextSizes.sm,

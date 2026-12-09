@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
 import '../../core/app_startup_timing.dart';
 import '../../core/config/app_config.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_feedback.dart';
@@ -368,7 +369,10 @@ class _LearningPreviewState extends State<LearningPreview>
       }
     } catch (_) {
       if (mounted) {
-        previewMessage(context, 'Không thể đăng xuất. Vui lòng thử lại.');
+        previewMessage(
+          context,
+          context.tr('learning.preview.logoutFailed'),
+        );
       }
     } finally {
       if (mounted) setState(() => loggingOut = false);
@@ -424,8 +428,9 @@ class _LearningPreviewState extends State<LearningPreview>
       library.restore().catchError((Object error) {
         if (mounted) {
           setState(
-            () =>
-                restoreError = 'Không khôi phục được bộ từ mẫu trên thiết bị.',
+            () => restoreError = context.tr(
+              'learning.preview.restoreDecksFailed',
+            ),
           );
         }
       });
@@ -444,8 +449,9 @@ class _LearningPreviewState extends State<LearningPreview>
         );
         if (mounted) {
           setState(
-            () => restoreError =
-                'Không khôi phục được dữ liệu mẫu trên thiết bị.',
+            () => restoreError = context.tr(
+              'learning.preview.restoreDataFailed',
+            ),
           );
         }
       });

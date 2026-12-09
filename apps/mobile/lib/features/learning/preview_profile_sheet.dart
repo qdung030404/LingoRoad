@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -42,14 +43,19 @@ void showPreviewProfileSheet({
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               learningHeading(
-                account?.user?['name'] as String? ?? 'Anna · tài khoản mẫu',
+                account?.user?['name'] as String? ??
+                    sheetContext.tr('learning.preview.sampleAccountTitle'),
                 size: 24,
               ),
               AppSpacing.gapMd,
               learningBody(
                 account == null
-                    ? 'Bạn đang xem giao diện với dữ liệu mẫu trên thiết bị. Phản hồi Nói/Viết là minh họa; không thu micro hay cập nhật kết quả kiểm tra thật.'
-                    : 'Bài học, bộ từ cá nhân, lịch sử ôn và tiến độ lưu theo tài khoản. Nói/Viết hiện là bản xem trước.',
+                    ? sheetContext.tr(
+                        'learning.preview.sampleAccountDescription',
+                      )
+                    : sheetContext.tr(
+                        'learning.preview.signedInAccountDescription',
+                      ),
               ),
               AppSpacing.gapLg,
               if (offlineDictionary != null) ...[
@@ -70,7 +76,7 @@ void showPreviewProfileSheet({
               ],
               if (account != null) ...[
                 CustomAppButton(
-                  text: 'Hồ sơ của tôi',
+                  text: sheetContext.tr('learning.preview.myProfile'),
                   onPressed: () {
                     Navigator.pop(sheetContext);
                     previewPush<void>(
@@ -91,7 +97,7 @@ void showPreviewProfileSheet({
                             as String?;
                     return CustomAppButton(
                       key: const Key('accountPlacementResult'),
-                      text: 'Kết quả đầu vào',
+                      text: sheetContext.tr('learning.preview.placementResult'),
                       isSecondary: true,
                       onPressed: placementSessionId == null
                           ? null
@@ -111,7 +117,7 @@ void showPreviewProfileSheet({
                 AppSpacing.gapMd,
               ] else ...[
                 CustomAppButton(
-                  text: 'Lộ trình tuần đầu tiên',
+                  text: sheetContext.tr('learning.weekly.firstWeekTitle'),
                   onPressed: () {
                     Navigator.pop(sheetContext);
                     previewPush(context, WeeklyPlanPage(model: model));
@@ -119,7 +125,7 @@ void showPreviewProfileSheet({
                 ),
                 AppSpacing.gapMd,
                 CustomAppButton(
-                  text: 'Đóng bản xem trước',
+                  text: sheetContext.tr('learning.preview.closePreview'),
                   isSecondary: true,
                   onPressed: () {
                     Navigator.pop(sheetContext);
@@ -134,7 +140,7 @@ void showPreviewProfileSheet({
               ],
               CustomAppButton(
                 key: const Key('previewLogout'),
-                text: 'Đăng xuất',
+                text: sheetContext.tr('learning.preview.logout'),
                 isSecondary: true,
                 onPressed: loggingOut
                     ? null

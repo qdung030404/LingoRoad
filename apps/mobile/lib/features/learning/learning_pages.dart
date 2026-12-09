@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_borders.dart';
@@ -240,18 +241,18 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Hủy bài đang làm?'),
-          content: const Text(
-            'Nếu thoát bây giờ, tiến độ đang làm và thời gian học của lượt này sẽ bị hủy. Lần sau bạn sẽ làm lại từ đầu.',
+          title: Text(dialogContext.tr('learning.attempt.cancelDialogTitle')),
+          content: Text(
+            dialogContext.tr('learning.attempt.cancelDialogContent'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Ở lại'),
+              child: Text(dialogContext.tr('learning.attempt.stay')),
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Hủy bài & thoát'),
+              child: Text(dialogContext.tr('learning.attempt.cancelAndExit')),
             ),
           ],
         ),
@@ -269,7 +270,8 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              controller.error ?? 'Không hủy được bài học. Hãy thử lại.',
+              controller.error ??
+                  context.tr('learning.attempt.cancelFailed'),
             ),
           ),
         );
@@ -290,7 +292,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
         return AiTutorScreenPolicy(
           visible: false,
           child: FigmaPage(
-            title: 'Bài học',
+            title: context.tr('learning.attempt.lessonTitle'),
             leading: IconButton(
               onPressed: leave,
               icon: const Icon(Icons.arrow_back),
@@ -302,7 +304,8 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         LearningError(
-                          controller.error ?? 'Không tải được bài học.',
+                          controller.error ??
+                              context.tr('learning.attempt.loadLessonFailed'),
                           retry: () => controller.load(
                             lessonId: widget.lessonId,
                             attemptId: widget.attemptId,
@@ -314,10 +317,10 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                                   l.id == widget.lessonId &&
                                   l.kind == 'LISTENING',
                             ))
-                          const Padding(
+                          Padding(
                             padding: AppSpacing.allMd,
                             child: Text(
-                              'Thử lại sẽ tạo lượt học mới và có thể thay thế lượt chưa nộp của bài này.',
+                              context.tr('learning.attempt.listeningRetryHint'),
                             ),
                           ),
                       ],
@@ -381,15 +384,15 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
           },
           child: FigmaPage(
             title: listening
-                ? 'Luyện nghe'
+                ? context.tr('learning.attempt.listeningTitle')
                 : reading
-                ? 'Luyện Đọc'
+                ? context.tr('learning.attempt.readingTitle')
                 : isGrammarQuiz
-                ? 'Luyện ngữ pháp'
+                ? context.tr('learning.attempt.grammarTitle')
                 : attempt.lesson.title,
             titleStyle: designHeading(18),
             leading: IconButton(
-              tooltip: 'Thoát',
+              tooltip: context.tr('learning.attempt.exitTooltip'),
               onPressed: leave,
               icon: listening || reading
                   ? FigmaAsset(
@@ -408,7 +411,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                     controller.unsynced &&
                     controller.error != null)
                   Text(
-                    'Chưa đồng bộ · Bản nháp đã giữ trên thiết bị',
+                    context.tr('learning.attempt.unsyncedDraft'),
                     style: designText(12, color: AppColors.grey800),
                   ),
                 _AttemptActivityStatus(
@@ -425,7 +428,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                     padding: AppSpacing.bottom8,
                     child: Text(
                       listening
-                          ? 'Bài làm vừa được cập nhật. Hãy kiểm tra lại đáp án.'
+                          ? context.tr('learning.attempt.listeningNoticeUpdated')
                           : controller.notice!,
                       style: designText(12, color: AppColors.grey800),
                     ),
@@ -487,10 +490,14 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                               ? AppRadius.tagRadius
                               : null,
                           text: study
-                              ? (last ? 'Bắt đầu luyện tập' : 'Tiếp theo')
+                              ? (last
+                                    ? context.tr('learning.attempt.startPractice')
+                                    : context.tr('learning.attempt.next'))
                               : (!checked
-                                    ? 'Kiểm tra'
-                                    : (last ? 'Nộp bài' : 'Tiếp theo')),
+                                    ? context.tr('learning.attempt.check')
+                                    : (last
+                                          ? context.tr('learning.attempt.submit')
+                                          : context.tr('learning.attempt.next'))),
                           onPressed:
                               blocked ||
                                   (!study &&
@@ -544,8 +551,10 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                       minHeight: 4,
                       backgroundColor: AppColors.grey200,
                       color: AppColors.primary500,
-                      semanticsLabel:
-                          'Tiến độ bài luyện tập, câu ${index + 1} trên ${items.length}',
+                      semanticsLabel: context.tr(
+                        'learning.attempt.progressSemantics',
+                        args: {'index': index + 1, 'total': items.length},
+                      ),
                     ),
                   ),
                   AppSpacing.gapH10,
@@ -565,7 +574,10 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                       ),
                       AppSpacing.gapW12,
                       Text(
-                        'Câu ${index + 1}/${items.length}',
+                        context.tr(
+                          'learning.attempt.questionProgress',
+                          args: {'index': index + 1, 'total': items.length},
+                        ),
                         style: designText(13, weight: FontWeight.w600),
                       ),
                     ],
@@ -575,8 +587,15 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                   PreviewProgress(
                     index: index,
                     total: items.length,
-                    label:
-                        '${study ? 'Học' : 'Câu'} ${index + 1}/${items.length}',
+                    label: study
+                        ? context.tr(
+                            'learning.attempt.studyProgress',
+                            args: {'index': index + 1, 'total': items.length},
+                          )
+                        : context.tr(
+                            'learning.attempt.questionProgress',
+                            args: {'index': index + 1, 'total': items.length},
+                          ),
                   ),
                 if (study)
                   LearningCard(
@@ -675,7 +694,7 @@ class _LearningAttemptPageState extends State<LearningAttemptPage>
                             onStopped: _handleAudioStopped,
                           ),
                           learningBody(
-                            'Nghe lại và tua không giới hạn.',
+                            context.tr('learning.attempt.unlimitedReplay'),
                             size: 12,
                           ),
                         ],
