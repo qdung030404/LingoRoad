@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -25,7 +26,7 @@ class SpeakingContentFeedback extends StatelessWidget {
         if (strengths.isNotEmpty)
           _FeedbackSection(
             id: 'strengths',
-            title: 'Điểm làm tốt',
+            title: context.tr('speaking.contentFeedback.strengths'),
             count: strengths.length,
             icon: Icons.check_circle_outline_rounded,
             color: AppColors.primary700,
@@ -62,7 +63,7 @@ class SpeakingContentFeedback extends StatelessWidget {
         if (improvements.isNotEmpty)
           _FeedbackSection(
             id: 'improvements',
-            title: 'Gợi ý cải thiện',
+            title: context.tr('speaking.contentFeedback.improvements'),
             count: improvements.length,
             icon: Icons.lightbulb_outline_rounded,
             color: AppColors.warning300,
@@ -75,7 +76,12 @@ class SpeakingContentFeedback extends StatelessWidget {
                     child: Divider(height: 1, color: AppColors.grey100),
                   ),
                 Text(
-                  'Gợi ý ${(index + 1).toString().padLeft(2, '0')}',
+                  context.tr(
+                    'speaking.contentFeedback.suggestionIndex',
+                    args: <String, Object?>{
+                      'index': (index + 1).toString().padLeft(2, '0'),
+                    },
+                  ),
                   style: designText(
                     12,
                     color: AppColors.grey800,
@@ -84,7 +90,7 @@ class SpeakingContentFeedback extends StatelessWidget {
                 ),
                 AppSpacing.gapH8,
                 Text(
-                  'Bạn đã nói',
+                  context.tr('speaking.contentFeedback.youSaid'),
                   style: designText(12, color: AppColors.grey800),
                 ),
                 AppSpacing.gapH4,
@@ -109,7 +115,9 @@ class SpeakingContentFeedback extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Gợi ý diễn đạt',
+                        context.tr(
+                          'speaking.contentFeedback.suggestedExpression',
+                        ),
                         style: designText(
                           12,
                           color: AppColors.primary700,

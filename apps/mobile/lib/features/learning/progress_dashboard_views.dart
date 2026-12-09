@@ -9,7 +9,7 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
       children: [
         Expanded(
           child: Text(
-            'Tiến độ',
+            context.tr('learning.progress.title'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: designHeading(
@@ -22,9 +22,9 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
         AppSpacing.gapW8,
         Semantics(
           button: true,
-          label: 'Mở lịch sử học tập',
+          label: context.tr('learning.progress.openHistoryLabel'),
           child: Tooltip(
-            message: 'Lịch sử học tập',
+            message: context.tr('learning.progress.historyTitle'),
             child: ProgressPressScale(
               child: Material(
                 color: AppColors.white.withValues(alpha: 0.18),
@@ -52,9 +52,9 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
         AppSpacing.gapW8,
         Semantics(
           button: true,
-          label: 'Tài khoản',
+          label: context.tr('learning.progress.accountLabel'),
           child: Tooltip(
-            message: 'Hồ sơ của tôi',
+            message: context.tr('learning.progress.myProfileTooltip'),
             child: ProgressPressScale(
               child: InkWell(
                 key: const Key('progressAvatar'),
@@ -449,10 +449,10 @@ class _ProgressThreeTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
-    const tabs = [
-      (Key('progressTabRhythm'), 'Chuyên cần'),
-      (Key('progressTabSkills'), 'Kỹ năng'),
-      (Key('progressTabCefr'), 'Lộ trình'),
+    final tabs = [
+      (Key('progressTabRhythm'), context.tr('learning.progress.tabRhythm')),
+      (Key('progressTabSkills'), context.tr('learning.progress.tabSkills')),
+      (Key('progressTabCefr'), context.tr('learning.progress.tabRoadmap')),
     ];
     final Duration thumbDuration = reduceMotion
         ? Duration.zero

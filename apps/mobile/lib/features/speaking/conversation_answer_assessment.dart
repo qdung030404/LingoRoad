@@ -54,11 +54,13 @@ class ConversationAnswerAssessment extends StatelessWidget {
           await showDialog<void>(
             context: context,
             builder: (context) => AlertDialog(
-              content: const Text('Chưa phát được bản thu. Hãy thử lại.'),
+              content: Text(
+                context.tr('speaking.conversation.playRecordingError'),
+              ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Đóng'),
+                  child: Text(context.tr('common.actions.close')),
                 ),
               ],
             ),
@@ -75,12 +77,12 @@ class ConversationAnswerAssessment extends StatelessWidget {
         await showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Chưa phát được giọng mẫu'),
-            content: const Text('Kiểm tra kết nối mạng rồi thử lại.'),
+            title: Text(context.tr('speaking.conversation.sampleErrorTitle')),
+            content: Text(context.tr('speaking.conversation.sampleErrorBody')),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Đóng'),
+                child: Text(context.tr('common.actions.close')),
               ),
             ],
           ),
@@ -95,7 +97,10 @@ class ConversationAnswerAssessment extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Câu ${index + 1}',
+                context.tr(
+                  'speaking.conversation.turnIndex',
+                  args: <String, Object?>{'index': index + 1},
+                ),
                 style: designText(
                   16,
                   weight: FontWeight.w500,
@@ -105,7 +110,10 @@ class ConversationAnswerAssessment extends StatelessWidget {
             ),
             if (words.isNotEmpty)
               Text(
-                '$count lỗi',
+                context.tr(
+                  'speaking.conversation.errorCount',
+                  args: <String, Object?>{'count': count},
+                ),
                 style: designText(
                   14,
                   weight: FontWeight.w500,
@@ -151,7 +159,7 @@ class ConversationAnswerAssessment extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Bạn nói',
+                context.tr('speaking.conversation.you'),
                 style: designText(
                   16,
                   weight: FontWeight.w500,
@@ -195,7 +203,7 @@ class ConversationAnswerAssessment extends StatelessWidget {
                       height: 16,
                     ),
                     label: Text(
-                      'Giọng của bạn',
+                      context.tr('speaking.wordSheet.yourVoice'),
                       style: designText(12, weight: FontWeight.w500),
                     ),
                   ),
@@ -215,7 +223,7 @@ class ConversationAnswerAssessment extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Câu gợi ý',
+                        context.tr('speaking.conversation.suggestedSentence'),
                         style: designText(
                           16,
                           weight: FontWeight.w500,
@@ -226,7 +234,9 @@ class ConversationAnswerAssessment extends StatelessWidget {
                     ),
                     if (audio != null)
                       IconButton(
-                        tooltip: 'Nghe câu gợi ý',
+                        tooltip: context.tr(
+                          'speaking.conversation.listenSuggestionTooltip',
+                        ),
                         style: IconButton.styleFrom(
                           backgroundColor: AppColors.white,
                           side: AppBorders.subtleSide,

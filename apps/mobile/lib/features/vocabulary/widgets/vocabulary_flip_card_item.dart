@@ -1,6 +1,7 @@
 import 'package:flip_card/flip_card.dart';
 import 'package:flip_card/flip_card_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:mobile/core/l10n/app_localizations.dart';
 import 'package:mobile/core/theme/app_borders.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_radius.dart';
@@ -118,7 +119,7 @@ class VocabularyFlipCardItem extends StatelessWidget {
                 AppSpacing.gapSm,
                 Flexible(
                   child: Text(
-                    'Chạm để xem nghĩa',
+                    context.tr('vocabulary.review.tapToSeeMeaning'),
                     textAlign: TextAlign.center,
                     style: designText(13, color: AppColors.grey500),
                   ),
@@ -152,7 +153,9 @@ class VocabularyFlipCardItem extends StatelessWidget {
                 borderRadius: AppRadius.cardSm,
                 height: 160,
                 width: double.infinity,
-                semanticLabel: 'Ảnh minh họa từ vựng',
+                semanticLabel: context.tr(
+                  'vocabulary.image.wordIllustrationSemantic',
+                ),
               ),
               AppSpacing.gapMd,
             ],
@@ -198,7 +201,7 @@ class VocabularyFlipCardItem extends StatelessWidget {
 
             // Nghĩa tiếng Việt
             Text(
-              'Định nghĩa',
+              context.tr('vocabulary.review.definition'),
               style: designText(12, weight: FontWeight.w600, color: AppColors.grey500),
             ),
             AppSpacing.gapXs,
@@ -215,7 +218,7 @@ class VocabularyFlipCardItem extends StatelessWidget {
             if (example.isNotEmpty) ...[
               AppSpacing.gapMd,
               Text(
-                'Ví dụ',
+                context.tr('vocabulary.review.example'),
                 style: designText(12, weight: FontWeight.w600, color: AppColors.grey500),
               ),
               AppSpacing.gapXs,
@@ -289,8 +292,11 @@ class VocabularyFlipCardItem extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      label: 'Thẻ từ vựng ${item.word.english}',
-      hint: 'Chạm để lật thẻ xem nghĩa',
+      label: context.tr(
+        'vocabulary.review.cardSemanticLabel',
+        args: <String, Object?>{'word': item.word.english},
+      ),
+      hint: context.tr('vocabulary.review.cardSemanticHint'),
       child: FlipCard(
         key: ValueKey('flip-${item.id}'),
         controller: controller,

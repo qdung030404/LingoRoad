@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'vocabulary_models.dart';
 
 /// Serialized account-scoped writes. A failed write must prevent a mutation.
@@ -24,7 +25,9 @@ class VocabularyPendingStore {
           ? await prefs.remove(key(target))
           : await prefs.setString(key(target), raw);
       if (!ok) {
-        throw StateError('Không lưu được dữ liệu từ vựng trên thiết bị.');
+        throw StateError(
+          AppLocalizations.current.tr('vocabulary.pendingStore.saveFailed'),
+        );
       }
     });
     _writes = next;

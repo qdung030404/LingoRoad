@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -21,11 +22,11 @@ import 'assessment_details.dart';
 import 'conversation_review_audio.dart';
 
 String speakingStatus(String status) => switch (status) {
-  'CREATED' => 'Chưa nộp bản thu',
-  'PROCESSING' => 'Đang chấm phát âm',
-  'SUCCEEDED' => 'Đã chấm',
-  'FAILED' => 'Chưa chấm được',
-  'UNKNOWN' => 'Chưa xác định được kết quả',
+  'CREATED' => AppLocalizations.current.tr('speaking.status.created'),
+  'PROCESSING' => AppLocalizations.current.tr('speaking.status.processing'),
+  'SUCCEEDED' => AppLocalizations.current.tr('speaking.status.succeeded'),
+  'FAILED' => AppLocalizations.current.tr('speaking.status.failed'),
+  'UNKNOWN' => AppLocalizations.current.tr('speaking.status.unknown'),
   _ => status,
 };
 
@@ -55,10 +56,10 @@ class SpeakingSubmissionReviewHeader extends StatelessWidget {
         : sentence.isNotEmpty
         ? sentence
         : isPicture
-        ? 'Miêu tả bức tranh'
+        ? context.tr('speaking.submissionHeader.pictureFallback')
         : isTopic
-        ? 'Tự nói'
-        : 'Nghe và đọc';
+        ? context.tr('speaking.submissionHeader.topicFallback')
+        : context.tr('speaking.submissionHeader.readAloudFallback');
     final status = submission['status']?.toString() ?? '';
 
     return SpeakingReviewHeader(
@@ -82,7 +83,10 @@ String speakingHistoryScore(Json submission) {
   final value = result.containsKey('overall')
       ? result['overall']
       : result['pronunciation'];
-  return 'Điểm phát âm ${assessmentScoreText(value)} / 100';
+  return AppLocalizations.current.tr(
+    'speaking.history.scoreLine',
+    args: <String, Object?>{'score': assessmentScoreText(value)},
+  );
 }
 
 class SpeakingCatalogue extends StatefulWidget {
@@ -108,17 +112,20 @@ class _SpeakingCatalogueState extends State<SpeakingCatalogue> {
     builder: (context, _) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        learningHeading('Luyện đọc câu', size: 24),
+        learningHeading(
+          context.tr('speaking.catalogue.readAloudHeading'),
+          size: 24,
+        ),
         AppSpacing.gapH8,
         learningBody(
-          'Thu giọng của bạn, nhận phản hồi phát âm và lưu kết quả. Mỗi bản thu tối đa 30 giây.',
+          context.tr('speaking.catalogue.readAloudIntro'),
         ),
         AppSpacing.gapH12,
         OutlinedButton.icon(
           onPressed: () =>
               previewPush(context, SpeakingHistoryPage(controller: controller)),
           icon: const Icon(Icons.history),
-          label: const Text('Lịch sử Speaking'),
+          label: Text(context.tr('speaking.catalogue.historyButton')),
         ),
         if (controller.busy && controller.prompts.isEmpty)
           const Center(child: CircularProgressIndicator()),
@@ -126,18 +133,25 @@ class _SpeakingCatalogueState extends State<SpeakingCatalogue> {
           learningBody(controller.error!),
           TextButton(
             onPressed: controller.initialize,
-            child: const Text('Thử tải lại'),
+            child: Text(context.tr('speaking.catalogue.tryReload')),
           ),
         ],
         if (!controller.enabled)
-          learningBody('Luyện nói đang tạm dừng. Bạn vẫn xem được lịch sử.'),
+          learningBody(context.tr('speaking.catalogue.speakingPaused')),
         if (controller.submission != null)
           OutlinedButton(
             onPressed: () => previewPush(
               context,
               SpeakingRecordPage(controller: controller),
             ),
-            child: Text('Tiếp tục · ${speakingStatus(controller.status)}'),
+            child: Text(
+              context.tr(
+                'speaking.catalogue.continueStatus',
+                args: <String, Object?>{
+                  'status': speakingStatus(controller.status),
+                },
+              ),
+            ),
           ),
         for (final prompt in controller.prompts)
           Padding(
@@ -149,7 +163,7 @@ class _SpeakingCatalogueState extends State<SpeakingCatalogue> {
                   style: designHeading(20),
                 ),
                 CustomAppButton(
-                  text: 'Luyện câu này',
+                  text: context.tr('speaking.catalogue.practiceThisSentence'),
                   onPressed: !controller.enabled || controller.busy
                       ? null
                       : () async {
@@ -240,7 +254,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
       if (mounted) setState(() => _playing = !_playing);
     } catch (_) {
       if (mounted) {
-        previewMessage(context, 'Không nghe được bản thu. Vui lòng ghi lại.');
+        previewMessage(context, context.tr('speaking.record.playError'));
       }
     }
   }
@@ -277,9 +291,9 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
       canPop: !c.busy,
       child: SizedBox.expand(
         child: FigmaPage(
-          title: 'Luyện Nói',
+          title: context.tr('speaking.modes.title'),
           leading: IconButton(
-            tooltip: 'Quay lại',
+            tooltip: context.tr('common.actions.back'),
             onPressed: c.busy ? null : () => Navigator.pop(context),
             icon: const Icon(Icons.chevron_left),
           ),
@@ -300,7 +314,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                           imageUrl: pictureUrl,
                           title:
                               c.prompt?['title']?.toString() ??
-                              'Quan sát tranh',
+                              context.tr('speaking.record.observePicture'),
                           caption: c.sentence,
                         ),
                         child: ClipRRect(
@@ -313,7 +327,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                               fit: BoxFit.cover,
                               semanticLabel:
                                   c.prompt?['title']?.toString() ??
-                                  'Bức tranh luyện nói',
+                                  context.tr('speaking.record.pictureSemantic'),
                             ),
                           ),
                         ),
@@ -333,21 +347,30 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                 AppSpacing.gapH16,
               ],
               if (!c.active)
-                learningBody('Phiên đăng nhập đã thay đổi. Vui lòng quay lại.'),
+                learningBody(context.tr('speaking.record.sessionChanged')),
               if (c.recording) ...[
                 Text(
-                  'Đang ghi âm · ${c.seconds}/${c.maxSeconds} giây',
+                  context.tr(
+                    'speaking.record.recordingTimer',
+                    args: <String, Object?>{
+                      'seconds': c.seconds,
+                      'maxSeconds': c.maxSeconds,
+                    },
+                  ),
                   style: designHeading(20),
                 ),
                 AppSpacing.gapH16,
-                CustomAppButton(text: 'Dừng ghi âm', onPressed: c.stop),
+                CustomAppButton(
+                  text: context.tr('speaking.record.stopRecording'),
+                  onPressed: c.stop,
+                ),
               ] else if (c.busy)
-                const Center(
+                Center(
                   child: Column(
                     children: [
-                      CircularProgressIndicator(),
+                      const CircularProgressIndicator(),
                       AppSpacing.gapH12,
-                      Text('Đang xử lý bản thu…'),
+                      Text(context.tr('speaking.record.processingRecording')),
                     ],
                   ),
                 )
@@ -375,14 +398,12 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                       ),
                     ),
                   if (c.status == 'UNKNOWN')
-                    learningBody(
-                      'Máy chủ chưa xác định được kết quả lần chấm này. Kiểm tra trạng thái trước khi chủ động nộp lần mới.',
-                    ),
+                    learningBody(context.tr('speaking.record.serverUnknown')),
                   if (c.status != 'SUCCEEDED')
                     OutlinedButton.icon(
                       onPressed: c.checking ? null : c.check,
                       icon: const Icon(Icons.refresh),
-                      label: const Text('Kiểm tra trạng thái'),
+                      label: Text(context.tr('speaking.record.checkStatus')),
                     ),
                 ],
                 if (c.audioPath != null) ...[
@@ -390,14 +411,18 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                     onPressed: _play,
                     icon: Icon(_playing ? Icons.stop : Icons.play_arrow),
                     label: Text(
-                      _playing ? 'Dừng nghe' : 'Nghe bản thu của bạn',
+                      _playing
+                          ? context.tr('speaking.record.stopListening')
+                          : context.tr('speaking.record.listenRecording'),
                     ),
                   ),
                   if (!c.processing &&
                       c.status != 'SUCCEEDED' &&
                       !c.serviceUnavailable)
                     CustomAppButton(
-                      text: c.terminal ? 'Nộp lần mới' : 'Nộp bản thu',
+                      text: c.terminal
+                          ? context.tr('speaking.record.submitNewAttempt')
+                          : context.tr('speaking.record.submitRecording'),
                       onPressed: !c.enabled || !c.active
                           ? null
                           : () => _send(newAttempt: c.terminal),
@@ -406,7 +431,9 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                 ],
                 if (!c.processing)
                   CustomAppButton(
-                    text: c.audioPath == null ? 'Ghi âm' : 'Ghi lại',
+                    text: c.audioPath == null
+                        ? context.tr('speaking.record.record')
+                        : context.tr('speaking.record.reRecord'),
                     onPressed: c.enabled && c.active ? _record : null,
                   ),
               ],
@@ -420,7 +447,7 @@ class _SpeakingRecordPageState extends State<SpeakingRecordPage>
                 ),
               AppSpacing.gapH20,
               learningBody(
-                'Bản thu chỉ được dùng tạm để nghe lại và chấm phát âm. Lịch sử lưu điểm và transcript, không lưu audio.',
+                context.tr('speaking.record.privacyNote'),
                 size: 14,
               ),
             ],
@@ -474,9 +501,9 @@ class _SpeakingResultState extends State<SpeakingResult> {
       ScaffoldMessenger.maybeOf(context)
         ?..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Chưa phát được giọng mẫu. Kiểm tra kết nối mạng rồi thử lại.',
+              context.tr('speaking.record.sampleNetworkError'),
             ),
           ),
         );
@@ -535,7 +562,11 @@ class _SpeakingResultState extends State<SpeakingResult> {
       }
     } catch (_) {
       if (current()) {
-        setState(() => error = 'Chưa chấm lại được nội dung. Hãy thử lại.');
+        setState(
+          () => error = AppLocalizations.current.tr(
+            'speaking.record.retryContentError',
+          ),
+        );
       }
     } finally {
       if (current()) setState(() => retrying = false);
@@ -574,7 +605,9 @@ class _SpeakingResultState extends State<SpeakingResult> {
                   onPressed: retrying ? null : retryContent,
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(
-                    retrying ? 'Đang chấm nội dung…' : 'Chấm lại nội dung',
+                    retrying
+                        ? context.tr('speaking.record.retryingContent')
+                        : context.tr('speaking.record.retryContent'),
                   ),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
@@ -604,18 +637,18 @@ class _SpeakingHistoryPageState extends State<SpeakingHistoryPage> {
     final repository = controller.repository;
     final mode = _mode;
     final title = switch (widget.mode) {
-      'READ_ALOUD' => 'Lịch sử nghe và đọc',
-      'TOPIC' => 'Lịch sử tự nói',
-      'PICTURE_DESCRIPTION' => 'Lịch sử miêu tả bức tranh',
-      'TONGUE_TWISTER' => 'Lịch sử thử thách phát âm',
-      _ => 'Lịch sử Speaking',
+      'READ_ALOUD' => context.tr('speaking.history.readAloudTitle'),
+      'TOPIC' => context.tr('speaking.history.topicTitle'),
+      'PICTURE_DESCRIPTION' => context.tr('speaking.history.pictureTitle'),
+      'TONGUE_TWISTER' => context.tr('speaking.history.tongueTwisterTitle'),
+      _ => context.tr('speaking.history.allTitle'),
     };
     return AiTutorScreenPolicy(
       bottomClearance: 24,
       child: SpeakingHistoryList(
         key: ValueKey(mode),
       title: title,
-      emptyMessage: 'Chưa có bài nộp. Hãy luyện câu đầu tiên.',
+      emptyMessage: context.tr('speaking.history.emptyMessage'),
       active: () => controller.active,
       loadPage: (cursor) =>
           repository.historyForMode(cursor: cursor, mode: mode),
@@ -632,9 +665,10 @@ class _SpeakingHistoryPageState extends State<SpeakingHistoryPage> {
           details: [
             if (row['result'] is Map) speakingHistoryScore(row),
             speakingStatus(status),
-            if (contentStatus == 'unavailable') 'Nội dung chưa chấm được',
+            if (contentStatus == 'unavailable')
+              context.tr('speaking.history.contentUnavailable'),
             if (contentStatus == 'insufficient_data')
-              'Chưa đủ dữ liệu chấm nội dung',
+              context.tr('speaking.history.contentInsufficient'),
           ],
         );
       },
@@ -648,16 +682,20 @@ class _SpeakingHistoryPageState extends State<SpeakingHistoryPage> {
           ? null
           : (enabled) => FigmaDropdown(
               key: ValueKey('speaking-history-mode-${mode ?? 'ALL'}'),
-              label: 'Chế độ',
+              label: context.tr('speaking.history.modeLabel'),
               value: mode ?? 'ALL',
               fillColor: AppColors.grey0,
               border: AppBorders.solid(AppColors.grey100),
-              items: const {
-                'ALL': 'Tất cả',
-                'READ_ALOUD': 'Luyện đọc',
-                'TOPIC': 'Nói theo chủ đề',
-                'PICTURE_DESCRIPTION': 'Miêu tả bức tranh',
-                'TONGUE_TWISTER': 'Thử thách phát âm',
+              items: {
+                'ALL': context.tr('common.actions.all'),
+                'READ_ALOUD': context.tr('speaking.modes.readAloudTitle'),
+                'TOPIC': context.tr('speaking.modes.topicTitle'),
+                'PICTURE_DESCRIPTION': context.tr(
+                  'speaking.modes.pictureTitle',
+                ),
+                'TONGUE_TWISTER': context.tr(
+                  'speaking.modes.tongueTwisterTitle',
+                ),
               },
               onChanged: enabled
                   ? (value) =>
@@ -701,7 +739,11 @@ class _SpeakingHistoryDetailState extends State<SpeakingHistoryDetail> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => error = 'Không tải được kết quả. Vui lòng thử lại.');
+        setState(
+          () => error = AppLocalizations.current.tr(
+            'speaking.history.detailLoadError',
+          ),
+        );
       }
     }
   }
@@ -711,9 +753,9 @@ class _SpeakingHistoryDetailState extends State<SpeakingHistoryDetail> {
     bottomClearance: 24,
     child: SizedBox.expand(
       child: FigmaPage(
-        title: 'Kết quả Speaking',
+        title: context.tr('speaking.history.detailTitle'),
       leading: IconButton(
-        tooltip: 'Quay lại',
+        tooltip: context.tr('common.actions.back'),
         onPressed: () => Navigator.pop(context),
         icon: const Icon(Icons.chevron_left),
       ),
@@ -722,7 +764,10 @@ class _SpeakingHistoryDetailState extends State<SpeakingHistoryDetail> {
         children: [
           if (error != null) ...[
             learningBody(error!),
-            TextButton(onPressed: load, child: const Text('Thử lại')),
+            TextButton(
+              onPressed: load,
+              child: Text(context.tr('common.actions.retry')),
+            ),
           ] else if (submission == null)
             const Center(child: CircularProgressIndicator())
           else ...[

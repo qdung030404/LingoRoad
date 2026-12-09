@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../firebase_options.dart';
 import '../api/api_client.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/l10n_keys.dart';
 import 'auth_identity.dart';
 
 class FirebaseIdentity implements AuthIdentity {
@@ -64,9 +66,10 @@ class FirebaseIdentity implements AuthIdentity {
         (kReleaseMode ||
             const String.fromEnvironment('APP_ENV', defaultValue: 'dev') !=
                 'dev')) {
-      throw const ApiFailure(
-        'Chỉ được dùng Firebase Auth Emulator trong môi trường dev.',
+      throw ApiFailure(
+        AppLocalizations.current.tr(L10nKeys.errorsAuthFirebaseEmulatorDevOnly),
         code: 'AUTH_CONFIGURATION',
+        l10nKey: L10nKeys.errorsAuthFirebaseEmulatorDevOnly,
       );
     }
     try {
@@ -102,9 +105,10 @@ class FirebaseIdentity implements AuthIdentity {
       }
       _auth = auth;
     } catch (_) {
-      throw const ApiFailure(
-        'Chưa cấu hình Firebase cho ứng dụng. Vui lòng cấu hình project trước khi đăng nhập.',
+      throw ApiFailure(
+        AppLocalizations.current.tr(L10nKeys.errorsAuthFirebaseNotConfigured),
         code: 'AUTH_CONFIGURATION',
+        l10nKey: L10nKeys.errorsAuthFirebaseNotConfigured,
       );
     }
   }
@@ -367,9 +371,10 @@ class FirebaseIdentity implements AuthIdentity {
       }
 
       if (idToken == null || idToken.isEmpty) {
-        throw const ApiFailure(
-          'Không nhận được token xác thực từ Google. Vui lòng thử lại.',
+        throw ApiFailure(
+          AppLocalizations.current.tr(L10nKeys.errorsAuthGoogleTokenMissing),
           code: 'AUTH_GOOGLE_EMPTY_ID_TOKEN',
+          l10nKey: L10nKeys.errorsAuthGoogleTokenMissing,
         );
       }
 
@@ -398,14 +403,16 @@ class FirebaseIdentity implements AuthIdentity {
         debugPrint('[FirebaseIdentity] StackTrace:\n$st');
       }
       if (e.code == GoogleSignInExceptionCode.canceled) {
-        throw const ApiFailure(
-          'Đã hủy đăng nhập Google.',
+        throw ApiFailure(
+          AppLocalizations.current.tr(L10nKeys.errorsAuthGoogleCancelled),
           code: 'AUTH_CANCELLED',
+          l10nKey: L10nKeys.errorsAuthGoogleCancelled,
         );
       }
-      throw const ApiFailure(
-        'Không thể hoàn tất đăng nhập Google. Vui lòng thử lại.',
+      throw ApiFailure(
+        AppLocalizations.current.tr(L10nKeys.errorsAuthGoogleUnknown),
         code: 'AUTH_GOOGLE',
+        l10nKey: L10nKeys.errorsAuthGoogleUnknown,
       );
     } on FirebaseAuthException catch (e, st) {
       _googleSetup = null;
@@ -425,9 +432,10 @@ class FirebaseIdentity implements AuthIdentity {
         debugPrint('[FirebaseIdentity] StackTrace:\n$st');
       }
       if (e is ApiFailure) rethrow;
-      throw const ApiFailure(
-        'Đăng nhập Google thất bại. Vui lòng thử lại sau.',
+      throw ApiFailure(
+        AppLocalizations.current.tr(L10nKeys.errorsAuthGoogleFailed),
         code: 'AUTH_GOOGLE_ERROR',
+        l10nKey: L10nKeys.errorsAuthGoogleFailed,
       );
     }
   });
@@ -450,24 +458,23 @@ class FirebaseIdentity implements AuthIdentity {
   }
 
   ApiFailure _failure(FirebaseAuthException e) {
-    final message = switch (e.code) {
-      'invalid-email' => 'Địa chỉ email không hợp lệ.',
-      'email-already-in-use' => 'Email đã được đăng ký.',
-      'weak-password' => 'Mật khẩu chưa đủ mạnh. Hãy dùng ít nhất 8 ký tự.',
+    final String key = switch (e.code) {
+      'invalid-email' => L10nKeys.errorsAuthInvalidEmail,
+      'email-already-in-use' => L10nKeys.errorsAuthEmailInUse,
+      'weak-password' => L10nKeys.errorsAuthWeakPassword,
       'invalid-credential' ||
       'wrong-password' ||
-      'user-not-found' => 'Email hoặc mật khẩu không chính xác.',
-      'network-request-failed' =>
-        'Không thể kết nối Firebase. Kiểm tra mạng và thử lại.',
-      'too-many-requests' => 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.',
-      'user-disabled' => 'Tài khoản đã bị vô hiệu hóa.',
-      'operation-not-allowed' =>
-        'Phương thức đăng nhập chưa được bật trong Firebase.',
-      _ => 'Không hoàn tất được xác thực. Vui lòng thử lại.',
+      'user-not-found' => L10nKeys.errorsAuthWrongCredentials,
+      'network-request-failed' => L10nKeys.errorsAuthFirebaseNetwork,
+      'too-many-requests' => L10nKeys.errorsAuthTooManyRequests,
+      'user-disabled' => L10nKeys.errorsAuthUserDisabled,
+      'operation-not-allowed' => L10nKeys.errorsAuthOperationNotAllowed,
+      _ => L10nKeys.errorsAuthGeneric,
     };
     return ApiFailure(
-      message,
+      AppLocalizations.current.tr(key),
       code: e.code,
+      l10nKey: key,
       status:
           [
             'user-token-expired',

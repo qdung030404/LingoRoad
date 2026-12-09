@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -64,7 +65,7 @@ class ProfileEditDialog extends StatelessWidget {
               ),
               IconButton(
                 key: closeKey,
-                tooltip: 'Đóng',
+                tooltip: context.tr('profile.editName.closeTooltip'),
                 onPressed: onClose,
                 icon: const Icon(
                   Icons.close_rounded,
@@ -140,7 +141,7 @@ class _ProfileNameEditDialogState extends State<ProfileNameEditDialog> {
     return PopScope<void>(
       canPop: !_saving,
       child: ProfileEditDialog(
-        title: 'Sửa họ và tên',
+        title: context.tr('profile.editName.title'),
         closeKey: const Key('cancelEditNameButton'),
         onClose: _saving ? null : () => Navigator.of(context).pop(),
         body: Form(
@@ -149,7 +150,7 @@ class _ProfileNameEditDialogState extends State<ProfileNameEditDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Họ và tên',
+                context.tr('profile.editName.label'),
                 style: designText(AppTextSizes.base, weight: FontWeight.w600),
               ),
               AppSpacing.gapH6,
@@ -200,7 +201,11 @@ class _ProfileNameEditDialogState extends State<ProfileNameEditDialog> {
             ),
           ),
           onPressed: _saving ? null : _save,
-          child: Text(_saving ? 'Đang lưu...' : 'Lưu tên'),
+          child: Text(
+            _saving
+                ? context.tr('profile.editName.saving')
+                : context.tr('profile.editName.saveButton'),
+          ),
         ),
       ),
     );

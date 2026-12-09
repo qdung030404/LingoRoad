@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_borders.dart';
@@ -17,10 +18,10 @@ Widget speakingSurface(Widget child, SpeakingController? speaking) =>
     speaking == null ? PreviewSurface(child: child) : child;
 
 Widget previewFlag(BuildContext context) => IconButton(
-  tooltip: 'Báo vấn đề',
+  tooltip: context.tr('learning.speaking.reportIssueTooltip'),
   onPressed: () => previewMessage(
     context,
-    'Đây là bài mẫu. Báo cáo chưa được gửi lên máy chủ.',
+    context.tr('learning.speaking.sampleReportNotSent'),
   ),
   icon: const FigmaAsset('speaking/imgVuesaxLinearFlag'),
 );
@@ -35,14 +36,14 @@ class MicrophonePreviewPage extends StatelessWidget {
     child: speakingSurface(
       FigmaPage(
       titleStyle: designHeading(18),
-      title: 'Luyện Nói',
+      title: context.tr('learning.speaking.title'),
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           CustomAppButton(
             text: speaking == null
-                ? 'Tiếp tục với bản mẫu'
-                : 'Cho phép dùng micro',
+                ? context.tr('learning.speaking.continueWithSample')
+                : context.tr('learning.speaking.allowMicrophone'),
             onPressed: () async {
               final c = speaking;
               if (c != null) {
@@ -50,7 +51,7 @@ class MicrophonePreviewPage extends StatelessWidget {
                   if (context.mounted) {
                     previewMessage(
                       context,
-                      'Chưa có quyền micro. Cho phép micro trong cài đặt rồi thử lại.',
+                      context.tr('learning.speaking.micPermissionDenied'),
                     );
                   }
                   return;
@@ -73,7 +74,7 @@ class MicrophonePreviewPage extends StatelessWidget {
           ),
           AppSpacing.gapH16,
           CustomAppButton(
-            text: 'Không tiện nói lúc này',
+            text: context.tr('learning.speaking.notConvenientNow'),
             isSecondary: true,
             onPressed: () => Navigator.pop(context),
           ),
@@ -100,26 +101,26 @@ class MicrophonePreviewPage extends StatelessWidget {
           ),
           AppSpacing.gapH24,
           Text(
-            'Cho phép dùng micro\nđể luyện nói',
+            context.tr('learning.speaking.micPermissionHeadline'),
             textAlign: TextAlign.center,
             style: designHeading(24),
           ),
           AppSpacing.gapH28,
           Text(
             speaking == null
-                ? 'Bản xem trước dùng bản thu mẫu. Micro của thiết bị không được sử dụng.'
-                : 'Micro chỉ được sử dụng khi bạn chạm nút ghi âm. Bạn có thể nghe lại trước khi nộp.',
+                ? context.tr('learning.speaking.micPreviewSubtitle')
+                : context.tr('learning.speaking.micLiveSubtitle'),
             textAlign: TextAlign.center,
             style: designText(18, color: AppColors.grey800, height: 1.5),
           ),
           AppSpacing.gapH24,
           for (final s in [
             speaking == null
-                ? 'Chỉ ghi âm khi bạn chạm nút trong bản chính thức'
-                : 'Chỉ ghi âm khi bạn chạm nút micro',
+                ? context.tr('learning.speaking.micBullet1Preview')
+                : context.tr('learning.speaking.micBullet1Live'),
             speaking == null
-                ? 'Phản hồi bên dưới là dữ liệu minh họa'
-                : 'Chấm phát âm và lưu kết quả theo tài khoản',
+                ? context.tr('learning.speaking.micBullet2Preview')
+                : context.tr('learning.speaking.micBullet2Live'),
           ])
             Padding(
               padding: AppSpacing.bottom12,
@@ -243,11 +244,13 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
       child: PreviewSurface(
           child: FigmaPage(
             titleStyle: designHeading(18),
-            title: 'Luyện Nói',
+            title: context.tr('learning.speaking.title'),
             trailing: previewFlag(context),
             bottom: stage == _SpeakingStage.feedback
                 ? CustomAppButton(
-                    text: index == 4 ? 'Hoàn thành' : 'Câu tiếp',
+                    text: index == 4
+                        ? context.tr('learning.speaking.finish')
+                        : context.tr('learning.speaking.nextSentence'),
                     onPressed: next,
                     borderRadius: AppRadius.tagRadius,
                   )
@@ -266,11 +269,11 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                               ? record
                               : next),
                     nextLabel: index >= 3 && stage == _SpeakingStage.ready
-                        ? 'Bắt đầu'
-                        : 'Tiếp theo',
+                        ? context.tr('learning.speaking.start')
+                        : context.tr('learning.speaking.next'),
                   ),
             child: stage == _SpeakingStage.feedback
-                ? feedback()
+                ? feedback(context)
                 : LayoutBuilder(
                     builder: (context, bounds) => SingleChildScrollView(
                       child: ConstrainedBox(
@@ -286,7 +289,10 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                 PreviewProgress(
                                   index: index,
                                   total: 5,
-                                  label: 'Câu ${index + 1}/5',
+                                  label: context.tr(
+                                    'learning.speaking.sentenceProgress',
+                                    args: {'index': index + 1, 'total': 5},
+                                  ),
                                 ),
                                 FigmaCard(
                                   child: Text(
@@ -315,7 +321,12 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                   ),
                                   if (stage == _SpeakingStage.ready) ...[
                                     AppSpacing.gapH24,
-                                    learningHeading('Gợi ý từ', size: 18),
+                                    learningHeading(
+                                      context.tr(
+                                        'learning.speaking.wordSuggestions',
+                                      ),
+                                      size: 18,
+                                    ),
                                     AppSpacing.gapH12,
                                     Wrap(
                                       spacing: 8,
@@ -331,7 +342,9 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                     ),
                                     AppSpacing.gapH12,
                                     learningBody(
-                                      'Cấu trúc: First...Then..Finally',
+                                      context.tr(
+                                        'learning.speaking.structureHint',
+                                      ),
                                     ),
                                   ],
                                 ],
@@ -339,7 +352,12 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                   AppSpacing.gapH12,
                                   LearningCard(
                                     children: [
-                                      learningHeading('Bản ghi mẫu', size: 18),
+                                      learningHeading(
+                                        context.tr(
+                                          'learning.speaking.sampleRecording',
+                                        ),
+                                        size: 18,
+                                      ),
                                       SampleAudio(
                                         key: ValueKey('record-$index'),
                                         asset: 'speak${index + 1}',
@@ -347,12 +365,18 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                       ),
                                       TextButton(
                                         onPressed: record,
-                                        child: const Text('Ghi lại'),
+                                        child: Text(
+                                          context.tr(
+                                            'learning.speaking.rerecord',
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),
                                   learningBody(
-                                    'Đang dùng bản thu mẫu; chưa thu âm giọng của bạn.',
+                                    context.tr(
+                                      'learning.speaking.sampleRecordingNote',
+                                    ),
                                     size: 12,
                                   ),
                                 ],
@@ -368,8 +392,12 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                   Center(
                                     child: Tooltip(
                                       message: stage == _SpeakingStage.recording
-                                          ? 'Dừng mô phỏng'
-                                          : 'Bắt đầu mô phỏng ghi âm',
+                                          ? context.tr(
+                                              'learning.speaking.stopSimulationTooltip',
+                                            )
+                                          : context.tr(
+                                              'learning.speaking.startSimulationTooltip',
+                                            ),
                                       child: InkWell(
                                         key: const Key('previewRecord'),
                                         onTap: stage == _SpeakingStage.recording
@@ -406,8 +434,12 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                   AppSpacing.gapH24,
                                   Text(
                                     stage == _SpeakingStage.recording
-                                        ? 'Chạm để dừng'
-                                        : 'Chạm để bắt đầu ghi âm',
+                                        ? context.tr(
+                                            'learning.speaking.tapToStop',
+                                          )
+                                        : context.tr(
+                                            'learning.speaking.tapToRecord',
+                                          ),
                                     textAlign: TextAlign.center,
                                     style: designText(
                                       stage == _SpeakingStage.recording
@@ -421,7 +453,9 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
                                     TextButton(
                                       onPressed: next,
                                       child: Text(
-                                        'Không tiện nói lúc này',
+                                        context.tr(
+                                          'learning.speaking.notConvenientNow',
+                                        ),
                                         style: designText(
                                           18,
                                           color: AppColors.error180,
@@ -440,17 +474,23 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
         ),
     );
   }
-  Widget feedback() => ListView(
+  Widget feedback(BuildContext context) => ListView(
     padding: AppSpacing.allMd,
     children: [
       PreviewProgress(
         index: index,
         total: 5,
-        label: 'Xem lại câu ${index + 1}/5',
+        label: context.tr(
+          'learning.speaking.reviewSentenceProgress',
+          args: {'index': index + 1, 'total': 5},
+        ),
       ),
       LearningCard(
         children: [
-          learningHeading('Chúng tôi nghe được', size: 24),
+          learningHeading(
+            context.tr('learning.speaking.whatWeHeard'),
+            size: 24,
+          ),
           Text(
             transcript,
             style: designText(18, color: AppColors.grey800, height: 1.5),
@@ -463,16 +503,19 @@ class _SpeakingPreviewPageState extends State<SpeakingPreviewPage>
         ],
       ),
       AppSpacing.gapH24,
-      const FeedbackRow(title: 'Đúng chủ đề'),
-      const FeedbackRow(title: 'Có 2 ý', detail: 'Thử thêm một ý về buổi tối'),
-      const FeedbackRow(
-        title: 'Từ nối',
-        detail: 'Thêm từ nối để nói tự nhiên hơn',
+      FeedbackRow(title: context.tr('learning.speaking.feedbackOnTopic')),
+      FeedbackRow(
+        title: context.tr('learning.speaking.feedbackTwoIdeas'),
+        detail: context.tr('learning.speaking.feedbackTwoIdeasDetail'),
+      ),
+      FeedbackRow(
+        title: context.tr('learning.speaking.feedbackConnectors'),
+        detail: context.tr('learning.speaking.feedbackConnectorsDetail'),
         warning: true,
       ),
       AppSpacing.gapH12,
       learningBody(
-        'Phản hồi mẫu, không phân tích giọng nói của bạn. Nếu hệ thống nghe sai, đánh giá có thể lệch.',
+        context.tr('learning.speaking.sampleFeedbackDisclaimer'),
         size: 16,
       ),
     ],
@@ -521,7 +564,12 @@ class _PreparationClock extends StatelessWidget {
               ),
               AppSpacing.gapH4,
               Text(
-                recording ? 'Còn ${30 - seconds} giây' : 'Chuẩn bị',
+                recording
+                    ? context.tr(
+                        'learning.speaking.remainingSeconds',
+                        args: {'seconds': 30 - seconds},
+                      )
+                    : context.tr('learning.speaking.prepare'),
                 style: designText(16, color: AppColors.grey800, height: 1.5),
               ),
             ],

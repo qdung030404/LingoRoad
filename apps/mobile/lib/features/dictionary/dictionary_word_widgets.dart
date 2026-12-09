@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -68,7 +69,7 @@ class DictionaryEmptyWelcomeView extends StatelessWidget {
                   AppSpacing.gapW10,
                   Expanded(
                     child: Text(
-                      'Tra 126.000+ từ & dịch cả câu ngoại tuyến',
+                      context.tr('dictionary.welcome.title'),
                       style: designText(
                         AppTextSizes.base,
                         weight: FontWeight.w700,
@@ -80,7 +81,7 @@ class DictionaryEmptyWelcomeView extends StatelessWidget {
               ),
               AppSpacing.gapH8,
               Text(
-                'Gõ từ tiếng Anh, tiếng Việt có/không dấu để xem IPA & ví dụ, hoặc chuyển sang tab Dịch câu để dịch nguyên đoạn.',
+                context.tr('dictionary.welcome.subtitle'),
                 style: designText(
                   AppTextSizes.smPlus,
                   color: AppColors.grey700,
@@ -111,7 +112,7 @@ class DictionaryEmptyWelcomeView extends StatelessWidget {
                       AppSpacing.gapW8,
                       Expanded(
                         child: Text(
-                          'Muốn dịch cả câu dài? Mở chế độ Dịch câu',
+                          context.tr('dictionary.welcome.openTranslateBanner'),
                           style: designText(
                             AppTextSizes.smPlus,
                             weight: FontWeight.w600,
@@ -137,7 +138,7 @@ class DictionaryEmptyWelcomeView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Tra gần đây',
+                context.tr('dictionary.welcome.recentTitle'),
                 style: designText(
                   AppTextSizes.mdSm,
                   weight: FontWeight.w700,
@@ -150,7 +151,7 @@ class DictionaryEmptyWelcomeView extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                 ),
                 onPressed: onClearHistory,
-                child: const Text('Xóa tất cả'),
+                child: Text(context.tr('dictionary.welcome.clearAll')),
               ),
             ],
           ),
@@ -215,7 +216,7 @@ class DictionaryInlineSentenceBanner extends StatelessWidget {
               ),
               AppSpacing.gapW6,
               Text(
-                'Bản dịch cả câu (ngoại tuyến)',
+                context.tr('dictionary.inlineSentence.title'),
                 style: designText(
                   AppTextSizes.sm,
                   weight: FontWeight.w700,
@@ -247,8 +248,10 @@ class DictionaryInlineSentenceBanner extends StatelessWidget {
                 children: [
                   Text(
                     inline != null
-                        ? 'Mở chế độ Dịch câu & tách từ vựng'
-                        : 'Dịch cả câu này ngoại tuyến',
+                        ? context.tr('dictionary.inlineSentence.openFull')
+                        : context.tr(
+                            'dictionary.inlineSentence.translateOffline',
+                          ),
                     style: designText(
                       AppTextSizes.smPlus,
                       weight: FontWeight.w700,
@@ -356,7 +359,7 @@ class DictionaryWordHitCard extends StatelessWidget {
                               borderRadius: AppRadius.xsRadius,
                             ),
                             child: Text(
-                              'Việt → Anh',
+                              context.tr('dictionary.direction.viToEn'),
                               style: designText(
                                 AppTextSizes.xsPlus,
                                 weight: FontWeight.w700,
@@ -369,7 +372,10 @@ class DictionaryWordHitCard extends StatelessWidget {
                     if (hit.lemma != null && hit.lemma!.isNotEmpty) ...[
                       AppSpacing.gapH3,
                       Text(
-                        'Từ gốc: ${hit.lemma}',
+                        context.tr(
+                          'dictionary.word.rootWord',
+                          args: {'lemma': hit.lemma},
+                        ),
                         style: designText(
                           AppTextSizes.sm,
                           weight: FontWeight.w600,
@@ -394,7 +400,7 @@ class DictionaryWordHitCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Nghe phát âm',
+                tooltip: context.tr('dictionary.word.listenPronunciation'),
                 onPressed: speakingWord != null
                     ? null
                     : () => unawaited(onSpeak(hit.word)),
@@ -476,7 +482,7 @@ class DictionarySlidingModeSwitcher extends StatelessWidget {
                     child: _segmentLabel(
                       key: const Key('dictModeLookupTab'),
                       icon: Icons.search_rounded,
-                      label: 'Tra từ',
+                      label: context.tr('dictionary.mode.lookup'),
                       selected: !isTranslate,
                       onTap: onSelectLookup,
                     ),
@@ -485,7 +491,7 @@ class DictionarySlidingModeSwitcher extends StatelessWidget {
                     child: _segmentLabel(
                       key: const Key('dictModeTranslateTab'),
                       icon: Icons.translate_rounded,
-                      label: 'Dịch câu',
+                      label: context.tr('dictionary.mode.translate'),
                       selected: isTranslate,
                       onTap: onSelectTranslate,
                     ),

@@ -32,7 +32,13 @@ class ProgressOverallScoreCard extends StatelessWidget {
     final Widget deltaPill;
     if (canShowDelta) {
       deltaPill = ProgressTonePill(
-        label: '${deltaPercent! >= 0 ? '+' : ''}$deltaPercent điểm %',
+        label: context.tr(
+          'learning.progress.deltaPercentPoints',
+          args: <String, Object?>{
+            'sign': deltaPercent! >= 0 ? '+' : '',
+            'delta': deltaPercent!,
+          },
+        ),
         tone: deltaPercent! >= 0
             ? ProgressPillTone.emerald
             : ProgressPillTone.warn,
@@ -40,10 +46,10 @@ class ProgressOverallScoreCard extends StatelessWidget {
     } else if (last7Avg != null) {
       deltaPill = ProgressTonePill(
         label: last7Avg! >= 80
-            ? 'Đạt mục tiêu'
+            ? context.tr('learning.progress.goalMet')
             : last7Avg! <= 50
-            ? 'Cần cải thiện'
-            : 'Đang tiến bộ',
+            ? context.tr('learning.progress.needsImprovement')
+            : context.tr('learning.progress.makingProgress'),
         tone: last7Avg! >= 80
             ? ProgressPillTone.emerald
             : last7Avg! <= 50
@@ -51,13 +57,13 @@ class ProgressOverallScoreCard extends StatelessWidget {
             : ProgressPillTone.petrol,
       );
     } else if (showingCumulativeFallback) {
-      deltaPill = const ProgressTonePill(
-        label: 'Chưa có tuần này',
+      deltaPill = ProgressTonePill(
+        label: context.tr('learning.progress.noThisWeek'),
         tone: ProgressPillTone.neutral,
       );
     } else {
-      deltaPill = const ProgressTonePill(
-        label: 'Chưa có điểm',
+      deltaPill = ProgressTonePill(
+        label: context.tr('learning.progress.noScoreYet'),
         tone: ProgressPillTone.neutral,
       );
     }
@@ -67,26 +73,26 @@ class ProgressOverallScoreCard extends StatelessWidget {
     if (displayScore != null) {
       statTiles.add(
         _OverallScoreStatTile(
-          label: '7 ngày qua',
+          label: context.tr('learning.progress.last7Days'),
           value: last7Avg != null ? '$last7Avg%' : '—',
           valueColor: last7Avg != null
               ? progressScoreAccentColor(last7Avg!)
               : ProgressPalette.inkTertiary,
           sublabel: last7Avg == null
-              ? 'Chưa có bài chấm'
+              ? context.tr('learning.progress.noGradedItems')
               : (cumulativeAvg != null && cumulativeAvg == last7Avg
-                    ? 'Bằng TB từ đầu'
-                    : 'Điểm gần đây'),
+                    ? context.tr('learning.progress.equalsCumulativeAvg')
+                    : context.tr('learning.progress.recentScore')),
           narrow: narrow,
         ),
       );
       if (prev7Avg != null) {
         statTiles.add(
           _OverallScoreStatTile(
-            label: '7 ngày trước',
+            label: context.tr('learning.progress.prev7Days'),
             value: '$prev7Avg%',
             valueColor: progressScoreAccentColor(prev7Avg!),
-            sublabel: 'Kỳ liền trước',
+            sublabel: context.tr('learning.progress.previousPeriod'),
             narrow: narrow,
           ),
         );
@@ -94,10 +100,10 @@ class ProgressOverallScoreCard extends StatelessWidget {
       if (cumulativeAvg != null && cumulativeAvg != last7Avg) {
         statTiles.add(
           _OverallScoreStatTile(
-            label: 'Tất cả bài',
+            label: context.tr('learning.progress.allItems'),
             value: '$cumulativeAvg%',
             valueColor: progressScoreAccentColor(cumulativeAvg!),
-            sublabel: 'Tính từ đầu',
+            sublabel: context.tr('learning.progress.sinceBeginning'),
             narrow: narrow,
           ),
         );
@@ -111,7 +117,7 @@ class ProgressOverallScoreCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProgressCardHeader(
-            title: 'Điểm TB chung',
+            title: context.tr('learning.progress.overallScoreTitle'),
             icon: Icons.analytics_outlined,
             iconBackgroundColor: displayScore == null
                 ? ProgressPalette.slate50
@@ -135,7 +141,7 @@ class ProgressOverallScoreCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Chưa có bài chấm điểm',
+                      context.tr('learning.progress.noGradedLessons'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: designText(

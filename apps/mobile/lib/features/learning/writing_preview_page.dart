@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import 'learning_widgets.dart';
@@ -8,10 +9,10 @@ import 'writing_evaluation_result_page.dart';
 import 'writing_practice_page.dart';
 
 Widget _writingFlag(BuildContext context) => IconButton(
-  tooltip: 'Báo vấn đề',
+  tooltip: context.tr('learning.writing.preview.flag_tooltip'),
   onPressed: () => previewMessage(
     context,
-    'Đây là bài mẫu. Báo cáo chưa được gửi lên máy chủ.',
+    context.tr('learning.writing.preview.flag_message'),
   ),
   icon: const FigmaAsset('speaking/imgVuesaxLinearFlag'),
 );
@@ -52,7 +53,10 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
     try {
       await widget.model.saveDraft(index, controller.text);
       if (announce && mounted) {
-        previewMessage(context, 'Đã lưu bản nháp trên thiết bị.');
+        previewMessage(
+          context,
+          context.tr('learning.writing.preview.draft_saved'),
+        );
       }
     } finally {
       saving = false;
@@ -72,7 +76,10 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
 
   Future<void> next() async {
     if (controller.text.trim().isEmpty) {
-      previewMessage(context, 'Hãy viết câu trả lời trước khi tiếp tục.');
+      previewMessage(
+        context,
+        context.tr('learning.writing.preview.empty_answer_warning'),
+      );
       return;
     }
     await save();
@@ -101,7 +108,10 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
     if (words < 20) {
       previewMessage(
         context,
-        'Bài viết cần tối thiểu 20 từ để AI chấm điểm (hiện có $words từ).',
+        context.tr(
+          'learning.writing.preview.min_words_warning',
+          args: {'words': words},
+        ),
       );
       return;
     }
@@ -137,7 +147,13 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
     } catch (e) {
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
-        previewMessage(context, 'Lỗi chấm AI: $e');
+        previewMessage(
+          context,
+          context.tr(
+            'learning.writing.preview.ai_error',
+            args: {'error': '$e'},
+          ),
+        );
       }
     }
   }
@@ -147,14 +163,16 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
     showSampleLabel: false,
     child: FigmaPage(
       titleStyle: designHeading(18),
-      title: 'Luyện Viết',
+      title: context.tr('learning.writing.preview.page_title'),
       trailing: _writingFlag(context),
       bottom: PreviewToolbar(
         index: index,
         total: 2,
         onBack: index == 0 ? null : () => move(0),
         onNext: controller.text.trim().isEmpty ? null : next,
-        nextLabel: index == 1 ? 'Nộp bài' : 'Tiếp theo',
+        nextLabel: index == 1
+            ? context.tr('learning.writing.preview.next_submit')
+            : context.tr('learning.writing.preview.next_continue'),
       ),
       child: ListView(
         padding: AppSpacing.symmetric(horizontal: AppSpacing.horizontal(context), vertical: AppSpacing.md),
@@ -162,7 +180,10 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
           PreviewProgress(
             index: index,
             total: 2,
-            label: 'Câu ${index + 1}/2',
+            label: context.tr(
+              'learning.writing.preview.progress_label',
+              args: {'current': index + 1, 'total': 2},
+            ),
           ),
           FigmaCard(
             padding: AppSpacing.cardPadding,
@@ -178,7 +199,7 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
                   children: [
                     Expanded(
                       child: learningHeading(
-                        'Tiêu chí chấm điểm',
+                        context.tr('learning.writing.preview.rubric_criteria'),
                         size: 16,
                       ),
                     ),
@@ -222,13 +243,13 @@ class _WritingPreviewPageState extends State<WritingPreviewPage> {
                 onPressed: () {
                   setState(() => controller.text = sampleWriting[index]);
                 },
-                child: const Text('Điền bài mẫu'),
+                child: Text(context.tr('learning.writing.preview.fill_sample')),
               ),
               ElevatedButton.icon(
                 key: const Key('writingAiEvaluate'),
                 onPressed: evaluateWithAi,
                 icon: const Icon(Icons.auto_awesome, size: 16),
-                label: const Text('Chấm bài AI (CEFR)'),
+                label: Text(context.tr('learning.writing.preview.ai_evaluate')),
               ),
             ],
           ),

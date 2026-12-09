@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -16,13 +17,13 @@ class ConversationScoreDetails extends StatelessWidget {
     required this.pronunciation,
     required this.content,
     this.includeCompleteness = false,
-    this.insufficientContentMessage = 'Chưa đủ lời thoại để chấm nội dung.',
+    this.insufficientContentMessage,
   });
 
   final Json? pronunciation;
   final Json? content;
   final bool includeCompleteness;
-  final String insufficientContentMessage;
+  final String? insufficientContentMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -35,37 +36,42 @@ class ConversationScoreDetails extends StatelessWidget {
     final improvements = speakingItems(content?['improvements']);
 
     return SpeakingReviewExpansionTile(
-      title: 'Điểm chi tiết',
+      title: context.tr('speaking.voice.scoreDetailsTitle'),
       icon: Icons.bar_chart_rounded,
       initiallyExpanded: pronunciation == null && !hasContentScore,
       children: [
         if (pronunciation != null)
           _ScoreGroup(
-            title: 'Phát âm',
+            title: context.tr('speaking.scoreSummary.pronunciation'),
             scores: pronunciation!,
             criteria: {
-              'accuracy': 'Chính xác',
-              'fluency': 'Trôi chảy',
-              if (includeCompleteness) 'completeness': 'Mức độ đọc đủ',
-              'prosody': 'Ngữ điệu',
+              'accuracy': context.tr('speaking.assessment.accuracy'),
+              'fluency': context.tr('speaking.assessment.fluency'),
+              if (includeCompleteness)
+                'completeness': context.tr('speaking.assessment.completeness'),
+              'prosody': context.tr('speaking.assessment.prosody'),
             },
           ),
         if (content != null) ...[
           if (pronunciation != null) AppSpacing.gapH8,
           _ScoreGroup(
-            title: 'Nội dung bài nói',
+            title: context.tr('speaking.assessment.contentSpeakingTitle'),
             scores: content,
-            criteria: const {
-              'vocabulary': 'Từ vựng',
-              'grammar': 'Ngữ pháp',
-              'topic': 'Đúng chủ đề',
+            criteria: {
+              'vocabulary': context.tr('speaking.assessment.vocabulary'),
+              'grammar': context.tr('speaking.assessment.grammar'),
+              'topic': context.tr('speaking.assessment.topicRelevance'),
             },
             message: hasContentScore
                 ? null
                 : switch (status) {
-                    'insufficient_data' => insufficientContentMessage,
-                    'processing' => 'Đang đánh giá nội dung…',
-                    _ => 'Phản hồi nội dung tạm thời chưa khả dụng.',
+                    'insufficient_data' =>
+                      insufficientContentMessage ??
+                      context.tr('speaking.assessment.insufficientContentHint'),
+                    'processing' => context.tr(
+                      'speaking.assessment.evaluatingContent',
+                    ),
+                    _ => context.tr('speaking.assessment.contentUnavailable'),
                   },
           ),
         ],
@@ -135,7 +141,7 @@ class _CriterionScore extends StatelessWidget {
     return Semantics(
       excludeSemantics: true,
       label:
-          '$label, ${scoreLabel == null ? 'chưa có dữ liệu' : '$scoreLabel trên 100'}',
+          '$label, ${scoreLabel == null ? context.tr('speaking.assessment.noData') : context.tr('speaking.wordSheet.scoreOutOf100', args: <String, Object?>{'score': scoreLabel})}',
       child: Row(
         spacing: 12,
         children: [

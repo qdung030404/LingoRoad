@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -51,8 +52,8 @@ class _ConversationResultPageState extends State<ConversationResultPage> {
             capture,
           );
         } catch (_) {
-          throw const ApiFailure(
-            'Chưa lưu được bản thu trên thiết bị. Hãy thử lại.',
+          throw ApiFailure(
+            AppLocalizations.current.tr('speaking.resultPage.saveAudioError'),
           );
         }
       }
@@ -69,7 +70,7 @@ class _ConversationResultPageState extends State<ConversationResultPage> {
           content: Text(
             error is ApiFailure
                 ? error.message
-                : 'Chưa lưu được hội thoại. Hãy thử lại.',
+                : context.tr('speaking.resultPage.saveConversationError'),
           ),
         ),
       );
@@ -84,7 +85,10 @@ class _ConversationResultPageState extends State<ConversationResultPage> {
     appBar: AppBar(
       centerTitle: true,
       backgroundColor: AppColors.grey25,
-      title: Text('Kết quả hội thoại', style: designHeading(18)),
+      title: Text(
+        context.tr('speaking.resultPage.title'),
+        style: designHeading(18),
+      ),
     ),
     body: SafeArea(
       top: false,
@@ -111,7 +115,7 @@ class _ConversationResultPageState extends State<ConversationResultPage> {
         child: Row(
           children: [
             IconButton.outlined(
-              tooltip: 'Quay lại',
+              tooltip: context.tr('common.actions.back'),
               onPressed: () => Navigator.of(context).pop(),
               style: IconButton.styleFrom(
                 backgroundColor: AppColors.white,
@@ -142,10 +146,10 @@ class _ConversationResultPageState extends State<ConversationResultPage> {
                 ),
                 label: Text(
                   saved
-                      ? 'Đã lưu lịch sử trò chuyện'
+                      ? context.tr('speaking.resultPage.savedHistory')
                       : saving
-                      ? 'Đang lưu…'
-                      : 'Lưu lịch sử trò chuyện',
+                      ? context.tr('common.actions.saving')
+                      : context.tr('speaking.resultPage.saveHistory'),
                 ),
               ),
             ),

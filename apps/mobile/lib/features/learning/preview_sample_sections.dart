@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_spacing.dart';
 import '../vocabulary/curated_topics_widgets.dart';
 import '../vocabulary/vocabulary_controller.dart';
@@ -30,17 +31,17 @@ List<Widget> buildSampleRoadSections({
           'Possessive adjectives',
         ];
   final List<String> subtitles = vocabulary
-      ? const [
-          'Chào hỏi và giới thiệu',
-          'Thứ, tháng và giờ giấc',
-          'Số đếm',
-          'Thông tin cá nhân',
-          'Gia đình và các mối quan hệ',
+      ? [
+          context.tr('learning.preview.sampleVocabSub1'),
+          context.tr('learning.preview.sampleVocabSub2'),
+          context.tr('learning.preview.sampleVocabSub3'),
+          context.tr('learning.preview.sampleVocabSub4'),
+          context.tr('learning.preview.sampleVocabSub5'),
         ]
-      : const [
-          'Đại từ chủ ngữ và to be',
-          'Cấu trúc câu cơ bản',
-          'Cấu trúc câu cơ bản',
+      : [
+          context.tr('learning.preview.sampleGrammarSub1'),
+          context.tr('learning.preview.sampleGrammarSub2'),
+          context.tr('learning.preview.sampleGrammarSub3'),
         ];
   return [
     if (vocabulary && vocabularyController != null)
@@ -51,7 +52,11 @@ List<Widget> buildSampleRoadSections({
     else ...[
       Row(
         children: [
-          Expanded(child: learningHeading('Chặng 1')),
+          Expanded(
+            child: learningHeading(
+              context.tr('learning.preview.sampleStageOne'),
+            ),
+          ),
           learningBody(vocabulary ? '1/4' : '1/3', size: 20),
         ],
       ),
@@ -83,7 +88,11 @@ List<Widget> buildSamplePracticeSections({
 }) => [
   Row(
     children: [
-      Expanded(child: learningHeading('Chặng 1')),
+      Expanded(
+        child: learningHeading(
+          context.tr('learning.preview.sampleStageOne'),
+        ),
+      ),
       learningBody('1/3', size: 20),
     ],
   ),
@@ -98,8 +107,8 @@ List<Widget> buildSamplePracticeSections({
       i == 0
           ? skill.description
           : i == 1
-          ? 'Luyện tập với thông tin về tên, tuổi, nơi sống và nghề nghiệp.'
-          : 'Luyện tập từ vựng và cấu trúc về gia đình và các mối quan hệ.',
+          ? context.tr('learning.preview.samplePracticeSub1')
+          : context.tr('learning.preview.samplePracticeSub2'),
       i,
       () => previewPush(
         context,

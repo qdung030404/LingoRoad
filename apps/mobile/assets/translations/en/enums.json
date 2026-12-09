@@ -1,0 +1,24 @@
+{
+  "learningPurpose": {
+    "EXAM": "Exam preparation",
+    "WORK": "Career & work",
+    "DAILY_COMMUNICATION": "Daily communication",
+    "STUDY": "School & study"
+  },
+  "cefr": {
+    "A1": "A1 · Beginner",
+    "A2": "A2 · Elementary",
+    "B1": "B1 · Intermediate",
+    "B2": "B2 · Upper-Intermediate",
+    "C1": "C1 · Advanced",
+    "C2": "C2 · Proficient"
+  },
+  "learningKind": {
+    "GRAMMAR": "Grammar",
+    "VOCABULARY": "Vocabulary",
+    "READING": "Reading",
+    "LISTENING": "Listening",
+    "SPEAKING": "Speaking",
+    "WRITING": "Writing"
+  }
+}

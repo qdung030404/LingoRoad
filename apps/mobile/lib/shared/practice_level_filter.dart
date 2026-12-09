@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/l10n/app_localizations.dart';
+import '../core/l10n/l10n_keys.dart';
 import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
@@ -58,8 +60,11 @@ class _PracticeLevelDropdownState extends State<PracticeLevelDropdown> {
     final bool isSelected = widget.selected != null;
     final Color fg = isSelected ? AppColors.grey0 : AppColors.grey900;
     final String buttonLabel = isSelected
-        ? 'Cấp độ ${widget.selected}'
-        : 'Tất cả';
+        ? context.tr(
+            L10nKeys.commonSharedLevelLabel,
+            args: <String, Object?>{'level': widget.selected},
+          )
+        : context.tr(L10nKeys.commonActionsAll);
     final Duration animDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 220);
@@ -213,7 +218,7 @@ class _PracticeLevelDropdownState extends State<PracticeLevelDropdown> {
               children: <Widget>[
                 _PracticeLevelOptionRow(
                   key: const ValueKey<String>('practice-level-option-ALL'),
-                  label: 'Tất cả',
+                  label: context.tr(L10nKeys.commonActionsAll),
                   count: widget.totalCount,
                   selected: widget.selected == null,
                   onTap: () {
@@ -224,7 +229,10 @@ class _PracticeLevelDropdownState extends State<PracticeLevelDropdown> {
                 for (final String lvl in widget.levels)
                   _PracticeLevelOptionRow(
                     key: ValueKey<String>('practice-level-option-$lvl'),
-                    label: 'Cấp độ $lvl',
+                    label: context.tr(
+                      L10nKeys.commonSharedLevelLabel,
+                      args: <String, Object?>{'level': lvl},
+                    ),
                     count: widget.counts[lvl] ?? 0,
                     selected: widget.selected == lvl,
                     onTap: () {

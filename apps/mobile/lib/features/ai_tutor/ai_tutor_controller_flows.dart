@@ -191,25 +191,25 @@ extension AiTutorControllerFlows on AiTutorController {
     if (m.translationCard != null) {
       return '${m.translationCard!.sourceText} → ${m.translationCard!.naturalEn}';
     }
-    return 'Ghi chú Trợ lý AI';
+    return AppLocalizations.current.tr('ai_tutor.bookmark.defaultNote');
   }
 
   void startVocabExplainFlow() {
     if (isSending || !active) return;
     _resetTransientState();
     pendingVocabExplain = true;
+    final l10n = AppLocalizations.current;
     _commitToActiveSession([
       ...messages,
       TutorMessage(
         id: _nextMessageId('u'),
         isUser: true,
-        text: 'Giải thích từ vựng',
+        text: l10n.tr('ai_tutor.suggestions.vocabExplainLabel'),
       ),
       TutorMessage(
         id: _nextMessageId('a'),
         isUser: false,
-        text:
-            'Bạn muốn mình giải thích từ tiếng Anh nào? Hãy gõ từ đó vào ô chat nhé.',
+        text: l10n.tr('ai_tutor.flows.askVocabWord'),
         promptStep: TutorPromptStep.askVocabWord,
       ),
     ]);
@@ -221,18 +221,18 @@ extension AiTutorControllerFlows on AiTutorController {
     if (isSending || !active) return;
     _resetTransientState();
     pendingDeckGenerate = true;
+    final l10n = AppLocalizations.current;
     _commitToActiveSession([
       ...messages,
       TutorMessage(
         id: _nextMessageId('u'),
         isUser: true,
-        text: 'Tạo bộ từ chủ đề',
+        text: l10n.tr('ai_tutor.suggestions.deckGenerateLabel'),
       ),
       TutorMessage(
         id: _nextMessageId('a'),
         isUser: false,
-        text:
-            'Bạn muốn tạo bộ từ vựng về chủ đề hoặc công việc gì? (Ví dụ: Du lịch sân bay, Phỏng vấn IT, Giao tiếp nhà hàng…)',
+        text: l10n.tr('ai_tutor.flows.askDeckTopic'),
         promptStep: TutorPromptStep.askDeckTopic,
       ),
     ]);
@@ -243,18 +243,18 @@ extension AiTutorControllerFlows on AiTutorController {
   void startRoleplayFlow() {
     if (isSending || !active) return;
     _resetTransientState();
+    final l10n = AppLocalizations.current;
     _commitToActiveSession([
       ...messages,
       TutorMessage(
         id: _nextMessageId('u'),
         isUser: true,
-        text: 'Roleplay nhắn tin',
+        text: l10n.tr('ai_tutor.suggestions.textRoleplayLabel'),
       ),
       TutorMessage(
         id: _nextMessageId('a'),
         isUser: false,
-        text:
-            'Chọn nhanh một tình huống giao tiếp bên dưới hoặc tự nhắn tình huống bạn muốn đóng vai nhé!',
+        text: l10n.tr('ai_tutor.flows.chooseRoleplayScenario'),
         promptStep: TutorPromptStep.chooseRoleplayScenario,
       ),
     ]);
@@ -281,7 +281,10 @@ extension AiTutorControllerFlows on AiTutorController {
     await sendMessage(
       'Giải thích giúp mình $wrongCount câu vừa làm sai trong bài "$lessonTitle" và tạo 3 câu luyện bù nhé.',
       quickAction: 'ERROR_REVIEW',
-      displayOverride: 'Giải thích $wrongCount câu sai bài "$lessonTitle"',
+      displayOverride: AppLocalizations.current.tr(
+        'ai_tutor.flows.explainMistakesDisplay',
+        args: {'count': wrongCount, 'title': lessonTitle},
+      ),
       attemptId: attemptId,
     );
   }
@@ -290,18 +293,18 @@ extension AiTutorControllerFlows on AiTutorController {
     if (isSending || !active) return;
     _resetTransientState();
     pendingLessonRecommend = true;
+    final l10n = AppLocalizations.current;
     _commitToActiveSession([
       ...messages,
       TutorMessage(
         id: _nextMessageId('u'),
         isUser: true,
-        text: 'Hôm nay nên học gì?',
+        text: l10n.tr('ai_tutor.suggestions.lessonRecommendLabel'),
       ),
       TutorMessage(
         id: _nextMessageId('a'),
         isUser: false,
-        text:
-            'Hôm nay bạn muốn tập trung vào kỹ năng nào? Chọn nhanh bên dưới hoặc nhắn chủ đề bạn muốn học nhé.',
+        text: l10n.tr('ai_tutor.flows.chooseLessonSkill'),
         promptStep: TutorPromptStep.chooseLessonSkill,
       ),
     ]);
@@ -325,17 +328,18 @@ extension AiTutorControllerFlows on AiTutorController {
   void startPracticePromptFlow() {
     if (isSending || !active) return;
     _resetTransientState();
+    final l10n = AppLocalizations.current;
     _commitToActiveSession([
       ...messages,
       TutorMessage(
         id: _nextMessageId('u'),
         isUser: true,
-        text: 'Tạo đề Viết / Nói',
+        text: l10n.tr('ai_tutor.suggestions.practicePromptLabel'),
       ),
       TutorMessage(
         id: _nextMessageId('a'),
         isUser: false,
-        text: 'Bạn muốn tạo đề luyện kỹ năng nào?',
+        text: l10n.tr('ai_tutor.flows.choosePracticeSkill'),
         promptStep: TutorPromptStep.chooseSkill,
       ),
     ]);
@@ -352,8 +356,7 @@ extension AiTutorControllerFlows on AiTutorController {
       TutorMessage(
         id: _nextMessageId('a'),
         isUser: false,
-        text:
-            'Bạn muốn làm đề về chủ đề gì? Hãy nhắn chủ đề bạn muốn hoặc bấm "Chủ đề ngẫu nhiên" bên dưới nhé.',
+        text: AppLocalizations.current.tr('ai_tutor.flows.choosePracticeTopic'),
         promptStep: TutorPromptStep.chooseTopic,
       ),
     ]);
@@ -367,7 +370,7 @@ extension AiTutorControllerFlows on AiTutorController {
     await sendMessage(
       'Tạo 1 đề luyện $skill theo chủ đề ngẫu nhiên phù hợp trình độ $currentCefr.',
       quickAction: 'PRACTICE_PROMPT',
-      displayOverride: 'Chủ đề ngẫu nhiên',
+      displayOverride: AppLocalizations.current.tr('ai_tutor.practice.randomTopic'),
     );
   }
 
@@ -384,9 +387,16 @@ extension AiTutorControllerFlows on AiTutorController {
     final prompt = isViToEn
         ? 'Mình vừa dịch câu tiếng Việt "$src" sang tiếng Anh là "$dst". Hãy chấm, gợi ý cách nói tự nhiên chuẩn $currentCefr, câu nâng cấp hay hơn và giải thích ngắn gọn.'
         : 'Mình vừa dịch câu tiếng Anh "$src" sang tiếng Việt là "$dst". Hãy giải thích cấu trúc ngữ pháp nổi bật, sắc thái tự nhiên và gợi ý 1 cách diễn đạt tiếng Anh hay hơn ở trình độ $currentCefr.';
+    final l10n = AppLocalizations.current;
     final display = isViToEn
-        ? 'Nhờ AI nâng cấp bản dịch: “${_clipSafe(src, 80)}”'
-        : 'Nhờ AI giải thích câu: “${_clipSafe(src, 80)}”';
+        ? l10n.tr(
+            'ai_tutor.flows.upgradeTranslationDisplay',
+            args: {'text': _clipSafe(src, 80)},
+          )
+        : l10n.tr(
+            'ai_tutor.flows.explainSentenceDisplay',
+            args: {'text': _clipSafe(src, 80)},
+          );
     await sendMessage(
       prompt,
       quickAction: 'TRANSLATE_DRILL',
@@ -407,7 +417,10 @@ extension AiTutorControllerFlows on AiTutorController {
     await sendMessage(
       'Phân tích sâu từ "$clean"$hintPart ở trình độ $currentCefr: cách dùng thực tế, cụm từ đi kèm (collocations), phân biệt với 2 từ đồng nghĩa gần nhất và ví dụ tự nhiên.',
       quickAction: 'VOCAB_EXPLAIN',
-      displayOverride: 'Phân tích sâu từ “$clean” bằng AI',
+      displayOverride: AppLocalizations.current.tr(
+        'ai_tutor.flows.deepWordExplainDisplay',
+        args: {'word': clean},
+      ),
       forceAi: true,
     );
   }
@@ -415,14 +428,20 @@ extension AiTutorControllerFlows on AiTutorController {
 
   void recordEvaluationSummary(TutorEvaluationSummaryCard card) {
     if (!active) return;
+    final l10n = AppLocalizations.current;
+    final skillLabel = card.skill == 'WRITING'
+        ? l10n.tr('ai_tutor.flows.skillWriting')
+        : l10n.tr('ai_tutor.flows.skillReadAloud');
     _commitToActiveSession(
       [
         ...messages,
         TutorMessage(
           id: _nextMessageId('e'),
           isUser: false,
-          text:
-              'Mình đã nhận kết quả bài ${card.skill == 'WRITING' ? 'Viết' : 'Đọc phát âm'} của bạn. Bạn có thể bấm nút bên dưới hoặc hỏi thêm về các lỗi cần sửa nhé!',
+          text: l10n.tr(
+            'ai_tutor.flows.evaluationRecorded',
+            args: {'skill': skillLabel},
+          ),
           evaluationCard: card,
         ),
       ],

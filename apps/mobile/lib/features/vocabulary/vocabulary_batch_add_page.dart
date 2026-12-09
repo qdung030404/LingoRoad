@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -82,13 +83,13 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
   bool get _imageActionsDisabled => _isSaving || _uploadingCard != null;
   int _cardIdCounter = 0;
 
-  static const List<String> _fallbackPosList = [
-    'Danh từ',
-    'Động từ',
-    'Tính từ',
-    'Trạng từ',
-    'Cụm từ',
-    'Từ vựng',
+  static List<String> get _fallbackPosList => [
+    AppLocalizations.current.tr('vocabulary.pos.noun'),
+    AppLocalizations.current.tr('vocabulary.pos.verb'),
+    AppLocalizations.current.tr('vocabulary.pos.adjective'),
+    AppLocalizations.current.tr('vocabulary.pos.adverb'),
+    AppLocalizations.current.tr('vocabulary.pos.phrase'),
+    AppLocalizations.current.tr('vocabulary.pos.vocabulary'),
   ];
 
   @override
@@ -255,7 +256,10 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
     if (_imageActionsDisabled) return;
     final validCards = _cards.where((c) => !c.isEmpty).toList();
     if (validCards.isEmpty) {
-      showAppFeedback(context, 'Nhập ít nhất 1 từ tiếng Anh và nghĩa.');
+      showAppFeedback(
+        context,
+        context.tr('vocabulary.batchAdd.enterAtLeastOne'),
+      );
       return;
     }
 
@@ -263,7 +267,7 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
     if (invalidCard != null) {
       showAppFeedback(
         context,
-        'Vui lòng nhập đủ từ tiếng Anh và nghĩa cho tất cả các thẻ.',
+        context.tr('vocabulary.batchAdd.fillAllCards'),
       );
       invalidCard.englishFocusNode.requestFocus();
       return;
@@ -278,7 +282,13 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
       if (seenKeys.contains(key)) {
         showAppFeedback(
           context,
-          'Từ "$eng"${pos.isNotEmpty ? ' ($pos)' : ''} bị nhập trùng lặp trong danh sách này.',
+          context.tr(
+            'vocabulary.batchAdd.duplicateWord',
+            args: <String, Object?>{
+              'word': eng,
+              'pos': pos.isNotEmpty ? ' ($pos)' : '',
+            },
+          ),
         );
         c.englishFocusNode.requestFocus();
         return;
@@ -306,15 +316,21 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
       if (!mounted) return;
       final count = (result['words'] as List?)?.length ?? validCards.length;
       if (count == 0) {
-        showAppFeedback(context, 'Các từ này đã có trong bộ từ.');
+        showAppFeedback(context, context.tr('vocabulary.batchAdd.allExist'));
         return;
       }
       final skipped = validCards.length - count;
       showAppFeedback(
         context,
         skipped > 0
-            ? 'Đã lưu $count từ. $skipped từ đã có trong bộ.'
-            : 'Đã lưu $count từ thành công.',
+            ? context.tr(
+                'vocabulary.batchAdd.savedWithSkipped',
+                args: <String, Object?>{'count': count, 'skipped': skipped},
+              )
+            : context.tr(
+                'vocabulary.batchAdd.savedSuccess',
+                args: <String, Object?>{'count': count},
+              ),
         icon: Icons.check_circle_outline_rounded,
         success: true,
       );
@@ -335,13 +351,18 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
   @override
   Widget build(BuildContext context) {
     final validCount = _cards.where((c) => c.isValid).length;
-    final saveLabel = validCount > 0 ? 'Lưu từ ($validCount từ)' : 'Lưu từ';
+    final saveLabel = validCount > 0
+        ? context.tr(
+            'vocabulary.batchAdd.saveWordsCount',
+            args: <String, Object?>{'count': validCount},
+          )
+        : context.tr('vocabulary.batchAdd.saveWords');
 
     return FigmaPage(
-      title: 'Thêm từ',
+      title: context.tr('vocabulary.deckDetail.addWord'),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-        tooltip: 'Quay lại',
+        tooltip: context.tr('common.actions.back'),
         onPressed: () => Navigator.pop(context),
       ),
       trailing: Container(
@@ -353,7 +374,7 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
         ),
         child: IconButton(
           icon: const Icon(Icons.add, size: 20, color: AppColors.grey900),
-          tooltip: 'Thêm thẻ',
+          tooltip: context.tr('vocabulary.batchAdd.addCardTooltip'),
           onPressed: _isSaving ? null : () => _addNewCard(autoFocus: true),
         ),
       ),
@@ -415,7 +436,7 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
             const Icon(Icons.add_circle_outline, size: 20, color: AppColors.primary700),
             AppSpacing.gapW8,
             Text(
-              'Thêm từ tiếp theo',
+              context.tr('vocabulary.batchAdd.addNextWord'),
               style: designText(
                 AppTextSizes.lg,
                 weight: FontWeight.w600,
@@ -449,7 +470,10 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Từ #${index + 1}',
+                context.tr(
+                  'vocabulary.batchAdd.wordIndex',
+                  args: <String, Object?>{'index': index + 1},
+                ),
                 style: designText(
                   AppTextSizes.base,
                   weight: FontWeight.w600,
@@ -458,7 +482,7 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
               ),
               if (_cards.length > 1)
                 IconButton(
-                  tooltip: 'Xóa thẻ',
+                  tooltip: context.tr('vocabulary.batchAdd.removeCardTooltip'),
                   padding: AppSpacing.zero,
                   constraints: const BoxConstraints(),
                   icon: const Icon(Icons.close, size: 20, color: AppColors.grey500),
@@ -469,14 +493,16 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
           AppSpacing.gapH8,
 
           // Từ tiếng anh
-          _buildFieldLabel('Từ tiếng anh *'),
+          _buildFieldLabel(
+            context.tr('vocabulary.batchAdd.englishLabelRequired'),
+          ),
           TextField(
             focusNode: card.englishFocusNode,
             controller: card.englishController,
             enabled: !_isSaving,
             style: designText(AppTextSizes.lg),
             decoration: InputDecoration(
-              hintText: 'Nhập từ tiếng Anh...',
+              hintText: context.tr('vocabulary.batchAdd.englishHint'),
               contentPadding: AppSpacing.cardCompactSymPadding,
               border: const OutlineInputBorder(borderRadius: AppRadius.inputRadius),
               suffixIcon: card.isSearching
@@ -510,45 +536,55 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
           AppSpacing.gapH16,
 
           // Nghĩa tiếng việt
-          _buildFieldLabel('Nghĩa tiếng việt *'),
+          _buildFieldLabel(
+            context.tr('vocabulary.batchAdd.meaningLabelRequired'),
+          ),
           TextField(
             controller: card.meaningController,
             enabled: !_isSaving,
             minLines: 1,
             maxLines: 3,
             style: designText(AppTextSizes.lg),
-            decoration: const InputDecoration(
-              hintText: 'Nhập nghĩa tiếng Việt...',
+            decoration: InputDecoration(
+              hintText: context.tr('vocabulary.batchAdd.meaningHint'),
               contentPadding: AppSpacing.cardCompactSymPadding,
-              border: OutlineInputBorder(borderRadius: AppRadius.inputRadius),
+              border: const OutlineInputBorder(
+                borderRadius: AppRadius.inputRadius,
+              ),
             ),
           ),
           AppSpacing.gapH16,
 
           // Ví dụ (không bắt buộc)
-          _buildFieldLabel('Ví dụ ( không bắt buộc )'),
+          _buildFieldLabel(
+            context.tr('vocabulary.batchAdd.exampleLabelOptional'),
+          ),
           TextField(
             controller: card.exampleController,
             enabled: !_isSaving,
             minLines: 1,
             maxLines: 3,
             style: designText(AppTextSizes.lg),
-            decoration: const InputDecoration(
-              hintText: 'Ví dụ câu minh họa...',
+            decoration: InputDecoration(
+              hintText: context.tr('vocabulary.batchAdd.exampleHint'),
               contentPadding: AppSpacing.cardCompactSymPadding,
-              border: OutlineInputBorder(borderRadius: AppRadius.inputRadius),
+              border: const OutlineInputBorder(
+                borderRadius: AppRadius.inputRadius,
+              ),
             ),
           ),
           AppSpacing.gapH16,
 
           // Loại từ
-          _buildFieldLabel('Loại từ'),
+          _buildFieldLabel(context.tr('vocabulary.batchAdd.posLabel')),
           _buildPosDropdown(card),
 
           AppSpacing.gapH16,
 
           // Ảnh (không bắt buộc)
-          _buildFieldLabel('Ảnh ( không bắt buộc )'),
+          _buildFieldLabel(
+            context.tr('vocabulary.batchAdd.imageLabelOptional'),
+          ),
           _buildImagePickerArea(card),
         ],
       ),
@@ -656,7 +692,7 @@ class _VocabularyBatchAddPageState extends State<VocabularyBatchAddPage> {
   Widget _buildImagePickerArea(WordCardData card) {
     return VocabularyImageField(
       imageUrl: card.imageUrl,
-      semanticLabel: 'Ảnh minh họa từ vựng',
+      semanticLabel: context.tr('vocabulary.image.wordIllustrationSemantic'),
       isUploading: identical(_uploadingCard, card),
       onChoose: _imageActionsDisabled ? null : () => _pickImage(card),
       onRemove: _imageActionsDisabled

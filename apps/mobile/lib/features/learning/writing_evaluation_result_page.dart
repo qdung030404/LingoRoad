@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -112,7 +113,9 @@ class _WritingEvaluationResultPageState
         .replaceAll(_promptWordRange, ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
-    if (cleaned.isEmpty) return 'Bài luyện viết tiếng Anh';
+    if (cleaned.isEmpty) {
+      return AppLocalizations.current.tr('learning.writing.result.default_title');
+    }
     final firstBreak = RegExp(r'[.?!:]').firstMatch(cleaned);
     var candidate = firstBreak != null
         ? cleaned.substring(0, firstBreak.end).trim()
@@ -212,9 +215,10 @@ class _WritingEvaluationResultPageState
       visible: true,
       bottomClearance: 144,
       screenContext: (
-        screenLabel: 'Kết quả bài viết',
-        promptSuggestion:
-            'Hướng dẫn mình cách sửa các lỗi chính trong bài viết vừa nộp',
+        screenLabel: context.tr('learning.writing.result.tutor_screen_label'),
+        promptSuggestion: context.tr(
+          'learning.writing.result.tutor_prompt_suggestion',
+        ),
       ),
       child: LookupScope(
         defaultSource: 'writing',
@@ -261,8 +265,18 @@ class _WritingEvaluationResultPageState
     final wordChipLabel = essayText.isEmpty
         ? null
         : resolvedItem != null
-        ? '$essayWords / ${resolvedItem.minWords}–${resolvedItem.maxWords} từ'
-        : '$essayWords từ';
+        ? context.tr(
+            'learning.writing.result.word_count_range',
+            args: {
+              'count': essayWords,
+              'min': resolvedItem.minWords,
+              'max': resolvedItem.maxWords,
+            },
+          )
+        : context.tr(
+            'learning.writing.result.word_count_only',
+            args: {'count': essayWords},
+          );
 
     final masteredCount = result.grammarChecklist
         .where((g) => g.status == GrammarStatus.mastered)
@@ -282,14 +296,21 @@ class _WritingEvaluationResultPageState
 
     return WritingHeroScaffold(
       scrollController: _scrollController,
-      topBarTitle: 'Kết quả đánh giá',
+      topBarTitle: context.tr('learning.writing.result.top_bar_title'),
       scrolledTitle: resolvedTitle,
       coverImageUrl: resolvedItem?.coverImageAsset ?? _fallbackCoverAsset,
       heroImageKey: const ValueKey('writing-result-hero-image'),
       compactHero: true,
       heroPills: [
-        'Đánh giá chuẩn $resolvedCefr',
-        if (effectiveAttemptNo != null) 'Lần $effectiveAttemptNo',
+        context.tr(
+          'learning.writing.result.hero_pill_cefr',
+          args: {'cefr': resolvedCefr},
+        ),
+        if (effectiveAttemptNo != null)
+          context.tr(
+            'learning.writing.result.hero_pill_attempt',
+            args: {'number': effectiveAttemptNo},
+          ),
       ],
       heroTitle: resolvedTitle,
       onBack: () => Navigator.of(context).pop(false),
@@ -328,17 +349,17 @@ class _WritingEvaluationResultPageState
           tabs: [
             WritingSegmentTab(
               key: const Key('resultFeedbackTab'),
-              label: 'Sửa câu',
+              label: context.tr('learning.writing.result.tab_feedback'),
               badgeText: '$fbCount',
             ),
             WritingSegmentTab(
               key: const Key('resultGrammarAccordion'),
-              label: 'Ngữ pháp',
+              label: context.tr('learning.writing.result.tab_grammar'),
               badgeText: '$masteredCount/$totalGrammar',
             ),
-            const WritingSegmentTab(
-              key: Key('resultEssaySampleAccordion'),
-              label: 'Bài mẫu',
+            WritingSegmentTab(
+              key: const Key('resultEssaySampleAccordion'),
+              label: context.tr('learning.writing.result.tab_sample'),
             ),
           ],
         ),
@@ -411,11 +432,19 @@ class _WritingEvaluationResultPageState
                 _buildQuickChip(label: wordChipLabel, isOk: wcInRange),
               if (totalGrammar > 0)
                 _buildQuickChip(
-                  label: '$masteredCount/$totalGrammar ngữ pháp đạt',
+                  label: context.tr(
+                    'learning.writing.result.grammar_achieved_chip',
+                    args: {'mastered': masteredCount, 'total': totalGrammar},
+                  ),
                   isOk: masteredCount == totalGrammar,
                 ),
               _buildQuickChip(
-                label: fbCount == 0 ? '0 lỗi câu' : '$fbCount câu gợi ý sửa',
+                label: fbCount == 0
+                    ? context.tr('learning.writing.result.zero_sentence_errors')
+                    : context.tr(
+                        'learning.writing.result.sentence_suggestions_chip',
+                        args: {'count': fbCount},
+                      ),
                 isOk: fbCount == 0,
               ),
             ],
@@ -465,7 +494,10 @@ class _WritingEvaluationResultPageState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Trình độ mục tiêu · $cefr',
+          context.tr(
+            'learning.writing.result.target_level_label',
+            args: {'cefr': cefr},
+          ),
           style: designText(
             13.5,
             weight: FontWeight.w600,
@@ -484,7 +516,10 @@ class _WritingEvaluationResultPageState
         if (attemptNumber != null) ...[
           AppSpacing.gapH4,
           Text(
-            'Lần nộp thứ $attemptNumber',
+            context.tr(
+              'learning.writing.result.submission_attempt_label',
+              args: {'number': attemptNumber},
+            ),
             style: designText(
               13,
               color: AppColors.grey700,
@@ -495,7 +530,10 @@ class _WritingEvaluationResultPageState
     );
 
     final circleGauge = Semantics(
-      label: 'Điểm quy đổi ${score.toStringAsFixed(1)} trên 10',
+      label: context.tr(
+        'learning.writing.result.score_semantics',
+        args: {'score': score.toStringAsFixed(1)},
+      ),
       child: SizedBox(
         key: const Key('writingResultScoreCircle'),
         width: circleSize,

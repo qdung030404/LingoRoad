@@ -1,4 +1,5 @@
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'level_up_models.dart';
 
 abstract class LevelUpRepository {
@@ -43,7 +44,9 @@ class ApiLevelUpRepository implements LevelUpRepository {
   Map<String, dynamic> _requireSessionMap(Map<String, dynamic> json) {
     final raw = json['session'];
     if (raw is! Map) {
-      throw const ApiFailure('Dữ liệu phiên đánh giá không hợp lệ.');
+      throw ApiFailure(
+        AppLocalizations.current.tr('level_up.errors.invalidSessionData'),
+      );
     }
     return Map<String, dynamic>.from(raw);
   }

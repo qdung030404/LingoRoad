@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -125,12 +126,42 @@ ProgressSkillTheme progressSkillThemeFor(
 }) {
   final (String key, String label, String fullName, IconData icon)
   meta = switch (rawKey.trim().toUpperCase()) {
-    'LISTENING' => ('LISTENING', 'Nghe', 'Nghe hiểu', Icons.headphones_rounded),
-    'GRAMMAR' => ('GRAMMAR', 'Ngữ pháp', 'Ngữ pháp', Icons.edit_note_rounded),
-    'VOCABULARY' => ('VOCABULARY', 'Từ vựng', 'Từ vựng', Icons.style_rounded),
-    'SPEAKING' => ('SPEAKING', 'Nói AI', 'Nói AI', Icons.mic_none_rounded),
-    'WRITING' => ('WRITING', 'Viết AI', 'Viết AI', Icons.description_outlined),
-    'READING' || _ => ('READING', 'Đọc', 'Đọc hiểu', Icons.menu_book_rounded),
+    'LISTENING' => (
+      'LISTENING',
+      AppLocalizations.current.tr('learning.progress.skillShortListening'),
+      AppLocalizations.current.tr('learning.progress.skillFullListening'),
+      Icons.headphones_rounded,
+    ),
+    'GRAMMAR' => (
+      'GRAMMAR',
+      AppLocalizations.current.tr('learning.progress.skillShortGrammar'),
+      AppLocalizations.current.tr('learning.progress.skillFullGrammar'),
+      Icons.edit_note_rounded,
+    ),
+    'VOCABULARY' => (
+      'VOCABULARY',
+      AppLocalizations.current.tr('learning.progress.skillShortVocabulary'),
+      AppLocalizations.current.tr('learning.progress.skillFullVocabulary'),
+      Icons.style_rounded,
+    ),
+    'SPEAKING' => (
+      'SPEAKING',
+      AppLocalizations.current.tr('learning.progress.skillShortSpeaking'),
+      AppLocalizations.current.tr('learning.progress.skillFullSpeaking'),
+      Icons.mic_none_rounded,
+    ),
+    'WRITING' => (
+      'WRITING',
+      AppLocalizations.current.tr('learning.progress.skillShortWriting'),
+      AppLocalizations.current.tr('learning.progress.skillFullWriting'),
+      Icons.description_outlined,
+    ),
+    'READING' || _ => (
+      'READING',
+      AppLocalizations.current.tr('learning.progress.skillShortReading'),
+      AppLocalizations.current.tr('learning.progress.skillFullReading'),
+      Icons.menu_book_rounded,
+    ),
   };
 
   final bool isEmerald = score != null ? score >= 80 : metGoal;
@@ -264,7 +295,12 @@ class ProgressSkillStat {
 
   String get formattedScore {
     final int safeScore = (score ?? 0).clamp(0, 100);
-    return isVocabularySrs ? '$safeScore% đã thuộc' : '$safeScore/100';
+    return isVocabularySrs
+        ? AppLocalizations.current.tr(
+            'learning.progress.vocabMasteredPercent',
+            args: <String, Object?>{'score': safeScore},
+          )
+        : '$safeScore/100';
   }
 }
 

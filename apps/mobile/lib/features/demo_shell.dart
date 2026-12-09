@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/app_startup_timing.dart';
+import '../core/l10n/app_localizations.dart';
+import '../core/l10n/l10n_keys.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
 import '../core/theme/app_spacing.dart';
@@ -32,25 +34,37 @@ class DemoShell extends StatelessWidget {
       return Scaffold(
         body: PageBody(
           children: [
-            const BrandHeading(
-              title: 'Trang chủ',
-              description: 'Đang xem dữ liệu đã lưu',
+            BrandHeading(
+              title: context.tr(L10nKeys.learningCachedTitle),
+              description: context.tr(L10nKeys.learningCachedDescription),
             ),
             LearningCard(
               children: [
-                learningHeading('Tiến độ học tập'),
-                learningBody(
-                  "${totals['completedLessonCount']} bài đã hoàn thành",
+                learningHeading(
+                  context.tr(L10nKeys.learningCachedProgressTitle),
                 ),
                 learningBody(
-                  "${(totals['activeSeconds'] as num? ?? 0) ~/ 60} phút đã ghi nhận",
+                  context.tr(
+                    L10nKeys.learningCachedCompletedLessons,
+                    count: (totals['completedLessonCount'] as num? ?? 0).toInt(),
+                  ),
+                ),
+                learningBody(
+                  context.tr(
+                    L10nKeys.commonTimeRecordedMinutes,
+                    args: <String, Object?>{
+                      'minutes': (totals['activeSeconds'] as num? ?? 0) ~/ 60,
+                    },
+                  ),
                 ),
               ],
             ),
             if (plan != null)
               LearningCard(
                 children: [
-                  learningHeading('Kế hoạch hôm nay'),
+                  learningHeading(
+                    context.tr(L10nKeys.learningCachedTodayPlanTitle),
+                  ),
                   for (final item in learningItems(plan['items']))
                     ListTile(
                       leading: Icon(
@@ -66,17 +80,19 @@ class DemoShell extends StatelessWidget {
                 case final Map lesson)
               LearningCard(
                 children: [
-                  learningHeading('Tiếp tục học'),
+                  learningHeading(
+                    context.tr(L10nKeys.learningCachedContinueLearningTitle),
+                  ),
                   learningBody(lesson['title'] as String),
                 ],
               ),
             ErrorNotice(
-              session.error ?? 'Không thể kết nối.',
+              session.error ?? context.tr(L10nKeys.errorsApiNetwork),
               onRetry: session.initialize,
             ),
             TextButton(
               onPressed: session.logout,
-              child: const Text('Đăng xuất'),
+              child: Text(context.tr(L10nKeys.commonActionsLogout)),
             ),
           ],
         ),
@@ -102,17 +118,18 @@ class DemoShell extends StatelessWidget {
         return Scaffold(
           body: PageBody(
             children: [
-              const BrandHeading(
-                title: 'Kết nối lại',
-                description: 'Phiên đăng nhập vẫn được giữ trên thiết bị.',
+              BrandHeading(
+                title: context.tr(L10nKeys.learningReconnectTitle),
+                description: context.tr(L10nKeys.learningReconnectDescription),
               ),
               ErrorNotice(
-                session.error ?? 'Không tải được dữ liệu.',
+                session.error ??
+                    context.tr(L10nKeys.learningReconnectLoadFailed),
                 onRetry: session.initialize,
               ),
               TextButton(
                 onPressed: session.logout,
-                child: const Text('Đăng xuất'),
+                child: Text(context.tr(L10nKeys.commonActionsLogout)),
               ),
             ],
           ),
@@ -187,7 +204,7 @@ class _StartupScreen extends StatelessWidget {
                       AppSpacing.gapH24,
                       Semantics(
                         liveRegion: true,
-                        label: 'Đang tải ứng dụng',
+                        label: context.tr(L10nKeys.commonStatusLoadingApp),
                         excludeSemantics: true,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -210,7 +227,7 @@ class _StartupScreen extends StatelessWidget {
                               ),
                             AppSpacing.gapH12,
                             Text(
-                              'Đang tải…',
+                              context.tr(L10nKeys.commonStatusLoading),
                               style: designText(
                                 AppTextSizes.base,
                                 color: AppColors.grey800,
@@ -251,7 +268,7 @@ class _SwrStartupShell extends StatelessWidget {
               child: SafeArea(
                 bottom: false,
                 child: Semantics(
-                  label: 'Đang đồng bộ dữ liệu mới',
+                  label: context.tr(L10nKeys.commonStatusSyncing),
                   child: LinearProgressIndicator(
                     key: const Key('startupSwrProgress'),
                     minHeight: 2.5,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -122,14 +123,14 @@ class _DictionaryTranslatePaneState extends State<DictionaryTranslatePane> {
         : _direction;
     final fromLabel = _direction == DictionaryDirection.auto
         ? (activeDir == DictionaryDirection.viToEn
-              ? 'Tự động · Việt'
-              : 'Tự động · Anh')
+              ? context.tr('dictionary.translate.autoVi')
+              : context.tr('dictionary.translate.autoEn'))
         : (activeDir == DictionaryDirection.viToEn
-              ? 'Tiếng Việt'
-              : 'Tiếng Anh');
+              ? context.tr('dictionary.translate.langVi')
+              : context.tr('dictionary.translate.langEn'));
     final toLabel = activeDir == DictionaryDirection.viToEn
-        ? 'Tiếng Anh'
-        : 'Tiếng Việt';
+        ? context.tr('dictionary.translate.langEn')
+        : context.tr('dictionary.translate.langVi');
 
     return ListenableBuilder(
       listenable: widget.controller,
@@ -253,7 +254,7 @@ class _DictionaryTranslatePaneState extends State<DictionaryTranslatePane> {
                                     vertical: AppSpacing.s5,
                                   ),
                                   child: Text(
-                                    'Tự động',
+                                    context.tr('dictionary.direction.auto'),
                                     style: designText(
                                       AppTextSizes.xsLg,
                                       weight: FontWeight.w600,
@@ -342,9 +343,15 @@ class _DictionaryTranslatePaneState extends State<DictionaryTranslatePane> {
                             child: Text(
                               hasText
                                   ? (activeDir == DictionaryDirection.viToEn
-                                        ? 'Văn bản tiếng Việt'
-                                        : 'Văn bản tiếng Anh')
-                                  : 'Văn bản cần dịch',
+                                        ? context.tr(
+                                            'dictionary.translate.sourceVi',
+                                          )
+                                        : context.tr(
+                                            'dictionary.translate.sourceEn',
+                                          ))
+                                  : context.tr(
+                                      'dictionary.translate.sourcePrompt',
+                                    ),
                               key: ValueKey('lbl_${hasText}_$activeDir'),
                               style: designText(
                                 AppTextSizes.sm,
@@ -421,8 +428,7 @@ class _DictionaryTranslatePaneState extends State<DictionaryTranslatePane> {
                       height: 1.5,
                     ),
                     decoration: InputDecoration(
-                      hintText:
-                          'Nhập hoặc dán câu tiếng Anh hoặc tiếng Việt…',
+                      hintText: context.tr('dictionary.translate.inputHint'),
                       hintStyle: designText(
                         14.5,
                         color: AppColors.grey500,
@@ -483,7 +489,7 @@ class _DictionaryTranslatePaneState extends State<DictionaryTranslatePane> {
                                   ),
                                   AppSpacing.gapW6,
                                   Text(
-                                    'Dán',
+                                    context.tr('dictionary.translate.paste'),
                                     style: designText(
                                       AppTextSizes.smPlus,
                                       weight: FontWeight.w600,
@@ -540,7 +546,13 @@ class _DictionaryTranslatePaneState extends State<DictionaryTranslatePane> {
                                       ),
                                     AppSpacing.gapW7,
                                     Text(
-                                      _translating ? 'Đang dịch…' : 'Dịch câu',
+                                      _translating
+                                          ? context.tr(
+                                              'dictionary.translate.translating',
+                                            )
+                                          : context.tr(
+                                              'dictionary.translate.translateButton',
+                                            ),
                                       style: designText(
                                         AppTextSizes.mdSm,
                                         weight: FontWeight.w700,

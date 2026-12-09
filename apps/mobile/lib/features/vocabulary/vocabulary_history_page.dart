@@ -13,11 +13,11 @@ Future<bool> vocabularyConfirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Hủy'),
+            child: Text(context.tr('common.actions.cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Đồng ý'),
+            child: Text(context.tr('vocabulary.confirm.agree')),
           ),
         ],
       ),
@@ -73,37 +73,45 @@ class _VocabularyHistoryPageState extends State<VocabularyHistoryPage> {
   Widget build(BuildContext context) => AiTutorScreenPolicy(
     bottomClearance: 24,
     child: FigmaPage(
-      title: 'Lịch sử ôn từ',
+      title: context.tr('vocabulary.history.title'),
     child: ListView(
       padding: AppSpacing.cardPadding,
       children: [
         if (widget.controller.stale)
-          const Text('Dữ liệu đã lưu · chưa đồng bộ'),
+          Text(context.tr('vocabulary.home.staleOffline')),
         if (error != null) LearningError(error!, retry: () => load()),
         if (loading) const Center(child: CircularProgressIndicator()),
-        if (!loading && items.isEmpty) const Text('Chưa có lượt ôn từ.'),
+        if (!loading && items.isEmpty)
+          Text(context.tr('vocabulary.history.empty')),
         for (final row in items) ...[
           LearningCard(
             children: [
               learningHeading(
-                (row['deckSnapshot'] as Map?)?['name'] as String? ?? 'Bộ từ',
+                (row['deckSnapshot'] as Map?)?['name'] as String? ??
+                    context.tr('vocabulary.history.defaultDeck'),
                 size: 22,
               ),
               Text(
                 row['status'] == 'IN_PROGRESS'
-                    ? 'Đang ôn'
+                    ? context.tr('vocabulary.history.statusInProgress')
                     : row['status'] == 'ABANDONED'
-                    ? 'Đã dừng sớm'
-                    : 'Đã kết thúc lượt',
+                    ? context.tr('vocabulary.history.statusAbandoned')
+                    : context.tr('vocabulary.history.statusCompleted'),
               ),
               Text(
-                '${(row['counts'] as Map?)?['reviewedCount'] ?? 0} từ đã ôn · ${(row['counts'] as Map?)?['skippedCount'] ?? 0} bỏ qua',
+                context.tr(
+                  'vocabulary.history.reviewedSkipped',
+                  args: <String, Object?>{
+                    'reviewed': (row['counts'] as Map?)?['reviewedCount'] ?? 0,
+                    'skipped': (row['counts'] as Map?)?['skippedCount'] ?? 0,
+                  },
+                ),
               ),
               CustomAppButton(
                 key: ValueKey('vocabulary-history-${row['id']}'),
                 text: row['status'] == 'IN_PROGRESS'
-                    ? 'Tiếp tục'
-                    : 'Xem kết quả',
+                    ? context.tr('vocabulary.history.continueBtn')
+                    : context.tr('vocabulary.history.viewResultBtn'),
                 onPressed: () async {
                   await previewPush(
                     context,
@@ -122,7 +130,7 @@ class _VocabularyHistoryPageState extends State<VocabularyHistoryPage> {
         if (cursor != null)
           TextButton(
             onPressed: loading ? null : () => load(more: true),
-            child: const Text('Xem thêm lịch sử'),
+            child: Text(context.tr('vocabulary.history.loadMore')),
           ),
       ],
     ),

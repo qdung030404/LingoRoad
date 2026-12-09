@@ -280,7 +280,7 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
         spacing: 8,
         children: [
           for (final option in _writingFilterOptions)
-            _buildFilterChip(option.$1, option.$2),
+            _buildFilterChip(option.$1, context.tr(option.$2)),
         ],
       ),
     );
@@ -336,7 +336,10 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
         onTap: () => _openTask(item, realIndex),
         pills: [
           LearningPill(
-            '${item.minWords}–${item.maxWords} từ',
+            context.tr(
+              'learning.writing.practice.word_range_pill',
+              args: {'min': item.minWords, 'max': item.maxWords},
+            ),
             small: true,
             icon: const FigmaAsset(
               'practice/imgVuesaxOutlineNoteText',
@@ -351,7 +354,10 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
           ),
           if (complete)
             LearningPill(
-              '${progress.effectiveScore.toStringAsFixed(1)}/10 điểm',
+              context.tr(
+                'learning.writing.practice.score_pill',
+                args: {'score': progress.effectiveScore.toStringAsFixed(1)},
+              ),
               small: true,
               color: AppColors.grey800,
             ),
@@ -362,10 +368,12 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
 
   Widget _buildEmptyState(String? effectiveLevel) {
     final heading = effectiveLevel != null
-        ? 'Chưa có đề viết phù hợp ở cấp độ $effectiveLevel'
-        : 'Chưa có đề viết phù hợp với bộ lọc';
-    const detail =
-        'Thử đặt lại bộ lọc để xem toàn bộ ngân hàng đề hoặc tự tạo đề viết riêng bên dưới.';
+        ? context.tr(
+            'learning.writing.practice.empty_level_heading',
+            args: {'level': effectiveLevel},
+          )
+        : context.tr('learning.writing.practice.empty_filter_heading');
+    final detail = context.tr('learning.writing.practice.empty_detail');
 
     return Padding(
       padding: AppSpacing.bottom12,
@@ -380,7 +388,7 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
             AppSpacing.gapH16,
             CustomAppButton(
               key: const ValueKey('writing-reset-filters'),
-              text: 'Đặt lại bộ lọc',
+              text: context.tr('learning.writing.practice.reset_filters'),
               isSecondary: true,
               fontSize: 14,
               onPressed: () => setState(() {
@@ -423,8 +431,8 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
     final topChildren = <Widget>[
       _WritingCustomPromptBanner(
         key: const ValueKey('writing-custom-prompt'),
-        title: 'Tự tạo đề viết riêng',
-        detail: 'Nhập chủ đề bất kỳ & nhận chấm điểm AI',
+        title: context.tr('learning.writing.practice.custom_banner_title'),
+        detail: context.tr('learning.writing.practice.custom_banner_detail'),
         onTap: () => _openCustomPromptSheet(effectiveLevel),
       ),
       AppSpacing.gapH14,
@@ -451,7 +459,7 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
             PracticeFilterIconButton(
               key: const ValueKey('writing-history'),
               icon: Icons.history_rounded,
-              tooltip: 'Lịch sử làm bài',
+              tooltip: context.tr('learning.writing.practice.history_tooltip'),
               onPressed: _openHistory,
             ),
           ],
@@ -478,7 +486,10 @@ class _WritingPracticeSectionState extends State<WritingPracticeSection> {
               key: const ValueKey('writing-practice-load-more'),
               onPressed: _loadMore,
               child: Text(
-                'Xem thêm (${visibleItems.length - displayedItems.length} đề)',
+                context.tr(
+                  'learning.writing.practice.load_more',
+                  args: {'count': visibleItems.length - displayedItems.length},
+                ),
                 style: designText(
                   14,
                   weight: FontWeight.w600,
@@ -664,7 +675,9 @@ class _WritingCustomPromptBanner extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    'Tạo đề',
+                                    context.tr(
+                                      'learning.writing.practice.create_button',
+                                    ),
                                     style: designText(
                                       12.5,
                                       weight: FontWeight.w700,

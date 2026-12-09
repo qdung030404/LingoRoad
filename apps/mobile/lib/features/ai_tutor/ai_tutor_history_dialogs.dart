@@ -73,7 +73,6 @@ class AiTutorPickOrCreateDeckDialog extends StatefulWidget {
 
 class _AiTutorPickOrCreateDeckDialogState
     extends State<AiTutorPickOrCreateDeckDialog> {
-  static const String _defaultDeckName = 'Từ vựng LingoRoad';
   static const OutlineInputBorder _border = OutlineInputBorder(
     borderRadius: AppRadius.mdRadius,
     borderSide: AppBorders.outlineSide,
@@ -95,7 +94,9 @@ class _AiTutorPickOrCreateDeckDialogState
   Future<void> _handleCreateDeck() async {
     if (_creating) return;
     final customName = _nameController.text.trim();
-    final targetName = customName.isEmpty ? _defaultDeckName : customName;
+    final targetName = customName.isEmpty
+        ? context.tr('ai_tutor.deckDialog.defaultName')
+        : customName;
 
     setState(() => _creating = true);
     try {
@@ -104,8 +105,9 @@ class _AiTutorPickOrCreateDeckDialogState
       if (!mounted) return;
       final decks = widget.vocabulary.decks;
       if (decks.isEmpty) {
+        final msg = context.tr('ai_tutor.deckDialog.loadCreatedError');
         Navigator.of(context).pop();
-        widget.onError('Không tải được bộ từ vựng vừa tạo. Vui lòng thử lại.');
+        widget.onError(msg);
         return;
       }
       final createdId = created['id']?.toString();
@@ -130,7 +132,7 @@ class _AiTutorPickOrCreateDeckDialogState
       surfaceTintColor: AppColors.transparent,
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.dialogRadius),
       title: Text(
-        'Chọn bộ từ vựng để lưu',
+        context.tr('ai_tutor.deckDialog.title'),
         style: designHeading(18, color: AppColors.grey900),
       ),
       content: SizedBox(
@@ -144,7 +146,7 @@ class _AiTutorPickOrCreateDeckDialogState
                 Padding(
                   padding: AppSpacing.bottom12,
                   child: Text(
-                    'Bạn chưa có bộ từ vựng riêng nào. Hãy tạo nhanh bộ mới bên dưới nhé.',
+                    context.tr('ai_tutor.deckDialog.emptyDecks'),
                     style: designText(
                       13.5,
                       color: AppColors.grey700,
@@ -192,7 +194,10 @@ class _AiTutorPickOrCreateDeckDialogState
                                       ),
                                       AppSpacing.gapH2,
                                       Text(
-                                        '${deck.totalWords} từ',
+                                        context.tr(
+                                          'ai_tutor.deckDialog.wordCount',
+                                          args: {'count': deck.totalWords},
+                                        ),
                                         style: designText(
                                           12,
                                           color: AppColors.grey600,
@@ -225,7 +230,14 @@ class _AiTutorPickOrCreateDeckDialogState
                 maxLength: 60,
                 style: designText(13.5, color: AppColors.grey900),
                 decoration: InputDecoration(
-                  hintText: 'Tên bộ mới (mặc định: $_defaultDeckName)',
+                  hintText: context.tr(
+                    'ai_tutor.deckDialog.inputHint',
+                    args: {
+                      'defaultName': context.tr(
+                        'ai_tutor.deckDialog.defaultName',
+                      ),
+                    },
+                  ),
                   hintStyle: designText(13, color: AppColors.grey500),
                   counterText: '',
                   isDense: true,
@@ -245,10 +257,15 @@ class _AiTutorPickOrCreateDeckDialogState
                 valueListenable: _nameController,
                 builder: (context, value, _) {
                   final custom = value.text.trim();
-                  final label = custom.isEmpty ? _defaultDeckName : custom;
+                  final label = custom.isEmpty
+                      ? context.tr('ai_tutor.deckDialog.defaultName')
+                      : custom;
                   return CustomAppButton(
                     key: const Key('aiTutorCreateNewDeckButton'),
-                    text: 'Tạo bộ mới: $label',
+                    text: context.tr(
+                      'ai_tutor.deckDialog.createNewButton',
+                      args: {'name': label},
+                    ),
                     icon: const Icon(Icons.add_rounded, size: 18),
                     isLoading: _creating,
                     borderRadius: AppRadius.pill,
@@ -265,7 +282,7 @@ class _AiTutorPickOrCreateDeckDialogState
         TextButton(
           onPressed: _creating ? null : () => Navigator.of(context).pop(),
           child: Text(
-            'Hủy',
+            context.tr('ai_tutor.history.cancel'),
             style: designText(
               14,
               weight: FontWeight.w600,

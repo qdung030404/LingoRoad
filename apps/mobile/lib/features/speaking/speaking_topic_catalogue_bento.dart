@@ -20,8 +20,8 @@ class _SpeakingExtraBentoSection extends StatelessWidget {
       final compact = constraints.maxWidth < 330;
       final readAloudTile = _SpeakingBentoTileCard(
         key: const ValueKey('speaking-extra-READ_ALOUD'),
-        title: 'Bộ câu đọc mở rộng',
-        detail: 'Luyện câu và đoạn ngắn',
+        title: context.tr('speaking.topicCatalogue.extra.readAloudTitle'),
+        detail: context.tr('speaking.topicCatalogue.extra.readAloudDetail'),
         icon: Icons.menu_book_rounded,
         accentBg: AppColors.primary25,
         accentBorder: AppColors.primary100,
@@ -31,8 +31,8 @@ class _SpeakingExtraBentoSection extends StatelessWidget {
       );
       final tongueTwisterTile = _SpeakingBentoTileCard(
         key: const ValueKey('speaking-extra-TONGUE_TWISTER'),
-        title: 'Thử thách phát âm',
-        detail: 'Câu líu lưỡi theo từng màn',
+        title: context.tr('speaking.topicCatalogue.extra.tongueTwisterTitle'),
+        detail: context.tr('speaking.topicCatalogue.extra.tongueTwisterDetail'),
         icon: Icons.emoji_events_rounded,
         accentBg: AppColors.warning0,
         accentBorder: AppColors.warning25,
@@ -198,7 +198,9 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Nhập vai tình huống',
+                                  context.tr(
+                                    'speaking.topicCatalogue.extra.roleplayTitle',
+                                  ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: designHeading(
@@ -211,7 +213,9 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                                 ),
                                 AppSpacing.gapH4,
                                 Text(
-                                  'Hóa thân đời thực & tự tạo kịch bản riêng',
+                                  context.tr(
+                                    'speaking.topicCatalogue.extra.roleplayDetail',
+                                  ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: designText(
@@ -263,7 +267,9 @@ class _SpeakingRoleplayHeroCard extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    'Mở',
+                                    context.tr(
+                                      'speaking.topicCatalogue.extra.openBtn',
+                                    ),
                                     style: designText(
                                       12.5,
                                       weight: FontWeight.w700,
@@ -348,7 +354,9 @@ class _SpeakingPictureBentoCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Miêu tả bức tranh',
+                            context.tr(
+                              'speaking.topicCatalogue.extra.pictureTitle',
+                            ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: designHeading(
@@ -361,7 +369,9 @@ class _SpeakingPictureBentoCard extends StatelessWidget {
                           ),
                           AppSpacing.gapH4,
                           Text(
-                            'Quan sát bối cảnh và diễn đạt chi tiết',
+                            context.tr(
+                              'speaking.topicCatalogue.extra.pictureDetail',
+                            ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: designText(
@@ -390,7 +400,9 @@ class _SpeakingPictureBentoCard extends StatelessWidget {
                                 width: thumbWidth,
                                 height: thumbHeight,
                                 fit: BoxFit.cover,
-                                semanticLabel: 'Miêu tả bức tranh',
+                                semanticLabel: context.tr(
+                                  'speaking.topicCatalogue.extra.pictureTitle',
+                                ),
                               ),
                               const DecoratedBox(
                                 decoration: BoxDecoration(

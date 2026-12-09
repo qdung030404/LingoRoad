@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -103,7 +104,7 @@ class _AiTutorSheetContent extends StatefulWidget {
   final void Function(TutorLessonCard card)? onOpenLesson;
   final void Function(TutorPracticePromptCard card)? onOpenPracticePrompt;
   final Future<void> Function(TutorScheduleActionCard card)?
-      onApplyScheduleAction;
+  onApplyScheduleAction;
   final TutorWordSaveActions? wordSaveActions;
   final ({String screenLabel, String promptSuggestion})? screenContext;
 
@@ -176,30 +177,44 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
     _send(s.prompt, s.quickAction);
   }
 
-  List<TutorSuggestion> _wordFocusSuggestions(String word) => [
+  List<TutorSuggestion> _wordFocusSuggestions(
+    BuildContext context,
+    String word,
+  ) => [
     TutorSuggestion(
       id: 'word_grammar',
-      label: 'Ngữ pháp trong câu',
-      prompt: 'Phân tích ngắn gọn vai trò ngữ pháp của "$word" trong câu này.',
+      label: context.tr('ai_tutor.suggestions.wordGrammarLabel'),
+      prompt: context.tr(
+        'ai_tutor.suggestions.wordGrammarPrompt',
+        args: {'word': word},
+      ),
       quickAction: '',
     ),
     TutorSuggestion(
       id: 'word_synonyms',
-      label: 'Từ đồng nghĩa',
-      prompt: 'Gợi ý 2–3 từ đồng nghĩa hoặc cách nói tương đương cho "$word".',
+      label: context.tr('ai_tutor.suggestions.wordSynonymsLabel'),
+      prompt: context.tr(
+        'ai_tutor.suggestions.wordSynonymsPrompt',
+        args: {'word': word},
+      ),
       quickAction: 'VOCAB_EXPLAIN',
     ),
     TutorSuggestion(
       id: 'word_pronunciation',
-      label: 'Mẹo phát âm',
-      prompt: 'Hướng dẫn cách phát âm, trọng âm và nối âm cho "$word".',
+      label: context.tr('ai_tutor.suggestions.wordPronunciationLabel'),
+      prompt: context.tr(
+        'ai_tutor.suggestions.wordPronunciationPrompt',
+        args: {'word': word},
+      ),
       quickAction: 'VOCAB_EXPLAIN',
     ),
     TutorSuggestion(
       id: 'word_more_examples',
-      label: 'Thêm ví dụ',
-      prompt:
-          'Cho mình thêm 2 câu ví dụ tiếng Anh ngắn dùng "$word" kèm dịch tiếng Việt.',
+      label: context.tr('ai_tutor.suggestions.wordMoreExamplesLabel'),
+      prompt: context.tr(
+        'ai_tutor.suggestions.wordMoreExamplesPrompt',
+        args: {'word': word},
+      ),
       quickAction: '',
     ),
   ];
@@ -241,7 +256,6 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
       );
     });
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -382,6 +396,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                             ? AiTutorQuickActionChips(
                                 suggestions: focused
                                     ? _wordFocusSuggestions(
+                                        context,
                                         ctrl.wordFocus!.word,
                                       )
                                     : ctrl.effectiveSuggestions,
@@ -433,7 +448,9 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                     if (index >= ctrl.messages.length) {
                                       return AiTutorTypingIndicator(
                                         label: focused
-                                            ? 'LingoRoad đang giải thích từ vựng…'
+                                            ? context.tr(
+                                                'ai_tutor.sheet.typingExplainingWord',
+                                              )
                                             : null,
                                       );
                                     }
@@ -444,8 +461,8 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                     final showWordSave =
                                         contextCard != null &&
                                         !_dismissedWordSave;
-                                    final animateEntrance =
-                                        !_initialMessageIds.contains(msg.id);
+                                    final animateEntrance = !_initialMessageIds
+                                        .contains(msg.id);
                                     return AiTutorMessageBubble(
                                       key: ValueKey('msg_${msg.id}'),
                                       message: msg,
@@ -454,25 +471,29 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                           !focused && ctrl.isBookmarked(msg.id),
                                       onToggleBookmark: focused
                                           ? null
-                                          : () => unawaited(
-                                              ctrl.toggleBookmark(msg).then((
-                                                pinned,
-                                              ) {
-                                                if (mounted) {
-                                                  _showToast(
-                                                    pinned
-                                                        ? 'Đã lưu vào Sổ tay AI.'
-                                                        : 'Đã bỏ ghim khỏi Sổ tay AI.',
-                                                  );
-                                                }
-                                              }),
-                                            ),
-                                      onSelectQuizOption: (qIdx, opt) =>
-                                          ctrl.answerMiniQuiz(
-                                            msg.id,
-                                            qIdx,
-                                            opt,
-                                          ),
+                                          : () {
+                                              final savedToast = context.tr(
+                                                'ai_tutor.bookmark.savedToast',
+                                              );
+                                              final removedToast = context.tr(
+                                                'ai_tutor.bookmark.removedToast',
+                                              );
+                                              unawaited(
+                                                ctrl.toggleBookmark(msg).then((
+                                                  pinned,
+                                                ) {
+                                                  if (mounted) {
+                                                    _showToast(
+                                                      pinned
+                                                          ? savedToast
+                                                          : removedToast,
+                                                    );
+                                                  }
+                                                }),
+                                              );
+                                            },
+                                      onSelectQuizOption: (qIdx, opt) => ctrl
+                                          .answerMiniQuiz(msg.id, qIdx, opt),
                                       onNextQuiz: () =>
                                           ctrl.nextMiniQuiz(msg.id),
                                       onOpenLesson: widget.onOpenLesson,
@@ -490,9 +511,9 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                       },
                                       onRandomTopic: () {
                                         unawaited(
-                                          ctrl
-                                              .submitRandomPracticeTopic()
-                                              .then((_) => _scrollToBottom()),
+                                          ctrl.submitRandomPracticeTopic().then(
+                                            (_) => _scrollToBottom(),
+                                          ),
                                         );
                                         _scrollToBottom();
                                       },
@@ -524,7 +545,8 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                       savingDeckDraft: _savingDeckDraftIds
                                           .contains(msg.id),
                                       onApplyScheduleAction:
-                                          widget.onApplyScheduleAction == null ||
+                                          widget.onApplyScheduleAction ==
+                                                  null ||
                                               msg.scheduleActionCard == null
                                           ? null
                                           : () => unawaited(
@@ -549,8 +571,9 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                                                 ctrl
                                                     .requestDeepWordExplain(
                                                       msg.deepAiFollowUpWord!,
-                                                      meaningHint:
-                                                          msg.vocabCard?.meaningVi,
+                                                      meaningHint: msg
+                                                          .vocabCard
+                                                          ?.meaningVi,
                                                     )
                                                     .then(
                                                       (_) => _scrollToBottom(),
@@ -620,7 +643,9 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                         controller: _input,
                         isSending: ctrl.isSending,
                         maxLength: ctrl.inputLimit,
-                        hint: focused ? 'Hỏi thêm về từ này…' : null,
+                        hint: focused
+                            ? context.tr('ai_tutor.sheet.wordFocusInputHint')
+                            : null,
                         onSend: () => _send(),
                       ),
                     ],
@@ -634,10 +659,7 @@ class _AiTutorSheetContentState extends State<_AiTutorSheetContent> {
                   transitionBuilder: (child, animation) {
                     final isHistoryChild =
                         child.key == const ValueKey('aiTutorHistoryPane');
-                    final slideBegin = Offset(
-                      isHistoryChild ? 0.05 : -0.05,
-                      0,
-                    );
+                    final slideBegin = Offset(isHistoryChild ? 0.05 : -0.05, 0);
                     return FadeTransition(
                       opacity: animation,
                       child: SlideTransition(

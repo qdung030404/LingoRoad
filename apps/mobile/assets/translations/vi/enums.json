@@ -1,0 +1,24 @@
+{
+  "learningPurpose": {
+    "EXAM": "Thi chứng chỉ",
+    "WORK": "Công việc",
+    "DAILY_COMMUNICATION": "Giao tiếp hằng ngày",
+    "STUDY": "Học tập ở trường"
+  },
+  "cefr": {
+    "A1": "A1 · Khởi đầu",
+    "A2": "A2 · Sơ cấp",
+    "B1": "B1 · Trung cấp",
+    "B2": "B2 · Trung cao",
+    "C1": "C1 · Cao cấp",
+    "C2": "C2 · Thành thạo"
+  },
+  "learningKind": {
+    "GRAMMAR": "Ngữ pháp",
+    "VOCABULARY": "Từ vựng",
+    "READING": "Đọc hiểu",
+    "LISTENING": "Nghe hiểu",
+    "SPEAKING": "Luyện nói",
+    "WRITING": "Luyện viết"
+  }
+}

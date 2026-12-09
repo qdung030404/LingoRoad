@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -12,25 +13,25 @@ import 'speaking_controller.dart';
 import 'speaking_pages.dart';
 import 'voice_conversations_page.dart';
 
-const speakingModes = {
+Map<String, (String, String, IconData)> get speakingModes => {
   'READ_ALOUD': (
-    'Luyện đọc',
-    'Đọc câu và đoạn ngắn, luyện phát âm từng từ.',
+    AppLocalizations.current.tr('speaking.modes.readAloudTitle'),
+    AppLocalizations.current.tr('speaking.modes.readAloudDesc'),
     Icons.menu_book_rounded,
   ),
   'TOPIC': (
-    'Nói theo chủ đề',
-    'Diễn đạt trong 60 giây, nhận phản hồi phát âm và nội dung.',
+    AppLocalizations.current.tr('speaking.modes.topicTitle'),
+    AppLocalizations.current.tr('speaking.modes.topicDesc'),
     Icons.chat_bubble_outline_rounded,
   ),
   'PICTURE_DESCRIPTION': (
-    'Miêu tả bức tranh',
-    'Quan sát tranh chi tiết và miêu tả bằng tiếng Anh trong 60 giây.',
+    AppLocalizations.current.tr('speaking.modes.pictureTitle'),
+    AppLocalizations.current.tr('speaking.modes.pictureDesc'),
     Icons.collections_outlined,
   ),
   'TONGUE_TWISTER': (
-    'Thử thách phát âm',
-    'Vượt 12 màn câu líu lưỡi và thu thập sao.',
+    AppLocalizations.current.tr('speaking.modes.tongueTwisterTitle'),
+    AppLocalizations.current.tr('speaking.modes.tongueTwisterDesc'),
     Icons.emoji_events_outlined,
   ),
 };
@@ -77,7 +78,10 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
         await c.refreshGameProgress();
       } catch (_) {
         if (mounted) {
-          previewMessage(context, 'Chưa tải được thành tích. Hãy thử lại.');
+          previewMessage(
+            context,
+            context.tr('speaking.modes.progressLoadError'),
+          );
         }
       }
     }
@@ -87,9 +91,11 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: c,
     builder: (context, _) => FigmaPage(
-      title: choosing ? 'Luyện Nói' : speakingModes[c.mode]!.$1,
+      title: choosing
+          ? context.tr('speaking.modes.title')
+          : speakingModes[c.mode]!.$1,
       leading: IconButton(
-        tooltip: 'Quay lại',
+        tooltip: context.tr('common.actions.back'),
         onPressed: c.busy || c.recording
             ? null
             : () {
@@ -102,7 +108,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
         icon: const Icon(Icons.chevron_left),
       ),
       trailing: IconButton(
-        tooltip: 'Lịch sử luyện nói',
+        tooltip: context.tr('speaking.modes.historyTooltip'),
         icon: const Icon(Icons.history),
         onPressed: c.busy
             ? null
@@ -120,11 +126,15 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
           if (c.processing)
             LearningCard(
               children: [
-                learningHeading('Bài nói đang được xử lý'),
-                learningBody('Mở bài đang chấm để kiểm tra kết quả.'),
+                learningHeading(
+                  context.tr('speaking.modes.processingTitle'),
+                ),
+                learningBody(
+                  context.tr('speaking.modes.processingSubtitle'),
+                ),
                 OutlinedButton(
                   onPressed: () => previewPush(context, widget.practicePage()),
-                  child: const Text('Tiếp tục bài đang chấm'),
+                  child: Text(context.tr('speaking.modes.resumeGrading')),
                 ),
               ],
             ),
@@ -140,7 +150,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                         await c.chooseMode(c.mode);
                       }
                     },
-              child: const Text('Thử lại'),
+              child: Text(context.tr('common.actions.retry')),
             ),
           ],
           if (c.busy) const Center(child: CircularProgressIndicator()),
@@ -169,10 +179,13 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            learningHeading('Hội thoại AI', size: 20),
+                            learningHeading(
+                              context.tr('speaking.modes.conversationTitle'),
+                              size: 20,
+                            ),
                             AppSpacing.gapH8,
                             learningBody(
-                              'Trò chuyện theo chủ đề cùng lingoRoad trong 3 phút.',
+                              context.tr('speaking.modes.conversationDesc'),
                               size: 14,
                             ),
                           ],
@@ -193,7 +206,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                             context,
                             VoiceConversationsPage(controller: c),
                           ),
-                    child: const Text('Khám phá'),
+                    child: Text(context.tr('speaking.modes.explore')),
                   ),
                 ],
               ),
@@ -223,10 +236,13 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            learningHeading('Nhập vai tình huống', size: 20),
+                            learningHeading(
+                              context.tr('speaking.modes.roleplayTitle'),
+                              size: 20,
+                            ),
                             AppSpacing.gapH8,
                             learningBody(
-                              'Hóa thân vào ngữ cảnh đời thực và chinh phục 3 nhiệm vụ giao tiếp.',
+                              context.tr('speaking.modes.roleplayDesc'),
                               size: 14,
                             ),
                           ],
@@ -247,7 +263,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                             context,
                             RoleplayCataloguePage(controller: c),
                           ),
-                    child: const Text('Khám phá'),
+                    child: Text(context.tr('speaking.modes.explore')),
                   ),
                 ],
               ),
@@ -301,7 +317,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                                 setState(() => choosing = false);
                               }
                             },
-                      child: const Text('Khám phá'),
+                      child: Text(context.tr('speaking.modes.explore')),
                     ),
                   ],
                 ),
@@ -309,13 +325,13 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
           else ...[
             if (!c.enabled)
               learningBody(
-                'Chế độ này đang tạm dừng. Bạn vẫn xem được lịch sử.',
+                context.tr('speaking.modes.pausedMessage'),
               ),
             if (c.mode == 'TONGUE_TWISTER')
               Padding(
                 padding: AppSpacing.bottom16,
                 child: learningBody(
-                  'Đạt 60 điểm và đọc đủ ít nhất 80% để mở màn tiếp. Mốc sao là 60, 80 và 90 điểm.',
+                  context.tr('speaking.modes.tongueTwisterRule'),
                 ),
               ),
             for (final (index, prompt) in c.prompts.indexed)
@@ -345,7 +361,12 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                                 fit: BoxFit.cover,
                                 semanticLabel: promptTitle.isNotEmpty
                                     ? promptTitle
-                                    : 'Tranh ${index + 1}',
+                                    : context.tr(
+                                        'speaking.modes.pictureIndex',
+                                        args: <String, Object?>{
+                                          'index': index + 1,
+                                        },
+                                      ),
                               ),
                             ),
                           ),
@@ -354,19 +375,29 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                             Expanded(
                               child: learningHeading(
                                 c.mode == 'TONGUE_TWISTER'
-                                    ? 'Màn ${index + 1}'
+                                    ? context.tr(
+                                        'speaking.modes.stageIndex',
+                                        args: <String, Object?>{
+                                          'index': index + 1,
+                                        },
+                                      )
                                     : c.mode == 'PICTURE_DESCRIPTION' &&
                                           promptTitle.isNotEmpty
                                     ? promptTitle
-                                    : 'Bài ${index + 1}',
+                                    : context.tr(
+                                        'speaking.modes.lessonIndex',
+                                        args: <String, Object?>{
+                                          'index': index + 1,
+                                        },
+                                      ),
                                 size: 18,
                               ),
                             ),
                             Text(
-                              const [
-                                'Dễ',
-                                'Vừa',
-                                'Khó',
+                              [
+                                context.tr('speaking.modes.difficultyEasy'),
+                                context.tr('speaking.modes.difficultyMedium'),
+                                context.tr('speaking.modes.difficultyHard'),
                               ][((prompt['difficulty'] as num? ?? 1).toInt() -
                                       1)
                                   .clamp(0, 2)],
@@ -381,7 +412,7 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                         learningBody(prompt['text']?.toString() ?? ''),
                         if (progress != null)
                           Text(
-                            '${'★' * ((progress['stars'] as num?)?.toInt() ?? 0)}  Tốt nhất ${progress['bestScore'] == null ? '—' : (progress['bestScore'] as num).toStringAsFixed(1)}',
+                            '${'★' * ((progress['stars'] as num?)?.toInt() ?? 0)}  ${context.tr('speaking.modes.bestScore', args: <String, Object?>{'score': progress['bestScore'] == null ? '—' : (progress['bestScore'] as num).toStringAsFixed(1)})}',
                           ),
                         FilledButton(
                           style: FilledButton.styleFrom(
@@ -398,7 +429,11 @@ class _SpeakingModesPageState extends State<SpeakingModesPage> {
                               ? null
                               : () => enter(prompt),
                           child: Text(
-                            unlocked ? 'Bắt đầu luyện' : 'Hoàn thành màn trước',
+                            unlocked
+                                ? context.tr('speaking.modes.startPractice')
+                                : context.tr(
+                                    'speaking.modes.completePreviousStage',
+                                  ),
                           ),
                         ),
                       ],

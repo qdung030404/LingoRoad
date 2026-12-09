@@ -614,7 +614,7 @@ extension _ProgressDashboardCalendarData on _ProgressDashboardState {
   }
 
   String _formatCycleLabel(String startIso, String endIso, bool isLast) {
-    if (isLast) return '7 ngày qua';
+    if (isLast) return AppLocalizations.current.tr('learning.progress.last7Days');
     final s = DateTime.tryParse(startIso);
     final e = DateTime.tryParse(endIso);
     if (s == null || e == null) return endIso;

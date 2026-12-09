@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -107,26 +108,28 @@ class _MyWordsTabState extends State<MyWordsTab> {
     var input = '';
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Tạo bộ từ'),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.tr('learning.words.createDeckTitle')),
         content: TextField(
           onChanged: (value) => input = value,
           autofocus: true,
           maxLength: 60,
-          decoration: const InputDecoration(labelText: 'Tên bộ từ'),
+          decoration: InputDecoration(
+            labelText: dialogContext.tr('learning.words.deckNameLabel'),
+          ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(dialogContext.tr('learning.words.cancel')),
           ),
           TextButton(
             onPressed: () {
               if (input.trim().isNotEmpty) {
-                Navigator.pop(context, input);
+                Navigator.pop(dialogContext, input);
               }
             },
-            child: const Text('Tạo'),
+            child: Text(dialogContext.tr('learning.words.create')),
           ),
         ],
       ),
@@ -136,7 +139,10 @@ class _MyWordsTabState extends State<MyWordsTab> {
         await widget.library.addDeck(name);
       } catch (_) {
         if (context.mounted) {
-          previewMessage(context, 'Không lưu được bộ từ. Vui lòng thử lại.');
+          previewMessage(
+            context,
+            context.tr('learning.words.saveDeckFailed'),
+          );
         }
       }
     }
@@ -325,7 +331,7 @@ class WordDeckCard extends StatelessWidget {
                             AppSpacing.gapW5,
                             Flexible(
                               child: Text(
-                                'Tiếp tục học',
+                                context.tr('learning.words.continueLearning'),
                                 maxLines: 1,
                                 softWrap: false,
                                 overflow: TextOverflow.ellipsis,
@@ -397,13 +403,13 @@ class WordListPage extends StatelessWidget {
           title: '',
           trailing: IconButton(
             key: const Key('wordListMore'),
-            tooltip: 'Thêm từ',
+            tooltip: context.tr('learning.words.addWordTooltip'),
             icon: const FigmaAsset('word-list/imgVuesaxOutlineMore'),
             onPressed: () => _addWord(context),
           ),
           bottom: CustomAppButton(
             key: const Key('practiceWordDeck'),
-            text: 'Luyện tập',
+            text: context.tr('learning.words.practice'),
             onPressed: deck.words.isEmpty
                 ? null
                 : () => previewPush(
@@ -427,14 +433,18 @@ class WordListPage extends StatelessWidget {
                     TextSpan(
                       style: designText(16, weight: FontWeight.w500),
                       children: [
-                        const TextSpan(text: 'List có '),
+                        TextSpan(
+                          text: context.tr('learning.words.listHasPrefix'),
+                        ),
                         TextSpan(
                           text: '${deck.words.length}',
                           style: AppTextStyles.custom(
                             color: AppColors.primary600,
                           ),
                         ),
-                        const TextSpan(text: ' từ'),
+                        TextSpan(
+                          text: context.tr('learning.words.listHasSuffix'),
+                        ),
                       ],
                     ),
                   ),
@@ -446,11 +456,11 @@ class WordListPage extends StatelessWidget {
                   padding: AppSpacing.vertical48,
                   child: Column(
                     children: [
-                      learningBody('Bộ từ chưa có từ vựng.'),
+                      learningBody(context.tr('learning.words.emptyDeck')),
                       AppSpacing.gapH12,
                       TextButton(
                         onPressed: () => _addWord(context),
-                        child: const Text('Thêm từ đầu tiên'),
+                        child: Text(context.tr('learning.words.addFirstWord')),
                       ),
                     ],
                   ),
@@ -471,8 +481,8 @@ class WordListPage extends StatelessWidget {
     final form = GlobalKey<FormState>();
     final result = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Thêm từ'),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.tr('learning.words.addWordTitle')),
         content: SingleChildScrollView(
           child: Form(
             key: form,
@@ -483,20 +493,28 @@ class WordListPage extends StatelessWidget {
                   onChanged: (value) => english = value,
                   autofocus: true,
                   maxLength: 60,
-                  decoration: const InputDecoration(labelText: 'Từ tiếng Anh'),
+                  decoration: InputDecoration(
+                    labelText: dialogContext.tr(
+                      'learning.words.englishWordLabel',
+                    ),
+                  ),
                   validator: (v) => v == null || v.trim().isEmpty
-                      ? 'Nhập từ tiếng Anh'
+                      ? dialogContext.tr('learning.words.enterEnglishWord')
                       : null,
                 ),
                 AppSpacing.gapH12,
                 TextFormField(
                   onChanged: (value) => meaning = value,
                   maxLength: 120,
-                  decoration: const InputDecoration(
-                    labelText: 'Nghĩa tiếng Việt',
+                  decoration: InputDecoration(
+                    labelText: dialogContext.tr(
+                      'learning.words.vietnameseMeaningLabel',
+                    ),
                   ),
                   validator: (v) => v == null || v.trim().isEmpty
-                      ? 'Nhập nghĩa tiếng Việt'
+                      ? dialogContext.tr(
+                          'learning.words.enterVietnameseMeaning',
+                        )
                       : null,
                 ),
               ],
@@ -505,14 +523,16 @@ class WordListPage extends StatelessWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(dialogContext.tr('learning.words.cancel')),
           ),
           TextButton(
             onPressed: () {
-              if (form.currentState!.validate()) Navigator.pop(context, true);
+              if (form.currentState!.validate()) {
+                Navigator.pop(dialogContext, true);
+              }
             },
-            child: const Text('Lưu'),
+            child: Text(dialogContext.tr('learning.words.save')),
           ),
         ],
       ),
@@ -522,7 +542,10 @@ class WordListPage extends StatelessWidget {
         await library.addWord(deckId, english, meaning);
       } catch (_) {
         if (context.mounted) {
-          previewMessage(context, 'Không lưu được từ. Vui lòng thử lại.');
+          previewMessage(
+            context,
+            context.tr('learning.words.saveWordFailed'),
+          );
         }
       }
     }
@@ -551,7 +574,7 @@ class _WordCard extends StatelessWidget {
     return VocabularyWordCard(
       english: word.word,
       phonetic: word.phonetic,
-      partOfSpeech: 'danh từ',
+      partOfSpeech: context.tr('learning.words.partOfSpeechNoun'),
       meaning: word.meaning,
       example: word.example,
       topAction: Container(
@@ -573,11 +596,17 @@ class _WordCard extends StatelessWidget {
               key: ValueKey(word.id),
               asset: audioKey,
               dark: true,
-              label: 'Nghe ${word.word}',
+              label: context.tr(
+                'learning.words.listenWord',
+                args: {'word': word.word},
+              ),
             ),
           );
         } else {
-          previewMessage(context, 'Từ này chưa có audio trong bản mẫu.');
+          previewMessage(
+            context,
+            context.tr('learning.words.noSampleAudioForWord'),
+          );
         }
       },
     );

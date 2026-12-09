@@ -1,0 +1,74 @@
+{
+  "audio": {
+    "playFailed": "Could not play audio. Please try again.",
+    "loadFailed": "Could not load audio. Check your connection and try again.",
+    "pauseTooltip": "Pause",
+    "playTooltip": "Play audio",
+    "progressSemantic": "Audio progress, {position} of {duration}",
+    "replay": "Replay from start"
+  },
+  "errors": {
+    "nextItemFailed": "Could not load the next question. Please try again.",
+    "loadTestFailed": "Could not load the placement test."
+  },
+  "home": {
+    "title": "Placement test",
+    "resumeButton": "Resume test",
+    "startButton": "Start test",
+    "resumeHeadline": "Continue your placement test",
+    "startHeadline": "Let's find your starting point",
+    "resumeProgress": "{count}/10 questions completed",
+    "estimatedDuration": "About 10-15 minutes",
+    "twoParts": "2 parts: Reading - Listening",
+    "feature1Title": "Adapts to your level",
+    "feature1Subtitle": "Question difficulty adjusts based on your answers.",
+    "feature2Title": "Step-by-step format",
+    "feature2Subtitle": "Complete each question and follow the on-screen instructions.",
+    "feature3Title": "Accurate skill assessment",
+    "feature3Subtitle": "Choose the answer that best reflects your current ability."
+  },
+  "question": {
+    "partReading": "Part 1 · Reading",
+    "partListening": "Part 2 · Listening",
+    "startListening": "Start Listening",
+    "listeningReadyHeadline": "Ready for Listening?",
+    "listeningReadySubtitle": "5 questions · Listen and choose the answer",
+    "listeningReadyHint": "Your Reading answers are saved. Turn on your volume or use headphones.",
+    "instructionsTooltip": "Test instructions",
+    "instructionsBody": "Select an answer and tap Next. Submitted answers are locked; you can review them using the question list button.",
+    "submit": "Submit",
+    "next": "Next",
+    "numberSemantic": "Question {current}/{total}",
+    "sectionNumber": "Question {current}/5"
+  },
+  "result": {
+    "profileTooltip": "My profile",
+    "startLearning": "Start learning",
+    "reviewAnswers": "Review answers",
+    "headline": "Here is your\nstarting point",
+    "subtitle": "This is an initial assessment of your English proficiency based on your recent test.",
+    "skills": {
+      "reading": "Reading",
+      "listening": "Listening",
+      "speaking": "Speaking",
+      "writing": "Writing"
+    },
+    "summaryLine": "CEFR {cefr} · {correct}/{total} correct",
+    "preliminaryDisclaimer": "Preliminary result based on accuracy; not an official CEFR certificate.",
+    "skillPreliminary": "Preliminary · {correct}/{total}",
+    "skillNotAssessed": "Not assessed",
+    "assessSkillCta": "Assess {skill} →"
+  },
+  "review": {
+    "title": "Review answers",
+    "titleQuestion": "Review question {current}/{total}",
+    "noMistakes": "No incorrect answers.",
+    "noSubmissions": "You haven't submitted any answers yet.",
+    "nextWrong": "Next wrong",
+    "nextQuestion": "Next question",
+    "wrongFilter": "Wrong ({count})",
+    "explanation": "Explanation",
+    "lockedCompleted": "Submitted answers are locked.",
+    "lockedInProgress": "Submitted questions are locked. Answers and explanations unlock after you finish the test."
+  }
+}

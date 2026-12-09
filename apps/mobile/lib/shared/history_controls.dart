@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../core/l10n/app_localizations.dart';
+import '../core/l10n/l10n_keys.dart';
 import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
@@ -85,7 +87,14 @@ class _HistoryConfirmSheet extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                'Xóa $count $itemLabel khỏi $destinationLabel?',
+                context.tr(
+                  L10nKeys.commonHistoryConfirmDeleteTitle,
+                  args: <String, Object?>{
+                    'count': count,
+                    'itemLabel': itemLabel,
+                    'destinationLabel': destinationLabel,
+                  },
+                ),
                 style: historyHeading(AppTextSizes.display),
               ),
             ),
@@ -135,7 +144,13 @@ class _HistoryConfirmSheet extends StatelessWidget {
                     Padding(
                       padding: AppSpacing.only(top: AppSpacing.s9),
                       child: Text(
-                        'Và ${count - preview.length} $itemLabel khác',
+                        context.tr(
+                          L10nKeys.commonHistoryMoreItems,
+                          args: <String, Object?>{
+                            'count': count - preview.length,
+                            'itemLabel': itemLabel,
+                          },
+                        ),
                         style: historyText(
                           AppTextSizes.sm,
                           color: AppColors.grey800,
@@ -161,7 +176,7 @@ class _HistoryConfirmSheet extends StatelessWidget {
                       ),
                     ),
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: const Text('Hủy'),
+                    child: Text(context.tr(L10nKeys.commonActionsCancel)),
                   ),
                 ),
                 AppSpacing.gapW10,
@@ -170,7 +185,13 @@ class _HistoryConfirmSheet extends StatelessWidget {
                     style: historyButtonStyle(AppColors.error200),
                     onPressed: () => Navigator.of(context).pop(true),
                     child: Text(
-                      'Xóa $count $itemLabel',
+                      context.tr(
+                        L10nKeys.commonHistoryDeleteCount,
+                        args: <String, Object?>{
+                          'count': count,
+                          'itemLabel': itemLabel,
+                        },
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -238,17 +259,25 @@ class HistorySelectionAction extends StatelessWidget {
     super.key,
     required this.selecting,
     required this.onPressed,
-    this.itemLabel = 'lượt',
+    this.itemLabel,
   });
 
   final bool selecting;
   final VoidCallback? onPressed;
-  final String itemLabel;
+  final String? itemLabel;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: IconButton(
-      tooltip: selecting ? 'Thoát chế độ chọn' : 'Chọn $itemLabel để xóa',
+  Widget build(BuildContext context) {
+    final resolvedItemLabel =
+        itemLabel ?? context.tr(L10nKeys.commonHistoryDefaultItemLabel);
+    return Center(
+      child: IconButton(
+        tooltip: selecting
+            ? context.tr(L10nKeys.commonHistoryExitSelection)
+            : context.tr(
+                L10nKeys.commonHistorySelectToDelete,
+                args: <String, Object?>{'itemLabel': resolvedItemLabel},
+              ),
       onPressed: onPressed,
       style: IconButton.styleFrom(
         fixedSize: Size.square(selecting ? 44 : 48),
@@ -262,6 +291,7 @@ class HistorySelectionAction extends StatelessWidget {
       icon: HistoryIcon(selecting ? HistoryIcon.close : HistoryIcon.trash),
     ),
   );
+  }
 }
 
 class HistorySelectionMark extends StatelessWidget {
@@ -270,18 +300,27 @@ class HistorySelectionMark extends StatelessWidget {
     required this.title,
     required this.selected,
     this.onTap,
-    this.itemLabel = 'lượt',
+    this.itemLabel,
   });
 
   final String title;
   final bool selected;
   final VoidCallback? onTap;
-  final String itemLabel;
+  final String? itemLabel;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    label: 'Chọn $itemLabel $title',
+  Widget build(BuildContext context) {
+    final resolvedItemLabel =
+        itemLabel ?? context.tr(L10nKeys.commonHistoryDefaultItemLabel);
+    return Semantics(
+      container: true,
+      label: context.tr(
+        L10nKeys.commonHistorySelectItemLabel,
+        args: <String, Object?>{
+          'itemLabel': resolvedItemLabel,
+          'title': title,
+        },
+      ),
     checked: selected,
     enabled: onTap != null,
     onTap: onTap,
@@ -292,7 +331,8 @@ class HistorySelectionMark extends StatelessWidget {
             size: 22,
             color: onTap != null ? AppColors.grey700 : AppColors.grey400,
           ),
-  );
+    );
+  }
 }
 
 class HistorySelectionBar extends StatelessWidget {
@@ -302,17 +342,20 @@ class HistorySelectionBar extends StatelessWidget {
     required this.saving,
     required this.duration,
     required this.onDelete,
-    this.itemLabel = 'lượt',
+    this.itemLabel,
   });
 
   final int count;
   final bool saving;
   final Duration duration;
   final VoidCallback onDelete;
-  final String itemLabel;
+  final String? itemLabel;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+  Widget build(BuildContext context) {
+    final resolvedItemLabel =
+        itemLabel ?? context.tr(L10nKeys.commonHistoryDefaultItemLabel);
+    return TweenAnimationBuilder<double>(
     duration: duration,
     curve: Curves.easeOutCubic,
     tween: Tween(begin: 0, end: 1),
@@ -343,8 +386,19 @@ class HistorySelectionBar extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 count == 0
-                    ? 'Chưa chọn $itemLabel nào'
-                    : 'Đã chọn $count $itemLabel',
+                    ? context.tr(
+                        L10nKeys.commonHistoryNoneSelected,
+                        args: <String, Object?>{
+                          'itemLabel': resolvedItemLabel,
+                        },
+                      )
+                    : context.tr(
+                        L10nKeys.commonHistorySelectedCount,
+                        args: <String, Object?>{
+                          'count': count,
+                          'itemLabel': resolvedItemLabel,
+                        },
+                      ),
                 style: historyText(
                   AppTextSizes.base,
                   color: count == 0 ? AppColors.grey800 : AppColors.grey900,
@@ -364,51 +418,71 @@ class HistorySelectionBar extends StatelessWidget {
                     dimension: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Xóa'),
+                : Text(context.tr(L10nKeys.commonActionsDelete)),
           ),
         ],
       ),
     ),
-  );
+    );
+  }
 }
 
 Future<bool?> confirmHistoryHide(
   BuildContext context, {
   required int count,
   required List<({String title, String date})> preview,
-  String retentionMessage = 'Điểm và tiến độ học đã ghi nhận vẫn được giữ.',
-  String itemLabel = 'lượt',
-  String destinationLabel = 'lịch sử',
-}) => showModalBottomSheet<bool>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  backgroundColor: AppColors.transparent,
-  barrierColor: AppColors.grey900.withValues(alpha: .36),
-  sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
-      ? AnimationStyle.noAnimation
-      : const AnimationStyle(
-          duration: Duration(milliseconds: 220),
-          reverseDuration: Duration(milliseconds: 180),
-        ),
-  builder: (context) => _HistoryConfirmSheet(
-    count: count,
-    preview: preview,
-    retentionMessage: retentionMessage,
-    itemLabel: itemLabel,
-    destinationLabel: destinationLabel,
-  ),
-);
+  String? retentionMessage,
+  String? itemLabel,
+  String? destinationLabel,
+}) {
+  final l10n = context.l10n;
+  return showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: AppColors.transparent,
+    barrierColor: AppColors.grey900.withValues(alpha: .36),
+    sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            duration: Duration(milliseconds: 220),
+            reverseDuration: Duration(milliseconds: 180),
+          ),
+    builder: (context) => _HistoryConfirmSheet(
+      count: count,
+      preview: preview,
+      retentionMessage:
+          retentionMessage ?? l10n.tr(L10nKeys.commonHistoryDefaultRetention),
+      itemLabel: itemLabel ?? l10n.tr(L10nKeys.commonHistoryDefaultItemLabel),
+      destinationLabel:
+          destinationLabel ??
+          l10n.tr(L10nKeys.commonHistoryDefaultDestinationLabel),
+    ),
+  );
+}
 
 SnackBar historyHiddenMessage(
   int count, {
-  String itemLabel = 'lượt',
-  String destinationLabel = 'lịch sử',
-}) => SnackBar(
-  content: Text(
-    'Đã xóa $count $itemLabel khỏi $destinationLabel',
-    style: historyText(AppTextSizes.base, color: AppColors.grey0),
-  ),
+  String? itemLabel,
+  String? destinationLabel,
+  AppLocalizations? l10n,
+}) {
+  final resolved = l10n ?? AppLocalizations.current;
+  return SnackBar(
+    content: Text(
+      resolved.tr(
+        L10nKeys.commonHistoryDeletedMessage,
+        args: <String, Object?>{
+          'count': count,
+          'itemLabel':
+              itemLabel ?? resolved.tr(L10nKeys.commonHistoryDefaultItemLabel),
+          'destinationLabel':
+              destinationLabel ??
+              resolved.tr(L10nKeys.commonHistoryDefaultDestinationLabel),
+        },
+      ),
+      style: historyText(AppTextSizes.base, color: AppColors.grey0),
+    ),
   backgroundColor: AppColors.primary900,
   behavior: SnackBarBehavior.floating,
   margin: AppSpacing.fromLTRB(
@@ -419,3 +493,4 @@ SnackBar historyHiddenMessage(
   ),
   shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
 );
+}

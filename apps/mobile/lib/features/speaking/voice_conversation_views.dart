@@ -35,7 +35,7 @@ extension _VoiceConversationViews on _VoiceConversationPageState {
         ),
         actions: [
           IconButton(
-            tooltip: 'Cài đặt trò chuyện',
+            tooltip: context.tr('speaking.settings.title'),
             icon: ConversationLiveIcon(
               'settings',
               color: canStart && !connecting && (connected || requestId == null)
@@ -49,7 +49,9 @@ extension _VoiceConversationViews on _VoiceConversationPageState {
           ),
         ],
         title: Text(
-          _isRoleplay ? 'Nhập vai AI' : 'Hội thoại AI',
+          _isRoleplay
+              ? context.tr('speaking.voice.roleplayTitle')
+              : context.tr('speaking.voice.aiConversationTitle'),
           style: designText(18, weight: FontWeight.w500),
         ),
         backgroundColor: AppColors.grey25,
@@ -64,7 +66,7 @@ extension _VoiceConversationViews on _VoiceConversationPageState {
               topic:
                   (preparedTopic ?? widget.topic)['title']?.toString() ??
                   (preparedTopic ?? widget.topic)['text']?.toString() ??
-                  'Hội thoại AI',
+                  context.tr('speaking.voice.aiConversationTitle'),
               topicImageUrl:
                   ((preparedTopic ?? widget.topic)['imageUrl'] ??
                           (preparedTopic?['preparation'] is Map
@@ -74,7 +76,9 @@ extension _VoiceConversationViews on _VoiceConversationPageState {
                       ?.toString(),
               voiceName: settings.voice.name,
               seconds: seconds,
-              status: recording ? 'Đang ghi âm' : status,
+              status: recording
+                  ? context.tr('speaking.voice.recordingStatus')
+                  : status,
               active: connected && !ending,
             ),
             RoleplayLiveToolbar(
@@ -93,7 +97,9 @@ extension _VoiceConversationViews on _VoiceConversationPageState {
                 title:
                     _activeTopic['title']?.toString() ??
                     _activeTopic['text']?.toString() ??
-                    (_isRoleplay ? 'Nhập vai AI' : 'Hội thoại AI'),
+                    (_isRoleplay
+                        ? context.tr('speaking.voice.roleplayTitle')
+                        : context.tr('speaking.voice.aiConversationTitle')),
                 preparation: _roleplayPreparation,
                 roleplay: _isRoleplay ? _roleplayConfig : const {},
                 questions: _isRoleplay
@@ -135,8 +141,10 @@ extension _VoiceConversationViews on _VoiceConversationPageState {
                                 : () {
                                     if (!widget.controller.active ||
                                         conversationId == null) {
-                                      throw const ApiFailure(
-                                        'Phiên đăng nhập đã thay đổi.',
+                                      throw ApiFailure(
+                                        AppLocalizations.current.tr(
+                                          'errors.api.sessionChanged',
+                                        ),
                                       );
                                     }
                                     return repository.translateConversationTurn(
@@ -168,15 +176,17 @@ extension _VoiceConversationViews on _VoiceConversationPageState {
                             : null,
                         child: Text(
                           openingAssessment
-                              ? 'Đang mở kết quả…'
-                              : 'Chấm điểm hội thoại',
+                              ? context.tr('speaking.voice.openingResult')
+                              : context.tr(
+                                  'speaking.conversation.gradeConversation',
+                                ),
                         ),
                       ),
                     TextButton(
                       onPressed: ending || openingAssessment
                           ? null
                           : returnToTalk,
-                      child: const Text('Quay lại màn hình trò chuyện'),
+                      child: Text(context.tr('speaking.voice.returnToTalk')),
                     ),
                   ],
                 ),
@@ -197,12 +207,14 @@ extension _VoiceConversationViews on _VoiceConversationPageState {
                     ? end
                     : start,
                 actionLabel: ending
-                    ? 'Đang kết thúc…'
+                    ? context.tr('speaking.voice.endingBtn')
                     : connecting
-                    ? 'Hủy kết nối'
+                    ? context.tr('speaking.voice.disconnectBtn')
                     : connected
-                    ? 'Kết thúc'
-                    : (_isRoleplay ? 'Bắt đầu nhập vai' : 'Bắt đầu hội thoại'),
+                    ? context.tr('speaking.voice.endBtn')
+                    : (_isRoleplay
+                          ? context.tr('speaking.roleplay.startRoleplay')
+                          : context.tr('speaking.prep.startConversation')),
               ),
           ],
         ),

@@ -32,8 +32,8 @@ class _ConversationWordSounds extends StatelessWidget {
     final prosodyText = prosodyIssues.isNotEmpty
         ? prosodyIssues.map((issue) => speakingIssueLabels[issue]).join(' · ')
         : hasProsody
-        ? 'Chưa ghi nhận lỗi ngữ điệu'
-        : 'Chưa có dữ liệu ngữ điệu';
+        ? context.tr('speaking.wordSheet.noProsodyIssues')
+        : context.tr('speaking.wordSheet.noProsodyData');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -41,7 +41,7 @@ class _ConversationWordSounds extends StatelessWidget {
         if (syllables.isNotEmpty || phonemes.isNotEmpty) ...[
           AppSpacing.gapH20,
           Text(
-            'Âm tiết & âm vị',
+            context.tr('speaking.wordSheet.syllablesAndPhonemes'),
             style: designText(18, weight: FontWeight.w500),
           ),
           AppSpacing.gapH12,
@@ -70,7 +70,7 @@ class _ConversationWordSounds extends StatelessWidget {
               Padding(
                 padding: AppSpacing.top4,
                 child: Text(
-                  'Âm vị',
+                  context.tr('speaking.wordSheet.phonemes'),
                   style: designText(14, color: AppColors.grey800),
                 ),
               ),
@@ -80,7 +80,10 @@ class _ConversationWordSounds extends StatelessWidget {
         ],
         if (showProsody) ...[
           AppSpacing.gapH20,
-          Text('Ngữ điệu', style: designText(18, weight: FontWeight.w500)),
+          Text(
+            context.tr('speaking.wordSheet.intonation'),
+            style: designText(18, weight: FontWeight.w500),
+          ),
           AppSpacing.gapH12,
           Container(
             padding: AppSpacing.all12,
@@ -107,7 +110,13 @@ class _ConversationWordSounds extends StatelessWidget {
                       ),
                       if (timing != null)
                         Text(
-                          '${(timing.start / 1000).toStringAsFixed(2)} – ${(timing.end / 1000).toStringAsFixed(2)} giây',
+                          context.tr(
+                            'speaking.wordSheet.secondsRange',
+                            args: <String, Object?>{
+                              'start': (timing.start / 1000).toStringAsFixed(2),
+                              'end': (timing.end / 1000).toStringAsFixed(2),
+                            },
+                          ),
                           style: designText(14, color: AppColors.grey800),
                         ),
                     ],
@@ -158,7 +167,7 @@ class _WordSoundBar extends StatelessWidget {
     return Semantics(
       excludeSemantics: true,
       label:
-          '${syllable ? 'Âm tiết' : 'Âm vị'} $label, ${score == null ? 'chưa có điểm' : '${score.toStringAsFixed(1)} trên 100'}',
+          '${syllable ? context.tr('speaking.wordSheet.syllable') : context.tr('speaking.wordSheet.phoneme')} $label, ${score == null ? context.tr('speaking.wordSheet.noScore') : context.tr('speaking.wordSheet.scoreOutOf100', args: <String, Object?>{'score': score.toStringAsFixed(1)})}',
       child: Padding(
         padding: AppSpacing.symmetric(vertical: AppSpacing.xxs),
         child: Row(

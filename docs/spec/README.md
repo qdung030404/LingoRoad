@@ -1,6 +1,6 @@
 # LingoRoad System Specifications (Đặc tả Hệ thống LingoRoad)
 
-Tài liệu đặc tả toàn diện hệ thống LingoRoad, bao gồm 10 phân hệ nghiệp vụ cốt lõi (Domains) và 30 bộ tính năng chi tiết (Features). Mỗi tính năng tuân thủ chuẩn 4 tài liệu: **PRD** (Product Requirements Document), **RFC** (Request for Comments / Technical Design), **SPEC** (System Specification), và **TASK** (Task Breakdown & Implementation Checklist).
+Tài liệu đặc tả toàn diện hệ thống LingoRoad, bao gồm 10 phân hệ nghiệp vụ cốt lõi (Domains) và 31 bộ tính năng chi tiết (Features). Mỗi tính năng tuân thủ chuẩn 4 tài liệu: **PRD** (Product Requirements Document), **RFC** (Request for Comments / Technical Design), **SPEC** (System Specification), và **TASK** (Task Breakdown & Implementation Checklist).
 
 ---
 
@@ -105,7 +105,7 @@ Mỗi thư mục tính năng bao gồm bộ tứ tài liệu: `prd.md`, `rfc.md`
   - [23-01 Account Deletion & GDPR Compliance](features/23-privacy-data-retention/01-account-deletion-gdpr/spec.md) - Quy trình xóa tài khoản vĩnh viễn bảo vệ dữ liệu người dùng
   - [23-02 Audio Ephemeral Cleanup Worker](features/23-privacy-data-retention/02-audio-ephemeral-cleanup-worker/spec.md) - Cơ chế xử lý audio in-memory và dọn dẹp bộ đệm tạm thời
 
-### Nhóm Tính năng Nâng cấp & Mở rộng Mới (Features 27 – 30)
+### Nhóm Tính năng Nâng cấp & Mở rộng Mới (Features 27 – 31)
 - **Feature 27: Learning Activity Time Tracking**
   - [27-01 Activity Session Segment Sync](features/27-learning-activity-time-tracking/01-activity-session-segment-sync/spec.md) - Đồng hồ theo dõi thời gian học đơn điệu, phân đoạn 15s và hợp nhất phiên đa thiết bị
 - **Feature 28: Web Landing & Interactive Simulator**
@@ -114,4 +114,6 @@ Mỗi thư mục tính năng bao gồm bộ tứ tài liệu: `prd.md`, `rfc.md`
   - [29-01 Design Tokens & Shared Components](features/29-mobile-design-system-adaptive-ui/01-design-tokens-shared-components/spec.md) - Quy chuẩn Design Tokens (`AppColors`, `AppRadius`, `AppSpacing`, `AppShadows`, `AppTypography`) và bộ widget dùng chung đáp ứng đa màn hình
 - **Feature 30: CEFR Level-Up Assessment**
   - [30-01 Modular 4-Stage Level-Up Checkpoints](features/30-cefr-level-up-assessment/01-modular-level-up-checkpoints/spec.md) - Đánh giá nâng bậc CEFR (`A1 → C2`) theo 4 chặng độc lập trong 7 ngày (`LevelUpModule`, đồng hồ 10 phút Reading/Listening, Speaking & Writing AI, cooldown 7 ngày)
+- **Feature 31: Mobile UI Localization (JSON-based i18n)**
+  - [31-01 JSON-based UI Localization](features/31-mobile-localization-i18n/01-json-based-ui-localization/spec.md) - Hệ thống đa ngôn ngữ UI Mobile (`vi` / `en`) chia file JSON theo phân hệ, `LocaleController` (`ChangeNotifier`), `AppLocalizations` kèm fallback & plural, và công cụ kiểm định `l10n_tool.dart`
 

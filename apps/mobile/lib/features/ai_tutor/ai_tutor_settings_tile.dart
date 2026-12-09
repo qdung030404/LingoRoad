@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -25,7 +26,7 @@ class AiTutorSettingsTile extends StatelessWidget {
       valueListenable: enabledListenable,
       builder: (context, enabled, _) => Semantics(
         toggled: enabled,
-        label: 'Trợ lý AI nổi',
+        label: context.tr('ai_tutor.settings.title'),
         child: InkWell(
           onTap: () => onToggle(!enabled),
           child: ConstrainedBox(
@@ -51,7 +52,7 @@ class AiTutorSettingsTile extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Trợ lý AI nổi',
+                          context.tr('ai_tutor.settings.title'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: designText(
@@ -62,7 +63,7 @@ class AiTutorSettingsTile extends StatelessWidget {
                         ),
                         AppSpacing.gapH3,
                         Text(
-                          'Bong bóng hỏi đáp trên màn hình học',
+                          context.tr('ai_tutor.settings.subtitle'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: designText(14, color: ProfilePalette.muted),

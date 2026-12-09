@@ -42,7 +42,10 @@ extension _LearningPreviewTabs on _LearningPreviewState {
       child: Padding(
         padding: AppSpacing.only(bottom: learning == null ? 20 : 16),
         child: BotanicalPillSegments(
-          labels: const ['Ngữ pháp', 'Từ vựng'],
+          labels: [
+            context.tr('learning.preview.roadGrammarSegment'),
+            context.tr('learning.preview.roadVocabSegment'),
+          ],
           selected: vocabulary ? 1 : 0,
           swipeController: roadSwipe,
           onChange: (i) {
@@ -160,7 +163,9 @@ extension _LearningPreviewTabs on _LearningPreviewState {
                   TextButton(
                     key: const Key('speakingSignIn'),
                     onPressed: widget.onSignIn,
-                    child: const Text('Đăng nhập để chấm giọng thật'),
+                    child: Text(
+                      context.tr('learning.preview.signInToScoreSpeaking'),
+                    ),
                   ),
                 ...sampleWidgets,
               ],
@@ -228,9 +233,6 @@ extension _LearningPreviewTabs on _LearningPreviewState {
     ];
   }
 }
-
-const String _missingWritingSuggestionMessage =
-    'Không tìm thấy đề viết được gợi ý. Vui lòng chọn một đề trong danh sách.';
 
 class _DeferredWritingTaskPage extends StatefulWidget {
   const _DeferredWritingTaskPage({
@@ -361,7 +363,7 @@ class _DeferredWritingTaskPageState extends State<_DeferredWritingTaskPage> {
     if (_loading || _matched == null) {
       return FigmaPage(
         titleStyle: designHeading(18),
-        title: 'Luyện Viết',
+        title: context.tr('learning.preview.writingTitle'),
         child: const Center(
           child: CircularProgressIndicator(color: AppColors.primary500),
         ),

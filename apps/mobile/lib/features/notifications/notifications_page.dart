@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -22,14 +23,21 @@ String formatRelativeNotificationTime(DateTime createdAt, {DateTime? now}) {
   final localCreated = createdAt.toLocal();
   final diff = current.difference(localCreated);
 
+  final l10n = AppLocalizations.current;
   if (diff.isNegative || diff.inSeconds < 60) {
-    return 'Vừa xong';
+    return l10n.tr('notifications.time.justNow');
   }
   if (diff.inMinutes < 60) {
-    return '${diff.inMinutes} phút trước';
+    return l10n.tr(
+      'notifications.time.minutesAgo',
+      args: <String, Object?>{'minutes': diff.inMinutes},
+    );
   }
   if (diff.inHours < 24) {
-    return '${diff.inHours} giờ trước';
+    return l10n.tr(
+      'notifications.time.hoursAgo',
+      args: <String, Object?>{'hours': diff.inHours},
+    );
   }
 
   final todayStart = DateTime(current.year, current.month, current.day);
@@ -40,7 +48,7 @@ String formatRelativeNotificationTime(DateTime createdAt, {DateTime? now}) {
   );
   final dayDiff = todayStart.difference(createdDay).inDays;
   if (dayDiff <= 1) {
-    return 'Hôm qua';
+    return l10n.tr('notifications.time.yesterday');
   }
 
   final day = localCreated.day.toString().padLeft(2, '0');
@@ -170,10 +178,9 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
               date: formatRelativeNotificationTime(item.createdAt),
             ),
         ],
-        itemLabel: 'thông báo',
-        destinationLabel: 'hộp thông báo',
-        retentionMessage:
-            'Bạn sẽ không còn thấy các thông báo này trong danh sách.',
+        itemLabel: context.tr('notifications.itemLabel'),
+        destinationLabel: context.tr('notifications.destinationLabel'),
+        retentionMessage: context.tr('notifications.hideRetention'),
       );
       if (confirmed != true || !mounted || !controller.active) return;
       await controller.hide(items.map((item) => item.id).toList());
@@ -182,8 +189,8 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
       _messengerKey.currentState?.showSnackBar(
         historyHiddenMessage(
           items.length,
-          itemLabel: 'thông báo',
-          destinationLabel: 'hộp thông báo',
+          itemLabel: context.tr('notifications.itemLabel'),
+          destinationLabel: context.tr('notifications.destinationLabel'),
         ),
       );
     } catch (error) {
@@ -193,7 +200,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           content: Text(
             error is ApiFailure
                 ? error.message
-                : 'Chưa xóa được thông báo. Hãy thử lại.',
+                : context.tr('notifications.hideFailed'),
           ),
         ),
       );
@@ -237,7 +244,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                           padding: AppSpacing.fromLTRB(AppSpacing.s12, AppSpacing.s6, AppSpacing.s12, AppSpacing.sm),
                           child: HistorySelectionBar(
                             count: _selected.length,
-                            itemLabel: 'thông báo',
+                            itemLabel: context.tr('notifications.itemLabel'),
                             saving: ctrl.hiding,
                             duration: duration,
                             onDelete: () => _hideNotifications([
@@ -291,7 +298,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
         children: [
           Expanded(
             child: Text(
-              'Thông báo',
+              context.tr('notifications.title'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: designHeading(AppTextSizes.headline, color: AppColors.grey900, height: 1.25),
@@ -300,7 +307,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           if (!_selecting && (ctrl.unreadCount > 0 || ctrl.markingAll)) ...[
             IconButton(
               key: const Key('notificationsMarkAllRead'),
-              tooltip: 'Đọc tất cả',
+              tooltip: context.tr('notifications.markAllRead'),
               onPressed:
                   ctrl.markingAll ||
                       ctrl.hiding ||
@@ -321,7 +328,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           if (_selecting || ctrl.items.isNotEmpty)
             HistorySelectionAction(
               selecting: _selecting,
-              itemLabel: 'thông báo',
+              itemLabel: context.tr('notifications.itemLabel'),
               onPressed: ctrl.hiding || ctrl.markingAll
                   ? null
                   : _selecting
@@ -332,7 +339,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             AppSpacing.gapW4,
             IconButton(
               key: const Key('notificationsCloseButton'),
-              tooltip: 'Đóng thông báo',
+              tooltip: context.tr('notifications.closeTooltip'),
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               onPressed: ctrl.hiding
                   ? null
@@ -361,7 +368,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             AppSpacing.gapW8,
             Expanded(
               child: Text(
-                'Chế độ xem trước · Thông báo minh họa dữ liệu mẫu',
+                context.tr('notifications.previewNotice'),
                 style: designText(
                   AppTextSizes.sm,
                   weight: FontWeight.w500,
@@ -386,7 +393,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             const CircularProgressIndicator(color: AppColors.primary500),
             AppSpacing.gapH12,
             Text(
-              'Đang tải thông báo...',
+              context.tr('notifications.loading'),
               style: designText(AppTextSizes.base, color: AppColors.grey800),
             ),
           ],
@@ -446,7 +453,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                     const CircularProgressIndicator(color: AppColors.primary500),
                     AppSpacing.gapH12,
                     Text(
-                      'Đang tải thông báo...',
+                      context.tr('notifications.loading'),
                       style: designText(AppTextSizes.base, color: AppColors.grey800),
                     ),
                   ],
@@ -470,7 +477,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
               AppSpacing.gapH16,
               CustomAppButton(
                 key: const Key('notificationsLoadMore'),
-                text: 'Tải thêm',
+                text: context.tr('notifications.loadMore'),
                 isSecondary: true,
                 isLoading: ctrl.loadingMore,
                 onPressed: ctrl.loadingMore || ctrl.hiding
@@ -512,7 +519,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           ),
           AppSpacing.gapH16,
           Text(
-            'Không tải được thông báo',
+            context.tr('notifications.errorTitle'),
             textAlign: TextAlign.center,
             style: designHeading(AppTextSizes.title, color: AppColors.grey900),
           ),
@@ -520,7 +527,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           Semantics(
             liveRegion: true,
             child: Text(
-              ctrl.error ?? 'Vui lòng kiểm tra kết nối mạng và thử lại.',
+              ctrl.error ?? context.tr('notifications.errorSubtitle'),
               textAlign: TextAlign.center,
               style: designText(AppTextSizes.base, color: AppColors.grey800, height: 1.45),
             ),
@@ -528,7 +535,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           AppSpacing.gapH20,
           CustomAppButton(
             key: const Key('notificationsRetryButton'),
-            text: 'Thử lại',
+            text: context.tr('common.actions.retry'),
             onPressed: ctrl.refresh,
           ),
         ],
@@ -550,7 +557,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           AppSpacing.gapW8,
           Expanded(
             child: Text(
-              ctrl.error ?? 'Có lỗi xảy ra. Vui lòng thử lại.',
+              ctrl.error ?? context.tr('notifications.inlineErrorFallback'),
               style: designText(AppTextSizes.mdSm, color: AppColors.error300, height: 1.35),
             ),
           ),
@@ -561,7 +568,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
               minimumSize: const Size(48, 48),
               padding: AppSpacing.horizontalSm,
             ),
-            child: const Text('Thử lại'),
+            child: Text(context.tr('common.actions.retry')),
           ),
         ],
       ),
@@ -588,13 +595,13 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
           ),
           AppSpacing.gapH16,
           Text(
-            'Chưa có thông báo nào',
+            context.tr('notifications.emptyTitle'),
             textAlign: TextAlign.center,
             style: designHeading(AppTextSizes.title, color: AppColors.grey900),
           ),
           AppSpacing.gapH8,
           Text(
-            'Lộ trình học mỗi ngày, nhắc ôn từ vựng và kết quả bài luyện sẽ hiện tại đây.',
+            context.tr('notifications.emptySubtitle'),
             textAlign: TextAlign.center,
             style: designText(AppTextSizes.base, color: AppColors.grey800, height: 1.45),
           ),
@@ -616,7 +623,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
       if (cleanSentence(item.title).isNotEmpty) cleanSentence(item.title),
       if (cleanSentence(item.body).isNotEmpty) cleanSentence(item.body),
       if (cleanSentence(relativeTime).isNotEmpty) cleanSentence(relativeTime),
-      if (unread) 'Chưa đọc',
+      if (unread) context.tr('notifications.unread'),
     ];
 
     return Semantics(
@@ -747,7 +754,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                         dimension: 24,
                         child: HistorySelectionMark(
                           title: item.title,
-                          itemLabel: 'thông báo',
+                          itemLabel: context.tr('notifications.itemLabel'),
                           selected: selected,
                           onTap: canSelect && !controller.hiding
                               ? () => _toggleSelection(item.id)

@@ -9,6 +9,7 @@ import '../../shared/figma_widgets.dart';
 import '../../shared/figma_dropdown.dart';
 import '../../shared/learning_media_image.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'conversation_live_view.dart';
 import 'speaking_repository.dart';
 
@@ -57,7 +58,7 @@ class _ConversationSettingsDialogState
             applying = false;
             error = failure is ApiFailure
                 ? failure.message
-                : 'Chưa cập nhật được cài đặt. Hãy thử lại.';
+                : context.tr('speaking.settings.updateError');
           });
         }
         return;
@@ -98,12 +99,12 @@ class _ConversationSettingsDialogState
                   children: [
                     Expanded(
                       child: Text(
-                        'Cài đặt trò chuyện',
+                        context.tr('speaking.settings.title'),
                         style: designText(20, weight: FontWeight.w500),
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Đóng cài đặt',
+                      tooltip: context.tr('speaking.settings.closeTooltip'),
                       onPressed: applying
                           ? null
                           : () => Navigator.of(context).pop(),
@@ -139,9 +140,15 @@ class _ConversationSettingsDialogState
                             height: 44,
                             borderRadius: AppRadius.sheetMdRadius,
                             semanticLabel: switch (voice) {
-                              ConversationVoice.ava => 'Nhân vật Ava',
-                              ConversationVoice.brian => 'Nhân vật Brian',
-                              ConversationVoice.standard => 'Nhân vật Lingo',
+                              ConversationVoice.ava => context.tr(
+                                'speaking.settings.personaAva',
+                              ),
+                              ConversationVoice.brian => context.tr(
+                                'speaking.settings.personaBrian',
+                              ),
+                              ConversationVoice.standard => context.tr(
+                                'speaking.settings.personaLingo',
+                              ),
                             },
                           ),
                           AppSpacing.gapW12,
@@ -151,9 +158,15 @@ class _ConversationSettingsDialogState
                               children: [
                                 Text(
                                   switch (voice) {
-                                    ConversationVoice.ava => 'Ava · Giọng nữ ấm áp',
-                                    ConversationVoice.brian => 'Brian · Giọng nam rõ ràng',
-                                    ConversationVoice.standard => 'Lingo · Gia sư mặc định',
+                                    ConversationVoice.ava => context.tr(
+                                      'speaking.settings.avaTitle',
+                                    ),
+                                    ConversationVoice.brian => context.tr(
+                                      'speaking.settings.brianTitle',
+                                    ),
+                                    ConversationVoice.standard => context.tr(
+                                      'speaking.settings.lingoTitle',
+                                    ),
                                   },
                                   style: designText(
                                     14,
@@ -164,9 +177,15 @@ class _ConversationSettingsDialogState
                                 AppSpacing.gapH2,
                                 Text(
                                   switch (voice) {
-                                    ConversationVoice.ava => 'Thân thiện, khích lệ và phản hồi tự nhiên.',
-                                    ConversationVoice.brian => 'Nhịp nói điềm tĩnh, dễ theo dõi từng ý.',
-                                    ConversationVoice.standard => 'Cân bằng tốc độ và ngữ điệu chuẩn.',
+                                    ConversationVoice.ava => context.tr(
+                                      'speaking.settings.avaDesc',
+                                    ),
+                                    ConversationVoice.brian => context.tr(
+                                      'speaking.settings.brianDesc',
+                                    ),
+                                    ConversationVoice.standard => context.tr(
+                                      'speaking.settings.lingoDesc',
+                                    ),
                                   },
                                   style: designText(
                                     12,
@@ -182,15 +201,23 @@ class _ConversationSettingsDialogState
                     AppSpacing.gapH12,
                     Tooltip(
                       message: live
-                          ? 'Chỉ đổi giọng trước khi bắt đầu hội thoại'
+                          ? context.tr(
+                              'speaking.settings.voiceBeforeStartOnly',
+                            )
                           : '',
                       child: _setting<ConversationVoice>(
-                        label: 'Giọng của Lingo',
+                        label: context.tr('speaking.settings.voiceLabel'),
                         value: voice,
-                        options: const {
-                          ConversationVoice.standard: 'Mặc định',
-                          ConversationVoice.ava: 'Ava (nữ)',
-                          ConversationVoice.brian: 'Brian (nam)',
+                        options: {
+                          ConversationVoice.standard: context.tr(
+                            'speaking.settings.voiceDefault',
+                          ),
+                          ConversationVoice.ava: context.tr(
+                            'speaking.settings.voiceAva',
+                          ),
+                          ConversationVoice.brian: context.tr(
+                            'speaking.settings.voiceBrian',
+                          ),
                         },
                         onChanged: live
                             ? null
@@ -199,12 +226,18 @@ class _ConversationSettingsDialogState
                     ),
                     AppSpacing.gapH24,
                     _setting<ConversationSpeechRate>(
-                      label: 'Tốc độ nói',
+                      label: context.tr('speaking.settings.speechRateLabel'),
                       value: speechRate,
-                      options: const {
-                        ConversationSpeechRate.slow: 'Chậm',
-                        ConversationSpeechRate.normal: 'Bình thường',
-                        ConversationSpeechRate.fast: 'Nhanh',
+                      options: {
+                        ConversationSpeechRate.slow: context.tr(
+                          'speaking.settings.rateSlow',
+                        ),
+                        ConversationSpeechRate.normal: context.tr(
+                          'speaking.settings.rateNormal',
+                        ),
+                        ConversationSpeechRate.fast: context.tr(
+                          'speaking.settings.rateFast',
+                        ),
                       },
                       onChanged: applying
                           ? null
@@ -212,11 +245,15 @@ class _ConversationSettingsDialogState
                     ),
                     AppSpacing.gapH24,
                     _setting<ConversationTurnPause>(
-                      label: 'Chờ bạn nói tiếp',
+                      label: context.tr('speaking.settings.turnPauseLabel'),
                       value: turnPause,
-                      options: const {
-                        ConversationTurnPause.normal: 'Bình thường',
-                        ConversationTurnPause.long: 'Lâu hơn',
+                      options: {
+                        ConversationTurnPause.normal: context.tr(
+                          'speaking.settings.pauseNormal',
+                        ),
+                        ConversationTurnPause.long: context.tr(
+                          'speaking.settings.pauseLong',
+                        ),
                       },
                       onChanged: applying ? null : (value) => turnPause = value,
                     ),
@@ -234,7 +271,11 @@ class _ConversationSettingsDialogState
                     FilledButton(
                       style: conversationPrimaryAction(16),
                       onPressed: applying ? null : confirm,
-                      child: Text(applying ? 'Đang cập nhật…' : 'Lưu cài đặt'),
+                      child: Text(
+                        applying
+                            ? context.tr('speaking.settings.updating')
+                            : context.tr('speaking.settings.saveSettings'),
+                      ),
                     ),
                   ],
                 ),

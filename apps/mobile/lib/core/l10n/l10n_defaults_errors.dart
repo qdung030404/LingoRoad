@@ -1,0 +1,32 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND.
+// Run `dart run tool/l10n_tool.dart` to regenerate.
+
+const Map<String, String> kDefaultViErrors = <String, String>{
+  'errors.api.generic': 'Có lỗi xảy ra. Vui lòng thử lại.',
+  'errors.api.network': 'Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.',
+  'errors.api.rateLimited': 'Bạn đang thao tác quá nhanh. Vui lòng đợi vài giây rồi thử lại.',
+  'errors.api.rateLimitedSeconds': 'Bạn đang thao tác quá nhanh. Vui lòng đợi {seconds}s rồi thử lại.',
+  'errors.api.requestFailed': 'Không thể xử lý yêu cầu. Vui lòng thử lại.',
+  'errors.api.sessionChanged': 'Phiên đăng nhập đã thay đổi.',
+  'errors.api.streamFallback': 'Không thể kết nối luồng phản hồi AI. Đang chuyển sang chế độ chuẩn.',
+  'errors.api.timeout': 'Hệ thống AI xử lý phản hồi quá thời gian chờ (timeout). Vui lòng thử lại.',
+  'errors.api.unauthorized': 'Vui lòng đăng nhập lại.',
+  'errors.auth.emailInUse': 'Email đã được đăng ký.',
+  'errors.auth.firebaseEmulatorDevOnly': 'Chỉ được dùng Firebase Auth Emulator trong môi trường dev.',
+  'errors.auth.firebaseNetwork': 'Không thể kết nối Firebase. Kiểm tra mạng và thử lại.',
+  'errors.auth.firebaseNotConfigured': 'Chưa cấu hình Firebase cho ứng dụng. Vui lòng cấu hình project trước khi đăng nhập.',
+  'errors.auth.generic': 'Không hoàn tất được xác thực. Vui lòng thử lại.',
+  'errors.auth.googleCancelled': 'Đã hủy đăng nhập Google.',
+  'errors.auth.googleFailed': 'Đăng nhập Google thất bại. Vui lòng thử lại sau.',
+  'errors.auth.googleTokenMissing': 'Không nhận được token xác thực từ Google. Vui lòng thử lại.',
+  'errors.auth.googleUnknown': 'Không thể hoàn tất đăng nhập Google. Vui lòng thử lại.',
+  'errors.auth.invalidEmail': 'Địa chỉ email không hợp lệ.',
+  'errors.auth.operationNotAllowed': 'Phương thức đăng nhập chưa được bật trong Firebase.',
+  'errors.auth.tooManyRequests': 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.',
+  'errors.auth.userDisabled': 'Tài khoản đã bị vô hiệu hóa.',
+  'errors.auth.weakPassword': 'Mật khẩu chưa đủ mạnh. Hãy dùng ít nhất 8 ký tự.',
+  'errors.auth.wrongCredentials': 'Email hoặc mật khẩu không chính xác.',
+  'errors.validation.invalidEmail': 'Nhập địa chỉ email hợp lệ.',
+  'errors.validation.invalidPassword': 'Mật khẩu 8–64 ký tự, có chữ thường và số.',
+  'errors.validation.nameLength': 'Họ tên cần từ 2 đến 100 ký tự.',
+};

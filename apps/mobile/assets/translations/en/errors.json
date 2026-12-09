@@ -1,0 +1,35 @@
+{
+  "api": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Unable to reach the server. Check your connection and try again.",
+    "timeout": "AI response timed out. Please try again.",
+    "streamFallback": "Unable to connect AI response stream. Switching to standard mode.",
+    "rateLimited": "You are acting too fast. Please wait a few seconds and try again.",
+    "rateLimitedSeconds": "You are acting too fast. Please wait {seconds}s and try again.",
+    "sessionChanged": "Sign-in session has changed.",
+    "unauthorized": "Please sign in again.",
+    "requestFailed": "Unable to process request. Please try again."
+  },
+  "validation": {
+    "nameLength": "Full name must be between 2 and 100 characters.",
+    "invalidEmail": "Enter a valid email address.",
+    "invalidPassword": "Password must be 8–64 characters with a lowercase letter and a number."
+  },
+  "auth": {
+    "firebaseEmulatorDevOnly": "Firebase Auth Emulator can only be used in dev environment.",
+    "firebaseNotConfigured": "Firebase is not configured for this app. Please configure the project before signing in.",
+    "googleTokenMissing": "Could not obtain Google authentication token. Please try again.",
+    "googleCancelled": "Google sign-in was cancelled.",
+    "googleUnknown": "Could not complete Google sign-in. Please try again.",
+    "googleFailed": "Google sign-in failed. Please try again later.",
+    "invalidEmail": "Invalid email address.",
+    "emailInUse": "This email is already registered.",
+    "weakPassword": "Password is too weak. Use at least 8 characters.",
+    "wrongCredentials": "Incorrect email or password.",
+    "firebaseNetwork": "Unable to connect to Firebase. Check your connection and try again.",
+    "tooManyRequests": "Too many attempts. Please try again later.",
+    "userDisabled": "This account has been disabled.",
+    "operationNotAllowed": "This sign-in method is not enabled in Firebase.",
+    "generic": "Authentication could not be completed. Please try again."
+  }
+}

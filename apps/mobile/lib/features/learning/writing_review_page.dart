@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -38,7 +39,10 @@ class WritingResultPage extends StatelessWidget {
     if (words < 20) {
       previewMessage(
         context,
-        'Bài viết ${taskIndex + 1} cần tối thiểu 20 từ để AI chấm điểm (hiện có $words từ).',
+        context.tr(
+          'learning.writing.review.min_words_warning',
+          args: {'index': taskIndex + 1, 'words': words},
+        ),
       );
       return;
     }
@@ -79,7 +83,10 @@ class WritingResultPage extends StatelessWidget {
         Navigator.of(context, rootNavigator: true).pop();
         previewMessage(
           context,
-          'Không thể chấm điểm AI: ${e.toString().replaceAll("Exception: ", "")}',
+          context.tr(
+            'learning.writing.review.ai_error',
+            args: {'error': e.toString().replaceAll("Exception: ", "")},
+          ),
         );
       }
     }
@@ -92,18 +99,18 @@ class WritingResultPage extends StatelessWidget {
     showSampleLabel: false,
     child: FigmaPage(
       titleStyle: designHeading(18),
-      title: 'Kết quả',
+      title: context.tr('learning.writing.review.result_title'),
       headerHeight: 42,
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           CustomAppButton(
-            text: 'Chấm điểm bài viết với AI (CEFR)',
+            text: context.tr('learning.writing.review.evaluate_ai_button'),
             onPressed: () => _evaluateAi(context, _resolveTargetIndex()),
           ),
           AppSpacing.gapH12,
           CustomAppButton(
-            text: 'Xem chi tiết từng bài',
+            text: context.tr('learning.writing.review.view_details_button'),
             isSecondary: true,
             onPressed: () => previewPush(
               context,
@@ -112,7 +119,7 @@ class WritingResultPage extends StatelessWidget {
           ),
           AppSpacing.gapH12,
           CustomAppButton(
-            text: 'Hoàn thành bài tập',
+            text: context.tr('learning.writing.review.finish_button'),
             isSecondary: true,
             onPressed: () => Navigator.pop(context),
           ),
@@ -121,10 +128,13 @@ class WritingResultPage extends StatelessWidget {
       child: ListView(
         padding: AppSpacing.symmetric(horizontal: AppSpacing.horizontal(context), vertical: AppSpacing.md),
         children: [
-          learningHeading('Bạn đã hoàn thành bài viết! 🎉', size: 28),
+          learningHeading(
+            context.tr('learning.writing.review.completed_heading'),
+            size: 28,
+          ),
           AppSpacing.gapH12,
           learningBody(
-            'Hệ thống đã lưu lại nội dung bài làm của bạn. Nhấn nút bên dưới để Giám khảo AI phân tích và trả về rubric CEFR.',
+            context.tr('learning.writing.review.completed_body'),
           ),
           AppSpacing.gapH24,
           for (var i = 0; i < _items.length; i++) ...[
@@ -140,7 +150,10 @@ class WritingResultPage extends StatelessWidget {
                         border: AppBorders.primaryLight,
                       ),
                       child: Text(
-                        'Bậc ${_items[i].cefrLevel}',
+                        context.tr(
+                          'learning.writing.review.level_badge',
+                          args: {'cefr': _items[i].cefrLevel},
+                        ),
                         style: designText(
                           12,
                           color: AppColors.primary700,
@@ -170,21 +183,31 @@ class WritingResultPage extends StatelessWidget {
                 ContextualLookupText.plain(
                   i < model.drafts.length && model.drafts[i].isNotEmpty
                       ? model.drafts[i]
-                      : '(Chưa có bài viết cho câu này)',
+                      : context.tr(
+                          'learning.writing.review.no_essay_for_question',
+                        ),
                   style: designText(14, color: AppColors.grey800, height: 1.5),
                 ),
                 AppSpacing.gapH8,
                 Row(
                   children: [
                     Text(
-                      '${i < model.drafts.length ? wordCount(model.drafts[i]) : 0} từ',
+                      context.tr(
+                        'learning.writing.review.word_count',
+                        args: {
+                          'count':
+                              i < model.drafts.length ? wordCount(model.drafts[i]) : 0,
+                        },
+                      ),
                       style: designText(12, color: AppColors.grey600),
                     ),
                     const Spacer(),
                     TextButton.icon(
                       onPressed: () => _evaluateAi(context, i),
                       icon: const Icon(Icons.auto_awesome, size: 16),
-                      label: const Text('Chấm câu này'),
+                      label: Text(
+                        context.tr('learning.writing.review.grade_this_button'),
+                      ),
                     ),
                   ],
                 ),
@@ -242,8 +265,11 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
     child: FigmaPage(
       titleStyle: designHeading(18),
       title: _items.length > 1
-          ? 'Bài viết ${index + 1}/${_items.length}'
-          : 'Xem lại bài viết',
+          ? context.tr(
+              'learning.writing.review.review_title_indexed',
+              args: {'current': index + 1, 'total': _items.length},
+            )
+          : context.tr('learning.writing.review.review_title'),
       headerHeight: 42,
       bottom: PreviewToolbar(
         index: index,
@@ -256,7 +282,9 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
             Navigator.pop(context);
           }
         },
-        nextLabel: index == _items.length - 1 ? 'Hoàn tất' : 'Tiếp theo',
+        nextLabel: index == _items.length - 1
+            ? context.tr('learning.writing.review.next_done')
+            : context.tr('learning.writing.review.next_continue'),
       ),
       child: ListView(
         padding: AppSpacing.symmetric(horizontal: AppSpacing.horizontal(context), vertical: AppSpacing.md),
@@ -271,7 +299,10 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
                   border: AppBorders.primaryLight,
                 ),
                 child: Text(
-                  'Bậc ${currentItem.cefrLevel}',
+                  context.tr(
+                    'learning.writing.review.level_badge',
+                    args: {'cefr': currentItem.cefrLevel},
+                  ),
                   style: designText(
                     12,
                     color: AppColors.primary700,
@@ -293,7 +324,10 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
             ],
           ),
           AppSpacing.gapH12,
-          learningBody('Đề bài từ Ngân hàng đề:', size: 16),
+          learningBody(
+            context.tr('learning.writing.review.prompt_bank_label'),
+            size: 16,
+          ),
           AppSpacing.gapH8,
           ContextualLookupText.plain(
             currentItem.prompt,
@@ -302,10 +336,16 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
           AppSpacing.gapH20,
           Row(
             children: [
-              learningBody('Bài viết của bạn:', size: 16),
+              learningBody(
+                context.tr('learning.writing.review.your_writing_label'),
+                size: 16,
+              ),
               const Spacer(),
               Text(
-                '${wordCount(currentDraft)} từ',
+                context.tr(
+                  'learning.writing.review.word_count',
+                  args: {'count': wordCount(currentDraft)},
+                ),
                 style: designText(14, color: AppColors.grey600),
               ),
             ],
@@ -320,21 +360,24 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
             ),
             child: ContextualLookupText.plain(
               currentDraft.isEmpty
-                  ? '(Chưa có bài làm cho đề bài này)'
+                  ? context.tr('learning.writing.review.no_draft_for_prompt')
                   : currentDraft,
               style: designText(16, height: 1.5),
             ),
           ),
           AppSpacing.gapH16,
           CustomAppButton(
-            text: 'Chấm bài này với AI (CEFR)',
+            text: context.tr('learning.writing.review.grade_this_ai_button'),
             onPressed: () async {
               final text = currentDraft.trim();
               final words = wordCount(text);
               if (words < 20) {
                 previewMessage(
                   context,
-                  'Bài viết cần tối thiểu 20 từ để AI chấm điểm (hiện có $words từ).',
+                  context.tr(
+                    'learning.writing.preview.min_words_warning',
+                    args: {'words': words},
+                  ),
                 );
                 return;
               }
@@ -355,7 +398,9 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
                         ),
                         AppSpacing.gapH16,
                         Text(
-                          'AI đang đánh giá theo chuẩn CEFR...',
+                          context.tr(
+                            'learning.writing.review.ai_evaluating_cefr',
+                          ),
                           textAlign: TextAlign.center,
                           style: designHeading(16),
                         ),
@@ -390,7 +435,10 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
                   Navigator.of(context, rootNavigator: true).pop();
                   previewMessage(
                     context,
-                    'Không thể chấm điểm AI: ${e.toString().replaceAll("Exception: ", "")}',
+                    context.tr(
+                      'learning.writing.review.ai_error',
+                      args: {'error': e.toString().replaceAll("Exception: ", "")},
+                    ),
                   );
                 }
               }
@@ -399,9 +447,12 @@ class _WritingReviewPageState extends State<WritingReviewPage> {
           AppSpacing.gapH16,
           LearningCard(
             children: [
-              learningHeading('Thông tin tiêu chí Rubric CEFR', size: 16),
+              learningHeading(
+                context.tr('learning.writing.review.rubric_heading'),
+                size: 16,
+              ),
               learningBody(
-                'Hệ thống AI sẽ đánh giá 4 tiêu chí chuẩn quốc tế:\n• Content: Độ đầy đủ và liên quan của các ý\n• Communicative Achievement: Văn phong, tính phù hợp với mục đích viết\n• Organisation: Bố cục, liên kết câu và đoạn\n• Language: Độ chính xác và đa dạng ngữ pháp, từ vựng',
+                context.tr('learning.writing.review.rubric_body'),
                 size: 13,
               ),
             ],

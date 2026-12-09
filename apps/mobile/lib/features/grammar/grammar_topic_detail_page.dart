@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -40,14 +41,14 @@ Future<GrammarTreeNode?> showGrammarLockedDialog({
               final bool stackActions = constraints.maxWidth < 280;
               final Widget cancelBtn = CustomAppButton(
                 key: const ValueKey<String>('grammar-locked-cancel'),
-                text: 'Hủy',
+                text: dialogContext.tr('common.actions.cancel'),
                 isSecondary: true,
                 fontSize: 14.5,
                 onPressed: () => Navigator.of(dialogContext).pop(null),
               );
               final Widget learnBtn = CustomAppButton(
                 key: const ValueKey<String>('grammar-locked-learn'),
-                text: 'Mở bài cần học trước',
+                text: dialogContext.tr('grammar.detail.openPrerequisite'),
                 fontSize: 14.5,
                 onPressed: () =>
                     Navigator.of(dialogContext).pop(prerequisites.first),
@@ -58,7 +59,10 @@ Future<GrammarTreeNode?> showGrammarLockedDialog({
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Bạn cần học cấu trúc: $prereqNames để mở khóa cấu trúc này',
+                    dialogContext.tr(
+                      'grammar.detail.lockedPrompt',
+                      args: <String, Object?>{'names': prereqNames},
+                    ),
                     style: AppTextStyles.heading2,
                   ),
                   AppSpacing.gapLg,
@@ -127,13 +131,25 @@ class GrammarLearnerStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (String label, Color bg, Color fg) = switch (status) {
       'COMPLETED' => (
-        'Đã hoàn thành',
+        context.tr('grammar.detail.statusCompleted'),
         AppColors.success0,
         AppColors.success200,
       ),
-      'IN_PROGRESS' => ('Đang học', AppColors.warning0, AppColors.warning300),
-      'LOCKED' => ('Cần học bài trước', AppColors.grey50, AppColors.grey700),
-      _ => ('Sẵn sàng', AppColors.primary25, AppColors.primary700),
+      'IN_PROGRESS' => (
+        context.tr('grammar.detail.statusInProgress'),
+        AppColors.warning0,
+        AppColors.warning300,
+      ),
+      'LOCKED' => (
+        context.tr('grammar.detail.statusLocked'),
+        AppColors.grey50,
+        AppColors.grey700,
+      ),
+      _ => (
+        context.tr('grammar.detail.statusReady'),
+        AppColors.primary25,
+        AppColors.primary700,
+      ),
     };
 
     return Container(
@@ -304,10 +320,10 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
   String _formulaBadgeLabel(GrammarFormula item) {
     if (item.labelVi.trim().isNotEmpty) return item.labelVi;
     return switch (item.form) {
-      'AFFIRMATIVE' => 'Khẳng định (+)',
-      'NEGATIVE' => 'Phủ định (-)',
-      'QUESTION' => 'Nghi vấn (?)',
-      _ => 'Lưu ý quy tắc',
+      'AFFIRMATIVE' => context.tr('grammar.detail.formAffirmative'),
+      'NEGATIVE' => context.tr('grammar.detail.formNegative'),
+      'QUESTION' => context.tr('grammar.detail.formQuestion'),
+      _ => context.tr('grammar.detail.formNote'),
     };
   }
 
@@ -368,7 +384,7 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
     bool elevated = false,
   }) {
     return GrammarDetailSectionCard(
-      title: 'Bài kiểm tra bổ sung',
+      title: context.tr('grammar.detail.extraLessonsTitle'),
       icon: Icons.menu_book_rounded,
       elevated: elevated,
       children: <Widget>[
@@ -396,7 +412,12 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
                     ),
                     AppSpacing.gapSm,
                     Text(
-                      '${extraLessons[i].estimatedMinutes} phút',
+                      context.tr(
+                        'grammar.detail.minutes',
+                        args: <String, Object?>{
+                          'minutes': extraLessons[i].estimatedMinutes,
+                        },
+                      ),
                       style: AppTextStyles.caption,
                     ),
                   ],
@@ -427,9 +448,14 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
       visible: true,
       bottomClearance: hasPractice ? 76 : 24,
       screenContext: (
-        screenLabel: 'Ngữ pháp · $topicTitle',
-        promptSuggestion:
-            'Giải thích nhanh chủ điểm $topicTitle kèm ví dụ dễ nhớ',
+        screenLabel: context.tr(
+          'grammar.detail.tutorScreenLabel',
+          args: <String, Object?>{'title': topicTitle},
+        ),
+        promptSuggestion: context.tr(
+          'grammar.detail.tutorPromptSuggestion',
+          args: <String, Object?>{'title': topicTitle},
+        ),
       ),
       child: _buildDetailScaffold(context, detail),
     );
@@ -453,7 +479,7 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
           centerTitle: true,
           toolbarHeight: LearningDetailTopBar.toolbarHeightOf(context),
           title: Text(
-            'Chi tiết ngữ pháp',
+            context.tr('grammar.detail.pageTitle'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: LearningDetailTopBar.titleStyleOf(
@@ -520,7 +546,7 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
                           scrolled: isScrolled,
                           title: isScrolled && detail.titleVi.isNotEmpty
                               ? detail.titleVi
-                              : 'Chi tiết ngữ pháp',
+                              : context.tr('grammar.detail.pageTitle'),
                           badgeLabel: detail.cefrLevel,
                           badgeColors: GrammarCefrBadge._palette(
                             detail.cefrLevel,

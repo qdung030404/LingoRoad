@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'progress_charts_widgets.dart';
 import 'word_library.dart';
 
@@ -37,18 +38,17 @@ class VocabularySummary extends StatelessWidget {
       0,
       math.max(0, total - mastered - learning),
     );
-
     return ProgressVocabSrsCard(
       cardKey: const Key('homeVocabularySummary'),
-      title: 'Từ của tôi',
+      title: context.tr('learning.vocab.myWords'),
       onHeaderTap: onWords,
       legendKeyPrefix: 'homeVocabDonut_',
       totalCountKey: const Key('homeTotalWords'),
       masteredCountKey: const Key('homeRememberedWords'),
       dueCountKey: const Key('homeDueWords'),
       actionButtonKey: const Key('homeReviewWords'),
-      zeroDueActionLabel: 'Ôn lại từ →',
-      emptyActionLabel: 'Ôn từ vựng',
+      zeroDueActionLabel: context.tr('learning.vocab.reviewAgainAction'),
+      emptyActionLabel: context.tr('learning.vocab.reviewAction'),
       disableActionWhenEmpty: true,
       actionInHeader: true,
       data: ProgressVocabSrs(

@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../core/l10n/app_localizations.dart';
+import '../core/l10n/l10n_keys.dart';
 import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
@@ -166,7 +168,9 @@ class FigmaPage extends StatelessWidget {
                             leading ??
                             (Navigator.of(context).canPop()
                                 ? IconButton(
-                                    tooltip: 'Quay lại',
+                                    tooltip: context.tr(
+                                      L10nKeys.commonActionsBack,
+                                    ),
                                     onPressed: () =>
                                         Navigator.of(context).pop(),
                                     icon: const FigmaAsset(

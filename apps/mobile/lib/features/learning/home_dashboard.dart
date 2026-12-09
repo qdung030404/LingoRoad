@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -21,11 +22,17 @@ import 'vocabulary_summary.dart';
 import 'word_collection_pages.dart' show WordDeckCard;
 import 'word_library.dart';
 
-String homeGreeting(DateTime now) {
+String homeGreeting(DateTime now, {BuildContext? context}) {
   final hour = now.hour;
-  if (hour >= 5 && hour < 12) return 'Chào buổi sáng';
-  if (hour >= 12 && hour < 18) return 'Chào buổi chiều';
-  return 'Chào buổi tối';
+  final String key;
+  if (hour >= 5 && hour < 12) {
+    key = 'learning.home.greetingMorning';
+  } else if (hour >= 12 && hour < 18) {
+    key = 'learning.home.greetingAfternoon';
+  } else {
+    key = 'learning.home.greetingEvening';
+  }
+  return context != null ? context.tr(key) : AppLocalizations.current.tr(key);
 }
 
 class HomeDashboard extends StatefulWidget {
@@ -260,7 +267,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                 children: [
                     Semantics(
                       button: true,
-                      label: 'Tài khoản',
+                      label: context.tr('learning.home.accountLabel'),
                       child: InkWell(
                         key: const Key('previewAvatar'),
                         onTap: onProfile,
@@ -276,7 +283,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '${homeGreeting(vietnamNow())},',
+                            '${homeGreeting(vietnamNow(), context: context)},',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: designText(
@@ -325,8 +332,13 @@ class _HomeDashboardState extends State<HomeDashboard> {
                     Semantics(
                       button: true,
                       label: widget.unreadNotificationCount > 0
-                          ? 'Thông báo, ${widget.unreadNotificationCount} chưa đọc'
-                          : 'Thông báo',
+                          ? context.tr(
+                              'learning.home.notificationsUnreadLabel',
+                              args: <String, Object?>{
+                                'count': widget.unreadNotificationCount,
+                              },
+                            )
+                          : context.tr('learning.home.notificationsLabel'),
                       child: SizedBox.square(
                         dimension: 48,
                         child: Stack(
@@ -335,7 +347,9 @@ class _HomeDashboardState extends State<HomeDashboard> {
                           children: [
                             IconButton(
                               key: const Key('homeNotificationButton'),
-                              tooltip: 'Thông báo',
+                              tooltip: context.tr(
+                                'learning.home.notificationsLabel',
+                              ),
                               onPressed: widget.onNotifications,
                               style: IconButton.styleFrom(
                                 backgroundColor: AppColors.grey0.withValues(
@@ -485,7 +499,12 @@ class _HomeDashboardState extends State<HomeDashboard> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              learningHeading('Tiếp tục học', size: 24),
+                              learningHeading(
+                                context.tr(
+                                  'learning.home.continueLearningTitle',
+                                ),
+                                size: 24,
+                              ),
                               AppSpacing.gapH16,
                               if (widget.learning!.loading &&
                                   widget.learning!.lessons.isEmpty)
@@ -505,22 +524,32 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                                     .daily!
                                                     .plan!['totalCount'] !=
                                                 0
-                                        ? 'Đã hoàn thành kế hoạch hôm nay'
+                                        ? context.tr(
+                                            'learning.home.todayPlanCompleted',
+                                          )
                                         : widget.learning!.loading
-                                        ? 'Đang tải bài tiếp theo'
-                                        : 'Chưa có bài học tiếp theo'),
+                                        ? context.tr(
+                                            'learning.home.loadingNextLesson',
+                                          )
+                                        : context.tr(
+                                            'learning.home.noNextLesson',
+                                          )),
                               ),
                               AppSpacing.gapH8,
                               learningBody(
                                 widget.learning!.continueLesson?.description ??
-                                    'Bạn có thể chọn thêm bài học để luyện tập.',
+                                    context.tr(
+                                      'learning.home.chooseMoreLessonsHint',
+                                    ),
                               ),
                               AppSpacing.gapH16,
                               CustomAppButton(
                                 key: const Key('learningContinue'),
                                 text: widget.learning!.continueLesson == null
-                                    ? 'Xem bài học'
-                                    : 'Tiếp tục học',
+                                    ? context.tr('learning.home.viewLessons')
+                                    : context.tr(
+                                        'learning.home.continueLearningTitle',
+                                      ),
                                 onPressed: onLesson,
                               ),
                             ],
@@ -531,7 +560,9 @@ class _HomeDashboardState extends State<HomeDashboard> {
                       DashboardCard(
                         child: Column(
                           children: [
-                            _header('Tiếp tục học'),
+                            _header(
+                              context.tr('learning.home.continueLearningTitle'),
+                            ),
                             Padding(
                               padding: AppSpacing.allMd,
                               child: Column(
@@ -542,24 +573,32 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                     size: 24,
                                   ),
                                   AppSpacing.gapH6,
-                                  learningBody('Chào hỏi và giới thiệu'),
+                                  learningBody(
+                                    context.tr(
+                                      'learning.home.sampleLessonSubtitle',
+                                    ),
+                                  ),
                                   AppSpacing.gapH12,
-                                  const Wrap(
+                                  Wrap(
                                     spacing: 8,
                                     runSpacing: 8,
                                     children: [
                                       LearningPill(
-                                        '10 từ',
+                                        context.tr(
+                                          'learning.home.sampleWordsCount',
+                                        ),
                                         small: true,
-                                        icon: FigmaAsset(
+                                        icon: const FigmaAsset(
                                           'home/imgVuesaxLinearTaskSquare',
                                           size: 20,
                                         ),
                                       ),
                                       LearningPill(
-                                        '10 phút',
+                                        context.tr(
+                                          'learning.home.sampleTenMinutes',
+                                        ),
                                         small: true,
-                                        icon: FigmaAsset(
+                                        icon: const FigmaAsset(
                                           'home/imgVuesaxLinearTimer',
                                           size: 20,
                                         ),
@@ -574,7 +613,9 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                   ),
                                   AppSpacing.gapH24,
                                   CustomAppButton(
-                                    text: 'Tiếp tục học',
+                                    text: context.tr(
+                                      'learning.home.continueLearningTitle',
+                                    ),
                                     onPressed: onLesson,
                                   ),
                                 ],
@@ -592,7 +633,10 @@ class _HomeDashboardState extends State<HomeDashboard> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  learningHeading('Kế hoạch hôm nay', size: 24),
+                                  learningHeading(
+                                    context.tr('learning.home.todayPlanTitle'),
+                                    size: 24,
+                                  ),
                                   AppSpacing.gapH10,
                                   _progress(
                                     model.completed.isEmpty
@@ -646,7 +690,13 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                                 ),
                                                 AppSpacing.gapH4,
                                                 learningBody(
-                                                  '${i == 0 ? 'Từ vựng' : 'Ngữ pháp'} · 10 phút',
+                                                  i == 0
+                                                      ? context.tr(
+                                                          'learning.home.sampleVocabDuration',
+                                                        )
+                                                      : context.tr(
+                                                          'learning.home.sampleGrammarDuration',
+                                                        ),
                                                 ),
                                               ],
                                             ),
@@ -683,7 +733,9 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      'Bộ từ gần đây',
+                                      context.tr(
+                                        'learning.home.recentDecksTitle',
+                                      ),
                                       style: designHeading(14.5),
                                     ),
                                   ),
@@ -697,7 +749,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                         vertical: 4,
                                       ),
                                       child: Text(
-                                        'Xem tất cả →',
+                                        context.tr('learning.home.viewAll'),
                                         style: designText(
                                           12.5,
                                           weight: FontWeight.w700,
@@ -712,7 +764,9 @@ class _HomeDashboardState extends State<HomeDashboard> {
                             if (library.decks.isEmpty)
                               Padding(
                                 padding: AppSpacing.fromLTRB(15, 0, 15, 14),
-                                child: learningBody('Chưa có bộ từ vựng.'),
+                                child: learningBody(
+                                  context.tr('learning.home.noDecksYet'),
+                                ),
                               )
                             else
                               Padding(

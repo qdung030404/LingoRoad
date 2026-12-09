@@ -70,8 +70,8 @@ class DailyStudyMinutesStrip extends StatelessWidget {
                       AppSpacing.gapW6,
                       Text(
                         goalMet
-                            ? 'Đã đạt mục tiêu ngày'
-                            : 'Thời gian học hôm nay',
+                            ? context.tr('learning.daily.goalMetStrip')
+                            : context.tr('learning.daily.studyTimeToday'),
                         key: goalMet ? const Key('dailyGoalMet') : null,
                         maxLines: 1,
                         softWrap: false,
@@ -85,7 +85,11 @@ class DailyStudyMinutesStrip extends StatelessWidget {
                   ),
                   AppSpacing.gapW10,
                   Text(
-                    formatCompactDailyStudyTime(seconds, goal),
+                    formatCompactDailyStudyTime(
+                      seconds,
+                      goal,
+                      context: context,
+                    ),
                     key: const Key('dailyHomeStudyTime'),
                     maxLines: 1,
                     softWrap: false,
@@ -117,7 +121,10 @@ class DailyStudyMinutesStrip extends StatelessWidget {
         if (hasCustomTodayGoal) ...[
           AppSpacing.gapH6,
           Text(
-            'Mục tiêu riêng hôm nay · Mặc định hồ sơ: $defaultGoal phút/ngày',
+            context.tr(
+              'learning.daily.goalOverrideHint',
+              args: <String, Object?>{'minutes': defaultGoal},
+            ),
             key: const Key('dailyGoalOverrideHint'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -255,7 +262,10 @@ class _DailySkeletonStackRow extends StatelessWidget {
           Expanded(
             child: Semantics(
               button: true,
-              label: 'Xem thêm $hiddenCount mục trong lộ trình hôm nay',
+              label: context.tr(
+                'learning.daily.showMoreSemantics',
+                args: <String, Object?>{'count': hiddenCount},
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -337,7 +347,12 @@ class _DailySkeletonStackRow extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    'Xem thêm $hiddenCount',
+                                    context.tr(
+                                      'learning.daily.showMore',
+                                      args: <String, Object?>{
+                                        'count': hiddenCount,
+                                      },
+                                    ),
                                     style:
                                         designText(
                                           13,
@@ -671,7 +686,7 @@ class DailyPlanPage extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: learning.daily!,
     builder: (context, _) => FigmaPage(
-      title: 'Kế hoạch hôm nay',
+      title: context.tr('learning.daily.todayPlanPageTitle'),
       child: ListView(
         padding: AppSpacing.allMd,
         children: [DailyPlanCard(learning: learning)],
@@ -705,7 +720,10 @@ class DailyProgressCard extends StatelessWidget {
     );
     return LearningCard(
       children: [
-        learningHeading('Hoạt động 7 ngày', size: 24),
+        learningHeading(
+          context.tr('learning.daily.sevenDayActivityTitle'),
+          size: 24,
+        ),
         if (daily.error != null)
           LearningError(daily.error!, retry: daily.refresh),
         if (data == null && daily.loading)
@@ -722,7 +740,13 @@ class DailyProgressCard extends StatelessWidget {
                     children: [
                       Text(
                         measured(day)
-                            ? '${(day['activeSeconds'] as num? ?? 0) ~/ 60}p'
+                            ? context.tr(
+                                'learning.daily.shortMinutes',
+                                args: <String, Object?>{
+                                  'minutes':
+                                      (day['activeSeconds'] as num? ?? 0) ~/ 60,
+                                },
+                              )
                             : '—',
                         style: designText(12),
                       ),
@@ -747,7 +771,12 @@ class DailyProgressCard extends StatelessWidget {
                         style: designText(11),
                       ),
                       Text(
-                        '${day['completedLessonCount']} bài',
+                        context.tr(
+                          'learning.daily.dayLessonCount',
+                          args: <String, Object?>{
+                            'count': day['completedLessonCount'],
+                          },
+                        ),
                         style: designText(10),
                       ),
                     ],
@@ -757,30 +786,46 @@ class DailyProgressCard extends StatelessWidget {
           ),
         ),
         learningBody(
-          'Phút hoạt động đã ghi nhận · ngày theo giờ Việt Nam. Thời gian trước khi bật ghi nhận chưa được đo.',
+          context.tr('learning.daily.trackingNote'),
           size: 12,
         ),
-        learningHeading('Kết quả gần nhất', size: 18),
+        learningHeading(
+          context.tr('learning.daily.latestResultsTitle'),
+          size: 18,
+        ),
         if (learningItems(data?['latestResults']).isEmpty)
-          learningBody('Chưa có bài đã nộp.'),
+          learningBody(context.tr('learning.daily.noSubmittedLessons')),
         for (final result in learningItems(data?['latestResults']))
           learningBody(
             '${learningKindLabel(result['kind'] as String)}: ${result['correctCount']}/${result['totalQuestions']} · ${result['lessonTitle']}',
             size: 14,
           ),
         learningBody(
-          'Điểm luyện tập không phải mức thành thạo hay CEFR mới. Nói/Viết: chưa đánh giá.',
+          context.tr('learning.daily.practiceScoreNote'),
           size: 12,
         ),
-        learningHeading('Kết quả đầu vào', size: 18),
+        learningHeading(
+          context.tr('learning.daily.placementResultsTitle'),
+          size: 18,
+        ),
         if (data?['placement'] is Map)
           for (final kind in ['reading', 'listening'])
             learningBody(
-              '${kind == 'reading' ? 'Đọc' : 'Nghe'}: ${(data!['placement'] as Map)[kind]?['estimatedCefr'] ?? 'Chưa đánh giá'} · kết quả placement tạm tính',
+              context.tr(
+                'learning.daily.placementProvisionalLine',
+                args: <String, Object?>{
+                  'skill': kind == 'reading'
+                      ? context.tr('learning.daily.readingLabel')
+                      : context.tr('learning.daily.listeningLabel'),
+                  'cefr':
+                      (data!['placement'] as Map)[kind]?['estimatedCefr'] ??
+                      context.tr('learning.daily.notEvaluated'),
+                },
+              ),
               size: 14,
             )
         else
-          learningBody('Chưa có kết quả đầu vào.'),
+          learningBody(context.tr('learning.daily.noPlacementResults')),
       ],
     );
   }

@@ -19,7 +19,10 @@ extension _WritingTaskCompose on _WritingTaskPageState {
     final safeMax = max > 0 ? max : 1;
     if (wc == 0) {
       return (
-        label: '0 / $min–$max từ',
+        label: context.tr(
+          'learning.writing.task.wc_normal',
+          args: {'count': 0, 'min': min, 'max': max},
+        ),
         textColor: AppColors.grey800,
         pillBg: AppColors.grey50,
         barColor: AppColors.primary500,
@@ -29,7 +32,10 @@ extension _WritingTaskCompose on _WritingTaskPageState {
     final rawProgress = (wc / safeMax).clamp(0.0, 1.0);
     if (wc < 20) {
       return (
-        label: '$wc / $min–$max từ (cần ≥ 20)',
+        label: context.tr(
+          'learning.writing.task.wc_need_min',
+          args: {'count': wc, 'min': min, 'max': max},
+        ),
         textColor: AppColors.warning300,
         pillBg: AppColors.warning0,
         barColor: AppColors.warning200,
@@ -38,7 +44,10 @@ extension _WritingTaskCompose on _WritingTaskPageState {
     }
     if (wc >= min && wc <= max) {
       return (
-        label: '$wc / $min–$max từ',
+        label: context.tr(
+          'learning.writing.task.wc_normal',
+          args: {'count': wc, 'min': min, 'max': max},
+        ),
         textColor: AppColors.primary700,
         pillBg: AppColors.primary25,
         barColor: AppColors.primary500,
@@ -47,7 +56,10 @@ extension _WritingTaskCompose on _WritingTaskPageState {
     }
     if (wc > max) {
       return (
-        label: '$wc / $min–$max từ (hơi dài)',
+        label: context.tr(
+          'learning.writing.task.wc_too_long',
+          args: {'count': wc, 'min': min, 'max': max},
+        ),
         textColor: AppColors.warning300,
         pillBg: AppColors.warning0,
         barColor: AppColors.warning200,
@@ -55,7 +67,10 @@ extension _WritingTaskCompose on _WritingTaskPageState {
       );
     }
     return (
-      label: '$wc / $min–$max từ',
+      label: context.tr(
+        'learning.writing.task.wc_normal',
+        args: {'count': wc, 'min': min, 'max': max},
+      ),
       textColor: AppColors.grey800,
       pillBg: AppColors.grey50,
       barColor: AppColors.primary500,
@@ -65,15 +80,21 @@ extension _WritingTaskCompose on _WritingTaskPageState {
 
   (String label, VoidCallback? action) _resolveCta(int wc, bool isDirty) {
     if (!_isSubmitted && wc < 20) {
-      return ('Gửi bài để AI đánh giá', null);
+      return (context.tr('learning.writing.task.cta_submit'), null);
     }
     if (!_isSubmitted) {
-      return ('Gửi bài để AI đánh giá', evaluateWithAi);
+      return (context.tr('learning.writing.task.cta_submit'), evaluateWithAi);
     }
     if (!isDirty) {
-      return ('Xem đánh giá của AI', _viewAiEvaluation);
+      return (
+        context.tr('learning.writing.task.cta_view_eval'),
+        _viewAiEvaluation,
+      );
     }
-    return ('Chấm lại bài viết với AI', wc < 20 ? null : evaluateWithAi);
+    return (
+      context.tr('learning.writing.task.cta_regrade'),
+      wc < 20 ? null : evaluateWithAi,
+    );
   }
 
 
@@ -136,7 +157,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                 const Divider(height: 1, color: AppColors.grey50),
                 AppSpacing.gapH10,
                 Text(
-                  'Chạm hoặc nhấn giữ từ tiếng Anh để tra nghĩa',
+                  context.tr('learning.writing.task.lookup_tip'),
                   style: designText(
                     12.5,
                     color: AppColors.grey700,
@@ -186,7 +207,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                     AppSpacing.gapW8,
                     Flexible(
                       child: Text(
-                        'Đề bài yêu cầu',
+                        context.tr('learning.writing.task.prompt_card_title'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: designHeading(
@@ -215,7 +236,13 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            _promptExpanded ? 'Thu gọn đề' : 'Xem đề',
+                            _promptExpanded
+                                ? context.tr(
+                                    'learning.writing.task.prompt_collapse',
+                                  )
+                                : context.tr(
+                                    'learning.writing.task.prompt_expand',
+                                  ),
                             style: designText(
                               13,
                               color: AppColors.primary700,
@@ -293,7 +320,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
             cursor: SystemMouseCursors.resizeUpDown,
             child: Center(
               child: Tooltip(
-                message: 'Kéo để đổi chiều cao ô soạn',
+                message: context.tr('learning.writing.task.resize_tooltip'),
                 child: TextButton.icon(
                   onPressed: () => _resizeEditor(
                     expanded ? defaultHeight : maxHeight,
@@ -305,7 +332,9 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                   ),
                   icon: const Icon(Icons.drag_handle_rounded, size: 20),
                   label: Text(
-                    expanded ? 'Thu gọn ô soạn' : 'Mở rộng ô soạn',
+                    expanded
+                        ? context.tr('learning.writing.task.editor_collapse')
+                        : context.tr('learning.writing.task.editor_expand'),
                     style: designText(13, weight: FontWeight.w600),
                   ),
                 ),
@@ -352,7 +381,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
               runSpacing: 6,
               children: [
                 Text(
-                  'Bài viết của bạn',
+                  context.tr('learning.writing.task.your_essay_heading'),
                   style: designHeading(isNarrow ? 16.5 : 17, height: 1.25),
                 ),
                 AnimatedContainer(
@@ -424,8 +453,7 @@ extension _WritingTaskCompose on _WritingTaskPageState {
               ),
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                hintText:
-                    'Nhập bài viết tiếng Anh của bạn tại đây (tối thiểu 20 từ để AI đánh giá)...',
+                hintText: context.tr('learning.writing.task.editor_hint'),
                 hintStyle: designText(
                   15,
                   color: AppColors.grey500,
@@ -508,7 +536,9 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                     if (isDirty)
                       _buildToolChip(
                         key: const Key('viewPreviousEvaluationButton'),
-                        label: 'Xem đánh giá trước',
+                        label: context.tr(
+                          'learning.writing.task.view_prev_eval',
+                        ),
                         icon: Icons.history_edu_rounded,
                         primary: true,
                         onTap: _viewAiEvaluation,
@@ -516,14 +546,14 @@ extension _WritingTaskCompose on _WritingTaskPageState {
                     if (_currentItem.supportsQuickSampleFill)
                       _buildToolChip(
                         key: const Key('fillSampleWritingButton'),
-                        label: 'Điền mẫu',
+                        label: context.tr('learning.writing.task.fill_sample'),
                         icon: Icons.auto_awesome_rounded,
                         primary: true,
                         onTap: _fillSampleDraft,
                       ),
                     _buildToolChip(
                       key: const Key('clearWritingDraftButton'),
-                      label: 'Xóa nháp',
+                      label: context.tr('learning.writing.task.clear_draft'),
                       icon: Icons.delete_outline_rounded,
                       primary: false,
                       onTap: _clearDraft,

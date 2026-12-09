@@ -1,0 +1,74 @@
+{
+  "audio": {
+    "playFailed": "Không phát được audio. Hãy thử lại.",
+    "loadFailed": "Không tải được audio. Kiểm tra kết nối và thử lại.",
+    "pauseTooltip": "Tạm dừng",
+    "playTooltip": "Nghe audio",
+    "progressSemantic": "Tiến độ audio, {position} trên {duration}",
+    "replay": "Nghe lại từ đầu"
+  },
+  "errors": {
+    "nextItemFailed": "Không tải được câu tiếp theo. Vui lòng thử lại.",
+    "loadTestFailed": "Không tải được bài kiểm tra."
+  },
+  "home": {
+    "title": "Kiểm tra đầu vào",
+    "resumeButton": "Tiếp tục bài đang làm",
+    "startButton": "Bắt đầu kiểm tra",
+    "resumeHeadline": "Tiếp tục bài kiểm tra",
+    "startHeadline": "Cùng tìm điểm xuất phát của bạn",
+    "resumeProgress": "Đã làm {count}/10 câu",
+    "estimatedDuration": "Khoảng 10-15 phút",
+    "twoParts": "2 phần: Đọc - Nghe",
+    "feature1Title": "Thích ứng với năng lực của bạn",
+    "feature1Subtitle": "Độ khó câu hỏi sẽ thay đổi dựa trên câu trả lời của bạn.",
+    "feature2Title": "Làm bài theo từng bước",
+    "feature2Subtitle": "Hoàn thành từng câu hỏi và tiếp tục theo hướng dẫn trên màn hình.",
+    "feature3Title": "Đánh giá sát với năng lực thực tế",
+    "feature3Subtitle": "Hãy chọn đáp án phù hợp nhất với khả năng hiện tại của bạn."
+  },
+  "question": {
+    "partReading": "Phần 1 · Đọc",
+    "partListening": "Phần 2 · Nghe",
+    "startListening": "Bắt đầu phần Nghe",
+    "listeningReadyHeadline": "Sẵn sàng cho phần Nghe?",
+    "listeningReadySubtitle": "5 câu hỏi · Nghe và chọn đáp án",
+    "listeningReadyHint": "Đáp án phần Đọc đã được lưu. Hãy bật âm lượng hoặc dùng tai nghe.",
+    "instructionsTooltip": "Hướng dẫn làm bài",
+    "instructionsBody": "Chọn đáp án rồi bấm Tiếp theo. Đáp án đã nộp được khóa; bạn có thể xem lại bằng nút danh sách câu hỏi.",
+    "submit": "Nộp bài",
+    "next": "Tiếp theo",
+    "numberSemantic": "Câu {current}/{total}",
+    "sectionNumber": "Câu {current}/5"
+  },
+  "result": {
+    "profileTooltip": "Hồ sơ của tôi",
+    "startLearning": "Bắt đầu học",
+    "reviewAnswers": "Xem lại bài làm",
+    "headline": "Đây là điểm\nxuất phát của bạn",
+    "subtitle": "Đây là đánh giá ban đầu về năng lực tiếng Anh của bạn dựa trên bài kiểm tra vừa rồi.",
+    "skills": {
+      "reading": "Đọc",
+      "listening": "Nghe",
+      "speaking": "Nói",
+      "writing": "Viết"
+    },
+    "summaryLine": "CEFR {cefr} · {correct}/{total} câu đúng",
+    "preliminaryDisclaimer": "Kết quả sơ bộ theo tỷ lệ trả lời đúng; chưa phải chứng nhận CEFR.",
+    "skillPreliminary": "Sơ bộ · {correct}/{total}",
+    "skillNotAssessed": "Chưa đánh giá",
+    "assessSkillCta": "Đánh giá kỹ năng {skill} →"
+  },
+  "review": {
+    "title": "Xem lại bài làm",
+    "titleQuestion": "Xem lại câu {current}/{total}",
+    "noMistakes": "Không có câu sai.",
+    "noSubmissions": "Bạn chưa nộp câu trả lời nào.",
+    "nextWrong": "Câu sai tiếp theo",
+    "nextQuestion": "Câu tiếp theo",
+    "wrongFilter": "Câu sai ({count})",
+    "explanation": "Lời giải",
+    "lockedCompleted": "Đáp án đã nộp được khóa.",
+    "lockedInProgress": "Các câu đã nộp được khóa. Đáp án và giải thích sẽ mở sau khi hoàn tất toàn bài."
+  }
+}

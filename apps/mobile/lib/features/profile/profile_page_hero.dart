@@ -77,7 +77,7 @@ class _HeroTopBar extends StatelessWidget {
             height: 48,
             child: canPop
                 ? IconButton(
-                    tooltip: 'Quay lại',
+                    tooltip: context.tr('profile.hero.backTooltip'),
                     padding: AppSpacing.zero,
                     constraints: const BoxConstraints(
                       minWidth: 48,
@@ -106,7 +106,7 @@ class _HeroTopBar extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              'Hồ sơ của tôi',
+              context.tr('profile.hero.title'),
               textAlign: TextAlign.center,
               style: designText(
                 20,
@@ -160,12 +160,12 @@ class _CenteredIdentityHero extends StatelessWidget {
     ),
   );
 
-  Widget _avatarButton() {
+  Widget _avatarButton(BuildContext context) {
     final size = isNarrow ? 72.0 : 82.0;
     final trimmed = avatarUrl?.trim() ?? '';
     return Semantics(
       button: true,
-      label: 'Đổi ảnh đại diện',
+      label: context.tr('profile.hero.changeAvatarLabel'),
       child: Material(
         color: AppColors.transparent,
         child: InkWell(
@@ -173,7 +173,7 @@ class _CenteredIdentityHero extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: savingAvatar ? null : onChangeAvatar,
           child: Tooltip(
-            message: 'Đổi ảnh đại diện',
+            message: context.tr('profile.hero.changeAvatarLabel'),
             child: SizedBox(
               width: size,
               height: size,
@@ -256,7 +256,7 @@ class _CenteredIdentityHero extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.center,
     children: [
-      _avatarButton(),
+      _avatarButton(context),
       AppSpacing.gapH12,
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -264,7 +264,9 @@ class _CenteredIdentityHero extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              displayName.isEmpty ? 'Người học LingoRoad' : displayName,
+              displayName.isEmpty
+                  ? context.tr('profile.hero.defaultName')
+                  : displayName,
               key: const Key('profileDisplayName'),
               textAlign: TextAlign.center,
               softWrap: true,
@@ -277,7 +279,7 @@ class _CenteredIdentityHero extends StatelessWidget {
           ),
           IconButton(
             key: const Key('editIdentityButton'),
-            tooltip: 'Sửa họ và tên',
+            tooltip: context.tr('profile.hero.editNameTooltip'),
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             padding: AppSpacing.zero,
             onPressed: onStartEdit,
@@ -305,7 +307,9 @@ class _CenteredIdentityHero extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Semantics(
-            label: isGoogle ? 'Tài khoản Google' : 'Tài khoản Email',
+            label: isGoogle
+                ? context.tr('profile.hero.googleAccountLabel')
+                : context.tr('profile.hero.emailAccountLabel'),
             child: KeyedSubtree(
               key: const Key('profileProviderIcon'),
               child: isGoogle
@@ -329,7 +333,11 @@ class _CenteredIdentityHero extends StatelessWidget {
           AppSpacing.gapW6,
           Flexible(
             child: Text(
-              email.isEmpty ? (isGoogle ? 'Google' : 'Email') : email,
+              email.isEmpty
+                  ? (isGoogle
+                        ? context.tr('profile.hero.providerGoogle')
+                        : context.tr('profile.hero.providerEmail'))
+                  : email,
               textAlign: TextAlign.center,
               softWrap: true,
               style: designText(
@@ -426,15 +434,24 @@ class _ProfileStatsStrip extends StatelessWidget {
     child: IntrinsicHeight(
       child: Row(
         children: [
-          _statCell(value: '$rememberedWords', label: 'Từ đã nhớ'),
+          _statCell(
+            value: '$rememberedWords',
+            label: context.tr('profile.hero.statWords'),
+          ),
           const VerticalDivider(width: 1, thickness: 1, color: ProfilePalette.line),
           _statCell(
             value: '$completedLessons',
-            label: 'Bài hoàn thành',
+            label: context.tr('profile.hero.statLessons'),
             valueColor: ProfilePalette.accent,
           ),
           const VerticalDivider(width: 1, thickness: 1, color: ProfilePalette.line),
-          _statCell(value: '${dailyMinutes}p', label: 'Mục tiêu/ngày'),
+          _statCell(
+            value: context.tr(
+              'profile.hero.statMinutesValue',
+              args: {'minutes': dailyMinutes},
+            ),
+            label: context.tr('profile.hero.statMinutesLabel'),
+          ),
         ],
       ),
     ),
@@ -498,19 +515,32 @@ class _CefrOverviewCard extends StatelessWidget {
   final LevelUpOverview? levelUpOverview;
   final VoidCallback? onOpenLevelUp;
 
-  String _gapPillLabel() {
+  String _gapPillLabel(BuildContext context) {
     if (!hasPlacement || placementCefr == null) {
-      return 'Mục tiêu $targetCefr';
+      return context.tr(
+        'profile.cefr.gapTargetOnly',
+        args: {'target': targetCefr},
+      );
     }
     final inIdx = allCefrLevels.indexOf(placementCefr!.trim().toUpperCase());
     final tgtIdx = allCefrLevels.indexOf(targetCefr.trim().toUpperCase());
     if (inIdx >= 0 && tgtIdx > inIdx) {
-      return '$placementCefr → $targetCefr · +${tgtIdx - inIdx} bậc';
+      return context.tr(
+        'profile.cefr.gapSteps',
+        args: {
+          'from': placementCefr!,
+          'to': targetCefr,
+          'steps': tgtIdx - inIdx,
+        },
+      );
     }
-    return 'Đạt mốc $targetCefr';
+    return context.tr(
+      'profile.cefr.gapReached',
+      args: {'target': targetCefr},
+    );
   }
 
-  Widget _gapPill() => Container(
+  Widget _gapPill(BuildContext context) => Container(
     padding: AppSpacing.symmetric(
       horizontal: AppSpacing.s12,
       vertical: AppSpacing.s6,
@@ -525,7 +555,7 @@ class _CefrOverviewCard extends StatelessWidget {
           : null,
     ),
     child: Text(
-      _gapPillLabel(),
+      _gapPillLabel(context),
       style:
           designText(
             AppTextSizes.mdSm,
@@ -545,8 +575,8 @@ class _CefrOverviewCard extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       ProfileSectionHeader(
-        title: 'Lộ trình tiếng Anh',
-        trailing: _gapPill(),
+        title: context.tr('profile.cefr.overviewTitle'),
+        trailing: _gapPill(context),
       ),
       AppSpacing.gapH12,
       Container(
@@ -573,7 +603,7 @@ class _CefrOverviewCard extends StatelessWidget {
             if (!hasPlacement) ...[
               AppSpacing.gapH12,
               Text(
-                'Chưa có kết quả đầu vào',
+                context.tr('profile.cefr.noPlacementSummary'),
                 key: const Key('cefrPlacementSummary'),
                 style: designText(
                   AppTextSizes.lg,
@@ -602,7 +632,7 @@ class _CefrOverviewCard extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          'Kiểm tra đầu vào',
+                          context.tr('profile.cefr.startPlacement'),
                           style: designText(
                             15.5,
                             weight: FontWeight.w700,
@@ -624,22 +654,22 @@ class _CefrOverviewCard extends StatelessWidget {
             ] else ...[
               AppSpacing.gapH12,
               if (onOpenLevelUp == null)
-                _buildPlacementResultButton(fullWidth: true)
+                _buildPlacementResultButton(context, fullWidth: true)
               else if (isNarrow)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildPlacementResultButton(fullWidth: true),
+                    _buildPlacementResultButton(context, fullWidth: true),
                     AppSpacing.gapH8,
-                    _buildSecondaryRetakeButton(),
+                    _buildSecondaryRetakeButton(context),
                   ],
                 )
               else
                 Row(
                   children: [
-                    Expanded(child: _buildPlacementResultButton()),
+                    Expanded(child: _buildPlacementResultButton(context)),
                     AppSpacing.gapW10,
-                    Expanded(child: _buildSecondaryRetakeButton()),
+                    Expanded(child: _buildSecondaryRetakeButton(context)),
                   ],
                 ),
               AppSpacing.gapH14,
@@ -670,7 +700,10 @@ class _CefrOverviewCard extends StatelessWidget {
     ],
   );
 
-  Widget _buildPlacementResultButton({bool fullWidth = false}) => OutlinedButton(
+  Widget _buildPlacementResultButton(
+    BuildContext context, {
+    bool fullWidth = false,
+  }) => OutlinedButton(
     key: const Key('viewPlacementResultButton'),
     style: OutlinedButton.styleFrom(
       minimumSize: const Size(double.infinity, 48),
@@ -700,7 +733,7 @@ class _CefrOverviewCard extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  'Xem kết quả',
+                  context.tr('profile.cefr.viewResult'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: designText(
@@ -724,7 +757,7 @@ class _CefrOverviewCard extends StatelessWidget {
     ),
   );
 
-  Widget _buildSecondaryRetakeButton() => OutlinedButton(
+  Widget _buildSecondaryRetakeButton(BuildContext context) => OutlinedButton(
     key: const Key('retakePlacementButton'),
     style: OutlinedButton.styleFrom(
       minimumSize: const Size(double.infinity, 48),
@@ -748,7 +781,7 @@ class _CefrOverviewCard extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            'Đánh giá lại',
+            context.tr('profile.cefr.retakePlacement'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: designText(

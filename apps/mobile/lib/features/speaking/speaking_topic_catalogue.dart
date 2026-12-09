@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -24,42 +25,54 @@ import 'voice_conversations_page.dart';
 part 'speaking_topic_catalogue_bento.dart';
 
 
-const _topicPresentation = {
+Map<String, (IconData, String)> get _topicPresentation => {
   'introduce yourself': (
     Icons.person_outline_rounded,
-    'Tên, nơi ở và sở thích',
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.introduceYourself'),
   ),
-  'my day': (Icons.schedule_rounded, 'Thói quen và hoạt động hằng ngày'),
+  'my day': (
+    Icons.schedule_rounded,
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.myDay'),
+  ),
   'my family': (
     Icons.people_outline_rounded,
-    'Người thân và sinh hoạt gia đình',
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.myFamily'),
   ),
-  'my hobbies': (Icons.interests_outlined, 'Những việc bạn thích làm'),
-  'my favourite food': (Icons.restaurant_outlined, 'Món ăn bạn yêu thích'),
-  'where i live': (Icons.home_outlined, 'Nơi ở và khu vực xung quanh'),
+  'my hobbies': (
+    Icons.interests_outlined,
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.myHobbies'),
+  ),
+  'my favourite food': (
+    Icons.restaurant_outlined,
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.myFavouriteFood'),
+  ),
+  'where i live': (
+    Icons.home_outlined,
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.whereILive'),
+  ),
   'travel and holidays': (
     Icons.flight_takeoff_rounded,
-    'Chuyến đi đáng nhớ và kỳ nghỉ mơ ước',
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.travelAndHolidays'),
   ),
   'shopping and clothes': (
     Icons.shopping_bag_outlined,
-    'Trang phục thường ngày và thói quen mua sắm',
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.shoppingAndClothes'),
   ),
   'health and sports': (
     Icons.fitness_center_rounded,
-    'Thể thao, vận động và giữ gìn sức khỏe',
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.healthAndSports'),
   ),
   'study and future plans': (
     Icons.school_outlined,
-    'Việc học hiện tại và mục tiêu nghề nghiệp',
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.studyAndFuturePlans'),
   ),
   'weather and seasons': (
     Icons.wb_sunny_outlined,
-    'Thời tiết, các mùa và hoạt động ngoài trời',
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.weatherAndSeasons'),
   ),
   'technology in daily life': (
     Icons.devices_rounded,
-    'Thiết bị số và ứng dụng hữu ích mỗi ngày',
+    AppLocalizations.current.tr('speaking.topicCatalogue.topics.technologyInDailyLife'),
   ),
 };
 
@@ -220,7 +233,7 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
           if (active && controller.processing) ...[
             OutlinedButton(
               onPressed: () => previewPush(context, widget.practicePage()),
-              child: const Text('Tiếp tục bài đang chấm'),
+              child: Text(context.tr('speaking.modes.resumeGrading')),
             ),
             AppSpacing.gapH10,
           ],
@@ -231,9 +244,12 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    learningHeading('Chủ đề luyện nói', size: 20),
+                    learningHeading(
+                      context.tr('speaking.topicCatalogue.heading'),
+                      size: 20,
+                    ),
                     AppSpacing.gapH8,
-                    const Text('Phiên đăng nhập đã thay đổi.'),
+                    Text(context.tr('errors.api.sessionChanged')),
                   ],
                 );
               }
@@ -241,7 +257,10 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    learningHeading('Chủ đề luyện nói', size: 20),
+                    learningHeading(
+                      context.tr('speaking.topicCatalogue.heading'),
+                      size: 20,
+                    ),
                     AppSpacing.gapH16,
                     const Center(child: CircularProgressIndicator()),
                   ],
@@ -252,12 +271,15 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    learningHeading('Chủ đề luyện nói', size: 20),
+                    learningHeading(
+                      context.tr('speaking.topicCatalogue.heading'),
+                      size: 20,
+                    ),
                     AppSpacing.gapH8,
-                    const Text('Chưa tải được chủ đề luyện nói.'),
+                    Text(context.tr('speaking.topicCatalogue.loadError')),
                     TextButton(
                       onPressed: () => setState(() => topics = loadTopics()),
-                      child: const Text('Thử lại'),
+                      child: Text(context.tr('common.actions.retry')),
                     ),
                   ],
                 );
@@ -267,9 +289,12 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    learningHeading('Chủ đề luyện nói', size: 20),
+                    learningHeading(
+                      context.tr('speaking.topicCatalogue.heading'),
+                      size: 20,
+                    ),
                     AppSpacing.gapH8,
-                    const Text('Chưa có chủ đề luyện nói.'),
+                    Text(context.tr('speaking.topicCatalogue.empty')),
                   ],
                 );
               }
@@ -280,7 +305,10 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  learningHeading('Chủ đề luyện nói', size: 20),
+                  learningHeading(
+                    context.tr('speaking.topicCatalogue.heading'),
+                    size: 20,
+                  ),
                   AppSpacing.gapH12,
                   AnimatedSize(
                     duration: MediaQuery.disableAnimationsOf(context)
@@ -312,7 +340,13 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    _showAllTopics ? 'Thu gọn' : 'Hiện thêm',
+                                    _showAllTopics
+                                        ? context.tr(
+                                            'speaking.topicCatalogue.collapse',
+                                          )
+                                        : context.tr(
+                                            'speaking.topicCatalogue.showMore',
+                                          ),
                                     textAlign: TextAlign.center,
                                     style: designText(
                                       14,
@@ -341,7 +375,10 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
             },
           ),
           AppSpacing.gapH24,
-          learningHeading('Luyện thêm', size: 20),
+          learningHeading(
+            context.tr('speaking.topicCatalogue.morePractice'),
+            size: 20,
+          ),
           AppSpacing.gapH12,
           _SpeakingExtraBentoSection(
             onOpenRoleplay: ready
@@ -383,7 +420,7 @@ class _TopicActivities extends StatelessWidget {
       }
     } catch (_) {
       if (context.mounted && controller.active) {
-        previewMessage(context, 'Chưa mở được bài luyện. Hãy thử lại.');
+        previewMessage(context, context.tr('speaking.topicCatalogue.openError'));
       }
     }
   }
@@ -417,7 +454,7 @@ class _TopicActivities extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _SpeakingRow(
-              title: 'Nghe và đọc',
+              title: context.tr('speaking.topicCatalogue.readAloudRowTitle'),
               history: controller.active
                   ? () => previewPush(
                       context,
@@ -428,15 +465,15 @@ class _TopicActivities extends StatelessWidget {
                     )
                   : null,
               detail: canRead
-                  ? 'Nghe câu mẫu rồi đọc thành tiếng'
-                  : 'Tạm thời chưa khả dụng',
+                  ? context.tr('speaking.topicCatalogue.readAloudRowDetail')
+                  : context.tr('speaking.topicCatalogue.unavailable'),
               icon: Icons.headphones,
               onTap: ready && canRead
                   ? () => openPractice(context, 'READ_ALOUD')
                   : null,
             ),
             _SpeakingRow(
-              title: 'Tự nói',
+              title: context.tr('speaking.topicCatalogue.topicRowTitle'),
               history: controller.active
                   ? () => previewPush(
                       context,
@@ -447,18 +484,20 @@ class _TopicActivities extends StatelessWidget {
                     )
                   : null,
               detail: canSpeak
-                  ? 'Tự diễn đạt theo gợi ý · Tối đa 60 giây'
-                  : 'Tạm thời chưa khả dụng',
+                  ? context.tr('speaking.topicCatalogue.topicRowDetail')
+                  : context.tr('speaking.topicCatalogue.unavailable'),
               icon: Icons.mic_none,
               onTap: ready && canSpeak
                   ? () => openPractice(context, 'TOPIC')
                   : null,
             ),
             _SpeakingRow(
-              title: 'Trò chuyện cùng Lingo',
+              title: context.tr('speaking.topicCatalogue.lingoChatTitle'),
               primary: true,
               marginBottom: controller.processing ? 8 : 0,
-              historyTooltip: 'Lịch sử hội thoại AI',
+              historyTooltip: context.tr(
+                'speaking.topicCatalogue.lingoChatHistoryTooltip',
+              ),
               history: controller.active
                   ? () => previewPush(
                       context,
@@ -469,8 +508,8 @@ class _TopicActivities extends StatelessWidget {
                     )
                   : null,
               detail: canCall
-                  ? 'Bật micro và đối đáp · Tối đa 3 phút'
-                  : 'Tạm thời chưa khả dụng',
+                  ? context.tr('speaking.topicCatalogue.lingoChatDetail')
+                  : context.tr('speaking.topicCatalogue.unavailable'),
               icon: Icons.forum_outlined,
               onTap: ready && canCall
                   ? () => previewPush(
@@ -485,7 +524,7 @@ class _TopicActivities extends StatelessWidget {
             ),
             if (controller.processing)
               learningBody(
-                'Một bài nói đang được chấm. Bạn có thể mở lại từ trang Nói.',
+                context.tr('speaking.topicCatalogue.gradingInProgressNote'),
                 size: 13,
               ),
           ],
@@ -729,7 +768,12 @@ class _SpeakingRow extends StatelessWidget {
                 Expanded(child: card),
                 AppSpacing.gapW4,
                 IconButton(
-                  tooltip: historyTooltip ?? 'Lịch sử · $title',
+                  tooltip:
+                      historyTooltip ??
+                      context.tr(
+                        'speaking.topicCatalogue.historyTooltipWithTitle',
+                        args: <String, Object?>{'title': title},
+                      ),
                   onPressed: history,
                   icon: const Icon(Icons.history),
                 ),

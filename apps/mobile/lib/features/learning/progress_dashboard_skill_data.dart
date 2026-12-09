@@ -162,7 +162,9 @@ extension _ProgressDashboardSkillData on _ProgressDashboardState {
       final score = _extractSpeakingSubmissionScore(result);
       entries.add((
         id: 'speaking:${row['id'] ?? ''}',
-        title: rawTitle.isNotEmpty ? rawTitle : 'Luyện nói AI',
+        title: rawTitle.isNotEmpty
+            ? rawTitle
+            : AppLocalizations.current.tr('learning.progress.speakingAiTitle'),
         cefrLevel: cefr != null && cefr.isNotEmpty ? cefr : null,
         score100: score,
         submittedAt: _parseVietnamDateTime(
@@ -188,7 +190,9 @@ extension _ProgressDashboardSkillData on _ProgressDashboardState {
       final score = _extractVoiceConversationScore(assessment);
       entries.add((
         id: 'speaking-conv:${row['id'] ?? ''}',
-        title: rawTitle.isNotEmpty ? rawTitle : 'Hội thoại AI',
+        title: rawTitle.isNotEmpty
+            ? rawTitle
+            : AppLocalizations.current.tr('learning.progress.conversationAiTitle'),
         cefrLevel: cefr != null && cefr.isNotEmpty ? cefr : null,
         score100: score,
         submittedAt: _parseVietnamDateTime(
@@ -349,7 +353,10 @@ extension _ProgressDashboardSkillData on _ProgressDashboardState {
           cefr: 'B2',
           attemptsCount: 9,
           adaptiveLabel: 'B2 ↑',
-          ctaLabel: 'Luyện Đọc B2',
+          ctaLabel: AppLocalizations.current.tr(
+            'learning.progress.ctaPracticeReading',
+            args: <String, Object?>{'level': 'B2'},
+          ),
         ),
         ProgressSkillStat(
           skillKey: 'LISTENING',
@@ -357,7 +364,10 @@ extension _ProgressDashboardSkillData on _ProgressDashboardState {
           targetScore: targetScore,
           cefr: activeCefr,
           attemptsCount: 4,
-          ctaLabel: 'Luyện Nghe $activeCefr',
+          ctaLabel: AppLocalizations.current.tr(
+            'learning.progress.ctaPracticeListening',
+            args: <String, Object?>{'level': activeCefr},
+          ),
         ),
         ProgressSkillStat(
           skillKey: 'GRAMMAR',
@@ -365,7 +375,9 @@ extension _ProgressDashboardSkillData on _ProgressDashboardState {
           targetScore: targetScore,
           cefr: activeCefr,
           attemptsCount: 7,
-          ctaLabel: 'Ôn Ngữ pháp',
+          ctaLabel: AppLocalizations.current.tr(
+            'learning.progress.ctaReviewGrammar',
+          ),
         ),
         ProgressSkillStat(
           skillKey: 'VOCABULARY',
@@ -373,8 +385,17 @@ extension _ProgressDashboardSkillData on _ProgressDashboardState {
           targetScore: targetScore,
           cefr: null,
           attemptsCount: vocab.totalWords,
-          countLabel: '${vocab.mastered}/${vocab.totalWords} từ',
-          ctaLabel: 'Ôn 18 từ',
+          countLabel: AppLocalizations.current.tr(
+            'learning.progress.vocabFractionWords',
+            args: <String, Object?>{
+              'mastered': vocab.mastered,
+              'total': vocab.totalWords,
+            },
+          ),
+          ctaLabel: AppLocalizations.current.tr(
+            'learning.progress.ctaReviewWordsCount',
+            args: <String, Object?>{'count': 18},
+          ),
         ),
         ProgressSkillStat(
           skillKey: 'WRITING',
@@ -382,7 +403,9 @@ extension _ProgressDashboardSkillData on _ProgressDashboardState {
           targetScore: targetScore,
           cefr: activeCefr,
           attemptsCount: 4,
-          ctaLabel: 'Luyện Viết AI',
+          ctaLabel: AppLocalizations.current.tr(
+            'learning.progress.ctaPracticeWritingAi',
+          ),
         ),
         ProgressSkillStat(
           skillKey: 'SPEAKING',
@@ -390,7 +413,9 @@ extension _ProgressDashboardSkillData on _ProgressDashboardState {
           targetScore: targetScore,
           cefr: activeCefr,
           attemptsCount: 5,
-          ctaLabel: 'Luyện Nói AI',
+          ctaLabel: AppLocalizations.current.tr(
+            'learning.progress.ctaPracticeSpeakingAi',
+          ),
         ),
       ];
     }
@@ -418,15 +443,34 @@ extension _ProgressDashboardSkillData on _ProgressDashboardState {
     ) {
       final String lvl = cefr ?? activeCefr;
       return switch (key) {
-        'READING' => 'Luyện Đọc $lvl',
-        'LISTENING' => 'Luyện Nghe $lvl',
-        'GRAMMAR' =>
-          (hasData || practicedNoScore) ? 'Ôn Ngữ pháp' : 'Học Ngữ pháp',
-        'VOCABULARY' => vocab.due > 0 ? 'Ôn ${vocab.due} từ' : 'Ôn từ vựng',
-        'WRITING' => hasData ? 'Luyện Viết AI' : 'Thử Viết AI',
-        'SPEAKING' =>
-          (hasData || practicedNoScore) ? 'Luyện Nói AI' : 'Thử Nói AI',
-        _ => 'Luyện tập',
+        'READING' => AppLocalizations.current.tr(
+          'learning.progress.ctaPracticeReading',
+          args: <String, Object?>{'level': lvl},
+        ),
+        'LISTENING' => AppLocalizations.current.tr(
+          'learning.progress.ctaPracticeListening',
+          args: <String, Object?>{'level': lvl},
+        ),
+        'GRAMMAR' => (hasData || practicedNoScore)
+            ? AppLocalizations.current.tr('learning.progress.ctaReviewGrammar')
+            : AppLocalizations.current.tr('learning.progress.ctaStudyGrammar'),
+        'VOCABULARY' => vocab.due > 0
+            ? AppLocalizations.current.tr(
+                'learning.progress.ctaReviewWordsCount',
+                args: <String, Object?>{'count': vocab.due},
+              )
+            : AppLocalizations.current.tr('learning.progress.ctaReviewVocab'),
+        'WRITING' => hasData
+            ? AppLocalizations.current.tr(
+                'learning.progress.ctaPracticeWritingAi',
+              )
+            : AppLocalizations.current.tr('learning.progress.ctaTryWritingAi'),
+        'SPEAKING' => (hasData || practicedNoScore)
+            ? AppLocalizations.current.tr(
+                'learning.progress.ctaPracticeSpeakingAi',
+              )
+            : AppLocalizations.current.tr('learning.progress.ctaTrySpeakingAi'),
+        _ => AppLocalizations.current.tr('learning.progress.ctaPractice'),
       };
     }
 
@@ -495,7 +539,13 @@ extension _ProgressDashboardSkillData on _ProgressDashboardState {
               (vocab.mastered > 0 || vocab.reviewedWords > 0)) {
             attempts = math.max(1, vocab.totalWords);
             score = vocab.masteryPercent;
-            countLabel = '${vocab.mastered}/${vocab.totalWords} từ';
+            countLabel = AppLocalizations.current.tr(
+              'learning.progress.vocabFractionWords',
+              args: <String, Object?>{
+                'mastered': vocab.mastered,
+                'total': vocab.totalWords,
+              },
+            );
           }
 
           if (key == 'SPEAKING' && (attempts == 0 || score == null)) {
@@ -534,7 +584,10 @@ extension _ProgressDashboardSkillData on _ProgressDashboardState {
           }
 
           if (key == 'SPEAKING' && attempts > 0 && score == null) {
-            countLabel = '$attempts phiên';
+            countLabel = AppLocalizations.current.tr(
+              'learning.progress.sessionsCount',
+              args: <String, Object?>{'count': attempts},
+            );
           }
 
           final String? effectiveCefr = switch (key) {

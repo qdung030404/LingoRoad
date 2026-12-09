@@ -61,36 +61,36 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
 
   String _categoryLabelFor(String category) {
     for (final option in _customCategoryOptions) {
-      if (option.$1 == category) return option.$3;
+      if (option.$1 == category) return context.tr(option.$3);
     }
-    return 'Thư & Email';
+    return context.tr('learning.writing.practice.category_letter_email');
   }
 
   void _fillSamplePrompt() {
     final (minW, maxW) = _wordRangeFor(_cefrLevel);
     final (sampleTitle, samplePrompt) = switch (_category) {
       WritingPracticeItem.categoryMessageNote => (
-        'Lời nhắn rủ bạn đi chơi cuối tuần',
+        context.tr('learning.writing.practice.custom_sample_title_message'),
         'Write a short message ($minW-$maxW words) to your friend about meeting this Saturday: suggest an activity, give the time and place, and ask for a quick reply.',
       ),
       WritingPracticeItem.categoryLetterEmail => (
-        'Email kể về cuối tuần của bạn',
+        context.tr('learning.writing.practice.custom_sample_title_email'),
         'Write an email ($minW-$maxW words) to your pen pal about your recent weekend: say where you went, who you were with, and what made it memorable.',
       ),
       WritingPracticeItem.categoryStoryDiary => (
-        'Nhật ký một ngày đáng nhớ',
+        context.tr('learning.writing.practice.custom_sample_title_story'),
         'Write a short story or diary entry ($minW-$maxW words) about an unexpected moment that changed your week: describe the setting, what happened, and what you learned.',
       ),
       WritingPracticeItem.categoryReviewArticle => (
-        'Đánh giá cuốn sách hoặc bộ phim yêu thích',
+        context.tr('learning.writing.practice.custom_sample_title_review'),
         'Write a review ($minW-$maxW words) of a book, film, or cafe you recently experienced: summarize what stands out, discuss pros and cons, and say who would enjoy it.',
       ),
       WritingPracticeItem.categoryReportProposal => (
-        'Đề xuất cải thiện không gian học tập',
+        context.tr('learning.writing.practice.custom_sample_title_proposal'),
         'Write a proposal ($minW-$maxW words) suggesting two practical improvements to your study or work environment, explaining the current issues and expected benefits.',
       ),
       _ => (
-        'Học trực tuyến hay học trực tiếp?',
+        context.tr('learning.writing.practice.custom_sample_title_essay'),
         'Some people prefer studying online at home, while others learn better in a traditional classroom. Write an essay ($minW-$maxW words) discussing both views and giving your own opinion.',
       ),
     };
@@ -106,7 +106,9 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
     final promptText = _promptController.text.trim();
     if (promptText.length < 15) {
       setState(() {
-        _validationError = 'Vui lòng nhập nội dung đề bài ít nhất 15 ký tự.';
+        _validationError = context.tr(
+          'learning.writing.practice.custom_prompt_error',
+        );
       });
       return;
     }
@@ -133,9 +135,15 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
           'Natural closing',
         ],
         'targetGrammars': [
-          'Chia thì động từ chính xác theo ngữ cảnh ($_cefrLevel)',
-          'Liên từ kết nối ý mạch lạc (because, although, however)',
-          'Giữ văn phong phù hợp thể loại $categoryLabel',
+          context.tr(
+            'learning.writing.practice.custom_grammar_tense',
+            args: {'cefr': _cefrLevel},
+          ),
+          context.tr('learning.writing.practice.custom_grammar_connectors'),
+          context.tr(
+            'learning.writing.practice.custom_grammar_register',
+            args: {'category': categoryLabel},
+          ),
         ],
       },
     );
@@ -197,10 +205,15 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
             Row(
               children: [
                 Expanded(
-                  child: Text('Tự tạo đề viết riêng', style: designHeading(20)),
+                  child: Text(
+                    context.tr('learning.writing.practice.custom_sheet_title'),
+                    style: designHeading(20),
+                  ),
                 ),
                 IconButton(
-                  tooltip: 'Đóng',
+                  tooltip: context.tr(
+                    'learning.writing.practice.custom_sheet_close',
+                  ),
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -208,12 +221,12 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
             ),
             AppSpacing.gapH4,
             Text(
-              'Nhập chủ đề bất kỳ để luyện tập và nhận đánh giá 4 tiêu chí CEFR từ AI.',
+              context.tr('learning.writing.practice.custom_sheet_subtitle'),
               style: designText(13, color: AppColors.grey800, height: 1.4),
             ),
             AppSpacing.gapH16,
             Text(
-              'Chủ đề / Thể loại viết',
+              context.tr('learning.writing.practice.custom_category_label'),
               style: designText(13, weight: FontWeight.w600),
             ),
             AppSpacing.gapH6,
@@ -229,7 +242,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                           buttonKey: ValueKey(
                             'custom-category-${_customCategoryOptions[i].$1}',
                           ),
-                          label: _customCategoryOptions[i].$3,
+                          label: context.tr(_customCategoryOptions[i].$3),
                           selected: _category == _customCategoryOptions[i].$1,
                           onTap: () => setState(
                             () => _category = _customCategoryOptions[i].$1,
@@ -242,7 +255,9 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                                 buttonKey: ValueKey(
                                   'custom-category-${_customCategoryOptions[i + 1].$1}',
                                 ),
-                                label: _customCategoryOptions[i + 1].$3,
+                                label: context.tr(
+                                  _customCategoryOptions[i + 1].$3,
+                                ),
                                 selected:
                                     _category ==
                                     _customCategoryOptions[i + 1].$1,
@@ -259,7 +274,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
             ),
             AppSpacing.gapH14,
             Text(
-              'Cấp độ mục tiêu (CEFR)',
+              context.tr('learning.writing.practice.custom_cefr_label'),
               style: designText(13, weight: FontWeight.w600),
             ),
             AppSpacing.gapH6,
@@ -290,7 +305,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
             ),
             AppSpacing.gapH14,
             Text(
-              'Tên chủ đề ngắn (tùy chọn)',
+              context.tr('learning.writing.practice.custom_title_label'),
               style: designText(13, weight: FontWeight.w600),
             ),
             AppSpacing.gapH6,
@@ -301,7 +316,9 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
               textCapitalization: TextCapitalization.sentences,
               style: designText(14.5),
               decoration: InputDecoration(
-                hintText: 'Ví dụ: Email kể về cuối tuần của bạn',
+                hintText: context.tr(
+                  'learning.writing.practice.custom_title_hint',
+                ),
                 hintStyle: designText(14, color: AppColors.grey600),
                 filled: true,
                 fillColor: AppColors.grey50,
@@ -318,7 +335,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'Nội dung đề bài tiếng Anh',
+                    context.tr('learning.writing.practice.custom_prompt_label'),
                     style: designText(13, weight: FontWeight.w600),
                   ),
                 ),
@@ -331,7 +348,9 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                     minimumSize: const Size(0, 36),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Text('Điền gợi ý mẫu'),
+                  child: Text(
+                    context.tr('learning.writing.practice.custom_fill_sample'),
+                  ),
                 ),
               ],
             ),
@@ -351,8 +370,9 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
                 }
               },
               decoration: InputDecoration(
-                hintText:
-                    'Nhập yêu cầu đề bài tiếng Anh (tối thiểu 15 ký tự)...',
+                hintText: context.tr(
+                  'learning.writing.practice.custom_prompt_hint',
+                ),
                 hintStyle: designText(14, color: AppColors.grey600),
                 filled: true,
                 fillColor: AppColors.grey50,
@@ -384,7 +404,7 @@ class _CustomWritingPromptSheetState extends State<_CustomWritingPromptSheet> {
             AppSpacing.gapH16,
             CustomAppButton(
               key: const Key('startCustomWritingPrompt'),
-              text: 'Bắt đầu viết đề này',
+              text: context.tr('learning.writing.practice.custom_start_button'),
               onPressed: _submit,
             ),
           ],
@@ -613,7 +633,7 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
               if (!didPop && _selecting && !_hiding) _endSelection();
             },
             child: FigmaPage(
-              title: 'Lịch sử luyện viết',
+              title: context.tr('learning.writing.practice.history_page_title'),
               titleStyle: historyHeading(20),
               headerPadding: AppSpacing.horizontal12,
               headerHeight:
@@ -623,7 +643,7 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
                           .toDouble() *
                       2,
               leading: IconButton(
-                tooltip: 'Quay lại',
+                tooltip: context.tr('common.actions.back'),
                 onPressed: _hiding
                     ? null
                     : _selecting
@@ -657,7 +677,9 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
                 padding: AppSpacing.fromLTRB(16, 16, 16, 12),
                 children: [
                   if (summaries.isEmpty)
-                    learningBody('Chưa có lượt luyện viết nào trong lịch sử.')
+                    learningBody(
+                      context.tr('learning.writing.practice.history_empty'),
+                    )
                   else
                     for (final summary in summaries)
                       Padding(
@@ -690,13 +712,34 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
     final selected = _selected.contains(item.id);
     final allowToggle = !_hiding && (selected || _selected.length < _maxSelection);
     final attemptsSuffix = progress.submissionCount > 1
-        ? '  ·  ${progress.submissionCount} lần nộp'
+        ? context.tr(
+            'learning.writing.practice.history_attempts_suffix',
+            args: {'count': progress.submissionCount},
+          )
         : '';
     final meta = progress.complete
         ? (progress.eval != null
-              ? '${progress.effectiveScore.toStringAsFixed(1)}/10 điểm  ·  ${progress.eval!.levelEvaluation.labelVi}  ·  ${item.cefrLevel}$attemptsSuffix'
-              : '${progress.effectiveScore.toStringAsFixed(1)}/10 điểm  ·  ${item.cefrLevel}$attemptsSuffix')
-        : 'Bản nháp  ·  ${progress.words} từ  ·  ${item.cefrLevel}  ·  Tiếp tục';
+              ? context.tr(
+                  'learning.writing.practice.history_meta_complete_eval',
+                  args: {
+                    'score': progress.effectiveScore.toStringAsFixed(1),
+                    'label': progress.eval!.levelEvaluation.labelVi,
+                    'cefr': item.cefrLevel,
+                    'suffix': attemptsSuffix,
+                  },
+                )
+              : context.tr(
+                  'learning.writing.practice.history_meta_complete',
+                  args: {
+                    'score': progress.effectiveScore.toStringAsFixed(1),
+                    'cefr': item.cefrLevel,
+                    'suffix': attemptsSuffix,
+                  },
+                ))
+        : context.tr(
+            'learning.writing.practice.history_meta_draft',
+            args: {'words': progress.words, 'cefr': item.cefrLevel},
+          );
 
     return AnimatedContainer(
       duration: duration,

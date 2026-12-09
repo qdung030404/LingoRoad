@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -68,21 +69,34 @@ List<({String token, String label})> extractFormulaNotationLegend({
     return const <({String token, String label})>[];
   }
 
+  final AppLocalizations l10n = AppLocalizations.current;
   final List<({String token, RegExp pattern, String label})>
   catalog = <({String token, RegExp pattern, String label})>[
-    (token: 'S', pattern: RegExp(r'\bS\b'), label: 'Chủ ngữ'),
+    (
+      token: 'S',
+      pattern: RegExp(r'\bS\b'),
+      label: l10n.tr('grammar.detail.legendSubject'),
+    ),
     (
       token: 'V_bare',
       pattern: RegExp(r'\bV_bare\b'),
-      label: 'Động từ nguyên mẫu',
+      label: l10n.tr('grammar.detail.legendBareVerb'),
     ),
     (
       token: 'V(s/es)',
       pattern: RegExp(r'V\(s/es\)'),
-      label: 'Động từ chia số ít',
+      label: l10n.tr('grammar.detail.legendSingularVerb'),
     ),
-    (token: 'N/Adj', pattern: RegExp(r'\bN/Adj\b'), label: 'Danh từ / Tính từ'),
-    (token: 'V2/ed', pattern: RegExp(r'\bV2/ed\b'), label: 'Động từ quá khứ'),
+    (
+      token: 'N/Adj',
+      pattern: RegExp(r'\bN/Adj\b'),
+      label: l10n.tr('grammar.detail.legendNounAdj'),
+    ),
+    (
+      token: 'V2/ed',
+      pattern: RegExp(r'\bV2/ed\b'),
+      label: l10n.tr('grammar.detail.legendPastVerb'),
+    ),
   ];
 
   return <({String token, String label})>[
@@ -516,9 +530,12 @@ class GrammarFormulasSection extends StatelessWidget {
         extractFormulaNotationLegend(cefrLevel: cefrLevel, formulas: formulas);
 
     return GrammarDetailSectionCard(
-      title: 'Công thức cấu trúc',
+      title: context.tr('grammar.detail.formulasTitle'),
       icon: Icons.functions_rounded,
-      trailingBadge: '${formulas.length} mẫu',
+      trailingBadge: context.tr(
+        'grammar.detail.formulasCount',
+        args: <String, Object?>{'count': formulas.length},
+      ),
       elevated: elevated,
       children: <Widget>[
         for (int i = 0; i < formulas.length; i++) ...<Widget>[
@@ -544,7 +561,7 @@ class GrammarFormulasSection extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 Text(
-                  'Ký hiệu:',
+                  context.tr('grammar.detail.legendLabel'),
                   style: designText(
                     _detailMetadataSize,
                     weight: FontWeight.w700,

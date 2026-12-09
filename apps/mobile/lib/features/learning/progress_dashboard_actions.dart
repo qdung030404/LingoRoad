@@ -66,7 +66,10 @@ extension _ProgressDashboardActions on _ProgressDashboardState {
   String _suggestedSubtitle(String skillKey, {int? minutes, String? fallback}) {
     final skillName = progressSkillThemeFor(skillKey).fullName;
     if (minutes != null && minutes > 0) {
-      return '$skillName · $minutes phút';
+      return AppLocalizations.current.tr(
+        'learning.progress.skillMinutes',
+        args: <String, Object?>{'skill': skillName, 'minutes': minutes},
+      );
     }
     if (fallback != null && fallback.trim().isNotEmpty) {
       return '$skillName · ${fallback.trim()}';
@@ -209,40 +212,76 @@ extension _ProgressDashboardActions on _ProgressDashboardState {
     int startRank,
   ) {
     if (_isSample) {
-      const sampleDefaults = <String, ProgressSuggestedLesson>{
+      final sampleDefaults = <String, ProgressSuggestedLesson>{
         'A1': ProgressSuggestedLesson(
-          title: 'Danh từ Số ít & Số nhiều',
-          subtitle: 'Ngữ pháp · 8 phút',
+          title: AppLocalizations.current.tr('learning.progress.sampleSuggestedA1Title'),
+          subtitle: AppLocalizations.current.tr(
+            'learning.progress.skillMinutes',
+            args: <String, Object?>{
+              'skill': AppLocalizations.current.tr('learning.progress.skillFullGrammar'),
+              'minutes': 8,
+            },
+          ),
           skillKey: 'GRAMMAR',
           cefrLevel: 'A1',
         ),
         'A2': ProgressSuggestedLesson(
-          title: 'Quá khứ đơn cơ bản',
-          subtitle: 'Ngữ pháp · 10 phút',
+          title: AppLocalizations.current.tr('learning.progress.sampleSuggestedA2Title'),
+          subtitle: AppLocalizations.current.tr(
+            'learning.progress.skillMinutes',
+            args: <String, Object?>{
+              'skill': AppLocalizations.current.tr('learning.progress.skillFullGrammar'),
+              'minutes': 10,
+            },
+          ),
           skillKey: 'GRAMMAR',
           cefrLevel: 'A2',
         ),
         'B1': ProgressSuggestedLesson(
-          title: 'Họp nhóm sáng',
-          subtitle: 'Nghe hiểu · 8 phút',
+          title: AppLocalizations.current.tr('learning.progress.sampleSuggestedB1Title'),
+          subtitle: AppLocalizations.current.tr(
+            'learning.progress.skillMinutes',
+            args: <String, Object?>{
+              'skill': AppLocalizations.current.tr('learning.progress.skillFullListening'),
+              'minutes': 8,
+            },
+          ),
           skillKey: 'LISTENING',
           cefrLevel: 'B1',
         ),
         'B2': ProgressSuggestedLesson(
-          title: 'Email phản hồi khách hàng',
-          subtitle: 'Viết AI · 12 phút',
+          title: AppLocalizations.current.tr('learning.progress.sampleSuggestedB2Title'),
+          subtitle: AppLocalizations.current.tr(
+            'learning.progress.skillMinutes',
+            args: <String, Object?>{
+              'skill': AppLocalizations.current.tr('learning.progress.skillFullWriting'),
+              'minutes': 12,
+            },
+          ),
           skillKey: 'WRITING',
           cefrLevel: 'B2',
         ),
         'C1': ProgressSuggestedLesson(
-          title: 'Thảo luận môi trường',
-          subtitle: 'Đọc hiểu · 12 phút',
+          title: AppLocalizations.current.tr('learning.progress.sampleSuggestedC1Title'),
+          subtitle: AppLocalizations.current.tr(
+            'learning.progress.skillMinutes',
+            args: <String, Object?>{
+              'skill': AppLocalizations.current.tr('learning.progress.skillFullReading'),
+              'minutes': 12,
+            },
+          ),
           skillKey: 'READING',
           cefrLevel: 'C1',
         ),
         'C2': ProgressSuggestedLesson(
-          title: 'Phân tích bài luận học thuật',
-          subtitle: 'Đọc hiểu · 15 phút',
+          title: AppLocalizations.current.tr('learning.progress.sampleSuggestedC2Title'),
+          subtitle: AppLocalizations.current.tr(
+            'learning.progress.skillMinutes',
+            args: <String, Object?>{
+              'skill': AppLocalizations.current.tr('learning.progress.skillFullReading'),
+              'minutes': 15,
+            },
+          ),
           skillKey: 'READING',
           cefrLevel: 'C2',
         ),
@@ -333,8 +372,8 @@ extension _ProgressDashboardActions on _ProgressDashboardState {
               : topic.titleEn.trim();
           if (title.isNotEmpty) {
             final sub = topic.lessonCount > 0
-                ? 'Ngữ pháp · ${topic.lessonCount} bài'
-                : 'Ngữ pháp · $level';
+                ? '${AppLocalizations.current.tr('learning.progress.skillFullGrammar')} · ${AppLocalizations.current.tr('learning.progress.lessonsCount', args: <String, Object?>{'count': topic.lessonCount})}'
+                : '${AppLocalizations.current.tr('learning.progress.skillFullGrammar')} · $level';
             picked = ProgressSuggestedLesson(
               title: title,
               subtitle: sub,

@@ -134,15 +134,23 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
             (allCount - rememberedCount).clamp(0, allCount));
 
     return <CuratedPosFilterTab>[
-      CuratedPosFilterTab(key: 'ALL', label: 'Tất cả', count: allCount),
+      CuratedPosFilterTab(
+        key: 'ALL',
+        label: AppLocalizations.current.tr('common.actions.all'),
+        count: allCount,
+      ),
       CuratedPosFilterTab(
         key: 'NEEDS_REVIEW',
-        label: 'Cần ôn',
+        label: AppLocalizations.current.tr(
+          'vocabulary.deckDetail.statusNeedsReview',
+        ),
         count: needsReviewCount,
       ),
       CuratedPosFilterTab(
         key: 'REMEMBERED',
-        label: 'Đã nhớ',
+        label: AppLocalizations.current.tr(
+          'vocabulary.deckDetail.statusRemembered',
+        ),
         count: rememberedCount,
       ),
     ];
@@ -218,7 +226,7 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
     if (result == true && mounted) {
       showAppFeedback(
         context,
-        'Đã lưu thay đổi của từ.',
+        context.tr('vocabulary.deckDetail.wordSaved'),
         icon: Icons.check_circle_outline_rounded,
         success: true,
       );
@@ -229,8 +237,11 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
   Future<void> removeWord(VocabularyWord word) async {
     if (!await vocabularyConfirm(
       context,
-      'Xóa từ “${word.english}”?',
-      'Lịch sử ôn vẫn được giữ.',
+      context.tr(
+        'vocabulary.deckDetail.deleteWordTitle',
+        args: <String, Object?>{'word': word.english},
+      ),
+      context.tr('vocabulary.deckDetail.deleteWordMessage'),
     )) {
       return;
     }
@@ -257,7 +268,7 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
       if (changed == true && mounted && activeContext.mounted) {
         showAppFeedback(
           activeContext,
-          'Đã cập nhật ảnh bìa.',
+          activeContext.tr('vocabulary.deckDetail.coverUpdated'),
           icon: Icons.check_circle_outline_rounded,
           success: true,
         );
@@ -287,8 +298,8 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
     if (action == 'delete' &&
         await vocabularyConfirm(
           activeContext,
-          'Xóa bộ từ này?',
-          'Các từ sẽ được ẩn khỏi thư viện. Lịch sử ôn vẫn được giữ.',
+          activeContext.tr('vocabulary.deckDetail.deleteDeckTitle'),
+          activeContext.tr('vocabulary.deckDetail.deleteDeckMessage'),
         )) {
       try {
         await widget.controller.deleteDeck(deck!);
@@ -411,7 +422,9 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                                         'vocabulary-deck-search-clear',
                                       ),
                                       tabKeyPrefix: 'deck-status-',
-                                      hintText: 'Tìm từ hoặc nghĩa trong bộ...',
+                                      hintText: context.tr(
+                                        'vocabulary.deckDetail.searchHint',
+                                      ),
                                     ),
                               ),
                             ),
@@ -570,7 +583,9 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                                               key: ValueKey<String>(
                                                 'vocabulary-word-menu-${word.id}',
                                               ),
-                                              tooltip: 'Quản lý từ',
+                                              tooltip: context.tr(
+                                                'vocabulary.deckDetail.manageWordTooltip',
+                                              ),
                                               padding: AppSpacing.zero,
                                               icon: const FigmaAsset(
                                                 'word-list/imgVuesaxOutlineMore',
@@ -582,11 +597,11 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                                                   : removeWord(word),
                                               itemBuilder: (_) =>
                                                   <PopupMenuEntry<String>>[
-                                                    const PopupMenuItem<String>(
+                                                    PopupMenuItem<String>(
                                                       value: 'edit',
                                                       child: Row(
                                                         children: <Widget>[
-                                                          Icon(
+                                                          const Icon(
                                                             Icons
                                                                 .edit_outlined,
                                                             size: 18,
@@ -594,7 +609,11 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                                                                 .grey800,
                                                           ),
                                                           AppSpacing.gapW8,
-                                                          Text('Chỉnh sửa'),
+                                                          Text(
+                                                            context.tr(
+                                                              'vocabulary.deckDetail.edit',
+                                                            ),
+                                                          ),
                                                         ],
                                                       ),
                                                     ),
@@ -611,7 +630,9 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                                                           ),
                                                           AppSpacing.gapW8,
                                                           Text(
-                                                            'Xóa',
+                                                            context.tr(
+                                                              'common.actions.delete',
+                                                            ),
                                                             style: AppTextStyles
                                                                 .custom(
                                                                   color: AppColors
@@ -669,7 +690,11 @@ class _VocabularyDeckPageState extends State<VocabularyDeckPage> {
                                       Icons.expand_more_rounded,
                                       size: 18,
                                     ),
-                              label: const Text('Xem thêm từ'),
+                              label: Text(
+                                context.tr(
+                                  'vocabulary.deckDetail.loadMoreWords',
+                                ),
+                              ),
                             ),
                           ),
                         ),

@@ -65,18 +65,18 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Tạo bộ từ mới'),
+        title: Text(ctx.tr('vocabulary.saveSheet.createDeckTitle')),
         content: TextField(
           controller: nameCtrl,
           autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'Nhập tên bộ từ (ví dụ: Từ cần nhớ)',
+          decoration: InputDecoration(
+            hintText: ctx.tr('vocabulary.saveSheet.deckNameHint'),
           ),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Hủy'),
+            child: Text(ctx.tr('common.actions.cancel')),
           ),
           TextButton(
             onPressed: () {
@@ -84,7 +84,7 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                 Navigator.of(ctx).pop(true);
               }
             },
-            child: const Text('Tạo và lưu'),
+            child: Text(ctx.tr('vocabulary.saveSheet.createAndSave')),
           ),
         ],
       ),
@@ -148,12 +148,15 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Lưu từ vào bộ từ',
+                        context.tr('vocabulary.saveSheet.title'),
                         style: designHeading(AppTextSizes.title),
                       ),
                       AppSpacing.gapH2,
                       Text(
-                        'Lưu "$eng" vào kho từ vựng cá nhân của bạn',
+                        context.tr(
+                          'vocabulary.saveSheet.subtitle',
+                          args: <String, Object?>{'word': eng},
+                        ),
                         style: designText(
                           AppTextSizes.mdSm,
                           color: AppColors.grey600,
@@ -187,7 +190,7 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                   child: Column(
                     children: <Widget>[
                       Text(
-                        'Bạn chưa có bộ từ nào.',
+                        context.tr('vocabulary.saveSheet.noDecks'),
                         style: designText(
                           AppTextSizes.base,
                           color: AppColors.grey600,
@@ -196,7 +199,9 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                       AppSpacing.gapH12,
                       OutlinedButton.icon(
                         icon: const Icon(Icons.add),
-                        label: const Text('Tạo bộ từ đầu tiên'),
+                        label: Text(
+                          context.tr('vocabulary.saveSheet.createFirstDeck'),
+                        ),
                         onPressed: _createNewDeck,
                       ),
                     ],
@@ -242,7 +247,10 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                         ),
                       ),
                       subtitle: Text(
-                        '${d.totalWords} từ',
+                        context.tr(
+                          'common.shared.wordCount',
+                          args: <String, Object?>{'count': d.totalWords},
+                        ),
                         style: designText(
                           AppTextSizes.mdSm,
                           color: AppColors.grey600,
@@ -278,7 +286,7 @@ class _SaveWordToDeckSheetState extends State<_SaveWordToDeckSheet> {
                   ),
                 ),
                 icon: const Icon(Icons.add),
-                label: const Text('Tạo bộ từ mới'),
+                label: Text(context.tr('vocabulary.saveSheet.createDeckTitle')),
                 onPressed: _savingDeckId != null ? null : _createNewDeck,
               ),
           ],

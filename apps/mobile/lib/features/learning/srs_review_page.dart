@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -43,7 +44,11 @@ class _SrsReviewPageState extends State<SrsReviewPage>
     (d) => d.id == widget.deckId,
     orElse: () => widget.library.decks.isNotEmpty
         ? widget.library.decks.first
-        : WordDeck(widget.deckId, 'Bộ từ vựng', const []),
+        : WordDeck(
+            widget.deckId,
+            AppLocalizations.current.tr('learning.srs.defaultDeckName'),
+            const [],
+          ),
   );
   late List<PreviewWord> words = widget.library.due(deck);
   final answer = TextEditingController();
@@ -135,7 +140,7 @@ class _SrsReviewPageState extends State<SrsReviewPage>
       }
       resetCard();
     });
-    previewMessage(context, 'Đã đưa từ xuống cuối hàng đợi để ôn lại.');
+    previewMessage(context, context.tr('learning.srs.movedToEndForReview'));
   }
 
   void endDrag(DragEndDetails details, double width) {
@@ -164,7 +169,9 @@ class _SrsReviewPageState extends State<SrsReviewPage>
       return;
     }
     if (answer.text.trim().isEmpty) {
-      setState(() => inputError = 'Nhập từ tiếng Anh trước khi kiểm tra.');
+      setState(
+        () => inputError = context.tr('learning.srs.enterWordBeforeCheck'),
+      );
       return;
     }
     FocusScope.of(context).unfocus();
@@ -207,7 +214,7 @@ class _SrsReviewPageState extends State<SrsReviewPage>
       if (animate) await ratingMotion.reverse().orCancel;
     } catch (_) {
       if (mounted) {
-        previewMessage(context, 'Không lưu được lượt ôn. Vui lòng thử lại.');
+        previewMessage(context, context.tr('learning.srs.saveReviewFailed'));
       }
     } finally {
       if (mounted) {
@@ -228,34 +235,41 @@ class _SrsReviewPageState extends State<SrsReviewPage>
         titleStyle: designHeading(18),
         headerHeight: complete ? 42 : 52,
         leading: IconButton(
-          tooltip: 'Quay lại bộ từ',
+          tooltip: context.tr('learning.srs.backToDeckTooltip'),
           onPressed: busy ? null : () => Navigator.pop(context),
           icon: const FigmaAsset('intro/imgVuesaxLinearArrowLeft', size: 24),
         ),
-        bottom: complete ? _completionActions() : _toolbar(),
+        bottom: complete
+            ? _completionActions(context)
+            : _toolbar(context),
         child: _ratingTransition(
           complete
-              ? _completion()
+              ? _completion(context)
               : ListView(
                   key: ValueKey('word-practice-$index'),
                   padding: AppSpacing.allMd,
                   children: [
                     if (stage == 2)
-                      _recall()
+                      _recall(context)
                     else ...[
                       LayoutBuilder(
                         builder: (context, bounds) => Semantics(
                           button: true,
                           label: stage == 0
-                              ? 'Lật thẻ xem nghĩa'
-                              : 'Xem mặt trước',
+                              ? context.tr('learning.srs.flipToSeeMeaning')
+                              : context.tr('learning.srs.seeFront'),
                           customSemanticsActions: busy
                               ? null
                               : {
-                                  CustomSemanticsAction(label: 'Bỏ qua từ này'):
-                                      skip,
                                   CustomSemanticsAction(
-                                    label: 'Ôn lại từ này sau',
+                                    label: context.tr(
+                                      'learning.srs.skipThisWord',
+                                    ),
+                                  ): skip,
+                                  CustomSemanticsAction(
+                                    label: context.tr(
+                                      'learning.srs.reviewThisWordLater',
+                                    ),
                                   ): reviewLater,
                                 },
                           child: GestureDetector(
@@ -321,7 +335,7 @@ class _SrsReviewPageState extends State<SrsReviewPage>
                                             back ? math.pi : 0,
                                           ),
                                           child: back
-                                              ? _meaningCard()
+                                              ? _meaningCard(context)
                                               : _frontCard(),
                                         ),
                                       );
@@ -336,14 +350,14 @@ class _SrsReviewPageState extends State<SrsReviewPage>
                         ),
                       ),
                       AppSpacing.gapH12,
-                      _difficultyChoices(),
+                      _difficultyChoices(context),
                       AppSpacing.gapH12,
                       Text(
                         dragging && dragOffset.abs() > 16
                             ? (dragOffset < 0
-                                  ? '← Bỏ qua từ này'
-                                  : 'Ôn lại sau →')
-                            : '← Bỏ qua  ·  Ôn lại sau →',
+                                  ? context.tr('learning.srs.swipeSkipThisWord')
+                                  : context.tr('learning.srs.swipeLater'))
+                            : context.tr('learning.srs.swipeHint'),
                         key: const Key('flashcardSwipeHint'),
                         textAlign: TextAlign.center,
                         style: designText(12, color: AppColors.grey800),

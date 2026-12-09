@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_borders.dart';
@@ -13,12 +14,13 @@ class SampleAudio extends StatefulWidget {
   const SampleAudio({
     super.key,
     required this.asset,
-    this.label = 'Nghe mẫu',
+    this.label,
     this.player = false,
     this.dark = false,
     this.minimal = false,
   });
-  final String asset, label;
+  final String asset;
+  final String? label;
   final bool player, dark, minimal;
   @override
   State<SampleAudio> createState() => _SampleAudioState();
@@ -92,7 +94,7 @@ class _SampleAudioState extends State<SampleAudio> with WidgetsBindingObserver {
       }
     } catch (_) {
       if (mounted) {
-        previewMessage(context, 'Không phát được audio mẫu. Hãy thử lại.');
+        previewMessage(context, context.tr('learning.audio.samplePlayFailed'));
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -103,9 +105,13 @@ class _SampleAudioState extends State<SampleAudio> with WidgetsBindingObserver {
       '${d.inMinutes.toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
   @override
   Widget build(BuildContext context) {
+    final effectiveLabel =
+        widget.label ?? context.tr('learning.audio.listenSample');
     if (widget.minimal) {
       return IconButton(
-        tooltip: playing ? 'Tạm dừng audio mẫu' : widget.label,
+        tooltip: playing
+            ? context.tr('learning.audio.pauseSample')
+            : effectiveLabel,
         onPressed: busy ? null : toggle,
         padding: AppSpacing.zero,
         constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -123,7 +129,9 @@ class _SampleAudioState extends State<SampleAudio> with WidgetsBindingObserver {
             size: 20,
           );
     final button = Tooltip(
-      message: playing ? 'Tạm dừng audio mẫu' : widget.label,
+      message: playing
+          ? context.tr('learning.audio.pauseSample')
+          : effectiveLabel,
       child: InkWell(
         onTap: busy ? null : toggle,
         borderRadius: AppRadius.buttonRadius,
@@ -148,7 +156,9 @@ class _SampleAudioState extends State<SampleAudio> with WidgetsBindingObserver {
     if (!widget.player) {
       if (widget.dark) return button;
       return Tooltip(
-        message: playing ? 'Tạm dừng audio mẫu' : widget.label,
+        message: playing
+            ? context.tr('learning.audio.pauseSample')
+            : effectiveLabel,
         child: Material(
           color: AppColors.white,
           shape: RoundedRectangleBorder(
@@ -166,7 +176,7 @@ class _SampleAudioState extends State<SampleAudio> with WidgetsBindingObserver {
                   icon,
                   AppSpacing.gapW8,
                   Text(
-                    widget.label,
+                    effectiveLabel,
                     style: designText(16, weight: FontWeight.w500),
                   ),
                 ],

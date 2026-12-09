@@ -1,15 +1,20 @@
 import 'dart:ui';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 
-const speakingIssueLabels = {
-  'Mispronunciation': 'Phát âm sai',
-  'Omission': 'Bỏ sót',
-  'Insertion': 'Đọc thêm',
-  'UnexpectedBreak': 'Ngắt nghỉ sai',
-  'MissingBreak': 'Thiếu ngắt nghỉ',
-  'Monotone': 'Giọng đều',
+Map<String, String> get speakingIssueLabels => {
+  'Mispronunciation': AppLocalizations.current.tr(
+    'speaking.issues.mispronunciation',
+  ),
+  'Omission': AppLocalizations.current.tr('speaking.issues.omission'),
+  'Insertion': AppLocalizations.current.tr('speaking.issues.insertion'),
+  'UnexpectedBreak': AppLocalizations.current.tr(
+    'speaking.issues.unexpectedBreak',
+  ),
+  'MissingBreak': AppLocalizations.current.tr('speaking.issues.missingBreak'),
+  'Monotone': AppLocalizations.current.tr('speaking.issues.monotone'),
 };
 
 double? assessmentScore(dynamic value) =>
@@ -17,7 +22,8 @@ double? assessmentScore(dynamic value) =>
     ? value.toDouble()
     : null;
 String assessmentScoreText(dynamic value) =>
-    assessmentScore(value)?.toStringAsFixed(1) ?? 'Chưa có dữ liệu';
+    assessmentScore(value)?.toStringAsFixed(1) ??
+    AppLocalizations.current.tr('speaking.assessment.noData');
 
 Color scoreColor(double? value) {
   if (value == null) return AppColors.grey500;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -122,7 +123,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
           controller: widget.controller,
           historyOnly: true,
           kind: 'ROLEPLAY',
-          historyTitle: 'Lịch sử nhập vai',
+          historyTitle: context.tr('speaking.roleplay.historyTitle'),
         ),
       ),
     );
@@ -158,21 +159,28 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
     if (!widget.controller.active) return;
     final id = item['id']?.toString();
     if (id == null || id.isEmpty) return;
-    final title = item['title']?.toString() ?? 'tình huống này';
+    final title =
+        item['title']?.toString() ??
+        context.tr('speaking.roleplay.defaultScenarioTitle');
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Xóa tình huống tự tạo?'),
-        content: Text('Bạn có muốn xóa tình huống "$title" khỏi danh sách không?'),
+        title: Text(context.tr('speaking.roleplay.deleteCustomTitle')),
+        content: Text(
+          context.tr(
+            'speaking.roleplay.deleteCustomConfirm',
+            args: <String, Object?>{'title': title},
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Hủy'),
+            child: Text(context.tr('common.actions.cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
-              'Xóa',
+              context.tr('common.actions.delete'),
               style: AppTextStyles.custom(color: AppColors.error200),
             ),
           ),
@@ -190,7 +198,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
             content: Text(
               error is ApiFailure
                   ? error.message
-                  : 'Chưa xóa được tình huống. Hãy thử lại.',
+                  : context.tr('speaking.roleplay.deleteError'),
             ),
           ),
         );
@@ -265,7 +273,9 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
       if (!widget.controller.active) {
         return Padding(
           padding: AppSpacing.vertical48,
-          child: const Center(child: Text('Phiên đăng nhập đã thay đổi.')),
+          child: Center(
+            child: Text(context.tr('errors.api.sessionChanged')),
+          ),
         );
       }
       if (snapshot.connectionState != ConnectionState.done) {
@@ -288,12 +298,15 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Chưa tải được danh sách tình huống nhập vai.',
+                Text(
+                  context.tr('speaking.roleplay.loadError'),
                   textAlign: TextAlign.center,
                 ),
                 AppSpacing.gapH8,
-                TextButton(onPressed: reload, child: const Text('Thử lại')),
+                TextButton(
+                  onPressed: reload,
+                  child: Text(context.tr('common.actions.retry')),
+                ),
               ],
             ),
           ),
@@ -344,7 +357,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                 children: [
                   _buildFilterChip(
                     chipKey: const ValueKey('roleplay-filter-ALL'),
-                    label: 'Tất cả',
+                    label: context.tr('common.actions.all'),
                     count: allItems.length,
                     selected: effectiveFilter == null,
                     onTap: () => setState(() => _selectedFilter = null),
@@ -353,7 +366,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                     AppSpacing.gapW8,
                     _buildFilterChip(
                       chipKey: const ValueKey('roleplay-filter-CUSTOM'),
-                      label: 'Tự tạo',
+                      label: context.tr('speaking.roleplay.customFilter'),
                       count: customCount,
                       selected: effectiveFilter == 'CUSTOM',
                       onTap: () => setState(
@@ -385,7 +398,7 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
             FigmaCard(
               padding: AppSpacing.all12,
               child: Text(
-                'Nhập vai AI đang tạm dừng. Bạn vẫn xem được chi tiết tình huống, học liệu và lịch sử.',
+                context.tr('speaking.roleplay.pausedCatalogueNotice'),
                 style: designText(13.5, color: AppColors.grey800),
               ),
             ),
@@ -396,8 +409,8 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
               padding: AppSpacing.all20,
               child: learningBody(
                 effectiveFilter == null
-                    ? 'Chưa có tình huống nhập vai được xuất bản.'
-                    : 'Chưa có tình huống nào ở bộ lọc này.',
+                    ? context.tr('speaking.roleplay.emptyPublished')
+                    : context.tr('speaking.roleplay.emptyFiltered'),
               ),
             )
           else
@@ -571,7 +584,9 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                                             AppSpacing.gapW5,
                                             Flexible(
                                               child: Text(
-                                                'CHẾ ĐỘ NHẬP VAI AI',
+                                                context.tr(
+                                                  'speaking.roleplay.heroModeBadge',
+                                                ),
                                                 style: designText(
                                                   11,
                                                   weight: FontWeight.w700,
@@ -585,7 +600,9 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                                       ),
                                       AppSpacing.gapH10,
                                       Text(
-                                        'Chọn tình huống để hóa thân',
+                                        context.tr(
+                                          'speaking.roleplay.heroHeadline',
+                                        ),
                                         textAlign: TextAlign.center,
                                         style:
                                             designHeading(
@@ -605,7 +622,9 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
                                       ),
                                       AppSpacing.gapH8,
                                       Text(
-                                        'Trò chuyện tự nhiên theo bối cảnh đời thực và chinh phục 3 nhiệm vụ giao tiếp.',
+                                        context.tr(
+                                          'speaking.roleplay.heroSubtitle',
+                                        ),
                                         textAlign: TextAlign.center,
                                         style: designText(
                                           14.5,
@@ -693,12 +712,12 @@ class _RoleplayCataloguePageState extends State<RoleplayCataloguePage> {
               right: 0,
               child: PracticeOverlayTopBar(
                 scrolled: _scrolled,
-                topBarTitle: 'Nhập vai tình huống',
-                scrolledTitle: 'Nhập vai tình huống',
+                topBarTitle: context.tr('speaking.roleplay.title'),
+                scrolledTitle: context.tr('speaking.roleplay.title'),
                 onBack: canPop ? () => Navigator.of(context).maybePop() : null,
                 onOpenHistory: openHistory,
                 historyButtonKey: const ValueKey('roleplay-history-button'),
-                historyTooltip: 'Lịch sử nhập vai',
+                historyTooltip: context.tr('speaking.roleplay.historyTitle'),
                 disableAnimations: MediaQuery.disableAnimationsOf(context),
               ),
             ),

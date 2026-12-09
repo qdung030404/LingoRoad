@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -240,27 +241,33 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
       final diffs = <_GoalDiffEntry>[
         if (srvPurpose != null && srvPurpose != _draftPurpose)
           _GoalDiffEntry(
-            label: 'Mục đích học',
-            draftValue: learningPurposeLabelVi(_draftPurpose),
-            serverValue: learningPurposeLabelVi(srvPurpose),
+            label: context.tr('profile.goals.diffPurpose'),
+            draftValue: learningPurposeLabelVi(_draftPurpose, context.l10n),
+            serverValue: learningPurposeLabelVi(srvPurpose, context.l10n),
           ),
         if (srvCefr != _draftCefr)
           _GoalDiffEntry(
-            label: 'Mục tiêu CEFR',
+            label: context.tr('profile.goals.diffTargetCefr'),
             draftValue: _draftCefr,
             serverValue: srvCefr,
           ),
         if (srvMinutes != _draftMinutes)
           _GoalDiffEntry(
-            label: 'Thời lượng mỗi ngày',
-            draftValue: '$_draftMinutes phút',
-            serverValue: '$srvMinutes phút',
+            label: context.tr('profile.goals.diffDailyDuration'),
+            draftValue: context.tr(
+              'profile.goals.diffMinutesValue',
+              args: {'minutes': _draftMinutes},
+            ),
+            serverValue: context.tr(
+              'profile.goals.diffMinutesValue',
+              args: {'minutes': srvMinutes},
+            ),
           ),
         if (!listEquals(srvKinds, _draftKinds))
           _GoalDiffEntry(
-            label: 'Nhóm bài ưu tiên',
-            draftValue: formatKindsSummary(_draftKinds),
-            serverValue: formatKindsSummary(srvKinds),
+            label: context.tr('profile.goals.diffPreferredKinds'),
+            draftValue: formatKindsSummary(_draftKinds, context.l10n),
+            serverValue: formatKindsSummary(srvKinds, context.l10n),
           ),
       ];
 
@@ -283,8 +290,10 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
       if (!mounted) return false;
       setState(() {
         _saving = false;
-        _saveError =
-            'Thiết lập vừa thay đổi trên thiết bị khác nhưng chưa tải được bản mới: ${errorMessage(e)}';
+        _saveError = context.tr(
+          'profile.goals.conflictLoadError',
+          args: {'error': errorMessage(e)},
+        );
       });
       _revealFeedback();
       return false;
@@ -339,7 +348,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Chưa lưu thay đổi',
+                context.tr('profile.goals.leaveTitle'),
                 style: designHeading(
                   AppTextSizes.headline,
                   color: ProfilePalette.ink,
@@ -347,7 +356,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
               ),
               AppSpacing.gapH10,
               Text(
-                'Bạn có thay đổi mục tiêu học tập chưa lưu.',
+                context.tr('profile.goals.leaveBody'),
                 style: designText(
                   AppTextSizes.base,
                   color: ProfilePalette.muted,
@@ -371,7 +380,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
                   onPressed: () =>
                       Navigator.of(dialogContext).pop(_LeaveDecision.stay),
                   child: Text(
-                    'Tiếp tục chỉnh sửa',
+                    context.tr('profile.goals.leaveContinue'),
                     style: designText(
                       AppTextSizes.lg,
                       weight: FontWeight.w700,
@@ -383,7 +392,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
               AppSpacing.gapH10,
               CustomAppButton(
                 key: const Key('leaveDialogSaveAndLeaveButton'),
-                text: 'Lưu và đóng',
+                text: context.tr('profile.goals.leaveSaveAndLeave'),
                 isSecondary: true,
                 onPressed: () => Navigator.of(
                   dialogContext,
@@ -406,7 +415,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
                   onPressed: () =>
                       Navigator.of(dialogContext).pop(_LeaveDecision.discard),
                   child: Text(
-                    'Bỏ thay đổi',
+                    context.tr('profile.goals.leaveDiscard'),
                     style: designText(
                       AppTextSizes.lg,
                       weight: FontWeight.w600,
@@ -435,14 +444,14 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
 
   Widget _buildSaveAction() {
     final buttonLabel = _draftKinds.isEmpty
-        ? 'Chọn ít nhất 1 kỹ năng'
+        ? context.tr('profile.goals.saveSelectAtLeastOne')
         : _conflict != null
-        ? 'Lưu lựa chọn đang sửa'
+        ? context.tr('profile.goals.saveDraftConflict')
         : _saveError != null
-        ? 'Lưu lại thay đổi'
+        ? context.tr('profile.goals.saveRetry')
         : _isDirty
-        ? 'Lưu thay đổi'
-        : 'Chưa có thay đổi';
+        ? context.tr('profile.goals.saveChanges')
+        : context.tr('profile.goals.saveNoChanges');
     final canSubmit =
         !_saving &&
         _draftKinds.isNotEmpty &&
@@ -471,7 +480,7 @@ class _LearningGoalsEditDialogState extends State<LearningGoalsEditDialog> {
               ),
               AppSpacing.gapW10,
               Text(
-                'Đang lưu...',
+                context.tr('profile.goals.saving'),
                 style: designText(
                   AppTextSizes.xl,
                   weight: FontWeight.w700,

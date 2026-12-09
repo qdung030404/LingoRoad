@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -18,7 +19,7 @@ void showSpeakingScoringPolicyDialog(
   showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Cách tính điểm tổng'),
+      title: Text(context.tr('speaking.scoringPolicy.title')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -26,16 +27,18 @@ void showSpeakingScoringPolicyDialog(
           children: [
             Text(
               isTopic
-                  ? 'Điểm phát âm tổng hợp theo tỷ lệ ba tiêu chí bên dưới.'
-                  : 'Điểm tổng lingoRoad là tổng điểm của bốn tiêu chí nhân với trọng số bên dưới.',
+                  ? context.tr('speaking.scoringPolicy.topicDescription')
+                  : context.tr('speaking.scoringPolicy.sentenceDescription'),
             ),
             AppSpacing.gapH16,
             for (final entry
-                in const {
-                  'accuracy': 'Độ chính xác',
-                  'fluency': 'Độ trôi chảy',
-                  'prosody': 'Ngữ điệu',
-                  'completeness': 'Mức độ đọc đủ',
+                in {
+                  'accuracy': context.tr('speaking.assessment.accuracy'),
+                  'fluency': context.tr('speaking.assessment.fluency'),
+                  'prosody': context.tr('speaking.assessment.prosody'),
+                  'completeness': context.tr(
+                    'speaking.assessment.completeness',
+                  ),
                 }.entries.where(
                   (entry) => !isTopic || entry.key != 'completeness',
                 ))
@@ -54,8 +57,8 @@ void showSpeakingScoringPolicyDialog(
             AppSpacing.gapH12,
             Text(
               isTopic
-                  ? 'Điểm tổng sẵn sàng khi có đủ ba tiêu chí.'
-                  : 'Điểm tổng sẵn sàng khi có đủ bốn tiêu chí.',
+                  ? context.tr('speaking.scoringPolicy.topicReady')
+                  : context.tr('speaking.scoringPolicy.sentenceReady'),
             ),
           ],
         ),
@@ -63,7 +66,7 @@ void showSpeakingScoringPolicyDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Đóng'),
+          child: Text(context.tr('common.actions.close')),
         ),
       ],
     ),
@@ -117,7 +120,7 @@ void showCompactWordSheet(
   final learnerButton = OutlinedButton.icon(
     onPressed: canPlayWord ? () => learner(wordStart, wordLength) : null,
     icon: const FigmaAsset('conversation-review-play.svg', size: 20),
-    label: const Text('Giọng của bạn'),
+    label: Text(context.tr('speaking.wordSheet.yourVoice')),
     style: OutlinedButton.styleFrom(
       textStyle: playbackStyle,
       minimumSize: const Size(0, 40),
@@ -128,7 +131,7 @@ void showCompactWordSheet(
   final sampleButton = FilledButton.icon(
     onPressed: onSample == null ? null : () => onSample(wordText),
     icon: const FigmaAsset('conversation-review-sample.svg', size: 20),
-    label: const Text('Nghe mẫu'),
+    label: Text(context.tr('speaking.wordSheet.listenSample')),
     style: FilledButton.styleFrom(
       textStyle: playbackStyle,
       backgroundColor: AppColors.grey900,
@@ -169,7 +172,7 @@ void showCompactWordSheet(
                 Align(
                   alignment: Alignment.centerRight,
                   child: IconButton(
-                    tooltip: 'Đóng chi tiết',
+                    tooltip: context.tr('speaking.wordSheet.closeDetails'),
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close, size: 20),
                   ),
@@ -203,12 +206,15 @@ void showCompactWordSheet(
                 ),
                 if (ipa.isNotEmpty)
                   Text(
-                    '/$ipa/ · Anh-Mỹ',
+                    context.tr(
+                      'speaking.wordSheet.ipaUs',
+                      args: <String, Object?>{'ipa': ipa},
+                    ),
                     style: designText(14, color: AppColors.grey800),
                   ),
                 if (!isIpa && phonemes.isNotEmpty)
                   Text(
-                    'Ký hiệu phiên âm cũ (SAPI)',
+                    context.tr('speaking.wordSheet.legacySapi'),
                     style: designText(12, color: AppColors.grey800),
                   ),
                 if (issueText.isNotEmpty)
@@ -247,8 +253,8 @@ void showCompactWordSheet(
                       padding: AppSpacing.top4,
                       child: Text(
                         learner == null
-                            ? 'Phiên này không còn bản thu để nghe lại.'
-                            : 'Từ này chưa có mốc thời gian để nghe riêng.',
+                            ? context.tr('speaking.wordSheet.noAudioInSession')
+                            : context.tr('speaking.wordSheet.noWordTimestamp'),
                         style: designText(12, color: AppColors.grey800),
                       ),
                     ),

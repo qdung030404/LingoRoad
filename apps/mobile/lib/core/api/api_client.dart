@@ -4,14 +4,24 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../config/app_config.dart';
 import '../auth/auth_identity.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/l10n_keys.dart';
 
 typedef Json = Map<String, dynamic>;
 
 class ApiFailure implements Exception {
-  const ApiFailure(this.message, {this.code = 'NETWORK', this.status});
+  const ApiFailure(
+    this.message, {
+    this.code = 'NETWORK',
+    this.status,
+    this.params = const <String, Object?>{},
+    this.l10nKey,
+  });
   final String message;
   final String code;
   final int? status;
+  final Map<String, Object?> params;
+  final String? l10nKey;
   bool get unauthorized => status == 401;
   @override
   String toString() => message;
@@ -53,6 +63,7 @@ class ApiClient {
   final Dio dio;
   final AuthIdentity? identity;
   String? accessToken;
+  String localeCode = 'vi';
   Future<void>? _refreshing;
   int _sessionEpoch = 0;
   void Function()? onUnauthorized;
@@ -143,6 +154,7 @@ class ApiClient {
           receiveTimeout: const Duration(seconds: 40),
           headers: {
             'Accept': 'text/event-stream',
+            'Accept-Language': localeCode,
             if (token != null) 'Authorization': 'Bearer $token',
           },
         ),
@@ -167,8 +179,10 @@ class ApiClient {
           retryAfter: e.response!.headers.value('retry-after'),
         );
       }
-      throw const ApiFailure(
-        'Không thể kết nối luồng phản hồi AI. Đang chuyển sang chế độ chuẩn.',
+      throw ApiFailure(
+        AppLocalizations.current.tr(L10nKeys.errorsApiStreamFallback),
+        code: 'STREAM_FALLBACK',
+        l10nKey: L10nKeys.errorsApiStreamFallback,
       );
     }
   }
@@ -274,7 +288,10 @@ class ApiClient {
                   : Duration(
                       seconds: path.startsWith('/speaking/') ? 135 : 65,
                     )),
-          headers: token == null ? null : {'Authorization': 'Bearer $token'},
+          headers: <String, String>{
+            'Accept-Language': localeCode,
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
         ),
       );
       final body = response.data;
@@ -299,13 +316,16 @@ class ApiClient {
       if (e.type == DioExceptionType.receiveTimeout ||
           e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.connectionTimeout) {
-        throw const ApiFailure(
-          'Hệ thống AI xử lý phản hồi quá thời gian chờ (timeout). Vui lòng thử lại.',
+        throw ApiFailure(
+          AppLocalizations.current.tr(L10nKeys.errorsApiTimeout),
           code: 'TIMEOUT',
+          l10nKey: L10nKeys.errorsApiTimeout,
         );
       }
-      throw const ApiFailure(
-        'Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.',
+      throw ApiFailure(
+        AppLocalizations.current.tr(L10nKeys.errorsApiNetwork),
+        code: 'NETWORK',
+        l10nKey: L10nKeys.errorsApiNetwork,
       );
     }
   }
@@ -319,21 +339,32 @@ class ApiClient {
         : null;
     if (status == 429) {
       final int? retrySeconds = int.tryParse(retryAfter?.trim() ?? '');
-      final String defaultMessage = retrySeconds != null && retrySeconds > 0
-          ? 'Bạn đang thao tác quá nhanh. Vui lòng đợi ${retrySeconds}s rồi thử lại.'
-          : 'Bạn đang thao tác quá nhanh. Vui lòng đợi vài giây rồi thử lại.';
+      final Map<String, Object?> params =
+          retrySeconds != null && retrySeconds > 0
+          ? <String, Object?>{'seconds': retrySeconds}
+          : const <String, Object?>{};
+      final String rateKey = retrySeconds != null && retrySeconds > 0
+          ? L10nKeys.errorsApiRateLimitedSeconds
+          : L10nKeys.errorsApiRateLimited;
+      final String defaultMessage = AppLocalizations.current.tr(
+        rateKey,
+        args: params,
+      );
       return ApiFailure(
         message ?? defaultMessage,
         status: 429,
         code: 'RATE_LIMITED',
+        params: params,
+        l10nKey: message == null ? rateKey : null,
       );
     }
     return ApiFailure(
-      message ?? 'Không thể xử lý yêu cầu. Vui lòng thử lại.',
+      message ?? AppLocalizations.current.tr(L10nKeys.errorsApiRequestFailed),
       status: status,
       code: error is Map
           ? error['code']?.toString() ?? 'API_ERROR'
           : 'API_ERROR',
+      l10nKey: message == null ? L10nKeys.errorsApiRequestFailed : null,
     );
   }
 
@@ -353,9 +384,10 @@ class ApiClient {
 
   void _checkSession(int epoch) {
     if (epoch != _sessionEpoch) {
-      throw const ApiFailure(
-        'Phiên đăng nhập đã thay đổi.',
+      throw ApiFailure(
+        AppLocalizations.current.tr(L10nKeys.errorsApiSessionChanged),
         code: 'AUTH_SESSION_CHANGED',
+        l10nKey: L10nKeys.errorsApiSessionChanged,
       );
     }
   }
@@ -366,13 +398,23 @@ class ApiClient {
       _checkSession(epoch);
       accessToken = token;
       if (accessToken == null || accessToken!.isEmpty) {
-        throw const ApiFailure('Vui lòng đăng nhập lại.', status: 401);
+        throw ApiFailure(
+          AppLocalizations.current.tr(L10nKeys.errorsApiUnauthorized),
+          status: 401,
+          code: 'UNAUTHORIZED',
+          l10nKey: L10nKeys.errorsApiUnauthorized,
+        );
       }
       return;
     }
     final token = await store.read();
     if (token == null) {
-      throw const ApiFailure('Vui lòng đăng nhập lại.', status: 401);
+      throw ApiFailure(
+        AppLocalizations.current.tr(L10nKeys.errorsApiUnauthorized),
+        status: 401,
+        code: 'UNAUTHORIZED',
+        l10nKey: L10nKeys.errorsApiUnauthorized,
+      );
     }
     final tokens = await request(
       'POST',

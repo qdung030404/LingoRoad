@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_borders.dart';
@@ -32,14 +33,14 @@ class LearningHistoryPage extends StatefulWidget {
 
 class _LearningHistoryPageState extends State<LearningHistoryPage> {
   static const _maxSelection = 100;
-  static const List<(String key, String label)> _skillFilters = [
-    ('ALL', 'Tất cả'),
-    ('READING', 'Đọc'),
-    ('LISTENING', 'Nghe'),
-    ('GRAMMAR', 'Ngữ pháp'),
-    ('VOCABULARY', 'Từ vựng'),
-    ('SPEAKING', 'Nói AI'),
-    ('WRITING', 'Viết AI'),
+  static const List<(String key, String labelKey)> _skillFilters = [
+    ('ALL', 'learning.history.filterAll'),
+    ('READING', 'learning.history.filterReading'),
+    ('LISTENING', 'learning.history.filterListening'),
+    ('GRAMMAR', 'learning.history.filterGrammar'),
+    ('VOCABULARY', 'learning.history.filterVocabulary'),
+    ('SPEAKING', 'learning.history.filterSpeaking'),
+    ('WRITING', 'learning.history.filterWriting'),
   ];
   final items = <Json>[];
   final _selected = <String>{};
@@ -79,7 +80,9 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
     } catch (e) {
       if (mounted && widget.controller.active && epoch == _epoch) {
         setState(
-          () => error = e is ApiFailure ? e.message : 'Không tải được lịch sử.',
+          () => error = e is ApiFailure
+              ? e.message
+              : context.tr('learning.history.loadFailed'),
         );
       }
     } finally {
@@ -142,7 +145,7 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
           content: Text(
             e is ApiFailure
                 ? e.message
-                : 'Chưa xóa được lượt học. Hãy thử lại.',
+                : context.tr('learning.history.hideFailed'),
           ),
         ),
       );
@@ -157,9 +160,9 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
         ? Duration.zero
         : const Duration(milliseconds: 180);
     final title = switch (widget.kind) {
-      'LISTENING' => 'Lịch sử luyện nghe',
-      'READING' => 'Lịch sử luyện đọc',
-      _ => 'Lịch sử học tập',
+      'LISTENING' => context.tr('learning.history.listeningTitle'),
+      'READING' => context.tr('learning.history.readingTitle'),
+      _ => context.tr('learning.history.title'),
     };
     final bool showFilters =
         widget.kind == null &&
@@ -249,7 +252,7 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
                     .toDouble() *
                 2,
         leading: IconButton(
-          tooltip: 'Quay lại',
+          tooltip: context.tr('learning.history.backTooltip'),
           onPressed: _hiding ? null : () => Navigator.maybePop(context),
           icon: const HistoryIcon(HistoryIcon.back),
         ),
@@ -293,7 +296,7 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
                         if (i > 0) AppSpacing.gapW6,
                         ChoiceChip(
                           key: ValueKey('fullHistoryFilter_${_skillFilters[i].$1}'),
-                          label: Text(_skillFilters[i].$2),
+                          label: Text(context.tr(_skillFilters[i].$2)),
                           showCheckmark: false,
                           selected: _selectedSkill == _skillFilters[i].$1,
                           onSelected: _selecting
@@ -336,14 +339,14 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
                 ),
               if (loading) const Center(child: CircularProgressIndicator()),
               if (!loading && error == null && visibleEntries.isEmpty)
-                learningBody('Chưa có lượt học nào trong lịch sử.'),
+                learningBody(context.tr('learning.history.empty')),
               if (!loading &&
                   hasMore &&
                   lessonFilterActive &&
                   items.isNotEmpty)
                 TextButton(
                   onPressed: _hiding ? null : load,
-                  child: const Text('Xem thêm'),
+                  child: Text(context.tr('learning.history.loadMore')),
                 ),
             ],
           ),
@@ -362,8 +365,14 @@ class _LearningHistoryPageState extends State<LearningHistoryPage> {
         !_hiding && completed && (selected || _selected.length < _maxSelection);
     final result = item['result'] as Map?;
     final score = completed
-        ? '${result?['correctCount']}/${result?['totalQuestions']} câu đúng'
-        : 'Đang học · Tiếp tục';
+        ? context.tr(
+            'learning.history.correctCount',
+            args: {
+              'correct': result?['correctCount'],
+              'total': result?['totalQuestions'],
+            },
+          )
+        : context.tr('learning.history.inProgressContinue');
     return AnimatedContainer(
       key: ValueKey('learning-history-$id'),
       duration: duration,

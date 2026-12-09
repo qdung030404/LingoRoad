@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/config/app_config.dart';
+import '../core/l10n/app_localizations.dart';
+import '../core/l10n/l10n_keys.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
 import '../core/theme/app_spacing.dart';
@@ -471,7 +473,7 @@ Future<void> showZoomableIllustrationDialog(
               children: [
                 Expanded(
                   child: Text(
-                    title ?? 'Quan sát tranh',
+                    title ?? dialogContext.tr(L10nKeys.commonSharedObserveImage),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.custom(
@@ -482,7 +484,9 @@ Future<void> showZoomableIllustrationDialog(
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Đóng ảnh phóng to',
+                  tooltip: dialogContext.tr(
+                    L10nKeys.commonSharedCloseZoomImage,
+                  ),
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   icon: const Icon(Icons.close_rounded, color: AppColors.white),
                 ),
@@ -502,7 +506,11 @@ Future<void> showZoomableIllustrationDialog(
                 width: double.infinity,
                 fit: BoxFit.contain,
                 backgroundColor: AppColors.transparent,
-                semanticLabel: title ?? 'Ảnh minh họa phóng to',
+                semanticLabel:
+                    title ??
+                    dialogContext.tr(
+                      L10nKeys.commonSharedZoomedImageSemantic,
+                    ),
               ),
             ),
           ),
@@ -514,7 +522,7 @@ Future<void> showZoomableIllustrationDialog(
               AppSpacing.s14,
             ),
             child: Text(
-              caption ?? 'Chụm hoặc kéo để phóng to chi tiết trong tranh.',
+              caption ?? dialogContext.tr(L10nKeys.commonSharedPinchOrDragHint),
               textAlign: TextAlign.center,
               style: AppTextStyles.custom(
                 color: AppColors.white70,

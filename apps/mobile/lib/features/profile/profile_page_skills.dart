@@ -36,7 +36,7 @@ class _SkillsSection extends StatelessWidget {
   final VoidCallback onRetakePlacement;
   final bool showRetakeButton;
 
-  List<_SkillDisplay> _buildSkills() {
+  List<_SkillDisplay> _buildSkills(BuildContext context) {
     final readSrc = readingSnap?['source'] as String?;
     final readLvl = readingSnap?['cefrLevel'] as String?;
     final placeRead =
@@ -51,49 +51,52 @@ class _SkillsSection extends StatelessWidget {
         ? (placeRead ?? (readSrc == 'PLACEMENT' ? readLvl : null) ?? placementCefr!)
         : null;
     final readingSource = readingAdaptive
-        ? 'Cập nhật từ bài học'
+        ? context.tr('profile.skills.sourceAdaptive')
         : hasPlacement
-        ? 'Từ kết quả đầu vào'
-        : 'Chưa đánh giá';
+        ? context.tr('profile.skills.sourcePlacement')
+        : context.tr('profile.skills.sourceUnassessed');
 
     final String? listeningLevel =
         hasPlacement ? (placeListen ?? placementCefr!) : null;
-    final listeningSource =
-        hasPlacement ? 'Từ kết quả đầu vào' : 'Chưa đánh giá';
+    final listeningSource = hasPlacement
+        ? context.tr('profile.skills.sourcePlacement')
+        : context.tr('profile.skills.sourceUnassessed');
 
     final String? grammarLevel = hasPlacement ? placementCefr! : null;
-    final grammarSource =
-        hasPlacement ? 'Từ kết quả đầu vào' : 'Chưa đánh giá';
+    final grammarSource = hasPlacement
+        ? context.tr('profile.skills.sourcePlacement')
+        : context.tr('profile.skills.sourceUnassessed');
 
     final String? vocabLevel = hasPlacement ? placementCefr! : null;
-    final vocabSource =
-        hasPlacement ? 'Từ kết quả đầu vào' : 'Chưa đánh giá';
+    final vocabSource = hasPlacement
+        ? context.tr('profile.skills.sourcePlacement')
+        : context.tr('profile.skills.sourceUnassessed');
 
     return [
       _SkillDisplay(
         kind: 'READING',
-        title: 'Đọc hiểu',
+        title: context.tr('profile.skills.reading'),
         level: readingLevel,
         sourceText: readingSource,
         isAdaptive: readingAdaptive,
       ),
       _SkillDisplay(
         kind: 'LISTENING',
-        title: 'Nghe hiểu',
+        title: context.tr('profile.skills.listening'),
         level: listeningLevel,
         sourceText: listeningSource,
         isAdaptive: false,
       ),
       _SkillDisplay(
         kind: 'GRAMMAR',
-        title: 'Ngữ pháp',
+        title: context.tr('profile.skills.grammar'),
         level: grammarLevel,
         sourceText: grammarSource,
         isAdaptive: false,
       ),
       _SkillDisplay(
         kind: 'VOCABULARY',
-        title: 'Từ vựng',
+        title: context.tr('profile.skills.vocabulary'),
         level: vocabLevel,
         sourceText: vocabSource,
         isAdaptive: false,
@@ -103,13 +106,13 @@ class _SkillsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final skills = _buildSkills();
+    final skills = _buildSkills(context);
     return Column(
       key: const Key('profileSkillsCard'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Theo kỹ năng',
+          context.tr('profile.skills.sectionTitle'),
           style: designHeading(
             17,
             color: ProfilePalette.ink,
@@ -140,7 +143,7 @@ class _SkillsSection extends StatelessWidget {
               ),
               onPressed: onRetakePlacement,
               child: Text(
-                'Đánh giá lại',
+                context.tr('profile.cefr.retakePlacement'),
                 style: designText(
                   14.5,
                   weight: FontWeight.w600,

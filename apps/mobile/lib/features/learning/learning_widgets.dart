@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
@@ -57,7 +58,7 @@ class PreviewSurface extends StatelessWidget {
                 child: Material(
                   color: AppColors.transparent,
                   child: Text(
-                    'Dữ liệu mẫu',
+                    context.tr('learning.widgets.sampleData'),
                     style: designText(10, color: AppColors.grey800),
                   ),
                 ),
@@ -201,11 +202,11 @@ class PreviewToolbar extends StatelessWidget {
     this.onBack,
     required this.onNext,
     this.onGrid,
-    this.nextLabel = 'Tiếp theo',
+    this.nextLabel,
   });
   final int index, total;
   final VoidCallback? onBack, onNext, onGrid;
-  final String nextLabel;
+  final String? nextLabel;
   @override
   Widget build(BuildContext context) => Row(
     children: [
@@ -229,7 +230,13 @@ class PreviewToolbar extends StatelessWidget {
           isSecondary: true,
           onPressed:
               onGrid ??
-              () => previewMessage(context, 'Câu ${index + 1} trên $total'),
+              () => previewMessage(
+                context,
+                context.tr(
+                  'learning.widgets.questionOfTotal',
+                  args: {'index': index + 1, 'total': total},
+                ),
+              ),
           borderRadius: AppRadius.tagRadius,
           icon: const FigmaAsset(
             'vocabulary-word/imgVuesaxBoldCategory',
@@ -241,7 +248,7 @@ class PreviewToolbar extends StatelessWidget {
       Expanded(
         child: CustomAppButton(
           key: const Key('previewNext'),
-          text: nextLabel,
+          text: nextLabel ?? context.tr('learning.widgets.next'),
           onPressed: onNext,
           borderRadius: AppRadius.tagRadius,
         ),
@@ -529,7 +536,10 @@ class LearningResultQuestionCard extends StatelessWidget {
                   border: AppBorders.outline,
                 ),
                 child: Text(
-                  'Câu ${index + 1}',
+                  context.tr(
+                    'learning.widgets.questionNumber',
+                    args: {'number': index + 1},
+                  ),
                   style: designText(
                     12,
                     weight: FontWeight.w600,
@@ -540,7 +550,9 @@ class LearningResultQuestionCard extends StatelessWidget {
               const Spacer(),
               if (checked)
                 _FeedbackStatusPill(
-                  label: isCorrect ? 'Chính xác' : 'Chưa chính xác',
+                  label: isCorrect
+                      ? context.tr('learning.widgets.statusCorrect')
+                      : context.tr('learning.widgets.statusIncorrect'),
                   backgroundColor: isCorrect
                       ? AppColors.primary25
                       : AppColors.error0,
@@ -555,8 +567,8 @@ class LearningResultQuestionCard extends StatelessWidget {
                       : Icons.cancel_rounded,
                 )
               else
-                const _FeedbackStatusPill(
-                  label: 'Chưa trả lời',
+                _FeedbackStatusPill(
+                  label: context.tr('learning.widgets.statusUnanswered'),
                   backgroundColor: AppColors.grey50,
                   borderColor: AppColors.grey200,
                   textColor: AppColors.grey600,
@@ -682,7 +694,9 @@ class _ReviewOptionRow extends StatelessWidget {
           if (correct || wrongChoice) ...[
             AppSpacing.gapW8,
             Text(
-              correct ? 'Đáp án' : 'Bạn chọn',
+              correct
+                  ? context.tr('learning.widgets.correctOptionTag')
+                  : context.tr('learning.widgets.chosenOptionTag'),
               style: designText(12, weight: FontWeight.w600, color: tone),
             ),
           ],

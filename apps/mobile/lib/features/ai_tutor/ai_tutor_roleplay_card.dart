@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -20,11 +21,27 @@ class TutorRoleplayScenarioChoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const items = <(String, String, IconData)>[
-      ('HOTEL_CHECKIN', 'Nhận phòng khách sạn', Icons.hotel_outlined),
-      ('JOB_INTERVIEW', 'Phỏng vấn xin việc', Icons.work_outline_rounded),
-      ('RESTAURANT_ORDER', 'Gọi món nhà hàng', Icons.restaurant_outlined),
-      ('OFFICE_MEETING', 'Trao đổi đồng nghiệp', Icons.groups_outlined),
+    final items = <(String, String, IconData)>[
+      (
+        'HOTEL_CHECKIN',
+        context.tr('ai_tutor.roleplay.scenarioHotel'),
+        Icons.hotel_outlined,
+      ),
+      (
+        'JOB_INTERVIEW',
+        context.tr('ai_tutor.roleplay.scenarioInterview'),
+        Icons.work_outline_rounded,
+      ),
+      (
+        'RESTAURANT_ORDER',
+        context.tr('ai_tutor.roleplay.scenarioRestaurant'),
+        Icons.restaurant_outlined,
+      ),
+      (
+        'OFFICE_MEETING',
+        context.tr('ai_tutor.roleplay.scenarioMeeting'),
+        Icons.groups_outlined,
+      ),
     ];
     return Padding(
       padding: AppSpacing.top8,
@@ -142,12 +159,18 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
                 children: [
                   if (card.correctionVi.trim().isNotEmpty)
                     Text(
-                      'Góp ý nhẹ: ${card.correctionVi}',
+                      context.tr(
+                        'ai_tutor.roleplay.gentleCorrection',
+                        args: {'correction': card.correctionVi},
+                      ),
                       style: designText(12.5, color: AppColors.grey900),
                     ),
                   if (card.betterEn.trim().isNotEmpty)
                     ContextualLookupText.plain(
-                      'Gợi ý chuẩn hơn: "${card.betterEn}"',
+                      context.tr(
+                        'ai_tutor.roleplay.betterSuggestion',
+                        args: {'better': card.betterEn},
+                      ),
                       style: designText(
                         12.5,
                         weight: FontWeight.w700,
@@ -194,7 +217,9 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
                     onTap: () =>
                         setState(() => _showTranslation = !_showTranslation),
                     child: Text(
-                      _showTranslation ? 'Ẩn dịch nghĩa' : 'Xem dịch nghĩa',
+                      _showTranslation
+                          ? context.tr('ai_tutor.roleplay.hideTranslation')
+                          : context.tr('ai_tutor.roleplay.showTranslation'),
                       style: designText(
                         12,
                         weight: FontWeight.w600,
@@ -223,7 +248,7 @@ class _TutorRoleplayCardViewState extends State<TutorRoleplayCardView> {
               widget.onSendReply != null) ...[
             AppSpacing.gapSm,
             Text(
-              'Gợi ý đáp lại nhanh (hoặc tự gõ vào ô chat):',
+              context.tr('ai_tutor.roleplay.suggestedRepliesHint'),
               style: designText(12, color: AppColors.grey600),
             ),
             AppSpacing.gapH6,

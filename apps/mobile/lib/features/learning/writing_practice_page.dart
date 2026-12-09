@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -30,44 +31,66 @@ part 'writing_practice_sheets.dart';
 
 const _cefrOrder = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
-const _writingFilterOptions = <(String id, String label)>[
-  ('ALL', 'Tất cả dạng'),
-  (WritingPracticeItem.categoryMessageNote, 'Tin nhắn & Ghi chú'),
-  (WritingPracticeItem.categoryLetterEmail, 'Thư & Email'),
-  (WritingPracticeItem.categoryStoryDiary, 'Nhật ký & Kể chuyện'),
-  (WritingPracticeItem.categoryReviewArticle, 'Đánh giá & Blog'),
-  (WritingPracticeItem.categoryReportProposal, 'Báo cáo & Đề xuất'),
-  (WritingPracticeItem.categoryEssay, 'Bài luận'),
+const _writingFilterOptions = <(String id, String labelKey)>[
+  ('ALL', 'learning.writing.practice.filter_all'),
+  (
+    WritingPracticeItem.categoryMessageNote,
+    'learning.writing.practice.category_message_note',
+  ),
+  (
+    WritingPracticeItem.categoryLetterEmail,
+    'learning.writing.practice.category_letter_email',
+  ),
+  (
+    WritingPracticeItem.categoryStoryDiary,
+    'learning.writing.practice.category_story_diary',
+  ),
+  (
+    WritingPracticeItem.categoryReviewArticle,
+    'learning.writing.practice.category_review_article',
+  ),
+  (
+    WritingPracticeItem.categoryReportProposal,
+    'learning.writing.practice.category_report_proposal',
+  ),
+  (
+    WritingPracticeItem.categoryEssay,
+    'learning.writing.practice.category_essay',
+  ),
 ];
 
 const _customCategoryOptions =
-    <(String category, String skillCode, String label)>[
+    <(String category, String skillCode, String labelKey)>[
       (
         WritingPracticeItem.categoryMessageNote,
         'writing.message_postcard',
-        'Tin nhắn & Ghi chú',
+        'learning.writing.practice.category_message_note',
       ),
       (
         WritingPracticeItem.categoryLetterEmail,
         'writing.transactional_letter',
-        'Thư & Email',
+        'learning.writing.practice.category_letter_email',
       ),
       (
         WritingPracticeItem.categoryStoryDiary,
         'writing.story_experience',
-        'Nhật ký & Kể chuyện',
+        'learning.writing.practice.category_story_diary',
       ),
       (
         WritingPracticeItem.categoryReviewArticle,
         'writing.review_article',
-        'Đánh giá & Blog',
+        'learning.writing.practice.category_review_article',
       ),
       (
         WritingPracticeItem.categoryReportProposal,
         'writing.report_proposal',
-        'Báo cáo & Đề xuất',
+        'learning.writing.practice.category_report_proposal',
       ),
-      (WritingPracticeItem.categoryEssay, 'writing.opinion_essay', 'Bài luận'),
+      (
+        WritingPracticeItem.categoryEssay,
+        'writing.opinion_essay',
+        'learning.writing.practice.category_essay',
+      ),
     ];
 
 int _compareCefr(String a, String b) {
@@ -440,8 +463,16 @@ ReconciledWritingProgress reconcileWritingProgress({
       id: key,
       skillCode: 'writing.custom',
       cefrLevel: _cefrOrder.contains(cefr) ? cefr : 'A1',
-      title: isCustom ? 'Đề viết tự chọn' : 'Bài luyện viết AI',
-      prompt: 'Chủ đề luyện viết đã thực hiện trên thiết bị.',
+      title: isCustom
+          ? AppLocalizations.current.tr(
+              'learning.writing.practice.fallback_custom_title',
+            )
+          : AppLocalizations.current.tr(
+              'learning.writing.practice.fallback_ai_title',
+            ),
+      prompt: AppLocalizations.current.tr(
+        'learning.writing.practice.fallback_prompt_desc',
+      ),
       isCustomPrompt: isCustom,
     );
     final safeIndex = math.max(2, extraIdx++);
@@ -545,7 +576,7 @@ class WritingPracticeListPage extends StatelessWidget {
     showSampleLabel: false,
     child: FigmaPage(
       titleStyle: designHeading(18),
-      title: 'Đề Luyện Viết (CEFR)',
+      title: context.tr('learning.writing.practice.list_page_title'),
       child: ListView(
         padding: AppSpacing.symmetric(horizontal: AppSpacing.horizontal(context), vertical: AppSpacing.md),
         children: [

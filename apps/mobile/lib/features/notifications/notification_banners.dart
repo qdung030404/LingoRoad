@@ -1,4 +1,5 @@
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'notification_models.dart';
 
 InAppBannerMessage buildDailyGoalMetBanner({
@@ -6,11 +7,15 @@ InAppBannerMessage buildDailyGoalMetBanner({
   int? dailyGoalMinutes,
 }) {
   final minutes = dailyGoalMinutes ?? 10;
+  final l10n = AppLocalizations.current;
   return InAppBannerMessage(
     dedupeKey: 'daily_goal_met:$date',
     type: AppNotificationType.dailyGoalMet,
-    title: 'Hoàn thành mục tiêu hôm nay!',
-    body: 'Bạn đã đạt $minutes phút học tập hôm nay. Chạm để xem lộ trình.',
+    title: l10n.tr('notifications.banners.dailyGoalMetTitle'),
+    body: l10n.tr(
+      'notifications.banners.dailyGoalMetBody',
+      args: <String, Object?>{'minutes': minutes},
+    ),
     targetType: AppNotificationTargetType.dailyPlan,
     targetPayload: {'date': date},
   );
@@ -25,20 +30,36 @@ InAppBannerMessage buildSkillLevelChangedBanner({
   final direction = levelChange['direction']?.toString() ?? 'UP';
   final isUp = direction == 'UP';
   final kind = levelChange['kind']?.toString() ?? 'READING';
+  final l10n = AppLocalizations.current;
   final kindLabel = switch (kind) {
-    'READING' => 'Đọc hiểu',
-    'LISTENING' => 'Nghe hiểu',
-    'GRAMMAR' => 'Ngữ pháp',
-    'VOCABULARY' => 'Từ vựng',
-    _ => 'Kỹ năng',
+    'READING' => l10n.tr('notifications.banners.skillReading'),
+    'LISTENING' => l10n.tr('notifications.banners.skillListening'),
+    'GRAMMAR' => l10n.tr('notifications.banners.skillGrammar'),
+    'VOCABULARY' => l10n.tr('notifications.banners.skillVocabulary'),
+    _ => l10n.tr('notifications.banners.skillDefault'),
   };
   return InAppBannerMessage(
     dedupeKey: 'skill_level:$attemptId',
     type: AppNotificationType.skillLevelChanged,
-    title: isUp ? 'Thăng hạng $kindLabel $to!' : 'Điều chỉnh mức $kindLabel',
+    title: isUp
+        ? l10n.tr(
+            'notifications.banners.skillLevelUpTitle',
+            args: <String, Object?>{'skill': kindLabel, 'to': to},
+          )
+        : l10n.tr(
+            'notifications.banners.skillLevelAdjustTitle',
+            args: <String, Object?>{'skill': kindLabel},
+          ),
     body: from.isNotEmpty && to.isNotEmpty
-        ? 'Mức đề xuất $kindLabel vừa chuyển từ $from sang $to.'
-        : 'Mức luyện tập đề xuất của bạn vừa được cập nhật.',
+        ? l10n.tr(
+            'notifications.banners.skillLevelChangedBody',
+            args: <String, Object?>{
+              'skill': kindLabel,
+              'from': from,
+              'to': to,
+            },
+          )
+        : l10n.tr('notifications.banners.skillLevelUpdatedBody'),
     targetType: AppNotificationTargetType.profile,
     targetPayload: Map<String, dynamic>.from(levelChange),
   );
@@ -49,11 +70,18 @@ InAppBannerMessage buildLevelUpReadyBanner({
 }) {
   final fromCefr = levelUpReady['fromCefr']?.toString() ?? '';
   final toCefr = levelUpReady['toCefr']?.toString() ?? '';
+  final l10n = AppLocalizations.current;
   return InAppBannerMessage(
     dedupeKey: 'level_up_ready:$fromCefr:$toCefr',
     type: AppNotificationType.levelUpReady,
-    title: 'Sẵn sàng nâng bậc $toCefr!',
-    body: 'Bạn đã đạt ≥ 80% bài học bậc $fromCefr. Chạm để bắt đầu đánh giá 4 kỹ năng.',
+    title: l10n.tr(
+      'notifications.banners.levelUpReadyTitle',
+      args: <String, Object?>{'toCefr': toCefr},
+    ),
+    body: l10n.tr(
+      'notifications.banners.levelUpReadyBody',
+      args: <String, Object?>{'fromCefr': fromCefr},
+    ),
     targetType: AppNotificationTargetType.levelUp,
     targetPayload: Map<String, dynamic>.from(levelUpReady),
   );

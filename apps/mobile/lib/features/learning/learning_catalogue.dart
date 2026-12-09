@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
@@ -16,12 +17,14 @@ import 'learning_widgets.dart';
 import 'practice_item_card.dart';
 
 String learningKindLabel(String kind) => switch (kind) {
-  'GRAMMAR' => 'Ngữ pháp',
-  'VOCABULARY' => 'Từ vựng',
-  'READING' => 'Đọc',
-  'LISTENING' => 'Nghe',
-  'SPEAKING' => 'Nói',
-  'WRITING' => 'Viết',
+  'GRAMMAR' => AppLocalizations.current.tr('learning.catalogue.kindGrammar'),
+  'VOCABULARY' => AppLocalizations.current.tr(
+    'learning.catalogue.kindVocabulary',
+  ),
+  'READING' => AppLocalizations.current.tr('learning.catalogue.kindReading'),
+  'LISTENING' => AppLocalizations.current.tr('learning.catalogue.kindListening'),
+  'SPEAKING' => AppLocalizations.current.tr('learning.catalogue.kindSpeaking'),
+  'WRITING' => AppLocalizations.current.tr('learning.catalogue.kindWriting'),
   _ => kind,
 };
 
@@ -198,10 +201,16 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
                   runSpacing: 8,
                   children: [
                     LearningPill(learningKindLabel(lesson.kind), small: true),
-                    LearningPill('${lesson.minutes} phút', small: true),
+                    LearningPill(
+                      context.tr(
+                        'learning.catalogue.minutes',
+                        args: {'count': lesson.minutes},
+                      ),
+                      small: true,
+                    ),
                     if (lesson.state == 'COMPLETED')
-                      const LearningPill(
-                        'Hoàn thành',
+                      LearningPill(
+                        context.tr('learning.catalogue.completed'),
                         small: true,
                         selected: true,
                       ),
@@ -209,7 +218,13 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
                 ),
                 if (lesson.json['latestResult'] case final Map result)
                   learningBody(
-                    'Lần gần nhất: ${result['correctCount']}/${result['totalQuestions']} câu đúng',
+                    context.tr(
+                      'learning.catalogue.latestResult',
+                      args: {
+                        'correct': result['correctCount'],
+                        'total': result['totalQuestions'],
+                      },
+                    ),
                     size: 14,
                   ),
               ],
@@ -311,7 +326,7 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
               PracticeFilterIconButton(
                 key: const ValueKey('practice-history'),
                 icon: Icons.history_rounded,
-                tooltip: 'Lịch sử làm bài',
+                tooltip: context.tr('learning.catalogue.historyTooltip'),
                 onPressed: openHistory,
               ),
           ],
@@ -334,7 +349,10 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
               key: const ValueKey('practice-catalogue-load-more'),
               onPressed: _loadMore,
               child: Text(
-                'Xem thêm (${visible.length - displayed.length} bài)',
+                context.tr(
+                  'learning.catalogue.loadMoreCount',
+                  args: {'count': visible.length - displayed.length},
+                ),
                 style: designText(
                   14,
                   weight: FontWeight.w600,
@@ -350,27 +368,30 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
           !controller.loading &&
           controller.catalogueError == null &&
           controller.error == null)
-        learningBody('Chưa có bài học được xuất bản.'),
+        learningBody(context.tr('learning.catalogue.noPublishedLessons')),
       if (allKindLessons.isNotEmpty &&
           lessons.isEmpty &&
           hasPreviousLessons) ...[
         learningBody(
-          'Chưa có bài học từ bậc ${widget.placementCefr} trở lên. Nhấn "Xem các bậc trước đó" để ôn lại.',
+          context.tr(
+            'learning.catalogue.noLessonsAboveLevel',
+            args: {'level': widget.placementCefr ?? ''},
+          ),
         ),
         AppSpacing.gapSm,
       ],
       if ((isListening || isReading) && lessons.isNotEmpty && visible.isEmpty)
         learningBody(
           isReading
-              ? 'Chưa có bài đọc ở cấp độ này.'
-              : 'Chưa có bài nghe ở cấp độ này.',
+              ? context.tr('learning.catalogue.noReadingAtLevel')
+              : context.tr('learning.catalogue.noListeningAtLevel'),
         ),
       if (hasPreviousLessons && widget.onTogglePreviousLevels != null)
         CustomAppButton(
           key: const Key('catalogueTogglePreviousLevels'),
           text: widget.showPreviousLevels
-              ? 'Ẩn các bậc trước đó'
-              : 'Xem các bậc trước đó',
+              ? context.tr('learning.catalogue.hidePreviousLevels')
+              : context.tr('learning.catalogue.showPreviousLevels'),
           isSecondary: true,
           onPressed: widget.onTogglePreviousLevels,
         ),
@@ -462,7 +483,9 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
   Widget _practiceLessonCard(LearningLesson lesson, {required bool isReading}) {
     final complete = lesson.state == 'COMPLETED';
     final inProgress = lesson.state == 'IN_PROGRESS';
-    final levelBadge = lesson.cefrLevel ?? (isReading ? 'Đọc' : null);
+    final levelBadge =
+        lesson.cefrLevel ??
+        (isReading ? context.tr('learning.catalogue.kindReading') : null);
     return PracticeItemCard(
       inkKey: ValueKey('learning-lesson-${lesson.id}'),
       title: lesson.title,
@@ -480,14 +503,17 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
           openLearningLesson(context, widget.controller, lessonId: lesson.id),
       pills: [
         if (inProgress)
-          const LearningPill(
-            'Đang học',
+          LearningPill(
+            context.tr('learning.catalogue.inProgress'),
             small: true,
             fill: AppColors.warning0,
             color: AppColors.amber550,
           ),
         LearningPill(
-          '${lesson.minutes} phút',
+          context.tr(
+            'learning.catalogue.minutes',
+            args: {'count': lesson.minutes},
+          ),
           small: true,
           icon: const FigmaAsset('practice/imgVuesaxLinearTimer', size: 18),
         ),
@@ -500,7 +526,13 @@ class _LearningCatalogueState extends State<LearningCatalogue> {
           ),
         if (lesson.json['latestResult'] case final Map result)
           LearningPill(
-            '${result['correctCount']}/${result['totalQuestions']} câu đúng',
+            context.tr(
+              'learning.catalogue.correctCount',
+              args: {
+                'correct': result['correctCount'],
+                'total': result['totalQuestions'],
+              },
+            ),
             small: true,
             color: AppColors.grey800,
           ),
@@ -520,7 +552,10 @@ class LearningError extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(message, style: designText(14, color: AppColors.grey800)),
-        TextButton(onPressed: retry, child: const Text('Thử lại')),
+        TextButton(
+          onPressed: retry,
+          child: Text(context.tr('learning.catalogue.retry')),
+        ),
       ],
     ),
   );

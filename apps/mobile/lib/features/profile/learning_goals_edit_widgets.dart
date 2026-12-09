@@ -269,7 +269,7 @@ class _ConflictResolutionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Thiết lập vừa thay đổi trên thiết bị khác',
+            context.tr('profile.goals.conflictTitle'),
             style: designText(
               AppTextSizes.base,
               weight: FontWeight.w600,
@@ -278,7 +278,7 @@ class _ConflictResolutionCard extends StatelessWidget {
           ),
           AppSpacing.gapH6,
           Text(
-            'Lựa chọn đang sửa của bạn (trái) khác với bản mới trên máy chủ (phải):',
+            context.tr('profile.goals.conflictSubtitle'),
             style: designText(
               AppTextSizes.base,
               color: ProfilePalette.muted,
@@ -301,7 +301,7 @@ class _ConflictResolutionCard extends StatelessWidget {
           AppSpacing.gapH10,
           CustomAppButton(
             key: const Key('goalsUseServerButton'),
-            text: 'Tải bản mới từ máy chủ',
+            text: context.tr('profile.goals.conflictUseServer'),
             isSecondary: true,
             onPressed: onUseServer,
           ),

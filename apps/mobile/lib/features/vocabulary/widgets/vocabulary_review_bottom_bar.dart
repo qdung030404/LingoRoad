@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/l10n/app_localizations.dart';
 import 'package:mobile/core/theme/app_borders.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_radius.dart';
@@ -49,7 +50,7 @@ class VocabularyReviewBottomBar extends StatelessWidget {
             ),
             child: IconButton(
               key: const Key('vocabularyReviewDetailsBtn'),
-              tooltip: 'Chi tiết lượt ôn',
+              tooltip: context.tr('vocabulary.review.detailsTooltip'),
               onPressed: disabled ? null : onOpenDetails,
               icon: const Icon(
                 Icons.keyboard_arrow_up_rounded,
@@ -90,7 +91,9 @@ class VocabularyReviewBottomBar extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          isFront ? 'Xem nghĩa' : 'Tiếp theo',
+                          isFront
+                              ? context.tr('vocabulary.review.seeMeaning')
+                              : context.tr('vocabulary.review.next'),
                           maxLines: 1,
                           style: designText(
                             17,
@@ -126,7 +129,7 @@ class VocabularyReviewBottomBar extends StatelessWidget {
             ),
             child: IconButton(
               key: const Key('vocabularyReviewAudioBtn'),
-              tooltip: 'Phát âm thanh',
+              tooltip: context.tr('vocabulary.review.playAudioTooltip'),
               onPressed: disabled ? null : onPlayAudio,
               icon: isPlayingAudio
                   ? const SizedBox(

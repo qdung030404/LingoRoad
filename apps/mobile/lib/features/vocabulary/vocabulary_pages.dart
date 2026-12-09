@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -106,9 +107,9 @@ class _VocabularyReviewLauncherPageState
   @override
   Widget build(BuildContext context) {
     if (_loading || _attempt == null) {
-      return const FigmaPage(
-        title: 'Ôn từ vựng',
-        child: Center(child: CircularProgressIndicator()),
+      return FigmaPage(
+        title: context.tr('vocabulary.review.title'),
+        child: const Center(child: CircularProgressIndicator()),
       );
     }
     return VocabularyReviewPage(
@@ -144,23 +145,23 @@ Future<void> openVocabularyReview(
   }
   if (outcome is _ReviewLaunchEmpty) {
     if (scope == 'ALL') {
-      previewMessage(context, 'Bộ từ chưa có từ để ôn.');
+      previewMessage(context, context.tr('vocabulary.review.emptyAllDeck'));
       if (controller.stale) await controller.refresh();
       return;
     }
     final all = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Không còn từ cần ôn'),
-        content: const Text('Bạn có thể ôn lại tất cả từ trong bộ này.'),
+        title: Text(context.tr('vocabulary.review.noMoreToReviewTitle')),
+        content: Text(context.tr('vocabulary.review.noMoreToReviewContent')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Đóng'),
+            child: Text(context.tr('common.actions.close')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ôn tất cả'),
+            child: Text(context.tr('vocabulary.review.reviewAll')),
           ),
         ],
       ),
@@ -243,7 +244,7 @@ class VocabularyHomeSection extends StatelessWidget {
       if (data == null) {
         return LearningCard(
           children: [
-            learningHeading('Từ của tôi', size: 24),
+            learningHeading(context.tr('vocabulary.collection.title'), size: 24),
             if (controller.loading)
               const Center(child: CircularProgressIndicator()),
             if (controller.error != null)
@@ -256,9 +257,9 @@ class VocabularyHomeSection extends StatelessWidget {
       return Column(
         children: [
           if (controller.stale)
-            const Padding(
+            Padding(
               padding: AppSpacing.bottom8,
-              child: Text('Dữ liệu đã lưu · chưa đồng bộ'),
+              child: Text(context.tr('vocabulary.home.staleOffline')),
             ),
           if (controller.error != null)
             LearningError(controller.error!, retry: controller.refresh),
@@ -282,7 +283,7 @@ class VocabularyHomeSection extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Bộ từ gần đây',
+                          context.tr('vocabulary.home.recentDecks'),
                           style: designHeading(
                             14.5,
                             color: ProgressPalette.ink,
@@ -298,7 +299,7 @@ class VocabularyHomeSection extends StatelessWidget {
                             vertical: AppSpacing.xs,
                           ),
                           child: Text(
-                            'Xem tất cả →',
+                            context.tr('vocabulary.home.viewAllArrow'),
                             style: designText(
                               12.5,
                               weight: FontWeight.w700,
@@ -323,7 +324,7 @@ class VocabularyHomeSection extends StatelessWidget {
                       child: Column(
                         children: [
                           Text(
-                            'Chưa có bộ từ nào',
+                            context.tr('vocabulary.home.emptyDecksTitle'),
                             style: designText(
                               AppTextSizes.lg,
                               weight: FontWeight.w700,
@@ -332,7 +333,7 @@ class VocabularyHomeSection extends StatelessWidget {
                           ),
                           AppSpacing.gapH4,
                           Text(
-                            'Bấm Xem tất cả để tạo bộ từ đầu tiên của bạn.',
+                            context.tr('vocabulary.home.emptyDecksSubtitle'),
                             textAlign: TextAlign.center,
                             style: designText(
                               AppTextSizes.md,
@@ -650,11 +651,14 @@ class VocabularyPendingNotice extends StatelessWidget {
     builder: (context, _) => Column(
       children: [
         if (controller.stale)
-          const Text('Đang xem dữ liệu đã lưu · chưa đồng bộ'),
+          Text(context.tr('vocabulary.pending.staleBanner')),
         if (controller.pending != null)
           LearningCard(
             children: [
-              Text(controller.error ?? 'Có thao tác đang chờ xác nhận.'),
+              Text(
+                controller.error ??
+                    context.tr('vocabulary.pending.pendingAction'),
+              ),
               TextButton(
                 onPressed: controller.busy
                     ? null
@@ -679,7 +683,7 @@ class VocabularyPendingNotice extends StatelessWidget {
                           }
                         }
                       },
-                child: const Text('Thử lại thao tác đang chờ'),
+                child: Text(context.tr('vocabulary.pending.retryPending')),
               ),
               if (controller.conflict)
                 TextButton(
@@ -689,7 +693,7 @@ class VocabularyPendingNotice extends StatelessWidget {
                           await controller.resolveConflict();
                           onResolved?.call();
                         },
-                  child: const Text('Bỏ thao tác cũ và tải dữ liệu mới'),
+                  child: Text(context.tr('vocabulary.pending.discardAndReload')),
                 ),
             ],
           ),

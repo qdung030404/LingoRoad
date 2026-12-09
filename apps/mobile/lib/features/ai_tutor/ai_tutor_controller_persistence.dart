@@ -32,7 +32,9 @@ extension AiTutorControllerPersistence on AiTutorController {
       phonetic: detail.phonetic,
       partOfSpeech: detail.partOfSpeech,
       cefr: currentCefr,
-      meaningVi: meaningVi.isNotEmpty ? meaningVi : 'Xem chi tiết từ điển',
+      meaningVi: meaningVi.isNotEmpty
+          ? meaningVi
+          : AppLocalizations.current.tr('ai_tutor.offline.seeDictionaryDetail'),
       exampleEn: exampleSense?.exampleEn.trim() ?? '',
       exampleVi: exampleSense?.exampleVi.trim() ?? '',
     );
@@ -131,9 +133,10 @@ extension AiTutorControllerPersistence on AiTutorController {
         error is! ApiFailure || error.status == null || error.status! >= 502;
     if (!isQuotaExhausted && !isNetworkOrServerDown) return null;
 
+    final l10n = AppLocalizations.current;
     final reasonPrefix = isQuotaExhausted
-        ? 'Bạn đã dùng hết lượt AI hôm nay — chuyển sang Trợ lý ngoại tuyến (0 lượt AI):'
-        : 'Hiện chưa có kết nối máy chủ — chuyển sang Trợ lý ngoại tuyến (0 lượt AI):';
+        ? l10n.tr('ai_tutor.offline.fallbackQuotaExhausted')
+        : l10n.tr('ai_tutor.offline.fallbackServerDown');
 
     if (!looksLikeSentenceQuery(userText) && dict.isInstalled) {
       var detail = await dict.lookupWord(userText);
@@ -153,7 +156,10 @@ extension AiTutorControllerPersistence on AiTutorController {
           isUser: false,
           isOfflineAnswer: true,
           deepAiFollowUpWord: isQuotaExhausted ? null : detail.word,
-          text: '$reasonPrefix\nĐã tra nhanh từ “${detail.word}”.',
+          text: l10n.tr(
+            'ai_tutor.offline.fallbackLookupWord',
+            args: {'reason': reasonPrefix, 'word': detail.word},
+          ),
           vocabCard: _vocabCardFromDictionaryDetail(detail),
         );
       }
@@ -168,14 +174,20 @@ extension AiTutorControllerPersistence on AiTutorController {
         if (translated.translatedText.trim().isNotEmpty) {
           final dirLabel =
               translated.resolvedDirection == DictionaryDirection.viToEn
-                  ? 'Việt → Anh'
-                  : 'Anh → Việt';
+                  ? l10n.tr('ai_tutor.offline.dirViToEn')
+                  : l10n.tr('ai_tutor.offline.dirEnToVi');
           return TutorMessage(
             id: _nextMessageId('a'),
             isUser: false,
             isOfflineAnswer: true,
-            text:
-                '$reasonPrefix\nBản dịch ($dirLabel): ${translated.translatedText}',
+            text: l10n.tr(
+              'ai_tutor.offline.fallbackTranslation',
+              args: {
+                'reason': reasonPrefix,
+                'direction': dirLabel,
+                'text': translated.translatedText,
+              },
+            ),
           );
         }
       } catch (_) {}
@@ -430,7 +442,7 @@ extension AiTutorControllerPersistence on AiTutorController {
         return _clipSafe(singleLine, AiTutorController.maxSessionTitleChars);
       }
     }
-    return 'Đoạn chat mới';
+    return AppLocalizations.current.tr('ai_tutor.history.newChat');
   }
 
   String _historyContentForMessage(TutorMessage m) {

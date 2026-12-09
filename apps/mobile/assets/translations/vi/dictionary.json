@@ -1,0 +1,131 @@
+{
+  "bubble": {
+    "dragToHide": "Kéo vào đây để ẩn từ điển",
+    "openTooltip": "Mở Từ điển ngoại tuyến"
+  },
+  "settings": {
+    "title": "Từ điển ngoại tuyến",
+    "deleteDialogTitle": "Xóa gói từ điển ngoại tuyến?",
+    "deleteDialogBody": "Hành động này sẽ giải phóng {size} bộ nhớ (gồm dữ liệu tra từ & dịch câu) và tắt nút từ điển nổi. Bạn có thể tải lại bất cứ lúc nào.",
+    "cancel": "Hủy",
+    "deleteConfirm": "Xóa gói",
+    "statusDownloading": "Đang tải gói ({percent}%)…",
+    "statusVerifying": "Đang kiểm tra toàn vẹn…",
+    "statusExtracting": "Đang giải nén dữ liệu…",
+    "statusChecking": "Đang kiểm tra gói…",
+    "statusReady": "Anh ↔ Việt · {size}",
+    "statusError": "Tải thất bại · Chạm để thử lại",
+    "statusNotInstalled": "Chạm để tải gói Anh ↔ Việt",
+    "updateBadge": "Cập nhật",
+    "deleteTooltip": "Xóa gói từ điển"
+  },
+  "download": {
+    "title": "Tải gói Từ điển ngoại tuyến",
+    "description": "Tải gói từ điển song chiều Anh ↔ Việt về máy để tra từ đơn và dịch cả câu tức thì không cần hỏi AI hay Internet.",
+    "stageChecking": "Đang kiểm tra gói từ điển…",
+    "stageDownloading": "Đang tải gói từ điển ({percent}%)…",
+    "stageVerifying": "Đang kiểm tra mã toàn vẹn SHA-256…",
+    "stageExtracting": "Đang giải nén cơ sở dữ liệu từ điển…",
+    "downloadSizeLabel": "Dung lượng tải",
+    "uncompressedSizeLabel": "Bộ nhớ sau giải nén",
+    "wordCountLabel": "Kho dữ liệu",
+    "wordCountValue": "{count} từ · Anh ↔ Việt",
+    "cancelDownload": "Hủy tải",
+    "later": "Để sau",
+    "retry": "Thử lại",
+    "downloadAndActivate": "Tải & Kích hoạt"
+  },
+  "sheet": {
+    "title": "Từ điển LingoRoad",
+    "subtitle": "Anh ↔ Việt · Ngoại tuyến, không cần AI",
+    "closeTooltip": "Đóng từ điển",
+    "searchHint": "Tra từ tiếng Anh, tiếng Việt hoặc câu…",
+    "clearSearchTooltip": "Xóa từ khóa"
+  },
+  "mode": {
+    "lookup": "Tra từ",
+    "translate": "Dịch câu"
+  },
+  "direction": {
+    "auto": "Tự động",
+    "enToVi": "Anh → Việt",
+    "viToEn": "Việt → Anh"
+  },
+  "welcome": {
+    "title": "Tra 126.000+ từ & dịch cả câu ngoại tuyến",
+    "subtitle": "Gõ từ tiếng Anh, tiếng Việt có/không dấu để xem IPA & ví dụ, hoặc chuyển sang tab Dịch câu để dịch nguyên đoạn.",
+    "openTranslateBanner": "Muốn dịch cả câu dài? Mở chế độ Dịch câu",
+    "recentTitle": "Tra gần đây",
+    "clearAll": "Xóa tất cả"
+  },
+  "search": {
+    "noResultTitle": "Không tìm thấy “{query}” trong từ điển đơn.",
+    "noResultSubtitle": "Thử kiểm tra chính tả hoặc chuyển sang Dịch câu để dịch cụm từ này.",
+    "translatePhraseButton": "Dịch cụm từ này"
+  },
+  "inlineSentence": {
+    "title": "Bản dịch cả câu (ngoại tuyến)",
+    "openFull": "Mở chế độ Dịch câu & tách từ vựng",
+    "translateOffline": "Dịch cả câu này ngoại tuyến"
+  },
+  "word": {
+    "rootWord": "Từ gốc: {lemma}",
+    "listenPronunciation": "Nghe phát âm"
+  },
+  "detail": {
+    "backToTranslate": "Quay lại bản dịch câu",
+    "backToList": "Quay lại danh sách",
+    "wiktionaryAttribution": "Nguồn: Wiktionary · CC BY-SA 4.0",
+    "askAiWord": "Hỏi AI cách dùng & từ đồng nghĩa",
+    "saving": "Đang lưu…",
+    "savedInDeck": "Đã lưu ({deck})",
+    "saveToDeck": "Lưu vào bộ từ"
+  },
+  "saveDialog": {
+    "title": "Lưu “{word}” vào bộ từ",
+    "defaultDeckTitle": "Từ đã lưu",
+    "defaultDeckSubtitle": "Bộ từ mặc định",
+    "deckWordCount": "{count} từ",
+    "close": "Đóng",
+    "fallbackDeckName": "Bộ từ",
+    "savedFeedback": "Đã lưu vào “{deck}”"
+  },
+  "translate": {
+    "autoVi": "Tự động · Việt",
+    "autoEn": "Tự động · Anh",
+    "langVi": "Tiếng Việt",
+    "langEn": "Tiếng Anh",
+    "sourceVi": "Văn bản tiếng Việt",
+    "sourceEn": "Văn bản tiếng Anh",
+    "sourcePrompt": "Văn bản cần dịch",
+    "inputHint": "Nhập hoặc dán câu tiếng Anh hoặc tiếng Việt…",
+    "paste": "Dán",
+    "translating": "Đang dịch…",
+    "translateButton": "Dịch câu",
+    "errorGeneric": "Không thể dịch câu lúc này. Kiểm tra gói dịch câu và thử lại.",
+    "modelTitle": "Tải gói dịch câu ngoại tuyến (~30 MB)",
+    "modelDescription": "Tải một lần về máy để dịch cả câu Anh ↔ Việt tức thì, không cần AI hay Internet.",
+    "modelDownloading": "Đang tải mô hình dịch câu…",
+    "modelDownloadButton": "Tải mô hình dịch câu ngay",
+    "offlineBadge": "Dịch ngoại tuyến",
+    "listenEnglish": "Nghe tiếng Anh",
+    "copied": "Đã sao chép",
+    "copy": "Sao chép",
+    "swapDirection": "Đảo chiều",
+    "askAiUpgrade": "Nhờ AI nâng cấp & giải thích",
+    "keywordsTitle": "Tra nhanh từ trong câu",
+    "samplesTitle": "Thử dịch nhanh"
+  },
+  "controller": {
+    "cannotConnectServer": "Không thể kết nối máy chủ để kiểm tra gói từ điển.",
+    "invalidManifest": "Thông tin gói từ điển từ máy chủ chưa hợp lệ.",
+    "downloadFailed": "Không tải được gói từ điển. Kiểm tra kết nối mạng và thử lại.",
+    "installFailed": "Cài đặt gói từ điển thất bại. Kiểm tra bộ nhớ trống và thử lại.",
+    "sentenceModelDownloadFailed": "Chưa tải được mô hình dịch câu ngoại tuyến. Kiểm tra kết nối mạng và thử lại.",
+    "sentenceModelUnsupported": "Không thể tải mô hình dịch câu trên thiết bị này.",
+    "sentenceModelRequired": "Cần tải mô hình dịch câu ngoại tuyến (~30 MB) trước khi dịch."
+  },
+  "translator": {
+    "unsupportedPlatform": "Dịch câu ngoại tuyến chỉ hỗ trợ trên thiết bị Android và iOS."
+  }
+}

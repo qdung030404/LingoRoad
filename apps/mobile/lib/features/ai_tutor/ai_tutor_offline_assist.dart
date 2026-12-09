@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -142,8 +143,7 @@ class _AiTutorInputOfflineAssistBarState
     } catch (_) {
       if (mounted) {
         setState(
-          () => _draftError =
-              'Chưa tải được gói dịch nháp ngoại tuyến. Thử lại sau nhé.',
+          () => _draftError = context.tr('ai_tutor.offlineAssist.draftError'),
         );
       }
     } finally {
@@ -279,7 +279,7 @@ class _AiTutorInputOfflineAssistBarState
               AppSpacing.gapW6,
               Expanded(
                 child: Text(
-                  'Đang gõ tiếng Việt trong lượt Roleplay',
+                  context.tr('ai_tutor.offlineAssist.roleplayVietnameseTyping'),
                   style: designText(
                     12,
                     weight: FontWeight.w600,
@@ -301,10 +301,14 @@ class _AiTutorInputOfflineAssistBarState
                     padding: AppSpacing.pillMdPadding,
                     child: Text(
                       _translatingDraft
-                          ? 'Đang dịch…'
+                          ? context.tr('ai_tutor.offlineAssist.translating')
                           : (dict.sentenceModelReady
-                                ? 'Dịch nháp sang Anh (0 lượt)'
-                                : 'Tải & dịch nháp (~30 MB)'),
+                                ? context.tr(
+                                    'ai_tutor.offlineAssist.translateDraft',
+                                  )
+                                : context.tr(
+                                    'ai_tutor.offlineAssist.downloadAndTranslate',
+                                  )),
                       style: designText(
                         11.5,
                         weight: FontWeight.w700,
@@ -407,7 +411,7 @@ class _AiTutorOfflineKeywordStripState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Chạm từ để tra nhanh ngoại tuyến:',
+            context.tr('ai_tutor.offlineAssist.tapWordLookup'),
             style: designText(
               11.5,
               weight: FontWeight.w600,
@@ -542,10 +546,14 @@ class _AiTutorInlineOfflineTranslateToggleState
               onTap: _loading ? null : () => unawaited(_toggle()),
               child: Text(
                 _loading
-                    ? 'Đang dịch ngoại tuyến…'
+                    ? context.tr('ai_tutor.offlineAssist.translatingOffline')
                     : (_visible
-                          ? 'Ẩn bản dịch ngoại tuyến'
-                          : 'Dịch nhanh ngoại tuyến'),
+                          ? context.tr(
+                              'ai_tutor.offlineAssist.hideOfflineTranslation',
+                            )
+                          : context.tr(
+                              'ai_tutor.offlineAssist.quickOfflineTranslate',
+                            )),
                 style: designText(
                   12,
                   weight: FontWeight.w600,

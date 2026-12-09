@@ -16,7 +16,7 @@ extension _AiTutorSheetActions on _AiTutorSheetContentState {
         if (mounted) {
           _contextSaveError =
               widget.vocabularyController?.message(error) ??
-              'Không lưu được từ. Hãy thử lại.';
+              context.tr('ai_tutor.sheet.saveWordError');
         }
       } finally {
         if (mounted) _setState(() => _savingContextWord = false);
@@ -26,7 +26,7 @@ extension _AiTutorSheetActions on _AiTutorSheetContentState {
 
     final vocab = widget.vocabularyController;
     if (vocab == null) {
-      _showToast('Vui lòng đăng nhập để lưu từ vựng.');
+      _showToast(context.tr('ai_tutor.sheet.loginToSaveWord'));
       return;
     }
 
@@ -39,10 +39,8 @@ extension _AiTutorSheetActions on _AiTutorSheetContentState {
 
     final selectedDeck = await showDialog<VocabularyDeck>(
       context: context,
-      builder: (_) => AiTutorPickOrCreateDeckDialog(
-        vocabulary: vocab,
-        onError: _showToast,
-      ),
+      builder: (_) =>
+          AiTutorPickOrCreateDeckDialog(vocabulary: vocab, onError: _showToast),
     );
     if (selectedDeck == null || !mounted) return;
 
@@ -58,7 +56,12 @@ extension _AiTutorSheetActions on _AiTutorSheetContentState {
       });
       widget.controller.markVocabSaved(messageId, selectedDeck.name);
       if (!mounted) return;
-      _showToast('Đã lưu "${card.word}" vào bộ "${selectedDeck.name}".');
+      _showToast(
+        context.tr(
+          'ai_tutor.sheet.savedWordToast',
+          args: {'word': card.word, 'deckName': selectedDeck.name},
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       _showToast(vocab.message(e));
@@ -72,11 +75,12 @@ extension _AiTutorSheetActions on _AiTutorSheetContentState {
   ) async {
     final vocab = widget.vocabularyController;
     if (vocab == null) {
-      _showToast('Vui lòng đăng nhập để lưu bộ từ vựng.');
+      _showToast(context.tr('ai_tutor.sheet.loginToSaveDeck'));
       return;
     }
     if (_savingDeckDraftIds.contains(messageId) || words.isEmpty) return;
     _setState(() => _savingDeckDraftIds.add(messageId));
+    final deckIdMissingError = context.tr('ai_tutor.sheet.deckIdMissingError');
     try {
       final created = await vocab.createDeck(deckName);
       final deckMap = created['deck'];
@@ -85,7 +89,7 @@ extension _AiTutorSheetActions on _AiTutorSheetContentState {
               ?.toString() ??
           '';
       if (deckId.isEmpty) {
-        throw const FormatException('Không tạo được mã bộ từ vựng.');
+        throw FormatException(deckIdMissingError);
       }
       await vocab.createBatchWords(deckId, [
         for (final w in words)
@@ -99,14 +103,21 @@ extension _AiTutorSheetActions on _AiTutorSheetContentState {
             'acceptedAnswers': <String>[],
           },
       ]);
-      unawaited(vocab.loadDecks().catchError((Object _) => <String, dynamic>{}));
+      unawaited(
+        vocab.loadDecks().catchError((Object _) => <String, dynamic>{}),
+      );
       unawaited(vocab.refresh(force: true).catchError((Object _) {}));
       if (!mounted) return;
       widget.controller.markActionCardApplied(
         messageId,
         savedDeckName: deckName,
       );
-      _showToast('Đã lưu ${words.length} từ vào bộ "$deckName".');
+      _showToast(
+        context.tr(
+          'ai_tutor.sheet.savedDeckToast',
+          args: {'count': words.length, 'deckName': deckName},
+        ),
+      );
     } catch (e) {
       if (mounted) _showToast(vocab.message(e));
     } finally {
@@ -125,13 +136,13 @@ extension _AiTutorSheetActions on _AiTutorSheetContentState {
       await handler(card);
       if (!mounted) return;
       widget.controller.markActionCardApplied(messageId);
-      _showToast('Đã cập nhật mục tiêu & lịch nhắc học.');
+      _showToast(context.tr('ai_tutor.sheet.scheduleUpdatedToast'));
     } catch (e) {
       if (mounted) {
         _showToast(
           e is Exception
               ? e.toString().replaceFirst('Exception: ', '')
-              : 'Không thể cập nhật lịch học. Hãy thử lại.',
+              : context.tr('ai_tutor.sheet.scheduleUpdateError'),
         );
       }
     } finally {
@@ -149,7 +160,9 @@ extension _AiTutorSheetActions on _AiTutorSheetContentState {
         SnackBar(
           content: Text(msg),
           behavior: SnackBarBehavior.floating,
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadius.cardRadius,
+          ),
         ),
       );
   }
@@ -202,20 +215,33 @@ class _SheetHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isWordChat ? 'Giải thích “$focusedWord”' : 'Trợ lý LingoRoad',
+                  isWordChat
+                      ? context.tr(
+                          'ai_tutor.sheet.headerWordTitle',
+                          args: {'word': focusedWord!},
+                        )
+                      : context.tr('ai_tutor.sheet.headerTitle'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: designHeading(17, color: AppColors.grey900),
                 ),
                 AppSpacing.gapH2,
                 Text(
-                  'Trình độ $cefr · Còn $remainingQuota/$dailyLimit lượt hôm nay',
+                  context.tr(
+                    'ai_tutor.sheet.headerSubtitle',
+                    args: {
+                      'cefr': cefr,
+                      'remaining': remainingQuota,
+                      'limit': dailyLimit,
+                    },
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: designText(
                     12,
-                    weight:
-                        remainingQuota <= 5 ? FontWeight.w600 : FontWeight.w400,
+                    weight: remainingQuota <= 5
+                        ? FontWeight.w600
+                        : FontWeight.w400,
                     color: _quotaColor,
                   ),
                 ),
@@ -225,20 +251,20 @@ class _SheetHeader extends StatelessWidget {
           if (onNewChat != null)
             IconButton(
               key: const Key('aiTutorHeaderNewChat'),
-              tooltip: 'Đoạn chat mới',
+              tooltip: context.tr('ai_tutor.sheet.newChatTooltip'),
               visualDensity: VisualDensity.compact,
               onPressed: isSending ? null : onNewChat,
               icon: Icon(Icons.edit_note_rounded, size: 22, color: actionColor),
             ),
           if (onOpenHistory != null)
             IconButton(
-              tooltip: 'Lịch sử hội thoại',
+              tooltip: context.tr('ai_tutor.sheet.historyTooltip'),
               visualDensity: VisualDensity.compact,
               onPressed: isSending ? null : onOpenHistory,
               icon: Icon(Icons.history_rounded, size: 21, color: actionColor),
             ),
           IconButton(
-            tooltip: 'Đóng',
+            tooltip: context.tr('ai_tutor.sheet.closeTooltip'),
             visualDensity: VisualDensity.compact,
             onPressed: onClose,
             icon: const Icon(

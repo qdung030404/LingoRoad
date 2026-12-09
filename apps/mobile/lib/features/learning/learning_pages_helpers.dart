@@ -72,15 +72,23 @@ extension _LearningAttemptPageHelpers on _LearningAttemptPageState {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Danh sách câu hỏi', style: designHeading(20)),
+              Text(
+                sheetContext.tr('learning.attempt.questionListTitle'),
+                style: designHeading(20),
+              ),
               for (final (i, question) in questions.indexed)
                 ListTile(
-                  title: Text('Câu ${i + 1}'),
+                  title: Text(
+                    sheetContext.tr(
+                      'learning.attempt.questionNumber',
+                      args: {'number': i + 1},
+                    ),
+                  ),
                   selected: i == current,
                   subtitle: Text(
                     attempt.answer(question['id'] as String)?['checked'] == true
-                        ? 'Đã kiểm tra'
-                        : 'Chưa kiểm tra',
+                        ? sheetContext.tr('learning.attempt.checked')
+                        : sheetContext.tr('learning.attempt.unchecked'),
                   ),
                   enabled: firstUnchecked < 0 || i <= firstUnchecked,
                   onTap: () => Navigator.pop(sheetContext, i),

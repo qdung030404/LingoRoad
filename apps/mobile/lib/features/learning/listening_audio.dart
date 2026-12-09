@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_borders.dart';
@@ -161,7 +162,7 @@ class ListeningAudioController extends ChangeNotifier {
       completed = false;
     }
     await _resumeIfCurrent(epoch);
-  }, 'Không tải được audio. Bấm phát để thử lại.');
+  }, AppLocalizations.current.tr('learning.listening.audioLoadFailed'));
 
   Future<void> pause() async {
     _playEpoch++;
@@ -172,7 +173,11 @@ class ListeningAudioController extends ChangeNotifier {
         onStopped?.call();
       }
     } catch (_) {
-      if (active) error = 'Không tạm dừng được audio. Hãy thử lại.';
+      if (active) {
+        error = AppLocalizations.current.tr(
+          'learning.listening.audioPauseFailed',
+        );
+      }
     }
     if (active) notifyListeners();
   }
@@ -205,12 +210,12 @@ class ListeningAudioController extends ChangeNotifier {
   Future<void> seek(Duration target) => _run((_) async {
     _queue = [];
     await _seek(target);
-  }, 'Không tua được audio. Hãy thử lại.');
+  }, AppLocalizations.current.tr('learning.listening.audioSeekFailed'));
   Future<void> skip(int seconds) => seek(position + Duration(seconds: seconds));
   Future<void> setRate(double value) => _run((_) async {
     if (loaded) await engine.setRate(value);
     if (active) rate = value;
-  }, 'Không đổi được tốc độ. Hãy thử lại.');
+  }, AppLocalizations.current.tr('learning.listening.audioRateFailed'));
 
   Future<void> playSegments(List<Json> segments) => _run((epoch) async {
     if (segments.isEmpty || !await _load() || epoch != _playEpoch) return;
@@ -221,7 +226,7 @@ class ListeningAudioController extends ChangeNotifier {
       Duration(milliseconds: (_queue.first['startMs'] as num).toInt()),
     );
     await _resumeIfCurrent(epoch);
-  }, 'Không phát được đoạn nghe. Hãy thử lại.');
+  }, AppLocalizations.current.tr('learning.listening.segmentPlayFailed'));
   Future<void> stopEvidence() async {
     if (evidenceIds.isEmpty && !busy) return;
     _queue = [];
@@ -235,7 +240,7 @@ class ListeningAudioController extends ChangeNotifier {
     evidenceIds = {};
     await _seek(Duration.zero);
     if (!playing) await _resumeIfCurrent(epoch);
-  }, 'Không phát được audio. Hãy thử lại.');
+  }, AppLocalizations.current.tr('learning.listening.audioPlayFailed'));
 
   Future<void> _nextSegment() async {
     _advancing = true;
@@ -252,7 +257,9 @@ class ListeningAudioController extends ChangeNotifier {
       }
     } catch (_) {
       if (active) {
-        error = 'Không phát được đoạn nghe. Hãy thử lại.';
+        error = AppLocalizations.current.tr(
+          'learning.listening.segmentPlayFailed',
+        );
         await pause();
       }
     } finally {
@@ -298,7 +305,9 @@ class ListeningAudioControls extends StatelessWidget {
           Row(
             children: [
               IconButton.outlined(
-                tooltip: c.playing ? 'Tạm dừng' : 'Phát audio',
+                tooltip: c.playing
+                    ? context.tr('learning.listening.pause')
+                    : context.tr('learning.listening.play'),
                 onPressed: c.busy ? null : c.toggle,
                 style: IconButton.styleFrom(
                   backgroundColor: AppColors.grey0,
@@ -308,11 +317,13 @@ class ListeningAudioControls extends StatelessWidget {
                   fixedSize: const Size(48, 48),
                 ),
                 icon: c.busy
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
-                          semanticsLabel: 'Đang tải audio',
+                          semanticsLabel: context.tr(
+                            'learning.listening.loadingAudio',
+                          ),
                           strokeWidth: 2,
                           color: AppColors.primary700,
                         ),
@@ -347,8 +358,10 @@ class ListeningAudioControls extends StatelessWidget {
                           trackShape: const RoundedRectSliderTrackShape(),
                         ),
                         child: Slider(
-                          semanticFormatterCallback: (v) =>
-                              '${(v / 1000).round()} giây',
+                          semanticFormatterCallback: (v) => context.tr(
+                            'learning.listening.secondsSemantic',
+                            args: {'seconds': (v / 1000).round()},
+                          ),
                           value: c.position.inMilliseconds.toDouble().clamp(
                             0,
                             c.duration.inMilliseconds.toDouble(),
@@ -395,14 +408,14 @@ class ListeningAudioControls extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      tooltip: 'Lùi 5 giây',
+                      tooltip: context.tr('learning.listening.rewind5s'),
                       onPressed: c.busy || !c.loaded ? null : () => c.skip(-5),
                       style: skipStyle,
                       icon: const Icon(Icons.replay_5_rounded, size: 20),
                     ),
                     AppSpacing.gapW8,
                     IconButton(
-                      tooltip: 'Tiến 5 giây',
+                      tooltip: context.tr('learning.listening.forward5s'),
                       onPressed: c.busy || !c.loaded ? null : () => c.skip(5),
                       style: skipStyle,
                       icon: const Icon(Icons.forward_5_rounded, size: 20),
@@ -411,7 +424,7 @@ class ListeningAudioControls extends StatelessWidget {
                 ),
                 PopupMenuButton<double>(
                   key: const Key('listeningSpeed'),
-                  tooltip: 'Tốc độ phát',
+                  tooltip: context.tr('learning.listening.playbackSpeed'),
                   enabled: !c.busy,
                   initialValue: c.rate,
                   onSelected: c.setRate,
@@ -516,7 +529,7 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
         if (didPop) unawaited(audio?.pause());
       },
       child: FigmaPage(
-        title: 'Bản chép lời',
+        title: context.tr('learning.listening.transcriptTitle'),
         titleStyle: designHeading(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -560,8 +573,12 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
                                   ),
                                   label: Text(
                                     playingWhole
-                                        ? 'Tạm dừng toàn bài'
-                                        : 'Phát toàn bài',
+                                        ? context.tr(
+                                            'learning.listening.pauseAll',
+                                          )
+                                        : context.tr(
+                                            'learning.listening.playAll',
+                                          ),
                                   ),
                                 ),
                                 if (audio.error case final String error)
@@ -583,7 +600,9 @@ class _ListeningTranscriptState extends State<ListeningTranscript> {
                             contentPadding: AppSpacing.zero,
                             activeTrackColor: AppColors.primary500,
                             title: Text(
-                              'Hiện bản dịch tiếng Việt',
+                              context.tr(
+                                'learning.listening.showVietnameseTranslation',
+                              ),
                               style: designText(14, weight: FontWeight.w500),
                             ),
                             value: _translated,

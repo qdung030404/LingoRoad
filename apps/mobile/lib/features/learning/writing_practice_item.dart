@@ -205,21 +205,22 @@ class WritingPracticeItem {
   }
 
   String get skillTitle {
+    final l10n = AppLocalizations.current;
     switch (_matchedCategory) {
       case categoryMessageNote:
-        return 'Tin nhắn & Ghi chú';
+        return l10n.tr('learning.writing.item.skill_message_note');
       case categoryLetterEmail:
-        return 'Thư tín / Email';
+        return l10n.tr('learning.writing.item.skill_letter_email');
       case categoryStoryDiary:
-        return 'Nhật ký & Kể chuyện';
+        return l10n.tr('learning.writing.item.skill_story_diary');
       case categoryReviewArticle:
-        return 'Đánh giá & Blog';
+        return l10n.tr('learning.writing.item.skill_review_article');
       case categoryReportProposal:
-        return 'Báo cáo & Đề xuất';
+        return l10n.tr('learning.writing.item.skill_report_proposal');
       case categoryEssay:
-        return 'Bài luận (Opinion Essay)';
+        return l10n.tr('learning.writing.item.skill_essay');
       default:
-        return 'Bài tập Viết';
+        return l10n.tr('learning.writing.item.skill_default');
     }
   }
 
@@ -254,7 +255,10 @@ class WritingPracticeItem {
       return trimmed;
     }
     if (isCustomPrompt) {
-      return 'Đề viết tự chọn · $cefrLevel';
+      return AppLocalizations.current.tr(
+        'learning.writing.item.custom_prompt_title',
+        args: {'cefr': cefrLevel},
+      );
     }
     final extracted = _extractShortTitleFromPrompt(prompt);
     if (extracted != null && extracted.isNotEmpty) {
@@ -264,23 +268,24 @@ class WritingPracticeItem {
   }
 
   String get taskPillLabel {
+    final l10n = AppLocalizations.current;
     switch (_matchedCategory) {
       case categoryMessageNote:
-        return 'Tin nhắn';
+        return l10n.tr('learning.writing.item.pill_message');
       case categoryLetterEmail:
-        return 'Email';
+        return l10n.tr('learning.writing.item.pill_email');
       case categoryStoryDiary:
         return skillCode.toLowerCase().contains('personal_note')
-            ? 'Nhật ký'
-            : 'Kể chuyện';
+            ? l10n.tr('learning.writing.item.pill_diary')
+            : l10n.tr('learning.writing.item.pill_story');
       case categoryReviewArticle:
-        return 'Đánh giá';
+        return l10n.tr('learning.writing.item.pill_review');
       case categoryReportProposal:
-        return 'Đề xuất';
+        return l10n.tr('learning.writing.item.pill_proposal');
       case categoryEssay:
-        return 'Bài luận';
+        return l10n.tr('learning.writing.item.pill_essay');
       default:
-        return 'Viết';
+        return l10n.tr('learning.writing.item.pill_write');
     }
   }
 
@@ -316,7 +321,8 @@ class WritingPracticeItem {
     return 'TASK_2';
   }
 
-  static const defaultItems = _defaultWritingPracticeItems;
+  static List<WritingPracticeItem> get defaultItems =>
+      _buildDefaultWritingPracticeItems();
 
   static final _promptWordRange = RegExp(
     r'\((\d+)\s*[-–—]\s*(\d+)\s+words?\)',

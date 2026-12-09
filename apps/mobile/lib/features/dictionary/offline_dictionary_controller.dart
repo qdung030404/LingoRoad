@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'offline_dictionary_engine.dart';
 import 'offline_dictionary_models.dart';
 import 'offline_sentence_translator.dart';
@@ -193,7 +194,9 @@ class OfflineDictionaryController extends ChangeNotifier {
     }
     final client = _apiClient;
     if (client == null) {
-      throw const ApiFailure('Không thể kết nối máy chủ để kiểm tra gói từ điển.');
+      throw ApiFailure(
+        AppLocalizations.current.tr('dictionary.controller.cannotConnectServer'),
+      );
     }
     final res = await client.request(
       'GET',
@@ -204,7 +207,9 @@ class OfflineDictionaryController extends ChangeNotifier {
     if (manifest.filename.isEmpty ||
         manifest.downloadUrl.isEmpty ||
         manifest.sha256.length != 64) {
-      throw const ApiFailure('Thông tin gói từ điển từ máy chủ chưa hợp lệ.');
+      throw ApiFailure(
+        AppLocalizations.current.tr('dictionary.controller.invalidManifest'),
+      );
     }
     availableManifest = manifest;
     notifyListeners();
@@ -327,8 +332,9 @@ class OfflineDictionaryController extends ChangeNotifier {
         errorMessage = null;
       } else {
         state = DictionaryPackState.error;
-        errorMessage =
-            'Không tải được gói từ điển. Kiểm tra kết nối mạng và thử lại.';
+        errorMessage = AppLocalizations.current.tr(
+          'dictionary.controller.downloadFailed',
+        );
       }
       notifyListeners();
       return false;
@@ -344,7 +350,7 @@ class OfflineDictionaryController extends ChangeNotifier {
         state = DictionaryPackState.error;
         errorMessage = e is ApiFailure
             ? e.message
-            : 'Cài đặt gói từ điển thất bại. Kiểm tra bộ nhớ trống và thử lại.';
+            : AppLocalizations.current.tr('dictionary.controller.installFailed');
       }
       notifyListeners();
       return false;
@@ -449,14 +455,16 @@ class OfflineDictionaryController extends ChangeNotifier {
       if (_disposed) return false;
       sentenceModelReady = ok;
       if (!ok) {
-        sentenceModelError =
-            'Chưa tải được mô hình dịch câu ngoại tuyến. Kiểm tra kết nối mạng và thử lại.';
+        sentenceModelError = AppLocalizations.current.tr(
+          'dictionary.controller.sentenceModelDownloadFailed',
+        );
       }
       return ok;
     } catch (_) {
       if (!_disposed) {
-        sentenceModelError =
-            'Không thể tải mô hình dịch câu trên thiết bị này.';
+        sentenceModelError = AppLocalizations.current.tr(
+          'dictionary.controller.sentenceModelUnsupported',
+        );
       }
       return false;
     } finally {
@@ -487,7 +495,9 @@ class OfflineDictionaryController extends ChangeNotifier {
       if (!ok) {
         throw ApiFailure(
           sentenceModelError ??
-              'Cần tải mô hình dịch câu ngoại tuyến (~30 MB) trước khi dịch.',
+              AppLocalizations.current.tr(
+                'dictionary.controller.sentenceModelRequired',
+              ),
         );
       }
     }

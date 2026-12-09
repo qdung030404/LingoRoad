@@ -1,7 +1,7 @@
 part of 'cefr_milestone_detail_page.dart';
 
-const _StatusPillSpec _lockedMilestonePill = _StatusPillSpec(
-    'Chưa mở khóa',
+_StatusPillSpec get _lockedMilestonePill => _StatusPillSpec(
+    AppLocalizations.current.tr('learning.cefr.statusLocked'),
     _MilestoneStatusTone.muted,
   );
 
@@ -51,49 +51,56 @@ String _speakingTitle(Json item, String mode) {
     if (mode == 'READ_ALOUD') {
       if (text.isNotEmpty) return text;
       if (title.isNotEmpty) return title;
-      return 'Luyện phát âm câu mẫu';
+      return AppLocalizations.current.tr('learning.cefr.speakingReadAloudFallback');
     }
     if (title.isNotEmpty) return title;
     if (text.isNotEmpty) return text;
     return mode == 'PICTURE_DESCRIPTION'
-        ? 'Miêu tả bức tranh'
-        : 'Chủ đề hội thoại';
+        ? AppLocalizations.current.tr('learning.cefr.speakingPictureFallback')
+        : AppLocalizations.current.tr('learning.cefr.speakingTopicFallback');
   }
 
 String _speakingSubtitle(String mode) => switch (mode) {
-    'TOPIC' => 'Hội thoại AI',
-    'PICTURE_DESCRIPTION' => 'Miêu tả tranh · 60 giây',
-    'READ_ALOUD' => 'Luyện phát âm',
-    _ => 'Luyện nói AI',
+    'TOPIC' => AppLocalizations.current.tr('learning.cefr.speakingSubTopic'),
+    'PICTURE_DESCRIPTION' =>
+      AppLocalizations.current.tr('learning.cefr.speakingSubPicture'),
+    'READ_ALOUD' => AppLocalizations.current.tr('learning.cefr.speakingSubReadAloud'),
+    _ => AppLocalizations.current.tr('learning.cefr.speakingSubDefault'),
   };
 
 
 _StatusPillSpec _grammarStatus(String? status) => switch (status) {
-    'COMPLETED' => const _StatusPillSpec(
-      'Đã xong',
+    'COMPLETED' => _StatusPillSpec(
+      AppLocalizations.current.tr('learning.cefr.statusDone'),
       _MilestoneStatusTone.positive,
     ),
-    'IN_PROGRESS' => const _StatusPillSpec(
-      'Đang học',
+    'IN_PROGRESS' => _StatusPillSpec(
+      AppLocalizations.current.tr('learning.cefr.statusInProgress'),
       _MilestoneStatusTone.active,
     ),
-    'LOCKED' => const _StatusPillSpec(
-      'Cần bài trước',
+    'LOCKED' => _StatusPillSpec(
+      AppLocalizations.current.tr('learning.cefr.statusNeedsPrevious'),
       _MilestoneStatusTone.muted,
     ),
-    _ => const _StatusPillSpec('Sẵn sàng', _MilestoneStatusTone.neutral),
+    _ => _StatusPillSpec(
+      AppLocalizations.current.tr('learning.cefr.statusReady'),
+      _MilestoneStatusTone.neutral,
+    ),
   };
 
 _StatusPillSpec _lessonStatus(String state) => switch (state) {
-    'COMPLETED' => const _StatusPillSpec(
-      'Đã xong',
+    'COMPLETED' => _StatusPillSpec(
+      AppLocalizations.current.tr('learning.cefr.statusDone'),
       _MilestoneStatusTone.positive,
     ),
-    'IN_PROGRESS' => const _StatusPillSpec(
-      'Đang học',
+    'IN_PROGRESS' => _StatusPillSpec(
+      AppLocalizations.current.tr('learning.cefr.statusInProgress'),
       _MilestoneStatusTone.active,
     ),
-    _ => const _StatusPillSpec('Sẵn sàng', _MilestoneStatusTone.neutral),
+    _ => _StatusPillSpec(
+      AppLocalizations.current.tr('learning.cefr.statusReady'),
+      _MilestoneStatusTone.neutral,
+    ),
   };
 
 
@@ -265,7 +272,10 @@ extension _CefrMilestoneDetailData on _CefrMilestoneDetailPageState {
   ) {
     final PreviewModel? model = widget.model ?? _fallbackModel;
     if (model == null) {
-      return const _StatusPillSpec('Sẵn sàng', _MilestoneStatusTone.neutral);
+      return _StatusPillSpec(
+        AppLocalizations.current.tr('learning.cefr.statusReady'),
+        _MilestoneStatusTone.neutral,
+      );
     }
     final int? fallbackIdx = globalIndex >= 0 ? globalIndex : null;
     final String? extId = item.externalId?.trim();
@@ -278,16 +288,25 @@ extension _CefrMilestoneDetailData on _CefrMilestoneDetailPageState {
             : null);
     final double score = model.getScore(item.id, fallbackIdx);
     if (eval != null || score > 0) {
-      return const _StatusPillSpec('Đã chấm', _MilestoneStatusTone.positive);
+      return _StatusPillSpec(
+        AppLocalizations.current.tr('learning.cefr.statusGraded'),
+        _MilestoneStatusTone.positive,
+      );
     }
     final String draft = model.getDraft(item.id, fallbackIdx);
     final String extDraft = (extId != null && extId.isNotEmpty)
         ? model.getDraft(extId)
         : '';
     if (draft.trim().isNotEmpty || extDraft.trim().isNotEmpty) {
-      return const _StatusPillSpec('Đang viết', _MilestoneStatusTone.active);
+      return _StatusPillSpec(
+        AppLocalizations.current.tr('learning.cefr.statusWriting'),
+        _MilestoneStatusTone.active,
+      );
     }
-    return const _StatusPillSpec('Sẵn sàng', _MilestoneStatusTone.neutral);
+    return _StatusPillSpec(
+      AppLocalizations.current.tr('learning.cefr.statusReady'),
+      _MilestoneStatusTone.neutral,
+    );
   }
 
 

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -165,7 +166,9 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
   Future<void> resetPassword() async {
     final address = email.text.trim();
     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(address)) {
-      setState(() => error = 'Nhập email hợp lệ để khôi phục mật khẩu.');
+      setState(
+        () => error = context.tr('auth.email.resetInvalidEmail'),
+      );
       return;
     }
     setState(() {
@@ -176,10 +179,8 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
       await widget.session.resetPassword(address);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Nếu email có thể nhận thư khôi phục, bạn sẽ nhận được hướng dẫn.',
-            ),
+          SnackBar(
+            content: Text(context.tr('auth.email.resetSentNotice')),
           ),
         );
       }
@@ -253,7 +254,11 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
             toolbarHeight: 56,
             centerTitle: true,
             title: Text(
-              register ? 'Đăng ký' : 'Đăng nhập',
+              context.tr(
+                register
+                    ? 'auth.email.registerTitle'
+                    : 'auth.email.loginTitle',
+              ),
               style: designText(AppTextSizes.title, weight: FontWeight.w600),
             ),
             leadingWidth: 112,
@@ -273,7 +278,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                   AppSpacing.gapW8,
                   Flexible(
                     child: Text(
-                      'Quay lại',
+                      context.tr('common.actions.back'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: designText(
@@ -319,17 +324,19 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Text(
-                                  register
-                                      ? 'Bắt đầu hành trình học tiếng Anh của bạn.'
-                                      : 'Tiếp tục hành trình học tiếng Anh của bạn.',
+                                  context.tr(
+                                    register
+                                        ? 'auth.email.registerHeadline'
+                                        : 'auth.email.loginHeadline',
+                                  ),
                                   style: designHeading(32, height: 1),
                                 ),
                                 AppSpacing.gapH32,
                                 if (register) ...[
                                   CustomAppTextField(
                                     key: const Key('name'),
-                                    label: 'Họ và tên',
-                                    hintText: 'Nguyễn Văn An',
+                                    label: context.tr('auth.email.nameLabel'),
+                                    hintText: context.tr('auth.email.nameHint'),
                                     controller: name,
                                     validator: requiredName,
                                     enabled: !busy,
@@ -338,7 +345,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                 ],
                                 CustomAppTextField(
                                   key: const Key('email'),
-                                  label: 'Địa chỉ email',
+                                  label: context.tr('auth.email.emailLabel'),
                                   hintText: '@email.com',
                                   controller: email,
                                   keyboardType: TextInputType.emailAddress,
@@ -348,8 +355,10 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                 AppSpacing.gapH12,
                                 CustomAppTextField(
                                   key: const Key('password'),
-                                  label: 'Mật khẩu',
-                                  hintText: 'Nhập mật khẩu',
+                                  label: context.tr('auth.email.passwordLabel'),
+                                  hintText: context.tr(
+                                    'auth.email.passwordHint',
+                                  ),
                                   controller: password,
                                   isPassword: true,
                                   enabled: !busy,
@@ -357,15 +366,21 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                       ? validPassword
                                       : (value) =>
                                             value == null || value.isEmpty
-                                            ? 'Nhập mật khẩu.'
+                                            ? context.tr(
+                                                'auth.email.passwordRequired',
+                                              )
                                             : null,
                                 ),
                                 if (register) ...[
                                   AppSpacing.gapH12,
                                   CustomAppTextField(
                                     key: const Key('confirmPassword'),
-                                    label: 'Xác nhận mật khẩu',
-                                    hintText: 'Nhập mật khẩu',
+                                    label: context.tr(
+                                      'auth.email.confirmPasswordLabel',
+                                    ),
+                                    hintText: context.tr(
+                                      'auth.email.passwordHint',
+                                    ),
                                     controller: confirmation,
                                     isPassword: true,
                                     enabled: !busy,
@@ -373,7 +388,9 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                         value != password.text ||
                                             value == null ||
                                             value.isEmpty
-                                        ? 'Không khớp với mật khẩu đã nhập'
+                                        ? context.tr(
+                                            'auth.email.confirmPasswordMismatch',
+                                          )
                                         : null,
                                   ),
                                 ] else
@@ -385,7 +402,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                       ),
                                       onPressed: busy ? null : resetPassword,
                                       child: Text(
-                                        'Quên mật khẩu?',
+                                        context.tr('auth.email.forgotPassword'),
                                         style: designText(
                                           AppTextSizes.sm,
                                           weight: FontWeight.w500,
@@ -403,7 +420,11 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                 const Spacer(),
                                 CustomAppButton(
                                   key: const Key('authSubmit'),
-                                  text: register ? 'Đăng ký' : 'Đăng nhập',
+                                  text: context.tr(
+                                    register
+                                        ? 'auth.email.registerTitle'
+                                        : 'auth.email.loginTitle',
+                                  ),
                                   onPressed: submit,
                                   isLoading: busy,
                                 ),
@@ -416,7 +437,7 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                     Padding(
                                       padding: AppSpacing.horizontal10,
                                       child: Text(
-                                        'Hoặc',
+                                        context.tr('auth.email.orDivider'),
                                         style: designText(AppTextSizes.base),
                                       ),
                                     ),
@@ -428,9 +449,11 @@ class _EmailAuthPageState extends State<_EmailAuthPage> {
                                 AppSpacing.gapH16,
                                 CustomAppButton(
                                   key: const Key('authSwitch'),
-                                  text: register
-                                      ? 'Đăng nhập bằng Email'
-                                      : 'Đăng ký bằng Email',
+                                  text: context.tr(
+                                    register
+                                        ? 'auth.email.switchToLogin'
+                                        : 'auth.email.switchToRegister',
+                                  ),
                                   isSecondary: true,
                                   onPressed: busy
                                       ? null
