@@ -6,8 +6,8 @@ import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_typography.dart';
-import '../../shared/figma_widgets.dart';
+import '../../shared/assessment_ui.dart';
+import '../../shared/figma_widgets.dart' show designText;
 
 class AudioControls extends StatefulWidget {
   const AudioControls({super.key, required this.url});
@@ -26,6 +26,7 @@ class _AudioControlsState extends State<AudioControls>
   bool loading = false;
   bool loaded = false;
   String? error;
+
   @override
   void initState() {
     super.initState();
@@ -95,93 +96,152 @@ class _AudioControlsState extends State<AudioControls>
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      FigmaCard(
-        padding: AppSpacing.allMd,
-        child: Row(
-          children: [
-            SizedBox(
-              width: 48,
-              height: 48,
-              child: IconButton(
-                tooltip: playing ? 'Tạm dừng' : 'Nghe audio',
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.white,
-                  side: AppBorders.outlineSide,
-                ),
-                onPressed: loading ? null : play,
-                icon: loading
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : FigmaAsset(
-                        playing
-                            ? 'listening-playing/imgVuesaxLinearPause'
-                            : 'listening/imgVuesaxLinearPlay',
-                        size: 20,
-                      ),
-              ),
-            ),
-            AppSpacing.gapW12,
-            Expanded(
-              child: Column(
-                children: [
-                  ClipRRect(
-                    borderRadius: AppRadius.pill,
-                    child: LinearProgressIndicator(
-                      key: const Key('audioProgress'),
-                      minHeight: 4,
-                      value: duration.inMilliseconds > 0
-                          ? (position.inMilliseconds / duration.inMilliseconds)
-                                .clamp(0, 1)
-                          : 0,
-                      color: AppColors.primary500,
-                      backgroundColor: AppColors.grey200,
-                      semanticsLabel:
-                          'Tiến độ audio, ${_time(position)} trên ${_time(duration)}',
+  Widget build(BuildContext context) {
+    final double progress = duration.inMilliseconds > 0
+        ? (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0)
+        : 0.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AssessmentSurfaceCard(
+          padding: AppSpacing.all14,
+          borderColor: playing ? AppColors.primary200 : AppColors.grey100,
+          borderWidth: playing ? 1.4 : 1.0,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 46,
+                height: 46,
+                child: IconButton(
+                  tooltip: playing ? 'Tạm dừng' : 'Nghe audio',
+                  padding: EdgeInsets.zero,
+                  style: IconButton.styleFrom(
+                    backgroundColor: playing
+                        ? AppColors.primary700
+                        : AppColors.mint95,
+                    foregroundColor: playing
+                        ? AppColors.white
+                        : AppColors.primary700,
+                    shape: const CircleBorder(),
+                    side: AppBorders.side(
+                      playing ? AppColors.primary700 : AppColors.mint220,
                     ),
                   ),
-                  AppSpacing.gapH8,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        _time(position),
-                        style: designText(
-                          AppTextSizes.sm,
-                          color: AppColors.grey600,
+                  onPressed: loading ? null : play,
+                  icon: loading
+                      ? SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: playing
+                                ? AppColors.white
+                                : AppColors.primary700,
+                          ),
+                        )
+                      : Icon(
+                          playing
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
+                          size: 24,
                         ),
-                      ),
-                      Text(
-                        _time(duration),
-                        style: designText(
-                          AppTextSizes.sm,
-                          color: AppColors.grey600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
-      if (loaded && !playing)
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: loading ? null : () => play(replay: true),
-            child: const Text('Nghe lại từ đầu'),
+              AppSpacing.gapW12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.headphones_rounded,
+                          size: 14,
+                          color: playing
+                              ? AppColors.primary700
+                              : AppColors.grey600,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            playing ? 'Đang phát audio' : 'Nhấn để nghe audio',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: designText(
+                              12.5,
+                              weight: FontWeight.w600,
+                              color: playing
+                                  ? AppColors.primary700
+                                  : AppColors.grey800,
+                            ),
+                          ),
+                        ),
+                        AppSpacing.gapW8,
+                        Text(
+                          '${_time(position)} / ${_time(duration)}',
+                          style: designText(
+                            11.5,
+                            weight: FontWeight.w600,
+                            color: AppColors.grey600,
+                          ).copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                    AppSpacing.gapH8,
+                    ClipRRect(
+                      borderRadius: AppRadius.pill,
+                      child: LinearProgressIndicator(
+                        key: const Key('audioProgress'),
+                        minHeight: 6,
+                        value: progress,
+                        color: AppColors.primary600,
+                        backgroundColor: AppColors.mint150,
+                        semanticsLabel:
+                            'Tiến độ audio, ${_time(position)} trên ${_time(duration)}',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-      if (error != null) ErrorNotice(error!, onRetry: () => play(replay: true)),
-    ],
-  );
+        if (loaded && !playing)
+          Padding(
+            padding: AppSpacing.top6,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: loading ? null : () => play(replay: true),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary700,
+                  padding: AppSpacing.symmetric(horizontal: 10, vertical: 4),
+                  minimumSize: const Size(0, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: const Icon(Icons.replay_rounded, size: 16),
+                label: Text(
+                  'Nghe lại từ đầu',
+                  style: designText(
+                    13,
+                    weight: FontWeight.w600,
+                    color: AppColors.primary700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (error != null) ...[
+          AppSpacing.gapH8,
+          ErrorNotice(error!, onRetry: () => play(replay: true)),
+        ],
+      ],
+    );
+  }
+
   String _time(Duration value) =>
       '${value.inMinutes.toString().padLeft(2, '0')}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
 }

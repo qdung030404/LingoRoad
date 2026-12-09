@@ -53,17 +53,16 @@ class _ProfileLevelUpAction extends StatelessWidget {
     final isCooldown = overview?.reasonCode == 'COOLDOWN_ACTIVE';
     final isReady = milestone?.isReady == true;
 
-    final String statusText;
+    final String? statusText;
     final String buttonText;
     final Color? buttonColor;
     final bool isOutlined;
 
     if (activeSession != null) {
       final done = activeSession.completedStagesCount;
-      statusText =
-          'Đang thi nâng bậc $normalizedCefr → $nextCefr · Đã xong $done/4 chặng';
+      statusText = null;
       buttonText = 'Tiếp tục nâng bậc ($done/4)';
-      buttonColor = AppColors.primary700;
+      buttonColor = AppColors.grey900;
       isOutlined = false;
     } else if (isCooldown) {
       final until = formatVietnamDateTime(overview?.cooldownUntil);
@@ -77,7 +76,7 @@ class _ProfileLevelUpAction extends StatelessWidget {
       statusText =
           'Đã hoàn thành $pct% bài học mốc $normalizedCefr · Sẵn sàng nâng bậc';
       buttonText = 'Đánh giá nâng bậc $normalizedCefr → $nextCefr';
-      buttonColor = AppColors.primary700;
+      buttonColor = AppColors.grey900;
       isOutlined = false;
     } else if (milestone != null && milestone.totalLessons > 0) {
       statusText =
@@ -96,16 +95,18 @@ class _ProfileLevelUpAction extends StatelessWidget {
       key: const Key('profileLevelUpSection'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          statusText,
-          style: designText(
-            13,
-            weight: FontWeight.w500,
-            color: ProfilePalette.muted,
-            height: 1.35,
+        if (statusText != null) ...[
+          Text(
+            statusText,
+            style: designText(
+              13,
+              weight: FontWeight.w500,
+              color: ProfilePalette.muted,
+              height: 1.35,
+            ),
           ),
-        ),
-        AppSpacing.gapSm,
+          AppSpacing.gapSm,
+        ],
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: SizedBox(
