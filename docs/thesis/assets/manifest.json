@@ -8,39 +8,39 @@
     },
     "screen_4_5_home_progress.png": {
       "path": "docs/thesis/assets/screen_4_5_home_progress.png",
-      "widthPx": 2144,
+      "widthPx": 2136,
       "heightPx": 2158,
-      "aspectRatio": 0.993513
+      "aspectRatio": 0.989805
     },
     "screen_4_6_learn_reading.png": {
       "path": "docs/thesis/assets/screen_4_6_learn_reading.png",
-      "widthPx": 2144,
+      "widthPx": 2136,
       "heightPx": 2158,
-      "aspectRatio": 0.993513
+      "aspectRatio": 0.989805
     },
     "screen_4_7_listening.png": {
       "path": "docs/thesis/assets/screen_4_7_listening.png",
-      "widthPx": 2144,
+      "widthPx": 2136,
       "heightPx": 2158,
-      "aspectRatio": 0.993513
+      "aspectRatio": 0.989805
     },
     "screen_4_8_voice_writing.png": {
       "path": "docs/thesis/assets/screen_4_8_voice_writing.png",
-      "widthPx": 2144,
+      "widthPx": 2136,
       "heightPx": 2158,
-      "aspectRatio": 0.993513
+      "aspectRatio": 0.989805
     },
     "screen_4_9_vocabulary.png": {
       "path": "docs/thesis/assets/screen_4_9_vocabulary.png",
-      "widthPx": 2144,
+      "widthPx": 2136,
       "heightPx": 2158,
-      "aspectRatio": 0.993513
+      "aspectRatio": 0.989805
     },
     "screen_4_10_placement_adaptive.png": {
       "path": "docs/thesis/assets/screen_4_10_placement_adaptive.png",
-      "widthPx": 2144,
+      "widthPx": 2136,
       "heightPx": 2158,
-      "aspectRatio": 0.993513
+      "aspectRatio": 0.989805
     },
     "fig_2_1_irt_3pl.png": {
       "path": "docs/thesis/assets/fig_2_1_irt_3pl.png",
@@ -59,6 +59,18 @@
       "widthPx": 1859,
       "heightPx": 1859,
       "aspectRatio": 1.0
+    },
+    "fig_3_1_usecase_overview.png": {
+      "path": "docs/thesis/assets/fig_3_1_usecase_overview.png",
+      "widthPx": 1859,
+      "heightPx": 2130,
+      "aspectRatio": 0.87277
+    },
+    "fig_3_2_activity_core_flows.png": {
+      "path": "docs/thesis/assets/fig_3_2_activity_core_flows.png",
+      "widthPx": 1859,
+      "heightPx": 2340,
+      "aspectRatio": 0.794444
     },
     "fig_4_1_system_architecture.png": {
       "path": "docs/thesis/assets/fig_4_1_system_architecture.png",
@@ -89,6 +101,12 @@
       "widthPx": 1859,
       "heightPx": 2039,
       "aspectRatio": 0.911721
+    },
+    "fig_4_4b_cat_sequence.png": {
+      "path": "docs/thesis/assets/fig_4_4b_cat_sequence.png",
+      "widthPx": 1859,
+      "heightPx": 2370,
+      "aspectRatio": 0.784388
     }
   }
 }

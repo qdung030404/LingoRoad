@@ -28,6 +28,7 @@ const INPUT_FILES = {
 };
 
 const OUTPUT_FILES = {
+  submissionMainThesis: path.join(THESIS_DIR, 'BCBV_D29.docx'),
   mainThesis: path.join(THESIS_DIR, 'LingoRoad_DoAnTotNghiep_NhomD29.docx'),
   summaryReport: path.join(THESIS_DIR, 'LingoRoad_BaoCaoTomTat_DATN_NhomD29.docx'),
 };
@@ -249,7 +250,7 @@ function resolvePageMapFromPdf(rawPages, outline) {
   // 1. Locate Roman front-matter sections sequentially (after cover pages)
   const frontEntries = outline.tocEntries.filter((e) => e.isFrontRoman);
   const frontPageIndices = {};
-  let cursor = 2; // Cover 1 = 0, Cover 2 = 1, Task Assignment >= 2
+  let cursor = 2; // Cover 1 = 0, Cover 2 = 1 (LỜI CẢM ƠN bắt đầu từ 2 khi không đóng Phiếu giao nhiệm vụ)
 
   for (const fe of frontEntries) {
     const idx = findSectionStartPage(parsedPages, fe.matchText, cursor);
@@ -261,7 +262,7 @@ function resolvePageMapFromPdf(rawPages, outline) {
     }
   }
 
-  const romanStartIdx = frontPageIndices.loi_cam_on != null ? frontPageIndices.loi_cam_on : 3;
+  const romanStartIdx = frontPageIndices.loi_cam_on != null ? frontPageIndices.loi_cam_on : 2;
 
   // 2. Locate all main-body sections sequentially (starting strictly after front matter)
   const mainSectionEntries = outline.tocEntries.filter((e) => !e.isFrontRoman && e.isSectionStart);
@@ -480,9 +481,10 @@ async function buildBook1MainThesis(bundle, manifest, workDir) {
     const nextJson = JSON.stringify(resolved.pageMap);
     const converged = pass >= 2 && prevJson === nextJson;
 
+    const frontCoverLabel = resolved.stats.coverAndTaskPages === 2 ? 'Bìa chính + Bìa phụ' : 'Bìa+Nhiệm vụ';
     console.log(
       `  Pass ${pass}: ${resolved.stats.totalPdfPages} trang PDF ` +
-        `(Bìa+Nhiệm vụ: ${resolved.stats.coverAndTaskPages}, ` +
+        `(${frontCoverLabel}: ${resolved.stats.coverAndTaskPages}, ` +
         `Tiền văn: ${resolved.stats.romanRange}, ` +
         `Nội dung: ${resolved.stats.arabicRange}, ` +
         `Unresolved: ${resolved.unresolved.length}, ` +
@@ -506,8 +508,14 @@ async function buildBook1MainThesis(bundle, manifest, workDir) {
     }
   }
 
-  const writeRes = writeDocxSafe(OUTPUT_FILES.mainThesis, finalBuffer);
-  console.log(`  -> Đã xuất: ${writeRes.writtenPath} (${(finalBuffer.length / 1024).toFixed(1)} KB)`);
+  const submissionWriteRes = writeDocxSafe(OUTPUT_FILES.submissionMainThesis, finalBuffer);
+  console.log(
+    `  -> Đã xuất (tệp nộp chính thức): ${submissionWriteRes.writtenPath} (${(finalBuffer.length / 1024).toFixed(1)} KB)`
+  );
+  const syncWriteRes = writeDocxSafe(OUTPUT_FILES.mainThesis, finalBuffer);
+  console.log(
+    `  -> Đã xuất (bản đồng bộ)       : ${syncWriteRes.writtenPath} (${(finalBuffer.length / 1024).toFixed(1)} KB)`
+  );
 
   // Print concise TOC verification table
   console.log('  --- Tóm tắt Mục lục chính (Level 1) ---');
@@ -520,7 +528,11 @@ async function buildBook1MainThesis(bundle, manifest, workDir) {
       `Bảng: ${finalResult.outline.tableEntries.length} | Hình: ${finalResult.outline.figureEntries.length} ---`
   );
 
-  return { ...finalResult, writtenPath: writeRes.writtenPath };
+  return {
+    ...finalResult,
+    writtenPath: submissionWriteRes.writtenPath,
+    syncedPath: syncWriteRes.writtenPath,
+  };
 }
 
 async function buildBook2SummaryReport(bundle, manifest, workDir) {
@@ -643,9 +655,11 @@ async function main() {
     const book1 = await buildBook1MainThesis(bundle, manifest, workDir);
     const book2 = await buildBook2SummaryReport(bundle, manifest, workDir);
 
+    const frontCoverLabel = book1.stats.coverAndTaskPages === 2 ? 'Bìa chính + Bìa phụ' : 'Bìa+Nhiệm vụ';
     console.log('\n=== HOÀN TẤT BIÊN DỊCH BỘ ĐỒ ÁN TỐT NGHIỆP PTIT (NHÓM D29) ===');
-    console.log(`  1. Quyển chính : ${book1.writtenPath} -> ${book1.stats.totalPdfPages} trang PDF (Bìa+Nhiệm vụ: ${book1.stats.coverAndTaskPages}, Tiền văn: ${book1.stats.romanRange}, Nội dung: ${book1.stats.arabicRange})`);
-    console.log(`  2. Báo cáo tóm tắt: ${book2.writtenPath} -> ${book2.pageCount} trang PDF (chuẩn 8–16 trang)`);
+    console.log(`  1. Quyển chính (nộp): ${book1.writtenPath} -> ${book1.stats.totalPdfPages} trang PDF (${frontCoverLabel}: ${book1.stats.coverAndTaskPages}, Tiền văn: ${book1.stats.romanRange}, Nội dung: ${book1.stats.arabicRange})`);
+    console.log(`     Bản đồng bộ      : ${book1.syncedPath}`);
+    console.log(`  2. Báo cáo tóm tắt  : ${book2.writtenPath} -> ${book2.pageCount} trang PDF (chuẩn 8–16 trang)`);
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
   }

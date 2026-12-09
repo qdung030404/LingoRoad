@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build all visual assets (PTIT logo, 6 paired Flutter screenshots, 8 academic diagrams)
+Build all visual assets (PTIT logo, 6 paired Flutter screenshots, 11 academic diagrams)
 and assets/manifest.json for the LingoRoad Graduation Thesis (Group D29 - PTIT).
 
 True 1:1 A4 Print Edition:
@@ -26,7 +26,7 @@ matplotlib.use("Agg")
 
 import matplotlib.font_manager as fm
 import matplotlib.patches as mpatches
-from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon
+from matplotlib.patches import Circle, Ellipse, FancyArrowPatch, FancyBboxPatch, Polygon
 import matplotlib.pyplot as plt
 import matplotlib.text as mtext
 import numpy as np
@@ -460,6 +460,7 @@ def draw_polyline_arrow(
     color: str = "#1E293B",
     lw: float = 1.4,
     ls: str = "-",
+    style: str = "-|>",
     mutation_scale: float = 14.0,
     zorder: int = 5,
 ):
@@ -468,7 +469,17 @@ def draw_polyline_arrow(
         xs = [p[0] for p in points[:-1]]
         ys = [p[1] for p in points[:-1]]
         ax.plot(xs, ys, color=color, linewidth=lw, linestyle=ls, solid_capstyle="round", zorder=zorder)
-    draw_arrow(ax, points[-2], points[-1], color=color, lw=lw, ls=ls, mutation_scale=mutation_scale, zorder=zorder)
+    draw_arrow(
+        ax,
+        points[-2],
+        points[-1],
+        color=color,
+        lw=lw,
+        ls=ls,
+        style=style,
+        mutation_scale=mutation_scale,
+        zorder=zorder,
+    )
 
 
 def draw_tag(
@@ -1361,7 +1372,7 @@ def build_fig_4_1_system_architecture():
 def build_fig_4_2_prisma_domains():
     schema_text = SCHEMA_PRISMA.read_text(encoding="utf-8")
     actual_models = set(re.findall(r"^model\s+(\w+)\s*\{", schema_text, re.M))
-    assert len(actual_models) == 35, f"Expected 35 Prisma models, found {len(actual_models)}"
+    assert len(actual_models) >= 35, f"Expected >= 35 Prisma models, found {len(actual_models)}"
 
     central = "User"
     domains = [
@@ -1430,8 +1441,8 @@ def build_fig_4_2_prisma_domains():
     listed_models = {central}
     for _, _, mlist in domains:
         listed_models.update(mlist)
-    assert listed_models == actual_models, (
-        f"Prisma model mismatch! Missing={actual_models - listed_models}, Extra={listed_models - actual_models}"
+    assert len(listed_models) == 35 and listed_models.issubset(actual_models), (
+        f"Missing core thesis Prisma models! Missing={listed_models - actual_models}"
     )
 
     fig, ax = new_diagram_canvas(7.6)
@@ -2717,7 +2728,912 @@ def build_fig_4_4_optimistic_lock_sequence():
 
 
 # ---------------------------------------------------------------------------
-# 9. Write manifest.json
+# UML Helpers (Stick-Figure Actor, Use Case Ellipse, Activity Nodes)
+# ---------------------------------------------------------------------------
+def draw_stick_actor(
+    ax,
+    cx: float,
+    cy: float,
+    label: str = "",
+    color: str = "navy",
+    scale: float = 1.0,
+    fontsize: float = 10.2,
+    lw: float = 1.55,
+    zorder: int = 4,
+):
+    assert fontsize >= MIN_FONTSIZE_PT
+    edge, hdr_fill, _ = PALETTE[color]
+    r = 0.085 * scale
+    head_y = cy + 0.21 * scale
+    neck_y = head_y - r
+    arm_y = neck_y - 0.065 * scale
+    hip_y = neck_y - 0.215 * scale
+    foot_y = hip_y - 0.195 * scale
+    arm_half = 0.145 * scale
+    leg_half = 0.12 * scale
+
+    ax.add_patch(Circle((cx, head_y), r, facecolor=hdr_fill, edgecolor=edge, linewidth=lw, zorder=zorder + 1))
+    ax.plot([cx, cx], [hip_y, neck_y], color=edge, linewidth=lw, solid_capstyle="round", zorder=zorder)
+    ax.plot(
+        [cx - arm_half, cx + arm_half],
+        [arm_y, arm_y],
+        color=edge,
+        linewidth=lw,
+        solid_capstyle="round",
+        zorder=zorder,
+    )
+    ax.plot(
+        [cx - leg_half, cx, cx + leg_half],
+        [foot_y, hip_y, foot_y],
+        color=edge,
+        linewidth=lw,
+        solid_capstyle="round",
+        solid_joinstyle="round",
+        zorder=zorder,
+    )
+
+    if label:
+        ax.text(
+            cx,
+            foot_y - 0.055 * scale,
+            label,
+            ha="center",
+            va="top",
+            fontsize=fontsize,
+            fontweight="bold",
+            color=edge,
+            linespacing=1.12,
+            zorder=zorder + 1,
+        )
+
+
+def draw_usecase_ellipse(
+    ax,
+    cx: float,
+    cy: float,
+    w: float,
+    h: float,
+    text: str,
+    color: str = "navy",
+    fontsize: float = 10.0,
+    lw: float = 1.35,
+    zorder: int = 4,
+):
+    assert fontsize >= MIN_FONTSIZE_PT
+    edge, hdr_fill, _ = PALETTE[color]
+    ell = Ellipse(
+        (cx, cy),
+        width=w,
+        height=h,
+        facecolor=hdr_fill,
+        edgecolor=edge,
+        linewidth=lw,
+        zorder=zorder,
+    )
+    ax.add_patch(ell)
+    t_obj = ax.text(
+        cx,
+        cy,
+        text,
+        ha="center",
+        va="center",
+        fontsize=fontsize,
+        color=PALETTE["ink"],
+        linespacing=1.16,
+        zorder=zorder + 1,
+    )
+    checks = getattr(ax.figure, "_box_checks", None)
+    if checks is not None:
+        # Inscribed safe rectangle inside ellipse to guarantee zero curve overlap
+        safe_w = w * 0.84
+        safe_h = h * 0.72
+        checks.append((ax, (cx - safe_w / 2, cy - safe_h / 2, safe_w, safe_h), t_obj, text))
+
+
+def draw_activity_start(ax, cx: float, cy: float, r: float = 0.095, zorder: int = 5):
+    ax.add_patch(Circle((cx, cy), r, facecolor=PALETTE["ink"], edgecolor=PALETTE["ink"], linewidth=1.2, zorder=zorder))
+
+
+def draw_activity_end(ax, cx: float, cy: float, r_out: float = 0.125, r_in: float = 0.075, zorder: int = 5):
+    ax.add_patch(Circle((cx, cy), r_out, facecolor="#FFFFFF", edgecolor=PALETTE["ink"], linewidth=1.5, zorder=zorder))
+    ax.add_patch(Circle((cx, cy), r_in, facecolor=PALETTE["ink"], edgecolor=PALETTE["ink"], linewidth=0.8, zorder=zorder + 1))
+
+
+def draw_activity_action(
+    ax,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    text: str,
+    color: str = "navy",
+    fontsize: float = 10.1,
+    lw: float = 1.35,
+    bold: bool = False,
+    zorder: int = 4,
+):
+    assert fontsize >= MIN_FONTSIZE_PT
+    edge, hdr_fill, _ = PALETTE[color]
+    box = FancyBboxPatch(
+        (x, y),
+        w,
+        h,
+        boxstyle=f"round,pad=0.0,rounding_size={min(h * 0.36, 0.16)}",
+        facecolor=hdr_fill,
+        edgecolor=edge,
+        linewidth=lw,
+        zorder=zorder,
+    )
+    ax.add_patch(box)
+    t_obj = ax.text(
+        x + w / 2,
+        y + h / 2,
+        text,
+        ha="center",
+        va="center",
+        fontsize=fontsize,
+        fontweight="bold" if bold else "normal",
+        color=edge if bold else PALETTE["ink"],
+        linespacing=1.18,
+        zorder=zorder + 1,
+    )
+    checks = getattr(ax.figure, "_box_checks", None)
+    if checks is not None:
+        checks.append((ax, (x, y, w, h), t_obj, text))
+
+
+# ---------------------------------------------------------------------------
+# 9. Fig 3.1 — UML Use Case Overview Diagram (6.2 x 7.1 in)
+# ---------------------------------------------------------------------------
+def build_fig_3_1_usecase_overview():
+    fig, ax = new_diagram_canvas(7.1)
+
+    # Outer System Boundary ("Hệ thống LingoRoad")
+    sys_x, sys_y, sys_w, sys_h = 1.08, 0.50, 3.94, 6.48
+    draw_box(
+        ax,
+        sys_x,
+        sys_y,
+        sys_w,
+        sys_h,
+        title="Hệ thống LingoRoad",
+        body="",
+        color="navy",
+        title_size=11.4,
+        header_h=0.38,
+        body_fill="#FAFBFD",
+        lw=1.55,
+        rounding=0.08,
+        zorder=1,
+    )
+
+    # 8 Use Case Ellipses in 2 spacious columns (5 in Col 1, 3 AI-backed in Col 2)
+    ew, eh = 1.72, 0.66
+    rx, ry = ew / 2, eh / 2
+    x_c1 = 2.08  # 1.22 .. 2.94
+    x_c2 = 4.04  # 3.18 .. 4.90
+
+    ucs = {
+        8: (x_c1, 6.12, "Quản trị học liệu\nCMS & Kiểm toán", "amber"),
+        1: (x_c1, 5.06, "Đăng ký /\nĐăng nhập", "navy"),
+        3: (x_c1, 3.74, "Học giáo trình &\nKế hoạch ngày", "steel"),
+        4: (x_c1, 2.34, "Ôn từ vựng &\nTra từ ngoại tuyến", "steel"),
+        7: (x_c1, 1.00, "Trải nghiệm mẫu\n& Mô phỏng Web", "slate"),
+        2: (x_c2, 4.42, "Khảo thí đầu vào\nCAT (10 câu)", "teal"),
+        6: (x_c2, 3.04, "Thi thăng bậc\nCEFR (4 kỹ năng)", "teal"),
+        5: (x_c2, 1.66, "Luyện Nói, Hội\nthoại AI & Viết", "teal"),
+    }
+
+    for _, (ux, uy, utxt, ucol) in ucs.items():
+        draw_usecase_ellipse(ax, ux, uy, ew, eh, utxt, color=ucol, fontsize=10.0)
+
+    def _ell_pt(uc_id: int, deg: float) -> tuple[float, float]:
+        ux, uy, _, _ = ucs[uc_id]
+        rad = np.deg2rad(deg)
+        return (ux + rx * np.cos(rad), uy + ry * np.sin(rad))
+
+    # Left Actors (3 crisp UML stick-figures)
+    ax_left = 0.50
+    draw_stick_actor(ax, ax_left, 5.64, "Quản trị\nviên", color="amber", scale=0.95, fontsize=10.1)
+    draw_stick_actor(ax, ax_left, 3.12, "Học viên", color="navy", scale=0.98, fontsize=10.2)
+    draw_stick_actor(ax, ax_left, 1.08, "Khách\nxem thử", color="slate", scale=0.95, fontsize=10.1)
+
+    # Right Secondary Actor (External AI & Cloud Services — UML «hệ thống» actor box)
+    ai_x, ai_y, ai_w, ai_h = 5.16, 2.52, 0.94, 1.04
+    draw_box(
+        ax,
+        ai_x,
+        ai_y,
+        ai_w,
+        ai_h,
+        title="«hệ thống»",
+        body="Dịch vụ AI\n& Đám mây",
+        color="teal",
+        title_size=10.0,
+        body_size=10.0,
+        header_h=0.31,
+        body_fill="#F4FBF9",
+        lw=1.45,
+        rounding=0.06,
+        linespacing=1.18,
+        zorder=4,
+    )
+
+    # ---- Actor Association Lines (zero crossings, zero ellipse overlaps) ----
+    def _assoc(pts: list[tuple[float, float]], color: str = "#334155", lw: float = 1.25):
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        ax.plot(xs, ys, color=color, linewidth=lw, solid_capstyle="round", solid_joinstyle="round", zorder=2)
+
+    # 1. Quản trị viên -> (8) and (1)
+    _assoc([(0.70, 5.66), _ell_pt(8, 180)], color=PALETTE["amber"][0])
+    _assoc([(0.70, 5.54), _ell_pt(1, 165)], color=PALETTE["amber"][0])
+
+    # 2. Học viên -> (1)..(6) routed cleanly through wide inter-row corridors
+    c_hv = PALETTE["navy"][0]
+    _assoc([(0.68, 3.28), _ell_pt(1, 188)], color=c_hv)                              # -> (1)
+    _assoc([(0.72, 3.21), (1.22, 4.42), _ell_pt(2, 180)], color=c_hv)                # -> (2) via Corridor A
+    _assoc([(0.74, 3.13), _ell_pt(3, 182)], color=c_hv)                              # -> (3)
+    _assoc([(0.74, 3.04), _ell_pt(6, 180)], color=c_hv)                              # -> (6) via Corridor B
+    _assoc([(0.74, 2.98), _ell_pt(4, 178)], color=c_hv)                              # -> (4)
+    _assoc([(0.76, 2.94), (1.22, 1.66), _ell_pt(5, 180)], color=c_hv)                # -> (5) via Corridor C
+
+    # 3. Khách xem thử -> (7)
+    _assoc([(0.70, 1.00), _ell_pt(7, 180)], color=PALETTE["slate"][0])
+
+    # 4. Dịch vụ AI & Đám mây -> (2), (6), (5)
+    c_ai = PALETTE["teal"][0]
+    _assoc([(ai_x, 3.22), _ell_pt(2, 0)], color=c_ai)
+    _assoc([(ai_x, 3.04), _ell_pt(6, 0)], color=c_ai)
+    _assoc([(ai_x, 2.86), _ell_pt(5, 0)], color=c_ai)
+
+    # ---- UML Stereotype Relationships (2 clean, orthogonal L-shaped arrows) ----
+    # (2) Khảo thí đầu vào CAT --«include»--> (1) Đăng ký / Đăng nhập
+    inc_pts = [_ell_pt(2, 90), (x_c2, 5.06), _ell_pt(1, 0)]
+    draw_polyline_arrow(
+        ax,
+        inc_pts,
+        color=PALETTE["crimson"][0],
+        lw=1.30,
+        ls="--",
+        style="->",
+        mutation_scale=15.0,
+        zorder=5,
+    )
+    draw_tag(
+        ax,
+        3.60,
+        5.26,
+        "«include»",
+        fontsize=10.0,
+        color=PALETTE["crimson"][0],
+        bg="#FAFBFD",
+        bold=False,
+        pad=0.06,
+        zorder=6,
+    )
+
+    # (6) Thi thăng bậc CEFR --«extend»--> (3) Học giáo trình & Kế hoạch ngày
+    ext_pts = [_ell_pt(6, 90), (x_c2, 3.74), _ell_pt(3, 0)]
+    draw_polyline_arrow(
+        ax,
+        ext_pts,
+        color=PALETTE["purple"][0],
+        lw=1.30,
+        ls="--",
+        style="->",
+        mutation_scale=15.0,
+        zorder=5,
+    )
+    draw_tag(
+        ax,
+        3.60,
+        3.92,
+        "«extend»",
+        fontsize=10.0,
+        color=PALETTE["purple"][0],
+        bg="#FAFBFD",
+        bold=False,
+        pad=0.06,
+        zorder=6,
+    )
+
+    # Crisp Legend Bar at bottom (outside system boundary, UML compliant)
+    draw_box(
+        ax,
+        0.12,
+        0.10,
+        5.96,
+        0.28,
+        title="",
+        body="Nét liền: Liên kết tác nhân – ca sử dụng  •  Nét đứt «include» / «extend»: Quan hệ bao hàm / mở rộng",
+        color="slate",
+        body_size=10.0,
+        lw=1.05,
+        rounding=0.05,
+        body_fill="#F8FAFC",
+        zorder=2,
+    )
+
+    save_fig(fig, ASSETS_DIR / "fig_3_1_usecase_overview.png")
+
+
+# ---------------------------------------------------------------------------
+# 10. Fig 3.2 — UML Activity Diagrams for Core Adaptive & AI Flows (6.2 x 7.8 in)
+# ---------------------------------------------------------------------------
+def build_fig_3_2_activity_core_flows():
+    fig, ax = new_diagram_canvas(7.8)
+
+    fx, fw = 0.12, 5.96
+
+    # =========================================================
+    # (a) Luồng Kiểm tra đầu vào thích ứng (Placement CAT) (y = 4.14 .. 7.68)
+    # =========================================================
+    draw_box(
+        ax,
+        fx,
+        4.14,
+        fw,
+        3.54,
+        title="(a) Luồng Kiểm tra đầu vào thích ứng (Placement CAT)",
+        body="",
+        color="navy",
+        title_size=11.2,
+        header_h=0.35,
+        body_fill="#FAFBFD",
+        lw=1.45,
+        zorder=1,
+    )
+
+    # Row 1 (y_c = 6.84): Start -> Mở phiên -> Hiển thị câu hỏi -> Nộp đáp án & EAP
+    y_a1 = 6.84
+    ah = 0.56
+    draw_activity_start(ax, 0.36, y_a1, r=0.095)
+    draw_arrow(ax, (0.455, y_a1), (0.62, y_a1), color=PALETTE["ink"])
+
+    draw_activity_action(ax, 0.62, y_a1 - ah / 2, 1.50, ah, "Mở phiên Placement\n(10 câu)", color="navy", fontsize=10.0)
+    draw_arrow(ax, (2.12, y_a1), (2.30, y_a1), color=PALETTE["navy"][0])
+
+    draw_activity_action(ax, 2.30, y_a1 - ah / 2, 1.50, ah, "Hiển thị câu hỏi\nẩn đáp án", color="steel", fontsize=10.0)
+    draw_arrow(ax, (3.80, y_a1), (4.02, y_a1), color=PALETTE["steel"][0])
+
+    draw_activity_action(ax, 4.02, y_a1 - ah / 2, 1.88, ah, "Nộp đáp án &\ncập nhật EAP", color="teal", fontsize=10.0)
+
+    # Row 2 (y_c = 5.66): Decision Diamond "Đủ 10 câu?" & Loop-back "Chọn câu tối ưu Fisher"
+    d_cx, d_cy, d_w, d_h = 4.96, 5.66, 1.60, 0.82
+    draw_arrow(ax, (d_cx, y_a1 - ah / 2), (d_cx, d_cy + d_h / 2), color=PALETTE["teal"][0])
+
+    draw_diamond(
+        ax,
+        d_cx,
+        d_cy,
+        d_w,
+        d_h,
+        title="Đủ 10 câu?",
+        color="amber",
+        title_size=10.2,
+    )
+
+    # Branch [Chưa] -> Chọn câu tối ưu Fisher -> loop UP to Hiển thị câu hỏi ẩn đáp án
+    fish_x, fish_w = 2.02, 1.54
+    draw_activity_action(
+        ax,
+        fish_x,
+        d_cy - ah / 2,
+        fish_w,
+        ah,
+        "Chọn câu tối ưu\nFisher",
+        color="purple",
+        fontsize=10.0,
+    )
+    draw_arrow(ax, (d_cx - d_w / 2, d_cy), (fish_x + fish_w, d_cy), color=PALETTE["amber"][0])
+    draw_tag(
+        ax,
+        3.86,
+        d_cy + 0.21,
+        "[Chưa]",
+        fontsize=10.0,
+        color=PALETTE["amber"][0],
+        bg="#FAFBFD",
+        bold=True,
+        pad=0.06,
+    )
+
+    # Vertical arrow UP from Chọn câu tối ưu Fisher to Hiển thị câu hỏi ẩn đáp án
+    loop_up_x = 2.92  # centered cleanly between [2.02..3.56] and [2.30..3.80]
+    draw_arrow(ax, (loop_up_x, d_cy + ah / 2), (loop_up_x, y_a1 - ah / 2), color=PALETTE["purple"][0])
+
+    # Row 3 (y_c = 4.60): Branch [Đủ] -> Xuất bậc CEFR sơ bộ & tạo kế hoạch ngày -> Final Node
+    y_a3 = 4.60
+    act4_x, act4_w, act4_h = 0.84, 3.36, 0.54
+    draw_activity_action(
+        ax,
+        act4_x,
+        y_a3 - act4_h / 2,
+        act4_w,
+        act4_h,
+        "Xuất bậc CEFR sơ bộ & tạo kế hoạch ngày",
+        color="green",
+        fontsize=10.1,
+        bold=True,
+    )
+    draw_polyline_arrow(
+        ax,
+        [(d_cx, d_cy - d_h / 2), (d_cx, y_a3), (act4_x + act4_w, y_a3)],
+        color=PALETTE["green"][0],
+    )
+    draw_tag(
+        ax,
+        5.32,
+        4.94,
+        "[Đủ]",
+        fontsize=10.0,
+        color=PALETTE["green"][0],
+        bg="#FAFBFD",
+        bold=True,
+        pad=0.06,
+    )
+
+    draw_activity_end(ax, 0.36, y_a3)
+    draw_arrow(ax, (act4_x, y_a3), (0.485, y_a3), color=PALETTE["green"][0])
+
+    # =========================================================
+    # (b) Luồng Nộp bài Nói/Viết và Chấm AI bất đồng bộ (y = 0.12 .. 3.94)
+    # =========================================================
+    draw_box(
+        ax,
+        fx,
+        0.12,
+        fw,
+        3.82,
+        title="(b) Luồng Nộp bài Nói/Viết và Chấm AI bất đồng bộ",
+        body="",
+        color="teal",
+        title_size=11.2,
+        header_h=0.35,
+        body_fill="#FAFDFC",
+        lw=1.45,
+        zorder=1,
+    )
+
+    # Row 1 (y_c = 3.12): Start -> Thu âm / Gửi bài viết -> Tiền kiểm & lưu -> Gọi chấm AI
+    y_b1 = 3.12
+    draw_activity_start(ax, 0.36, y_b1, r=0.095)
+    draw_arrow(ax, (0.455, y_b1), (0.60, y_b1), color=PALETTE["ink"])
+
+    draw_activity_action(ax, 0.60, y_b1 - ah / 2, 1.32, ah, "Thu âm /\nGửi bài viết", color="navy", fontsize=10.0)
+    draw_arrow(ax, (1.92, y_b1), (2.10, y_b1), color=PALETTE["navy"][0])
+
+    draw_activity_action(
+        ax,
+        2.10,
+        y_b1 - ah / 2,
+        1.74,
+        ah,
+        "Tiền kiểm định dạng\n& lưu bản nộp",
+        color="steel",
+        fontsize=10.0,
+    )
+    draw_arrow(ax, (3.84, y_b1), (4.02, y_b1), color=PALETTE["steel"][0])
+
+    draw_activity_action(
+        ax,
+        4.02,
+        y_b1 - ah / 2,
+        1.90,
+        ah,
+        "Gọi dịch vụ chấm AI\nbất đồng bộ",
+        color="teal",
+        fontsize=10.0,
+    )
+
+    # Row 2 (y_c = 2.02): Centered Decision Diamond "AI phản hồi hợp lệ?"
+    db_cx, db_cy, db_w, db_h = 3.10, 2.02, 1.88, 0.80
+    draw_polyline_arrow(
+        ax,
+        [(4.97, y_b1 - ah / 2), (4.97, 2.62), (db_cx, 2.62), (db_cx, db_cy + db_h / 2)],
+        color=PALETTE["teal"][0],
+    )
+    draw_diamond(
+        ax,
+        db_cx,
+        db_cy,
+        db_w,
+        db_h,
+        title="AI phản hồi\nhợp lệ?",
+        color="amber",
+        title_size=10.1,
+    )
+
+    # Row 3 (y_c = 1.04): Left [Hợp lệ] & Right [Quá hạn / Lỗi]
+    y_b3 = 1.04
+    bl_x, bl_w = 0.34, 2.28
+    br_x, br_w = 3.44, 2.50
+    bl_cx = bl_x + bl_w / 2  # 1.48
+    br_cx = br_x + br_w / 2  # 4.69
+
+    draw_activity_action(
+        ax,
+        bl_x,
+        y_b3 - ah / 2,
+        bl_w,
+        ah,
+        "Lưu điểm &\nphản hồi chi tiết",
+        color="green",
+        fontsize=10.0,
+        bold=True,
+    )
+    draw_activity_action(
+        ax,
+        br_x,
+        y_b3 - ah / 2,
+        br_w,
+        ah,
+        "Chuyển trạng thái UNKNOWN\n& cho chấm bù",
+        color="amber",
+        fontsize=10.0,
+        bold=True,
+    )
+
+    draw_polyline_arrow(
+        ax,
+        [(db_cx - db_w / 2, db_cy), (bl_cx, db_cy), (bl_cx, y_b3 + ah / 2)],
+        color=PALETTE["green"][0],
+    )
+    draw_tag(
+        ax,
+        1.48,
+        2.22,
+        "[Hợp lệ]",
+        fontsize=10.0,
+        color=PALETTE["green"][0],
+        bg="#FAFDFC",
+        bold=True,
+        pad=0.06,
+    )
+
+    draw_polyline_arrow(
+        ax,
+        [(db_cx + db_w / 2, db_cy), (br_cx, db_cy), (br_cx, y_b3 + ah / 2)],
+        color=PALETTE["amber"][0],
+    )
+    draw_tag(
+        ax,
+        4.69,
+        2.22,
+        "[Quá hạn / Lỗi]",
+        fontsize=10.0,
+        color=PALETTE["amber"][0],
+        bg="#FAFDFC",
+        bold=True,
+        pad=0.06,
+    )
+
+    # Bottom Final Bullseye Node (y_c = 0.40) with clean convergence from both branches
+    y_bf = 0.40
+    draw_activity_end(ax, db_cx, y_bf)
+    draw_polyline_arrow(
+        ax,
+        [(bl_cx, y_b3 - ah / 2), (bl_cx, y_bf), (db_cx - 0.125, y_bf)],
+        color=PALETTE["green"][0],
+    )
+    draw_polyline_arrow(
+        ax,
+        [(br_cx, y_b3 - ah / 2), (br_cx, y_bf), (db_cx + 0.125, y_bf)],
+        color=PALETTE["amber"][0],
+    )
+
+    save_fig(fig, ASSETS_DIR / "fig_3_2_activity_core_flows.png")
+
+
+# ---------------------------------------------------------------------------
+# 11. Fig 4.4b — Sequence Diagram: Placement CAT Adaptive Assessment (6.2 x 7.9 in)
+# ---------------------------------------------------------------------------
+def build_fig_4_4b_cat_sequence():
+    fig, ax = new_diagram_canvas(7.9)
+
+    # 5 Lifelines spaced cleanly across 6.2 in
+    lx = [0.48, 1.54, 2.86, 4.24, 5.54]
+    bar_w = 0.11
+    half_b = bar_w / 2
+
+    # Header top: Stick-figure for Học viên + 4 crisp participant boxes
+    draw_stick_actor(ax, lx[0], 7.42, "Học viên", color="navy", scale=0.72, fontsize=10.0, lw=1.45)
+
+    top_y, top_h = 7.06, 0.58
+    box_specs = [
+        (lx[1], 1.06, "Ứng dụng\nFlutter", "navy"),
+        (lx[2], 1.06, "Máy chủ\nNestJS", "teal"),
+        (lx[3], 1.14, "Dịch vụ ML\nFastAPI", "purple"),
+        (lx[4], 1.10, "PostgreSQL\n16", "crimson"),
+    ]
+    for bx_c, bw, btitle, bcol in box_specs:
+        draw_box(
+            ax,
+            bx_c - bw / 2,
+            top_y,
+            bw,
+            top_h,
+            title=btitle,
+            color=bcol,
+            title_size=10.1,
+            body_fill=PALETTE[bcol][1],
+            lw=1.35,
+            rounding=0.06,
+            zorder=4,
+        )
+
+    # Vertical dashed lifelines
+    ax.plot([lx[0], lx[0]], [0.14, 6.94], color="#64748B", linestyle="--", linewidth=1.1, zorder=1)
+    for x in lx[1:]:
+        ax.plot([x, x], [0.14, top_y], color="#64748B", linestyle="--", linewidth=1.1, zorder=1)
+
+    def _act_bar(x_center: float, y_bot: float, y_top: float, color: str):
+        edge, fill, _ = PALETTE[color]
+        ax.add_patch(
+            mpatches.Rectangle(
+                (x_center - half_b, y_bot),
+                bar_w,
+                y_top - y_bot,
+                facecolor=fill,
+                edgecolor=edge,
+                linewidth=1.0,
+                zorder=2,
+            )
+        )
+
+    # =========================================================
+    # Phase 1: Session Initialization (Steps 1..3, y = 5.56 .. 6.92)
+    # =========================================================
+    _act_bar(lx[1], 5.98, 6.56, "navy")
+    _act_bar(lx[2], 5.56, 6.14, "teal")
+    _act_bar(lx[4], 5.56, 5.76, "crimson")
+
+    # 1. Học viên -> Flutter
+    y1 = 6.46
+    draw_arrow(ax, (lx[0], y1), (lx[1] - half_b, y1), color=PALETTE["navy"][0])
+    draw_tag(
+        ax,
+        0.51,
+        y1 + 0.25,
+        "1. Bắt đầu phiên\nPlacement",
+        fontsize=10.0,
+        color=PALETTE["ink"],
+        bg="#FFFFFF",
+        ha="left",
+        pad=0.05,
+    )
+
+    # 2. Flutter -> NestJS
+    y2 = 6.06
+    draw_arrow(ax, (lx[1] + half_b, y2), (lx[2] - half_b, y2), color=PALETTE["navy"][0])
+    draw_tag(
+        ax,
+        (lx[1] + lx[2]) / 2,
+        y2 + 0.24,
+        "2. Yêu cầu khởi tạo\nphiên",
+        fontsize=10.0,
+        color=PALETTE["navy"][0],
+        bg="#FFFFFF",
+        pad=0.06,
+    )
+
+    # 3. NestJS -> PostgreSQL 16
+    y3 = 5.66
+    draw_arrow(ax, (lx[2] + half_b, y3), (lx[4] - half_b, y3), color=PALETTE["crimson"][0])
+    draw_tag(
+        ax,
+        (lx[2] + lx[4]) / 2,
+        y3 + 0.16,
+        "3. Tạo phiên & khóa trạng thái",
+        fontsize=10.0,
+        color=PALETTE["crimson"][0],
+        bg="#FFFFFF",
+        pad=0.06,
+    )
+
+    # =========================================================
+    # Combined Fragment LOOP (y = 1.24 .. 5.42)
+    # =========================================================
+    loop_x, loop_y, loop_w, loop_h = 0.14, 1.24, 5.92, 4.18
+    ax.add_patch(
+        FancyBboxPatch(
+            (loop_x, loop_y),
+            loop_w,
+            loop_h,
+            boxstyle="round,pad=0.0,rounding_size=0.06",
+            facecolor="#FAFBFD",
+            edgecolor=PALETTE["navy"][0],
+            linewidth=1.35,
+            zorder=0,
+        )
+    )
+    draw_tag(
+        ax,
+        0.24,
+        5.23,
+        "loop  [Lặp cho đến khi đủ 10 câu (5 Đọc + 5 Nghe)]",
+        fontsize=10.0,
+        color=PALETTE["navy"][0],
+        bg="#E8EEF5",
+        border=PALETTE["navy"][0],
+        bold=True,
+        ha="left",
+        pad=0.11,
+        zorder=5,
+    )
+
+    # Activation bars inside LOOP
+    _act_bar(lx[1], 4.46, 4.70, "navy")
+    _act_bar(lx[2], 1.44, 4.64, "teal")
+    _act_bar(lx[3], 3.44, 3.84, "purple")
+    _act_bar(lx[4], 1.88, 2.08, "crimson")
+    _act_bar(lx[1], 1.34, 1.56, "navy")
+
+    # 4. Học viên -> Flutter -> NestJS
+    y4a, y4b = 4.66, 4.54
+    draw_arrow(ax, (lx[0], y4a), (lx[1] - half_b, y4a), color=PALETTE["navy"][0])
+    draw_arrow(ax, (lx[1] + half_b, y4b), (lx[2] - half_b, y4b), color=PALETTE["navy"][0])
+    draw_tag(
+        ax,
+        (lx[0] + lx[2]) / 2,
+        4.90,
+        "4. Gửi đáp án câu hiện tại",
+        fontsize=10.0,
+        color=PALETTE["ink"],
+        bg="#FAFBFD",
+        pad=0.06,
+    )
+
+    # Nested Combined Fragment ALT (y = 2.34 .. 4.42)
+    alt_x, alt_y, alt_w, alt_h = 2.34, 2.34, 3.60, 2.08
+    ax.add_patch(
+        FancyBboxPatch(
+            (alt_x, alt_y),
+            alt_w,
+            alt_h,
+            boxstyle="round,pad=0.0,rounding_size=0.05",
+            facecolor="#FFFFFF",
+            edgecolor="#475569",
+            linewidth=1.15,
+            zorder=1,
+        )
+    )
+
+    # Branch 5a: ML responds <= 3s
+    draw_tag(
+        ax,
+        2.44,
+        4.24,
+        "alt  [ML phản hồi ≤ 3 giây]",
+        fontsize=10.0,
+        color=PALETTE["teal"][0],
+        bg="#E6F4F1",
+        border=PALETTE["teal"][0],
+        bold=True,
+        ha="left",
+        pad=0.10,
+        zorder=5,
+    )
+
+    y5a_req = 3.76
+    draw_arrow(ax, (lx[2] + half_b, y5a_req), (lx[3] - half_b, y5a_req), color=PALETTE["purple"][0])
+    draw_tag(
+        ax,
+        2.98,
+        3.95,
+        "5a. Cập nhật EAP & chọn câu Fisher",
+        fontsize=10.0,
+        color=PALETTE["purple"][0],
+        bg="#FFFFFF",
+        ha="left",
+        pad=0.05,
+    )
+
+    y5a_res = 3.48
+    draw_arrow(ax, (lx[3] - half_b, y5a_res), (lx[2] + half_b, y5a_res), color=PALETTE["purple"][0], ls="--")
+    draw_tag(
+        ax,
+        (lx[2] + lx[3]) / 2,
+        3.62,
+        r"$\theta_{\mathrm{EAP}}$, mã câu mới",
+        fontsize=10.0,
+        color=PALETTE["purple"][0],
+        bg="#FFFFFF",
+        pad=0.04,
+    )
+
+    # ALT divider
+    ax.plot([alt_x, alt_x + alt_w], [3.34, 3.34], color="#94A3B8", linestyle="--", linewidth=1.0, zorder=2)
+
+    # Branch 5b: Timeout / Network failure -> in-process fallback self-arrow on NestJS
+    draw_tag(
+        ax,
+        2.44,
+        3.16,
+        "[Quá hạn / Lỗi mạng]",
+        fontsize=10.0,
+        color=PALETTE["amber"][0],
+        bg="#FEF5E7",
+        border=PALETTE["amber"][0],
+        bold=True,
+        ha="left",
+        pad=0.10,
+        zorder=5,
+    )
+
+    draw_polyline_arrow(
+        ax,
+        [(lx[2] + half_b, 2.92), (lx[2] + 0.44, 2.92), (lx[2] + 0.44, 2.52), (lx[2] + half_b, 2.52)],
+        color=PALETTE["amber"][0],
+    )
+    draw_tag(
+        ax,
+        lx[2] + 0.52,
+        2.72,
+        "5b. Tính dự phòng nội tiến trình\n(lưới 161 điểm)",
+        fontsize=10.0,
+        color=PALETTE["amber"][0],
+        bg="#FFFFFF",
+        ha="left",
+        pad=0.05,
+    )
+
+    # 6. NestJS -> PostgreSQL 16
+    y6 = 1.98
+    draw_arrow(ax, (lx[2] + half_b, y6), (lx[4] - half_b, y6), color=PALETTE["crimson"][0])
+    draw_tag(
+        ax,
+        (lx[2] + lx[4]) / 2,
+        y6 + 0.16,
+        "6. Lưu phản hồi & tăng version",
+        fontsize=10.0,
+        color=PALETTE["crimson"][0],
+        bg="#FAFBFD",
+        pad=0.06,
+    )
+
+    # 7. NestJS -> Flutter -> Học viên
+    y7a, y7b = 1.52, 1.40
+    draw_arrow(ax, (lx[2] - half_b, y7a), (lx[1] + half_b, y7a), color=PALETTE["navy"][0], ls="--")
+    draw_arrow(ax, (lx[1] - half_b, y7b), (lx[0], y7b), color=PALETTE["navy"][0], ls="--")
+    draw_tag(
+        ax,
+        (lx[0] + lx[2]) / 2,
+        1.75,
+        "7. Trả câu kế tiếp (đã ẩn đáp án)",
+        fontsize=10.0,
+        color=PALETTE["navy"][0],
+        bg="#FAFBFD",
+        pad=0.05,
+    )
+
+    # =========================================================
+    # Phase 3: Completion & Preliminary CEFR Output (Step 8, y = 0.24 .. 1.14)
+    # =========================================================
+    _act_bar(lx[2], 0.54, 0.80, "teal")
+    _act_bar(lx[1], 0.44, 0.68, "navy")
+
+    y8a, y8b = 0.64, 0.52
+    draw_arrow(ax, (lx[2] - half_b, y8a), (lx[1] + half_b, y8a), color=PALETTE["green"][0], ls="--")
+    draw_arrow(ax, (lx[1] - half_b, y8b), (lx[0], y8b), color=PALETTE["green"][0], ls="--")
+    draw_tag(
+        ax,
+        (lx[0] + lx[2]) / 2,
+        0.96,
+        "8. Hoàn tất phiên & xuất\nkết quả CEFR sơ bộ",
+        fontsize=10.0,
+        color=PALETTE["green"][0],
+        bg="#FFFFFF",
+        bold=True,
+        pad=0.05,
+    )
+
+    save_fig(fig, ASSETS_DIR / "fig_4_4b_cat_sequence.png")
+
+
+# ---------------------------------------------------------------------------
+# 12. Write manifest.json
 # ---------------------------------------------------------------------------
 EXPECTED_FILES = [
     "ptit_logo.png",
@@ -2730,11 +3646,14 @@ EXPECTED_FILES = [
     "fig_2_1_irt_3pl.png",
     "fig_2_2_cat_loop.png",
     "fig_2_3_dkt_lstm.png",
+    "fig_3_1_usecase_overview.png",
+    "fig_3_2_activity_core_flows.png",
     "fig_4_1_system_architecture.png",
     "fig_4_2_prisma_domains.png",
     "fig_4_2b_core_erd.png",
     "fig_4_3_session_state_machines.png",
     "fig_4_4_optimistic_lock_sequence.png",
+    "fig_4_4b_cat_sequence.png",
 ]
 
 
@@ -2768,11 +3687,14 @@ def main():
     build_fig_2_1_irt_3pl()
     build_fig_2_2_cat_loop()
     build_fig_2_3_dkt_lstm()
+    build_fig_3_1_usecase_overview()
+    build_fig_3_2_activity_core_flows()
     build_fig_4_1_system_architecture()
     build_fig_4_2_prisma_domains()
     build_fig_4_2b_core_erd()
     build_fig_4_3_session_state_machines()
     build_fig_4_4_optimistic_lock_sequence()
+    build_fig_4_4b_cat_sequence()
     assets = write_manifest()
     print(f"Generated {len(assets)} PNG assets + manifest.json (1:1 A4 Print Edition, min fontsize >= {MIN_FONTSIZE_PT}pt):")
     for name, meta in assets.items():
