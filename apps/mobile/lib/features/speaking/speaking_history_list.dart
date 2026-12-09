@@ -215,7 +215,10 @@ class _SpeakingHistoryListState extends State<SpeakingHistoryList> {
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
               if (widget.filter case final filter?)
-                filter(!_selecting && !_loading && !_hiding),
+                Padding(
+                  padding: AppSpacing.bottom16,
+                  child: filter(!_selecting && !_loading && !_hiding),
+                ),
               if (_error case final error?) ...[
                 learningBody(error),
                 TextButton(

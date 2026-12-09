@@ -10,6 +10,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/figma_widgets.dart';
+import '../../shared/history_controls.dart';
 import '../../shared/practice_level_filter.dart';
 import '../../shared/soft_botanical_header.dart' show BotanicalPressScale;
 import 'learning_widgets.dart';
@@ -165,7 +166,9 @@ class ReconciledWritingTopicSummary {
   const ReconciledWritingTopicSummary({
     required this.item,
     required this.storageKey,
+    required this.candidateKeys,
     required this.realIndex,
+    this.legacyDraftIndex,
     required this.words,
     required this.latestEvaluation,
     required this.effectiveScore10,
@@ -178,7 +181,9 @@ class ReconciledWritingTopicSummary {
 
   final WritingPracticeItem item;
   final String storageKey;
+  final List<String> candidateKeys;
   final int realIndex;
+  final int? legacyDraftIndex;
   final int words;
   final WritingEvaluationResult? latestEvaluation;
   final double effectiveScore10;
@@ -242,6 +247,7 @@ List<WritingSubmissionRecord> _collectTopicSubmissions(
 ReconciledWritingProgress reconcileWritingProgress({
   required PreviewModel model,
   List<WritingPracticeItem> knownItems = const [],
+  bool includeHidden = true,
 }) {
   final mergedItems = mergeWithCuratedWritingItems(knownItems);
   final claimedKeys = <String>{};
@@ -314,10 +320,25 @@ ReconciledWritingProgress reconcileWritingProgress({
 
     if (!complete && words <= 0) return;
 
+    final allHistoryKeys = <String>{
+      ...candidateKeys,
+      storageKey,
+    }.toList(growable: false);
+    if (!includeHidden &&
+        complete &&
+        model.isWritingHistoryHidden(allHistoryKeys)) {
+      return;
+    }
+
     final summary = ReconciledWritingTopicSummary(
       item: item,
       storageKey: storageKey,
+      candidateKeys: allHistoryKeys,
       realIndex: realIndex,
+      legacyDraftIndex:
+          allowLegacyFallbackIndex && safeIndex >= 0 && safeIndex < 2
+          ? safeIndex
+          : null,
       words: words,
       latestEvaluation: eval,
       effectiveScore10: effectiveScore10,

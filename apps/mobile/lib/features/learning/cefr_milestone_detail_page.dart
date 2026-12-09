@@ -14,7 +14,6 @@ import '../grammar/grammar_controller.dart';
 import '../grammar/grammar_repository.dart';
 import '../grammar/grammar_topic_detail_page.dart'
     show GrammarTopicDetailPage, showGrammarLockedDialog;
-import '../level_up/level_up_milestone_banner.dart';
 import '../level_up/level_up_models.dart';
 import '../speaking/speaking_controller.dart';
 import '../speaking/speaking_modes_page.dart';

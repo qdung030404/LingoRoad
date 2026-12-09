@@ -2,11 +2,13 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
+import '../../shared/figma_dropdown.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
@@ -644,25 +646,19 @@ class _SpeakingHistoryPageState extends State<SpeakingHistoryPage> {
       },
       filter: widget.mode != null
           ? null
-          : (enabled) => DropdownButtonFormField<String>(
-              initialValue: mode ?? 'ALL',
-              decoration: const InputDecoration(labelText: 'Chế độ'),
-              items: const [
-                DropdownMenuItem(value: 'ALL', child: Text('Tất cả')),
-                DropdownMenuItem(value: 'READ_ALOUD', child: Text('Luyện đọc')),
-                DropdownMenuItem(
-                  value: 'TOPIC',
-                  child: Text('Nói theo chủ đề'),
-                ),
-                DropdownMenuItem(
-                  value: 'PICTURE_DESCRIPTION',
-                  child: Text('Miêu tả bức tranh'),
-                ),
-                DropdownMenuItem(
-                  value: 'TONGUE_TWISTER',
-                  child: Text('Thử thách phát âm'),
-                ),
-              ],
+          : (enabled) => FigmaDropdown(
+              key: ValueKey('speaking-history-mode-${mode ?? 'ALL'}'),
+              label: 'Chế độ',
+              value: mode ?? 'ALL',
+              fillColor: AppColors.grey0,
+              border: AppBorders.solid(AppColors.grey100),
+              items: const {
+                'ALL': 'Tất cả',
+                'READ_ALOUD': 'Luyện đọc',
+                'TOPIC': 'Nói theo chủ đề',
+                'PICTURE_DESCRIPTION': 'Miêu tả bức tranh',
+                'TONGUE_TWISTER': 'Thử thách phát âm',
+              },
               onChanged: enabled
                   ? (value) =>
                         setState(() => _mode = value == 'ALL' ? null : value)

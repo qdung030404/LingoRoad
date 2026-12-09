@@ -13,6 +13,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/soft_botanical_header.dart' show softBotanicalTopPadding;
 import '../grammar/grammar_controller.dart';
+import '../level_up/level_up_milestone_banner.dart';
 import '../level_up/level_up_models.dart';
 import '../speaking/speaking_controller.dart';
 import '../vocabulary/vocabulary_controller.dart';

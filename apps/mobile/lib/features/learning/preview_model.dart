@@ -23,6 +23,7 @@ class PreviewModel extends ChangeNotifier {
   final Map<String, double> itemScores = {};
   final Map<String, WritingEvaluationResult> itemEvaluations = {};
   final Map<String, List<WritingSubmissionRecord>> itemSubmissions = {};
+  final Set<String> hiddenWritingHistoryKeys = {};
   static const int _maxSubmissionsPerTopic = 20;
   SharedPreferences? _prefs;
   Future<void>? _restoring;
@@ -63,6 +64,13 @@ class PreviewModel extends ChangeNotifier {
       focus = (prefs.getStringList('${_prefix}focus') ?? focus.toList())
           .toSet();
       completed = (prefs.getStringList('${_prefix}completed') ?? []).toSet();
+      hiddenWritingHistoryKeys
+        ..clear()
+        ..addAll(
+          (prefs.getStringList('${_prefix}hidden_writing_history') ?? const [])
+              .map((k) => k.trim())
+              .where((k) => k.isNotEmpty),
+        );
       for (var i = 0; i < 2; i++) {
         drafts[i] = prefs.getString('${_prefix}draft$i') ?? '';
       }
@@ -160,6 +168,86 @@ class PreviewModel extends ChangeNotifier {
     return null;
   }
 
+  bool isWritingHistoryHidden(Iterable<String> keys) {
+    final normalized = keys
+        .map((k) => k.trim())
+        .where((k) => k.isNotEmpty)
+        .toList(growable: false);
+    if (normalized.isEmpty) return false;
+    return normalized.every(hiddenWritingHistoryKeys.contains);
+  }
+
+  Future<void> _unhideWritingKeys(Iterable<String> keys) async {
+    var changed = false;
+    for (final raw in keys) {
+      final k = raw.trim();
+      if (k.isNotEmpty && hiddenWritingHistoryKeys.remove(k)) {
+        changed = true;
+      }
+    }
+    if (changed) {
+      await _prefs?.setStringList(
+        '${_prefix}hidden_writing_history',
+        hiddenWritingHistoryKeys.toList(),
+      );
+    }
+  }
+
+  Future<void> unhideWritingHistory(Iterable<String> keys) async {
+    await ensureRestored();
+    final before = hiddenWritingHistoryKeys.length;
+    await _unhideWritingKeys(keys);
+    if (hiddenWritingHistoryKeys.length != before) {
+      notifyListeners();
+    }
+  }
+
+  Future<void> hideWritingHistoryEntries(
+    List<
+      ({
+        List<String> candidateKeys,
+        bool completed,
+        int? legacyDraftIndex,
+      })
+    >
+    entries,
+  ) async {
+    await ensureRestored();
+    if (entries.isEmpty) return;
+    var hiddenChanged = false;
+    final prefs = _prefs;
+    for (final entry in entries) {
+      final keys = entry.candidateKeys
+          .map((k) => k.trim())
+          .where((k) => k.isNotEmpty)
+          .toSet();
+      if (entry.completed) {
+        for (final k in keys) {
+          if (hiddenWritingHistoryKeys.add(k)) {
+            hiddenChanged = true;
+          }
+        }
+      } else {
+        for (final k in keys) {
+          itemDrafts.remove(k);
+          await prefs?.remove('${_prefix}draft_$k');
+        }
+        final legacyIdx = entry.legacyDraftIndex;
+        if (legacyIdx != null && legacyIdx >= 0 && legacyIdx < drafts.length) {
+          drafts[legacyIdx] = '';
+          await prefs?.remove('${_prefix}draft$legacyIdx');
+        }
+      }
+    }
+    if (hiddenChanged) {
+      await prefs?.setStringList(
+        '${_prefix}hidden_writing_history',
+        hiddenWritingHistoryKeys.toList(),
+      );
+    }
+    notifyListeners();
+  }
+
   Future<void> saveEvaluation(
     String key,
     WritingEvaluationResult result,
@@ -167,6 +255,7 @@ class PreviewModel extends ChangeNotifier {
     await ensureRestored();
     itemEvaluations[key] = result;
     await _prefs?.setString('${_prefix}eval_$key', jsonEncode(result.toJson()));
+    await _unhideWritingKeys([key]);
     notifyListeners();
   }
 
@@ -259,6 +348,7 @@ class PreviewModel extends ChangeNotifier {
     }
 
     await _persistSubmissions(key, current);
+    await _unhideWritingKeys([key]);
     notifyListeners();
     return record;
   }
@@ -285,6 +375,7 @@ class PreviewModel extends ChangeNotifier {
     if (fallbackIndex != null && fallbackIndex >= 0) {
       await _prefs?.setDouble('${_prefix}score$fallbackIndex', score);
     }
+    await _unhideWritingKeys([key]);
     notifyListeners();
   }
 
@@ -320,6 +411,7 @@ class PreviewModel extends ChangeNotifier {
         prefs.setString('${_prefix}draft_$key', text),
         if (hasFallback) prefs.setString('${_prefix}draft$fallbackIndex', text),
       ],
+      if (text.trim().isNotEmpty) _unhideWritingKeys([key]),
     ]);
     notifyListeners();
   }

@@ -17,12 +17,16 @@ class FigmaDropdown extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.validator,
+    this.fillColor = AppColors.grey50,
+    this.border,
   });
   final String label;
   final Map<String, String> items;
   final String? value;
   final ValueChanged<String>? onChanged;
   final FormFieldValidator<String>? validator;
+  final Color fillColor;
+  final BoxBorder? border;
 
   @override
   Widget build(BuildContext context) => FormField<String>(
@@ -44,7 +48,7 @@ class FigmaDropdown extends StatelessWidget {
         AppSpacing.gapH6,
         Builder(
           builder: (anchorContext) => Material(
-            color: AppColors.grey50,
+            color: fillColor,
             borderRadius: AppRadius.buttonRadius,
             child: InkWell(
               borderRadius: AppRadius.buttonRadius,
@@ -155,7 +159,7 @@ class FigmaDropdown extends StatelessWidget {
                   borderRadius: AppRadius.buttonRadius,
                   border: field.hasError
                       ? AppBorders.solid(AppColors.error100)
-                      : null,
+                      : border,
                 ),
                 child: Row(
                   children: [

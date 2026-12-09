@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_borders.dart';
@@ -155,39 +156,94 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
         : allSteps;
     final hiddenCount = allSteps.length - visibleSteps.length;
 
+    final bool narrow = MediaQuery.sizeOf(context).width < 350;
+    final double headerBadgeSize = narrow ? 36 : 40;
+    final bool prefsDisabled = daily.preferences == null;
+
     return DashboardCard(
       radius: AppRadius.cardRadius,
-      padding: AppSpacing.allMd,
+      padding: AppSpacing.all(narrow ? 12 : 15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(child: learningHeading('Lộ trình hôm nay', size: 24)),
+              Container(
+                width: headerBadgeSize,
+                height: headerBadgeSize,
+                decoration: const BoxDecoration(
+                  color: AppColors.mint95,
+                  borderRadius: AppRadius.cardSm,
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.route_rounded,
+                  size: narrow ? 20 : 22,
+                  color: AppColors.primary700,
+                ),
+              ),
+              AppSpacing.gapW(narrow ? 9 : 11),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Lộ trình hôm nay',
+                      maxLines: 1,
+                      softWrap: false,
+                      style: designHeading(
+                        narrow ? 15.5 : 17.5,
+                        color: AppColors.grey900,
+                        height: 1.25,
+                      ).copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ),
               AppSpacing.gapW8,
-              InkWell(
-                key: const Key('dailyPreferences'),
-                borderRadius: AppRadius.tagRadius,
-                onTap: daily.preferences == null
-                    ? null
-                    : () => showDailyPreferencesSheet(context, learning),
-                child: Padding(
-                  padding: AppSpacing.symmetric(horizontal: 6, vertical: 6),
-                  child: Text(
-                    'Điều chỉnh',
-                    style: designText(
-                      15,
-                      weight: FontWeight.w700,
-                      color: daily.preferences == null
-                          ? AppColors.grey400
-                          : AppColors.primary700,
+              Material(
+                color: prefsDisabled ? AppColors.grey50 : AppColors.mint30,
+                shape: StadiumBorder(
+                  side: AppBorders.side(
+                    prefsDisabled ? AppColors.grey200 : AppColors.mint220,
+                    width: 1.15,
+                  ),
+                ),
+                child: InkWell(
+                  key: const Key('dailyPreferences'),
+                  customBorder: const StadiumBorder(),
+                  onTap: prefsDisabled
+                      ? null
+                      : () => showDailyPreferencesSheet(context, learning),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 34),
+                    child: Padding(
+                      padding: AppSpacing.symmetric(horizontal: 12, vertical: 6),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text(
+                          'Điều chỉnh',
+                          maxLines: 1,
+                          softWrap: false,
+                          style: designText(
+                            13,
+                            weight: FontWeight.w700,
+                            color: prefsDisabled
+                                ? AppColors.grey400
+                                : AppColors.primary700,
+                            height: 1.15,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          AppSpacing.gapH16,
+          AppSpacing.gapH14,
           if (daily.loading && plan == null) ...[
             const Padding(
               padding: AppSpacing.vertical12,
@@ -424,36 +480,44 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
     if (completed) {
       return Material(
         color: AppColors.grey25,
-        borderRadius: AppRadius.cardRadius,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.cardSm,
+          side: AppBorders.side(AppColors.grey100),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: ValueKey('daily-plan-$lessonId'),
           onTap: handleOpen,
           child: Padding(
-            padding: AppSpacing.inputPadding,
+            padding: AppSpacing.symmetric(horizontal: 12, vertical: 8.5),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style:
                       designText(
-                        16.5,
-                        weight: FontWeight.w700,
-                        color: AppColors.grey800,
-                        height: 1.3,
+                        14,
+                        weight: FontWeight.w600,
+                        color: AppColors.grey700,
+                        height: 1.25,
                       ).copyWith(
                         decoration: TextDecoration.lineThrough,
-                        decorationColor: AppColors.grey800,
+                        decorationColor: AppColors.grey500,
                       ),
                 ),
-                AppSpacing.gapH4,
+                AppSpacing.gapH2,
                 Text(
                   '$kindLabel · Đã hoàn thành',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: designText(
-                    14,
+                    12,
                     color: AppColors.grey500,
-                    height: 1.3,
+                    height: 1.2,
                   ),
                 ),
               ],
