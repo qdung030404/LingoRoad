@@ -247,9 +247,11 @@ class _LearningPreviewState extends State<LearningPreview>
   bool _hadInitialCachedHome = false;
   String? _initialLivePlanStatus;
   final selectedTab = ValueNotifier<int>(0);
+  final ValueNotifier<bool> _isHomeTabActive = ValueNotifier<bool>(true);
   final ValueNotifier<bool> _isProgressTabActive = ValueNotifier<bool>(false);
   final ValueNotifier<bool> showPreviousLevels = ValueNotifier<bool>(false);
   final ValueNotifier<int?> _rememberedWordsCount = ValueNotifier<int?>(null);
+  final ValueNotifier<int?> _dueWordsCount = ValueNotifier<int?>(null);
   LookupScopeData? _lastSyncedLookupScope;
   late final List<Listenable> _tabListenables = List<Listenable>.generate(
     5,
@@ -475,8 +477,17 @@ class _LearningPreviewState extends State<LearningPreview>
     final next = totals is Map
         ? (totals['rememberedWords'] as num?)?.toInt()
         : null;
+    final total = totals is Map
+        ? (totals['totalWords'] as num?)?.toInt()
+        : null;
+    final nextDue = (total != null && next != null)
+        ? (total - next).clamp(0, 999999)
+        : null;
     if (_rememberedWordsCount.value != next) {
       _rememberedWordsCount.value = next;
+    }
+    if (_dueWordsCount.value != nextDue) {
+      _dueWordsCount.value = nextDue;
     }
   }
 
@@ -490,6 +501,10 @@ class _LearningPreviewState extends State<LearningPreview>
   );
 
   void _syncProgressTabActive(int index) {
+    final nextHome = index == 0;
+    if (_isHomeTabActive.value != nextHome) {
+      _isHomeTabActive.value = nextHome;
+    }
     final next = index == 4;
     if (_isProgressTabActive.value != next) {
       _isProgressTabActive.value = next;
@@ -555,6 +570,7 @@ class _LearningPreviewState extends State<LearningPreview>
     vocabularyController?.removeListener(_syncRememberedWordsCount);
     aiTutor?.removeListener(_syncAiTutorBubbleState);
     _rememberedWordsCount.dispose();
+    _dueWordsCount.dispose();
     _aiTutorBubbleEnabled.dispose();
     if (widget.offlineDictionary == null) offlineDictionary.dispose();
     aiTutor?.dispose();
@@ -571,6 +587,7 @@ class _LearningPreviewState extends State<LearningPreview>
     practiceSwipe.dispose();
     tabs.dispose();
     selectedTab.dispose();
+    _isHomeTabActive.dispose();
     _isProgressTabActive.dispose();
     showPreviousLevels.dispose();
     if (widget.model == null) model.dispose();

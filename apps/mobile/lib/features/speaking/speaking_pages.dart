@@ -3,11 +3,13 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/app_button.dart';
 import '../../shared/contextual_lookup_text.dart';
+import '../../shared/figma_dropdown.dart';
 import '../../shared/figma_widgets.dart';
 import '../../shared/learning_media_image.dart';
 import '../learning/learning_widgets.dart';
@@ -678,35 +680,23 @@ class _SpeakingHistoryPageState extends State<SpeakingHistoryPage> {
       },
       filter: widget.mode != null
           ? null
-          : (enabled) => DropdownButtonFormField<String>(
-              initialValue: mode ?? 'ALL',
-              decoration: InputDecoration(
-                labelText: context.tr('speaking.history.modeLabel'),
-              ),
-              items: [
-                DropdownMenuItem(
-                  value: 'ALL',
-                  child: Text(context.tr('common.actions.all')),
+          : (enabled) => FigmaDropdown(
+              key: ValueKey('speaking-history-mode-${mode ?? 'ALL'}'),
+              label: context.tr('speaking.history.modeLabel'),
+              value: mode ?? 'ALL',
+              fillColor: AppColors.grey0,
+              border: AppBorders.solid(AppColors.grey100),
+              items: {
+                'ALL': context.tr('common.actions.all'),
+                'READ_ALOUD': context.tr('speaking.modes.readAloudTitle'),
+                'TOPIC': context.tr('speaking.modes.topicTitle'),
+                'PICTURE_DESCRIPTION': context.tr(
+                  'speaking.modes.pictureTitle',
                 ),
-                DropdownMenuItem(
-                  value: 'READ_ALOUD',
-                  child: Text(context.tr('speaking.modes.readAloudTitle')),
+                'TONGUE_TWISTER': context.tr(
+                  'speaking.modes.tongueTwisterTitle',
                 ),
-                DropdownMenuItem(
-                  value: 'TOPIC',
-                  child: Text(context.tr('speaking.modes.topicTitle')),
-                ),
-                DropdownMenuItem(
-                  value: 'PICTURE_DESCRIPTION',
-                  child: Text(context.tr('speaking.modes.pictureTitle')),
-                ),
-                DropdownMenuItem(
-                  value: 'TONGUE_TWISTER',
-                  child: Text(
-                    context.tr('speaking.modes.tongueTwisterTitle'),
-                  ),
-                ),
-              ],
+              },
               onChanged: enabled
                   ? (value) =>
                         setState(() => _mode = value == 'ALL' ? null : value)

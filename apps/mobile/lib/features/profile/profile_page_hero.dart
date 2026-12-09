@@ -652,30 +652,27 @@ class _CefrOverviewCard extends StatelessWidget {
               ),
               AppSpacing.gapH18,
             ] else ...[
-              AppSpacing.gapH4,
+              AppSpacing.gapH12,
               if (onOpenLevelUp == null)
-                _buildPlacementResultButton(context)
+                _buildPlacementResultButton(context, fullWidth: true)
               else if (isNarrow)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildPlacementResultButton(context),
-                    AppSpacing.gapXs,
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: _buildSecondaryRetakeButton(context),
-                    ),
+                    _buildPlacementResultButton(context, fullWidth: true),
+                    AppSpacing.gapH8,
+                    _buildSecondaryRetakeButton(context),
                   ],
                 )
               else
                 Row(
                   children: [
                     Expanded(child: _buildPlacementResultButton(context)),
-                    AppSpacing.gapSm,
-                    _buildSecondaryRetakeButton(context),
+                    AppSpacing.gapW10,
+                    Expanded(child: _buildSecondaryRetakeButton(context)),
                   ],
                 ),
-              AppSpacing.gapH10,
+              AppSpacing.gapH14,
             ],
             _SkillsSection(
               hasPlacement: hasPlacement,
@@ -703,58 +700,99 @@ class _CefrOverviewCard extends StatelessWidget {
     ],
   );
 
-  Widget _buildPlacementResultButton(BuildContext context) => TextButton(
+  Widget _buildPlacementResultButton(
+    BuildContext context, {
+    bool fullWidth = false,
+  }) => OutlinedButton(
     key: const Key('viewPlacementResultButton'),
-    style: TextButton.styleFrom(
-      minimumSize: const Size(double.infinity, 50),
-      padding: AppSpacing.symmetric(horizontal: AppSpacing.xs),
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size(double.infinity, 48),
+      padding: AppSpacing.symmetric(horizontal: 12, vertical: 10),
+      backgroundColor: AppColors.mint95,
       foregroundColor: ProfilePalette.routeGreen,
+      side: AppBorders.side(AppColors.mint220),
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadius.cardSm,
       ),
     ),
     onPressed: onViewPlacement,
     child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: fullWidth
+          ? MainAxisAlignment.spaceBetween
+          : MainAxisAlignment.center,
       children: [
         Flexible(
-          child: Text(
-            context.tr('profile.cefr.viewResult'),
-            style: designText(
-              15.5,
-              weight: FontWeight.w700,
-              color: ProfilePalette.routeGreen,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.bar_chart_rounded,
+                size: 17,
+                color: ProfilePalette.routeGreen,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  context.tr('profile.cefr.viewResult'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: designText(
+                    13.5,
+                    weight: FontWeight.w700,
+                    color: ProfilePalette.routeGreen,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        const ConceptSvgIcon(
-          ConceptGlyph.arrow,
-          size: 20,
-          color: ProfilePalette.routeGreen,
-        ),
+        if (fullWidth)
+          const ConceptSvgIcon(
+            ConceptGlyph.arrow,
+            size: 18,
+            color: ProfilePalette.routeGreen,
+          ),
       ],
     ),
   );
 
-  Widget _buildSecondaryRetakeButton(BuildContext context) => TextButton(
+  Widget _buildSecondaryRetakeButton(BuildContext context) => OutlinedButton(
     key: const Key('retakePlacementButton'),
-    style: TextButton.styleFrom(
-      minimumSize: const Size(0, 48),
-      padding: AppSpacing.horizontal10,
-      foregroundColor: ProfilePalette.muted,
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size(double.infinity, 48),
+      padding: AppSpacing.symmetric(horizontal: 12, vertical: 10),
+      backgroundColor: AppColors.grey5,
+      foregroundColor: ProfilePalette.ink,
+      side: AppBorders.side(AppColors.grey200),
       shape: const RoundedRectangleBorder(
-        borderRadius: AppRadius.buttonRadius,
+        borderRadius: AppRadius.cardSm,
       ),
     ),
     onPressed: onStartPlacement,
-    child: Text(
-      context.tr('profile.cefr.retakePlacement'),
-      style: designText(
-        13.5,
-        weight: FontWeight.w600,
-        color: ProfilePalette.muted,
-        height: 1.2,
-      ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(
+          Icons.refresh_rounded,
+          size: 17,
+          color: AppColors.grey700,
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            context.tr('profile.cefr.retakePlacement'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: designText(
+              13.5,
+              weight: FontWeight.w600,
+              color: AppColors.grey800,
+              height: 1.2,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

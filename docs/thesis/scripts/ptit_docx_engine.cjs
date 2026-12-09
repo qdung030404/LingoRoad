@@ -170,12 +170,22 @@ function softBreakIdentifiers(str) {
   });
 }
 
+/**
+ * Insert Word Joiner (\u2060) right after decimal commas between digits
+ * (e.g. '0,9', '67,1%', '0,431', '1,0') so Word and LibreOffice never split
+ * decimal numbers across line breaks. Skip on headings/captions used for TOC matching.
+ */
+function protectDecimalBreaks(str) {
+  return String(str == null ? '' : str).replace(/(\d),(?=\d)/g, '$1,\u2060');
+}
+
 const MATH_UPRIGHT_WORDS = new Set([
   'exp', 'log', 'ln', 'sin', 'cos', 'tan', 'min', 'max', 'argmax', 'argmin',
-  'ReLU', 'LSTM', 'START', 'SE', 'KT', 'Overall', 'ReadAloud', 'FreeSpeech',
+  'ReLU', 'LSTM', 'START', 'SE', 'KT', 'EAP', 'Overall', 'ReadAloud', 'FreeSpeech',
   'Content', 'Accuracy', 'Fluency', 'Prosody', 'Completeness', 'Vocabulary',
   'Grammar', 'Topic', 'Passed', 'Floor', 'Sum', 'Union', 'ForAll', 'AND',
-  'in', 'intersect', 'floor', 'upper', 'lower', 'rem', 'prev', 'mem', 'part',
+  'in', 'out', 'intersect', 'floor', 'upper', 'lower', 'rem', 'prev', 'mem',
+  'part', 'ra', 'fs', 'prior', 'test',
 ]);
 
 function isSingleMathVar(s) {
@@ -301,15 +311,72 @@ function emitStyledMathChunk(text, runBase, isFormulaMode) {
  * Converts all _{...}, _x, ^{...}, ^(...), ^x, i*, and Unicode ² into true Word
  * subscript/superscript runs (<w:vertAlign w:val="subscript|superscript"/>).
  */
+/**
+ * Split multi-equation block formulas into clean centered lines so LibreOffice/Word
+ * never wraps a trailing fragment like 'P) / 90' or '+ b_2)' onto a second line.
+ * Respects explicit '\n' breaks first, then splits long (> 72 chars) lines at the
+ * top-level '; ' closest to the midpoint (ignoring semicolons inside brackets).
+ */
+function splitFormulaLines(rawExpr, maxChars = 72) {
+  const initialLines = normalizeStr(rawExpr)
+    .split('\n')
+    .map((line) => stripMarkdownPlain(line))
+    .filter((line) => line.length > 0);
+  if (initialLines.length === 0) return [''];
+
+  const splitSingleLine = (line) => {
+    if (line.length <= maxChars) return [line];
+    const candidates = [];
+    let depth = 0;
+    for (let i = 0; i < line.length - 1; i++) {
+      const ch = line[i];
+      if (ch === '(' || ch === '[' || ch === '{') depth++;
+      else if (ch === ')' || ch === ']' || ch === '}') depth = Math.max(0, depth - 1);
+      else if (depth === 0 && ch === ';' && /\s/.test(line[i + 1])) {
+        candidates.push(i);
+      }
+    }
+    if (candidates.length === 0) return [line];
+
+    const mid = line.length / 2;
+    let bestIdx = candidates[0];
+    let bestDist = Math.abs(bestIdx - mid);
+    for (let k = 1; k < candidates.length; k++) {
+      const d = Math.abs(candidates[k] - mid);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = candidates[k];
+      }
+    }
+
+    const left = line.slice(0, bestIdx + 1).trim();
+    const right = line.slice(bestIdx + 1).trim();
+    if (!left || !right) return [line];
+
+    const out = [];
+    out.push(...(left.length > maxChars + 12 ? splitSingleLine(left) : [left]));
+    out.push(...(right.length > maxChars + 12 ? splitSingleLine(right) : [right]));
+    return out;
+  };
+
+  const result = [];
+  for (const line of initialLines) {
+    result.push(...splitSingleLine(line));
+  }
+  return result.length > 0 ? result : [''];
+}
+
 function buildFormulaRuns(expr, baseOpts = {}) {
-  const s = String(expr || '').replace(/\r|\n/g, ' ');
+  const { protectDecimals = true, ...styleOpts } = baseOpts;
+  const raw = String(expr || '').replace(/\r|\n/g, ' ');
+  const s = protectDecimals ? protectDecimalBreaks(raw) : raw;
   const runBase = {
     font: FONT,
     color: COLORS.TEXT,
     size: 26,
     bold: false,
     italics: false,
-    ...baseOpts,
+    ...styleOpts,
   };
 
   const runs = [];
@@ -378,9 +445,9 @@ function buildFormulaRuns(expr, baseOpts = {}) {
 
 // Strict whitelist regex for inline math tokens in prose/tables — never touches SQL/code identifiers
 const INLINE_MATH_TOKEN_RE =
-  /(?<![A-Za-z0-9_/.])(?:(?:argmax|Sum|Union|∑|∏|⋃|⋂|[A-Za-zθπσ]\u0302?)_\{[^{}]+\}(?:\^(?:\{[^{}]+\}|\([^{}()]+?\)|[2T*]))?|(?:10|11|R|K|[A-Za-zθ]\u0302?)\^(?:\{[^{}]+\}|\([^{}()]+?\)|[25TC*])|(?:(?:P|Q|I|a|b|c|r|u|w|p\u0302?|z|m|q|h|x|y|s|e|E|C|N|M|W|L|S|θ\u0302?|∑|∏)_(?:[ijtk012qvr]|prev|rem|max|KT|part)|Floor_k|part_t|n_mem|Overall_(?:ReadAloud|FreeSpeech)|Content_Overall)(?:\^(?:\([^{}()]+?\)|\{[^{}]+\}|[2*]))?|i\*)(?![A-Za-z0-9_/.])|\)\^(?:\{[^{}]+\}|\([^{}()]+?\)|[A-Za-z0-9*]+)|²/gu;
+  /(?<![A-Za-z0-9_/.])(?:(?:argmax|Sum|Union|∑|∏|⋃|⋂|[A-Za-zθπσ]\u0302?)_\{[^{}]+\}(?:\^(?:\{[^{}]+\}|\([^{}()]+?\)|[2T*]))?|(?:10|11|R|K|[A-Za-zθ]\u0302?)\^(?:\{[^{}]+\}|\([^{}()]+?\)|[25TC*])|(?:(?:P|Q|I|a|b|c|r|u|w|p\u0302?|z|m|q|h|x|y|s|e|E|C|N|M|W|L|S|D|R|t|θ\u0302?|∑|∏|⋃|⋂)_(?:t[-−]1|EAP|prior|test|prev|rem|max|min|KT|part|ra|fs|in|out|[ijtkmn012qvr])|Floor_k|part_t|n_mem|Overall_(?:ReadAloud|FreeSpeech)|Content_Overall)(?:\^(?:\([^{}()]+?\)|\{[^{}]+\}|[2*]))?|i\*)(?![A-Za-z0-9_/]|\.[A-Za-z0-9_])|\)\^(?:\{[^{}]+\}|\([^{}()]+?\)|[A-Za-z0-9*]+)|²/gu;
 
-function buildMathAwareTextRuns(seg, runBase) {
+function buildMathAwareTextRuns(seg, runBase, { protectDecimals = true } = {}) {
   if (!seg) return [];
   if (!seg.includes('_') && !seg.includes('^') && !seg.includes('²')) {
     return [new TextRun({ ...runBase, text: seg })];
@@ -403,6 +470,7 @@ function buildMathAwareTextRuns(seg, runBase) {
         ...buildFormulaRuns(token, {
           ...runBase,
           bold: !!runBase.bold,
+          protectDecimals,
         })
       );
     }
@@ -422,8 +490,9 @@ function buildMathAwareTextRuns(seg, runBase) {
  * without touching SQL table names or code identifiers. Never emits '\n'.
  */
 function buildInlineRuns(line, baseOpts = {}) {
-  const { enableInlineMath = true, ...restOpts } = baseOpts;
-  const cleanLine = String(line || '').replace(/\r|\n/g, ' ');
+  const { enableInlineMath = true, protectDecimals = true, ...restOpts } = baseOpts;
+  const rawLine = String(line || '').replace(/\r|\n/g, ' ');
+  const cleanLine = protectDecimals ? protectDecimalBreaks(rawLine) : rawLine;
   const runBase = {
     font: FONT,
     color: COLORS.TEXT,
@@ -434,7 +503,7 @@ function buildInlineRuns(line, baseOpts = {}) {
   const renderSeg = (seg, extra = {}) => {
     const merged = { ...runBase, ...extra };
     return enableInlineMath
-      ? buildMathAwareTextRuns(seg, merged)
+      ? buildMathAwareTextRuns(seg, merged, { protectDecimals })
       : [new TextRun({ ...merged, text: seg })];
   };
 
@@ -1037,6 +1106,11 @@ function makeDataTable({ headers, rows, colWidthsPct, fontSize = null, colAlignm
     );
   }
 
+  const isSpecTable =
+    colCount === 2 &&
+    Array.isArray(headers) &&
+    /^hạng mục$/i.test(String(headers[0] || '').trim());
+
   for (let rIdx = 0; rIdx < (rows || []).length; rIdx++) {
     const row = rows[rIdx] || [];
     const fill = 'FFFFFF';
@@ -1062,12 +1136,16 @@ function makeDataTable({ headers, rows, colWidthsPct, fontSize = null, colAlignm
             children: cLines.map(
               (line) => {
                 const displayLine = softBreak ? softBreakIdentifiers(line) : line;
+                const isNumberedStep = cLines.length > 1 && /^\d+\.\s+/.test(line.trim());
                 return new Paragraph({
                   alignment: align,
+                  ...(isNumberedStep ? { indent: { left: 240, hanging: 240 } } : {}),
                   spacing: { before: 25, after: 25, line: 248, lineRule: LineRuleType.AUTO },
                   children: buildInlineRuns(displayLine, {
                     size: effectiveFontSize,
-                    bold: isShortCodeCol && cIdx === 0 && /^(MT|FR|NFR|UC|TC|N22DCPT)\d*/i.test(line.trim()),
+                    bold:
+                      (isSpecTable && cIdx === 0) ||
+                      (isShortCodeCol && cIdx === 0 && /^(MT|FR|NFR|UC|TC|N22DCPT)\d*/i.test(line.trim())),
                   }),
                 });
               }
@@ -1355,7 +1433,7 @@ function renderBlocks(blocks, ctx) {
             alignment: AlignmentType.LEFT,
             keepNext: true,
             spacing: { before: 140, after: 60, line: lineSpacing, lineRule: LineRuleType.AUTO },
-            children: buildInlineRuns(text, { size: bodySize, bold: true }),
+            children: buildInlineRuns(text, { size: bodySize, bold: true, protectDecimals: false }),
           })
         );
         break;
@@ -1424,11 +1502,12 @@ function renderBlocks(blocks, ctx) {
       }
 
       case 'formula': {
-        const expr = stripMarkdownPlain(blk.expression || '');
+        const exprLines = splitFormulaLines(blk.expression || '');
         const label = stripMarkdownPlain(blk.label || '');
         const eqColW = 7971;
         const lblColW = PTIT_PAGE.CONTENT_WIDTH - eqColW; // 1100 DXA (sum = 9071 DXA)
-        const eqSize = expr.length > 95 ? 24 : Math.min(26, bodySize);
+        const maxLineLen = Math.max(...exprLines.map((l) => l.length), 0);
+        const eqSize = maxLineLen > 88 ? Math.min(24, bodySize) : Math.min(26, bodySize);
         out.push(
           new Table({
             width: { size: PTIT_PAGE.CONTENT_WIDTH, type: WidthType.DXA },
@@ -1444,13 +1523,19 @@ function renderBlocks(blocks, ctx) {
                     borders: NO_BORDERS,
                     margins: { top: 85, bottom: 85, left: 60, right: 60 },
                     verticalAlign: VerticalAlign.CENTER,
-                    children: [
-                      new Paragraph({
-                        alignment: AlignmentType.CENTER,
-                        spacing: { before: 0, after: 0, line: 260, lineRule: LineRuleType.AUTO },
-                        children: buildFormulaRuns(expr, { size: eqSize }),
-                      }),
-                    ],
+                    children: exprLines.map(
+                      (exprLine, idx) =>
+                        new Paragraph({
+                          alignment: AlignmentType.CENTER,
+                          spacing: {
+                            before: idx === 0 ? 0 : 28,
+                            after: idx === exprLines.length - 1 ? 0 : 28,
+                            line: 252,
+                            lineRule: LineRuleType.AUTO,
+                          },
+                          children: buildFormulaRuns(exprLine, { size: eqSize }),
+                        })
+                    ),
                   }),
                   new TableCell({
                     width: { size: lblColW, type: WidthType.DXA },
@@ -1485,6 +1570,7 @@ function renderBlocks(blocks, ctx) {
           const capRuns = buildInlineRuns(captionText, {
             size: Math.min(26, bodySize),
             bold: true,
+            protectDecimals: false,
           });
           out.push(
             new Paragraph({
@@ -1869,7 +1955,7 @@ function buildTaskAssignmentSection({ metadata, taskAssignment }) {
             spacing: { before: 0, after: 20, line: 240, lineRule: LineRuleType.AUTO },
             children: [
               new TextRun({
-                text: (ta.faculty || 'KHOA ĐA PHƯƠNG TIỆN').toUpperCase(),
+                text: (ta.faculty || 'KHOA CÔNG NGHỆ THÔNG TIN 2').toUpperCase(),
                 font: FONT,
                 size: 20,
                 bold: true,
@@ -2100,7 +2186,17 @@ function buildSimpleFrontSection({
   };
 }
 
-function buildDotLeaderEntry({ anchor, label, pageText, size, bold, indentLeft = 0, spacingBefore = 35, spacingAfter = 35 }) {
+function buildDotLeaderEntry({
+  anchor,
+  label,
+  pageText,
+  size,
+  bold,
+  indentLeft = 0,
+  spacingBefore = 35,
+  spacingAfter = 35,
+  lineSpacing = 264,
+}) {
   const runStyle = {
     font: FONT,
     size,
@@ -2115,7 +2211,7 @@ function buildDotLeaderEntry({ anchor, label, pageText, size, bold, indentLeft =
       ...(indentLeft ? { left: indentLeft } : {}),
       right: 720,
     },
-    spacing: { before: spacingBefore, after: spacingAfter, line: 264, lineRule: LineRuleType.AUTO },
+    spacing: { before: spacingBefore, after: spacingAfter, line: lineSpacing, lineRule: LineRuleType.AUTO },
     tabStops: [
       {
         type: TabStopType.RIGHT,
@@ -2162,8 +2258,9 @@ function buildTocSection({ bookmarkId, allocBookmarkNum, tocEntries, pageMap, he
         size: 24, // 12pt per Mẫu 5
         bold: isBold,
         indentLeft: isL1 ? 0 : isL2 ? 284 : 567,
-        spacingBefore: isL1 ? (entry.isFrontRoman ? 35 : 65) : 30,
-        spacingAfter: isL1 ? (entry.isFrontRoman ? 30 : 40) : 25,
+        spacingBefore: isL1 ? (entry.isFrontRoman ? 16 : 34) : 10,
+        spacingAfter: isL1 ? (entry.isFrontRoman ? 12 : 18) : 8,
+        lineSpacing: 240,
       })
     );
   }
@@ -2205,12 +2302,12 @@ function buildAbbreviationsSection({ bookmarkId, allocBookmarkNum, abbrEntries, 
       new Paragraph({
         alignment: AlignmentType.LEFT,
         keepNext: true,
-        spacing: { before: 180, after: 60, line: 276, lineRule: LineRuleType.AUTO },
+        spacing: { before: 100, after: 40, line: 240, lineRule: LineRuleType.AUTO },
         children: [
           new TextRun({
             text: 'Ký hiệu toán học sử dụng trong đồ án:',
             font: FONT,
-            size: 26,
+            size: 24,
             bold: true,
             color: COLORS.TEXT,
           }),
@@ -2219,7 +2316,13 @@ function buildAbbreviationsSection({ bookmarkId, allocBookmarkNum, abbrEntries, 
     );
     const items = Array.isArray(mathSymbols) ? mathSymbols : [mathSymbols];
     for (const item of items) {
-      children.push(...makeBodyParagraphs(item, { size: 25, firstLine: 0 }));
+      children.push(
+        ...makeBodyParagraphs(item, {
+          size: 24,
+          firstLine: 0,
+          spacing: { before: 30, after: 30, line: 240, lineRule: LineRuleType.AUTO },
+        })
+      );
     }
   }
 
@@ -2286,7 +2389,8 @@ function buildListOfTablesAndFiguresSection({
       new Paragraph({
         alignment: AlignmentType.LEFT,
         keepNext: true,
-        spacing: { before: 160, after: 60, line: 276, lineRule: LineRuleType.AUTO },
+        pageBreakBefore: tableEntries.length > 0,
+        spacing: { before: tableEntries.length > 0 ? 40 : 160, after: 60, line: 276, lineRule: LineRuleType.AUTO },
         children: [
           new TextRun({ text: 'DANH MỤC CÁC SƠ ĐỒ, HÌNH VẼ', font: FONT, size: 26, bold: true, color: COLORS.TEXT }),
         ],
@@ -2444,8 +2548,10 @@ function buildMainThesisDocument({ bundle, manifest, repoRoot, pageMap = {} }) {
   // Section 1b: Trang bìa phụ (Mẫu 2 — single thin border, no header/footer, no page number)
   sections.push(buildCoverSection({ metadata, manifest, repoRoot, variant: 'sub', isFirstSection: false }));
 
-  // Section 1c: Trang PHÊ DUYỆT, GIAO NHIỆM VỤ ĐỀ TÀI (no border, no header/footer, no page number)
-  sections.push(buildTaskAssignmentSection({ metadata, taskAssignment: frontMatter.taskAssignment }));
+  // Section 1c: Trang PHÊ DUYỆT, GIAO NHIỆM VỤ ĐỀ TÀI (mặc định không đóng vào cuốn theo quy định Khoa CNTT 2)
+  if (frontMatter && frontMatter.includeTaskAssignment === true) {
+    sections.push(buildTaskAssignmentSection({ metadata, taskAssignment: frontMatter.taskAssignment }));
+  }
 
   // Front Matter — Lower Roman (i, ii, iii...), starting at 1 on LỜI CẢM ƠN
   sections.push(
@@ -2806,6 +2912,8 @@ module.exports = {
   toLowerRoman,
   stripMarkdownPlain,
   softBreakIdentifiers,
+  protectDecimalBreaks,
+  splitFormulaLines,
   buildFormulaRuns,
   buildInlineRuns,
   dedupeNumberedTitle,

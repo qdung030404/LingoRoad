@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
@@ -22,6 +23,7 @@ import '../dictionary/offline_dictionary_controller.dart';
 import '../dictionary/offline_dictionary_models.dart';
 import '../learning/learning_widgets.dart';
 import '../learning/learning_pages.dart' show LearningError;
+import '../learning/progress_charts_widgets.dart' show ProgressPalette;
 import '../learning/reading_word_lookup_sheet.dart';
 import '../learning/vocabulary_summary.dart';
 import 'curated_topic_detail_widgets.dart';
@@ -251,6 +253,7 @@ class VocabularyHomeSection extends StatelessWidget {
         );
       }
       final totals = vocabularyJson(data['totals']);
+      final recentDecks = vocabularyItems(data['decks']).take(6).toList();
       return Column(
         children: [
           if (controller.stale)
@@ -263,37 +266,42 @@ class VocabularyHomeSection extends StatelessWidget {
           VocabularySummary(
             totalWords: (totals['totalWords'] as num).toInt(),
             rememberedWords: (totals['rememberedWords'] as num).toInt(),
+            reviewedWords: (totals['reviewedWords'] as num?)?.toInt(),
+            learningWords: (totals['learningWords'] as num?)?.toInt(),
+            dueWords: (totals['dueWords'] as num?)?.toInt(),
             realData: true,
             onWords: onWords,
             onReview: () => review(context),
-            decks: Padding(
-              padding: AppSpacing.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.s12,
-                AppSpacing.md,
-                AppSpacing.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
+            decks: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: AppSpacing.fromLTRB(15, 12, 15, 10),
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
                         child: Text(
                           context.tr('vocabulary.home.recentDecks'),
-                          style: designHeading(AppTextSizes.title),
+                          style: designHeading(
+                            14.5,
+                            color: ProgressPalette.ink,
+                          ).copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
                       InkWell(
                         borderRadius: AppRadius.tagRadius,
                         onTap: onWords,
                         child: Padding(
-                          padding: AppSpacing.all6,
+                          padding: AppSpacing.symmetric(
+                            horizontal: AppSpacing.s6,
+                            vertical: AppSpacing.xs,
+                          ),
                           child: Text(
                             context.tr('vocabulary.home.viewAllArrow'),
                             style: designText(
-                              14.5,
+                              12.5,
                               weight: FontWeight.w700,
                               color: AppColors.primary700,
                             ),
@@ -302,13 +310,15 @@ class VocabularyHomeSection extends StatelessWidget {
                       ),
                     ],
                   ),
-                  AppSpacing.gapH12,
-                  if (vocabularyItems(data['decks']).isEmpty)
-                    Container(
+                ),
+                if (recentDecks.isEmpty)
+                  Padding(
+                    padding: AppSpacing.fromLTRB(15, 0, 15, 14),
+                    child: Container(
                       padding: AppSpacing.cardPadding,
                       decoration: BoxDecoration(
                         color: AppColors.slate20,
-                        borderRadius: AppRadius.cardRadius,
+                        borderRadius: AppRadius.mdRadius,
                         border: AppBorders.solid(AppColors.slate115),
                       ),
                       child: Column(
@@ -333,16 +343,31 @@ class VocabularyHomeSection extends StatelessWidget {
                         ],
                       ),
                     ),
-                  for (final (idx, row)
-                      in vocabularyItems(data['decks']).take(3).indexed) ...[
-                    if (idx > 0) AppSpacing.gapH10,
-                    _CompactHomeVocabularyDeckRow(
-                      deck: VocabularyDeck(row),
-                      onTap: () => onDeck(row['id'] as String),
+                  )
+                else
+                  Padding(
+                    padding: AppSpacing.fromLTRB(15, 0, 15, 14),
+                    child: ClipRRect(
+                      borderRadius: AppRadius.mdRadius,
+                      child: SizedBox(
+                        height: 72,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          padding: EdgeInsets.zero,
+                          itemCount: recentDecks.length,
+                          separatorBuilder: (_, _) => AppSpacing.gapW10,
+                          itemBuilder: (context, idx) {
+                            final row = recentDecks[idx];
+                            return _HomeRecentDeckCard(
+                              deck: VocabularyDeck(row),
+                              onTap: () => onDeck(row['id'] as String),
+                            );
+                          },
+                        ),
+                      ),
                     ),
-                  ],
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ],
@@ -351,8 +376,8 @@ class VocabularyHomeSection extends StatelessWidget {
   );
 }
 
-class _CompactHomeVocabularyDeckRow extends StatelessWidget {
-  const _CompactHomeVocabularyDeckRow({
+class _HomeRecentDeckCard extends StatelessWidget {
+  const _HomeRecentDeckCard({
     required this.deck,
     required this.onTap,
   });
@@ -368,163 +393,223 @@ class _CompactHomeVocabularyDeckRow extends StatelessWidget {
     final ratio = total > 0 ? (remembered / total).clamp(0.0, 1.0) : 0.0;
     final isActive = deck.activeAttemptId != null;
 
-    return Material(
-      color: AppColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.cardRadius,
-        side: AppBorders.side(AppColors.slate100),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: ValueKey('home-vocabulary-deck-${deck.id}'),
-        onTap: onTap,
-        child: Padding(
-          padding: AppSpacing.all14,
-          child: Row(
-            children: [
-              if (deck.coverImageUrl case final String cover)
-                LearningMediaImage(
-                  imageUrl: cover,
-                  width: 44,
-                  height: 44,
-                  borderRadius: AppRadius.cardCompactRadius,
-                  fallbackIcon: Icons.style_rounded,
-                  cacheWidth: 144,
-                )
-              else
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: const BoxDecoration(
-                    color: AppColors.mint75,
-                    borderRadius: AppRadius.cardCompactRadius,
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.style_rounded,
-                    size: 22,
-                    color: AppColors.primary700,
-                  ),
-                ),
-              AppSpacing.gapW12,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+    final (
+      Color accentColor,
+      Color ringColor,
+      Color softBg,
+      Color trackBg,
+      String statusText,
+    ) = isActive
+        ? (
+            ProgressPalette.petrolInk,
+            ProgressPalette.petrol,
+            ProgressPalette.petrolBg,
+            ProgressPalette.petrolBorder,
+            'Đang học',
+          )
+        : due > 0
+        ? (
+            ProgressPalette.amberInk,
+            ProgressPalette.amberBright,
+            ProgressPalette.amberBg,
+            ProgressPalette.amberBorder,
+            '$due cần ôn',
+          )
+        : total > 0
+        ? (
+            ProgressPalette.emerald700,
+            ProgressPalette.emerald700,
+            ProgressPalette.emerald25,
+            ProgressPalette.emerald200,
+            'Đã thuộc',
+          )
+        : (
+            ProgressPalette.inkSecondary,
+            ProgressPalette.slate200,
+            ProgressPalette.slate50,
+            ProgressPalette.slate200,
+            'Chưa có từ',
+          );
+
+    return SizedBox(
+      width: 192,
+      child: Material(
+        color: ProgressPalette.slate25,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.mdRadius,
+          side: AppBorders.side(ProgressPalette.slate100),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey('home-vocabulary-deck-${deck.id}'),
+          onTap: onTap,
+          child: Padding(
+            padding: AppSpacing.symmetric(horizontal: 11, vertical: 10),
+            child: Row(
+              children: [
+                if (deck.coverImageUrl case final String cover)
+                  LearningMediaImage(
+                    imageUrl: cover,
+                    width: 40,
+                    height: 40,
+                    borderRadius: AppRadius.smRadius,
+                    fallbackIcon: Icons.style_rounded,
+                    cacheWidth: 128,
+                  )
+                else
+                  SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Stack(
+                      alignment: Alignment.center,
                       children: [
-                        Expanded(
-                          child: Text(
-                            deck.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: designHeading(16.5),
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _MiniDeckProgressRingPainter(
+                              fraction: ratio,
+                              trackColor: trackBg,
+                              activeColor: ringColor,
+                              fillColor: softBg,
+                            ),
                           ),
                         ),
-                        AppSpacing.gapW8,
-                        if (isActive)
+                        Icon(
+                          Icons.style_rounded,
+                          size: 17,
+                          color: accentColor,
+                        ),
+                      ],
+                    ),
+                  ),
+                AppSpacing.gapW10,
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        deck.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: designHeading(
+                          13.5,
+                          color: ProgressPalette.ink,
+                          height: 1.2,
+                        ).copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      AppSpacing.gapH4,
+                      Row(
+                        children: [
                           Container(
-                            padding: AppSpacing.symmetric(
-                              horizontal: AppSpacing.s10,
-                              vertical: 3.5,
+                            width: 6.5,
+                            height: 6.5,
+                            decoration: BoxDecoration(
+                              color: ringColor,
+                              shape: BoxShape.circle,
                             ),
-                            decoration: const BoxDecoration(
-                              color: AppColors.mint90,
-                              borderRadius: AppRadius.pill,
-                            ),
+                          ),
+                          AppSpacing.gapW5,
+                          Flexible(
                             child: Text(
-                              context.tr('vocabulary.home.studyingBadge'),
+                              statusText,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
                               style: designText(
-                                AppTextSizes.sm,
+                                11.5,
                                 weight: FontWeight.w700,
-                                color: AppColors.primary700,
+                                color: accentColor,
+                                height: 1.15,
+                              ).copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
-                          )
-                        else if (due > 0)
-                          Text(
-                            context.tr(
-                              'vocabulary.collection.dueCount',
-                              args: <String, Object?>{'count': due},
-                            ),
-                            style: designText(
-                              AppTextSizes.mdSm,
-                              weight: FontWeight.w600,
-                              color: AppColors.slate500,
-                            ).copyWith(
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          )
-                        else if (total > 0)
-                          Text(
-                            context.tr('vocabulary.home.masteredCheck'),
-                            style: designText(
-                              AppTextSizes.mdSm,
-                              weight: FontWeight.w700,
-                              color: AppColors.primary700,
-                            ),
-                          )
-                        else
-                          Text(
-                            context.tr('vocabulary.home.zeroWords'),
-                            style: designText(
-                              AppTextSizes.mdSm,
-                              weight: FontWeight.w600,
-                              color: AppColors.slate500,
-                            ),
                           ),
-                      ],
-                    ),
-                    AppSpacing.gapH8,
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: AppRadius.pill,
-                            child: LinearProgressIndicator(
-                              value: ratio,
-                              minHeight: 6.5,
-                              backgroundColor: AppColors.slate75,
-                              color: AppColors.emeraldMid,
+                          if (total > 0) ...[
+                            Text(
+                              ' · $remembered/$total',
+                              maxLines: 1,
+                              softWrap: false,
+                              style: designText(
+                                11.5,
+                                weight: FontWeight.w600,
+                                color: ProgressPalette.inkTertiary,
+                                height: 1.15,
+                              ).copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
-                          ),
-                        ),
-                        AppSpacing.gapW10,
-                        Text(
-                          context.tr(
-                            'vocabulary.home.ratioWords',
-                            args: <String, Object?>{
-                              'remembered': remembered,
-                              'total': total,
-                            },
-                          ),
-                          style: designText(
-                            AppTextSizes.mdSm,
-                            weight: FontWeight.w500,
-                            color: AppColors.grey700,
-                          ).copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              AppSpacing.gapW8,
-              const Icon(
-                Icons.chevron_right_rounded,
-                size: 22,
-                color: AppColors.slate400,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _MiniDeckProgressRingPainter extends CustomPainter {
+  const _MiniDeckProgressRingPainter({
+    required this.fraction,
+    required this.trackColor,
+    required this.activeColor,
+    required this.fillColor,
+  });
+
+  final double fraction;
+  final Color trackColor;
+  final Color activeColor;
+  final Color fillColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const double strokeWidth = 2.6;
+    final Offset center = Offset(size.width / 2, size.height / 2);
+    final double radius = (math.min(size.width, size.height) - strokeWidth) / 2;
+    if (radius <= 0) return;
+
+    canvas.drawCircle(center, radius, Paint()..color = fillColor);
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..color = trackColor.withValues(alpha: 0.72),
+    );
+
+    final double clamped = fraction.clamp(0.0, 1.0);
+    if (clamped > 0.01) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -math.pi / 2,
+        math.pi * 2 * clamped,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth
+          ..strokeCap = StrokeCap.round
+          ..color = activeColor,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MiniDeckProgressRingPainter old) =>
+      old.fraction != fraction ||
+      old.trackColor != trackColor ||
+      old.activeColor != activeColor ||
+      old.fillColor != fillColor;
 }
 
 class VocabularyDeckCard extends StatelessWidget {

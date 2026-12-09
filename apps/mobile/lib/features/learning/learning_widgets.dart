@@ -348,62 +348,73 @@ class LearningGradientBackdrop extends StatelessWidget {
     super.key,
     required this.scroll,
     this.scrollKey,
+    this.extendedHero = false,
   });
   final ScrollController scroll;
   final Key? scrollKey;
+  final bool extendedHero;
 
   @override
-  Widget build(BuildContext context) => Positioned(
-    left: 0,
-    right: 0,
-    top: 0,
-    height: 460,
-    child: RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: scroll,
-        child: const RepaintBoundary(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      AppColors.emeraldDeep700,
-                      AppColors.emeraldDeep500,
-                      AppColors.emeraldDeep300,
-                      AppColors.emeraldSoft520,
-                      AppColors.emeraldMint340,
-                      AppColors.mint195,
-                      AppColors.mint100,
-                      AppColors.grey25,
-                    ],
-                    stops: [0.0, 0.22, 0.40, 0.55, 0.70, 0.83, 0.93, 1.0],
+  Widget build(BuildContext context) {
+    final double backdropHeight = extendedHero ? 520 : 460;
+    final List<double> stops = extendedHero
+        ? const [0.0, 0.25, 0.50, 0.66, 0.78, 0.88, 0.95, 1.0]
+        : const [0.0, 0.22, 0.40, 0.55, 0.70, 0.83, 0.93, 1.0];
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: 0,
+      height: backdropHeight,
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: scroll,
+          child: RepaintBoundary(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: const [
+                        AppColors.emeraldDeep700,
+                        AppColors.emeraldDeep500,
+                        AppColors.emeraldDeep300,
+                        AppColors.emeraldSoft520,
+                        AppColors.emeraldMint340,
+                        AppColors.mint195,
+                        AppColors.mint100,
+                        AppColors.grey25,
+                      ],
+                      stops: stops,
+                    ),
                   ),
                 ),
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0.74, -0.82),
-                    radius: 0.75,
-                    colors: [AppColors.heroGlowMint21, AppColors.heroGlowMint00],
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment(0.74, -0.82),
+                      radius: 0.75,
+                      colors: [
+                        AppColors.heroGlowMint21,
+                        AppColors.heroGlowMint00,
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
+          ),
+          builder: (context, child) => Transform.translate(
+            key: scrollKey,
+            offset: Offset(0, scroll.hasClients ? -scroll.offset : 0),
+            child: child,
           ),
         ),
-        builder: (context, child) => Transform.translate(
-          key: scrollKey,
-          offset: Offset(0, scroll.hasClients ? -scroll.offset : 0),
-          child: child,
-        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class LevelCupBadge extends StatelessWidget {

@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
-import '../../shared/app_button.dart';
 import '../../shared/app_feedback.dart';
+import '../../shared/assessment_ui.dart';
 import '../../shared/contextual_lookup_text.dart';
+import '../../shared/figma_widgets.dart' show designHeading, designText;
 import '../ai_tutor/ai_tutor_overlay_host.dart';
 import '../placement/audio_controls.dart';
 import 'level_up_controller.dart';
@@ -111,14 +111,13 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
     if (updated != null) {
       showAppFeedback(
         context,
-        context.tr('level_up.mcq.timeoutSubmitted'),
+        'Đã hết 10 phút làm bài. Hệ thống tự động nộp kết quả hiện tại.',
       );
     } else {
       setState(() => _timeoutTriggered = false);
       showAppFeedback(
         context,
-        widget.controller.error ??
-            context.tr('level_up.mcq.timeoutFallback'),
+        widget.controller.error ?? 'Hết giờ làm bài. Vui lòng thử lại.',
       );
     }
   }
@@ -142,7 +141,7 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
     if (res.timedOut) {
       showAppFeedback(
         context,
-        context.tr('level_up.mcq.timedOutRecorded'),
+        'Hết thời gian làm bài. Kết quả đã được ghi nhận.',
       );
     }
   }
@@ -159,22 +158,22 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.dialogRadius,
         ),
-        title: Text(
-          dialogContext.tr('level_up.mcq.leaveTitle'),
+        title: const Text(
+          'Rời khỏi chặng đang làm?',
           style: AppTextStyles.heading2,
         ),
-        content: Text(
-          dialogContext.tr('level_up.mcq.leaveBody'),
+        content: const Text(
+          'Đồng hồ đếm ngược 10 phút vẫn tiếp tục chạy trên máy chủ nếu bạn thoát ra. Bạn có thể quay lại ngay trước khi hết giờ.',
           style: AppTextStyles.body,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(dialogContext.tr('level_up.mcq.leaveContinue')),
+            child: const Text('Tiếp tục làm'),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(dialogContext.tr('level_up.mcq.leaveConfirm')),
+            child: const Text('Quay lại Hub'),
           ),
         ],
       ),
@@ -193,82 +192,90 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
   @override
   Widget build(BuildContext context) {
     final stage = _stage;
-    final isUrgent =
+    final bool isUrgent =
         _remaining.inSeconds <= 60 && stage?.status == 'IN_PROGRESS';
+    final bool showTimer =
+        stage?.status == 'IN_PROGRESS' && stage?.expiresAt != null;
 
     return AiTutorScreenPolicy(
       visible: false,
       child: LookupScope.disabled(
         child: PopScope(
           canPop: stage?.status != 'IN_PROGRESS',
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) unawaited(_confirmBack());
-      },
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundLight,
-        appBar: AppBar(
-          backgroundColor: AppColors.surfaceLight,
-          surfaceTintColor: AppColors.surfaceLight,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: _confirmBack,
-          ),
-          title: Text(
-            skillDisplayTitle(widget.skill),
-            style: AppTextStyles.heading2,
-          ),
-          actions: [
-            if (stage?.status == 'IN_PROGRESS' && stage?.expiresAt != null)
-              Padding(
-                padding: AppSpacing.only(right: AppSpacing.md),
-                child: Container(
-                  key: const Key('levelUpMcqTimer'),
-                  padding: AppSpacing.chipSmPadding,
-                  decoration: BoxDecoration(
-                    color: isUrgent ? AppColors.error0 : AppColors.primary25,
-                    borderRadius: AppRadius.tagRadius,
-                    border: AppBorders.solid(
-                      isUrgent ? AppColors.error100 : AppColors.primary300,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.timer_outlined,
-                        size: 16,
-                        color: isUrgent
-                            ? AppColors.error200
-                            : AppColors.primary700,
-                      ),
-                      AppSpacing.gapXs,
-                      Text(
-                        _formatClock(_remaining),
-                        style: AppTextStyles.bodyStrong.copyWith(
-                          color: isUrgent
-                              ? AppColors.error200
-                              : AppColors.primary700,
-                        ),
-                      ),
-                    ],
-                  ),
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) unawaited(_confirmBack());
+          },
+          child: Scaffold(
+            backgroundColor: AppColors.grey25,
+            body: Column(
+              children: [
+                AssessmentExamTopBar(
+                  title: skillDisplayTitle(widget.skill),
+                  skill: widget.skill,
+                  onBack: _confirmBack,
+                  trailing: showTimer
+                      ? Container(
+                          key: const Key('levelUpMcqTimer'),
+                          padding: AppSpacing.symmetric(
+                            horizontal: 11,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isUrgent
+                                ? AppColors.error0
+                                : AppColors.primary25,
+                            borderRadius: AppRadius.pill,
+                            border: AppBorders.solid(
+                              isUrgent
+                                  ? AppColors.error100
+                                  : AppColors.primary200,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.timer_outlined,
+                                size: 15,
+                                color: isUrgent
+                                    ? AppColors.error200
+                                    : AppColors.primary700,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                _formatClock(_remaining),
+                                style: designText(
+                                  13.5,
+                                  weight: FontWeight.w700,
+                                  color: isUrgent
+                                      ? AppColors.error200
+                                      : AppColors.primary700,
+                                  height: 1.1,
+                                ).copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : null,
                 ),
-              ),
-          ],
+                Expanded(
+                  child: stage == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : stage.isCompleted
+                      ? _CompletedMcqView(
+                          stage: stage,
+                          onDone: () => Navigator.of(context).pop(true),
+                        )
+                      : _buildQuestionView(context, stage),
+                ),
+              ],
+            ),
+          ),
         ),
-        body: SafeArea(
-          child: stage == null
-              ? const Center(child: CircularProgressIndicator())
-              : stage.isCompleted
-              ? _CompletedMcqView(
-                  stage: stage,
-                  onDone: () => Navigator.of(context).pop(true),
-                )
-              : _buildQuestionView(context, stage),
-        ),
-      ),
-      ),
       ),
     );
   }
@@ -279,230 +286,326 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final total = question.totalItems > 0 ? question.totalItems : 10;
-    final progressValue = ((question.index + 1) / total).clamp(0.0, 1.0);
-    final mediaUrl = question.mediaUrl;
+    final int total = question.totalItems > 0 ? question.totalItems : 10;
+    final double progressValue = ((question.index + 1) / total).clamp(0.0, 1.0);
+    final String? mediaUrl = question.mediaUrl;
+    final palette = assessmentToneColors(AssessmentSkillTone.emerald);
+    final bool canSubmit = _selectedOption != null && !widget.controller.busy;
 
-    return ListView(
-      padding: AppSpacing.screenHorizontal(context).add(AppSpacing.vertical16),
+    return Column(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                context.tr(
-                  'level_up.mcq.questionProgress',
-                  args: <String, Object?>{
-                    'current': question.index + 1,
-                    'total': total,
-                  },
+        // Integrated progress strip
+        Container(
+          color: AppColors.grey0,
+          padding: AppSpacing.fromLTRB(
+            AppSpacing.horizontal(context),
+            10,
+            AppSpacing.horizontal(context),
+            12,
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Text(
+                    'Câu ${question.index + 1}/$total',
+                    key: const Key('levelUpMcqProgressText'),
+                    style: designText(
+                      13.5,
+                      weight: FontWeight.w700,
+                      color: AppColors.grey900,
+                    ).copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const Spacer(),
+                  AssessmentPillBadge(
+                    label: 'Đạt ≥ ${stage.passThreshold}/100',
+                    background: palette.badgeBg,
+                    foreground: palette.accent,
+                    borderColor: palette.badgeBorder,
+                    fontSize: 11.5,
+                  ),
+                ],
+              ),
+              AppSpacing.gapH8,
+              AssessmentThresholdBar(
+                value: progressValue,
+                fillColor: palette.accent,
+                trackColor: AppColors.grey100,
+                height: 6,
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1, color: AppColors.grey100),
+        Expanded(
+          child: ListView(
+            padding: AppSpacing.fromLTRB(
+              AppSpacing.horizontal(context),
+              16,
+              AppSpacing.horizontal(context),
+              20,
+            ),
+            children: [
+              if (question.skill == 'LISTENING' &&
+                  mediaUrl != null &&
+                  mediaUrl.isNotEmpty) ...[
+                AudioControls(
+                  key: ValueKey('audio-${question.id}'),
+                  url: widget.controller.repository.resolveMediaUrl(mediaUrl),
                 ),
-                key: const Key('levelUpMcqProgressText'),
-                style: AppTextStyles.bodyStrong,
+                AppSpacing.gapH14,
+              ],
+              if (question.passage != null &&
+                  question.passage!.trim().isNotEmpty) ...[
+                AssessmentSurfaceCard(
+                  padding: AppSpacing.allMd,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: AppSpacing.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: palette.badgeBg,
+                              borderRadius: AppRadius.pill,
+                              border: AppBorders.solid(palette.badgeBorder),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.menu_book_rounded,
+                                  size: 13,
+                                  color: palette.accent,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  'Đoạn văn',
+                                  style: designText(
+                                    11.5,
+                                    weight: FontWeight.w700,
+                                    color: palette.accent,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      AppSpacing.gapH10,
+                      Text(
+                        question.passage!,
+                        style: AppTextStyles.body.copyWith(
+                          fontSize: 15.5,
+                          height: 1.65,
+                          color: AppColors.grey900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                AppSpacing.gapH16,
+              ],
+              Text(
+                question.prompt,
+                style: designHeading(
+                  18,
+                  color: AppColors.grey900,
+                  height: 1.38,
+                ).copyWith(fontWeight: FontWeight.w700),
               ),
-            ),
-            Text(
-              context.tr(
-                'level_up.mcq.passThreshold',
-                args: <String, Object?>{'pass': stage.passThreshold},
+              AppSpacing.gapH14,
+              for (var i = 0; i < question.options.length; i++) ...[
+                AssessmentOptionCard(
+                  index: i,
+                  label: question.options[i],
+                  selected: _selectedOption == question.options[i],
+                  accentColor: AppColors.primary700,
+                  onTap: widget.controller.busy
+                      ? null
+                      : () => setState(
+                          () => _selectedOption = question.options[i],
+                        ),
+                ),
+                AppSpacing.gapH10,
+              ],
+            ],
+          ),
+        ),
+        // Sticky modern footer action bar
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.grey0,
+            border: const Border(top: AppBorders.subtleSide),
+            boxShadow: AppShadows.bottomBar,
+          ),
+          padding: AppSpacing.fromLTRB(
+            AppSpacing.horizontal(context),
+            12,
+            AppSpacing.horizontal(context),
+            MediaQuery.paddingOf(context).bottom + 14,
+          ),
+          child: SizedBox(
+            height: 48,
+            width: double.infinity,
+            child: ElevatedButton(
+              key: const Key('levelUpMcqSubmitBtn'),
+              onPressed: canSubmit ? () => _submitAnswer(question) : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.grey900,
+                foregroundColor: AppColors.white,
+                disabledBackgroundColor: AppColors.grey200,
+                disabledForegroundColor: AppColors.grey500,
+                elevation: 0,
+                shape: const StadiumBorder(),
               ),
-              style: AppTextStyles.caption.copyWith(color: AppColors.grey700),
-            ),
-          ],
-        ),
-        AppSpacing.gapSm,
-        ClipRRect(
-          borderRadius: AppRadius.pill,
-          child: LinearProgressIndicator(
-            value: progressValue,
-            minHeight: 8,
-            color: AppColors.primary600,
-            backgroundColor: AppColors.grey100,
-          ),
-        ),
-        AppSpacing.gapMd,
-        if (question.skill == 'LISTENING' &&
-            mediaUrl != null &&
-            mediaUrl.isNotEmpty) ...[
-          AudioControls(
-            key: ValueKey('audio-${question.id}'),
-            url: widget.controller.repository.resolveMediaUrl(mediaUrl),
-          ),
-          AppSpacing.gapMd,
-        ],
-        if (question.passage != null && question.passage!.trim().isNotEmpty) ...[
-          Container(
-            padding: AppSpacing.cardPadding,
-            decoration: BoxDecoration(
-              color: AppColors.surfaceLight,
-              borderRadius: AppRadius.cardRadius,
-              border: AppBorders.hairline(),
-              boxShadow: AppShadows.level1,
-            ),
-            child: Text(
-              question.passage!,
-              style: AppTextStyles.body.copyWith(height: 1.6),
+              child: widget.controller.busy
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.white,
+                      ),
+                    )
+                  : Text(
+                      question.index + 1 >= total
+                          ? 'Hoàn thành chặng'
+                          : 'Câu tiếp theo',
+                      style: AppTextStyles.button.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: canSubmit ? AppColors.white : AppColors.grey500,
+                      ),
+                    ),
             ),
           ),
-          AppSpacing.gapMd,
-        ],
-        Text(
-          question.prompt,
-          style: AppTextStyles.heading2.copyWith(color: AppColors.grey900),
-        ),
-        AppSpacing.gapMd,
-        for (final option in question.options) ...[
-          _OptionTile(
-            label: option,
-            selected: _selectedOption == option,
-            onTap: widget.controller.busy
-                ? null
-                : () => setState(() => _selectedOption = option),
-          ),
-          AppSpacing.gapSm,
-        ],
-        AppSpacing.gapMd,
-        CustomAppButton(
-          key: const Key('levelUpMcqSubmitBtn'),
-          text: context.tr(
-            question.index + 1 >= total
-                ? 'level_up.mcq.completeStage'
-                : 'level_up.mcq.nextQuestion',
-          ),
-          isLoading: widget.controller.busy,
-          onPressed:
-              _selectedOption == null ? null : () => _submitAnswer(question),
         ),
       ],
     );
   }
 }
 
-class _OptionTile extends StatelessWidget {
-  const _OptionTile({
-    required this.label,
-    required this.selected,
-    this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.primary25 : AppColors.surfaceLight,
-      borderRadius: AppRadius.cardSm,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.cardSm,
-        child: Container(
-          padding: AppSpacing.allMd,
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.cardSm,
-            border: AppBorders.solid(
-              selected ? AppColors.primary600 : AppColors.grey200,
-              width: selected ? 1.5 : 1.0,
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                selected
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_unchecked_rounded,
-                color: selected ? AppColors.primary700 : AppColors.grey500,
-                size: 20,
-              ),
-              AppSpacing.gapSm,
-              Expanded(
-                child: Text(
-                  label,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.grey900,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _CompletedMcqView extends StatelessWidget {
-  const _CompletedMcqView({
-    required this.stage,
-    required this.onDone,
-  });
+  const _CompletedMcqView({required this.stage, required this.onDone});
 
   final LevelUpStage stage;
   final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
-    final passed = stage.passed == true;
+    final bool passed = stage.passed == true;
     final summary = stage.resultSummary ?? const <String, dynamic>{};
-    final correctCount = (summary['correctCount'] as num?)?.toInt() ?? 0;
-    final totalQuestions =
-        (summary['totalQuestions'] as num?)?.toInt() ?? stage.totalQuestions ?? 10;
-    final timedOut = summary['timedOut'] == true;
+    final int correctCount = (summary['correctCount'] as num?)?.toInt() ?? 0;
+    final int totalQuestions =
+        (summary['totalQuestions'] as num?)?.toInt() ??
+        stage.totalQuestions ??
+        10;
+    final bool timedOut = summary['timedOut'] == true;
+    final double score = stage.score ?? 0;
 
     return ListView(
-      padding: AppSpacing.screenHorizontal(context).add(AppSpacing.vertical16),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.horizontal(context),
+        20,
+        AppSpacing.horizontal(context),
+        MediaQuery.paddingOf(context).bottom + 24,
+      ),
       children: [
-        Container(
-          padding: AppSpacing.allLg,
-          decoration: BoxDecoration(
-            color: passed ? AppColors.success0 : AppColors.warning0,
-            borderRadius: AppRadius.cardRadius,
-            border: AppBorders.solid(
-              passed ? AppColors.primary300 : AppColors.warning200,
-            ),
-          ),
+        AssessmentSurfaceCard(
+          padding: AppSpacing.all20,
+          borderColor: passed ? AppColors.primary200 : AppColors.amber120,
           child: Column(
             children: [
-              Text(
-                context.tr(
-                  passed
-                      ? 'level_up.mcq.passedTitle'
-                      : 'level_up.mcq.failedTitle',
-                ),
-                style: AppTextStyles.heading2,
+              AssessmentScoreRing(
+                progress: score / 100,
+                centerPrimary: formatStageScore(stage.score),
+                centerSecondary: '/ 100 điểm',
+                size: 112,
+                strokeWidth: 10,
+                progressColor: passed
+                    ? AppColors.primary700
+                    : AppColors.amber500,
+                trackColor: passed ? AppColors.mint150 : AppColors.warning25,
               ),
-              AppSpacing.gapSm,
+              AppSpacing.gapH14,
+              AssessmentPillBadge(
+                label: passed
+                    ? 'Hoàn thành đạt chuẩn'
+                    : 'Chưa đạt điểm chuẩn',
+                background: passed ? AppColors.success0 : AppColors.warning0,
+                foreground: passed
+                    ? AppColors.success300
+                    : AppColors.amber850,
+                borderColor: passed ? AppColors.primary200 : AppColors.amber120,
+                icon: passed
+                    ? Icons.check_circle_rounded
+                    : Icons.info_outline_rounded,
+              ),
+              AppSpacing.gapH10,
               Text(
-                context.tr(
-                  'level_up.mcq.scoreSummary',
-                  args: <String, Object?>{
-                    'score': formatStageScore(stage.score),
-                    'correct': correctCount,
-                    'total': totalQuestions,
-                  },
+                passed ? 'Hoàn thành đạt chuẩn!' : 'Chặng chưa đạt điểm chuẩn',
+                textAlign: TextAlign.center,
+                style: designHeading(20, color: AppColors.grey900),
+              ),
+              AppSpacing.gapH6,
+              Text(
+                'Điểm: ${formatStageScore(stage.score)}/100 ($correctCount/$totalQuestions câu đúng)',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyStrong.copyWith(
+                  color: AppColors.grey700,
                 ),
-                style: AppTextStyles.bodyStrong,
               ),
               if (timedOut) ...[
-                AppSpacing.gapXs,
-                Text(
-                  context.tr('level_up.mcq.timedOutNote'),
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.error200,
+                AppSpacing.gapH12,
+                Container(
+                  width: double.infinity,
+                  padding: AppSpacing.all12,
+                  decoration: BoxDecoration(
+                    color: AppColors.error0,
+                    borderRadius: AppRadius.cardSm,
+                    border: AppBorders.solid(AppColors.error25),
+                  ),
+                  child: Text(
+                    'Hết thời gian 10 phút — các câu chưa trả lời tính 0 điểm.',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.error200,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
             ],
           ),
         ),
-        AppSpacing.gapLg,
-        CustomAppButton(
-          key: const Key('levelUpStageBackToHubBtn'),
-          text: context.tr('level_up.mcq.backToHub'),
-          onPressed: onDone,
+        AppSpacing.gapH16,
+        SizedBox(
+          height: 48,
+          child: ElevatedButton(
+            key: const Key('levelUpStageBackToHubBtn'),
+            onPressed: onDone,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.grey900,
+              foregroundColor: AppColors.white,
+              elevation: 0,
+              shape: const StadiumBorder(),
+            ),
+            child: Text(
+              'Quay về bảng 4 chặng',
+              style: AppTextStyles.button.copyWith(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppColors.white,
+              ),
+            ),
+          ),
         ),
       ],
     );

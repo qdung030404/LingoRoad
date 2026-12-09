@@ -10,6 +10,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
       learning,
       daily,
       _rememberedWordsCount,
+      _dueWordsCount,
     ]),
     1 => Listenable.merge([
       if (widget.account == null) model,
@@ -160,9 +161,11 @@ extension _LearningPreviewBuild on _LearningPreviewState {
               ? 'A1'
               : (learning?.currentCefr ?? widget.account!.currentCefr),
           learning: learning,
+          activeListenable: _isHomeTabActive,
           levelUpBanner: learning?.levelUpBanner,
           onOpenLevelUp: levelUpController != null ? openLevelUpHub : null,
           vocabularyWordsCount: _rememberedWordsCount.value,
+          dueVocabularyWordsCount: _dueWordsCount.value,
           vocabularySection: vocabularyController == null
               ? null
               : VocabularyHomeSection(

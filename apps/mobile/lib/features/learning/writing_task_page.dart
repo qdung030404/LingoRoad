@@ -438,6 +438,10 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
         essay: text,
         evaluation: result,
       );
+      await widget.model.unhideWritingHistory([
+        _currentItem.id,
+        if (_currentItem.externalId != null) _currentItem.externalId!,
+      ]);
       if (!_currentItem.isCustomPrompt) {
         await widget.model.saveScore(
           _currentItem.id,

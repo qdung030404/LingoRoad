@@ -279,7 +279,20 @@ void main() {
       expect(api.requestedPaths, contains('GET /learning/home'));
       expect(api.requestedPaths, contains('POST /learning/plan/today'));
       expect(find.text('Lộ trình hôm nay'), findsOneWidget);
-      expect(find.textContaining('5 / 15 phút'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('dailyHomeStudyTime')),
+          matching: find.text('5'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('dailyHomeStudyTime')),
+          matching: find.text('/15p'),
+        ),
+        findsOneWidget,
+      );
       expect(
         stages.map(((String, Map<String, Object?>) e) => e.$1).toList(),
         <String>['home-first-content', 'home-live'],

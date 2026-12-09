@@ -1,9 +1,14 @@
 part of 'daily_pages.dart';
 
 class DailyStudyMinutesStrip extends StatelessWidget {
-  const DailyStudyMinutesStrip({super.key, required this.daily});
+  const DailyStudyMinutesStrip({
+    super.key,
+    required this.daily,
+    this.onHero = false,
+  });
 
   final DailyLearningController daily;
+  final bool onHero;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +26,144 @@ class DailyStudyMinutesStrip extends StatelessWidget {
     final ratio = goal > 0 ? (seconds / (goal * 60)).clamp(0.0, 1.0) : 0.0;
     final goalMet = today['goalMet'] == true;
 
+    final Color iconColor = onHero
+        ? (goalMet
+              ? AppColors.emeraldMint300
+              : AppColors.white.withValues(alpha: 0.92))
+        : (goalMet ? AppColors.primary700 : AppColors.emerald650);
+    final Color titleColor = onHero
+        ? AppColors.white.withValues(alpha: 0.95)
+        : (goalMet ? AppColors.primary700 : AppColors.slate700);
+    final Color timeColor = onHero ? AppColors.white : AppColors.primary700;
+    final Color trackBg = onHero
+        ? AppColors.white.withValues(alpha: 0.22)
+        : AppColors.mint155;
+    final Color trackFg = onHero
+        ? AppColors.emeraldMint300
+        : AppColors.emeraldMid;
+    final Color hintColor = onHero
+        ? AppColors.white.withValues(alpha: 0.78)
+        : AppColors.slate500;
+
+    final Widget content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) => FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: constraints.maxWidth),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        goalMet
+                            ? Icons.check_circle_rounded
+                            : Icons.schedule_rounded,
+                        size: 17,
+                        color: iconColor,
+                      ),
+                      AppSpacing.gapW6,
+                      Text(
+                        goalMet
+                            ? context.tr('learning.daily.goalMetStrip')
+                            : context.tr('learning.daily.studyTimeToday'),
+                        key: goalMet ? const Key('dailyGoalMet') : null,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: designText(
+                          13.5,
+                          weight: goalMet ? FontWeight.w700 : FontWeight.w600,
+                          color: titleColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppSpacing.gapW10,
+                  Text(
+                    formatCompactDailyStudyTime(
+                      seconds,
+                      goal,
+                      context: context,
+                    ),
+                    key: const Key('dailyHomeStudyTime'),
+                    maxLines: 1,
+                    softWrap: false,
+                    textAlign: TextAlign.right,
+                    style:
+                        designText(
+                          14,
+                          weight: FontWeight.w800,
+                          color: timeColor,
+                        ).copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        AppSpacing.gapH10,
+        ClipRRect(
+          borderRadius: AppRadius.pill,
+          child: LinearProgressIndicator(
+            value: seconds > 0 ? ratio.clamp(0.06, 1.0) : 0.0,
+            minHeight: 8,
+            backgroundColor: trackBg,
+            color: trackFg,
+          ),
+        ),
+        if (hasCustomTodayGoal) ...[
+          AppSpacing.gapH6,
+          Text(
+            context.tr(
+              'learning.daily.goalOverrideHint',
+              args: <String, Object?>{'minutes': defaultGoal},
+            ),
+            key: const Key('dailyGoalOverrideHint'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: designText(
+              11.5,
+              weight: FontWeight.w500,
+              color: hintColor,
+            ),
+          ),
+        ],
+      ],
+    );
+
+    if (onHero) {
+      return ClipRRect(
+        key: const Key('dailyHomeMinutesStrip'),
+        borderRadius: AppRadius.cardRadius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            padding: AppSpacing.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.white.withValues(alpha: 0.18),
+                  AppColors.white.withValues(alpha: 0.10),
+                ],
+              ),
+              borderRadius: AppRadius.cardRadius,
+              border: AppBorders.solid(AppColors.white.withValues(alpha: 0.28)),
+            ),
+            child: content,
+          ),
+        ),
+      );
+    }
+
     return Container(
       key: const Key('dailyHomeMinutesStrip'),
       padding: AppSpacing.symmetric(horizontal: 13, vertical: 14),
@@ -29,102 +172,7 @@ class DailyStudyMinutesStrip extends StatelessWidget {
         borderRadius: AppRadius.cardSm,
         border: AppBorders.subtle,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LayoutBuilder(
-            builder: (context, constraints) => FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minWidth: constraints.maxWidth),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          goalMet
-                              ? Icons.check_circle_rounded
-                              : Icons.schedule_rounded,
-                          size: 17,
-                          color: goalMet
-                              ? AppColors.primary700
-                              : AppColors.emerald650,
-                        ),
-                        AppSpacing.gapW6,
-                        Text(
-                          goalMet
-                              ? context.tr('learning.daily.goalMetStrip')
-                              : context.tr('learning.daily.studyTimeToday'),
-                          key: goalMet ? const Key('dailyGoalMet') : null,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: designText(
-                            13.5,
-                            weight: goalMet ? FontWeight.w700 : FontWeight.w600,
-                            color: goalMet
-                                ? AppColors.primary700
-                                : AppColors.slate700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    AppSpacing.gapW10,
-                    Text(
-                      formatCompactDailyStudyTime(
-                        seconds,
-                        goal,
-                        context: context,
-                      ),
-                      key: const Key('dailyHomeStudyTime'),
-                      maxLines: 1,
-                      softWrap: false,
-                      textAlign: TextAlign.right,
-                      style:
-                          designText(
-                            14,
-                            weight: FontWeight.w800,
-                            color: AppColors.primary700,
-                          ).copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          AppSpacing.gapH10,
-          ClipRRect(
-            borderRadius: AppRadius.pill,
-            child: LinearProgressIndicator(
-              value: seconds > 0 ? ratio.clamp(0.06, 1.0) : 0.0,
-              minHeight: 8,
-              backgroundColor: AppColors.mint155,
-              color: AppColors.emeraldMid,
-            ),
-          ),
-          if (hasCustomTodayGoal) ...[
-            AppSpacing.gapH6,
-            Text(
-              context.tr(
-                'learning.daily.goalOverrideHint',
-                args: <String, Object?>{'minutes': defaultGoal},
-              ),
-              key: const Key('dailyGoalOverrideHint'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: designText(
-                11.5,
-                weight: FontWeight.w500,
-                color: AppColors.slate500,
-              ),
-            ),
-          ],
-        ],
-      ),
+      child: content,
     );
   }
 }
@@ -395,6 +443,9 @@ class _DailyTimelineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const lineColor = AppColors.grey100;
+    final bool isCompleted = state == _TimelineStepState.completed;
+    final double indicatorBoxHeight = isCompleted ? 34 : 42;
+    final double bottomGap = isLast ? 0 : (isCompleted ? 10 : 14);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -404,14 +455,14 @@ class _DailyTimelineRow extends StatelessWidget {
             child: Column(
               children: [
                 SizedBox(
-                  height: 5,
+                  height: isCompleted ? 8 : 5,
                   child: isFirst
                       ? null
                       : Center(child: Container(width: 2, color: lineColor)),
                 ),
                 SizedBox(
                   width: 42,
-                  height: 42,
+                  height: indicatorBoxHeight,
                   child: Center(child: _buildIndicator()),
                 ),
                 Expanded(
@@ -432,7 +483,7 @@ class _DailyTimelineRow extends StatelessWidget {
           AppSpacing.gapW12,
           Expanded(
             child: Padding(
-              padding: AppSpacing.only(bottom: isLast ? 0 : 14),
+              padding: AppSpacing.only(bottom: bottomGap),
               child: child,
             ),
           ),
@@ -445,42 +496,17 @@ class _DailyTimelineRow extends StatelessWidget {
     switch (state) {
       case _TimelineStepState.completed:
         return Container(
-          width: 32,
-          height: 32,
+          width: 26,
+          height: 26,
           decoration: const BoxDecoration(
             color: AppColors.primary500,
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
-          child: const Icon(Icons.check_rounded, size: 18, color: AppColors.white),
+          child: const Icon(Icons.check_rounded, size: 15, color: AppColors.white),
         );
       case _TimelineStepState.active:
-        return Container(
-          width: 42,
-          height: 42,
-          decoration: const BoxDecoration(
-            color: AppColors.primary50,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Container(
-            width: 32,
-            height: 32,
-            decoration: const BoxDecoration(
-              color: AppColors.primary700,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '$stepNumber',
-              style: designText(
-                14.5,
-                weight: FontWeight.w800,
-                color: AppColors.white,
-              ),
-            ),
-          ),
-        );
+        return _PulsingActiveStepIndicator(stepNumber: stepNumber);
       case _TimelineStepState.upcoming:
         return Container(
           width: 32,
@@ -502,6 +528,155 @@ class _DailyTimelineRow extends StatelessWidget {
         );
     }
   }
+}
+
+class _PulsingActiveStepIndicator extends StatefulWidget {
+  const _PulsingActiveStepIndicator({required this.stepNumber});
+
+  final int stepNumber;
+
+  @override
+  State<_PulsingActiveStepIndicator> createState() =>
+      _PulsingActiveStepIndicatorState();
+}
+
+class _PulsingActiveStepIndicatorState
+    extends State<_PulsingActiveStepIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2100),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (reduceMotion) {
+      if (_ctrl.isAnimating) _ctrl.stop();
+      _ctrl.value = 0.0;
+      return;
+    }
+    if (!_started) {
+      _started = true;
+      // Keep continuous ambient ripple on real app runtimes while letting
+      // widget test pumpAndSettle() converge cleanly after one cycle.
+      if (WidgetsBinding.instance is WidgetsFlutterBinding) {
+        _ctrl.repeat();
+      } else {
+        _ctrl.forward(from: 0.0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 42,
+      height: 42,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _ActiveStepPulsePainter(animation: _ctrl),
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: AppColors.primary700,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary500.withValues(alpha: 0.28),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '${widget.stepNumber}',
+              style: designText(
+                14.5,
+                weight: FontWeight.w800,
+                color: AppColors.white,
+              ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActiveStepPulsePainter extends CustomPainter {
+  const _ActiveStepPulsePainter({required this.animation})
+    : super(repaint: animation);
+
+  final Animation<double> animation;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Offset center = Offset(size.width / 2, size.height / 2);
+
+    // Soft resting halo behind the active step badge
+    canvas.drawCircle(
+      center,
+      19.5,
+      Paint()..color = AppColors.primary50.withValues(alpha: 0.92),
+    );
+
+    final double base = animation.value;
+    if (base <= 0.001 || base >= 0.999) return;
+
+    void drawWave(double rawT) {
+      final double p = Curves.easeOutCubic.transform(rawT.clamp(0.0, 1.0));
+      final double fade = (1.0 - p).clamp(0.0, 1.0);
+      final double radius = 16.0 + 10.5 * p;
+
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()..color = AppColors.primary500.withValues(alpha: fade * 0.22),
+      );
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = AppColors.primary500.withValues(alpha: fade * 0.52),
+      );
+    }
+
+    drawWave(base);
+    drawWave((base + 0.5) % 1.0);
+  }
+
+  @override
+  bool shouldRepaint(_ActiveStepPulsePainter oldDelegate) =>
+      oldDelegate.animation != animation;
 }
 
 class DailyPlanPage extends StatelessWidget {

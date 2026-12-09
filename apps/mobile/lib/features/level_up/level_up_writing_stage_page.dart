@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
-import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
-import '../../shared/app_button.dart';
 import '../../shared/app_feedback.dart';
+import '../../shared/assessment_ui.dart';
 import '../../shared/contextual_lookup_text.dart';
+import '../../shared/figma_widgets.dart' show designHeading, designText;
 import '../ai_tutor/ai_tutor_overlay_host.dart';
 import 'level_up_controller.dart';
 import 'level_up_models.dart';
@@ -78,7 +77,7 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
     if (updated == null) {
       final msg =
           widget.controller.error ??
-          context.tr('level_up.writing.submitFailed');
+          'Không chấm được bài viết lúc này. Lượt thi của bạn vẫn được giữ nguyên.';
       setState(() => _errorMessage = msg);
       showAppFeedback(context, msg);
     }
@@ -87,31 +86,42 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
   @override
   Widget build(BuildContext context) {
     final stage = _stage;
+    final palette = assessmentToneColors(AssessmentSkillTone.emerald);
+
     return AiTutorScreenPolicy(
       visible: false,
       child: LookupScope.disabled(
         child: Scaffold(
-          backgroundColor: AppColors.backgroundLight,
-      appBar: AppBar(
-        backgroundColor: AppColors.surfaceLight,
-        surfaceTintColor: AppColors.surfaceLight,
-        elevation: 0,
-        title: Text(
-          context.tr('level_up.writing.title'),
-          style: AppTextStyles.heading2,
+          backgroundColor: AppColors.grey25,
+          body: Column(
+            children: [
+              AssessmentExamTopBar(
+                title: 'Đánh giá Writing',
+                skill: 'WRITING',
+                onBack: () => Navigator.of(context).maybePop(),
+                trailing: stage == null
+                    ? null
+                    : AssessmentPillBadge(
+                        label: 'Đạt ≥ ${stage.passThreshold}',
+                        background: palette.badgeBg,
+                        foreground: palette.accent,
+                        borderColor: palette.badgeBorder,
+                        fontSize: 11.5,
+                      ),
+              ),
+              Expanded(
+                child: stage == null
+                    ? const Center(child: CircularProgressIndicator())
+                    : stage.isCompleted
+                    ? _CompletedWritingView(
+                        stage: stage,
+                        onDone: () => Navigator.of(context).pop(true),
+                      )
+                    : _buildEditorView(context, stage),
+              ),
+            ],
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: stage == null
-            ? const Center(child: CircularProgressIndicator())
-            : stage.isCompleted
-            ? _CompletedWritingView(
-                stage: stage,
-                onDone: () => Navigator.of(context).pop(true),
-              )
-            : _buildEditorView(context, stage),
-      ),
-      ),
       ),
     );
   }
@@ -121,156 +131,213 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
     if (prompt == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    final words = _wordCount;
-    final tooLong = words > _maxWords;
-    final validWordCount = words >= _minWords && !tooLong;
+    final int words = _wordCount;
+    final bool tooLong = words > _maxWords;
+    final bool validWordCount = words >= _minWords && !tooLong;
+    final double minWordProgress = (words / _minWords).clamp(0.0, 1.0);
+    final palette = assessmentToneColors(AssessmentSkillTone.emerald);
 
     return ListView(
-      padding: AppSpacing.screenHorizontal(context).add(AppSpacing.vertical16),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.horizontal(context),
+        16,
+        AppSpacing.horizontal(context),
+        MediaQuery.paddingOf(context).bottom + 24,
+      ),
       children: [
-        Container(
-          padding: AppSpacing.cardPadding,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: AppRadius.cardRadius,
-            border: AppBorders.hairline(),
-            boxShadow: AppShadows.level1,
-          ),
+        AssessmentSurfaceCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(prompt.title, style: AppTextStyles.heading2),
-              AppSpacing.gapSm,
-              Text(
-                prompt.prompt,
-                style: AppTextStyles.body.copyWith(height: 1.55),
-              ),
-              if (prompt.targetGrammars.isNotEmpty) ...[
-                AppSpacing.gapMd,
-                Text(
-                  context.tr('level_up.writing.targetGrammars'),
-                  style: AppTextStyles.bodyStrong,
-                ),
-                AppSpacing.gapXs,
-                for (final g in prompt.targetGrammars)
-                  Padding(
-                    padding: AppSpacing.bottom4,
-                    child: Text(
-                      '• $g',
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.grey700,
-                      ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const AssessmentSkillIconBadge(skill: 'WRITING'),
+                  AppSpacing.gapW12,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Đề bài viết',
+                          style: designText(
+                            12,
+                            weight: FontWeight.w700,
+                            color: palette.accent,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          prompt.title,
+                          style: designHeading(
+                            17.5,
+                            color: AppColors.grey900,
+                            height: 1.25,
+                          ).copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ],
                     ),
                   ),
-              ],
-              AppSpacing.gapSm,
+                ],
+              ),
+              AppSpacing.gapH12,
               Text(
-                context.tr(
-                  'level_up.writing.lengthHint',
-                  args: <String, Object?>{
-                    'min': prompt.wordCountMin,
-                    'max': prompt.wordCountMax,
-                    'requiredMin': _minWords,
-                    'pass': stage.passThreshold,
-                  },
+                prompt.prompt,
+                style: AppTextStyles.body.copyWith(
+                  fontSize: 15,
+                  height: 1.6,
+                  color: AppColors.grey800,
                 ),
-                style: AppTextStyles.caption.copyWith(color: AppColors.grey700),
+              ),
+              if (prompt.targetGrammars.isNotEmpty) ...[
+                AppSpacing.gapH12,
+                Text(
+                  'Ngữ pháp khuyến nghị',
+                  style: designText(
+                    12.5,
+                    weight: FontWeight.w700,
+                    color: AppColors.grey700,
+                  ),
+                ),
+                AppSpacing.gapH6,
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final g in prompt.targetGrammars)
+                      AssessmentPillBadge(
+                        label: g,
+                        background: AppColors.petrolBg,
+                        foreground: AppColors.petrolInk,
+                        borderColor: AppColors.petrolBorder,
+                        fontSize: 11.5,
+                      ),
+                  ],
+                ),
+              ],
+              AppSpacing.gapH12,
+              Container(
+                width: double.infinity,
+                padding: AppSpacing.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.grey25,
+                  borderRadius: AppRadius.smRadius,
+                ),
+                child: Text(
+                  'Độ dài gợi ý: ${prompt.wordCountMin}-${prompt.wordCountMax} từ (bắt buộc ≥ $_minWords từ) · Ngưỡng đạt ≥ ${stage.passThreshold}/100',
+                  style: designText(
+                    12,
+                    color: AppColors.grey700,
+                    height: 1.35,
+                  ),
+                ),
               ),
             ],
           ),
         ),
-        AppSpacing.gapMd,
-        Container(
-          padding: AppSpacing.cardPadding,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: AppRadius.cardRadius,
-            border: AppBorders.hairline(),
-          ),
+        AppSpacing.gapH14,
+        AssessmentSurfaceCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Expanded(
+                  const Expanded(
                     child: Text(
-                      context.tr('level_up.writing.yourEssay'),
+                      'Bài làm của bạn',
                       style: AppTextStyles.bodyStrong,
                     ),
                   ),
-                  AppSpacing.gapSm,
+                  AppSpacing.gapW8,
                   Container(
                     key: const Key('levelUpWritingWordCounter'),
-                    padding: AppSpacing.chipSmPadding,
+                    padding: AppSpacing.symmetric(horizontal: 10, vertical: 4.5),
                     decoration: BoxDecoration(
                       color: tooLong
                           ? AppColors.error0
                           : validWordCount
                           ? AppColors.success0
                           : AppColors.grey50,
-                      borderRadius: AppRadius.tagRadius,
+                      borderRadius: AppRadius.pill,
+                      border: AppBorders.solid(
+                        tooLong
+                            ? AppColors.error25
+                            : validWordCount
+                            ? AppColors.primary200
+                            : AppColors.grey200,
+                      ),
                     ),
                     child: Text(
                       tooLong
-                          ? context.tr(
-                              'level_up.writing.wordCountMax',
-                              args: <String, Object?>{
-                                'words': words,
-                                'max': _maxWords,
-                              },
-                            )
-                          : context.tr(
-                              'level_up.writing.wordCountMin',
-                              args: <String, Object?>{
-                                'words': words,
-                                'min': _minWords,
-                              },
-                            ),
-                      style: AppTextStyles.caption.copyWith(
+                          ? '$words / tối đa $_maxWords từ'
+                          : '$words / $_minWords+ từ',
+                      style: designText(
+                        12,
+                        weight: FontWeight.w700,
                         color: tooLong
                             ? AppColors.error300
                             : validWordCount
                             ? AppColors.success300
                             : AppColors.grey700,
-                        fontWeight: FontWeight.w700,
+                      ).copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
                 ],
               ),
-              AppSpacing.gapSm,
+              AppSpacing.gapH8,
+              AssessmentThresholdBar(
+                value: tooLong ? 1.0 : minWordProgress,
+                fillColor: tooLong
+                    ? AppColors.error100
+                    : validWordCount
+                    ? AppColors.primary600
+                    : AppColors.amber500,
+                trackColor: AppColors.grey100,
+                height: 5,
+              ),
+              AppSpacing.gapH12,
               TextField(
                 key: const Key('levelUpWritingInput'),
                 controller: _essayController,
                 minLines: 8,
                 maxLines: 16,
                 onChanged: (_) => setState(() {}),
+                style: AppTextStyles.body.copyWith(
+                  fontSize: 15,
+                  height: 1.55,
+                  color: AppColors.grey900,
+                ),
                 decoration: InputDecoration(
-                  hintText: context.tr('level_up.writing.essayHint'),
+                  hintText: 'Nhập bài viết tiếng Anh của bạn tại đây...',
+                  hintStyle: AppTextStyles.body.copyWith(
+                    color: AppColors.grey500,
+                  ),
                   filled: true,
                   fillColor: AppColors.grey25,
-                  contentPadding: AppSpacing.allMd,
+                  contentPadding: AppSpacing.all14,
                   border: OutlineInputBorder(
-                    borderRadius: AppRadius.cardSm,
-                    borderSide: AppBorders.hairlineSide(),
+                    borderRadius: AppRadius.mdRadius,
+                    borderSide: AppBorders.subtleSide,
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: AppRadius.cardSm,
-                    borderSide: AppBorders.hairlineSide(),
+                    borderRadius: AppRadius.mdRadius,
+                    borderSide: AppBorders.subtleSide,
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: AppRadius.cardSm,
+                    borderRadius: AppRadius.mdRadius,
                     borderSide: AppBorders.side(
                       AppColors.primary600,
                       width: 1.5,
                     ),
                   ),
                   errorBorder: const OutlineInputBorder(
-                    borderRadius: AppRadius.cardSm,
+                    borderRadius: AppRadius.mdRadius,
                     borderSide: AppBorders.errorSide,
                   ),
                   focusedErrorBorder: OutlineInputBorder(
-                    borderRadius: AppRadius.cardSm,
+                    borderRadius: AppRadius.mdRadius,
                     borderSide: AppBorders.side(
                       AppColors.error200,
                       width: 1.5,
@@ -279,29 +346,61 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
                 ),
               ),
               if (_errorMessage != null) ...[
-                AppSpacing.gapMd,
+                AppSpacing.gapH12,
                 Container(
                   width: double.infinity,
-                  padding: AppSpacing.allMd,
+                  padding: AppSpacing.all12,
                   decoration: BoxDecoration(
                     color: AppColors.error0,
                     borderRadius: AppRadius.cardSm,
-                    border: AppBorders.solid(AppColors.error50),
+                    border: AppBorders.solid(AppColors.error35),
                   ),
                   child: Text(
                     _errorMessage!,
                     style: AppTextStyles.body.copyWith(
+                      fontSize: 13.5,
                       color: AppColors.error300,
                     ),
                   ),
                 ),
               ],
-              AppSpacing.gapMd,
-              CustomAppButton(
-                key: const Key('levelUpWritingSubmitBtn'),
-                text: context.tr('level_up.writing.submitWriting'),
-                isLoading: widget.controller.busy,
-                onPressed: validWordCount ? _submitEssay : null,
+              AppSpacing.gapH14,
+              SizedBox(
+                height: 48,
+                width: double.infinity,
+                child: ElevatedButton(
+                  key: const Key('levelUpWritingSubmitBtn'),
+                  onPressed: validWordCount && !widget.controller.busy
+                      ? _submitEssay
+                      : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.grey900,
+                    foregroundColor: AppColors.white,
+                    disabledBackgroundColor: AppColors.grey200,
+                    disabledForegroundColor: AppColors.grey500,
+                    elevation: 0,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: widget.controller.busy
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.white,
+                          ),
+                        )
+                      : Text(
+                          'Nộp bài viết cho AI chấm điểm',
+                          style: AppTextStyles.button.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: validWordCount
+                                ? AppColors.white
+                                : AppColors.grey500,
+                          ),
+                        ),
+                ),
               ),
             ],
           ),
@@ -312,92 +411,135 @@ class _LevelUpWritingStagePageState extends State<LevelUpWritingStagePage> {
 }
 
 class _CompletedWritingView extends StatelessWidget {
-  const _CompletedWritingView({
-    required this.stage,
-    required this.onDone,
-  });
+  const _CompletedWritingView({required this.stage, required this.onDone});
 
   final LevelUpStage stage;
   final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
-    final passed = stage.passed == true;
+    final bool passed = stage.passed == true;
     final summary = stage.resultSummary ?? const <String, dynamic>{};
     final levelEval = summary['levelEvaluation'] is Map
         ? Map<String, dynamic>.from(summary['levelEvaluation'] as Map)
         : const <String, dynamic>{};
-    final commentVi = summary['overallCommentVi']?.toString() ?? '';
-    final summaryVi = levelEval['summaryVi']?.toString() ?? '';
+    final String commentVi = summary['overallCommentVi']?.toString() ?? '';
+    final String summaryVi = levelEval['summaryVi']?.toString() ?? '';
+    final double score = stage.score ?? 0;
 
     return ListView(
-      padding: AppSpacing.screenHorizontal(context).add(AppSpacing.vertical16),
+      padding: AppSpacing.fromLTRB(
+        AppSpacing.horizontal(context),
+        20,
+        AppSpacing.horizontal(context),
+        MediaQuery.paddingOf(context).bottom + 24,
+      ),
       children: [
-        Container(
-          padding: AppSpacing.allLg,
-          decoration: BoxDecoration(
-            color: passed ? AppColors.success0 : AppColors.warning0,
-            borderRadius: AppRadius.cardRadius,
-            border: AppBorders.solid(
-              passed ? AppColors.primary300 : AppColors.warning200,
-            ),
-          ),
+        AssessmentSurfaceCard(
+          padding: AppSpacing.all20,
+          borderColor: passed ? AppColors.primary200 : AppColors.amber120,
           child: Column(
             children: [
-              Text(
-                context.tr(
-                  passed
-                      ? 'level_up.writing.passedTitle'
-                      : 'level_up.writing.failedTitle',
-                ),
-                style: AppTextStyles.heading2,
+              AssessmentScoreRing(
+                progress: score / 100,
+                centerPrimary: formatStageScore(stage.score),
+                centerSecondary: '/ 100 điểm',
+                size: 112,
+                strokeWidth: 10,
+                progressColor: passed
+                    ? AppColors.primary700
+                    : AppColors.amber500,
+                trackColor: passed ? AppColors.mint150 : AppColors.warning25,
               ),
-              AppSpacing.gapSm,
+              AppSpacing.gapH14,
               Text(
-                context.tr(
-                  'level_up.writing.score',
-                  args: <String, Object?>{'score': formatStageScore(stage.score)},
+                passed ? 'Writing đạt chuẩn!' : 'Writing chưa đạt chuẩn',
+                textAlign: TextAlign.center,
+                style: designHeading(20, color: AppColors.grey900),
+              ),
+              AppSpacing.gapH6,
+              Text(
+                'Điểm: ${formatStageScore(stage.score)}/100',
+                style: AppTextStyles.bodyStrong.copyWith(
+                  color: AppColors.grey700,
                 ),
-                style: AppTextStyles.bodyStrong,
               ),
               if (summaryVi.isNotEmpty) ...[
-                AppSpacing.gapXs,
+                AppSpacing.gapH10,
                 Text(
                   summaryVi,
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.body,
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.grey800,
+                    height: 1.45,
+                  ),
                 ),
               ],
             ],
           ),
         ),
         if (commentVi.isNotEmpty) ...[
-          AppSpacing.gapMd,
-          Container(
-            padding: AppSpacing.cardPadding,
-            decoration: BoxDecoration(
-              color: AppColors.surfaceLight,
-              borderRadius: AppRadius.cardRadius,
-              border: AppBorders.hairline(),
-            ),
+          AppSpacing.gapH14,
+          AssessmentSurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  context.tr('level_up.writing.overallComment'),
-                  style: AppTextStyles.bodyStrong,
+                const AssessmentSectionHeader(
+                  icon: Icons.auto_awesome_rounded,
+                  title: 'Nhận xét tổng quan',
+                  iconBg: AppColors.mint95,
+                  iconFg: AppColors.primary700,
                 ),
-                AppSpacing.gapXs,
-                Text(commentVi, style: AppTextStyles.body),
+                AppSpacing.gapH12,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        width: 3,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary600,
+                          borderRadius: AppRadius.pill,
+                        ),
+                      ),
+                      AppSpacing.gapW10,
+                      Expanded(
+                        child: Text(
+                          commentVi,
+                          style: AppTextStyles.body.copyWith(
+                            height: 1.55,
+                            color: AppColors.grey800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
         ],
-        AppSpacing.gapLg,
-        CustomAppButton(
-          key: const Key('levelUpStageBackToHubBtn'),
-          text: context.tr('level_up.mcq.backToHub'),
-          onPressed: onDone,
+        AppSpacing.gapH16,
+        SizedBox(
+          height: 48,
+          child: ElevatedButton(
+            key: const Key('levelUpStageBackToHubBtn'),
+            onPressed: onDone,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.grey900,
+              foregroundColor: AppColors.white,
+              elevation: 0,
+              shape: const StadiumBorder(),
+            ),
+            child: Text(
+              'Quay về bảng 4 chặng',
+              style: AppTextStyles.button.copyWith(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppColors.white,
+              ),
+            ),
+          ),
         ),
       ],
     );

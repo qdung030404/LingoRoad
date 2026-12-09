@@ -432,14 +432,93 @@ class WritingHistoryPage extends StatefulWidget {
 }
 
 class _WritingHistoryPageState extends State<WritingHistoryPage> {
+  static const _maxSelection = 100;
+
   late final WritingEvaluationService _service =
       widget.evaluationService ?? WritingEvaluationService();
+  final Set<String> _selected = <String>{};
+  bool _selecting = false;
+  bool _hiding = false;
 
   @override
   void initState() {
     super.initState();
     if (!widget.model.isRestored) {
       unawaited(widget.model.ensureRestored().catchError((Object _) {}));
+    }
+  }
+
+  void _endSelection() => setState(() {
+    _selecting = false;
+    _selected.clear();
+  });
+
+  void _toggleSelection(String id) {
+    setState(() {
+      if (!_selected.remove(id)) _selected.add(id);
+    });
+  }
+
+  String _previewDate(ReconciledWritingTopicSummary summary) {
+    final submittedAt = summary.latestSubmittedAt;
+    if (submittedAt != null && submittedAt.millisecondsSinceEpoch > 0) {
+      return formatVietnamHistoryDate(
+        submittedAt.toUtc().toIso8601String(),
+        compact: true,
+      );
+    }
+    return summary.complete ? summary.item.cefrLevel : 'Bản nháp';
+  }
+
+  Future<void> _hideEntries(
+    List<ReconciledWritingTopicSummary> targets,
+  ) async {
+    if (_hiding || targets.isEmpty) return;
+    final count = targets.length;
+    final hasCompleted = targets.any((t) => t.complete);
+    final hasDrafts = targets.any((t) => !t.complete);
+    final retentionMessage = hasCompleted && hasDrafts
+        ? 'Điểm và tiến độ bài đã nộp vẫn được giữ; bản nháp đã chọn sẽ bị xóa.'
+        : hasCompleted
+        ? 'Điểm và tiến độ học đã ghi nhận vẫn được giữ.'
+        : 'Bản nháp đã chọn sẽ bị xóa khỏi thiết bị.';
+
+    final confirmed = await confirmHistoryHide(
+      context,
+      count: count,
+      retentionMessage: retentionMessage,
+      preview: [
+        for (final summary in targets.take(2))
+          (title: summary.item.displayTitle, date: _previewDate(summary)),
+      ],
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _hiding = true);
+    try {
+      await widget.model.hideWritingHistoryEntries([
+        for (final summary in targets)
+          (
+            candidateKeys: summary.candidateKeys,
+            completed: summary.complete,
+            legacyDraftIndex: summary.legacyDraftIndex,
+          ),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _selected.clear();
+        _selecting = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(historyHiddenMessage(count));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Chưa xóa được lượt luyện viết. Hãy thử lại.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _hiding = false);
     }
   }
 
@@ -530,54 +609,86 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
     return ListenableBuilder(
       listenable: widget.model,
       builder: (context, _) {
         final reconciled = reconcileWritingProgress(
           model: widget.model,
           knownItems: widget.items,
+          includeHidden: false,
         );
-        final entries =
-            <
-              (
-                WritingPracticeItem item,
-                int index,
-                _WritingItemProgress progress,
-              )
-            >[
-              for (final summary in reconciled.topics)
-                (
-                  summary.item,
-                  summary.realIndex,
-                  (
-                    words: summary.words,
-                    eval: summary.latestEvaluation,
-                    effectiveScore: summary.effectiveScore10,
-                    complete: summary.complete,
-                    inProgress: summary.inProgress,
-                    submissionCount: summary.submissions.length,
-                    storageKey: summary.storageKey,
-                  ),
-                ),
-            ];
+        final summaries = reconciled.topics;
+        final visibleIds = <String>{for (final s in summaries) s.item.id};
+        _selected.removeWhere((id) => !visibleIds.contains(id));
 
-        return FigmaPage(
-          title: context.tr('learning.writing.practice.history_page_title'),
-          titleStyle: designHeading(18),
-          child: ListView(
-            padding: AppSpacing.fromLTRB(16, 16, 16, 12),
-            children: [
-              if (entries.isEmpty)
-                learningBody(
-                  context.tr('learning.writing.practice.history_empty'),
-                )
-              else
-                for (final entry in entries)
-                  Padding(
-                    padding: AppSpacing.bottom10,
-                    child: _buildHistoryCard(entry.$1, entry.$2, entry.$3),
-                  ),
-            ],
+        return AiTutorScreenPolicy(
+          visible: !_selecting,
+          bottomClearance: 24,
+          child: PopScope<void>(
+            canPop: !_selecting && !_hiding,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop && _selecting && !_hiding) _endSelection();
+            },
+            child: FigmaPage(
+              title: context.tr('learning.writing.practice.history_page_title'),
+              titleStyle: historyHeading(20),
+              headerPadding: AppSpacing.horizontal12,
+              headerHeight:
+                  52 +
+                  (MediaQuery.textScalerOf(context).scale(20) - 20)
+                          .clamp(0, double.infinity)
+                          .toDouble() *
+                      2,
+              leading: IconButton(
+                tooltip: context.tr('common.actions.back'),
+                onPressed: _hiding
+                    ? null
+                    : _selecting
+                    ? _endSelection
+                    : () => Navigator.maybePop(context),
+                icon: const HistoryIcon(HistoryIcon.back),
+              ),
+              trailing: HistorySelectionAction(
+                selecting: _selecting,
+                onPressed: _hiding
+                    ? null
+                    : _selecting
+                    ? _endSelection
+                    : summaries.isNotEmpty
+                    ? () => setState(() => _selecting = true)
+                    : null,
+              ),
+              bottom: _selecting
+                  ? HistorySelectionBar(
+                      count: _selected.length,
+                      saving: _hiding,
+                      duration: duration,
+                      onDelete: () => _hideEntries(
+                        summaries
+                            .where((s) => _selected.contains(s.item.id))
+                            .toList(growable: false),
+                      ),
+                    )
+                  : null,
+              child: ListView(
+                padding: AppSpacing.fromLTRB(16, 16, 16, 12),
+                children: [
+                  if (summaries.isEmpty)
+                    learningBody(
+                      context.tr('learning.writing.practice.history_empty'),
+                    )
+                  else
+                    for (final summary in summaries)
+                      Padding(
+                        padding: AppSpacing.bottom10,
+                        child: _buildHistoryCard(summary, duration),
+                      ),
+                ],
+              ),
+            ),
           ),
         );
       },
@@ -585,10 +696,21 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
   }
 
   Widget _buildHistoryCard(
-    WritingPracticeItem item,
-    int realIndex,
-    _WritingItemProgress progress,
+    ReconciledWritingTopicSummary summary,
+    Duration duration,
   ) {
+    final item = summary.item;
+    final progress = (
+      words: summary.words,
+      eval: summary.latestEvaluation,
+      effectiveScore: summary.effectiveScore10,
+      complete: summary.complete,
+      inProgress: summary.inProgress,
+      submissionCount: summary.submissions.length,
+      storageKey: summary.storageKey,
+    );
+    final selected = _selected.contains(item.id);
+    final allowToggle = !_hiding && (selected || _selected.length < _maxSelection);
     final attemptsSuffix = progress.submissionCount > 1
         ? context.tr(
             'learning.writing.practice.history_attempts_suffix',
@@ -619,18 +741,31 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
             args: {'words': progress.words, 'cefr': item.cefrLevel},
           );
 
-    return Material(
-      color: AppColors.grey5,
-      shape: RoundedRectangleBorder(
+    return AnimatedContainer(
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      constraints: const BoxConstraints(minHeight: 80),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.primary25 : AppColors.grey5,
         borderRadius: AppRadius.cardRadius,
-        side: AppBorders.subtleSide,
+        border: AppBorders.solid(
+          selected ? AppColors.primary200 : AppColors.grey100,
+        ),
       ),
-      child: InkWell(
-        key: ValueKey('writing-history-item-${item.id}'),
-        borderRadius: AppRadius.cardRadius,
-        onTap: () => _openEntry(item, realIndex, progress),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 80),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: ValueKey('writing-history-item-${item.id}'),
+          borderRadius: AppRadius.cardRadius,
+          excludeFromSemantics: _selecting,
+          onLongPress: !_selecting && !_hiding
+              ? () => _hideEntries([summary])
+              : null,
+          onTap: _hiding
+              ? null
+              : _selecting
+              ? (allowToggle ? () => _toggleSelection(item.id) : null)
+              : () => _openEntry(item, summary.realIndex, progress),
           child: Padding(
             padding: AppSpacing.all15,
             child: Row(
@@ -639,20 +774,31 @@ class _WritingHistoryPageState extends State<WritingHistoryPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.displayTitle, style: designHeading(18)),
+                      Text(item.displayTitle, style: historyHeading(18)),
                       AppSpacing.gapH6,
                       Text(
                         meta,
-                        style: designText(12, color: AppColors.grey800),
+                        style: historyText(12, color: AppColors.grey800),
                       ),
                     ],
                   ),
                 ),
                 AppSpacing.gapW12,
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  size: 24,
-                  color: AppColors.grey800,
+                SizedBox.square(
+                  dimension: 24,
+                  child: _selecting
+                      ? HistorySelectionMark(
+                          key: ValueKey('writing-history-select-${item.id}'),
+                          title: item.displayTitle,
+                          selected: selected,
+                          onTap: allowToggle
+                              ? () => _toggleSelection(item.id)
+                              : null,
+                        )
+                      : const HistoryIcon(
+                          HistoryIcon.next,
+                          color: AppColors.grey800,
+                        ),
                 ),
               ],
             ),

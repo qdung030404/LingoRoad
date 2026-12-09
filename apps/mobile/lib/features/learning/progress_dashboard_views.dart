@@ -223,6 +223,16 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
       );
     }
 
+    final CefrMilestoneEntry levelUpMilestone = allMilestones
+        .where((m) => m.cefrLevel == startCefr)
+        .firstOrNull ??
+        activeMilestone;
+    final bool showLevelUpCard =
+        !_isSample &&
+        !roadmapLoading &&
+        widget.onOpenLevelUp != null &&
+        startCefr != 'C2';
+
     return Column(
       children: [
         ProgressStaggerEntrance(
@@ -315,6 +325,19 @@ extension _ProgressDashboardViews on _ProgressDashboardState {
                       : null,
                 );
               },
+            ),
+          ),
+        ],
+        if (showLevelUpCard) ...[
+          AppSpacing.gapH(cardGap),
+          ProgressStaggerEntrance(
+            index: 2,
+            child: LevelUpMilestoneBanner(
+              milestoneCefr: startCefr,
+              completedCount: levelUpMilestone.completedLessonCount,
+              totalCount: levelUpMilestone.totalLessons,
+              overview: widget.levelUpOverview,
+              onOpenHub: widget.onOpenLevelUp!,
             ),
           ),
         ],

@@ -710,6 +710,7 @@ void main() {
             onDeck: (_) {},
             learning: learning,
             vocabularyWordsCount: 48,
+            dueVocabularyWordsCount: 14,
           ),
         ),
       );
@@ -724,11 +725,35 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('48'), findsOneWidget);
-      expect(find.text('7'), findsOneWidget);
-      expect(find.text('Tổng 7 ngày'), findsOneWidget);
-      // 7-day rolling activeSeconds sum: 300 + 600 + 1200 = 2100s -> 35 phút
-      expect(find.text('35 phút'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('homeDueVocabStatCard')),
+          matching: find.text('Từ cần ôn hôm nay'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('homeDueVocabStatCard')),
+          matching: find.text('14'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('homeTodayLessonsStatCard')),
+          matching: find.text('Bài học hôm nay'),
+        ),
+        findsOneWidget,
+      );
+      // Today's completedLessonCount resolved from matching date in days (2026-11-12 -> 2)
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('homeTodayLessonsStatCard')),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
       // 7-day weekday tick row is removed from Home
       expect(
         find.descendant(
@@ -738,7 +763,7 @@ void main() {
         findsNothing,
       );
 
-      // Missing 'days' safely renders '—'
+      // Missing 'days', plan, and due count safely renders '—'
       daily.progress = {
         'today': {'date': '2026-11-12', 'activeSeconds': 1200, 'goalMet': true},
         'totals': {'activeSeconds': 1800},
@@ -760,7 +785,13 @@ void main() {
           ),
         ),
       );
-      expect(find.text('—'), findsWidgets);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('homeWeeklyCard')),
+          matching: find.text('—'),
+        ),
+        findsNWidgets(2),
+      );
 
       learning.dispose();
       daily.dispose();

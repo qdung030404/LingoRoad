@@ -379,11 +379,6 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
 
     final double hPad = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 16.0;
     final double bottomInset = MediaQuery.paddingOf(context).bottom;
-    final bool showLevelUpBanner =
-        !_isSample &&
-        widget.onOpenLevelUp != null &&
-        widget.milestoneCefr == (widget.placementCefr ?? widget.milestoneCefr) &&
-        widget.milestoneCefr != 'C2';
     final List<(_MilestoneFilter, Key, String)> tabs =
         <(_MilestoneFilter, Key, String)>[
           (
@@ -687,17 +682,6 @@ extension _CefrMilestoneDetailTiles on _CefrMilestoneDetailPageState {
                   ),
                 ],
               ),
-            ),
-          ),
-        if (showLevelUpBanner && !widget.isMilestoneLocked)
-          Padding(
-            padding: AppSpacing.fromLTRB(hPad, 12, hPad, 0),
-            child: LevelUpMilestoneBanner(
-              milestoneCefr: widget.milestoneCefr,
-              completedCount: completedCoreCount,
-              totalCount: totalCoreCount,
-              overview: widget.levelUpOverview,
-              onOpenHub: widget.onOpenLevelUp!,
             ),
           ),
         if (gc?.error != null)
