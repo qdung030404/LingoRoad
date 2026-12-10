@@ -145,7 +145,10 @@ void _runHardcodedScan(Directory root) {
     if (!dir.existsSync()) continue;
     for (final entity in dir.listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
-      if (entity.path.endsWith('l10n_defaults.dart')) continue;
+      final fileName = entity.uri.pathSegments.isEmpty
+          ? ''
+          : entity.uri.pathSegments.last;
+      if (fileName.startsWith('l10n_defaults')) continue;
       final lines = entity.readAsLinesSync();
       var parenBalance = 0;
       var inIgnoredCall = false;

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/l10n/app_localizations.dart';
+import '../core/l10n/l10n_keys.dart';
 import '../core/theme/app_borders.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
@@ -246,7 +248,7 @@ class AssessmentHeroTopBar extends StatelessWidget {
                   leading: onBack == null
                       ? null
                       : Tooltip(
-                          message: 'Quay lại',
+                          message: context.tr(L10nKeys.commonActionsBack),
                           child: Material(
                             color: Color.lerp(
                               AppColors.white18,
@@ -310,14 +312,14 @@ class AssessmentExamTopBar extends StatelessWidget {
     required this.title,
     this.skill,
     this.onBack,
-    this.backTooltip = 'Quay lại',
+    this.backTooltip,
     this.trailing,
   });
 
   final String title;
   final String? skill;
   final VoidCallback? onBack;
-  final String backTooltip;
+  final String? backTooltip;
   final Widget? trailing;
 
   @override
@@ -341,7 +343,8 @@ class AssessmentExamTopBar extends StatelessWidget {
               leading: onBack == null
                   ? null
                   : Tooltip(
-                      message: backTooltip,
+                      message:
+                          backTooltip ?? context.tr(L10nKeys.commonActionsBack),
                       child: Material(
                         color: AppColors.grey25,
                         shape: const CircleBorder(
@@ -758,7 +761,10 @@ class AssessmentOptionCard extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       selected: selected,
-      label: 'Đáp án $letter: $label',
+      label: context.tr(
+        L10nKeys.commonSharedAnswerSemantic,
+        args: <String, Object?>{'letter': letter, 'text': label},
+      ),
       child: AnimatedContainer(
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
