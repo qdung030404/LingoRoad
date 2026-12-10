@@ -1,6 +1,6 @@
 # LingoRoad System Specifications (Đặc tả Hệ thống LingoRoad)
 
-Tài liệu đặc tả toàn diện hệ thống LingoRoad, bao gồm 10 phân hệ nghiệp vụ cốt lõi (Domains) và 31 bộ tính năng chi tiết (Features). Mỗi tính năng tuân thủ chuẩn 4 tài liệu: **PRD** (Product Requirements Document), **RFC** (Request for Comments / Technical Design), **SPEC** (System Specification), và **TASK** (Task Breakdown & Implementation Checklist).
+Tài liệu đặc tả toàn diện hệ thống LingoRoad, bao gồm 10 phân hệ nghiệp vụ cốt lõi (Domains) và 35 bộ tính năng chi tiết (Features). Mỗi tính năng tuân thủ chuẩn 4 tài liệu: **PRD** (Product Requirements Document), **RFC** (Request for Comments / Technical Design), **SPEC** (System Specification), và **TASK** (Task Breakdown & Implementation Checklist).
 
 ---
 
@@ -105,7 +105,7 @@ Mỗi thư mục tính năng bao gồm bộ tứ tài liệu: `prd.md`, `rfc.md`
   - [23-01 Account Deletion & GDPR Compliance](features/23-privacy-data-retention/01-account-deletion-gdpr/spec.md) - Quy trình xóa tài khoản vĩnh viễn bảo vệ dữ liệu người dùng
   - [23-02 Audio Ephemeral Cleanup Worker](features/23-privacy-data-retention/02-audio-ephemeral-cleanup-worker/spec.md) - Cơ chế xử lý audio in-memory và dọn dẹp bộ đệm tạm thời
 
-### Nhóm Tính năng Nâng cấp & Mở rộng Mới (Features 27 – 31)
+### Nhóm Tính năng Nâng cấp & Mở rộng Mới (Features 27 – 35)
 - **Feature 27: Learning Activity Time Tracking**
   - [27-01 Activity Session Segment Sync](features/27-learning-activity-time-tracking/01-activity-session-segment-sync/spec.md) - Đồng hồ theo dõi thời gian học đơn điệu, phân đoạn 15s và hợp nhất phiên đa thiết bị
 - **Feature 28: Web Landing & Interactive Simulator**
@@ -116,4 +116,12 @@ Mỗi thư mục tính năng bao gồm bộ tứ tài liệu: `prd.md`, `rfc.md`
   - [30-01 Modular 4-Stage Level-Up Checkpoints](features/30-cefr-level-up-assessment/01-modular-level-up-checkpoints/spec.md) - Đánh giá nâng bậc CEFR (`A1 → C2`) theo 4 chặng độc lập trong 7 ngày (`LevelUpModule`, đồng hồ 10 phút Reading/Listening, Speaking & Writing AI, cooldown 7 ngày)
 - **Feature 31: Mobile UI Localization (JSON-based i18n)**
   - [31-01 JSON-based UI Localization](features/31-mobile-localization-i18n/01-json-based-ui-localization/spec.md) - Hệ thống đa ngôn ngữ UI Mobile (`vi` / `en`) chia file JSON theo phân hệ, `LocaleController` (`ChangeNotifier`), `AppLocalizations` kèm fallback & plural, và công cụ kiểm định `l10n_tool.dart`
+- **Feature 32: CEFR Grammar Tree & Practice**
+  - [32-01 CEFR Grammar Catalogue & Practice](features/32-grammar-tree-practice/01-cefr-grammar-catalogue-practice/spec.md) - Cây ngữ pháp phân cấp theo 6 bậc CEFR (`A1` → `C2`), đồ thị tiên quyết DAG (`GrammarTopic`, `GrammarPrerequisite`), cache tĩnh 5 phút + Mobile 10 phút, và bộ câu hỏi thực hành (`GrammarModule`)
+- **Feature 33: 3-Tier In-App Notifications**
+  - [33-01 Three-Tier In-App Notifications](features/33-in-app-notifications/01-three-tier-in-app-notifications/spec.md) - Hệ thống thông báo 3 tầng (Banner nổi, Hộp thư phân trang cursor, Thẻ cập nhật app), tự động sinh nhắc nhở ngày chống trùng lặp (`dedupeKey`, `dailyCheckMemo`, `dailyCheckInFlight`)
+- **Feature 34: Contextual AI Tutor Chatbot**
+  - [34-01 Contextual AI Tutor Chatbot](features/34-ai-tutor-chatbot/01-contextual-ai-tutor-chatbot/spec.md) - Trợ lý AI Tutor hội thoại streaming SSE (`POST /ai-tutor/chat/stream`), 10 Quick Actions, thẻ tương tác (Quiz, Story Drill, Translate, Roleplay, Read-Aloud), đồng bộ phiên (30×24), bookmark và Weekly Digest
+- **Feature 35: Offline Dictionary & Neural TTS**
+  - [35-01 Offline Dictionary & Neural TTS](features/35-offline-dictionary-tts/01-offline-dictionary-neural-tts/spec.md) - Từ điển Anh–Việt SQLite chạy trên Isolate (~1ms), phân phối gói `.db.gz` kiểm định SHA-256 (HTTP Range/ETag), dịch câu ML Kit offline và phát âm lai Azure Neural TTS (`POST /vocabulary/pronounce`) có cache RAM/Disk
 

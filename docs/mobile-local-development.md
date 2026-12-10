@@ -32,66 +32,63 @@ bắt đầu hoặc tiếp tục làm placement.
 
 ## Chạy nhanh toàn bộ stack trên máy này
 
-Mỗi lần phát triển hoặc smoke-test mobile trên MuMu, mở năm cửa sổ PowerShell
-và giữ các tiến trình foreground mở. Các lệnh dưới đây áp dụng cho môi trường
-Development hiện tại; không dùng token hay địa chỉ HTTP này cho production.
+Mỗi lần phát triển hoặc smoke-test mobile trên máy ảo/MuMu, mở các cửa sổ PowerShell
+từ thư mục gốc của repository (hoặc dùng `docker compose up -d postgres redis` cho hạ tầng DB/Cache):
 
-### Terminal 1 - PostgreSQL
-
-```powershell
-Set-Location "C:\Users\hunga\OneDrive\Desktop\project\E_AI"
-docker compose -f src/backend/docker-compose.yml up -d db
-```
-
-### Terminal 2 - Backend API
+### Terminal 1 - PostgreSQL & Redis (Docker Compose)
 
 ```powershell
-Set-Location "C:\Users\hunga\OneDrive\Desktop\project\E_AI"
-dotnet run --project src/backend/LingoRoad --launch-profile http -- --urls "http://0.0.0.0:5000"
+docker compose up -d postgres redis
 ```
 
-### Terminal 3 - ML/CAT cho Placement
+### Terminal 2 - Backend API (NestJS)
 
 ```powershell
-Set-Location "C:\Users\hunga\OneDrive\Desktop\project\E_AI\src\backend\ml"
-$mlDevSettings = Get-Content "..\LingoRoad\appsettings.Development.json" | ConvertFrom-Json
-$env:LINGOROAD_ML_INTERNAL_TOKEN = $mlDevSettings.MlService.InternalToken
-.\.venv\Scripts\python.exe -m uvicorn lingoroad_ml.serving.app:app --host 127.0.0.1 --port 8001
+npm run backend:dev
 ```
 
-### Terminal 4 - Admin React
+Backend lắng nghe tại `http://0.0.0.0:3000`.
+
+### Terminal 3 - ML/AI Service (FastAPI)
 
 ```powershell
-Set-Location "C:\Users\hunga\OneDrive\Desktop\project\E_AI\src\admin"
-$env:VITE_API_BASE_URL = "http://localhost:5000"
-npm run dev -- --host 0.0.0.0 --port 5173
+.\run_ml.ps1
 ```
 
-Admin dùng tại `http://localhost:5173`. Có thể bỏ Terminal 4 nếu chỉ kiểm tra
-mobile; các terminal Database, API và ML vẫn bắt buộc cho luồng Placement.
+Dịch vụ ML lắng nghe tại `http://127.0.0.1:8001` (xem chi tiết cài đặt `.venv` trong [dev-setup.md](dev-setup.md)).
 
-### Terminal 5 - Flutter trên MuMu
+### Terminal 4 - Web Admin Portal (Next.js)
 
 ```powershell
-& "D:\Program Files\Netease\MuMuPlayer\nx_main\mumu-cli.exe" adb --vmindex 0 --cmd connect
-
-Set-Location "C:\Users\hunga\OneDrive\Desktop\project\E_AI\src\mobile"
-flutter run -d 192.168.2.13:5555 --flavor dev --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://192.168.2.10:5000
+npm run frontend:dev
 ```
 
-`192.168.2.10` là IP LAN của máy host tại thời điểm viết. Nếu đổi Wi-Fi hoặc
-IP DHCP thay đổi, lấy IP mới theo phần [Thiết bị Android qua LAN](#thiết-bị-android-qua-lan)
-và build/chạy lại Flutter với URL mới.
+Admin dùng tại `http://localhost:3001`. Có thể bỏ Terminal 4 nếu chỉ kiểm tra mobile.
+
+### Terminal 5 - Flutter Mobile (`run_mobile.ps1` & `build_mobile.ps1`)
+
+```powershell
+# Chạy dev trên thiết bị đang kết nối (tự adb reverse tcp:3000) hoặc máy ảo (-emu)
+.\run_mobile.ps1 -emu
+.\run_mobile.ps1 -device <adb-serial>
+
+# Hoặc chạy trỏ backend Staging / Production
+.\run_mobile.ps1 -staging -emu
+.\run_mobile.ps1 -prod -device <adb-serial>
+
+# Build APK / AAB release
+.\build_mobile.ps1 -prod
+.\build_mobile.ps1 -prod -aab -splitPerAbi
+```
 
 ### Kiểm tra trước khi mở app
 
-Chạy ở một terminal khác. Kết quả mong đợi là API trả `ok`, ML trả
-`"status":"ready"`, và thiết bị Android cũng nhận `ok`:
+Chạy ở một terminal khác. Kết quả mong đợi là Backend `/health` và ML `/ready` đều phản hồi thành công:
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:5000/health
+Invoke-RestMethod http://127.0.0.1:3000/health
 Invoke-RestMethod http://127.0.0.1:8001/ready
-& "C:\platform-tools\adb.exe" -s 192.168.2.13:5555 shell "curl -s --max-time 5 http://192.168.2.10:5000/health"
+adb devices
 ```
 
 ## 1. Khởi động PostgreSQL

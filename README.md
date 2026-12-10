@@ -124,18 +124,19 @@ Hệ thống được thiết kế theo mô hình **Domain-Driven Design (DDD)**
 LingoRoad/
 ├── apps/
 │   ├── backend/              # NestJS API Backend (TypeScript, Prisma, Domain Modules)
-│   ├── frontend-web/         # Web Admin Management Portal (Next.js, TailwindCSS)
+│   ├── web-frontend/         # Web Admin Management Portal (Next.js, TailwindCSS)
 │   └── mobile/               # Mobile Application (Flutter, Provider, ScreenUtil)
 ├── docs/                     # Toàn bộ tài liệu kỹ thuật, báo cáo và đặc tả
 │   ├── spec/
 │   │   ├── domain/           # 10 Tài liệu phân tích nghiệp vụ miền (Domain Specs)
-│   │   └── features/         # 23 Tài liệu đặc tả tính năng chi tiết (PRD, RFC, Task)
+│   │   └── features/         # 35 Tài liệu đặc tả tính năng chi tiết (PRD, RFC, SPEC, TASK)
 │   ├── ai-theory-and-algorithms.md   # Lý thuyết & công thức thuật toán AI
 │   ├── learning-path-optimization.md # Bài toán tối ưu lộ trình (Greedy, DP, RL)
 │   ├── system-architecture.md        # Kiến trúc hạ tầng & luồng dữ liệu
 │   ├── Development Conventions.md    # Quy chuẩn coding & tiêu chuẩn chất lượng
 │   └── README.md                     # Mục lục tài liệu tổng quan
-├── run_mobile.ps1            # Script tự động quét LAN IP, config & khởi chạy Mobile
+├── run_mobile.ps1            # Script tự động cấu hình adb reverse, Firebase & chạy Mobile
+├── build_mobile.ps1          # Script build APK / AAB release cho dev, staging, prod
 ├── package.json              # Cấu hình Monorepo Workspaces & Root Custom Scripts
 └── README.md                 # Tài liệu giới thiệu dự án (File này)
 ```
@@ -193,7 +194,7 @@ Nếu dùng backend demo đang chạy trên Azure, chỉ cần thiết lập And
 | **Backend API (NestJS)** | `npm run backend:dev` | `http://localhost:3000` |
 | **AI/ML Service (FastAPI)** | `npm run ml:dev` *(hoặc `.\run_ml.ps1`)* | `http://localhost:8001` |
 | **Web Admin (Next.js)** | `npm run frontend:dev` | `http://localhost:3001` |
-| **Mobile App (Flutter)** | `.\run_mobile.ps1 -emu` | Thiết bị / Emulator |
+| **Mobile App (Flutter)** | `.\run_mobile.ps1 -emu` *(build release: `.\build_mobile.ps1 -prod`)* | Thiết bị / Emulator |
 
 ---
 
@@ -227,7 +228,7 @@ Mọi chi tiết kiến trúc, nghiên cứu lý thuyết và đặc tả kỹ t
 - 📈 [Tối ưu hóa Lộ trình Học tập (`docs/learning-path-optimization.md`)](docs/learning-path-optimization.md)
 - 📋 [Quy chuẩn Phát triển (`docs/Development Conventions.md`)](docs/Development%20Conventions.md)
 - 📂 [Đặc tả Miền Nghiệp vụ (`docs/spec/domain/`)](docs/spec/domain/)
-- 📑 [Đặc tả 23 Tính năng Chi tiết (`docs/spec/features/`)](docs/spec/features/)
+- 📑 [Đặc tả 35 Tính năng Chi tiết (`docs/spec/features/`)](docs/spec/features/)
 
 ---
 
