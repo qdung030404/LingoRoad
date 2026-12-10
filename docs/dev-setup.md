@@ -29,7 +29,7 @@ Sử dụng các script tiện ích trực tiếp từ thư mục gốc:
 | **Backend API (NestJS)** | `npm run backend:dev` | `npm run backend:build` |
 | **AI/ML Service (FastAPI)** | `npm run ml:dev` *(hoặc `.\run_ml.ps1`)* | — |
 | **Web Admin (Next.js)** | `npm run frontend:dev` | `npm run frontend:build` |
-| **Mobile App (Flutter)** | `.\run_mobile.ps1 -emu` | `cd apps/mobile && flutter build apk` |
+| **Mobile App (Flutter)** | `.\run_mobile.ps1 -emu` *(hỗ trợ `-dev` / `-staging` / `-prod`)* | `.\build_mobile.ps1 -prod` *(hỗ trợ `-aab`, `-splitPerAbi`)* |
 
 ---
 
@@ -155,23 +155,41 @@ Android có thể build từ checkout sạch bằng cấu hình Firebase trong F
 
 ---
 
-#### 5.2. Khởi chạy Ứng dụng Mobile
+#### 5.2. Khởi chạy & Build Ứng dụng Mobile (`run_mobile.ps1` & `build_mobile.ps1`)
+
+Hai script PowerShell ở thư mục gốc tự động phát hiện thiết bị (`adb`), tự cấu hình `adb reverse tcp:3000` cho thiết bị thật/MuMu, nạp `firebase-config.<env>.json` (hoặc `firebase-config.local.json` ở `dev`), và gắn `--dart-define`:
+
+- **Môi trường mặc định (`APP_ENV` → `API_BASE_URL`)**:
+  - `dev` (mặc định): `http://10.0.2.2:3000` (tự chuyển thành `http://127.0.0.1:3000` qua `adb reverse` nếu chạy trên thiết bị thật hoặc MuMu).
+  - `staging`: `https://lingoroad-api-staging.web.app`
+  - `prod`: `https://lingoroad-api.web.app`
 
 ```powershell
-# Cách 1: Chạy tự động với launcher script (Khuyến nghị - tự động quét IP LAN & config)
+# Chạy dev trên thiết bị đang kết nối hoặc tự mở Android Emulator (-emu)
 .\run_mobile.ps1
-
-# Mở kèm giả lập Android Emulator
 .\run_mobile.ps1 -emu
+.\run_mobile.ps1 -dev -device <adb-serial> -clean
+
+# Chạy trỏ vào backend Staging hoặc Production
+.\run_mobile.ps1 -staging -emu
+.\run_mobile.ps1 -prod -device <adb-serial>
 
 # Khởi chạy kèm Web Client ID tùy chỉnh cho Google Sign-In
 .\run_mobile.ps1 -emu -GoogleServerClientId "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com"
 
-# Cách 2: Chạy thủ công truyền thống
+# Build bản phát hành (APK / App Bundle AAB)
+.\build_mobile.ps1 -dev                     # Release APK trỏ dev
+.\build_mobile.ps1 -prod                    # Release APK trỏ prod (bắt buộc HTTPS)
+.\build_mobile.ps1 -prod -splitPerAbi       # Tách APK theo từng kiến trúc ABI
+.\build_mobile.ps1 -prod -aab -clean        # Build Android App Bundle (.aab) sạch
+
+# Chạy thủ công từ thư mục apps/mobile
 cd apps/mobile
 flutter pub get
 flutter run --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://10.0.2.2:3000
 ```
+
+> Lưu ý: `build_mobile.ps1` tự động chặn `FIREBASE_AUTH_EMULATOR_HOST` trong `FirebaseConfig` khi build release và bắt buộc `API_BASE_URL` phải dùng `https://` ở môi trường `prod`. Sản phẩm xuất ra tại `apps/mobile/build/app/outputs/flutter-apk/` (`.apk`) hoặc `apps/mobile/build/app/outputs/bundle/release/` (`.aab`).
 
 ---
 
