@@ -28,12 +28,12 @@ class LearningSounds {
   AudioPlayer? _last;
   final _gap = Stopwatch();
   Future<void> play(LearningCue cue) async {
-    if (_playing ||
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
-      return;
-    }
+    if (_playing) return;
     _playing = true;
     try {
+      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        return;
+      }
       final customPlayer = player;
       if (customPlayer != null) {
         await customPlayer(cue);
