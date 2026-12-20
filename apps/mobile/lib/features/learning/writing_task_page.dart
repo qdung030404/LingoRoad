@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:mobile/core/learning_sounds.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
@@ -185,6 +186,7 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
         _currentItemIndex,
       );
       if (announce && mounted) {
+        LearningCue.save.play();
         previewMessage(
           context,
           context.tr('learning.writing.task.draft_saved'),
@@ -592,6 +594,7 @@ class _WritingTaskPageState extends State<WritingTaskPage> {
                     selectedIndex: effectiveTab,
                     onSelected: (index) {
                       if (index == _activeTab) return;
+                      LearningCue.select.play();
                       setState(() => _activeTab = index);
                     },
                     tabs: [

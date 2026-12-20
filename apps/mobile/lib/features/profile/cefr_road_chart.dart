@@ -147,11 +147,13 @@ class CefrRoadChart extends StatelessWidget {
     super.key,
     required this.hasPlacement,
     required this.inputLevel,
+    this.showCurrentLabel = false,
     required this.targetLevel,
   });
 
   final bool hasPlacement;
   final String? inputLevel;
+  final bool showCurrentLabel;
   final String targetLevel;
 
   static const List<double> _stopYs = [72, 64, 52, 36, 23, 13];
@@ -165,7 +167,9 @@ class CefrRoadChart extends StatelessWidget {
     final normalizedTarget = targetLevel.trim().toUpperCase();
     final inputPart = normalizedInput != null
         ? context.tr(
-            'profile.cefr.chartInputLevel',
+            showCurrentLabel
+                ? 'profile.cefr.chartCurrentLevel'
+                : 'profile.cefr.chartInputLevel',
             args: {'level': normalizedInput},
           )
         : context.tr('profile.cefr.chartNoInput');
@@ -220,6 +224,7 @@ class CefrRoadChart extends StatelessWidget {
                     child: _CefrStopFooter(
                       level: level,
                       isInput: normalizedInput == level,
+                      showCurrentLabel: showCurrentLabel,
                       isGoal: normalizedTarget == level,
                     ),
                   ),
@@ -236,11 +241,13 @@ class _CefrStopFooter extends StatelessWidget {
   const _CefrStopFooter({
     required this.level,
     required this.isInput,
+    required this.showCurrentLabel,
     required this.isGoal,
   });
 
   final String level;
   final bool isInput;
+  final bool showCurrentLabel;
   final bool isGoal;
 
   @override
@@ -309,7 +316,9 @@ class _CefrStopFooter extends StatelessWidget {
                       ),
                       AppSpacing.gapW3,
                       Text(
-                        context.tr('profile.cefr.inputLabel'),
+                        context.tr(showCurrentLabel
+                            ? 'profile.cefr.currentLabel'
+                            : 'profile.cefr.inputLabel'),
                         maxLines: 1,
                         style: designText(
                           AppTextSizes.sm,

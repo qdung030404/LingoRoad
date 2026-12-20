@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flip_card/flip_card_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:mobile/core/learning_sounds.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'vocabulary_flip_card_item.dart';
 import 'package:mobile/core/theme/app_spacing.dart';
@@ -136,6 +137,7 @@ class VocabularyFlashcardDeckState extends State<VocabularyFlashcardDeck> {
         onSwipe: (previousIndex, currentIndex, direction) {
           _pendingSwipes++;
           _deckIndex = currentIndex ?? _deckItems.length;
+          LearningCue.advance.play();
           widget.onFlipStateChanged(true);
           unawaited(() async {
             try {

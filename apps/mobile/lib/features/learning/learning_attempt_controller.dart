@@ -147,6 +147,10 @@ class LearningAttemptController extends ChangeNotifier {
         attempt!.answer(questionId)?['checked'] == true) {
       return;
     }
+    if (attempt!.lesson.kind != 'LISTENING' &&
+        selected(questionId) != optionId) {
+      LearningCue.select.play();
+    }
     _timer?.cancel();
     _pending = {
       'expectedVersion': attempt!.version,
@@ -297,6 +301,10 @@ class LearningAttemptController extends ChangeNotifier {
       return Future.value();
     }
     final loadEpoch = _loadEpoch;
+    if (attempt!.lesson.kind != 'LISTENING' &&
+        (targetPhase != phase || targetIndex != index)) {
+      LearningCue.advance.play();
+    }
     final moveToken = ++_moveSeq;
     _timer?.cancel();
     _optimisticPhase = targetPhase;
@@ -368,8 +376,8 @@ class LearningAttemptController extends ChangeNotifier {
             if (!active || loadEpoch != _loadEpoch) return;
             await _reconcile();
             notice = AppLocalizations.current.tr(
-            'learning.attempt.progressChangedReloaded',
-          );
+              'learning.attempt.progressChangedReloaded',
+            );
           } catch (reloadError) {
             if (active && loadEpoch == _loadEpoch) {
               error = _message(reloadError);
@@ -416,6 +424,14 @@ class LearningAttemptController extends ChangeNotifier {
         'expectedVersion': attempt!.version,
         'optionId': option,
       });
+      final answer = result.answer(questionId);
+      if (active &&
+          result.lesson.kind != 'LISTENING' &&
+          answer?['checked'] == true &&
+          answer?['isCorrect'] is bool) {
+        (answer!['isCorrect'] == true ? LearningCue.correct : LearningCue.retry)
+            .play();
+      }
       if (active && _pending?['questionId'] == questionId) {
         _pending = null;
         await _persist();
@@ -428,6 +444,10 @@ class LearningAttemptController extends ChangeNotifier {
   Future<void> submit() => _action(() async {
     final submitted = await repository.submit(attempt!.id, attempt!.version);
     if (active) {
+      if (submitted.completed &&
+          const {'GRAMMAR', 'READING'}.contains(submitted.lesson.kind)) {
+        unawaited(LearningSounds.instance.play(LearningCue.lesson));
+      }
       final levelChange = submitted.levelChange;
       if (levelChange != null) {
         owner.onLevelChanged?.call(submitted, levelChange);
@@ -454,9 +474,7 @@ class LearningAttemptController extends ChangeNotifier {
     try {
       await _waitForPendingProgress();
       await _flush?.catchError((_) => false);
-      if (!active ||
-          attempt?.id != current.id ||
-          attempt?.completed == true) {
+      if (!active || attempt?.id != current.id || attempt?.completed == true) {
         return false;
       }
       try {

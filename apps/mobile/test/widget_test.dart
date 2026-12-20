@@ -103,6 +103,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('20 phút'));
       await tester.pumpAndSettle();
+      final chip = tester.widget<ChoiceChip>(
+        find.ancestor(
+          of: find.text('20 phút'),
+          matching: find.byType(ChoiceChip),
+        ),
+      );
+      expect(chip.selected, isTrue);
+      expect(chip.labelStyle?.color, isNot(Colors.white));
+      expect(chip.checkmarkColor, chip.labelStyle?.color);
       await tester.ensureVisible(find.text('Lưu và tiếp tục'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lưu và tiếp tục'));
@@ -146,6 +155,38 @@ void main() {
       expect(find.text('Câu 2/5'), findsOneWidget);
     },
   );
+  testWidgets('first placement completion opens result before Home', (
+    tester,
+  ) async {
+    final api = FakeApi(signedIn: true)
+      ..status = 'IN_PROGRESS'
+      ..index = 9;
+    final session = SessionController(api);
+    await tester.pumpWidget(MyApp(session: session));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tiếp tục bài đang làm'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bắt đầu phần Nghe'));
+    await tester.pumpAndSettle();
+    final option = find.byKey(const ValueKey('option-0'));
+    await tester.ensureVisible(option);
+    await tester.tap(option);
+    await tester.pumpAndSettle();
+    final next = find.byKey(const Key('submitAnswer'));
+    await tester.ensureVisible(next);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(session.hasCompletedPlacement, isTrue);
+    expect(find.byType(ResultPage), findsOneWidget);
+    expect(find.text('Kết quả đầu vào'), findsOneWidget);
+    expect(find.byKey(const Key('previewAvatar')), findsNothing);
+    expect(find.text('Bắt đầu học'), findsOneWidget);
+    await tester.tap(find.text('Bắt đầu học'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ResultPage), findsNothing);
+    expect(find.byKey(const Key('previewAvatar')), findsOneWidget);
+  });
+
   testWidgets('ResultPage shows provisional result and unassessed skills', (
     tester,
   ) async {

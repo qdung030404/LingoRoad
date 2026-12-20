@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:mobile/core/learning_sounds.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
 import '../../core/app_startup_timing.dart';
@@ -338,6 +339,7 @@ class _LearningPreviewState extends State<LearningPreview>
         _jumpingToTab = null;
       }
       if (selectedTab.value != index) {
+        LearningCue.navigate.play();
         selectedTab.value = index;
         _syncProgressTabActive(index);
         _loadTab(index);
@@ -625,10 +627,21 @@ class _LearningPreviewState extends State<LearningPreview>
   }
 
   void _loadTab(int index) {
+    if (index == 0) learning?.refreshIfStale();
     if (index == 1 || index == 3) learning?.loadCatalogue();
     if (index == 1) vocabularyController?.fetchCuratedTopics();
     if (index == 4) daily?.loadDetails();
     if (index == 2) _refreshVocabulary();
+  }
+
+  Future<void> _refreshHomeFromGesture() async {
+    final controller = learning;
+    _vocabularyRequestedAt = DateTime.now();
+    await Future.wait<void>([
+      if (controller != null) controller.refresh(),
+      if (vocabularyController != null)
+        vocabularyController!.refresh(force: true),
+    ]);
   }
 
   Future<void> _refreshAfterChange() async {

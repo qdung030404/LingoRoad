@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../core/learning_sounds.dart';
 import '../../core/api/api_client.dart';
 import '../../core/l10n/app_localizations.dart';
 import 'level_up_models.dart';
@@ -91,7 +93,7 @@ class LevelUpController extends ChangeNotifier {
       final next = await repository.getSession(sessionId);
       if (_disposed) return null;
       session = next;
-      await _checkPromoted(next);
+      await _checkPromoted(next, playSound: false);
       return next;
     } catch (e) {
       if (_disposed) return null;
@@ -339,11 +341,17 @@ class LevelUpController extends ChangeNotifier {
     await repository.updateTargetCefr(nextCefr);
   }
 
-  Future<void> _checkPromoted(LevelUpSession next) async {
+  Future<void> _checkPromoted(
+    LevelUpSession next, {
+    bool playSound = true,
+  }) async {
     if (next.status == 'PASSED' &&
         next.id.isNotEmpty &&
         onPromoted != null &&
         _notifiedPromotedSessions.add(next.id)) {
+      if (playSound) {
+        unawaited(LearningSounds.instance.play(LearningCue.promotion));
+      }
       try {
         await onPromoted!(next);
       } catch (_) {}

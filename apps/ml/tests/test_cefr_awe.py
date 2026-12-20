@@ -33,6 +33,7 @@ def test_build_cefr_awe_messages():
 def test_parse_cefr_awe_response_valid():
     raw_json = """{
       "level_evaluation": {
+        "on_topic": true,
         "status": "MEETS_EXPECTATIONS",
         "summary_vi": "Với trình độ A2 hiện tại, bài viết của bạn đạt yêu cầu tốt.",
         "encouragement_vi": "Rất đáng khen ngợi!"
@@ -81,6 +82,7 @@ def test_parse_cefr_awe_response_with_markdown_fences():
     raw = """```json
     {
       "level_evaluation": {
+        "on_topic": true,
         "status": "EXCEEDS_EXPECTATIONS",
         "summary_vi": "Bài viết vượt mong đợi so với bậc A1.",
         "encouragement_vi": "Tiếp tục phát huy!"
@@ -98,6 +100,7 @@ def test_parse_cefr_awe_response_with_markdown_fences():
 def test_parse_cefr_awe_response_fills_missing_expected_grammars():
     raw = """{
       "level_evaluation": {
+        "on_topic": true,
         "status": "MEETS_EXPECTATIONS",
         "summary_vi": "Bài viết ổn.",
         "encouragement_vi": "Cố gắng lên!"
@@ -117,6 +120,34 @@ def test_parse_cefr_awe_response_fills_missing_expected_grammars():
     assert parsed["grammar_checklist"][0]["status"] == "MASTERED"
     assert parsed["grammar_checklist"][1]["grammar_point"] == "Present Perfect"
     assert parsed["grammar_checklist"][1]["status"] == "NOT_USED"
+
+
+@pytest.mark.parametrize("raw", [
+    "{}", "[]", '{"level_evaluation": {}}',
+    '{"level_evaluation": {"status": null}}',
+    '{"level_evaluation": {"status": "UNKNOWN"}}',
+])
+def test_invalid_level_never_receives_a_passing_grade(raw):
+    with pytest.raises(ValueError, match="CEFR evaluation status"):
+        parse_cefr_awe_response(raw)
+
+
+def test_off_topic_essay_cannot_pass_on_fluency_or_grammar():
+    parsed = parse_cefr_awe_response("""{
+      "level_evaluation": {"on_topic": false, "status": "EXCEEDS_EXPECTATIONS"},
+      "grammar_checklist": [{"grammar_point": "Articles", "status": "MASTERED"}]
+    }""", ["Articles"])
+    assert parsed["level_evaluation"]["status"] == "NEEDS_IMPROVEMENT"
+    assert parsed["grammar_checklist"][0]["status"] == "NOT_USED"
+
+
+@pytest.mark.parametrize("level", [
+    '{"status":"MEETS_EXPECTATIONS"}',
+    '{"status":"MEETS_EXPECTATIONS","on_topic":"false"}',
+])
+def test_relevance_must_be_explicit_boolean(level):
+    with pytest.raises(ValueError, match="task relevance"):
+        parse_cefr_awe_response('{"level_evaluation":' + level + '}')
 
 
 def test_parse_cefr_awe_response_invalid_json():
@@ -253,6 +284,7 @@ def test_evaluate_cefr_blocks_prompt_injection_immediately():
 def test_parse_cefr_awe_response_fuzzy_matches_grammar_points_with_stripped_parentheses():
     raw_json = """{
       "level_evaluation": {
+        "on_topic": true,
         "status": "MEETS_EXPECTATIONS",
         "summary_vi": "Đạt chuẩn A2.",
         "encouragement_vi": "Làm tốt lắm!"

@@ -503,6 +503,12 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                               ),
                               selected: _onboardingMinutes == value,
                               selectedColor: ProfilePalette.skillAdaptiveBg,
+                              checkmarkColor: ProfilePalette.skillAdaptiveFg,
+                              labelStyle: TextStyle(
+                                color: _onboardingMinutes == value
+                                    ? ProfilePalette.skillAdaptiveFg
+                                    : ProfilePalette.ink,
+                              ),
                               onSelected: _onboardingBusy
                                   ? null
                                   : (_) => setState(

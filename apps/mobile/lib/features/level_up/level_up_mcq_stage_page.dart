@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:mobile/core/learning_sounds.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
@@ -429,9 +430,13 @@ class _LevelUpMcqStagePageState extends State<LevelUpMcqStagePage> {
                   accentColor: AppColors.primary700,
                   onTap: widget.controller.busy
                       ? null
-                      : () => setState(
-                          () => _selectedOption = question.options[i],
-                        ),
+                      : () {
+                          if (_selectedOption == question.options[i]) return;
+                          if (question.skill != 'LISTENING') {
+                            LearningCue.select.play();
+                          }
+                          setState(() => _selectedOption = question.options[i]);
+                        },
                 ),
                 AppSpacing.gapH10,
               ],

@@ -2,11 +2,28 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LearningContent, LISTENING_SKILL_CODES, validateLearningContent } from './learning.types';
 import { listeningWaveDurationMs, validateListeningAudio } from './listening-media';
+import { loadListeningPilot } from '../../../prisma/seed-listening-pilot';
+import { isCefrEligible } from '../planning/planning.helpers';
 
 const mediaRoot = join(__dirname, '../../../media/learning');
 const content = JSON.parse(readFileSync(join(__dirname, '../../../prisma/listening-content/campus-cafe-v1.json'), 'utf8')) as LearningContent;
 
 describe('Listening v1 content and media', () => {
+  it('fills the A2 and B1 roadmap gaps with distinct, playable lessons', () => {
+    const lessons = loadListeningPilot(['--roadmap']);
+    expect(new Set(lessons.map(({ code }) => code)).size).toBe(lessons.length);
+    expect(new Set(lessons.map(({ level }) => level))).toEqual(new Set(['A2', 'B1']));
+    for (const level of ['A2', 'B1'] as const) {
+      const available = lessons.filter((item) => isCefrEligible(
+        { id: item.code, code: item.code, title: item.title, kind: 'LISTENING',
+          estimatedMinutes: 5, sortOrder: 900, unit: { cefrLevel: item.level } },
+        { listening: { estimatedCefr: level } }, null, level,
+      ));
+      expect(available.length).toBeGreaterThan(0);
+      expect(available.every((item) => item.level === level)).toBe(true);
+    }
+  });
+
   it.each(['valkyrie', 'underground'])('loads the human narration and aligned review for %s', (name) => {
     const lesson = JSON.parse(readFileSync(join(__dirname, '../../../prisma/listening-content', name + '-v1.json'), 'utf8')) as LearningContent;
     validateLearningContent(lesson, 'LISTENING');

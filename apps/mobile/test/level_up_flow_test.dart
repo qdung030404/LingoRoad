@@ -273,6 +273,20 @@ LevelUpSession _makeSession(
 }
 
 void main() {
+  test(
+    'raising the CEFR target preserves the current daily preferences',
+    () async {
+      final api = FakeApi(
+        dailyGoalMinutes: 45,
+        preferredKinds: ['WRITING', 'LISTENING'],
+      );
+      await ApiLevelUpRepository(api).updateTargetCefr('B2');
+      expect(api.profile['targetCefr'], 'B2');
+      expect(api.profile['dailyGoalMinutes'], 45);
+      expect(api.profile['preferredKinds'], ['WRITING', 'LISTENING']);
+    },
+  );
+
   test('parses LEVEL_UP notification enums cleanly', () {
     expect(
       AppNotificationType.fromApi('LEVEL_UP_READY'),

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:mobile/core/learning_sounds.dart';
 import '../../core/api/api_client.dart';
 import '../../core/l10n/app_localizations.dart';
 
@@ -44,6 +45,7 @@ class PlacementController extends ChangeNotifier {
 
   void select(int value) {
     if (!busy) {
+      if (!_disposed && selected != value) LearningCue.select.play();
       selected = value;
       notifyListeners();
     }
@@ -82,6 +84,7 @@ class PlacementController extends ChangeNotifier {
           );
         }
         _setItem(next);
+        if (!_disposed) LearningCue.advance.play();
       }
     } catch (e) {
       error = e.toString();

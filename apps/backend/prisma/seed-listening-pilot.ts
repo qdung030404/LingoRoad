@@ -25,9 +25,18 @@ export function assertListeningPilotDatabase(value = process.env.DATABASE_URL): 
   }
 }
 
-export function loadListeningPilot() {
-  const extended = process.argv.includes('--a1-c2');
-  const directory = extended ? extendedDir : (process.argv.includes('--wave-2') ? join(contentDir, 'wave-2') : contentDir);
+export function loadListeningPilot(args: readonly string[] = process.argv) {
+  if (args.includes('--roadmap')) {
+    return [contentDir, extendedDir].flatMap(loadPilotDirectory)
+      .filter(({ level }) => level === 'A2' || level === 'B1');
+  }
+  const extended = args.includes('--a1-c2');
+  const directory = extended ? extendedDir : (args.includes('--wave-2') ? join(contentDir, 'wave-2') : contentDir);
+  return loadPilotDirectory(directory);
+}
+
+function loadPilotDirectory(directory: string) {
+  const extended = directory === extendedDir;
   const levels: readonly CefrLevel[] = extended ? Object.values(CefrLevel) : voaLevels;
   const codePattern = extended
     ? /^listening-pilot-a1-c2-[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -73,7 +82,7 @@ export async function seedListeningPilot() {
       for (const [index, entry] of entries.entries()) {
         const content = entry.content as unknown as Prisma.InputJsonValue;
         const saved = await tx.learningLesson.upsert({
-          where: { code: entry.code }, update: { title: entry.title, description: entry.description, content }, create: {
+          where: { code: entry.code }, update: {}, create: {
             code: entry.code, kind: 'LISTENING', title: entry.title, description: entry.description,
             estimatedMinutes: 5, sortOrder: 900 + index, published: true, contentVersion: 1,
             unitId: unitIds.get(entry.level), content,

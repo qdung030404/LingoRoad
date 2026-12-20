@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:mobile/core/learning_sounds.dart';
 import 'package:flutter/semantics.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
@@ -121,6 +122,7 @@ class _SrsReviewPageState extends State<SrsReviewPage>
 
   void skip() {
     if (busy || complete) return;
+    LearningCue.advance.play();
     FocusScope.of(context).unfocus();
     setState(() {
       if (!savedIds.contains(word.id)) skippedIds.add(word.id);
@@ -131,6 +133,7 @@ class _SrsReviewPageState extends State<SrsReviewPage>
 
   void reviewLater() {
     if (busy || complete) return;
+    LearningCue.advance.play();
     FocusScope.of(context).unfocus();
     setState(() {
       // Keep visited cards available to Back; append exactly one future turn.
@@ -165,6 +168,7 @@ class _SrsReviewPageState extends State<SrsReviewPage>
   Future<void> next() async {
     if (busy || complete) return;
     if (stage < 2) {
+      (stage == 0 ? LearningCue.flip : LearningCue.advance).play();
       setState(() => stage++);
       return;
     }
@@ -176,6 +180,7 @@ class _SrsReviewPageState extends State<SrsReviewPage>
     }
     FocusScope.of(context).unfocus();
     if (!checked) {
+      (correct ? LearningCue.correct : LearningCue.retry).play();
       setState(() => checked = true);
       return;
     }
@@ -184,6 +189,7 @@ class _SrsReviewPageState extends State<SrsReviewPage>
 
   Future<void> rateAndAdvance(String rating, {bool quick = false}) async {
     if (busy || complete) return;
+    LearningCue.advance.play();
     final reviewedWord = word;
     FocusScope.of(context).unfocus();
     setState(() {
@@ -292,8 +298,10 @@ class _SrsReviewPageState extends State<SrsReviewPage>
                             }),
                             onTap: busy
                                 ? null
-                                : () =>
-                                      setState(() => stage = stage == 0 ? 1 : 0),
+                                : () {
+                                    LearningCue.flip.play();
+                                    setState(() => stage = stage == 0 ? 1 : 0);
+                                  },
                             child: AnimatedContainer(
                               key: const Key('flashcardSwipeTransform'),
                               duration:

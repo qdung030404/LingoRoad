@@ -5,6 +5,7 @@ extension _LearningPreviewNavigation on _LearningPreviewState {
     final controller = levelUpController;
     final account = widget.account;
     if (controller == null || account == null) return;
+    LearningCue.navigate.play();
     previewPush<void>(
       context,
       LevelUpHubPage(
@@ -18,6 +19,7 @@ extension _LearningPreviewNavigation on _LearningPreviewState {
   }
 
   void openNotifications() {
+    LearningCue.navigate.play();
     unawaited(
       showNotificationsSheet(
         context,
@@ -96,6 +98,7 @@ extension _LearningPreviewNavigation on _LearningPreviewState {
   }
 
   void openProfile() {
+    LearningCue.navigate.play();
     final account = widget.account;
     if (account != null) {
       final rememberedWords = _rememberedWordsCount.value;
@@ -172,6 +175,7 @@ extension _LearningPreviewNavigation on _LearningPreviewState {
   }
 
   void openReview() {
+    LearningCue.navigate.play();
     if (vocabularyController != null) {
       unawaited(
         openActiveVocabularyReview(

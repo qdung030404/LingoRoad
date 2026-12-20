@@ -46,7 +46,8 @@ class DemoShell extends StatelessWidget {
                 learningBody(
                   context.tr(
                     L10nKeys.learningCachedCompletedLessons,
-                    count: (totals['completedLessonCount'] as num? ?? 0).toInt(),
+                    count: (totals['completedLessonCount'] as num? ?? 0)
+                        .toInt(),
                   ),
                 ),
                 learningBody(
@@ -294,11 +295,33 @@ class _AccountNavigator extends StatefulWidget {
 class _AccountNavigatorState extends State<_AccountNavigator> {
   final navigatorKey = GlobalKey<NavigatorState>();
   final aiTutorRouteObserver = AiTutorRouteObserver();
+
+  // The initial placement completion replaces the account navigator.
+  // Carry its result into the new stack above Home.
+  late final _firstPlacement = widget.session.hasCompletedPlacement
+      ? widget.session.takeFirstPlacementResult()
+      : null;
+
+  Route<void> _rootRoute(SessionController session) {
+    final completed = session.hasCompletedPlacement;
+    final previewKey = session.activeAccountId ?? session.user?['id'];
+    return MaterialPageRoute<void>(
+      settings: RouteSettings(
+        name: completed ? LearningPreview.routeName : 'placement-home',
+      ),
+      builder: (_) => completed
+          ? LearningPreview(
+              key: ValueKey(previewKey),
+              account: session,
+              onLogout: session.logout,
+            )
+          : LookupScope.disabled(child: PlacementHome(session: session)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = widget.session;
-    final completed = session.hasCompletedPlacement;
-    final previewKey = session.activeAccountId ?? session.user?['id'];
     return LookupScopeHost(
       child: AiTutorOverlayHost(
         navigatorKey: navigatorKey,
@@ -308,20 +331,22 @@ class _AccountNavigatorState extends State<_AccountNavigator> {
           child: Navigator(
             key: navigatorKey,
             observers: [aiTutorRouteObserver],
-            onGenerateRoute: (_) => MaterialPageRoute<void>(
-              settings: RouteSettings(
-                name: completed ? LearningPreview.routeName : 'placement-home',
-              ),
-              builder: (_) => completed
-                  ? LearningPreview(
-                      key: ValueKey(previewKey),
-                      account: session,
-                      onLogout: session.logout,
-                    )
-                  : LookupScope.disabled(
-                      child: PlacementHome(session: session),
+            onGenerateRoute: (_) => _rootRoute(session),
+            onGenerateInitialRoutes: (_, _) {
+              final result = _firstPlacement;
+              return [
+                _rootRoute(session),
+                if (result != null)
+                  MaterialPageRoute<void>(
+                    builder: (_) => ResultPage(
+                      session: session,
+                      sessionId: result.sessionId,
+                      initialResult: result.result,
+                      returnToHomeOnStart: true,
                     ),
-            ),
+                  ),
+              ];
+            },
           ),
         ),
       ),

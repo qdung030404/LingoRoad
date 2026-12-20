@@ -53,6 +53,8 @@
   "cefr": {
     "chartSemantic": "Six CEFR levels. {inputPart}. Target {target}.",
     "chartInputLevel": "Placement {level}",
+    "chartCurrentLevel": "Current level {level}",
+    "currentLabel": "Current",
     "chartNoInput": "No placement result yet",
     "inputLabel": "Placement",
     "targetLabel": "Target",

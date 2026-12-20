@@ -494,6 +494,7 @@ class _CefrOverviewCard extends StatelessWidget {
   const _CefrOverviewCard({
     required this.hasPlacement,
     required this.placementCefr,
+    required this.currentCefr,
     required this.placementSkills,
     required this.readingSnap,
     required this.targetCefr,
@@ -506,6 +507,7 @@ class _CefrOverviewCard extends StatelessWidget {
 
   final bool hasPlacement;
   final String? placementCefr;
+  final String? currentCefr;
   final Json? placementSkills;
   final Json? readingSnap;
   final String targetCefr;
@@ -516,19 +518,19 @@ class _CefrOverviewCard extends StatelessWidget {
   final VoidCallback? onOpenLevelUp;
 
   String _gapPillLabel(BuildContext context) {
-    if (!hasPlacement || placementCefr == null) {
+    if (!hasPlacement || currentCefr == null) {
       return context.tr(
         'profile.cefr.gapTargetOnly',
         args: {'target': targetCefr},
       );
     }
-    final inIdx = allCefrLevels.indexOf(placementCefr!.trim().toUpperCase());
+    final inIdx = allCefrLevels.indexOf(currentCefr!.trim().toUpperCase());
     final tgtIdx = allCefrLevels.indexOf(targetCefr.trim().toUpperCase());
     if (inIdx >= 0 && tgtIdx > inIdx) {
       return context.tr(
         'profile.cefr.gapSteps',
         args: {
-          'from': placementCefr!,
+          'from': currentCefr!,
           'to': targetCefr,
           'steps': tgtIdx - inIdx,
         },
@@ -597,7 +599,8 @@ class _CefrOverviewCard extends StatelessWidget {
           children: [
             CefrRoadChart(
               hasPlacement: hasPlacement,
-              inputLevel: placementCefr,
+              inputLevel: currentCefr,
+              showCurrentLabel: currentCefr != placementCefr,
               targetLevel: targetCefr,
             ),
             if (!hasPlacement) ...[
@@ -675,7 +678,7 @@ class _CefrOverviewCard extends StatelessWidget {
               AppSpacing.gapH14,
             ],
             _SkillsSection(
-              hasPlacement: hasPlacement,
+              hasPlacement: hasPlacement && placementCefr != null,
               placementCefr: placementCefr,
               placementSkills: placementSkills,
               readingSnap: readingSnap,
@@ -686,10 +689,10 @@ class _CefrOverviewCard extends StatelessWidget {
             ),
             if (hasPlacement &&
                 onOpenLevelUp != null &&
-                placementCefr != null) ...[
+                currentCefr != null) ...[
               AppSpacing.gapMd,
               _ProfileLevelUpAction(
-                currentCefr: placementCefr!,
+                currentCefr: currentCefr!,
                 overview: levelUpOverview,
                 onOpenLevelUp: onOpenLevelUp!,
               ),

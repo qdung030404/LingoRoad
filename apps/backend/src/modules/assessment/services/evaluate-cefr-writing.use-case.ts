@@ -116,9 +116,17 @@ export class EvaluateCefrWritingUseCase {
         target_grammars: targetGrammars,
       });
 
+      const status = Object.values(EvaluationLevelStatus).find(
+        (value) => value === mlResult?.level_evaluation?.status,
+      );
+      if (!status) {
+        throw new BadGatewayException(
+          "Chưa nhận được kết quả chấm bài hợp lệ. Vui lòng thử lại.",
+        );
+      }
       return {
         levelEvaluation: {
-          status: mlResult.level_evaluation.status as unknown as EvaluationLevelStatus,
+          status,
           summaryVi: mlResult.level_evaluation.summary_vi,
           encouragementVi: mlResult.level_evaluation.encouragement_vi,
         },
