@@ -50,6 +50,7 @@ Json _validHomeSnapshot() => {
 
 class _TrackingPreviewApi extends FakeApi {
   _TrackingPreviewApi() : super(signedIn: true, completed: true);
+  bool? todayLessonCompleted;
 
   @override
   Future<Json> request(
@@ -60,7 +61,31 @@ class _TrackingPreviewApi extends FakeApi {
     Duration? receiveTimeout,
   }) async {
     requestedPaths.add(path);
-    if (path == '/learning/home') return _validHomeSnapshot();
+    if (path == '/learning/home') {
+      final snapshot = _validHomeSnapshot();
+      final completed = todayLessonCompleted;
+      if (completed != null) {
+        snapshot['plan'] = {
+          'date': homeLearningDate(),
+          'version': 1,
+          'completedCount': completed ? 1 : 0,
+          'totalCount': 1,
+          'estimatedMinutes': 10,
+          'items': [
+            {
+              'id': 'p1',
+              'lessonId': 'daily-grammar',
+              'title': 'Daily grammar',
+              'kind': 'GRAMMAR',
+              'estimatedMinutes': 10,
+              'completed': completed,
+              if (completed) 'completedAttemptId': 'attempt-1',
+            },
+          ],
+        };
+      }
+      return snapshot;
+    }
     if (path == '/learning/lessons') return {'items': const <Json>[]};
     if (path == '/learning/summary') return {'lessons': const <Json>[]};
     if (path == '/learning/history') return {'items': const <Json>[]};
@@ -253,6 +278,37 @@ void main() {
   });
 
   group('DemoShell SWR startup & LearningPreview direct tab jump', () {
+    testWidgets('pull down on Home fetches fresh home and vocabulary data', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final api = _TrackingPreviewApi()..todayLessonCompleted = false;
+      final session = SessionController(api);
+      await session.initialize();
+      await tester.pumpWidget(MaterialApp(home: DemoShell(session: session)));
+      await tester.pumpAndSettle();
+      int calls(String endpoint) =>
+          api.requestedPaths.where((path) => path == endpoint).length;
+      final beforeHome = calls('/learning/home');
+      final beforeVocab = calls('/vocabulary/summary');
+      final list = find.byKey(const PageStorageKey('preview-content-0'));
+      expect(list, findsOneWidget);
+      expect(find.text('Bắt đầu bài này'), findsOneWidget);
+      api.todayLessonCompleted = true;
+      await tester.fling(list, const Offset(0, 360), 1000);
+      await tester.pumpAndSettle();
+      expect(calls('/learning/home'), beforeHome + 1);
+      expect(calls('/vocabulary/summary'), beforeVocab + 1);
+      expect(find.text('Ngữ pháp · Đã hoàn thành'), findsOneWidget);
+      expect(find.text('Bắt đầu bài này'), findsNothing);
+      expect(find.byKey(const Key('previewAvatar')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      session.dispose();
+    });
+
     testWidgets(
       'DemoShell renders cached LearningPreview immediately with startupSwrProgress while loading',
       (tester) async {

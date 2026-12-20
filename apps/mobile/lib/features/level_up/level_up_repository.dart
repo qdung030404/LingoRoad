@@ -181,10 +181,16 @@ class ApiLevelUpRepository implements LevelUpRepository {
 
   @override
   Future<void> updateTargetCefr(String targetCefr) async {
+    final preferences = await api.request('GET', '/learning/preferences');
     await api.request(
       'PATCH',
       '/learning/preferences',
-      data: {'targetCefr': targetCefr},
+      data: {
+        'targetCefr': targetCefr,
+        'expectedVersion': preferences['version'],
+        'dailyGoalMinutes': preferences['dailyGoalMinutes'],
+        'preferredKinds': preferences['preferredKinds'],
+      },
     );
   }
 

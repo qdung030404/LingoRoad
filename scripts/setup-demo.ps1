@@ -72,6 +72,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Seed demo thất bại' }
     & npm.cmd run seed:learning
     if ($LASTEXITCODE -ne 0) { throw 'Seed bài học thất bại' }
+    & npx.cmd ts-node prisma/seed-listening-pilot.ts --roadmap
+    if ($LASTEXITCODE -ne 0) { throw 'Seed bài nghe A2 và B1 thất bại' }
     & npm.cmd run seed:grammar
     if ($LASTEXITCODE -ne 0) { throw 'Seed danh mục ngữ pháp thất bại' }
     & npm.cmd run seed:topic-vocab -- --from-json

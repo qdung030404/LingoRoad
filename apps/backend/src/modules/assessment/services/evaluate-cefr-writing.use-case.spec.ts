@@ -38,6 +38,17 @@ describe("EvaluateCefrWritingUseCase", () => {
     useCase = module.get<EvaluateCefrWritingUseCase>(EvaluateCefrWritingUseCase);
   });
 
+  it.each([undefined, null, "UNKNOWN"])("rejects invalid ML status %s before scoring", async (status) => {
+    (mlClientService.evaluateCefrWriting as jest.Mock).mockResolvedValueOnce({
+      level_evaluation: { status },
+    });
+    await expect(useCase.execute({
+      taskType: CefrWritingTaskType.TASK_1,
+      taskPrompt: "Write a letter to a friend.",
+      essay: "Dear Ana, thank you for inviting me to your birthday party next week. I would love to come and bring a cake.",
+    })).rejects.toThrow(BadGatewayException);
+  });
+
   it("should throw BadRequestException when essay has fewer than 20 words", async () => {
     const dto = {
       taskType: CefrWritingTaskType.TASK_1,

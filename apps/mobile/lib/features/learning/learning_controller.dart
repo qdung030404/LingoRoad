@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/api_client.dart';
+import '../../core/learning_sounds.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../ai_tutor/ai_tutor_controller.dart';
 import '../grammar/grammar_controller.dart';

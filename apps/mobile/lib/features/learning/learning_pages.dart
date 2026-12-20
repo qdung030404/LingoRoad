@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:mobile/core/learning_sounds.dart';
 import '../../core/api/api_client.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
@@ -36,6 +37,7 @@ Future<void> openLearningLesson(
   bool skipStudy = false,
   bool skipIntro = false,
 }) async {
+  LearningCue.navigate.play();
   await previewPush<void>(
     context,
     attemptId == null && lessonId != null && !skipIntro

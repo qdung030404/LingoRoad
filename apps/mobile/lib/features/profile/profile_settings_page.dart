@@ -78,7 +78,12 @@ class _ProfileSettingsSectionState extends State<ProfileSettingsSection> {
           backgroundColor: isError ? ProfilePalette.danger : ProfilePalette.ink,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(milliseconds: 2500),
-          margin: AppSpacing.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.s12),
+          margin: AppSpacing.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.s12,
+          ),
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.cardRadius,
           ),
@@ -185,9 +190,8 @@ class _ProfileSettingsSectionState extends State<ProfileSettingsSection> {
               if (rem.needsPermissionBanner)
                 _PermissionWarningCard(
                   reminderTime: rem.time,
-                  onOpenSystemSettings: widget
-                      .reminderCoordinator
-                      .refreshPermissionAndSchedule,
+                  onOpenSystemSettings:
+                      widget.reminderCoordinator.refreshPermissionAndSchedule,
                 ),
               if (rem.enabled) ...[
                 const Divider(
@@ -335,7 +339,10 @@ class _ReminderToggleTile extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),
         child: Padding(
-          padding: AppSpacing.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.s14),
+          padding: AppSpacing.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.s14,
+          ),
           child: Row(
             children: [
               Container(

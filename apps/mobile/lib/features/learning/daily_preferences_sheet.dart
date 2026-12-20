@@ -4,6 +4,7 @@ Future<void> showDailyPreferencesSheet(
   BuildContext context,
   LearningController learning,
 ) {
+  LearningCue.navigate.play();
   return showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
@@ -108,6 +109,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
       if (!daily.active) return;
       await widget.learning.refresh();
       if (mounted && daily.error == null) {
+        LearningCue.save.play();
         Navigator.pop(context);
       } else if (mounted) {
         setState(() => error = daily.error);
@@ -135,6 +137,7 @@ class _DailyPreferencesSheetState extends State<DailyPreferencesSheet> {
 
   void _toggleKind(String kind) {
     if (busy) return;
+    LearningCue.select.play();
     setState(() {
       error = null;
       if (kinds.contains(kind)) {

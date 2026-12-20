@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/learning_sounds.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
@@ -144,7 +145,11 @@ class TutorMiniQuizView extends StatelessWidget {
                     index: i,
                     selectedOption: selectedOption,
                     correctIndex: quiz.correctIndex,
-                    onTap: answered ? null : () => onSelectOption(safeIndex, i),
+                    onTap: answered ? null : () {
+                      final correct = i == quiz.correctIndex;
+                      (correct ? LearningCue.correct : LearningCue.retry).play();
+                      onSelectOption(safeIndex, i);
+                    },
                   ),
                   if (i < quiz.options.length - 1) AppSpacing.gapSm,
                 ],
@@ -204,7 +209,10 @@ class TutorMiniQuizView extends StatelessWidget {
                           ),
                           borderRadius: AppRadius.pill,
                           fontSize: 14,
-                          onPressed: onNextQuestion,
+                          onPressed: () {
+                            LearningCue.advance.play();
+                            onNextQuestion();
+                          },
                         ),
                       ] else if (allAnswered && quizzes.length > 1) ...[
                         AppSpacing.gapMd,

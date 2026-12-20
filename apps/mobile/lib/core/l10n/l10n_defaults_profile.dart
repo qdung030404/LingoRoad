@@ -3,6 +3,8 @@
 
 const Map<String, String> kDefaultViProfile = <String, String>{
   'profile.cefr.chartInputLevel': 'Đầu vào {level}',
+  'profile.cefr.chartCurrentLevel': 'Hiện tại {level}',
+  'profile.cefr.currentLabel': 'Hiện tại',
   'profile.cefr.chartNoInput': 'Chưa có kết quả đầu vào',
   'profile.cefr.chartSemantic': 'Sáu bậc CEFR. {inputPart}. Mục tiêu {target}.',
   'profile.cefr.gapReached': 'Đạt mốc {target}',

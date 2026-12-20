@@ -13,7 +13,6 @@ extension _ProfilePageOverview on _ProfilePageState {
     final hasPlacement =
         widget.session.hasCompletedPlacement &&
         widget.session.currentCefr != null;
-    final placementCefr = widget.session.currentCefr;
     final placementSkills =
         ((widget.session.placementResult?['skills'] ??
                     widget.session.placement['skillResults'])
@@ -188,7 +187,8 @@ extension _ProfilePageOverview on _ProfilePageState {
                                   ],
                                   _CefrOverviewCard(
                                     hasPlacement: hasPlacement,
-                                    placementCefr: placementCefr,
+                                    currentCefr: widget.session.currentCefr,
+                                    placementCefr: widget.session.placementCefr,
                                     placementSkills: placementSkills,
                                     readingSnap: readingSnap,
                                     targetCefr: targetCefr,

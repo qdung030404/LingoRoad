@@ -53,6 +53,8 @@
   "cefr": {
     "chartSemantic": "Sáu bậc CEFR. {inputPart}. Mục tiêu {target}.",
     "chartInputLevel": "Đầu vào {level}",
+    "chartCurrentLevel": "Hiện tại {level}",
+    "currentLabel": "Hiện tại",
     "chartNoInput": "Chưa có kết quả đầu vào",
     "inputLabel": "Đầu vào",
     "targetLabel": "Mục tiêu",

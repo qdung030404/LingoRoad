@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:mobile/core/learning_sounds.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
 import '../../core/l10n/app_localizations.dart';
@@ -528,6 +529,7 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                     onPressed: opening
                         ? null
                         : () async {
+                            if (!isListening) LearningCue.advance.play();
                             setState(() => opening = true);
                             await previewPush<void>(
                               context,

@@ -135,6 +135,38 @@ Future<void> tapGoalChip(WidgetTester tester, Key key) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('profile settings omit the interaction sound switch', (tester) async {
+    final session = await _bootSession(
+      _InterceptingApi(completed: true, provider: 'GOOGLE'),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProfilePage(
+          session: session,
+          reminderPlatform: _ScriptedPlatform(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('reminderToggleSwitch')),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('learningSoundToggle')), findsNothing);
+    expect(find.text('Âm thanh tương tác'), findsNothing);
+  });
+
+  testWidgets('promotion distinguishes current CEFR from initial placement', (tester) async {
+    final session = await _bootSession(_InterceptingApi(completed: true, provider: 'GOOGLE'));
+    session.applyCurrentCefr('B2');
+    await tester.pumpWidget(MaterialApp(home: ProfilePage(session: session)));
+    await tester.pumpAndSettle();
+    expect(session.placementCefr, 'B1');
+    expect(find.text('Hiện tại'), findsOneWidget);
+    expect(find.text('Đầu vào'), findsNothing);
+  });
+
 
   testWidgets(
     'Unassessed profile hides empty KPI strip, shows dark assessment CTA, allows avatar updates, and renders inline Settings & Account card without extra page',

@@ -59,10 +59,12 @@ class ResultPage extends StatefulWidget {
     required this.session,
     required this.sessionId,
     this.initialResult,
+    this.returnToHomeOnStart = false,
   });
   final SessionController session;
   final String sessionId;
   final Json? initialResult;
+  final bool returnToHomeOnStart;
   @override
   State<ResultPage> createState() => _ResultPageState();
 }
@@ -139,12 +141,13 @@ class _ResultPageState extends State<ResultPage> {
         }
 
         final Json result = snapshot.data!;
-        final String estimatedCefr =
-            (result['estimatedCefr'] ?? 'A1').toString();
+        final String estimatedCefr = (result['estimatedCefr'] ?? 'A1')
+            .toString();
         final int correctCount = (result['correctCount'] as num?)?.toInt() ?? 0;
         final int totalItems = (result['totalItems'] as num?)?.toInt() ?? 10;
-        final double accuracy =
-            totalItems > 0 ? (correctCount / totalItems).clamp(0.0, 1.0) : 0.0;
+        final double accuracy = totalItems > 0
+            ? (correctCount / totalItems).clamp(0.0, 1.0)
+            : 0.0;
         final bool narrow = MediaQuery.sizeOf(context).width < 350;
         final Map<Object?, Object?> skillsMap =
             result['skills'] as Map<Object?, Object?>? ?? const {};
@@ -310,6 +313,10 @@ class _ResultPageState extends State<ResultPage> {
                           width: double.infinity,
                           child: ElevatedButton(
                             onPressed: () {
+                              if (widget.returnToHomeOnStart) {
+                                Navigator.of(context).pop();
+                                return;
+                              }
                               widget.session.acceptPlacementResult(
                                 widget.sessionId,
                                 result,
@@ -597,10 +604,11 @@ class _ReviewPageState extends State<ReviewPage> {
 
         final Json data = snapshot.data!;
         final bool completed = data['status'] == 'COMPLETED';
-        final List<Map<Object?, Object?>> all =
-            (data['items'] as List).cast<Map<Object?, Object?>>();
-        final List<Map<Object?, Object?>> wrong =
-            all.where((e) => e['isCorrect'] == false).toList();
+        final List<Map<Object?, Object?>> all = (data['items'] as List)
+            .cast<Map<Object?, Object?>>();
+        final List<Map<Object?, Object?>> wrong = all
+            .where((e) => e['isCorrect'] == false)
+            .toList();
         final List<Map<Object?, Object?>> items = mistakesOnly ? wrong : all;
 
         if (items.isEmpty) {
@@ -675,7 +683,8 @@ class _ReviewPageState extends State<ReviewPage> {
           body: Column(
             children: [
               AssessmentExamTopBar(
-                title: 'Xem lại câu ${(item['index'] as int) + 1}/${all.length}',
+                title:
+                    'Xem lại câu ${(item['index'] as int) + 1}/${all.length}',
                 skill: itemSkill,
                 onBack: () => Navigator.of(context).maybePop(),
               ),

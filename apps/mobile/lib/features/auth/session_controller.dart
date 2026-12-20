@@ -24,6 +24,14 @@ class SessionController extends ChangeNotifier {
   Json? user;
   Json placement = {};
   Json? placementResult;
+  ({String sessionId, Json result})? _pendingFirstPlacementResult;
+
+  /// Consumed by the new account navigator after the first placement.
+  ({String sessionId, Json result})? takeFirstPlacementResult() {
+    final pending = _pendingFirstPlacementResult;
+    _pendingFirstPlacementResult = null;
+    return pending;
+  }
   bool _disposed = false;
   int _epoch = 0;
   String? _currentUid;
@@ -189,6 +197,7 @@ class SessionController extends ChangeNotifier {
     user = null;
     placement = {};
     placementResult = null;
+    _pendingFirstPlacementResult = null;
   }
 
   Future<Json?> _readAccountMeta(String metaKey) async {
@@ -549,6 +558,9 @@ class SessionController extends ChangeNotifier {
 
   void acceptPlacementResult(String sessionId, Json result) {
     if (_disposed) return;
+    if (!hasCompletedPlacement) {
+      _pendingFirstPlacementResult = (sessionId: sessionId, result: result);
+    }
     placementResult = result;
     placement = {
       ...placement,

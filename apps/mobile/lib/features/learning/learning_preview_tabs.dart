@@ -3,11 +3,15 @@ part of 'learning_preview.dart';
 extension _LearningPreviewTabs on _LearningPreviewState {
   void _applyRoadIndex(int i) {
     final bool next = i == 1;
-    if (next != vocabulary) _updateState(() => vocabulary = next);
+    if (next != vocabulary) {
+      if (selectedTab.value == 1) LearningCue.select.play();
+      _updateState(() => vocabulary = next);
+    }
   }
 
   void _applyPracticeIndex(int i) {
     if (i != skill.index) {
+      if (selectedTab.value == 3) LearningCue.select.play();
       _updateState(() {
         skill = PracticeSkill.values[i];
         _preferredPracticeLevel = null;

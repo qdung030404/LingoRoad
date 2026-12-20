@@ -264,9 +264,10 @@ void main() {
     },
   );
 
-  testWidgets(
-    'swiping card right rates EASY and swiping left rates HARD',
-    (tester) async {
+  for (final (direction, rating) in [(300.0, 'HARD'), (-300.0, 'EASY')]) {
+    testWidgets('swipe rates $rating in the matching button direction', (
+      tester,
+    ) async {
       final ratings = <String>[];
       final repo = FakeVocabularyRepository((method, path, body) async {
         if (path == '/vocabulary/summary') return summary();
@@ -303,13 +304,13 @@ void main() {
       );
       final card = find.byKey(const Key('vocabularyFlashcard'));
       expect(card, findsOneWidget);
-      await tester.fling(card, const Offset(300, 0), 1000);
+      await tester.fling(card, Offset(direction, 0), 1000);
       await tester.pumpAndSettle();
-      expect(ratings, contains('EASY'));
+      expect(ratings, [rating]);
       await tester.pumpWidget(const SizedBox.shrink());
       owner.dispose();
-    },
-  );
+    });
+  }
 
   testWidgets(
     'new account library uses empty server state and failed create keeps typed name',

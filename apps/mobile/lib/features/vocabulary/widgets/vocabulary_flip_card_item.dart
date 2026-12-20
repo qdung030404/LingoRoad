@@ -1,6 +1,7 @@
 import 'package:flip_card/flip_card.dart';
 import 'package:flip_card/flip_card_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:mobile/core/learning_sounds.dart';
 import 'package:mobile/core/l10n/app_localizations.dart';
 import 'package:mobile/core/theme/app_borders.dart';
 import 'package:mobile/core/theme/app_colors.dart';
@@ -303,6 +304,7 @@ class VocabularyFlipCardItem extends StatelessWidget {
         direction: FlipDirection.HORIZONTAL,
         speed: 320,
         flipOnTouch: false,
+        onFlip: LearningCue.flip.play,
         onFlipDone: (isFrontBeforeToggle) {
           // In flip_card 0.7.0, onFlipDone is invoked with `isFront` before
           // `setState(() => isFront = !isFrontBefore)` toggles it.

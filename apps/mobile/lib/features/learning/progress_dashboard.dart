@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:mobile/core/learning_sounds.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
@@ -360,6 +361,7 @@ class _ProgressDashboardState extends State<ProgressDashboard> {
 
   void _selectTab(int nextTab) {
     if (nextTab == _activeTab) return;
+    LearningCue.select.play();
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (!reduceMotion) {
       HapticFeedback.selectionClick();

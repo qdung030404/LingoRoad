@@ -53,6 +53,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                   onPageChanged: (index) {
                     final target = _jumpingToTab;
                     if (target != null && index != target) return;
+                    if (selectedTab.value != index) LearningCue.navigate.play();
                     selectedTab.value = index;
                     _syncProgressTabActive(index);
                     _loadTab(index);
@@ -155,6 +156,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           model: model,
           library: library,
           onProfile: openProfile,
+          onRefresh: _refreshHomeFromGesture,
           displayName: accountName,
           avatarUrl: accountAvatarUrl,
           level: widget.account == null

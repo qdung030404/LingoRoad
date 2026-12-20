@@ -186,9 +186,9 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
   }
 
   Future<bool> _handleSwipedDirection(CardSwiperDirection direction) async {
-    if (direction == CardSwiperDirection.right) {
+    if (direction == CardSwiperDirection.left) {
       return await action(() => review.rate('EASY'));
-    } else if (direction == CardSwiperDirection.left) {
+    } else if (direction == CardSwiperDirection.right) {
       return await action(() => review.rate('HARD'));
     } else {
       return await action(() => review.rate('MEDIUM'));
@@ -436,11 +436,11 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
                       enabled: !disabled,
                       selectedRating: review.selectedRating,
                       onRateEasy: () =>
-                          _swiperController.swipe(CardSwiperDirection.right),
+                          _swiperController.swipe(CardSwiperDirection.left),
                       onRateMedium: () =>
                           _swiperController.swipe(CardSwiperDirection.top),
                       onRateHard: () =>
-                          _swiperController.swipe(CardSwiperDirection.left),
+                          _swiperController.swipe(CardSwiperDirection.right),
                     ),
 
                     AppSpacing.gapMd,

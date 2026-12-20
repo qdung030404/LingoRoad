@@ -48,6 +48,7 @@ class HomeDashboard extends StatefulWidget {
     required this.onReview,
     required this.onDeck,
     this.onNotifications,
+    this.onRefresh,
     this.unreadNotificationCount = 0,
     this.displayName = 'Anna',
     this.avatarUrl,
@@ -67,6 +68,7 @@ class HomeDashboard extends StatefulWidget {
   final WordLibrary library;
   final VoidCallback onProfile, onLesson, onGrammar, onWords, onReview;
   final VoidCallback? onNotifications;
+  final Future<void> Function()? onRefresh;
   final int unreadNotificationCount;
   final ValueChanged<String> onDeck;
   final String displayName;
@@ -244,7 +246,15 @@ class _HomeDashboardState extends State<HomeDashboard> {
       valueListenable: _darkStatusBar,
       builder: (context, dark, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: dark ? _darkStatusOverlay : _lightStatusOverlay,
-        child: child!,
+        child: RefreshIndicator(
+          key: const Key('homeRefreshIndicator'),
+          color: AppColors.primary700,
+          onRefresh: widget.onRefresh ??
+              () async {
+                await widget.learning?.refresh();
+              },
+          child: child!,
+        ),
       ),
       child: Stack(
         children: [
@@ -254,6 +264,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
             extendedHero: true,
           ),
           ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             key: const PageStorageKey('preview-content-0'),
             controller: scroll,
             primary: false,
