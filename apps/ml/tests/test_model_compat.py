@@ -135,7 +135,7 @@ def test_awe_and_other_llm_modules_omit_temperature_for_gpt5(monkeypatch):
     cefr_client, cefr_calls = _recording_client(
         {
             "level_evaluation": {
-                "on_topic": true,
+                "on_topic": True,
                 "status": "MEETS_EXPECTATIONS",
                 "summary_vi": "Đạt yêu cầu.",
                 "encouragement_vi": "Tốt lắm!",
