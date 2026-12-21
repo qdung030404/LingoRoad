@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/learning/preview_navigation_bar.dart';
 import 'package:mobile/features/learning/learning_preview.dart';
+import 'package:mobile/features/learning/learning_home_navigation.dart';
 import 'package:mobile/features/learning/preview_model.dart';
 import 'package:mobile/features/learning/word_library.dart';
 import 'package:mobile/features/learning/word_collection_pages.dart';
@@ -164,6 +165,36 @@ void main() {
         return null;
       },
     );
+  });
+
+  testWidgets('result Home action pops nested routes and selects tab zero', (
+    tester,
+  ) async {
+    await show(tester, const LearningPreview(), reduceMotion: true);
+    await tap(tester, find.byKey(const Key('previewTab3')));
+    final rootContext = tester.element(find.byType(LearningPreview));
+    final navigator = Navigator.of(rootContext);
+    navigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('Lesson detail')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    navigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Center(child: ResultHomeButton())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('resultHomeButton')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('resultHomeButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Lesson detail'), findsNothing);
+    final home = tester.widget<Semantics>(
+      find.byKey(const Key('previewDestination0')),
+    );
+    expect(home.properties.selected, isTrue);
+    expect(find.byKey(const Key('previewAvatar')), findsOneWidget);
   });
 
   test(

@@ -10,6 +10,8 @@ import '../../shared/app_feedback.dart';
 import '../../shared/assessment_ui.dart';
 import '../../shared/figma_widgets.dart' show designHeading, designText;
 import 'level_up_models.dart';
+import '../learning/learning_home_navigation.dart';
+import '../../core/l10n/app_localizations.dart';
 
 class LevelUpResultPage extends StatefulWidget {
   const LevelUpResultPage({
@@ -293,7 +295,13 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
                   width: double.infinity,
                   child: ElevatedButton(
                     key: const Key('levelUpResultDoneBtn'),
-                    onPressed: () => Navigator.of(context).pop(true),
+                    onPressed: () {
+                      if (LearningHomeNavigation.hasHome(context)) {
+                        LearningHomeNavigation.go(context);
+                      } else {
+                        Navigator.of(context).pop(true);
+                      }
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.grey900,
                       foregroundColor: AppColors.white,
@@ -301,7 +309,7 @@ class _LevelUpResultPageState extends State<LevelUpResultPage> {
                       shape: const StadiumBorder(),
                     ),
                     child: Text(
-                      'Quay về trang chính',
+                      context.tr('learning.practice.backHome'),
                       style: AppTextStyles.button.copyWith(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,

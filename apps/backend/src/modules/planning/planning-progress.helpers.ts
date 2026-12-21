@@ -64,6 +64,17 @@ export function resolveGrammarTopicCode(
   return grammarTopicCode ?? (code === 'grammar-pronouns-to-be' ? 'grammar.pronouns' : null);
 }
 
+// The original daily-plan lesson opens the linked pronouns quiz in the app.
+export const LEGACY_PRONOUNS_LESSON = 'grammar-pronouns-to-be';
+export const CURRENT_PRONOUNS_LESSON = 'qz-grammar-pronouns';
+
+export function dailyLessonCompletionKey(lesson: Pick<LearningLesson, 'id' | 'kind' | 'code'>): string {
+  return lesson.kind === 'GRAMMAR' &&
+    (lesson.code === LEGACY_PRONOUNS_LESSON || lesson.code === CURRENT_PRONOUNS_LESSON)
+    ? 'grammar:pronouns'
+    : lesson.id;
+}
+
 /** Builds the 7 Vietnam-timezone day windows ending on todayDate. */
 export function buildLearningWeekWindows(now: Date, todayDate: string): LearningWeekWindow[] {
   const start = learningDayStart(todayDate);

@@ -4,6 +4,7 @@ import {
   LEARNING_TIME_ZONE,
   learningDate,
   resolveGrammarTopicCode,
+  dailyLessonCompletionKey,
 } from './planning-progress.helpers';
 import { PlanItem, PlannedWritingItem } from './planning.helpers';
 
@@ -153,7 +154,18 @@ export function assemblePlanDto(params: {
     const resolved = resolveGrammarTopicCode(row.kind, row.code, row.grammarTopic?.code);
     if (resolved) topicCodeByLessonId.set(row.id, resolved);
   }
-  const items = planItems.map((item) => {
+  const completionKeyByLessonId = new Map(
+    lessonMeta.map((row) => [row.id, dailyLessonCompletionKey(row)]),
+  );
+  const completionKey = (lessonId: string) => completionKeyByLessonId.get(lessonId) ?? lessonId;
+  const seenLessonKeys = new Set<string>();
+  const items = planItems.filter((item) => {
+    if (!isLessonKind(item.kind)) return true;
+    const key = completionKey(item.lessonId);
+    if (seenLessonKeys.has(key)) return false;
+    seenLessonKeys.add(key);
+    return true;
+  }).map((item) => {
     if (item.kind === 'SPEAKING') {
       const isDone = doneSpeakingIds.has(item.lessonId) || item.reasonCode === 'COMPLETED_TODAY';
       return { ...item, completed: isDone, activeAttemptId: null, completedAttemptId: null };
@@ -162,8 +174,10 @@ export function assemblePlanDto(params: {
       const isDone = doneWritingIds.has(item.lessonId) || item.reasonCode === 'COMPLETED_TODAY';
       return { ...item, completed: isDone, activeAttemptId: null, completedAttemptId: null };
     }
-    const completed = attempts.filter((a) => a.lessonId === item.lessonId && finishedOn(a, plan.date));
-    const visibleAttempt = completed.find((a) => a.historyHiddenAt == null);
+    const key = completionKey(item.lessonId);
+    const completed = attempts.filter((a) => completionKey(a.lessonId) === key && finishedOn(a, plan.date));
+    const visibleAttempt = completed.find((a) => a.lessonId === item.lessonId && a.historyHiddenAt == null)
+      ?? completed.find((a) => a.historyHiddenAt == null);
     const normalized = item.reasonCode === 'RESUME'
       ? {
           ...item,

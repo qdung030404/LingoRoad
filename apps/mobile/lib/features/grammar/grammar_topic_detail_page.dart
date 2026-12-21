@@ -175,6 +175,7 @@ class GrammarTopicDetailPage extends StatefulWidget {
     required this.initialCefrLevel,
     this.learningController,
     this.placementCefr,
+    this.preferredLessonId,
   });
 
   final GrammarController controller;
@@ -183,6 +184,7 @@ class GrammarTopicDetailPage extends StatefulWidget {
   final String initialCefrLevel;
   final LearningController? learningController;
   final String? placementCefr;
+  final String? preferredLessonId;
 
   @override
   State<GrammarTopicDetailPage> createState() => _GrammarTopicDetailPageState();
@@ -327,6 +329,14 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
     };
   }
 
+  GrammarLinkedLesson? _primaryLesson(GrammarTopicDetail detail) {
+    if (detail.lessons.isEmpty || widget.learningController == null) return null;
+    for (final lesson in detail.lessons) {
+      if (lesson.id == widget.preferredLessonId) return lesson;
+    }
+    return detail.lessons.first;
+  }
+
   List<Widget> _buildContentSections(GrammarTopicDetail detail) {
     final List<Widget> sections = <Widget>[];
 
@@ -370,7 +380,7 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
     if (detail.lessons.length > 1 && widget.learningController != null) {
       sections.add(
         _buildExtraLessonsSection(
-          detail.lessons.sublist(1),
+          detail.lessons.where((lesson) => lesson.id != _primaryLesson(detail)?.id).toList(),
           elevated: sections.isEmpty,
         ),
       );
@@ -517,10 +527,7 @@ class _GrammarTopicDetailPageState extends State<GrammarTopicDetailPage> {
         LearningDetailTopBar.toolbarHeightOf(context);
     final bool canPop = Navigator.of(context).canPop();
     final List<Widget> sections = _buildContentSections(detail);
-    final GrammarLinkedLesson? primaryLesson =
-        detail.lessons.isNotEmpty && widget.learningController != null
-        ? detail.lessons.first
-        : null;
+    final primaryLesson = _primaryLesson(detail);
 
     return LookupScope(
       defaultSource: 'grammar',

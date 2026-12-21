@@ -140,6 +140,7 @@ Future<void> openUncompletedGrammarCard(
       initialCefrLevel: targetCefr,
       learningController: controller,
       placementCefr: placementCefr,
+      preferredLessonId: targetCode == resolvedCode ? lessonId : null,
     ),
   );
   if (controller.active) {
@@ -211,6 +212,7 @@ class _GrammarTopicLaunchPageState extends State<_GrammarTopicLaunchPage> {
   String? _targetCefr;
   String? _placementCefr;
   String? _beforeStatus;
+  String? _preferredLessonId;
 
   @override
   void initState() {
@@ -291,6 +293,7 @@ class _GrammarTopicLaunchPageState extends State<_GrammarTopicLaunchPage> {
         _targetCefr = targetCefr;
         _placementCefr = placementCefr;
         _beforeStatus = beforeStatus;
+        _preferredLessonId = targetCode == resolvedCode ? widget.lessonId : null;
         _loading = false;
       });
     } catch (e) {
@@ -332,6 +335,7 @@ class _GrammarTopicLaunchPageState extends State<_GrammarTopicLaunchPage> {
           initialCefrLevel: _targetCefr ?? 'A1',
           learningController: widget.controller,
           placementCefr: _placementCefr,
+          preferredLessonId: _preferredLessonId,
         ),
       );
     }

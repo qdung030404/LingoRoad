@@ -71,6 +71,7 @@ import 'weekly_plan_pages.dart';
 import 'word_collection_pages.dart';
 import 'word_library.dart';
 import 'writing_evaluation_service.dart';
+import 'learning_home_navigation.dart';
 
 export 'weekly_plan_pages.dart';
 
@@ -526,9 +527,25 @@ class _LearningPreviewState extends State<LearningPreview>
     });
   }
 
+  NavigatorState? _homeNavigator;
+  VoidCallback? _unregisterHome;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final navigator = Navigator.maybeOf(context);
+    if (navigator != _homeNavigator) {
+      _unregisterHome?.call();
+      _homeNavigator = navigator;
+      _unregisterHome = navigator == null
+          ? null
+          : LearningHomeNavigation.register(navigator, () {
+              if (!mounted) return;
+              returnToTab(0);
+              unawaited(learning?.refresh());
+              _refreshVocabulary();
+            });
+    }
     _syncLookupScopeHost();
     _attachAiTutorOverlayHost();
   }
@@ -559,6 +576,7 @@ class _LearningPreviewState extends State<LearningPreview>
 
   @override
   void dispose() {
+    _unregisterHome?.call();
     _roadScroll.dispose();
     _practiceScroll.dispose();
     _grammarSearchOpen.dispose();

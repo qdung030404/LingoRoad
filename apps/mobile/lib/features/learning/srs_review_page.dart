@@ -15,6 +15,7 @@ import '../../shared/figma_widgets.dart';
 import 'learning_widgets.dart';
 import 'sample_audio.dart';
 import 'word_library.dart';
+import 'learning_home_navigation.dart';
 
 part 'srs_review_cards.dart';
 

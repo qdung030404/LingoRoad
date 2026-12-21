@@ -630,12 +630,16 @@ extension _WritingEvaluationResultTabs on _WritingEvaluationResultPageState {
 
     final doneButton = CustomAppButton(
       key: const Key('doneWritingResultButton'),
-      text: context.tr('learning.writing.result.done_button'),
+      text: context.tr('learning.practice.backHome'),
       fontSize: 14,
       isSecondary: true,
       onPressed: () {
-        widget.onDone?.call();
-        Navigator.of(context).pop(false);
+        if (LearningHomeNavigation.hasHome(context)) {
+          LearningHomeNavigation.go(context);
+        } else {
+          widget.onDone?.call();
+          Navigator.of(context).pop(false);
+        }
       },
     );
 

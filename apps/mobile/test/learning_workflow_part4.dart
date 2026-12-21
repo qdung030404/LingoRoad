@@ -38,6 +38,7 @@ void _registerLearningWorkflowPart4Tests() {
         await tester.pumpAndSettle();
       }
       expect(find.text('Kết quả bài học'), findsOneWidget);
+      expect(find.byKey(const Key('resultHomeButton')), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();

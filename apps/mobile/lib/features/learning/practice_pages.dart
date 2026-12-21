@@ -12,6 +12,7 @@ import 'preview_model.dart';
 import 'sample_audio.dart';
 import 'speaking_practice_pages.dart';
 import 'writing_practice_page.dart';
+import 'learning_home_navigation.dart';
 
 export 'speaking_practice_pages.dart';
 export 'writing_practice_page.dart';
@@ -449,13 +450,7 @@ class QuizSummaryPage extends StatelessWidget {
     child: FigmaPage(
       titleStyle: designHeading(18),
       title: context.tr('learning.practice.resultTitle'),
-      bottom: CustomAppButton(
-        text: context.tr('learning.practice.backHome'),
-        onPressed: () => Navigator.of(context).popUntil(
-          (route) =>
-              route.settings.name == learningHomeRouteName || route.isFirst,
-        ),
-      ),
+      bottom: const ResultHomeButton(),
       child: ListView(
         padding: AppSpacing.allMd,
         children: [
