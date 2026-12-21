@@ -15,6 +15,7 @@ import '../learning/learning_preview.dart';
 import '../profile/profile_constants.dart';
 import '../profile/profile_page.dart';
 import 'audio_controls.dart';
+import '../learning/learning_home_navigation.dart';
 
 void openProfile(BuildContext context, SessionController session) =>
     Navigator.of(context).push(
@@ -317,6 +318,10 @@ class _ResultPageState extends State<ResultPage> {
                                 Navigator.of(context).pop();
                                 return;
                               }
+                              if (LearningHomeNavigation.hasHome(context)) {
+                                LearningHomeNavigation.go(context);
+                                return;
+                              }
                               widget.session.acceptPlacementResult(
                                 widget.sessionId,
                                 result,
@@ -341,7 +346,9 @@ class _ResultPageState extends State<ResultPage> {
                               shape: const StadiumBorder(),
                             ),
                             child: Text(
-                              'Bắt đầu học',
+                              widget.returnToHomeOnStart
+                                  ? 'Bắt đầu học'
+                                  : 'Về trang chủ',
                               style: AppTextStyles.button.copyWith(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,

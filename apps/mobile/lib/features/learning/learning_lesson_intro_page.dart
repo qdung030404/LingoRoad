@@ -539,7 +539,10 @@ class _LearningLessonIntroPageState extends State<LearningLessonIntroPage> {
                                 skipStudy: widget.skipStudy,
                               ),
                             );
-                            if (context.mounted) Navigator.pop(context);
+                            if (context.mounted &&
+                                ModalRoute.of(context)?.isCurrent == true) {
+                              Navigator.pop(context);
+                            }
                           },
                   ),
                 ),

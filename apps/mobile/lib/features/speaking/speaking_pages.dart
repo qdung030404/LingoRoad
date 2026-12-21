@@ -20,6 +20,7 @@ import 'speaking_review_widgets.dart';
 import 'speaking_assessment.dart';
 import 'assessment_details.dart';
 import 'conversation_review_audio.dart';
+import '../learning/learning_home_navigation.dart';
 
 String speakingStatus(String status) => switch (status) {
   'CREATED' => AppLocalizations.current.tr('speaking.status.created'),
@@ -587,7 +588,7 @@ class _SpeakingResultState extends State<SpeakingResult> {
         (content?['status'] == 'unavailable' ||
             content?['status'] == 'processing' ||
             content == null);
-    return SpeakingAssessment(
+    final assessment = SpeakingAssessment(
       result: result,
       useSharedScoreLayout: result['mode'] != 'TONGUE_TWISTER',
       referenceText: widget.referenceText,
@@ -616,6 +617,14 @@ class _SpeakingResultState extends State<SpeakingResult> {
               ],
             )
           : null,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        assessment,
+        AppSpacing.gapH12,
+        const ResultHomeButton(),
+      ],
     );
   }
 }

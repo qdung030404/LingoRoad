@@ -44,6 +44,7 @@ import {
   selectReadingFocusAttempts,
 } from './reading-focus.policy';
 import { AdaptiveReadingTarget } from './skill-level.policy';
+import { CURRENT_PRONOUNS_LESSON, LEGACY_PRONOUNS_LESSON } from './planning-progress.helpers';
 
 type Db = Prisma.TransactionClient;
 
@@ -274,13 +275,35 @@ export async function computeDailyPlanItemsHelper(params: {
     }
   }
 
+  const legacyPronouns = plannedLessons.find(
+    (lesson) => lesson.kind === 'GRAMMAR' && lesson.code === LEGACY_PRONOUNS_LESSON,
+  );
+  const currentPronouns = plannedLessons.find(
+    (lesson) => lesson.kind === 'GRAMMAR' && lesson.code === CURRENT_PRONOUNS_LESSON,
+  );
+  // Plans created before the grammar curriculum still reference the original
+  // lesson. Use the actual quiz for new plans and treat its legacy history as
+  // practice of the same topic. Preserve the previous slot ID on regeneration.
+  const aliases = legacyPronouns && currentPronouns
+    ? { legacy: legacyPronouns, current: currentPronouns }
+    : null;
+  const canonicalId = (id: string) =>
+    aliases && id === aliases.legacy.id ? aliases.current.id : id;
+  const roadmapLessons = aliases
+    ? plannedLessons.filter((lesson) => lesson.id !== aliases.legacy.id).map((lesson) =>
+        lesson.id === aliases.current.id
+          ? { ...lesson, sortOrder: Math.min(lesson.sortOrder, aliases.legacy.sortOrder) }
+          : lesson,
+      )
+    : plannedLessons;
+
   return buildDailyRoadmapItems(
-    plannedLessons,
-    attempts,
+    roadmapLessons,
+    attempts.map((attempt) => ({ ...attempt, lessonId: canonicalId(attempt.lessonId) })),
     date,
     dailyGoalMinutes,
     preferredSkills,
-    existingItems,
+    existingItems.map((item) => ({ ...item, lessonId: canonicalId(item.lessonId) })),
     placement?.skillResults as Record<string, unknown> | undefined,
     readingTarget,
     readingFocus,
@@ -326,29 +349,15 @@ export async function buildPlanDtoHelper(
     .filter((i) => isLessonKind(i.kind))
     .map((i) => i.lessonId);
   const lessonItemIdSet = new Set(lessonItemIds);
+  // Grammar can be completed through the linked quiz rather than the
+  // original plan's lesson ID. Fetch same-day attempts to resolve that alias.
+  const hasGrammarItems = planItems.some((item) => item.kind === 'GRAMMAR');
   const speakingItemIds = planItems
     .filter((i) => i.kind === 'SPEAKING')
     .map((i) => i.lessonId);
   const hasWritingItems = planItems.some((i) => i.kind === 'WRITING');
 
-  const cachedMetaRows: {
-    id: string;
-    code: string;
-    kind: LearningKind;
-    grammarTopic: { code: string } | null;
-  }[] = [];
-  const missingMetaLessonIds: string[] = [];
-  if (prefetched?.lessonMetaById && lessonItemIds.length > 0) {
-    for (const id of lessonItemIdSet) {
-      const hit = prefetched.lessonMetaById.get(id);
-      if (hit) cachedMetaRows.push(hit);
-      else missingMetaLessonIds.push(id);
-    }
-  } else {
-    missingMetaLessonIds.push(...lessonItemIdSet);
-  }
-
-  const [attempts, speakingSubs, voiceConvs, writingHistory, fetchedLessonMeta] =
+  const [attempts, speakingSubs, voiceConvs, writingHistory] =
     await Promise.all([
       lessonItemIds.length === 0
         ? Promise.resolve(
@@ -363,13 +372,13 @@ export async function buildPlanDtoHelper(
         : prefetched?.todayCompletedAttempts !== undefined
           ? Promise.resolve(
               prefetched.todayCompletedAttempts.filter((a) =>
-                lessonItemIdSet.has(a.lessonId),
+                hasGrammarItems || lessonItemIdSet.has(a.lessonId),
               ),
             )
           : prisma.learningAttempt.findMany({
               where: {
                 userId: plan.userId,
-                lessonId: { in: lessonItemIds },
+                ...(!hasGrammarItems ? { lessonId: { in: lessonItemIds } } : {}),
                 status: 'COMPLETED',
                 submittedAt: { gte: start, lt: end },
               },
@@ -409,30 +418,26 @@ export async function buildPlanDtoHelper(
       hasWritingItems
         ? readWritingHistoryForUser(prisma, plan.userId)
         : Promise.resolve({} as Record<string, string>),
-      missingMetaLessonIds.length === 0 || !prisma.learningLesson?.findMany
-        ? Promise.resolve(
-            [] as {
-              id: string;
-              code: string;
-              kind: LearningKind;
-              grammarTopic: { code: string } | null;
-            }[],
-          )
-        : prisma.learningLesson.findMany({
-            where: { id: { in: missingMetaLessonIds } },
-            select: {
-              id: true,
-              code: true,
-              kind: true,
-              grammarTopic: { select: { code: true } },
-            },
-          }),
     ]);
 
-  const lessonMeta =
-    cachedMetaRows.length > 0
-      ? [...cachedMetaRows, ...fetchedLessonMeta]
-      : fetchedLessonMeta;
+  const metaIds = new Set([...lessonItemIds, ...attempts.map((a) => a.lessonId)]);
+  const cachedMetaRows = [...metaIds]
+    .map((id) => prefetched?.lessonMetaById?.get(id))
+    .filter((row): row is NonNullable<typeof row> => row != null);
+  const cachedIds = new Set(cachedMetaRows.map((row) => row.id));
+  const missingMetaLessonIds = [...metaIds].filter((id) => !cachedIds.has(id));
+  const fetchedLessonMeta = missingMetaLessonIds.length && prisma.learningLesson?.findMany
+    ? await prisma.learningLesson.findMany({
+        where: { id: { in: missingMetaLessonIds } },
+        select: {
+          id: true,
+          code: true,
+          kind: true,
+          grammarTopic: { select: { code: true } },
+        },
+      })
+    : [];
+  const lessonMeta = [...cachedMetaRows, ...fetchedLessonMeta];
 
   return assemblePlanDto({
     plan,

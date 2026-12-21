@@ -1,4 +1,5 @@
-import { LearningAttempt, LearningKind } from '@prisma/client';
+import { LearningAttempt, LearningDayPlan, LearningKind } from '@prisma/client';
+import { assemblePlanDto } from './planning-activity.helpers';
 import { PlanningService, learningDate, PlannedLesson } from './planning.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CURRENT_PLAN_POLICY_VERSION } from './planning.helpers';
@@ -208,5 +209,55 @@ describe('Daily plan reconciles CMS changes', () => {
       where: { id: { in: ['att-r1', 'att-r2'] } },
       select: { id: true, contentSnapshot: true },
     });
+  });
+});
+
+
+describe('Daily plan linked grammar quiz completion', () => {
+  const date = '2026-12-20';
+  const metadata = [
+    { id: 'legacy', code: 'grammar-pronouns-to-be', kind: LearningKind.GRAMMAR, grammarTopic: null },
+    { id: 'quiz', code: 'qz-grammar-pronouns', kind: LearningKind.GRAMMAR, grammarTopic: { code: 'grammar.pronouns' } },
+    { id: 'other-quiz', code: 'qz-extra-pronouns', kind: LearningKind.GRAMMAR, grammarTopic: { code: 'grammar.pronouns' } },
+  ];
+  const items = metadata.map(lesson => ({
+    id: 'slot-' + lesson.id, lessonId: lesson.id, title: lesson.code,
+    kind: lesson.kind, estimatedMinutes: 5, reasonCode: 'NEW', reason: 'Bài mới',
+  }));
+  const plan = { date, id: 'plan', userId: 'learner', version: 1, dailyGoalMinutes: 20, policyVersion: CURRENT_PLAN_POLICY_VERSION } as LearningDayPlan;
+  const attempt = (lessonId: string, submittedAt: string, historyHiddenAt: Date | null = null) => ({
+    id: 'attempt-' + lessonId, lessonId, status: 'COMPLETED' as const,
+    submittedAt: new Date(submittedAt), historyHiddenAt,
+  });
+  function dto(attempts: ReturnType<typeof attempt>[]) {
+    return assemblePlanDto({
+      plan, planItems: items, attempts, speakingSubs: [], voiceConvs: [],
+      writingHistory: {}, lessonMeta: metadata,
+      isLessonKind: (value): value is LearningKind => Object.values(LearningKind).includes(value as LearningKind),
+    });
+  }
+
+  it('shows one completed slot when both legacy and linked quiz IDs are present', () => {
+    const result = dto([
+      attempt('quiz', '2026-12-20T12:00:00Z'),
+      attempt('legacy', '2026-12-20T10:00:00Z', new Date('2026-12-20T10:30:00Z')),
+      attempt('other-quiz', '2026-12-19T12:00:00Z'),
+    ]);
+    expect(result.items.map(item => item.lessonId)).toEqual(['legacy', 'other-quiz']);
+    expect(result.items[0]).toMatchObject({ completed: true, completedAttemptId: 'attempt-quiz' });
+    expect(result.items[1].completed).toBe(false);
+    expect(result.completedCount).toBe(1);
+    expect(result.continueLessonId).toBe('other-quiz');
+  });
+
+  it('does not credit another quiz in the same topic or a completion from yesterday', () => {
+    const result = dto([
+      attempt('other-quiz', '2026-12-20T12:00:00Z'),
+      attempt('quiz', '2026-12-19T12:00:00Z'),
+    ]);
+    expect(result.items[0]).toMatchObject({ completed: false, completedAttemptId: null });
+    expect(result.items[1].completed).toBe(true);
+    expect(result.completedCount).toBe(1);
+    expect(result.continueLessonId).toBe('legacy');
   });
 });

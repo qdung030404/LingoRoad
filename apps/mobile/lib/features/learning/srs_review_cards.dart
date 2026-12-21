@@ -519,8 +519,11 @@ extension _SrsReviewCards on _SrsReviewPageState {
   Widget _completionActions(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
+      ResultHomeButton(enabled: !busy),
+      AppSpacing.gapH8,
       CustomAppButton(
         key: const Key('replayWordDeck'),
+        isSecondary: true,
         text: context.tr('learning.srs.replayDeck'),
         onPressed: busy || deck.words.isEmpty ? null : replay,
       ),

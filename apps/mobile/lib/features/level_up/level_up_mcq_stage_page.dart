@@ -15,6 +15,7 @@ import '../ai_tutor/ai_tutor_overlay_host.dart';
 import '../placement/audio_controls.dart';
 import 'level_up_controller.dart';
 import 'level_up_models.dart';
+import '../learning/learning_home_navigation.dart';
 
 class LevelUpMcqStagePage extends StatefulWidget {
   const LevelUpMcqStagePage({
@@ -612,6 +613,8 @@ class _CompletedMcqView extends StatelessWidget {
             ),
           ),
         ),
+        AppSpacing.gapH8,
+        const ResultHomeButton(isSecondary: true),
       ],
     );
   }

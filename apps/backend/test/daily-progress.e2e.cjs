@@ -536,4 +536,77 @@ describe('Daily plans and observed learning time', () => {
     assert.ok(!plannedIds.has(idByCode['reading-b2-urban-pocket-parks']));
     assert.ok(!plannedIds.has(idByCode['reading-c1-deep-reading-attention']));
   });
+  it('credits the linked pronouns quiz to an existing legacy grammar plan on Home refresh', async () => {
+    const owner = await account();
+    const legacy = await prisma.learningLesson.findUniqueOrThrow({
+      where: { code: 'grammar-pronouns-to-be' },
+    });
+    let quiz = await prisma.learningLesson.findUnique({
+      where: { code: 'qz-grammar-pronouns' },
+    });
+    const createdQuiz = !quiz;
+    if (!quiz) {
+      quiz = await prisma.learningLesson.create({ data: {
+        code: 'qz-grammar-pronouns',
+        kind: 'GRAMMAR',
+        title: 'Pronouns quiz (test fixture)',
+        description: legacy.description,
+        estimatedMinutes: 5,
+        sortOrder: legacy.sortOrder + 1,
+        published: true,
+        unitId: legacy.unitId,
+        content: { ...legacy.content, questions: legacy.content.questions.slice(0, 3) },
+      } });
+    }
+    try {
+      await preferences(owner, 45, ['GRAMMAR', 'VOCABULARY']);
+      const generated = await plan(owner);
+      assert.ok(generated.items.some(item => item.lessonId === quiz.id));
+      assert.ok(!generated.items.some(item => item.lessonId === legacy.id));
+
+      // Recreate the existing production plan from before the canonical quiz
+      // was preferred. Only a row belonging to our disposable learner changes.
+      const persisted = await prisma.learningDayPlan.findUniqueOrThrow({
+        where: { userId_date: { userId: owner.userId, date: generated.date } },
+      });
+      const originalSlot = persisted.items.find(item => item.lessonId === quiz.id);
+      const oldSlot = { ...originalSlot, lessonId: legacy.id, title: legacy.title,
+        estimatedMinutes: legacy.estimatedMinutes };
+      await prisma.learningDayPlan.update({
+        where: { id: persisted.id },
+        data: { items: persisted.items.map(item => item.id === originalSlot.id ? oldSlot : item) },
+      });
+
+      const before = (await api(owner, 'get', '/learning/home').expect(200)).body.data;
+      assert.equal(before.plan.items.find(item => item.id === oldSlot.id).completed, false);
+      const submit = await finish(owner, quiz, 2);
+      assert.equal(submit.status, 'COMPLETED');
+
+      // The read-only Home endpoint must recognise the alias immediately, even
+      // before the stored plan is rebuilt or the learner pulls to refresh.
+      for (let i = 0; i < 2; i++) {
+        const home = (await api(owner, 'get', '/learning/home').expect(200)).body.data;
+        const card = home.plan.items.find(item => item.id === oldSlot.id);
+        assert.equal(card.completed, true);
+        assert.equal(card.completedAttemptId, submit.id);
+        assert.ok(home.plan.completedCount >= 1);
+        assert.notEqual(home.plan.continueLessonId, legacy.id);
+        assert.notEqual(home.plan.continueLessonId, quiz.id);
+      }
+
+      // Regeneration keeps one logical grammar slot and its submitted attempt.
+      const updated = await plan(owner);
+      const aliases = updated.items.filter(item => [legacy.id, quiz.id].includes(item.lessonId));
+      assert.equal(aliases.length, 1);
+      assert.equal(aliases[0].id, oldSlot.id);
+      assert.equal(aliases[0].completed, true);
+      assert.equal(aliases[0].completedAttemptId, submit.id);
+    } finally {
+      if (createdQuiz) {
+        await prisma.user.deleteMany({ where: { id: owner.userId } });
+        await prisma.learningLesson.delete({ where: { id: quiz.id } });
+      }
+    }
+  });
+
 });

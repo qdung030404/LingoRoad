@@ -17,6 +17,7 @@ import '../speaking/speaking_recorder.dart';
 import '../speaking/speaking_repository.dart';
 import 'level_up_controller.dart';
 import 'level_up_models.dart';
+import '../learning/learning_home_navigation.dart';
 
 String _generateUuidV4() {
   final rng = Random.secure();
@@ -843,6 +844,8 @@ class _CompletedSpeakingView extends StatelessWidget {
             ),
           ),
         ),
+        AppSpacing.gapH8,
+        const ResultHomeButton(isSecondary: true),
       ],
     );
   }

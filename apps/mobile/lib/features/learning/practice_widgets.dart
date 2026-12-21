@@ -16,6 +16,7 @@ import 'learning_controller.dart';
 import 'learning_repository.dart';
 import 'learning_widgets.dart';
 import 'listening_audio.dart';
+import 'learning_home_navigation.dart';
 
 class PracticeLessonFacts extends StatelessWidget {
   const PracticeLessonFacts({super.key, required this.lesson});
@@ -191,6 +192,11 @@ class _PracticeReviewPageState extends State<PracticeReviewPage> {
           args: {'index': index + 1, 'total': questions.length},
         ),
         titleStyle: designHeading(18),
+        trailing: IconButton(
+          tooltip: context.tr('learning.practice.backHome'),
+          onPressed: () => LearningHomeNavigation.go(context),
+          icon: const Icon(Icons.home_outlined),
+        ),
         bottom: Row(
           children: [
             SizedBox(

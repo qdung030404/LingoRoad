@@ -11,6 +11,7 @@ import '../ai_tutor/ai_tutor_overlay_host.dart';
 import 'preview_model.dart';
 import 'writing_chrome_widgets.dart';
 import 'writing_evaluation_service.dart';
+import 'learning_home_navigation.dart';
 
 part 'writing_evaluation_result_tabs.dart';
 

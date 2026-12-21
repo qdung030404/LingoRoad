@@ -18,6 +18,7 @@ import 'widgets/vocabulary_flashcard_deck.dart';
 import 'widgets/vocabulary_review_bottom_bar.dart';
 import 'widgets/vocabulary_review_sheet.dart';
 import 'widgets/vocabulary_srs_rating_bar.dart';
+import '../learning/learning_home_navigation.dart';
 
 class VocabularyReviewPage extends StatefulWidget {
   const VocabularyReviewPage({
@@ -117,7 +118,7 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
     }
   }
 
-  Future<void> exit({bool toVocabulary = false}) async {
+  Future<void> exit({bool toVocabulary = false, bool toHome = false}) async {
     if (leaving || review.busy) return;
     leaving = true;
     var saved = true;
@@ -151,6 +152,10 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
       }
     }
     if (!mounted) return;
+    if (toHome) {
+      LearningHomeNavigation.go(context);
+      return;
+    }
     if (toVocabulary && widget.onReturnToVocabulary != null) {
       widget.onReturnToVocabulary!();
       return;
@@ -485,8 +490,11 @@ class _VocabularyReviewPageState extends State<VocabularyReviewPage>
   Widget completionActions() => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          ResultHomeButton(enabled: !disabled, onPressed: () => exit(toHome: true)),
+          AppSpacing.gapH8,
           CustomAppButton(
             key: const Key('vocabularyReplay'),
+            isSecondary: true,
             text: context.tr('vocabulary.review.reviewAgain'),
             onPressed: widget.controller.busy
                 ? null

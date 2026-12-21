@@ -12,6 +12,7 @@ import 'learning_widgets.dart';
 import 'preview_model.dart';
 import 'writing_evaluation_service.dart';
 import 'writing_evaluation_result_page.dart';
+import 'learning_home_navigation.dart';
 
 /// Màn hình Kết quả luyện tập nộp bài (Legacy flow wrapper)
 class WritingResultPage extends StatelessWidget {
@@ -104,6 +105,8 @@ class WritingResultPage extends StatelessWidget {
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          const ResultHomeButton(),
+          AppSpacing.gapH8,
           CustomAppButton(
             text: context.tr('learning.writing.review.evaluate_ai_button'),
             onPressed: () => _evaluateAi(context, _resolveTargetIndex()),

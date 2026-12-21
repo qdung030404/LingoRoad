@@ -18,6 +18,7 @@ import 'learning_repository.dart';
 import 'learning_widgets.dart';
 import 'listening_audio.dart';
 import 'practice_widgets.dart';
+import 'learning_home_navigation.dart';
 
 class LearningAttemptResultView extends StatelessWidget {
   const LearningAttemptResultView({
@@ -139,10 +140,28 @@ class LearningAttemptResultView extends StatelessWidget {
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CustomAppButton(
-            text: context.tr('learning.attempt.retry'),
-            isLoading: controller.loading,
-            onPressed: controller.loading ? null : onRetryStandard,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final home = ResultHomeButton(enabled: !controller.loading);
+              final retry = CustomAppButton(
+                text: context.tr('learning.attempt.retry'),
+                fontSize: 15,
+                isSecondary: true,
+                isLoading: controller.loading,
+                onPressed: controller.loading ? null : onRetryStandard,
+              );
+              if (constraints.maxWidth < 300 ||
+                  MediaQuery.textScalerOf(context).scale(15) > 20) {
+                return Column(spacing: 8, children: [home, retry]);
+              }
+              return Row(
+                spacing: 8,
+                children: [
+                  Expanded(child: home),
+                  Expanded(child: retry),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -242,18 +261,36 @@ class LearningAttemptResultView extends StatelessWidget {
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CustomAppButton(
-            text: context.tr('learning.attempt.reviewAnswers'),
-            onPressed: controller.loading
-                ? null
-                : () => previewPush<void>(
-                    context,
-                    PracticeReviewPage(
-                      attempt: attempt,
-                      audio: audio,
-                      controller: controller,
-                    ),
-                  ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final home = ResultHomeButton(enabled: !controller.loading);
+              final review = CustomAppButton(
+                isSecondary: true,
+                fontSize: 14,
+                text: context.tr('learning.attempt.reviewAnswers'),
+                onPressed: controller.loading
+                    ? null
+                    : () => previewPush<void>(
+                        context,
+                        PracticeReviewPage(
+                          attempt: attempt,
+                          audio: audio,
+                          controller: controller,
+                        ),
+                      ),
+              );
+              if (constraints.maxWidth < 300 ||
+                  MediaQuery.textScalerOf(context).scale(15) > 20) {
+                return Column(spacing: 8, children: [home, review]);
+              }
+              return Row(
+                spacing: 8,
+                children: [
+                  Expanded(child: home),
+                  Expanded(child: review),
+                ],
+              );
+            },
           ),
           AppSpacing.gapH8,
           LayoutBuilder(

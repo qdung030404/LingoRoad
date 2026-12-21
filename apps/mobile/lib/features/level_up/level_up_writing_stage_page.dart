@@ -11,6 +11,7 @@ import '../../shared/figma_widgets.dart' show designHeading, designText;
 import '../ai_tutor/ai_tutor_overlay_host.dart';
 import 'level_up_controller.dart';
 import 'level_up_models.dart';
+import '../learning/learning_home_navigation.dart';
 
 class LevelUpWritingStagePage extends StatefulWidget {
   const LevelUpWritingStagePage({
@@ -541,6 +542,8 @@ class _CompletedWritingView extends StatelessWidget {
             ),
           ),
         ),
+        AppSpacing.gapH8,
+        const ResultHomeButton(isSecondary: true),
       ],
     );
   }
