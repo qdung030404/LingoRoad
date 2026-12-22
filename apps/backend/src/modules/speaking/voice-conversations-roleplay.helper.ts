@@ -1,6 +1,6 @@
 import { HttpException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { randomBytes } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { MlClientService } from '../ml/ml-client.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { conversationPreparation, roleplayScenarios } from './conversation-preparation';
@@ -10,6 +10,58 @@ export interface RoleplayHelperDeps {
   prisma: PrismaService;
   config: VoiceLiveConfig;
   ml: MlClientService;
+}
+
+type TaskTurn = { role: string; transcript: string };
+export type RoleplayTaskDecision = {
+  id: string;
+  titleVi: string;
+  titleEn: string;
+  completed: boolean;
+  quote: string | null;
+  feedbackVi: string;
+};
+export type RoleplayTaskCheck = {
+  basisHash: string;
+  taskResults: RoleplayTaskDecision[];
+};
+
+// An assistant reply after the last learner turn cannot complete another task.
+export function roleplayTaskTurns<T extends TaskTurn>(turns: readonly T[]): T[] {
+  const relevant = turns.filter(turn => turn.transcript.trim());
+  const lastUser = relevant.map(turn => turn.role).lastIndexOf('USER');
+  return relevant.slice(0, lastUser + 1);
+}
+
+export function roleplayTaskBasisHash(turns: readonly TaskTurn[]): string {
+  return createHash('sha256').update(JSON.stringify(
+    roleplayTaskTurns(turns).map(turn => [turn.role, turn.transcript.trim()]),
+  )).digest('hex');
+}
+
+export function groundedRoleplayTaskResults(
+  tasks: readonly Record<string, any>[],
+  turns: readonly TaskTurn[],
+  results: unknown,
+): RoleplayTaskDecision[] {
+  const byId = new Map<string, any>(
+    Array.isArray(results) ? results.filter(item => item && typeof item.id === 'string').map(item => [item.id, item]) : [],
+  );
+  const transcript = turns.filter(turn => turn.role === 'USER').map(turn => turn.transcript).join('\n');
+  return tasks.map(task => {
+    const id = String(task.id ?? '');
+    const item = byId.get(id);
+    const quote = typeof item?.quote === 'string' ? item.quote.trim() : '';
+    const completed = item?.completed === true && !!quote && transcript.includes(quote);
+    const feedbackVi = typeof item?.feedbackVi === 'string' && item.feedbackVi.trim() &&
+      (completed || item.completed === false)
+      ? item.feedbackVi.trim()
+      : completed
+        ? 'Bạn đã hoàn thành nhiệm vụ này trong cuộc trò chuyện.'
+        : 'Nhiệm vụ này chưa được thực hiện trong phiên trò chuyện.';
+    return { id, titleVi: String(task.titleVi ?? ''), titleEn: String(task.titleEn ?? ''),
+      completed, quote: completed ? quote : null, feedbackVi };
+  });
 }
 
 export function mergePromptPreparationHelper(code: string, rawPrep: unknown) {

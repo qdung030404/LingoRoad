@@ -385,7 +385,11 @@ describe('Voice conversations account boundaries and replay', () => {
     });
     const socket = jest.spyOn(require('ws'), 'WebSocket').mockImplementation(() => provider);
     Object.assign(socket, { OPEN: 1 });
-    ml.checkRoleplayTasks = jest.fn().mockResolvedValue({ completedTaskIds: ['task-1'] });
+    ml.checkRoleplayTasks = jest.fn()
+      .mockResolvedValueOnce({ status: 'succeeded', completedTaskIds: ['task-2'],
+        taskResults: [{ id: 'task-2', completed: true, quote: 'San Francisco', feedbackVi: 'Đã kể quê hương.' }] })
+      .mockResolvedValueOnce({ status: 'succeeded', completedTaskIds: ['task-1'],
+        taskResults: [{ id: 'task-1', completed: true, quote: 'How do you know Amy?', feedbackVi: 'Bạn đã hỏi.' }] });
     const cfg = {
       readiness: () => ({ enabled: true }),
       read: () => ({ endpoint: 'https://fixture.services.ai.azure.com', apiVersion: 'test' }),
@@ -413,6 +417,20 @@ describe('Voice conversations account boundaries and replay', () => {
       expect(openPayload.session.instructions).toContain('Stay strictly in character at all times');
 
       provider.emit('message', Buffer.from(JSON.stringify({
+        type: 'response.audio_transcript.done',
+        item_id: 'a-1',
+        transcript: "I'm Maya from San Francisco. How do you know Amy?",
+      })));
+      provider.emit('message', Buffer.from(JSON.stringify({
+        type: 'conversation.item.input_audio_transcription.completed',
+        item_id: 'u-0',
+        transcript: 'Amy is my friend.',
+      })));
+      await new Promise((resolve) => setImmediate(resolve));
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(liveRow.topicSnapshot.completedTaskIds).toEqual([]);
+
+      provider.emit('message', Buffer.from(JSON.stringify({
         type: 'conversation.item.input_audio_transcription.completed',
         item_id: 'u-1',
         transcript: 'How do you know Amy?',
@@ -420,7 +438,7 @@ describe('Voice conversations account boundaries and replay', () => {
       await new Promise((resolve) => setImmediate(resolve));
       await new Promise((resolve) => setImmediate(resolve));
 
-      expect(ml.checkRoleplayTasks).toHaveBeenCalledTimes(1);
+      expect(ml.checkRoleplayTasks).toHaveBeenCalledTimes(2);
       expect(client.send).toHaveBeenCalledWith(
         JSON.stringify({ type: 'roleplay.tasks.updated', completedTaskIds: ['task-1'] }),
       );
@@ -490,10 +508,11 @@ describe('Voice conversations account boundaries and replay', () => {
     expect(prisma.speakingPrompt.delete).toHaveBeenCalledWith({ where: { id: 'custom-rp-1' } });
   });
 
-  it('prefers grounded post-session roleplay task evaluation over stale live completedTaskIds', async () => {
+  it.each(['content', 'cached', 'fresh'])('reconciles task results using the %s evaluation', async (source) => {
     const turns = [
       { providerItemId: 'q1', role: 'ASSISTANT', transcript: 'Hi! How do you know Amy?' },
       { providerItemId: 'u1', role: 'USER', transcript: 'Amy is my friend from school.' },
+      { providerItemId: 'q2', role: 'ASSISTANT', transcript: 'Let’s keep in touch!' },
     ];
     let current: any = {
       ...row,
@@ -513,6 +532,22 @@ describe('Voice conversations account boundaries and replay', () => {
         },
       },
     };
+    const taskResults = [
+      { id: 'task-1', completed: false, quote: null, feedbackVi: 'Chưa xác nhận.' },
+      { id: 'task-2', completed: false, quote: null, feedbackVi: 'Bạn chưa đề xuất giữ liên lạc trong cuộc trò chuyện.' },
+    ];
+    if (source === 'cached') {
+      const { roleplayTaskBasisHash } = require('./voice-conversations-roleplay.helper');
+      current.topicSnapshot.roleplayTaskCheck = {
+        basisHash: roleplayTaskBasisHash(turns.slice(0, 2)),
+        taskResults,
+      };
+      ml.checkRoleplayTasks = jest.fn();
+    } else if (source === 'fresh') {
+      ml.checkRoleplayTasks = jest.fn().mockResolvedValue({
+        status: 'succeeded', completedTaskIds: [], taskResults,
+      });
+    }
     prisma.voiceConversation.findFirst.mockImplementation(async () => current);
     prisma.voiceConversation.updateMany.mockImplementation(async ({ data }: any) => {
       current = { ...current, ...data };
@@ -549,7 +584,7 @@ describe('Voice conversations account boundaries and replay', () => {
 
     const results = current.assessment.content.taskResults;
     expect(results).toEqual([
-      expect.objectContaining({ id: 'task-1', completed: true, quote: 'Amy is my friend from school.' }),
+      expect.objectContaining({ id: 'task-1', completed: source === 'content', quote: source === 'content' ? 'Amy is my friend from school.' : null }),
       expect.objectContaining({
         id: 'task-2',
         completed: false,
@@ -557,6 +592,9 @@ describe('Voice conversations account boundaries and replay', () => {
         feedbackVi: 'Bạn chưa đề xuất giữ liên lạc trong cuộc trò chuyện.',
       }),
     ]);
-    expect((service as any).extractCompletedTasksFromSession(current)).toEqual(['task-1']);
+    if (source === 'cached') expect(ml.checkRoleplayTasks).not.toHaveBeenCalled();
+    if (source === 'fresh') expect(ml.checkRoleplayTasks).toHaveBeenCalledWith(expect.any(String), expect.any(Array), expect.arrayContaining([expect.objectContaining({ itemId: 'u1' })]));
+    expect(current.topicSnapshot.completedTaskIds).toEqual(source === 'content' ? ['task-1'] : []);
+    expect((service as any).extractCompletedTasksFromSession(current)).toEqual(source === 'content' ? ['task-1'] : []);
   });
 });

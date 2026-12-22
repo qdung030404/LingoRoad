@@ -16,6 +16,12 @@ import {
   validContentResult,
   validTopicResult,
 } from './speaking.service';
+import {
+  groundedRoleplayTaskResults,
+  roleplayTaskBasisHash,
+  roleplayTaskTurns,
+  RoleplayTaskCheck,
+} from './voice-conversations-roleplay.helper';
 
 export const emptySegmentHash = createHash('sha256').update('[]').digest('hex');
 
@@ -81,7 +87,7 @@ export async function processConversationAssessment(params: {
   assessmentStartedAt: Date;
   pronunciationRetry?: boolean;
   roleplay?: Record<string, unknown>;
-  liveCompletedTaskIds?: readonly string[];
+  topicSnapshot?: Record<string, any>;
 }) {
   const {
     prisma,
@@ -98,7 +104,7 @@ export async function processConversationAssessment(params: {
     assessmentStartedAt,
     pronunciationRetry = false,
     roleplay,
-    liveCompletedTaskIds = [],
+    topicSnapshot,
   } = params;
 
   const started = Date.now();
@@ -167,12 +173,23 @@ export async function processConversationAssessment(params: {
         : ml.scoreConversationContent(topic, filteredTurns)
       ).catch(contentRequestFailure);
 
-  const [replies, contentResult, legacySpeech] = await Promise.all([
+  const tasks = roleplay && Array.isArray(roleplay.tasks) ? roleplay.tasks : [];
+  const basisHash = tasks.length ? roleplayTaskBasisHash(turns) : '';
+  const cached = topicSnapshot?.roleplayTaskCheck as RoleplayTaskCheck | undefined;
+  const matchingCheck = cached?.basisHash === basisHash && Array.isArray(cached.taskResults);
+  const taskPromise = tasks.length && !matchingCheck && !reuseContent &&
+      typeof ml.checkRoleplayTasks === 'function'
+    ? ml.checkRoleplayTasks(String(roleplay?.situationVi || topic), tasks, roleplayTaskTurns(filteredTurns))
+        .catch(() => null)
+    : Promise.resolve(null);
+
+  const [replies, contentResult, legacySpeech, finalTaskCheck] = await Promise.all([
     scoreReplies(),
     contentPromise,
     audio && !segments.length
       ? scoreAudio(audio)
       : Promise.resolve(wholeAudioScore(previous)),
+    taskPromise,
   ]);
 
   const transcript = turns
@@ -186,38 +203,18 @@ export async function processConversationAssessment(params: {
         ? (contentResult as Record<string, unknown>)
         : { status: 'unavailable', errorCode: 'content_invalid_response' };
 
-  if (roleplay && Array.isArray(roleplay.tasks)) {
-    const liveSet = new Set(liveCompletedTaskIds);
-    const existingResults = Array.isArray(content.taskResults)
-      ? (content.taskResults as Record<string, any>[])
-      : [];
-    const byId = new Map(existingResults.map((item) => [String(item.id), item]));
-    const hasEvaluatedContent = content.status === 'succeeded';
-    content.taskResults = (roleplay.tasks as Record<string, any>[]).map((task) => {
-      const tid = String(task.id ?? '');
-      const item = byId.get(tid);
-      const hasGroundedDecision =
-        hasEvaluatedContent && item != null && typeof item.completed === 'boolean';
-      const completed = hasGroundedDecision
-        ? Boolean(item.completed)
-        : Boolean(item?.completed) || liveSet.has(tid);
-      return {
-        id: tid,
-        titleVi: String(task.titleVi ?? item?.titleVi ?? ''),
-        titleEn: String(task.titleEn ?? item?.titleEn ?? ''),
-        completed,
-        quote:
-          completed && typeof item?.quote === 'string' && transcript.includes(item.quote)
-            ? item.quote
-            : null,
-        feedbackVi:
-          typeof item?.feedbackVi === 'string' && item.feedbackVi.trim()
-            ? item.feedbackVi.trim()
-            : completed
-              ? 'Bạn đã hoàn thành nhiệm vụ này trong cuộc trò chuyện.'
-              : 'Nhiệm vụ này chưa được thực hiện trong phiên trò chuyện.',
-      };
-    });
+  let taskCheck: RoleplayTaskCheck | undefined;
+  if (tasks.length) {
+    const checked = finalTaskCheck?.status === 'succeeded' && Array.isArray(finalTaskCheck.taskResults);
+    const results = groundedRoleplayTaskResults(
+      tasks,
+      turns,
+      matchingCheck ? cached.taskResults : checked ? finalTaskCheck.taskResults : content.taskResults,
+    );
+    content.taskResults = results;
+    if (matchingCheck || checked || content.status === 'succeeded') {
+      taskCheck = { basisHash, taskResults: results };
+    }
   }
 
   const results = answers.map((answer) => {
@@ -273,6 +270,13 @@ export async function processConversationAssessment(params: {
     data: {
       assessmentStatus: status,
       assessment: assessment as Prisma.InputJsonValue,
+      ...(topicSnapshot && Array.isArray(content.taskResults) && roleplay
+        ? { topicSnapshot: {
+            ...topicSnapshot,
+            completedTaskIds: (content.taskResults as { id: string; completed: boolean }[]).filter(task => task.completed).map(task => task.id),
+            ...(taskCheck ? { roleplayTaskCheck: taskCheck } : {}),
+          } as Prisma.InputJsonValue }
+        : {}),
     },
   });
 

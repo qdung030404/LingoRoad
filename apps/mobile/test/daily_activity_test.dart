@@ -9,6 +9,8 @@ import 'package:mobile/features/learning/daily_learning.dart';
 import 'package:mobile/features/learning/daily_pages.dart';
 import 'package:mobile/features/learning/learning_controller.dart';
 import 'package:mobile/features/learning/learning_repository.dart';
+import 'package:mobile/features/vocabulary/vocabulary_controller.dart';
+import 'package:mobile/features/vocabulary/vocabulary_repository.dart';
 import 'test_helpers.dart';
 
 class TestClock implements ActivityClock {
@@ -87,6 +89,117 @@ class TestDailyRepository implements DailyRepository {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  testWidgets('collapsed Home roadmap always shows the next lesson and SRS', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(393, 850));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final api = FakeApi();
+    final items = <Json>[
+      for (var i = 1; i <= 6; i++)
+        {
+          'id': 'slot-$i',
+          'lessonId': 'done-$i',
+          'title': 'Hoàn thành bài $i',
+          'kind': 'READING',
+          'estimatedMinutes': 5,
+          'completed': true,
+        },
+      {
+        'id': 'slot-7',
+        'lessonId': 'next-roleplay',
+        'title': 'Gặp một người bạn mới',
+        'kind': 'SPEAKING',
+        'conversationKind': 'ROLEPLAY',
+        'cefrLevel': 'A1',
+        'estimatedMinutes': 5,
+        'completed': false,
+      },
+    ];
+    final daily = DailyLearningController(
+      repository: TestDailyRepository(),
+      accountId: 'a',
+      isCurrent: () => true,
+    )..plan = {
+        'completedCount': 6,
+        'totalCount': 7,
+        'estimatedMinutes': 35,
+        'items': items,
+      };
+    final vocabulary = VocabularyController(
+      repository: ApiVocabularyRepository(api),
+      accountId: 'a',
+      isCurrent: () => true,
+    )..summary = {
+        'totals': {'totalWords': 20, 'rememberedWords': 0},
+      };
+    final learning = LearningController(
+      repository: ApiLearningRepository(api),
+      accountId: 'a',
+      daily: daily,
+      vocabulary: vocabulary,
+    );
+    String? openedLessonId;
+    bool reviewed = false;
+    Future<void> pumpRoadmap() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: DailyPlanCard(
+                learning: learning,
+                showActivitySummary: false,
+                onOpenSpeakingTopic: (item) async {
+                  openedLessonId = item['lessonId'] as String;
+                },
+                onReviewVocabulary: () => reviewed = true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pumpRoadmap();
+    expect(find.text('Gặp một người bạn mới'), findsOneWidget);
+    expect(find.text('Bắt đầu nhập vai'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('Hoàn thành bài 1'), findsNothing);
+    expect(find.text('Xem thêm 5'), findsOneWidget);
+    await tester.ensureVisible(find.text('Bắt đầu nhập vai'));
+    await tester.tap(find.text('Bắt đầu nhập vai'));
+    await tester.pumpAndSettle();
+    expect(openedLessonId, 'next-roleplay');
+
+    await tester.ensureVisible(find.byKey(const Key('dailyExpandSkeleton')));
+    await tester.tap(find.byKey(const Key('dailyExpandSkeleton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn thành bài 1'), findsOneWidget);
+    expect(find.text('Gặp một người bạn mới'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('dailyCollapseSteps')));
+    await tester.tap(find.byKey(const Key('dailyCollapseSteps')));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn thành bài 1'), findsNothing);
+    expect(find.text('Gặp một người bạn mới'), findsOneWidget);
+
+    items.last['completed'] = true;
+    daily.plan!['completedCount'] = 7;
+    await pumpRoadmap();
+    expect(find.text('Bắt đầu ôn từ'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
+    await tester.ensureVisible(find.text('Bắt đầu ôn từ'));
+    await tester.tap(find.text('Bắt đầu ôn từ'));
+    await tester.pumpAndSettle();
+    expect(reviewed, isTrue);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    learning.dispose();
+    daily.dispose();
+    vocabulary.dispose();
+  });
+
   test(
     'one conflicted receipt cannot quarantine valid receipts in its batch',
     () async {

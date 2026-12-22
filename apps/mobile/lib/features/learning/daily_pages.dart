@@ -178,8 +178,17 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
     final canCollapse =
         !showActivitySummary && allSteps.length > _collapsedStepLimit;
     final isCollapsed = canCollapse && !_expanded;
+    final activeStepIndex = allSteps.indexWhere(
+      (step) => step.state == _TimelineStepState.active,
+    );
+    // If completed lessons fill the preview, move its window to the next
+    // actionable step and use any remaining slots for nearby lessons.
+    final visibleStart =
+        isCollapsed && activeStepIndex >= _collapsedStepLimit
+        ? activeStepIndex.clamp(0, allSteps.length - _collapsedStepLimit)
+        : 0;
     final visibleSteps = isCollapsed
-        ? allSteps.take(_collapsedStepLimit).toList()
+        ? allSteps.skip(visibleStart).take(_collapsedStepLimit).toList()
         : allSteps;
     final hiddenCount = allSteps.length - visibleSteps.length;
 
@@ -384,7 +393,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                 children: [
                   for (var i = 0; i < visibleSteps.length; i++)
                     _DailyTimelineRow(
-                      stepNumber: i + 1,
+                      stepNumber: visibleStart + i + 1,
                       isFirst: i == 0,
                       isLast: !isCollapsed && i == visibleSteps.length - 1,
                       state: visibleSteps[i].state,

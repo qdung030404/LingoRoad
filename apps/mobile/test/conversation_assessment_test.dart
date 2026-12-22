@@ -161,6 +161,7 @@ void main() {
   testWidgets(
     'temporary network failure retries polling and displays saved results',
     (tester) async {
+      Json? synchronizedResult;
       final repository = AssessmentRepository()
         ..row = {'id': 'call', 'assessmentStatus': 'PROCESSING'}
         ..failNextSummary = true;
@@ -177,6 +178,7 @@ void main() {
               controller: controller,
               conversation: repository.row,
               fullPage: true,
+              onAssessmentUpdated: (row) => synchronizedResult = row,
             ),
           ),
         ),
@@ -195,6 +197,7 @@ void main() {
       expect(repository.summaryReads, 2);
       expect(find.text('Điểm của bạn'), findsOneWidget);
       expect(find.text('Kiểm tra kết quả'), findsNothing);
+      expect(synchronizedResult?['assessmentStatus'], 'PARTIAL');
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
     },

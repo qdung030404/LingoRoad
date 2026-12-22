@@ -269,6 +269,42 @@ class ConversationRepository extends FakeSpeakingRepository {
 }
 
 void main() {
+  testWidgets('roleplay task sheet updates while it is open', (tester) async {
+    final completed = ValueNotifier<Set<String>>({'task-2'});
+    addTearDown(completed.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showRoleplayTasksSheet(
+                context,
+                tasks: const [
+                  {'id': 'task-1', 'titleVi': 'Hỏi bạn mới'},
+                  {'id': 'task-2', 'titleVi': 'Nói về quê hương'},
+                  {'id': 'task-3', 'titleVi': 'Gợi ý du lịch'},
+                ],
+                completedTasks: completed,
+              ),
+              child: const Text('Mở nhiệm vụ'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Mở nhiệm vụ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nhiệm vụ trong cuộc gọi (1/3)'), findsOneWidget);
+    completed.value = <String>{};
+    await tester.pumpAndSettle();
+    expect(find.text('Nhiệm vụ trong cuộc gọi (0/3)'), findsOneWidget);
+    completed.value = {'task-1', 'task-2', 'task-3'};
+    await tester.pumpAndSettle();
+    expect(find.text('Nhiệm vụ trong cuộc gọi (3/3)'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   Future<SpeakingController> open(
     WidgetTester tester,
     ConversationRepository repository,

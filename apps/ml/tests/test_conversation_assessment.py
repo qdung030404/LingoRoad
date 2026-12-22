@@ -89,7 +89,11 @@ def test_empty_provider_turn_does_not_reject_whole_conversation(monkeypatch):
 
 
 def test_roleplay_task_check_filters_unknown_ids_and_requires_user_speech(monkeypatch):
-    payload = {"completedTaskIds": ["task-2", "unknown-task", "task-1"]}
+    payload = {"taskResults": [
+        {"id": "task-2", "completed": True, "quote": "I am from Da Nang.", "feedbackVi": "Bạn đã nói về quê hương."},
+        {"id": "unknown-task", "completed": True, "quote": "Hi there!", "feedbackVi": "Không hợp lệ."},
+        {"id": "task-1", "completed": True, "quote": "Where are you from?", "feedbackVi": "Bạn đã đặt câu hỏi."},
+    ]}
 
     def create(**kwargs):
         return SimpleNamespace(
@@ -172,9 +176,34 @@ def test_roleplay_content_assessment_grounds_task_quotes(monkeypatch):
         assert len(body["taskResults"]) == 3
         assert body["taskResults"][0]["completed"] is True
         assert body["taskResults"][0]["quote"] == "Where do you work?"
-        assert body["taskResults"][1]["completed"] is True
+        assert body["taskResults"][1]["completed"] is False
         assert body["taskResults"][1]["quote"] is None
         assert body["taskResults"][2]["completed"] is False
+
+
+def test_roleplay_live_does_not_credit_assistant_or_missing_evidence(monkeypatch):
+    payload = {"taskResults": [
+        {"id": "task-1", "completed": True, "quote": "How do you know Amy?", "feedbackVi": "Đã hỏi."},
+        {"id": "task-2", "completed": True, "quote": "San Francisco", "feedbackVi": "Đã kể quê hương."},
+        {"id": "task-3", "completed": True, "quote": None, "feedbackVi": "Đã đề xuất."},
+    ]}
+    def create(**kwargs):
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(payload)))])
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    monkeypatch.setattr(content, "_client", lambda: SimpleNamespace(with_options=lambda **kwargs: client))
+    monkeypatch.setenv("SPEAKING_CONTENT_MODEL", "fixture")
+    tasks = [
+        {"id": "task-1", "titleEn": "Ask a question", "criteriaEn": "Learner asks a question."},
+        {"id": "task-2", "titleEn": "Chat about hometown", "criteriaEn": "Learner mentions their own hometown."},
+        {"id": "task-3", "titleEn": "Suggest an activity", "criteriaEn": "Learner recommends an activity."},
+    ]
+    result = content.check_roleplay_tasks("Meet Maya", tasks, [
+        {"role": "ASSISTANT", "transcript": "I'm from San Francisco. How do you know Amy?"},
+        {"role": "USER", "transcript": "Amy is my friend."},
+    ])
+    assert result["status"] == "succeeded"
+    assert result["completedTaskIds"] == []
+    assert all(not item["completed"] for item in result["taskResults"])
 
 
 def test_roleplay_content_tolerates_extra_llm_fields_and_fences(monkeypatch):

@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { WebSocket } from 'ws';
 import { MlClientService } from '../ml/ml-client.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { groundedRoleplayTaskResults, roleplayTaskBasisHash } from './voice-conversations-roleplay.helper';
 import {
   conversationSpeechRates,
   conversationTurnPauses,
@@ -49,10 +50,8 @@ export async function runVoiceWebSocketSession(
     topic.conversationKind === 'ROLEPLAY' && Array.isArray(topic.roleplay?.tasks)
       ? topic.roleplay.tasks
       : [];
-  const completedTaskIds = new Set<string>(
-    Array.isArray(topic.completedTaskIds) ? topic.completedTaskIds : [],
-  );
   const liveTurns: { itemId: string; role: string; transcript: string }[] = [];
+  let latestTaskCheck = 0;
   const settings = config.read();
   const endpoint = new URL(settings.endpoint);
   endpoint.protocol = 'wss:';
@@ -358,40 +357,33 @@ export async function runVoiceWebSocketSession(
             roleplayTasks.length > 0 &&
             typeof ml?.checkRoleplayTasks === 'function'
           ) {
-            const pending = roleplayTasks.filter((t) => !completedTaskIds.has(t.id));
-            if (pending.length > 0) {
-              const snapshotTurns = [...liveTurns];
-              const situation = String(topic.roleplay?.situationVi || topic.text || '');
-              void ml
-                .checkRoleplayTasks(situation, pending, snapshotTurns)
-                .then(async (check) => {
-                  let changed = false;
-                  for (const taskId of check.completedTaskIds) {
-                    if (
-                      roleplayTasks.some((t) => t.id === taskId) &&
-                      !completedTaskIds.has(taskId)
-                    ) {
-                      completedTaskIds.add(taskId);
-                      changed = true;
-                    }
-                  }
-                  if (!changed) return;
-                  const ordered = roleplayTasks
-                    .map((t) => t.id)
-                    .filter((tid) => completedTaskIds.has(tid));
-                  topic.completedTaskIds = ordered;
-                  await prisma.voiceConversation
-                    .updateMany({
-                      where: { id },
+            const checkSequence = ++latestTaskCheck;
+            const snapshotTurns = [...liveTurns];
+            const situation = String(topic.roleplay?.situationVi || topic.text || '');
+            void ml
+              .checkRoleplayTasks(situation, roleplayTasks, snapshotTurns)
+              .then((check) => {
+                if (!acceptingEvents || checkSequence !== latestTaskCheck ||
+                    check.status !== 'succeeded' || !Array.isArray(check.taskResults)) return;
+                writing = writing.then(async () => {
+                  if (!acceptingEvents || checkSequence !== latestTaskCheck) return;
+                  const results = groundedRoleplayTaskResults(roleplayTasks, snapshotTurns, check.taskResults);
+                  const ordered = results.filter(result => result.completed).map(result => result.id);
+                  const taskCheck = { basisHash: roleplayTaskBasisHash(snapshotTurns), taskResults: results };
+                  const saved = await prisma.voiceConversation.updateMany({
+                      where: { id, status: { in: ['CONNECTING', 'ACTIVE'] } },
                       data: {
                         topicSnapshot: {
                           ...topic,
                           completedTaskIds: ordered,
+                          roleplayTaskCheck: taskCheck,
                         } as Prisma.InputJsonValue,
                       },
-                    })
-                    .catch(() => undefined);
-                  if (acceptingEvents && client.readyState === WebSocket.OPEN) {
+                    });
+                  if (!saved.count || checkSequence !== latestTaskCheck || !acceptingEvents) return;
+                  topic.completedTaskIds = ordered;
+                  topic.roleplayTaskCheck = taskCheck;
+                  if (client.readyState === WebSocket.OPEN) {
                     client.send(
                       JSON.stringify({
                         type: 'roleplay.tasks.updated',
@@ -399,9 +391,9 @@ export async function runVoiceWebSocketSession(
                       }),
                     );
                   }
-                })
-                .catch(() => undefined);
-            }
+                }).catch(() => undefined);
+              })
+              .catch(() => undefined);
           }
         }
         if (client.readyState === WebSocket.OPEN) {

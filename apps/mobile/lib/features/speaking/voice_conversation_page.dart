@@ -16,6 +16,7 @@ import 'conversation_live_view.dart';
 import 'conversation_message.dart';
 import 'conversation_audio.dart';
 import 'conversation_result_page.dart';
+import 'conversation_assessment.dart' show normalizeRoleplayTaskResults;
 import 'conversation_settings_dialog.dart';
 import 'conversation_timeline.dart';
 import 'conversation_preparation.dart';
@@ -70,7 +71,8 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
   ConversationSettings settings = const ConversationSettings();
   bool preparing = true;
   Json? preparedTopic;
-  final completedTaskIds = <String>{};
+  final completedTasks = ValueNotifier<Set<String>>(<String>{});
+  Set<String> get completedTaskIds => completedTasks.value;
 
   Json get _activeTopic => preparedTopic ?? widget.topic;
 
@@ -185,7 +187,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
     setState(() {
       conversationId = null;
       turns.clear();
-      completedTaskIds.clear();
+      completedTasks.value = <String>{};
       hasPersistedUserTurns = false;
       seconds = 0;
       status = AppLocalizations.current.tr('speaking.voice.readyStatus');
@@ -198,6 +200,40 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
           turn['role'] == 'USER' &&
           (turn['transcript'] as String? ?? '').trim().isNotEmpty,
     );
+    syncRoleplayTaskProgress(row);
+  }
+
+  void updateCompletedTasks(Iterable<String> ids) {
+    if (!mounted || !_isRoleplay) return;
+    final validIds = _roleplayTasks.map((task) => task['id']?.toString()).toSet();
+    final updated = ids.where(validIds.contains).toSet();
+    if (updated.length == completedTaskIds.length &&
+        completedTaskIds.containsAll(updated)) {
+      return;
+    }
+    setState(() => completedTasks.value = updated);
+  }
+
+  void syncRoleplayTaskProgress(Json row) {
+    if (!mounted || !_isRoleplay || row['id'] != conversationId) return;
+    final assessment = row['assessment'];
+    final content = assessment is Map ? assessment['content'] : null;
+    final results = content is Map
+        ? normalizeRoleplayTaskResults(speakingItems(content['taskResults']))
+        : <Json>[];
+    if (results.isNotEmpty && row['assessmentStatus'] != 'PROCESSING') {
+      updateCompletedTasks(
+        results.where((item) => item['completed'] == true)
+            .map((item) => item['id'].toString()),
+      );
+      return;
+    }
+    final snapshot = row['topicSnapshot'];
+    if (snapshot is Map && snapshot['completedTaskIds'] is List) {
+      updateCompletedTasks(
+        (snapshot['completedTaskIds'] as List).map((id) => id.toString()),
+      );
+    }
   }
 
   Future<void> showAssessment() async {
@@ -212,12 +248,14 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
     try {
       final row = await repository.finishConversation(id);
       if (!mounted || !widget.controller.active) return;
+      syncRoleplayTaskProgress(row);
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => ConversationResultPage(
             controller: widget.controller,
             conversation: row,
             audio: audio,
+            onAssessmentUpdated: syncRoleplayTaskProgress,
           ),
         ),
       );
@@ -412,7 +450,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
       status = AppLocalizations.current.tr('speaking.voice.connectingStatus');
       turns.clear();
       drafts.clear();
-      completedTaskIds.clear();
+      completedTasks.value = <String>{};
       seconds = 0;
     });
     try {
@@ -576,18 +614,10 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
             remoteEndReason = event['reason']?.toString();
           }
           if (type == 'roleplay.tasks.updated') {
-            final updatedIds = (event['completedTaskIds'] as List? ?? const [])
-                .map((item) => item.toString())
-                .where((item) => item.isNotEmpty)
-                .toSet();
-            if (updatedIds.length != completedTaskIds.length ||
-                !completedTaskIds.containsAll(updatedIds)) {
-              setState(() {
-                completedTaskIds
-                  ..clear()
-                  ..addAll(updatedIds);
-              });
-            }
+            updateCompletedTasks(
+              (event['completedTaskIds'] as List? ?? const [])
+                  .map((item) => item.toString()),
+            );
           }
           if (type == 'rtc.call.sdp.created' && !answer.isCompleted) {
             answer.complete(event['sdp_answer'] as String);
@@ -664,6 +694,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     identityWatch?.cancel();
+    completedTasks.dispose();
     unawaited(
       end(
         updateUi: false,
