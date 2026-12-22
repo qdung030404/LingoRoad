@@ -181,6 +181,7 @@
   },
   "daily": {
     "adjust": "Adjust",
+    "collapseCompleted": "Collapse completed",
     "collapseSteps": "Collapse path",
     "compactTimeMinutes": "{minutes} / {goal} min",
     "compactTimeMinutesSeconds": "{minutes}m {seconds}s / {goal} min",
@@ -222,6 +223,8 @@
     "sheetSubtitle": "Choose duration and priority skills",
     "sheetTitle": "Adjust daily path",
     "shortMinutes": "{minutes}m",
+    "showCompleted": "Show {count} completed",
+    "showCompletedSemantics": "Show {count} completed items in today's path",
     "showMore": "Show {count} more",
     "showMoreSemantics": "Show {count} more items in today's path",
     "speakingLabel": "Speaking",

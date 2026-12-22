@@ -181,6 +181,7 @@
   },
   "daily": {
     "adjust": "Điều chỉnh",
+    "collapseCompleted": "Thu gọn bài đã xong",
     "collapseSteps": "Thu gọn lộ trình",
     "compactTimeMinutes": "{minutes} / {goal} phút",
     "compactTimeMinutesSeconds": "{minutes}p {seconds}s / {goal} phút",
@@ -222,6 +223,8 @@
     "sheetSubtitle": "Chọn thời lượng và kỹ năng ưu tiên",
     "sheetTitle": "Điều chỉnh lộ trình ngày",
     "shortMinutes": "{minutes}p",
+    "showCompleted": "Xem {count} bài đã xong",
+    "showCompletedSemantics": "Xem thêm {count} bài đã hoàn thành trong lộ trình hôm nay",
     "showMore": "Xem thêm {count}",
     "showMoreSemantics": "Xem thêm {count} mục trong lộ trình hôm nay",
     "speakingLabel": "Luyện nói",

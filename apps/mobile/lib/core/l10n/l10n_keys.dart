@@ -801,6 +801,7 @@ class L10nKeys {
   static const String learningControllerLoadLessonsFailed = 'learning.controller.loadLessonsFailed';
   static const String learningControllerLoadPlanFailed = 'learning.controller.loadPlanFailed';
   static const String learningDailyAdjust = 'learning.daily.adjust';
+  static const String learningDailyCollapseCompleted = 'learning.daily.collapseCompleted';
   static const String learningDailyCollapseSteps = 'learning.daily.collapseSteps';
   static const String learningDailyCompactTimeMinutes = 'learning.daily.compactTimeMinutes';
   static const String learningDailyCompactTimeMinutesSeconds = 'learning.daily.compactTimeMinutesSeconds';
@@ -842,6 +843,8 @@ class L10nKeys {
   static const String learningDailySheetSubtitle = 'learning.daily.sheetSubtitle';
   static const String learningDailySheetTitle = 'learning.daily.sheetTitle';
   static const String learningDailyShortMinutes = 'learning.daily.shortMinutes';
+  static const String learningDailyShowCompleted = 'learning.daily.showCompleted';
+  static const String learningDailyShowCompletedSemantics = 'learning.daily.showCompletedSemantics';
   static const String learningDailyShowMore = 'learning.daily.showMore';
   static const String learningDailyShowMoreSemantics = 'learning.daily.showMoreSemantics';
   static const String learningDailySpeakingLabel = 'learning.daily.speakingLabel';

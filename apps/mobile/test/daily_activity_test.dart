@@ -167,19 +167,23 @@ void main() {
     expect(find.text('Bắt đầu nhập vai'), findsOneWidget);
     expect(find.text('7'), findsOneWidget);
     expect(find.text('Hoàn thành bài 1'), findsNothing);
-    expect(find.text('Xem thêm 5'), findsOneWidget);
+    expect(find.byKey(const Key('dailyExpandCompleted')), findsOneWidget);
+    expect(find.byKey(const Key('dailyExpandSkeleton')), findsNothing);
+    expect(find.text('Xem 5 bài đã xong'), findsOneWidget);
+    expect(find.text('+5'), findsOneWidget);
     await tester.ensureVisible(find.text('Bắt đầu nhập vai'));
     await tester.tap(find.text('Bắt đầu nhập vai'));
     await tester.pumpAndSettle();
     expect(openedLessonId, 'next-roleplay');
 
-    await tester.ensureVisible(find.byKey(const Key('dailyExpandSkeleton')));
-    await tester.tap(find.byKey(const Key('dailyExpandSkeleton')));
+    await tester.ensureVisible(find.byKey(const Key('dailyExpandCompleted')));
+    await tester.tap(find.byKey(const Key('dailyExpandCompleted')));
     await tester.pumpAndSettle();
     expect(find.text('Hoàn thành bài 1'), findsOneWidget);
     expect(find.text('Gặp một người bạn mới'), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const Key('dailyCollapseSteps')));
-    await tester.tap(find.byKey(const Key('dailyCollapseSteps')));
+    expect(find.byKey(const Key('dailyCollapseCompleted')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('dailyCollapseCompleted')));
+    await tester.tap(find.byKey(const Key('dailyCollapseCompleted')));
     await tester.pumpAndSettle();
     expect(find.text('Hoàn thành bài 1'), findsNothing);
     expect(find.text('Gặp một người bạn mới'), findsOneWidget);
@@ -189,6 +193,8 @@ void main() {
     await pumpRoadmap();
     expect(find.text('Bắt đầu ôn từ'), findsOneWidget);
     expect(find.text('8'), findsOneWidget);
+    expect(find.byKey(const Key('dailyExpandCompleted')), findsOneWidget);
+    expect(find.byKey(const Key('dailyExpandSkeleton')), findsNothing);
     await tester.ensureVisible(find.text('Bắt đầu ôn từ'));
     await tester.tap(find.text('Bắt đầu ôn từ'));
     await tester.pumpAndSettle();
@@ -199,6 +205,110 @@ void main() {
     daily.dispose();
     vocabulary.dispose();
   });
+
+  testWidgets(
+    'collapsed Home roadmap separates top completed and bottom upcoming controls',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final api = FakeApi();
+      final items = <Json>[
+        for (var i = 1; i <= 4; i++)
+          {
+            'id': 'slot-$i',
+            'lessonId': 'done-$i',
+            'title': 'Đã hoàn thành $i',
+            'kind': 'READING',
+            'estimatedMinutes': 5,
+            'completed': true,
+          },
+        for (var i = 5; i <= 10; i++)
+          {
+            'id': 'slot-$i',
+            'lessonId': 'todo-$i',
+            'title': 'Bài tiếp theo $i',
+            'kind': 'GRAMMAR',
+            'estimatedMinutes': 5,
+            'completed': false,
+          },
+      ];
+      final daily = DailyLearningController(
+        repository: TestDailyRepository(),
+        accountId: 'a',
+        isCurrent: () => true,
+      )..plan = {
+          'completedCount': 4,
+          'totalCount': 10,
+          'estimatedMinutes': 50,
+          'items': items,
+        };
+      final learning = LearningController(
+        repository: ApiLearningRepository(api),
+        accountId: 'a',
+        daily: daily,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: DailyPlanCard(
+                learning: learning,
+                showActivitySummary: false,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đã hoàn thành 1'), findsNothing);
+      expect(find.text('Bài tiếp theo 5'), findsOneWidget);
+      expect(find.text('Bài tiếp theo 7'), findsOneWidget);
+      expect(find.text('Bài tiếp theo 8'), findsNothing);
+      expect(find.byKey(const Key('dailyExpandCompleted')), findsOneWidget);
+      expect(find.byKey(const Key('dailyExpandSkeleton')), findsOneWidget);
+      expect(find.text('Xem 4 bài đã xong'), findsOneWidget);
+      expect(find.text('Xem thêm 3'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final bottomCardRect = tester.getRect(
+        find.byKey(const Key('dailyExpandSkeleton')),
+      );
+      final bottomPillTextRect = tester.getRect(find.text('Xem thêm 3'));
+      expect(bottomCardRect.right - bottomPillTextRect.right, lessThan(44));
+
+      await tester.ensureVisible(find.byKey(const Key('dailyExpandCompleted')));
+      await tester.tap(find.byKey(const Key('dailyExpandCompleted')));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã hoàn thành 1'), findsOneWidget);
+      expect(find.text('Bài tiếp theo 8'), findsNothing);
+      expect(find.byKey(const Key('dailyCollapseCompleted')), findsOneWidget);
+      expect(find.byKey(const Key('dailyExpandSkeleton')), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const Key('dailyExpandSkeleton')));
+      await tester.tap(find.byKey(const Key('dailyExpandSkeleton')));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã hoàn thành 1'), findsOneWidget);
+      expect(find.text('Bài tiếp theo 10'), findsOneWidget);
+      expect(find.byKey(const Key('dailyCollapseSteps')), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const Key('dailyCollapseCompleted')));
+      await tester.tap(find.byKey(const Key('dailyCollapseCompleted')));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã hoàn thành 1'), findsNothing);
+      expect(find.text('Bài tiếp theo 10'), findsOneWidget);
+      expect(find.byKey(const Key('dailyExpandCompleted')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      learning.dispose();
+      daily.dispose();
+    },
+  );
 
   test(
     'one conflicted receipt cannot quarantine valid receipts in its batch',
