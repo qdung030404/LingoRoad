@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -273,6 +274,35 @@ void main() {
         final t2 = _jwtWithExp(now.add(const Duration(minutes: 60)));
         gates.removeAt(0).complete(t2);
         expect(await Future.wait([forced, joined]), [t2, t2]);
+      },
+    );
+
+    test(
+      'maps deleted Firebase user error during token refresh to 401 unauthorized and clears cache',
+      () async {
+        final now = DateTime.utc(2026, 11, 28, 12, 0, 0);
+        var callCount = 0;
+        final identity = FirebaseIdentity(
+          now: () => now,
+          uidReader: () => 'uid-deleted',
+          tokenFetcher: (forceRefresh) async {
+            callCount++;
+            if (!forceRefresh && callCount == 1) {
+              return _jwtWithExp(now.add(const Duration(minutes: 30)));
+            }
+            throw FirebaseAuthException(code: 'user-not-found');
+          },
+        );
+
+        expect(await identity.idToken(), isNotEmpty);
+        await expectLater(
+          identity.idToken(forceRefresh: true),
+          throwsA(
+            isA<ApiFailure>()
+                .having((e) => e.unauthorized, 'unauthorized', isTrue)
+                .having((e) => e.code, 'code', 'user-not-found'),
+          ),
+        );
       },
     );
   });

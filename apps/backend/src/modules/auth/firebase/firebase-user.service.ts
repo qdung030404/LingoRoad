@@ -1,8 +1,8 @@
-import { ConflictException, ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, Logger, Optional, UnauthorizedException } from '@nestjs/common';
 import { DecodedIdToken } from 'firebase-admin/auth';
 import { AuthProvider, CefrLevel, Prisma, User, UserRole, UserStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { maskEmail } from './firebase-token.service';
+import { FirebaseTokenService, maskEmail } from './firebase-token.service';
 
 export interface FirebaseUserPrincipal {
   sub: string;
@@ -30,7 +30,10 @@ export class FirebaseUserService {
   private readonly userCache = new Map<string, CachedUserEntry>();
   private readonly uidByUserId = new Map<string, string>();
 
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly firebase?: FirebaseTokenService,
+  ) {
     this.registerPrismaInvalidationHook();
   }
 
@@ -144,7 +147,7 @@ export class FirebaseUserService {
     return needsProviderSync || needsAvatarSync;
   }
 
-  async resolve(token: DecodedIdToken): Promise<FirebaseUserPrincipal> {
+  async resolve(token: DecodedIdToken, rawToken?: string): Promise<FirebaseUserPrincipal> {
     const uid = token.uid?.trim();
     const rawEmail = token.email?.trim();
     if (!uid || !rawEmail) {
@@ -185,6 +188,11 @@ export class FirebaseUserService {
     let user = await this.prisma.user.findUnique({ where: { firebaseUid: uid } });
     const existingUser = user !== null;
     if (!user) {
+      if (this.firebase?.enabled && rawToken) {
+        // Confirm the Firebase identity still exists and is unrevoked before
+        // auto-provisioning, preventing a stale JWT from resurrecting a deleted user.
+        await this.firebase.verify(rawToken, true);
+      }
       this.logger.debug(`Chưa có user với firebaseUid: ${uid}. Đang tạo mới user trong DB...`);
       try {
         user = await this.prisma.user.create({

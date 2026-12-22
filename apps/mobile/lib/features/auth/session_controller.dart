@@ -322,6 +322,7 @@ class SessionController extends ChangeNotifier {
             } else {
               stage = SessionStage.signedOut;
               notifyListeners();
+              unawaited(api.clearSession().catchError((Object _) {}));
             }
             return;
           }
@@ -334,6 +335,7 @@ class SessionController extends ChangeNotifier {
           if (uid == null) {
             stage = SessionStage.signedOut;
             notifyListeners();
+            unawaited(api.clearSession().catchError((Object _) {}));
           } else {
             unawaited(initialize());
           }

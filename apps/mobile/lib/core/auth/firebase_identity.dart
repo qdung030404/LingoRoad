@@ -258,15 +258,48 @@ class FirebaseIdentity implements AuthIdentity {
     });
   }
 
+  Never _throwSessionUnauthorized(FirebaseAuthException e) {
+    _invalidateCachedTokenValue();
+    throw ApiFailure(
+      AppLocalizations.current.tr(L10nKeys.errorsApiUnauthorized),
+      status: 401,
+      code: e.code,
+      l10nKey: L10nKeys.errorsApiUnauthorized,
+    );
+  }
+
   Future<String?> _fetchAndCacheToken({
     required bool forceRefresh,
     required int sessionEpoch,
     required int refreshSeq,
   }) async {
     final fetcher = tokenFetcher;
-    final token = fetcher != null
-        ? await fetcher(forceRefresh)
-        : await _run((auth) async => auth.currentUser?.getIdToken(forceRefresh));
+    final String? token;
+    try {
+      token = fetcher != null
+          ? await fetcher(forceRefresh)
+          : await _run((auth) async {
+              try {
+                return await auth.currentUser?.getIdToken(forceRefresh);
+              } on FirebaseAuthException catch (e) {
+                if (e.code == 'user-not-found' ||
+                    e.code == 'user-disabled' ||
+                    e.code == 'user-token-expired' ||
+                    e.code == 'invalid-user-token') {
+                  _throwSessionUnauthorized(e);
+                }
+                rethrow;
+              }
+            });
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found' ||
+          e.code == 'user-disabled' ||
+          e.code == 'user-token-expired' ||
+          e.code == 'invalid-user-token') {
+        _throwSessionUnauthorized(e);
+      }
+      rethrow;
+    }
     if (sessionEpoch != _sessionEpoch) {
       return null;
     }

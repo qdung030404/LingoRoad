@@ -31,7 +31,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     if (!match || match[1].length > 4096) {
       throw new UnauthorizedException({ code: 'AUTH_UNAUTHORIZED', message: 'Yêu cầu Bearer token hợp lệ.' });
     }
-    req.user = await this.users.resolve(await this.firebase.verify(match[1]));
+    req.user = await this.users.resolve(await this.firebase.verify(match[1]), match[1]);
     return true;
   }
 
