@@ -16,11 +16,13 @@ class ConversationResultPage extends StatefulWidget {
     required this.controller,
     required this.conversation,
     required this.audio,
+    this.onAssessmentUpdated,
   });
 
   final SpeakingController controller;
   final Json conversation;
   final ConversationAudio audio;
+  final ValueChanged<Json>? onAssessmentUpdated;
 
   @override
   State<ConversationResultPage> createState() => _ConversationResultPageState();
@@ -101,6 +103,7 @@ class _ConversationResultPageState extends State<ConversationResultPage> {
         fullPage: true,
         reviewRecording: recording,
         onAudioConsumed: widget.audio.releaseCapture,
+        onAssessmentUpdated: widget.onAssessmentUpdated,
       ),
     ),
     bottomNavigationBar: SafeArea(

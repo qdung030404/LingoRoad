@@ -88,7 +88,7 @@ extension _VoiceConversationViews on _VoiceConversationPageState {
                   ? () => showRoleplayTasksSheet(
                       context,
                       tasks: _roleplayTasks,
-                      completedIds: completedTaskIds,
+                      completedTasks: completedTasks,
                     )
                   : null,
               onOpenSupport: () => showRoleplaySupportSheet(

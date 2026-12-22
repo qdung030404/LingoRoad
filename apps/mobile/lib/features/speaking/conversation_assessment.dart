@@ -33,6 +33,7 @@ class ConversationAssessment extends StatefulWidget {
     this.fullPage = false,
     this.resultHeader,
     this.resultFooter,
+    this.onAssessmentUpdated,
   });
   final SpeakingController controller;
   final Json conversation;
@@ -43,6 +44,7 @@ class ConversationAssessment extends StatefulWidget {
   final bool autoStart;
   final bool fullPage;
   final Widget? resultHeader, resultFooter;
+  final ValueChanged<Json>? onAssessmentUpdated;
   @override
   State<ConversationAssessment> createState() => _ConversationAssessmentState();
 }
@@ -116,6 +118,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
         row = updated;
         error = null;
       });
+      widget.onAssessmentUpdated?.call(updated);
       nextPollSeconds = 2;
       shouldPoll = processing;
       if (!processing && row['assessment'] != null) {
@@ -171,6 +174,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
           : current;
       if (!mounted || !widget.controller.active) return;
       setState(() => row = updated);
+      widget.onAssessmentUpdated?.call(updated);
       if (processing) {
         schedulePoll();
       } else if (row['assessment'] != null) {
@@ -203,6 +207,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
           .retryConversationContent(row['id'] as String);
       if (!mounted || !widget.controller.active) return;
       setState(() => row = updated);
+      widget.onAssessmentUpdated?.call(updated);
       if (processing) schedulePoll();
     } catch (_) {
       if (mounted) {
@@ -235,6 +240,7 @@ class _ConversationAssessmentState extends State<ConversationAssessment> {
           );
       if (!mounted || !widget.controller.active) return;
       setState(() => row = updated);
+      widget.onAssessmentUpdated?.call(updated);
       if (processing) {
         nextPollSeconds = 2;
         schedulePoll();

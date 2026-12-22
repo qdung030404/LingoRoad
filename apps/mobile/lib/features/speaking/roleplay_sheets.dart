@@ -153,7 +153,7 @@ Future<void> showRoleplaySupportSheet(
 Future<void> showRoleplayTasksSheet(
   BuildContext context, {
   required List<Json> tasks,
-  required Set<String> completedIds,
+  required ValueListenable<Set<String>> completedTasks,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -162,72 +162,75 @@ Future<void> showRoleplayTasksSheet(
   shape: const RoundedRectangleBorder(
     borderRadius: AppRadius.topLg,
   ),
-  builder: (sheetContext) => ConstrainedBox(
-    constraints: BoxConstraints(
-      maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.82,
-    ),
-    child: Padding(
-      padding: AppSpacing.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.s12,
-        AppSpacing.md,
-        AppSpacing.lg,
+  builder: (sheetContext) => ValueListenableBuilder<Set<String>>(
+    valueListenable: completedTasks,
+    builder: (context, completedIds, _) => ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.82,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.task_alt_rounded,
-                size: 20,
-                color: AppColors.primary700,
-              ),
-              AppSpacing.gapW8,
-              Expanded(
-                child: Text(
-                  context.tr(
-                    'speaking.roleplay.callTasksTitle',
-                    args: <String, Object?>{
-                      'done': completedIds.length,
-                      'total': tasks.length,
-                    },
-                  ),
-                  style: designHeading(17),
+      child: Padding(
+        padding: AppSpacing.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.s12,
+          AppSpacing.md,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.task_alt_rounded,
+                  size: 20,
+                  color: AppColors.primary700,
                 ),
-              ),
-              IconButton(
-                tooltip: context.tr('common.actions.close'),
-                onPressed: () => Navigator.of(sheetContext).pop(),
-                icon: const Icon(Icons.close_rounded),
-              ),
-            ],
-          ),
-          AppSpacing.gapH8,
-          Flexible(
-            child: SingleChildScrollView(
-              child: FigmaCard(
-                padding: AppSpacing.zero,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < tasks.length; i++) ...[
-                      if (i > 0)
-                        const Divider(height: 1, color: AppColors.grey100),
-                      RoleplayTaskTile(
-                        task: tasks[i],
-                        completed: completedIds.contains(
-                          tasks[i]['id']?.toString(),
+                AppSpacing.gapW8,
+                Expanded(
+                  child: Text(
+                    context.tr(
+                      'speaking.roleplay.callTasksTitle',
+                      args: <String, Object?>{
+                        'done': completedIds.length,
+                        'total': tasks.length,
+                      },
+                    ),
+                    style: designHeading(17),
+                  ),
+                ),
+                IconButton(
+                  tooltip: context.tr('common.actions.close'),
+                  onPressed: () => Navigator.of(sheetContext).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            AppSpacing.gapH8,
+            Flexible(
+              child: SingleChildScrollView(
+                child: FigmaCard(
+                  padding: AppSpacing.zero,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < tasks.length; i++) ...[
+                        if (i > 0)
+                          const Divider(height: 1, color: AppColors.grey100),
+                        RoleplayTaskTile(
+                          task: tasks[i],
+                          completed: completedIds.contains(
+                            tasks[i]['id']?.toString(),
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   ),

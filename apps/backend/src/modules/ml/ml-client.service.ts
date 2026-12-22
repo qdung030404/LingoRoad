@@ -219,15 +219,19 @@ export class MlClientService {
     situation: string,
     tasks: { id: string; titleVi?: string; titleEn?: string; criteriaEn: string }[],
     turns: { itemId?: string; role: string; transcript: string }[],
-  ): Promise<{ completedTaskIds: string[] }> {
+  ): Promise<{ completedTaskIds: string[]; status?: string; taskResults?: unknown[] }> {
     const response = await firstValueFrom(this.httpService.post(
       `${this.baseUrl}/speech/roleplay/check-tasks`,
       { situation, tasks, turns },
-      { headers: this.getHeaders(), timeout: 10000, maxRedirects: 0 }));
+      { headers: this.getHeaders(), timeout: 15000, maxRedirects: 0 }));
     const ids = Array.isArray(response.data?.completedTaskIds)
       ? response.data.completedTaskIds.filter((id: unknown): id is string => typeof id === 'string')
       : [];
-    return { completedTaskIds: ids };
+    return {
+      completedTaskIds: ids,
+      status: typeof response.data?.status === 'string' ? response.data.status : undefined,
+      taskResults: Array.isArray(response.data?.taskResults) ? response.data.taskResults : undefined,
+    };
   }
 
   async generateRoleplayScenario(payload: {

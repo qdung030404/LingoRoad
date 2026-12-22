@@ -215,9 +215,8 @@ export class VoiceConversationsService implements OnApplicationBootstrap, OnModu
     const snapshot = row.topicSnapshot as Record<string, any>;
     const topic = snapshot.text;
     const roleplay = snapshot?.conversationKind === 'ROLEPLAY' && snapshot.roleplay ? snapshot.roleplay : undefined;
-    const liveCompleted = Array.isArray(snapshot?.completedTaskIds) ? snapshot.completedTaskIds : [];
     void this.processAssessment(id, userId, topic, turns, audio, segments,
-      { ...previous, segmentHash }, assessmentStartedAt, retryPronunciation, roleplay, liveCompleted).catch(() => {
+      { ...previous, segmentHash }, assessmentStartedAt, retryPronunciation, roleplay, snapshot).catch(() => {
       this.logger.warn(JSON.stringify({ event: 'conversation_assessment_save_failed', conversationId: id }));
     });
     return this.detail(userId, id);
@@ -241,15 +240,14 @@ export class VoiceConversationsService implements OnApplicationBootstrap, OnModu
     const turns = row.turns.map(turn => ({ itemId: turn.providerItemId, role: turn.role, transcript: turn.transcript }));
     const snapshot = row.topicSnapshot as Record<string, any>;
     const roleplay = snapshot?.conversationKind === 'ROLEPLAY' && snapshot.roleplay ? snapshot.roleplay : undefined;
-    const liveCompleted = Array.isArray(snapshot?.completedTaskIds) ? snapshot.completedTaskIds : [];
-    void this.processAssessment(id, userId, snapshot.text, turns, undefined, [], previous, assessmentStartedAt, false, roleplay, liveCompleted)
+    void this.processAssessment(id, userId, snapshot.text, turns, undefined, [], previous, assessmentStartedAt, false, roleplay, snapshot)
       .catch(() => this.logger.warn(JSON.stringify({ event: 'conversation_content_save_failed', conversationId: id })));
     return this.detail(userId, id);
   }
 
   private async processAssessment(id: string, userId: string, topic: string,
     turns: ConversationTurn[], audio: Buffer | undefined, segments: AudioSegment[], previous: StoredConversationAssessment, assessmentStartedAt: Date,
-    pronunciationRetry = false, roleplay?: Record<string, unknown>, liveCompletedTaskIds?: readonly string[]) {
+    pronunciationRetry = false, roleplay?: Record<string, unknown>, topicSnapshot?: Record<string, any>) {
     return processConversationAssessment({
       prisma: this.prisma,
       ml: this.ml,
@@ -265,7 +263,7 @@ export class VoiceConversationsService implements OnApplicationBootstrap, OnModu
       assessmentStartedAt,
       pronunciationRetry,
       roleplay,
-      liveCompletedTaskIds,
+      topicSnapshot,
     });
   }
 

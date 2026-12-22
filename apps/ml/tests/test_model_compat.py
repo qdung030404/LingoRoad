@@ -80,7 +80,9 @@ def test_speech_content_omits_temperature_for_gpt5(monkeypatch):
     assert "temperature" not in eval_calls[0]
     assert "max_tokens" not in eval_calls[0]
 
-    task_client, task_calls = _recording_client({"completedTaskIds": ["task-1"]})
+    task_client, task_calls = _recording_client({"taskResults": [
+        {"id": "task-1", "completed": True, "quote": "Can I have a black coffee, please?", "feedbackVi": "Bạn đã gọi cà phê."}
+    ]})
     monkeypatch.setattr(content, "_client", lambda: task_client)
     task_res = content.check_roleplay_tasks(
         "At a cafe",
