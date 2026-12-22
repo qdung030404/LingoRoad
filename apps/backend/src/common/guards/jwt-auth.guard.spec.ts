@@ -21,6 +21,7 @@ describe('Firebase protected routes', () => {
     const req = { headers: { authorization: 'Bearer verified-token' }, user: undefined };
     verify.mockResolvedValue({ uid: 'uid' }); resolve.mockResolvedValue({ sub: 'uuid', role: 'LEARNER' });
     await expect(guard.canActivate(context(req))).resolves.toBe(true);
+    expect(resolve).toHaveBeenCalledWith({ uid: 'uid' }, 'verified-token');
     expect(req.user).toEqual({ sub: 'uuid', role: 'LEARNER' });
   });
   it('rejects tokens exceeding 4096 characters to prevent DoS', async () => {

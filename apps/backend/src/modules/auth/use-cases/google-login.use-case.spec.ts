@@ -35,7 +35,7 @@ describe('Google login uses the shared Firebase session', () => {
       user: { id: 'internal-uuid', email: token.email, provider: 'GOOGLE' },
     });
     expect(verifier.verifyIdToken).toHaveBeenCalledWith('firebase-id-token');
-    expect(users.resolve).toHaveBeenCalledWith(token);
+    expect(users.resolve).toHaveBeenCalledWith(token, 'firebase-id-token');
     expect(profile.get).toHaveBeenCalledWith('internal-uuid');
   });
 

@@ -2,6 +2,7 @@ import { ConflictException, ForbiddenException, UnauthorizedException } from '@n
 import { AuthProvider, CefrLevel, Prisma, UserRole, UserStatus } from '@prisma/client';
 import { DecodedIdToken } from 'firebase-admin/auth';
 import { PrismaService } from '../../prisma/prisma.service';
+import { FirebaseTokenService } from './firebase-token.service';
 import { FirebaseUserService } from './firebase-user.service';
 
 describe('Firebase account ownership', () => {
@@ -307,5 +308,29 @@ describe('Firebase account ownership', () => {
       email: 'u0@example.com',
     } as unknown as DecodedIdToken);
     expect(prisma.user.findUnique).toHaveBeenCalledTimes(1002);
+  });
+
+  it('verifies revocation/existence before auto-provisioning so stale JWTs cannot resurrect deleted users', async () => {
+    const verify = jest.fn().mockRejectedValueOnce(
+      new UnauthorizedException({ code: 'AUTH_INVALID_TOKEN', message: 'Phiên đăng nhập hết hạn hoặc không hợp lệ.' }),
+    );
+    const guardedService = new FirebaseUserService(
+      prisma as unknown as PrismaService,
+      { enabled: true, verify } as unknown as FirebaseTokenService,
+    );
+    prisma.user.findUnique.mockResolvedValueOnce(null);
+
+    await expect(guardedService.resolve(token, 'stale-jwt-after-delete')).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+    expect(verify).toHaveBeenCalledWith('stale-jwt-after-delete', true);
+    expect(prisma.user.create).not.toHaveBeenCalled();
+
+    verify.mockResolvedValueOnce(token);
+    prisma.user.findUnique.mockResolvedValueOnce(null);
+    prisma.user.create.mockResolvedValueOnce(row);
+    await expect(guardedService.resolve(token, 'fresh-jwt')).resolves.toMatchObject({ sub: row.id });
+    expect(verify).toHaveBeenLastCalledWith('fresh-jwt', true);
+    expect(prisma.user.create).toHaveBeenCalledTimes(1);
   });
 });
