@@ -78,7 +78,8 @@ class DailyPlanCard extends StatefulWidget {
 class _DailyPlanCardState extends State<DailyPlanCard> {
   static const int _collapsedStepLimit = 3;
 
-  bool _expanded = false;
+  bool _expandedCompleted = false;
+  bool _expandedUpcoming = false;
 
   LearningController get learning => widget.learning;
   bool get showActivitySummary => widget.showActivitySummary;
@@ -177,20 +178,38 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
     ];
     final canCollapse =
         !showActivitySummary && allSteps.length > _collapsedStepLimit;
-    final isCollapsed = canCollapse && !_expanded;
     final activeStepIndex = allSteps.indexWhere(
       (step) => step.state == _TimelineStepState.active,
     );
-    // If completed lessons fill the preview, move its window to the next
-    // actionable step and use any remaining slots for nearby lessons.
-    final visibleStart =
-        isCollapsed && activeStepIndex >= _collapsedStepLimit
-        ? activeStepIndex.clamp(0, allSteps.length - _collapsedStepLimit)
-        : 0;
-    final visibleSteps = isCollapsed
-        ? allSteps.skip(visibleStart).take(_collapsedStepLimit).toList()
+    // Keep the next actionable step (or latest completed steps if all done)
+    // in the collapsed preview, splitting hidden completed vs upcoming steps.
+    final collapsedStart = !canCollapse
+        ? 0
+        : (activeStepIndex == -1
+              ? allSteps.length - _collapsedStepLimit
+              : (activeStepIndex >= _collapsedStepLimit
+                    ? activeStepIndex.clamp(
+                        0,
+                        allSteps.length - _collapsedStepLimit,
+                      )
+                    : 0));
+    final collapsedEnd = !canCollapse
+        ? allSteps.length
+        : (collapsedStart + _collapsedStepLimit).clamp(0, allSteps.length);
+    final topHiddenSteps = canCollapse && collapsedStart > 0
+        ? allSteps.sublist(0, collapsedStart)
+        : const <({_TimelineStepState state, Widget card})>[];
+    final middleSteps = canCollapse
+        ? allSteps.sublist(collapsedStart, collapsedEnd)
         : allSteps;
-    final hiddenCount = allSteps.length - visibleSteps.length;
+    final bottomHiddenSteps = canCollapse && collapsedEnd < allSteps.length
+        ? allSteps.sublist(collapsedEnd)
+        : const <({_TimelineStepState state, Widget card})>[];
+    final hiddenAboveCount = topHiddenSteps.length;
+    final hiddenBelowCount = bottomHiddenSteps.length;
+    final showTopExpand = canCollapse && !_expandedCompleted && hiddenAboveCount > 0;
+    final showBottomExpand =
+        canCollapse && !_expandedUpcoming && hiddenBelowCount > 0;
 
     final bool narrow = MediaQuery.sizeOf(context).width < 350;
     final double headerBadgeSize = narrow ? 36 : 40;
@@ -379,85 +398,118 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
             ],
           ],
           if (plan != null)
-            AnimatedSize(
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(milliseconds: 240),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              child: Column(
-                key: showActivitySummary
-                    ? null
-                    : const Key('dailyTaskProgress'),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < visibleSteps.length; i++)
-                    _DailyTimelineRow(
-                      stepNumber: visibleStart + i + 1,
-                      isFirst: i == 0,
-                      isLast: !isCollapsed && i == visibleSteps.length - 1,
-                      state: visibleSteps[i].state,
-                      child: visibleSteps[i].card,
-                    ),
-                  if (isCollapsed && hiddenCount > 0)
-                    _DailySkeletonStackRow(
-                      hiddenCount: hiddenCount,
-                      onExpand: () => setState(() => _expanded = true),
-                    ),
-                  if (canCollapse && _expanded)
-                    Padding(
-                      padding: AppSpacing.top12,
-                      child: Center(
-                        child: Material(
-                          color: AppColors.slate35,
-                          shape: StadiumBorder(
-                            side: AppBorders.side(AppColors.slate115),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            key: const Key('dailyCollapseSteps'),
-                            onTap: () => setState(() => _expanded = false),
-                            child: Padding(
-                              padding: AppSpacing.fromLTRB(14, 8, 10, 8),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    context.tr('learning.daily.collapseSteps'),
-                                    style: designText(
-                                      13.5,
-                                      weight: FontWeight.w700,
-                                      color: AppColors.slate600,
-                                    ),
-                                  ),
-                                  AppSpacing.gapW4,
-                                  const Icon(
-                                    Icons.keyboard_arrow_up_rounded,
-                                    size: 19,
-                                    color: AppColors.slate600,
-                                  ),
-                                ],
-                              ),
+            Column(
+              key: showActivitySummary
+                  ? null
+                  : const Key('dailyTaskProgress'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (canCollapse && hiddenAboveCount > 0) ...[
+                  _AnimatedTimelineControlSwitcher(
+                    child: showTopExpand
+                        ? _DailySkeletonStackRow(
+                            key: const ValueKey('dailyTopExpandControl'),
+                            placement: _DailySkeletonPlacement.top,
+                            buttonKey: const Key('dailyExpandCompleted'),
+                            hiddenCount: hiddenAboveCount,
+                            onExpand: () =>
+                                setState(() => _expandedCompleted = true),
+                          )
+                        : _DailyCollapseButton(
+                            key: const ValueKey('dailyTopCollapseControl'),
+                            buttonKey: const Key('dailyCollapseCompleted'),
+                            label: context.tr(
+                              'learning.daily.collapseCompleted',
                             ),
+                            icon: Icons.keyboard_arrow_down_rounded,
+                            padding: AppSpacing.only(bottom: 12),
+                            onTap: () =>
+                                setState(() => _expandedCompleted = false),
                           ),
-                        ),
-                      ),
+                  ),
+                  _AnimatedTimelineSection(
+                    expanded: _expandedCompleted,
+                    axisAlignment: 1.0,
+                    slideOffsetY: -0.04,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < topHiddenSteps.length; i++)
+                          _DailyTimelineRow(
+                            stepNumber: i + 1,
+                            isFirst: i == 0,
+                            isLast: false,
+                            state: topHiddenSteps[i].state,
+                            child: topHiddenSteps[i].card,
+                          ),
+                      ],
                     ),
-                  if ((plan['totalCount'] as num? ?? 0) == 0 && !showSrsStep)
-                    learningBody(
-                      context.tr('learning.daily.noMatchingLessons'),
-                      size: 14,
-                    ),
-                  if (showActivitySummary &&
-                      (plan['estimatedMinutes'] as num? ?? 0) < goal) ...[
-                    AppSpacing.gapH10,
-                    learningBody(
-                      context.tr('learning.daily.lessThanGoalHint'),
-                      size: 12,
-                    ),
-                  ],
+                  ),
                 ],
-              ),
+                for (var i = 0; i < middleSteps.length; i++)
+                  _DailyTimelineRow(
+                    stepNumber: collapsedStart + i + 1,
+                    isFirst: collapsedStart == 0 && i == 0,
+                    isLast:
+                        collapsedEnd == allSteps.length &&
+                        i == middleSteps.length - 1,
+                    state: middleSteps[i].state,
+                    child: middleSteps[i].card,
+                  ),
+                if (canCollapse && hiddenBelowCount > 0) ...[
+                  _AnimatedTimelineSection(
+                    expanded: _expandedUpcoming,
+                    axisAlignment: -1.0,
+                    slideOffsetY: -0.04,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < bottomHiddenSteps.length; i++)
+                          _DailyTimelineRow(
+                            stepNumber: collapsedEnd + i + 1,
+                            isFirst: false,
+                            isLast: i == bottomHiddenSteps.length - 1,
+                            state: bottomHiddenSteps[i].state,
+                            child: bottomHiddenSteps[i].card,
+                          ),
+                      ],
+                    ),
+                  ),
+                  _AnimatedTimelineControlSwitcher(
+                    child: showBottomExpand
+                        ? _DailySkeletonStackRow(
+                            key: const ValueKey('dailyBottomExpandControl'),
+                            placement: _DailySkeletonPlacement.bottom,
+                            buttonKey: const Key('dailyExpandSkeleton'),
+                            hiddenCount: hiddenBelowCount,
+                            onExpand: () =>
+                                setState(() => _expandedUpcoming = true),
+                          )
+                        : _DailyCollapseButton(
+                            key: const ValueKey('dailyBottomCollapseControl'),
+                            buttonKey: const Key('dailyCollapseSteps'),
+                            label: context.tr('learning.daily.collapseSteps'),
+                            icon: Icons.keyboard_arrow_up_rounded,
+                            padding: AppSpacing.top12,
+                            onTap: () =>
+                                setState(() => _expandedUpcoming = false),
+                          ),
+                  ),
+                ],
+                if ((plan['totalCount'] as num? ?? 0) == 0 && !showSrsStep)
+                  learningBody(
+                    context.tr('learning.daily.noMatchingLessons'),
+                    size: 14,
+                  ),
+                if (showActivitySummary &&
+                    (plan['estimatedMinutes'] as num? ?? 0) < goal) ...[
+                  AppSpacing.gapH10,
+                  learningBody(
+                    context.tr('learning.daily.lessThanGoalHint'),
+                    size: 12,
+                  ),
+                ],
+              ],
             ),
           if (showActivitySummary &&
               (learning.activity?.pendingSeconds ?? 0) > 0) ...[

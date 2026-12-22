@@ -179,18 +179,404 @@ class DailyStudyMinutesStrip extends StatelessWidget {
 
 enum _TimelineStepState { completed, active, upcoming }
 
+enum _DailySkeletonPlacement { top, bottom }
+
+class _AnimatedTimelineControlSwitcher extends StatelessWidget {
+  const _AnimatedTimelineControlSwitcher({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final Duration duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 240);
+    return AnimatedSize(
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.center,
+      child: AnimatedSwitcher(
+        duration: duration,
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.96, end: 1.0).animate(animation),
+            child: child,
+          ),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _AnimatedTimelineSection extends StatefulWidget {
+  const _AnimatedTimelineSection({
+    required this.expanded,
+    required this.axisAlignment,
+    required this.slideOffsetY,
+    required this.child,
+  });
+
+  final bool expanded;
+  final double axisAlignment;
+  final double slideOffsetY;
+  final Widget child;
+
+  @override
+  State<_AnimatedTimelineSection> createState() =>
+      _AnimatedTimelineSectionState();
+}
+
+class _AnimatedTimelineSectionState extends State<_AnimatedTimelineSection>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<double> _sizeAnim;
+  late final Animation<double> _fadeAnim;
+  late final Animation<Offset> _slideAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      value: widget.expanded ? 1.0 : 0.0,
+      duration: const Duration(milliseconds: 300),
+      reverseDuration: const Duration(milliseconds: 240),
+    );
+    _sizeAnim = CurvedAnimation(
+      parent: _ctrl,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    _fadeAnim = CurvedAnimation(
+      parent: _ctrl,
+      curve: const Interval(0.15, 1.0, curve: Curves.easeOut),
+      reverseCurve: const Interval(0.0, 0.85, curve: Curves.easeIn),
+    );
+    _slideAnim = Tween<Offset>(
+      begin: Offset(0, widget.slideOffsetY),
+      end: Offset.zero,
+    ).animate(_sizeAnim);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _ctrl.duration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 300);
+    _ctrl.reverseDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 240);
+  }
+
+  @override
+  void didUpdateWidget(covariant _AnimatedTimelineSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.expanded != oldWidget.expanded) {
+      if (widget.expanded) {
+        _ctrl.forward();
+      } else {
+        _ctrl.reverse();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _ctrl,
+      child: widget.child,
+      builder: (context, child) {
+        if (_ctrl.isDismissed) return const SizedBox.shrink();
+        return ClipRect(
+          child: Align(
+            alignment: Alignment(0, widget.axisAlignment),
+            heightFactor: _sizeAnim.value.clamp(0.0, 1.0),
+            child: FadeTransition(
+              opacity: _fadeAnim,
+              child: SlideTransition(
+                position: _slideAnim,
+                child: child,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DailyCollapseButton extends StatelessWidget {
+  const _DailyCollapseButton({
+    super.key,
+    required this.buttonKey,
+    required this.label,
+    required this.icon,
+    required this.padding,
+    required this.onTap,
+  });
+
+  final Key buttonKey;
+  final String label;
+  final IconData icon;
+  final EdgeInsetsGeometry padding;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: padding,
+      child: Center(
+        child: Material(
+          color: AppColors.slate35,
+          shape: StadiumBorder(
+            side: AppBorders.side(AppColors.slate115),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: buttonKey,
+            onTap: onTap,
+            child: Padding(
+              padding: AppSpacing.fromLTRB(14, 8, 10, 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: designText(
+                        13.5,
+                        weight: FontWeight.w700,
+                        color: AppColors.slate600,
+                      ),
+                    ),
+                  ),
+                  AppSpacing.gapW4,
+                  Icon(
+                    icon,
+                    size: 19,
+                    color: AppColors.slate600,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _DailySkeletonStackRow extends StatelessWidget {
   const _DailySkeletonStackRow({
+    super.key,
     required this.hiddenCount,
     required this.onExpand,
+    required this.buttonKey,
+    this.placement = _DailySkeletonPlacement.bottom,
   });
 
   final int hiddenCount;
   final VoidCallback onExpand;
+  final Key buttonKey;
+  final _DailySkeletonPlacement placement;
+
+  Widget _buildStackedLip({
+    required EdgeInsetsGeometry padding,
+    required double height,
+    required Color color,
+    required BorderSide side,
+    required Radius radius,
+    required bool isTop,
+  }) {
+    return Padding(
+      padding: padding,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: isTop
+              ? BorderRadius.vertical(top: radius)
+              : BorderRadius.vertical(bottom: radius),
+          border: Border(
+            left: side,
+            right: side,
+            top: isTop ? side : BorderSide.none,
+            bottom: isTop ? BorderSide.none : side,
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     const lineColor = AppColors.grey100;
+    final bool isTop = placement == _DailySkeletonPlacement.top;
+    final double maxPillWidth = MediaQuery.sizeOf(context).width < 350
+        ? 148.0
+        : 190.0;
+    final String semanticsKey = isTop
+        ? 'learning.daily.showCompletedSemantics'
+        : 'learning.daily.showMoreSemantics';
+    final String buttonLabelKey = isTop
+        ? 'learning.daily.showCompleted'
+        : 'learning.daily.showMore';
+    final IconData arrowIcon = isTop
+        ? Icons.keyboard_arrow_up_rounded
+        : Icons.keyboard_arrow_down_rounded;
+
+    final List<Widget> stackedLips = [
+      if (hiddenCount >= 2)
+        _buildStackedLip(
+          padding: AppSpacing.symmetric(horizontal: 9),
+          height: 6,
+          color: AppColors.slate30,
+          side: AppBorders.subtleSide,
+          radius: AppRadius.cardSmPoint,
+          isTop: isTop,
+        ),
+      if (hiddenCount >= 3)
+        _buildStackedLip(
+          padding: AppSpacing.horizontal18,
+          height: 5,
+          color: AppColors.slate15,
+          side: AppBorders.side(AppColors.slate70),
+          radius: AppRadius.smPoint,
+          isTop: isTop,
+        ),
+    ];
+
+    final Widget mainCard = Material(
+      color: AppColors.grey5,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.cardRadius,
+        side: AppBorders.side(AppColors.slate115, width: 1.2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: buttonKey,
+        onTap: onExpand,
+        child: Padding(
+          padding: AppSpacing.symmetric(horizontal: 14, vertical: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: 0.84,
+                      child: Container(
+                        height: 11.5,
+                        decoration: BoxDecoration(
+                          borderRadius: AppRadius.xsRadius,
+                          gradient: const LinearGradient(
+                            colors: [
+                              AppColors.slate140,
+                              AppColors.slate60,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    AppSpacing.gapH8,
+                    Row(
+                      children: [
+                        Flexible(
+                          flex: 5,
+                          child: Container(
+                            height: 8.5,
+                            decoration: BoxDecoration(
+                              color: AppColors.slate95,
+                              borderRadius: AppRadius.badgeSmRadius,
+                            ),
+                          ),
+                        ),
+                        AppSpacing.gapW6,
+                        Flexible(
+                          flex: 3,
+                          child: Container(
+                            height: 8.5,
+                            decoration: BoxDecoration(
+                              color: AppColors.slate50,
+                              borderRadius: AppRadius.badgeSmRadius,
+                            ),
+                          ),
+                        ),
+                        const Spacer(flex: 3),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              AppSpacing.gapW10,
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxPillWidth),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    padding: AppSpacing.fromLTRB(11, 6, 6, 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.mint80,
+                      borderRadius: AppRadius.pill,
+                      border: AppBorders.solid(AppColors.mint205),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          context.tr(
+                            buttonLabelKey,
+                            args: <String, Object?>{'count': hiddenCount},
+                          ),
+                          maxLines: 1,
+                          softWrap: false,
+                          style:
+                              designText(
+                                13,
+                                weight: FontWeight.w700,
+                                color: AppColors.primary700,
+                                height: 1.15,
+                              ).copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                        AppSpacing.gapW2,
+                        Icon(
+                          arrowIcon,
+                          size: 18,
+                          color: AppColors.primary700,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -199,10 +585,27 @@ class _DailySkeletonStackRow extends StatelessWidget {
             width: 42,
             child: Column(
               children: [
-                SizedBox(
-                  height: 5,
-                  child: Center(child: Container(width: 2, color: lineColor)),
-                ),
+                if (isTop)
+                  SizedBox(
+                    height: 14,
+                    child: Center(
+                      child: Container(
+                        width: 2,
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [AppColors.grey100Alpha00, lineColor],
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  SizedBox(
+                    height: 5,
+                    child: Center(child: Container(width: 2, color: lineColor)),
+                  ),
                 SizedBox(
                   width: 42,
                   height: 42,
@@ -240,182 +643,49 @@ class _DailySkeletonStackRow extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: Container(
-                      width: 2,
-                      height: 14,
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [lineColor, AppColors.grey100Alpha00],
+                  child: isTop
+                      ? Center(child: Container(width: 2, color: lineColor))
+                      : Align(
+                          alignment: Alignment.topCenter,
+                          child: Container(
+                            width: 2,
+                            height: 14,
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [lineColor, AppColors.grey100Alpha00],
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
                 ),
               ],
             ),
           ),
           AppSpacing.gapW12,
           Expanded(
-            child: Semantics(
-              button: true,
-              label: context.tr(
-                'learning.daily.showMoreSemantics',
-                args: <String, Object?>{'count': hiddenCount},
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Material(
-                    color: AppColors.grey5,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppRadius.cardRadius,
-                      side: AppBorders.side(AppColors.slate115, width: 1.2),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      key: const Key('dailyExpandSkeleton'),
-                      onTap: onExpand,
-                      child: Padding(
-                        padding: AppSpacing.symmetric(horizontal: 14, vertical: 14),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  FractionallySizedBox(
-                                    alignment: Alignment.centerLeft,
-                                    widthFactor: 0.84,
-                                    child: Container(
-                                      height: 11.5,
-                                      decoration: BoxDecoration(
-                                        borderRadius: AppRadius.xsRadius,
-                                        gradient: const LinearGradient(
-                                          colors: [
-                                            AppColors.slate140,
-                                            AppColors.slate60,
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  AppSpacing.gapH8,
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        flex: 5,
-                                        child: Container(
-                                          height: 8.5,
-                                          decoration: BoxDecoration(
-                                            color: AppColors.slate95,
-                                            borderRadius: AppRadius.badgeSmRadius,
-                                          ),
-                                        ),
-                                      ),
-                                      AppSpacing.gapW6,
-                                      Flexible(
-                                        flex: 3,
-                                        child: Container(
-                                          height: 8.5,
-                                          decoration: BoxDecoration(
-                                            color: AppColors.slate50,
-                                            borderRadius: AppRadius.badgeSmRadius,
-                                          ),
-                                        ),
-                                      ),
-                                      const Spacer(flex: 3),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            AppSpacing.gapW10,
-                            Container(
-                              padding: AppSpacing.fromLTRB(11, 6, 6, 6),
-                              decoration: BoxDecoration(
-                                color: AppColors.mint80,
-                                borderRadius: AppRadius.pill,
-                                border: AppBorders.solid(AppColors.mint205),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    context.tr(
-                                      'learning.daily.showMore',
-                                      args: <String, Object?>{
-                                        'count': hiddenCount,
-                                      },
-                                    ),
-                                    style:
-                                        designText(
-                                          13,
-                                          weight: FontWeight.w700,
-                                          color: AppColors.primary700,
-                                          height: 1.15,
-                                        ).copyWith(
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                  ),
-                                  AppSpacing.gapW2,
-                                  const Icon(
-                                    Icons.keyboard_arrow_down_rounded,
-                                    size: 18,
-                                    color: AppColors.primary700,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (hiddenCount >= 2)
-                    Padding(
-                      padding: AppSpacing.symmetric(horizontal: 9),
-                      child: Container(
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: AppColors.slate30,
-                          borderRadius: BorderRadius.vertical(
-                            bottom: AppRadius.cardSmPoint,
-                          ),
-                          border: Border(
-                            left: AppBorders.subtleSide,
-                            right: AppBorders.subtleSide,
-                            bottom: AppBorders.subtleSide,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (hiddenCount >= 3)
-                    Padding(
-                      padding: AppSpacing.horizontal18,
-                      child: Container(
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: AppColors.slate15,
-                          borderRadius: BorderRadius.vertical(
-                            bottom: AppRadius.smPoint,
-                          ),
-                          border: Border(
-                            left: AppBorders.side(AppColors.slate70),
-                            right: AppBorders.side(AppColors.slate70),
-                            bottom: AppBorders.side(AppColors.slate70),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+            child: Padding(
+              padding: AppSpacing.only(bottom: isTop ? 10 : 0),
+              child: Semantics(
+                button: true,
+                label: context.tr(
+                  semanticsKey,
+                  args: <String, Object?>{'count': hiddenCount},
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (isTop) ...[
+                      ...stackedLips.reversed,
+                      mainCard,
+                    ] else ...[
+                      mainCard,
+                      ...stackedLips,
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
