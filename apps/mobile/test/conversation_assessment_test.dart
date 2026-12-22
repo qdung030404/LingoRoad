@@ -345,6 +345,7 @@ void main() {
     final back = find.byTooltip('Quay lại').last;
     await tester.tap(open);
     await tester.pumpAndSettle();
+    expect(find.text('Về trang chủ'), findsNothing);
     expect(tester.getCenter(back).dx, lessThan(tester.getCenter(save).dx));
     await tester.tap(back);
     await tester.pumpAndSettle();

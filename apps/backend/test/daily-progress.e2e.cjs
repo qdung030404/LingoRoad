@@ -235,9 +235,9 @@ describe('Daily plans and observed learning time', () => {
     const owner = await account();
     await preferences(owner, 20);
     const initial = await plan(owner);
-    const firstLesson = Object.values(lessons).find(row => row.id === initial.items[0].lessonId);
+    const firstLesson = await prisma.learningLesson.findUniqueOrThrow({ where: { id: initial.items[0].lessonId } });
     const done = await finish(owner, firstLesson, 0);
-    const activeLesson = Object.values(lessons).find(row => row.id === initial.items[1].lessonId);
+    const activeLesson = await prisma.learningLesson.findUniqueOrThrow({ where: { id: initial.items[1].lessonId } });
     const active = await start(owner, activeLesson);
     const frozen = await plan(owner);
     assert.equal(frozen.version, initial.version);
@@ -261,17 +261,24 @@ describe('Daily plans and observed learning time', () => {
     assert.equal((await api(owner, 'get', '/learning/preferences').expect(200)).body.data.dailyGoalMinutes, 20);
   });
 
-  it('keeps self-selected speaking practice out of the daily plan and removes legacy insertions', async () => {
+  it('recommends an A1 roleplay, keeps self-selected speaking out of the plan and removes legacy insertions', async () => {
     const owner = await account();
     await preferences(owner, 5, ['SPEAKING']);
     const firstTopic = await prisma.speakingPrompt.findFirst({
       where: { mode: 'TOPIC', published: true }, orderBy: { sortOrder: 'asc' },
     });
     const firstOrder = firstTopic?.sortOrder ?? 0;
-    const topics = ['Scheduled topic', 'Self-selected topic'].map((title, index) => ({
-      id: randomUUID(), code: `daily-${randomUUID()}`, title, text: title,
-      mode: 'TOPIC', sortOrder: firstOrder - 2 + index,
-    }));
+    const topics = [
+      {
+        id: randomUUID(), code: `roleplay-daily-${randomUUID()}`, title: 'Scheduled roleplay',
+        text: 'Meet a new friend', mode: 'TOPIC', sortOrder: firstOrder - 1,
+        preparation: { roleplay: { cefrLevel: 'A1' } },
+      },
+      {
+        id: randomUUID(), code: `daily-${randomUUID()}`, title: 'Self-selected topic',
+        text: 'Talk about your day', mode: 'TOPIC', sortOrder: firstOrder - 2,
+      },
+    ];
     const [scheduled, selfSelected] = topics;
     const home = async () => (await api(owner, 'get', '/learning/home').expect(200)).body.data;
     const converse = topic => prisma.voiceConversation.create({ data: {
@@ -282,9 +289,24 @@ describe('Daily plans and observed learning time', () => {
 
     await prisma.speakingPrompt.createMany({ data: topics });
     try {
+      const old = await plan(owner);
+      await prisma.learningDayPlan.update({
+        where: { id: old.id },
+        data: {
+          policyVersion: 'adaptive-v3',
+          items: [{
+            id: randomUUID(), lessonId: selfSelected.id, kind: 'SPEAKING',
+            title: selfSelected.title, estimatedMinutes: 5, reasonCode: 'NEW', reason: 'Chủ đề luyện nói',
+          }],
+        },
+      });
+      assert.equal((await home()).planStatus, 'stale');
       const initial = await plan(owner);
       const [scheduledItem] = initial.items;
       assert.deepEqual(initial.items.map(item => item.lessonId), [scheduled.id]);
+      assert.equal(scheduledItem.conversationKind, 'ROLEPLAY');
+      assert.equal(scheduledItem.cefrLevel, 'A1');
+      assert.equal(scheduledItem.code, scheduled.code);
 
       await converse(selfSelected);
       const refreshed = await plan(owner);
@@ -338,8 +360,13 @@ describe('Daily plans and observed learning time', () => {
     await prisma.learningAttempt.updateMany({ where: { id: { in: [weak.id, strong.id] } }, data: { submittedAt: yesterday } });
     await preferences(owner, 20, ['READING', 'GRAMMAR', 'VOCABULARY', 'LISTENING']);
     const selected = await plan(owner);
+    // The legacy five-question pronouns exercise and its linked quiz share a plan slot.
+    const linkedQuiz = lessons.GRAMMAR.code === 'grammar-pronouns-to-be'
+      ? await prisma.learningLesson.findFirst({ where: { code: 'qz-grammar-pronouns', published: true } })
+      : null;
+    const grammarPlanId = linkedQuiz?.id ?? lessons.GRAMMAR.id;
     const newIndex = selected.items.findIndex(row => row.reasonCode === 'NEW');
-    const reviewIndex = selected.items.findIndex(row => row.lessonId === lessons.GRAMMAR.id && row.reasonCode === 'REVIEW');
+    const reviewIndex = selected.items.findIndex(row => row.lessonId === grammarPlanId && row.reasonCode === 'REVIEW');
     assert.ok(newIndex >= 0 && reviewIndex > newIndex);
     assert.ok(!selected.items.some(row => row.lessonId === lessons.VOCABULARY.id && row.reasonCode === 'REVIEW'));
     const improved = await finish(owner, lessons.GRAMMAR, 5);
@@ -352,7 +379,7 @@ describe('Daily plans and observed learning time', () => {
     // Replanning retains an already completed item's original snapshot/reason.
     await preferences(owner, 120);
     const replanned = await plan(owner);
-    const grammarItems = replanned.items.filter(row => row.lessonId === lessons.GRAMMAR.id);
+    const grammarItems = replanned.items.filter(row => row.lessonId === grammarPlanId);
     assert.equal(grammarItems.length, 1);
     assert.equal(grammarItems[0].completed, true);
     assert.equal(grammarItems[0].id, selected.items[reviewIndex].id);

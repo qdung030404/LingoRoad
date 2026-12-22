@@ -81,18 +81,30 @@ Future<void> openSpeakingTopicFromPlan(
   required SpeakingController controller,
   required String topicId,
   required Widget Function() practicePage,
-}) => previewPush<void>(
-  context,
-  ConversationPreparation(
-    controller: controller,
-    topicId: topicId,
-    activities: (topic) => _TopicActivities(
+  Json? planItem,
+}) {
+  if (planItem != null && planItem['conversationKind'] == 'ROLEPLAY') {
+    return previewPush<void>(
+      context,
+      RoleplayBriefingPage(
+        controller: controller,
+        scenarioSummary: {...planItem, 'id': topicId},
+      ),
+    );
+  }
+  return previewPush<void>(
+    context,
+    ConversationPreparation(
       controller: controller,
-      topic: topic,
-      practicePage: practicePage,
+      topicId: topicId,
+      activities: (topic) => _TopicActivities(
+        controller: controller,
+        topic: topic,
+        practicePage: practicePage,
+      ),
     ),
-  ),
-);
+  );
+}
 
 class SpeakingTopicCatalogue extends StatefulWidget {
   const SpeakingTopicCatalogue({
@@ -237,6 +249,19 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
             ),
             AppSpacing.gapH10,
           ],
+          LayoutBuilder(
+            builder: (context, constraints) => _SpeakingRoleplayHeroCard(
+              key: const ValueKey('speaking-primary-ROLEPLAY'),
+              compact: constraints.maxWidth < 330,
+              onTap: ready
+                  ? () => previewPush(
+                      context,
+                      RoleplayCataloguePage(controller: controller),
+                    )
+                  : null,
+            ),
+          ),
+          AppSpacing.gapH24,
           FutureBuilder<Json>(
             future: topics,
             builder: (context, snapshot) {
@@ -381,12 +406,6 @@ class _SpeakingTopicCatalogueState extends State<SpeakingTopicCatalogue> {
           ),
           AppSpacing.gapH12,
           _SpeakingExtraBentoSection(
-            onOpenRoleplay: ready
-                ? () => previewPush(
-                    context,
-                    RoleplayCataloguePage(controller: controller),
-                  )
-                : null,
             onOpenPicture: ready
                 ? () => openExtra('PICTURE_DESCRIPTION')
                 : null,

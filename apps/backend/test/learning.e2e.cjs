@@ -533,7 +533,7 @@ describe('Persisted learning workflow', () => {
     const result = await completeWithScanningMistakes(owner, market);
     assert.equal(result.levelChange, null);
     const focused = (await send(owner, 'get', '/learning/plan/today').expect(200)).body.data.plan;
-    assert.equal(focused.policyVersion, 'adaptive-v3');
+    assert.equal(focused.policyVersion, 'adaptive-v4');
     assert.equal(focused.estimatedMinutes, 15);
     assert.equal(focused.completedCount, 2);
     assert.ok(focused.items.some(item => item.id === clubItem.id && item.completed));

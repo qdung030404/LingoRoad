@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mobile/core/api/api_client.dart';
 import 'package:mobile/features/auth/session_controller.dart';
+import 'package:mobile/features/learning/home_cache.dart';
 import 'package:mobile/features/learning/practice_pages.dart';
+import 'package:mobile/features/speaking/roleplay_pages.dart';
 import 'package:mobile/features/speaking/speaking_assessment.dart';
 import 'package:mobile/features/speaking/speaking_pages.dart';
 import 'package:mobile/main.dart';
@@ -39,7 +41,8 @@ class SpeakingAppApi extends FakeApi {
       throw StateError('An unconfirmed call must not be created.');
     }
     if (path.startsWith('/speaking/history') ||
-        path == '/speaking/conversations') {
+        path == '/speaking/conversations' ||
+        path.startsWith('/speaking/conversations?')) {
       historyRequests.add(path);
       return {'items': []};
     }
@@ -55,6 +58,22 @@ class SpeakingAppApi extends FakeApi {
       return {
         'items': [family],
         'enabled': liveEnabled,
+      };
+    }
+    if (path == '/speaking/conversations/roleplays') {
+      return {
+        'enabled': true,
+        'items': [
+          {
+            'id': 'rp-1',
+            'code': 'roleplay-1',
+            'title': 'Gặp một người bạn mới',
+            'cefrLevel': 'A1',
+            'totalTasks': 3,
+            'bestCompletedTasks': 0,
+            'attemptCount': 0,
+          },
+        ],
       };
     }
     if (path == '/speaking/conversations/topics/family') {
@@ -83,6 +102,30 @@ class SpeakingAppApi extends FakeApi {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('Home opens the recommended A1 roleplay briefing directly', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(393, 850));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final api = _RecommendedRoleplayApi();
+    await tester.pumpWidget(MyApp(session: SessionController(api)));
+    await tester.pumpAndSettle();
+    final planCard = find.byKey(const ValueKey('daily-plan-rp-1'));
+    await tester.ensureVisible(planCard);
+    await tester.pumpAndSettle();
+    expect(find.text('Luyện nói A1'), findsOneWidget);
+    expect(find.text('Bắt đầu nhập vai'), findsOneWidget);
+    await tester.tap(find.text('Bắt đầu nhập vai'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RoleplayBriefingPage), findsOneWidget);
+    expect(find.text('Gặp một người bạn mới'), findsOneWidget);
+    expect(find.text('Hỏi người bạn mới một câu hỏi'), findsOneWidget);
+    expect(find.text('Bắt đầu nhập vai'), findsOneWidget);
+    expect(api.roleplayDetailLoads, 1);
+    expect(api.detailLoads, 0);
+    expect(api.conversationCreates, 0);
+  });
 
   testWidgets(
     'the app opens reading and solo practice for the selected topic',
@@ -258,14 +301,35 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // Extra practice ("Luyện thêm") uses a 1+1+2 Bento layout with no right-side history icons.
+    // Roleplay is the primary entry; extra practice contains the other three modes.
     expect(find.byTooltip('Lịch sử nhập vai'), findsNothing);
     expect(find.byTooltip('Lịch sử · Miêu tả bức tranh'), findsNothing);
     expect(find.byTooltip('Lịch sử · Bộ câu đọc mở rộng'), findsNothing);
     expect(find.byTooltip('Lịch sử · Thử thách phát âm'), findsNothing);
-    final roleplayExtraFinder = find.byKey(
-      const ValueKey('speaking-extra-ROLEPLAY'),
+    final roleplayFinder = find.byKey(
+      const ValueKey('speaking-primary-ROLEPLAY'),
     );
+    expect(roleplayFinder.hitTestable(), findsOneWidget);
+    expect(find.text('Nhập vai tình huống'), findsOneWidget);
+    expect(find.byKey(const ValueKey('speaking-extra-ROLEPLAY')), findsNothing);
+    expect(
+      tester.getRect(roleplayFinder).bottom,
+      lessThan(tester.getTopLeft(find.text('Chủ đề luyện nói')).dy),
+    );
+    await tester.tap(roleplayFinder);
+    await tester.pumpAndSettle();
+    expect(find.text('Gặp một người bạn mới'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('roleplay-create-custom-card')),
+      findsOneWidget,
+    );
+    await checkHistory(
+      'Lịch sử nhập vai',
+      'Lịch sử nhập vai',
+      '/speaking/conversations?kind=ROLEPLAY',
+    );
+    await tester.tap(find.byTooltip('Quay lại'));
+    await tester.pumpAndSettle();
     final pictureExtraFinder = find.byKey(
       const ValueKey('speaking-extra-PICTURE_DESCRIPTION'),
     );
@@ -280,14 +344,14 @@ void main() {
       alignment: 0.35,
     );
     await tester.pumpAndSettle();
-    final roleplayExtraRect = tester.getRect(roleplayExtraFinder);
+    final roleplayRect = tester.getRect(roleplayFinder);
     final pictureExtraRect = tester.getRect(pictureExtraFinder);
     final readAloudExtraRect = tester.getRect(readAloudExtraFinder);
     final twisterExtraRect = tester.getRect(twisterExtraFinder);
-    expect(pictureExtraRect.left, closeTo(roleplayExtraRect.left, 0.5));
-    expect(pictureExtraRect.right, closeTo(roleplayExtraRect.right, 0.5));
-    expect(readAloudExtraRect.left, closeTo(roleplayExtraRect.left, 0.5));
-    expect(twisterExtraRect.right, closeTo(roleplayExtraRect.right, 0.5));
+    expect(pictureExtraRect.left, closeTo(roleplayRect.left, 0.5));
+    expect(pictureExtraRect.right, closeTo(roleplayRect.right, 0.5));
+    expect(readAloudExtraRect.left, closeTo(roleplayRect.left, 0.5));
+    expect(twisterExtraRect.right, closeTo(roleplayRect.right, 0.5));
     expect(readAloudExtraRect.top, closeTo(twisterExtraRect.top, 0.5));
     expect(readAloudExtraRect.height, closeTo(twisterExtraRect.height, 0.5));
     expect(twisterExtraRect.left - readAloudExtraRect.right, closeTo(10, 0.5));
@@ -476,7 +540,7 @@ void main() {
   );
 
   testWidgets(
-    'speaking extra Bento cards fit 320px viewport without overflow and keep >=48px touch targets',
+    'speaking primary and extra cards fit 320px viewport with >=48px touch targets',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(320, 820));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -498,7 +562,7 @@ void main() {
       await tester.pumpAndSettle();
 
       for (final keyName in const [
-        'speaking-extra-ROLEPLAY',
+        'speaking-primary-ROLEPLAY',
         'speaking-extra-PICTURE_DESCRIPTION',
         'speaking-extra-READ_ALOUD',
         'speaking-extra-TONGUE_TWISTER',
@@ -509,6 +573,89 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+}
+
+class _RecommendedRoleplayApi extends SpeakingAppApi {
+  int roleplayDetailLoads = 0;
+  @override
+  Future<Json> request(
+    String method,
+    String path, {
+    Json? data,
+    bool auth = true,
+    Duration? receiveTimeout,
+  }) async {
+    final date = homeLearningDate();
+    final plan = {
+      'id': 'plan-1',
+      'date': date,
+      'dailyGoalMinutes': 5,
+      'completedCount': 0,
+      'totalCount': 1,
+      'items': [
+        {
+          'id': 'slot-1',
+          'lessonId': 'rp-1',
+          'code': 'roleplay-1',
+          'kind': 'SPEAKING',
+          'conversationKind': 'ROLEPLAY',
+          'cefrLevel': 'A1',
+          'title': 'Gặp một người bạn mới',
+          'reasonCode': 'NEW',
+          'reason': 'Nhập vai tình huống',
+          'estimatedMinutes': 5,
+          'completed': false,
+        },
+      ],
+    };
+    if (path == '/learning/home') {
+      return {
+        'date': date,
+        'planStatus': 'ready',
+        'placementCefr': 'A1',
+        'plan': plan,
+        'preferences': {
+          'dailyGoalMinutes': 5,
+          'preferredKinds': ['SPEAKING'],
+        },
+        'today': {'date': date, 'dailyGoalMinutes': 5, 'activeSeconds': 0},
+        'days': [],
+        'totals': {'completedLessonCount': 0},
+        'continueLesson': null,
+      };
+    }
+    if (path == '/learning/plan/today') return {'plan': plan};
+    if (path == '/speaking/conversations/roleplays/rp-1') {
+      roleplayDetailLoads++;
+      return {
+        'id': 'rp-1',
+        'code': 'roleplay-1',
+        'title': 'Gặp một người bạn mới',
+        'text': 'Meet a new friend.',
+        'enabled': true,
+        'conversationKind': 'ROLEPLAY',
+        'cefrLevel': 'A1',
+        'roleplay': {
+          'situationVi': 'Làm quen với Maya tại một bữa tiệc.',
+          'goalVi': 'Trò chuyện với bạn mới.',
+          'tasks': [
+            {
+              'id': 'task-1',
+              'titleVi': 'Hỏi người bạn mới một câu hỏi',
+              'titleEn': 'Ask your new friend a question',
+            },
+          ],
+        },
+      };
+    }
+    return super.request(
+      method,
+      path,
+      data: data,
+      auth: auth,
+      receiveTimeout: receiveTimeout,
+    );
+  }
 }
 
 class _ManyTopicsSpeakingApi extends SpeakingAppApi {

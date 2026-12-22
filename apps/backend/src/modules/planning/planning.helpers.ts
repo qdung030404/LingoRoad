@@ -35,7 +35,7 @@ export type {
   ProgressUnitStatus,
 } from './planning-progress.helpers';
 
-export const CURRENT_PLAN_POLICY_VERSION = 'adaptive-v3';
+export const CURRENT_PLAN_POLICY_VERSION = 'adaptive-v4';
 
 export type PreferredSkill = LearningKind | 'SPEAKING' | 'WRITING';
 export type PlannedSpeakingTopic = {
@@ -44,6 +44,8 @@ export type PlannedSpeakingTopic = {
   title: string;
   text: string;
   sortOrder: number;
+  conversationKind?: 'ROLEPLAY';
+  cefrLevel?: CefrLevel;
 };
 export type PlannedWritingItem = {
   id: string;
@@ -58,6 +60,7 @@ export type SkillLevelChange = { kind: LearningKind; from: CefrLevel; to: CefrLe
 export type PlanItem = {
   id: string; lessonId: string; title: string; kind: PreferredSkill; estimatedMinutes: number;
   reasonCode: string; reason: string; focusSkillCode?: ReadingFocusCode; cefrLevel?: CefrLevel;
+  conversationKind?: 'ROLEPLAY'; code?: string;
 };
 
 /** Older plans assigned this reason to speaking topics added after practice. */
@@ -456,6 +459,9 @@ export function buildDailyRoadmapItems(
       estimatedMinutes: 5,
       reasonCode,
       reason,
+      ...(topic.conversationKind === 'ROLEPLAY'
+        ? { conversationKind: topic.conversationKind, code: topic.code, cefrLevel: topic.cefrLevel }
+        : {}),
     };
   };
 
@@ -501,7 +507,12 @@ export function buildDailyRoadmapItems(
           : completeLessonToday.has(prev.lessonId);
     if (isDone && !seenIds.has(prev.lessonId)) {
       seenIds.add(prev.lessonId);
-      selected.push(prev);
+      const roleplay = prev.kind === 'SPEAKING'
+        ? speakingTopics.find(topic => topic.id === prev.lessonId && topic.conversationKind === 'ROLEPLAY')
+        : undefined;
+      selected.push(roleplay && !prev.conversationKind
+        ? { ...prev, conversationKind: roleplay.conversationKind, code: roleplay.code, cefrLevel: roleplay.cefrLevel }
+        : prev);
     }
   }
   for (const lesson of lessons) {
@@ -595,14 +606,18 @@ export function buildDailyRoadmapItems(
   }
 
   if (speakingTopics.length > 0) {
-    const orderedTopics = [...speakingTopics].sort((a, b) => a.sortOrder - b.sortOrder || a.code.localeCompare(b.code));
+    const isA1Roleplay = (topic: PlannedSpeakingTopic) =>
+      topic.conversationKind === 'ROLEPLAY' && topic.cefrLevel === 'A1';
+    const orderedTopics = [...speakingTopics].sort((a, b) =>
+      Number(isA1Roleplay(b)) - Number(isA1Roleplay(a)) ||
+      a.sortOrder - b.sortOrder || a.code.localeCompare(b.code));
     const freshSpeaking = orderedTopics
       .filter(t => !completedSpeakingIdsToday.has(t.id) && !practicedSpeakingAt.has(t.id))
-      .map(t => makeSpeakingPlanItem(t, 'NEW', 'Chủ đề luyện nói'));
+      .map(t => makeSpeakingPlanItem(t, 'NEW', t.conversationKind === 'ROLEPLAY' ? 'Nhập vai tình huống' : 'Chủ đề luyện nói'));
     const rotateSpeaking = orderedTopics
       .filter(t => !completedSpeakingIdsToday.has(t.id) && practicedSpeakingAt.has(t.id))
       .sort((a, b) => (practicedSpeakingAt.get(a.id) ?? 0) - (practicedSpeakingAt.get(b.id) ?? 0) || a.sortOrder - b.sortOrder)
-      .map(t => makeSpeakingPlanItem(t, 'ROTATION', 'Luyện nói lại chủ đề'));
+      .map(t => makeSpeakingPlanItem(t, 'ROTATION', t.conversationKind === 'ROLEPLAY' ? 'Luyện lại tình huống nhập vai' : 'Luyện nói lại chủ đề'));
     candidatesBySkill.set('SPEAKING', [...freshSpeaking, ...rotateSpeaking]);
   } else {
     candidatesBySkill.set('SPEAKING', []);
