@@ -2,13 +2,11 @@ part of 'speaking_topic_catalogue.dart';
 
 class _SpeakingExtraBentoSection extends StatelessWidget {
   const _SpeakingExtraBentoSection({
-    required this.onOpenRoleplay,
     required this.onOpenPicture,
     required this.onOpenReadAloud,
     required this.onOpenTongueTwister,
   });
 
-  final VoidCallback? onOpenRoleplay;
   final VoidCallback? onOpenPicture;
   final VoidCallback? onOpenReadAloud;
   final VoidCallback? onOpenTongueTwister;
@@ -44,12 +42,6 @@ class _SpeakingExtraBentoSection extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _SpeakingRoleplayHeroCard(
-            key: const ValueKey('speaking-extra-ROLEPLAY'),
-            compact: compact,
-            onTap: onOpenRoleplay,
-          ),
-          AppSpacing.gapH10,
           _SpeakingPictureBentoCard(
             key: const ValueKey('speaking-extra-PICTURE_DESCRIPTION'),
             compact: compact,

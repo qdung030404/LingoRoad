@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/api/api_client.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_borders.dart';
 import '../../core/theme/app_colors.dart';
@@ -80,7 +81,7 @@ class HomeDashboard extends StatefulWidget {
   final int? vocabularyWordsCount;
   final int? dueVocabularyWordsCount;
   final Widget? vocabularySection;
-  final Future<void> Function(String topicId)? onOpenSpeakingTopic;
+  final Future<void> Function(Json item)? onOpenSpeakingTopic;
   final Future<void> Function(String itemId)? onOpenWritingItem;
   final LevelUpBannerInfo? levelUpBanner;
   final VoidCallback? onOpenLevelUp;

@@ -15,6 +15,7 @@ import {
 } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { mergePromptPreparationHelper } from '../speaking/voice-conversations-roleplay.helper';
 import {
   assemblePlanDto,
   buildSpeakingPracticeMaps,
@@ -135,9 +136,15 @@ export async function computeDailyPlanItemsHelper(params: {
     wantsSpeaking && db.speakingPrompt?.findMany
       ? db.speakingPrompt.findMany({
           where: { mode: 'TOPIC', published: true },
-          select: { id: true, code: true, title: true, text: true, sortOrder: true },
+          select: { id: true, code: true, title: true, text: true, sortOrder: true, preparation: true },
           orderBy: [{ sortOrder: 'asc' }, { code: 'asc' }],
-        })
+        }).then((prompts): PlannedSpeakingTopic[] => prompts.map(({ preparation, ...prompt }) => {
+          if (!prompt.code.startsWith('roleplay-')) return prompt;
+          const roleplay = mergePromptPreparationHelper(prompt.code, preparation).roleplay;
+          const cefrLevel = roleplay?.cefrLevel;
+          if (!cefrLevel || !Object.values(CefrLevel).includes(cefrLevel)) return prompt;
+          return { ...prompt, conversationKind: 'ROLEPLAY', cefrLevel };
+        }))
       : Promise.resolve([] as PlannedSpeakingTopic[]),
     wantsSpeaking && db.speakingSubmission?.findMany
       ? db.speakingSubmission.findMany({

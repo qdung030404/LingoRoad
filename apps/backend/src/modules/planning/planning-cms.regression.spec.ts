@@ -261,3 +261,61 @@ describe('Daily plan linked grammar quiz completion', () => {
     expect(result.continueLessonId).toBe('legacy');
   });
 });
+
+describe('Daily speaking roleplay recommendations', () => {
+  it('replaces a pending general topic with A1 roleplays and preserves completed scenario slots', async () => {
+    const now = new Date();
+    const ordinaryTopic = { id: 'topic', code: 'topic-1', title: 'Introduce yourself', text: 'Introduce yourself', sortOrder: 1, preparation: null };
+    const scenarios = [
+      { id: 'rp1', code: 'roleplay-1', title: 'Gặp một người bạn mới', sortOrder: 101 },
+      { id: 'rp2', code: 'roleplay-2', title: 'Tại một quán hamburger', sortOrder: 102 },
+      { id: 'rp3', code: 'roleplay-3', title: 'Shopping', sortOrder: 103 },
+      { id: 'rp4', code: 'roleplay-4', title: 'At a café', sortOrder: 104 },
+    ].map(scenario => ({ ...scenario, text: scenario.title, preparation: null }));
+    let plan = {
+      id: 'plan', userId: 'user', date: learningDate(now), policyVersion: CURRENT_PLAN_POLICY_VERSION,
+      preferencesVersion: 0, dailyGoalMinutes: 15, version: 0, updatedAt: now,
+      items: [{
+        id: 'old-slot', lessonId: ordinaryTopic.id, title: ordinaryTopic.title,
+        kind: 'SPEAKING', estimatedMinutes: 5, reasonCode: 'NEW', reason: 'Chủ đề luyện nói',
+      }],
+    };
+    const conversations: { topicId: string; endedAt: Date }[] = [];
+    let prompts = [ordinaryTopic, ...scenarios];
+    const db = {
+      $queryRaw: jest.fn(async () => []),
+      learningDayPlan: {
+        findUnique: jest.fn(async () => plan),
+        upsert: jest.fn(async ({ update }) => (plan = { ...plan, ...update, version: plan.version + 1 })),
+      },
+      userProfile: { findUnique: jest.fn(async () => ({ preferencesVersion: 0, dailyGoalMinutes: 15, preferredKinds: ['SPEAKING'] })) },
+      placementSession: { findFirst: jest.fn(async () => null) },
+      learningAttempt: { findMany: jest.fn(async () => []) },
+      learningLesson: { findMany: jest.fn(async () => []) },
+      speakingPrompt: { findMany: jest.fn(async () => prompts) },
+      voiceConversation: { findMany: jest.fn(async () => conversations) },
+    };
+    const prisma = { ...db, $transaction: async (fn: (tx: typeof db) => unknown) => fn(db) };
+    const service = new PlanningService(prisma as unknown as PrismaService);
+
+    const firstPlan = await service.today('user');
+    expect(firstPlan.plan?.items.map(item => item.lessonId)).toEqual(['rp1', 'rp2', 'rp4']);
+    expect(firstPlan.plan?.items[0]).toMatchObject({
+      kind: 'SPEAKING', conversationKind: 'ROLEPLAY', code: 'roleplay-1', cefrLevel: 'A1', completed: false,
+    });
+    expect(db.speakingPrompt.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { mode: 'TOPIC', published: true },
+    }));
+    const firstSlotId = firstPlan.plan?.items[0].id;
+    conversations.push({ topicId: 'rp1', endedAt: now });
+    const updatedPlan = await service.today('user');
+    expect(updatedPlan.plan?.items[0]).toMatchObject({ id: firstSlotId, lessonId: 'rp1', completed: true });
+    expect(updatedPlan.plan?.items.slice(1).map(item => item.lessonId)).toEqual(['rp2', 'rp4']);
+
+    // With no available roleplay catalogue, ordinary published speaking remains usable.
+    prompts = [ordinaryTopic];
+    conversations.length = 0;
+    const fallback = await service.today('user');
+    expect(fallback.plan?.items.map(item => item.lessonId)).toEqual(['topic']);
+  });
+});

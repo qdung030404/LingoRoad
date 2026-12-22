@@ -94,7 +94,7 @@ describe('PlanningService adaptive & CEFR ceiling', () => {
           version: 0,
           preferencesVersion: 0,
           dailyGoalMinutes: 10,
-          policyVersion: 'adaptive-v3',
+          policyVersion: 'adaptive-v4',
           createdAt: stalePlanAt,
           updatedAt: stalePlanAt,
           items: [

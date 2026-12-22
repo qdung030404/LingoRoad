@@ -68,7 +68,7 @@ class DailyPlanCard extends StatefulWidget {
   final bool showActivitySummary;
   final String? defaultCefrLevel;
   final VoidCallback? onReviewVocabulary;
-  final Future<void> Function(String topicId)? onOpenSpeakingTopic;
+  final Future<void> Function(Json item)? onOpenSpeakingTopic;
   final Future<void> Function(String itemId)? onOpenWritingItem;
 
   @override
@@ -84,7 +84,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
   bool get showActivitySummary => widget.showActivitySummary;
   String? get defaultCefrLevel => widget.defaultCefrLevel;
   VoidCallback? get onReviewVocabulary => widget.onReviewVocabulary;
-  Future<void> Function(String topicId)? get onOpenSpeakingTopic =>
+  Future<void> Function(Json item)? get onOpenSpeakingTopic =>
       widget.onOpenSpeakingTopic;
   Future<void> Function(String itemId)? get onOpenWritingItem =>
       widget.onOpenWritingItem;
@@ -485,6 +485,7 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
     final title = item['title'] as String? ?? '';
     final kind = item['kind'] as String? ?? '';
     final isSpeaking = kind == 'SPEAKING';
+    final isRoleplay = isSpeaking && item['conversationKind'] == 'ROLEPLAY';
     final isWriting = kind == 'WRITING';
     final kindLabel = isSpeaking
         ? context.tr('learning.daily.speakingLabel')
@@ -493,12 +494,12 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
         : learningKindLabel(kind);
     final minutes = (item['estimatedMinutes'] as num? ?? 5).toInt();
     final reason = (item['reason'] as String? ?? '').trim();
-    final cefr = isSpeaking ? null : _resolveLessonCefr(item);
+    final cefr = isSpeaking && !isRoleplay ? null : _resolveLessonCefr(item);
     final badgeLabel = cefr == null ? kindLabel : '$kindLabel $cefr';
 
     void handleOpen() {
       if (isSpeaking) {
-        onOpenSpeakingTopic?.call(lessonId);
+        onOpenSpeakingTopic?.call(item);
         return;
       }
       if (isWriting) {
@@ -668,7 +669,9 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
                       children: [
                         Flexible(
                           child: Text(
-                            isSpeaking
+                            isRoleplay
+                                ? context.tr('speaking.roleplay.startRoleplay')
+                                : isSpeaking
                                 ? context.tr('learning.daily.startSpeaking')
                                 : isWriting
                                 ? context.tr('learning.daily.startWriting')
@@ -699,7 +702,16 @@ class _DailyPlanCardState extends State<DailyPlanCard> {
       );
     }
 
-    final subtitle = isSpeaking
+    final subtitle = isRoleplay
+        ? context.tr(
+            'learning.daily.lessonSubtitleWithReason',
+            args: <String, Object?>{
+              'kind': badgeLabel,
+              'reason': context.tr('speaking.roleplay.title'),
+              'minutes': minutes,
+            },
+          )
+        : isSpeaking
         ? context.tr(
             'learning.daily.speakingTopicSubtitle',
             args: <String, Object?>{'minutes': minutes},

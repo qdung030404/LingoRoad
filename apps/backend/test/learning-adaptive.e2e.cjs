@@ -151,7 +151,7 @@ describe('Persisted learning workflow', () => {
       },
     });
     const upgradedPlan = (await send(exposedUser, 'get', '/learning/plan/today').expect(200)).body.data.plan;
-    assert.equal(upgradedPlan.policyVersion, 'adaptive-v3');
+    assert.equal(upgradedPlan.policyVersion, 'adaptive-v4');
     assert.ok(upgradedPlan.items.length > 0);
 
     // Real-catalog demotion policy: demotes A2 -> A1 on 2 weak completions (<50%) only when A1 has >= 2 unexposed lessons.
@@ -333,7 +333,7 @@ describe('Persisted learning workflow', () => {
       update: { dailyGoalMinutes: 10, preferredKinds: ['READING', 'LISTENING'] },
     });
     const prePlan = (await send(todayUser, 'post', '/learning/plan/today').expect(200)).body.data;
-    assert.equal(prePlan.plan.policyVersion, 'adaptive-v3');
+    assert.equal(prePlan.plan.policyVersion, 'adaptive-v4');
     assert.ok(!prePlan.plan.items.some((item) => item.lessonId === b1Seed.id));
 
     const preProgress = (await send(todayUser, 'get', '/learning/progress').expect(200)).body.data;
@@ -529,7 +529,7 @@ describe('Persisted learning workflow', () => {
     }
 
     const planRes = (await send(rotUser, 'post', '/learning/plan/today').expect(200)).body.data;
-    assert.equal(planRes.plan.policyVersion, 'adaptive-v3');
+    assert.equal(planRes.plan.policyVersion, 'adaptive-v4');
     assert.deepEqual(
       planRes.plan.items.map((item) => [item.lessonId, item.reasonCode]),
       [[b1Seed.id, 'ROTATION']],

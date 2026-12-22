@@ -208,12 +208,14 @@ extension _LearningPreviewBuild on _LearningPreviewState {
           onNotifications: openNotifications,
           unreadNotificationCount: notifications.unreadCount,
           onDeck: openWordDeck,
-          onOpenSpeakingTopic: (topicId) async {
+          onOpenSpeakingTopic: (item) async {
+            final topicId = (item['lessonId'] as String? ?? '').trim();
             if (speaking != null && topicId.isNotEmpty) {
               await openSpeakingTopicFromPlan(
                 context,
                 controller: speaking!,
                 topicId: topicId,
+                planItem: item,
                 practicePage: () =>
                     SpeakingPreviewPage(model: model, speaking: speaking),
               );
@@ -389,6 +391,7 @@ extension _LearningPreviewBuild on _LearningPreviewState {
                     context,
                     controller: speaking!,
                     topicId: itemId,
+                    planItem: item,
                     practicePage: () =>
                         SpeakingPreviewPage(model: model, speaking: speaking),
                   );

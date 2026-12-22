@@ -9,7 +9,6 @@ import 'conversation_assessment.dart';
 import 'conversation_audio.dart';
 import 'conversation_recording_store.dart';
 import 'speaking_controller.dart';
-import '../learning/learning_home_navigation.dart';
 
 class ConversationResultPage extends StatefulWidget {
   const ConversationResultPage({
@@ -113,53 +112,46 @@ class _ConversationResultPageState extends State<ConversationResultPage> {
           AppSpacing.s12,
           AppSpacing.sm,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Row(
           children: [
-            ResultHomeButton(enabled: !saving),
-            AppSpacing.gapH8,
-            Row(
-              children: [
-                IconButton.outlined(
-                  tooltip: context.tr('common.actions.back'),
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.white,
-                    minimumSize: const Size(48, 48),
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: AppRadius.tagRadius,
-                    ),
-                  ),
-                  icon: const Icon(Icons.chevron_left),
+            IconButton.outlined(
+              tooltip: context.tr('common.actions.back'),
+              onPressed: () => Navigator.of(context).pop(),
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.white,
+                minimumSize: const Size(48, 48),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: AppRadius.tagRadius,
                 ),
-                AppSpacing.gapW8,
-                Expanded(
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.grey900,
-                      foregroundColor: AppColors.white,
-                      minimumSize: const Size.fromHeight(48),
-                      textStyle: designText(18, weight: FontWeight.w500),
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: AppRadius.tagRadius,
-                      ),
-                    ),
-                    onPressed: saving || saved || !widget.controller.active
-                        ? null
-                        : saveHistory,
-                    icon: Icon(
-                      saved ? Icons.check_rounded : Icons.bookmark_add_outlined,
-                    ),
-                    label: Text(
-                      saved
-                          ? context.tr('speaking.resultPage.savedHistory')
-                          : saving
-                          ? context.tr('common.actions.saving')
-                          : context.tr('speaking.resultPage.saveHistory'),
-                    ),
+              ),
+              icon: const Icon(Icons.chevron_left),
+            ),
+            AppSpacing.gapW8,
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.grey900,
+                  foregroundColor: AppColors.white,
+                  minimumSize: const Size.fromHeight(48),
+                  textStyle: designText(18, weight: FontWeight.w500),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.tagRadius,
                   ),
                 ),
-              ],
+                onPressed: saving || saved || !widget.controller.active
+                    ? null
+                    : saveHistory,
+                icon: Icon(
+                  saved ? Icons.check_rounded : Icons.bookmark_add_outlined,
+                ),
+                label: Text(
+                  saved
+                      ? context.tr('speaking.resultPage.savedHistory')
+                      : saving
+                      ? context.tr('common.actions.saving')
+                      : context.tr('speaking.resultPage.saveHistory'),
+                ),
+              ),
             ),
           ],
         ),
